@@ -1315,11 +1315,17 @@ Wizard leaves out its Tune steering step (`TuneSteeringStepViewModel.ShouldSkip`
 and panel) and the sim bar's Bench, and `ForkExtras.OwnerOf` refuses `linetune.start`, `linetune.accept` and
 `sim.driveSteering` (stop and discard are still taken). Switched off, a line tune running stops and Bench goes off (the
 wiring's `extras.set`). Tests: `SteerTestsExtraTests` (ViewModels).
-*Map drawings: implement pictures, colours, texture, wheels and lights* (`mapDrawings`, the page only): off, the map is
+*Map drawings: implement pictures, colours, texture, wheels and lights* (`mapDrawings`, the page, and one door on the
+host for the green path): off, the map is
 drawn as official's: `implementPictureSk` draws no picture (the section bars and the hitch line, no links of its own),
 `vehicleTinted` gives the picture as it is (no colour, the tractor's own tail lights and links, so `tailLightsSk` draws
 no brake lights), `vehRolling` and `vehDualWheels` say none, `gpsAntennaPlaces` gives no antenna, `cabRoof` gives the picture's roof, an articulated half is drawn whole (`artHalfSk`) and the
 painted area has the plain colour (`coverageWork` in `js/map-layers.js`). Their settings are hidden and kept.
+The green path of a U-turn and of a way onto a pass is then drawn as planned, for the pivot, not where a front or a
+trailed implement goes (`SceneProjector.WhereTheToolGoes`, its door `PathsDrawnForTheTool`, which is in the scene's
+fingerprint too, so the switch draws a path already on the map again; drawing only: nothing steered or checked changes).
+It acted by itself with no way off (the audit of 5 Dec 2026, Renato's choice). Tests: `FrontToolPathOnMapTests` and
+`TrailedToolPathOnMapTests` (`Switched_off_...`).
 *Bug report: screenshot, field image, send to Renato* (`bugReport`, the page only): off, the bug report panel is
 official's: no Take Screenshot, the field's background image always in (`app.bugReport`'s third field 1), and Send Report
 to the official maintainers' service (`brToNow` in `js/app-menu.js`; the browser's choice of who it goes to is kept).
@@ -1798,7 +1804,8 @@ pass gradually. His drill (wheels 4.15 m behind the pin, discs 1.6 m ahead of th
 rear axle): 1.1 m inside a 6 m turn. The scene's fingerprint holds the hitch, the tool's and the tank's lengths and
 the offset. An implement fixed behind the tractor is drawn as planned. Only the drawing: the turn is planned for the
 tractor, unless its exit is swung for the implement (*The U-turn's exit swung wide for a trailed implement*, below).
-Tests: `TrailedToolPathOnMapTests` (RemoteServer).
+Tests: `TrailedToolPathOnMapTests` (RemoteServer). Fork Extras › *Map drawings* off: both are drawn as planned, for the
+pivot, as official (*The Fork Extras page*, above).
 **A trailed implement's largest angle to the tractor** (Tool › Hitch › *Largest angle to the tractor*, shown with a
 trailing or TBT tool; `ToolConfig.TrailingMaxAngle`, degrees, `tool.trailingMaxAngle`, saved with the tool profile as
 `trailingMaxAngle`, the Config frame's f64 after *Passes over low obstacles*; 0, the default, is no limit, as before,

@@ -318,6 +318,11 @@ public sealed class SceneProjector : System.IDisposable
         AgOpenWeb.Models.Tool.RigGeometry.Mount(_config.Tool) is AgOpenWeb.Models.Tool.ToolMount.Trailing or AgOpenWeb.Models.Tool.ToolMount.TBT
             ? AgOpenWeb.Models.Tool.RigGeometry.Geometry(_config.Vehicle, _config.Tool, 0) : null;
 
+    // Fork Extras › Map drawings (fork only): on, the paths are drawn where the implement goes; off,
+    // as planned. The door of WhereTheToolGoes, and in the scene's fingerprint so that switching it
+    // draws a path already on the map again.
+    private bool PathsDrawnForTheTool => _config.ForkExtras.IsOn(AgOpenWeb.Models.ForkExtra.MapDrawings);
+
     /// <summary>
     /// A path planned and driven for the pivot (a U-turn, the way onto a pass, the S onto a line
     /// beside a fence), as it is drawn: where the implement's working centre goes. With a front
@@ -329,11 +334,12 @@ public sealed class SceneProjector : System.IDisposable
     /// the model the U-turn's own checks follow the implement with, in line behind the path's
     /// first point): a drill whose discs are 2.55 m behind the hitch pin runs 1.1 m inside a 6 m
     /// turn. With an implement fixed behind the tractor the path itself. Only the drawing: the
-    /// path steered is the pivot's. Fork only.
+    /// path steered is the pivot's. Fork only; with Fork Extras › Map drawings off the path is drawn
+    /// as planned, for the pivot, as official draws it.
     /// </summary>
     private IReadOnlyList<AgOpenWeb.Models.Base.Vec3> WhereTheToolGoes(IReadOnlyList<AgOpenWeb.Models.Base.Vec3> pivotPath)
     {
-        if (pivotPath.Count < 2) return pivotPath;
+        if (pivotPath.Count < 2 || !PathsDrawnForTheTool) return pivotPath;
         if (TrailedTool() is { } trailed)
             return AgOpenWeb.Models.Tool.ImplementSweptPath.Compute(pivotPath, trailed).ToolCenter;
         if (FrontToolCentre() is not { } c || (c.Ahead == 0 && c.Right == 0)) return pivotPath;
@@ -1234,7 +1240,9 @@ public sealed class SceneProjector : System.IDisposable
             h = h * 31 + (long)System.Math.Round((states[i].PositionLeft + states[i].PositionRight) * 100);
 
         // A front implement's place: the U-turn and the way onto a pass are drawn where it goes.
-        // The values themselves, not rounded: any change draws the paths again.
+        // The values themselves, not rounded: any change draws the paths again. So does Fork
+        // Extras › Map drawings switched off or on (drawn as planned, or where the implement goes).
+        h = h * 31 + (PathsDrawnForTheTool ? 1 : 0);
         var ftc = FrontToolCentre();
         h = h * 31 + (ftc is { } fc ? System.BitConverter.DoubleToInt64Bits(fc.Ahead) : -1);
         h = h * 31 + (ftc is { } fo ? System.BitConverter.DoubleToInt64Bits(fo.Right) : -1);
