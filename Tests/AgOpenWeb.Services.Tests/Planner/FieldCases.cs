@@ -108,9 +108,8 @@ public static class FieldCases
 
     public static PassTable Table(PlannerInputs inputs) => PassTable.Build(inputs, AllowedArea.Build(inputs.Field));
 
-    /// <summary>The planner the waiting tests ask. There is none before steps 1.5 to 1.7: make it here.</summary>
-    public static ITurnPlanner Planner(PlannerInputs inputs) =>
-        throw new NotImplementedException("The planner of steps 1.5 to 1.7 is not built yet.");
+    /// <summary>The planner the tests of steps 1.5 to 1.7 ask.</summary>
+    public static ITurnPlanner Planner(PlannerInputs inputs) => TurnPlanner.Make(inputs);
 
     /// <summary>Every stretch of these passes.</summary>
     public static HashSet<StretchId> StretchesOf(Func<int, IReadOnlyList<Stretch>> stretches, IEnumerable<int> passes) =>

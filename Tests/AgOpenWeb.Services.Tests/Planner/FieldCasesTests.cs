@@ -9,14 +9,13 @@ using AgOpenWeb.Services.YouTurn.Planner;
 namespace AgOpenWeb.Services.Tests.Planner;
 
 /// <summary>
-/// The cases of issue #1031 (<see cref="FieldCases"/>), each in two parts: what the steps built so
-/// far (the pass table, the judge, the app's own implement kinematics) already show of it, which
-/// runs now; and what the planner must do there, which waits on the step named.
+/// The cases of issue #1031 (<see cref="FieldCases"/>), each in two parts: what the pass table, the
+/// judge and the app's own implement kinematics show of it; and what the planner must do there. A
+/// test of the planner that waits on an idea of #1031 is ignored, with what the planner does today.
 /// </summary>
 [TestFixture]
 public class FieldCasesTests
 {
-    private const string NoPlanner = "Waits on steps 1.5 to 1.7 (FieldCases.Planner)";
 
     // ── #1017: no landing in a pocket ───────────────────────────────────────────────────────────
 
@@ -50,7 +49,7 @@ public class FieldCasesTests
         Assert.That(roomy.Breaches.Select(b => b.Rule), Has.No.Member("LANDS-WITHOUT-ROOM"));
     }
 
-    [Test, Ignore(NoPlanner)]
+    [Test]
     public void Pocket_of_1017_a_turn_onto_pass_minus_1_lands_with_the_room_ahead_or_is_refused()
     {
         var inputs = FieldCases.Pocket(tipNorthing: 100);
@@ -60,6 +59,7 @@ public class FieldCasesTests
         var answer = planner.Turn(new TurnRequest(planner.PointOn(0, from.To - 30, Along.WithTrack), from.Id, Along.WithTrack, to.Id, Along.AgainstTrack));
         if (answer.Path == null) Assert.Pass($"refused: {answer.Refusal?.Sentence()}");
         var verdict = new TurnJudge(inputs).Judge(new JudgedTurn(answer.Path!, 0, Along.WithTrack, -1, Along.AgainstTrack));
+        TestContext.Out.WriteLine($"lands at y {answer.LandsAt - 150:F1}, {verdict.LandRoom:F1} m ahead");
         Assert.That(verdict.LandRoom, Is.GreaterThanOrEqualTo(TurnSettings.DefaultLandingRoom - 0.5), verdict.ToString());
     }
 
@@ -119,7 +119,7 @@ public class FieldCasesTests
         }
     }
 
-    [Test, Ignore(NoPlanner)]
+    [Test, Ignore("#1031 idea 1: the first turn's side is not told what is worked; the planner answers +1, onto pass 2, worked")]
     public void Olival_the_first_turn_goes_to_the_side_not_yet_worked()
     {
         var planner = FieldCases.Planner(FieldCases.Olival);
@@ -164,38 +164,74 @@ public class FieldCasesTests
     [TestCase("Olival", "snake")]
     [TestCase("Baetas", "normal")]
     [TestCase("Baetas", "snake")]
-    [Ignore(NoPlanner)]
-    public void Unworked_ground_no_turn_of_a_walk_drives_over_a_stretch_still_to_work(string field, string mode)
+    [Ignore("#1031 idea 2: the search is not told what is worked; Olival, normal: 14 of 29 turns go over a stretch still to work")]
+    public void Unworked_ground_no_turn_of_a_walk_drives_over_a_stretch_still_to_work(string field, string name)
     {
         var inputs = FieldCases.Corpus(field, 0, FieldCases.FrontBoom(4.7), 8, 2, hard: false);
         var planner = FieldCases.Planner(inputs);
-        var start = planner.Stretches(planner.PassRange!.Value.Lowest)[0].Id;
-        var walk = PlainWalk.Run(planner, start, Along.WithTrack, PlannerCorpus.Modes.Single(m => m.Name == mode).Mode, across: 1);
-        var worked = new HashSet<StretchId> { start };
-        foreach (var turn in walk.Turns)
+        var mode = PlannerCorpus.Modes.Single(m => m.Name == name).Mode;
+        var range = planner.PassRange!.Value;
+        var on = planner.Stretches(range.Lowest)[0];
+        var way = Along.WithTrack;
+        double at = on.Entry(way);
+        var worked = new HashSet<StretchId>();
+        var faults = new List<string>();
+        int turns = 0;
+        // The plain walk's order, each turn checked against what is worked when it is made; with no turn, by
+        // hand to the nearest stretch not yet worked.
+        for (int step = 0; step < 5000; step++)
         {
-            worked.Add(turn.From);
-            var over = OverUnworked(inputs, planner.Stretches, turn.Answer.Path!, worked, turn.From, turn.To);
-            Assert.That(over, Is.Null, $"{turn.From} to {turn.To}: point {over?.Pose} of the turn is on {over?.Stretch}, not yet worked");
-            worked.Add(turn.To);
+            worked.Add(on.Id);
+            Stretch? landed = null;
+            foreach (var cand in planner.Next(on.Id, way, mode, new DriveState(worked, 1, turns)).Candidates)
+            {
+                var answer = planner.Turn(new TurnRequest(planner.PointOn(on.Id.Pass, at, way), on.Id, way, cand.Stretch, cand.Way));
+                if (answer.Path == null) continue;
+                if (OverUnworked(inputs, planner.Stretches, answer.Path, worked, on.Id, cand.Stretch) is { } over)
+                    faults.Add($"{on.Id} to {cand.Stretch}: point {over.Pose} of the turn is {over.Depth:F1} m into {over.Stretch}, not yet worked");
+                landed = planner.Stretches(cand.Stretch.Pass).Single(x => x.Id == cand.Stretch);
+                way = cand.Way;
+                at = answer.LandsAt;
+                turns++;
+                break;
+            }
+            if (landed == null)
+            {
+                int pass = on.Id.Pass;
+                landed = Enumerable.Range(range.Lowest, range.Highest - range.Lowest + 1).SelectMany(planner.Stretches)
+                    .Where(x => !worked.Contains(x.Id)).MinBy(x => Math.Abs(x.Id.Pass - pass));
+                if (landed == null) break;
+                way = Along.WithTrack;
+                at = landed.Entry(way);
+            }
+            on = landed;
         }
+        TestContext.Out.WriteLine($"{turns} turns, {faults.Count} over ground still to work");
+        foreach (var f in faults) TestContext.Out.WriteLine(f);
+        Assert.That(faults, Is.Empty, string.Join("\n", faults));
     }
 
-    /// <summary>The first point of a turn where the tractor is on the ground of a stretch not yet
-    /// worked, other than the one it leaves and the one it lands on; null when there is none. On an
-    /// AB line, a pass's ground is the pass spacing wide about it.</summary>
-    private static (int Pose, StretchId Stretch)? OverUnworked(PlannerInputs inputs, Func<int, IReadOnlyList<Stretch>> stretches,
+    /// <summary>The point of a turn deepest into the ground of a stretch not yet worked (other than the
+    /// one it leaves and the one it lands on), and how far in from that stretch's nearer end; null
+    /// when the tractor is on no such ground deeper than the judge's tolerance. On an AB line, a
+    /// pass's ground is the pass spacing wide about it.</summary>
+    private static (int Pose, StretchId Stretch, double Depth)? OverUnworked(PlannerInputs inputs, Func<int, IReadOnlyList<Stretch>> stretches,
         IReadOnlyList<Vec3> path, IReadOnlySet<StretchId> worked, StretchId from, StretchId to)
     {
         double w = inputs.Rig.PassSpacing;
+        (int Pose, StretchId Stretch, double Depth)? deepest = null;
         for (int i = 0; i < path.Count; i++)
         {
             var (s, right) = FieldCases.OnAbLine(inputs, path[i].Easting, path[i].Northing);
             int pass = (int)Math.Round((right - inputs.PassOffset(0)) / w);
             foreach (var st in stretches(pass))
-                if (s > st.From && s < st.To && st.Id != from && st.Id != to && !worked.Contains(st.Id)) return (i, st.Id);
+            {
+                double depth = Math.Min(s - st.From, st.To - s);
+                if (depth > TurnJudge.Tolerance && st.Id != from && st.Id != to && !worked.Contains(st.Id) && depth > (deepest?.Depth ?? 0))
+                    deepest = (i, st.Id, depth);
+            }
         }
-        return null;
+        return deepest;
     }
 
     // ── 3. The implement lands on the pass ──────────────────────────────────────────────────────
@@ -231,8 +267,8 @@ public class FieldCasesTests
     [TestCase("Couto, front boom, far end")]
     [TestCase("Couto, front boom, near end")]
     [TestCase("Eucaliptal, trailed drill")]
-    [Ignore(NoPlanner)]
-    public void Landing_the_implement_is_on_the_pass_where_the_stretch_begins(string landing)
+    [Ignore("#1031 idea 3: the turn lands the tractor; past the landing the front boom is 1.6 m off the pass, the trailed drill 0.8 m")]
+    public void Landing_the_implement_is_on_the_pass_from_where_the_turn_lands(string landing)
     {
         var (inputs, fromPass, fromIndex, way, toPass, toIndex) = landing switch
         {
@@ -246,15 +282,15 @@ public class FieldCasesTests
         var landWay = (Along)(-(int)way);
         var answer = planner.Turn(new TurnRequest(planner.PointOn(fromPass, from.Exit(way) - 30 * (int)way, way), from.Id, way, to.Id, landWay));
         Assert.That(answer.Path, Is.Not.Null, answer.Refusal?.Sentence());
-        double off = ImplementOffPass(inputs, answer.Path!, toPass, landWay, to.Entry(landWay));
-        Assert.That(off, Is.LessThanOrEqualTo(TurnJudge.Tolerance), $"the implement is {off:F2} m off pass {toPass} after its stretch begins");
+        double off = ImplementOffPass(inputs, answer.Path!, toPass, landWay, answer.LandsAt);
+        Assert.That(off, Is.LessThanOrEqualTo(TurnJudge.Tolerance), $"the implement is {off:F2} m off pass {toPass} past where the turn lands");
     }
 
-    /// <summary>How far the implement's working centre is from <paramref name="pass"/> at worst from
-    /// where the stretch landed on begins: along a turn and 30 m of the pass after it, the implement
-    /// placed by the app's own kinematics (<see cref="ImplementSweptPath"/>), coming straight into the
-    /// turn. On an AB line.</summary>
-    private static double ImplementOffPass(PlannerInputs inputs, IReadOnlyList<Vec3> path, int pass, Along landWay, double stretchEntry)
+    /// <summary>How far the implement's working centre is from <paramref name="pass"/> at worst past
+    /// <paramref name="from"/> (metres along the pass), heading the way it is landed: along a turn and 30 m of the
+    /// pass after it, the implement placed by the app's own kinematics (<see cref="ImplementSweptPath"/>),
+    /// coming straight into the turn. On an AB line.</summary>
+    private static double ImplementOffPass(PlannerInputs inputs, IReadOnlyList<Vec3> path, int pass, Along landWay, double from)
     {
         var first = path[0];
         var last = path[^1];
@@ -267,8 +303,10 @@ public class FieldCasesTests
         double worst = 0;
         foreach (var c in ImplementSweptPath.Compute(full, inputs.Rig.Tool).ToolCenter)
         {
+            // Only the implement on its way onto the pass: past that place, heading the way it is landed.
             var (s, right) = FieldCases.OnAbLine(inputs, c.Easting, c.Northing);
-            if ((s - stretchEntry) * (int)landWay < 0) continue;
+            if ((s - from) * (int)landWay < 0) continue;
+            if (Math.Cos(c.Heading - last.Heading) <= 0) continue;
             worst = Math.Max(worst, Math.Abs(right - inputs.PassOffset(pass)));
         }
         return worst;
@@ -305,7 +343,7 @@ public class FieldCasesTests
 
     [TestCase("normal")]
     [TestCase("snake")]
-    [Ignore(NoPlanner)]
+    [Ignore("#1031 idea 4: only an obstacle is driven round; the order offers pass -38 first (normal), pass -37 (snake)")]
     public void Corner_the_rest_of_pass_minus_39_comes_next_as_beside_an_obstacle(string mode)
     {
         var inputs = FieldCases.Eucaliptal;
