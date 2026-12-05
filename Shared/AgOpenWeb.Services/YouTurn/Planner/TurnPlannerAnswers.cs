@@ -171,6 +171,9 @@ public enum RefusalReason
     NoTurnFits,
     /// <summary>The turn would have to begin behind the tractor.</summary>
     TooLateToStart,
+    /// <summary>A manual turn asked for where the rig may not be in a turn: nearer the fence or an
+    /// obstacle than the U-turn distance.</summary>
+    NoRoomToTurnHere,
     /// <summary>The search's budget ran out with no turn found: not known whether there is one.</summary>
     BudgetSpent,
     /// <summary>The question was called off.</summary>
@@ -190,6 +193,7 @@ public sealed record TurnRefusal(RefusalReason Reason, double Have = 0, double N
         RefusalReason.LongerThanMaxTurnLength => Inv($"The turn would be {Needed:F0} m long; Max Turn Length is {Have:F0} m."),
         RefusalReason.NoTurnFits => "No turn fits between here and the next pass.",
         RefusalReason.TooLateToStart => "The tractor is too near the end of the pass to start the turn.",
+        RefusalReason.NoRoomToTurnHere => "There is no room to turn here: the tractor is too near the boundary or an obstacle.",
         RefusalReason.BudgetSpent => "No turn was found in the time allowed.",
         RefusalReason.Cancelled => "The turn was no longer needed.",
         _ => "No turn.",
@@ -198,9 +202,31 @@ public sealed record TurnRefusal(RefusalReason Reason, double Have = 0, double N
     private static string Inv(FormattableString s) => s.ToString(CultureInfo.InvariantCulture);
 }
 
+/// <summary>What ended a search.</summary>
+public enum SearchStop
+{
+    /// <summary>Nothing was searched: the answer was known before (no room to land, not reachable, too far).</summary>
+    NotSearched,
+    /// <summary>The turn found is the cheapest there is: nothing left to look at could better it.</summary>
+    BestProven,
+    /// <summary>A turn was found and <see cref="SearchOptions.StopAfterNoGain"/> poses did not better it.</summary>
+    NoGain,
+    /// <summary>The budget of poses ran out.</summary>
+    Budget,
+    /// <summary>Every pose the rig can get to was looked at.</summary>
+    NothingLeft,
+    /// <summary>Asked backwards from the landing, no pose arrives at it: the turn's last bend does not fit.</summary>
+    NothingArrives,
+    /// <summary>The question was called off.</summary>
+    Cancelled,
+}
+
 /// <summary>What a search did, for the cost figures and for finding out why.</summary>
 /// <param name="Poses">Poses expanded.</param>
-public sealed record SearchReport(int Poses);
+/// <param name="FoundAt">The pose at which the turn that was taken was found; 0 with no turn.</param>
+/// <param name="Landings">How many places on the stretch the search could land at.</param>
+/// <param name="Stop">What ended it.</param>
+public sealed record SearchReport(int Poses, int FoundAt = 0, int Landings = 0, SearchStop Stop = SearchStop.NotSearched);
 
 /// <summary>
 /// The answer to "a turn": a path, or none and the reason. True of every path: forward only, no bend
