@@ -132,6 +132,12 @@ Lines from the `Scene` are drawn with `strokeFixedPtsSk` (`js/map-draw.js`: a co
 points that add nothing, made once per array; the host replaces its arrays, the page never edits
 them); a line the page draws or edits uses `strokePtsSk`. Lines in one style share one path
 (`strokeCmdsSk`), as the extra guidelines do.
+An extra guideline that never enters the field is not drawn (`entersField`; fork only: round a boundary curve the
+passes outside the fence are rings outside the field): an AB line with the boundary's corners on both sides of it, a
+curve with a point inside the boundary or, after Sourcery's review of fork #206 (6 Dec 2026), a piece that crosses it
+(`crossesRing`, the boundary's edges kept in a grid of cells once per ring, `ringGrid`): a pass across a narrow part of
+the field between two of the points looked at was left out. Tests: `GuidelinesInFieldTests` (the page's functions run in
+node).
 **Frame rate on a slow tablet** (fork only; a tester's Surface, 7 to 10 fps, 3 Dec 2026): the painted area's crisp edge
 (`drawCoverageEdgeSk`) is one triangle mesh in screen pixels (`drawVertices`: the 0.6 m band laid on the ground each side
 of its line, mitred at a gentle bend and rounded at a sharp one, taken to the screen by perspM, its sides faded over a device

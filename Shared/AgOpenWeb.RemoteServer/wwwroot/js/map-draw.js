@@ -289,9 +289,12 @@ function outerBoundary() {
   return k === 0 ? b[0] : null;
 }
 // Whether a guideline enters the field. An AB line's (two points, drawn across the field): the
-// boundary has corners on both sides of it. A curve's: one of its points is inside the boundary,
-// up to 256 of them looked at (one every few metres round a field, enough for a pass that would
-// be driven). Kept per line (the Scene's arrays are replaced, not changed, with the boundary).
+// boundary has corners on both sides of it. A curve's: one of its points is inside the boundary
+// (up to 256 of them looked at first, one every few metres round a field), or, with none of those
+// inside, one of its pieces crosses the boundary: a pass across a narrow part of the field between
+// two points looked at was left out (Sourcery on fork #206). Each piece is tested against the edges
+// of the boundary's cells it lies in (`ringGrid`), not every edge. Kept per line (the Scene's arrays
+// are replaced, not changed, with the boundary).
 const _entersField = new WeakMap();
 function entersField(gl, outer) {
   let r = _entersField.get(gl);
@@ -306,17 +309,55 @@ function entersField(gl, outer) {
     }
     r = left && right;
   } else {
-    let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
-    for (const p of outer) { e0 = Math.min(e0, p.e); e1 = Math.max(e1, p.e); n0 = Math.min(n0, p.n); n1 = Math.max(n1, p.n); }
+    const g = ringGrid(outer);
     const step = Math.max(1, Math.ceil(gl.length / 256));
     r = false;
     for (let i = 0; i < gl.length && !r; i += step) {
       const p = gl[i];
-      r = p.e >= e0 && p.e <= e1 && p.n >= n0 && p.n <= n1 && insideRing(p.e, p.n, outer);
+      r = p.e >= g.e0 && p.e <= g.e1 && p.n >= g.n0 && p.n <= g.n1 && insideRing(p.e, p.n, outer);
     }
+    for (let i = 1; i < gl.length && !r; i++) r = crossesRing(gl[i - 1], gl[i], outer, g);
   }
   _entersField.set(gl, r);
   return r;
+}
+// The boundary's edges in a grid of cells over its box (up to 64 a side), made once per ring: each
+// cell lists the edges whose box overlaps it (an edge by the index of its first point).
+const _ringGrid = new WeakMap();
+function ringGrid(ring) {
+  let g = _ringGrid.get(ring);
+  if (g) return g;
+  let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+  for (const p of ring) { e0 = Math.min(e0, p.e); e1 = Math.max(e1, p.e); n0 = Math.min(n0, p.n); n1 = Math.max(n1, p.n); }
+  const k = Math.max(1, Math.min(64, Math.ceil(Math.sqrt(ring.length))));
+  g = { e0, e1, n0, n1, k, cw: Math.max((e1 - e0) / k, 1e-9), ch: Math.max((n1 - n0) / k, 1e-9), cells: [] };
+  for (let c = 0; c < k * k; c++) g.cells.push([]);
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    forCells(g, Math.min(a.e, b.e), Math.max(a.e, b.e), Math.min(a.n, b.n), Math.max(a.n, b.n), c => { g.cells[c].push(i); return false; });
+  }
+  _ringGrid.set(ring, g);
+  return g;
+}
+// Calls f with each cell of the grid that the box overlaps, until f returns true; returns that.
+function forCells(g, emin, emax, nmin, nmax, f) {
+  if (emax < g.e0 || emin > g.e1 || nmax < g.n0 || nmin > g.n1) return false;
+  const cell = (v, v0, w) => Math.min(g.k - 1, Math.max(0, Math.floor((v - v0) / w)));
+  const x0 = cell(emin, g.e0, g.cw), x1 = cell(emax, g.e0, g.cw), y0 = cell(nmin, g.n0, g.ch), y1 = cell(nmax, g.n0, g.ch);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (f(y * g.k + x)) return true;
+  return false;
+}
+// Whether the piece a-b crosses an edge of the ring (a crossing, not a touch).
+function crossesRing(a, b, ring, g) {
+  return forCells(g, Math.min(a.e, b.e), Math.max(a.e, b.e), Math.min(a.n, b.n), Math.max(a.n, b.n), c => {
+    for (const i of g.cells[c]) if (piecesCross(a, b, ring[i], ring[(i + 1) % ring.length])) return true;
+    return false;
+  });
+}
+function piecesCross(a, b, c, d) {
+  const side = (p, q, r) => (q.e - p.e) * (r.n - p.n) - (q.n - p.n) * (r.e - p.e);
+  const s1 = side(c, d, a), s2 = side(c, d, b), s3 = side(a, b, c), s4 = side(a, b, d);
+  return (s1 > 0 && s2 < 0 || s1 < 0 && s2 > 0) && (s3 > 0 && s4 < 0 || s3 < 0 && s4 > 0);
 }
 // Even-odd point-in-polygon on a ring of {e, n} points.
 function insideRing(e, n, ring) {
