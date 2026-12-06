@@ -147,9 +147,16 @@ function vcWheelOptions(type) {
   else add('1', tr('Dual wheels'));
 }
 vcWheelSel.addEventListener('change', () => { cfgSend('vehicle.dualWheels', vcWheelSel.value); vcWheelSel.blur(); });
-// A tractor's tyres as written on them (vehicle.frontTyre, vehicle.rearTyre: "540/65R38", empty for the picture's own;
-// fork only): the map draws them that wide and tall (tractorTyres in map-draw.js). The host keeps a size only: what is
-// not one is refused with a message and the box shows the size kept again. Drawing only.
+// The tyres as written on them (vehicle.frontTyre, vehicle.rearTyre: "540/65R38", empty for the picture's own; fork
+// only): the map draws them that wide and tall (vehTyreSizes in map-draw.js), a tractor's, a combine's (front: drive,
+// rear: steering) and an articulated tractor's; each box shows a usual size for the vehicle type as its example
+// (TYRE_EXAMPLES). The host keeps a size only: what is not one is refused with a message and the box shows the size
+// kept again. Drawing only.
+// The examples the boxes show (their placeholder) for each vehicle type, 0 tractor, 1 combine, 2 articulated: usual
+// sizes, not defaults (empty draws the picture's own). The tractor's are the tester's Maxxum; a combine's 800/70R32 drive
+// and 600/65R28 steering tyres and an articulated tractor's 710/70R42 all round are sizes the makers fit as standard.
+// They showed the tractor's on every vehicle's page (the tester, 6 Dec 2026).
+const TYRE_EXAMPLES = [['440/65R28', '540/65R38'], ['800/70R32', '600/65R28'], ['710/70R42', '710/70R42']];
 const vcTyres = [['vc-fronttyre', 'vehicle.frontTyre', 'frontTyre'], ['vc-reartyre', 'vehicle.rearTyre', 'rearTyre']]
   .map(([id, key, field]) => ({ el: document.getElementById(id), key, field }));
 for (const t of vcTyres) {
@@ -196,7 +203,10 @@ function populateVehicleCfg(force) {
   const dw = Math.max(0, Math.min(ty === 0 ? 2 : 1, cfgGet('vehicle.dualWheels') | 0));
   if (document.activeElement !== vcWheelSel) vcWheelSel.value = String(dw);
   for (const el of vcPanel.querySelectorAll('[data-vshow="tractor"]')) el.hidden = ty !== 0;
-  for (const t of vcTyres) if (force || document.activeElement !== t.el) t.el.value = config.vehicle[t.field] || '';
+  vcTyres.forEach((t, i) => {
+    t.el.placeholder = TYRE_EXAMPLES[ty][i];
+    if (force || document.activeElement !== t.el) t.el.value = config.vehicle[t.field] || '';
+  });
   // The front 3-point hitch is asked for only with a front-mounted tool (type 0).
   const front = cfgGet('tool.type') === 0;
   for (const el of vcPanel.querySelectorAll('[data-vshow="front"]')) el.hidden = !front;

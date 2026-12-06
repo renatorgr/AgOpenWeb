@@ -579,6 +579,7 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
 .vc-typecard img { width: 100%; height: 56px; object-fit: contain; background: #fff; border-radius: 4px; }
 .vc-typecard.active { border-color: #4A90D9; background: var(--sel); color: var(--text); }
 .vc-colourrow { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+.vc-colourrow[hidden] { display: none; } /* display: flex showed the cab roof's boxes on a combine's page too */
 .vc-colourrow .cfg-sel { flex: 0 1 280px; min-width: 0; }
 /* The colour button stays level with the list's first line, open or not: the list is 34 px high, the button 32 px. */
 .vc-colourrow .cfg-color { margin-top: 1px; }

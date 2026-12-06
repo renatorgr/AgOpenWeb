@@ -1024,7 +1024,7 @@ asked 6 Dec 2026). Tests: `VehicleColorProfileTests`.
 **Dual wheels on the map** (Vehicle › *Wheels*, `VehicleConfig.DualWheels` 0 single, 1 dual on the drive axle, 2 dual on
 both axles of a tractor; `vehicle.dualWheels`, saved with the vehicle profile, the Config frame's i32 after the colour;
 fork only): a second tyre is drawn outside each tyre of the axle, `DUAL_GAP` (8 cm) out with the soil showing between
-the two (`bodyDualsSk` in `js/map-draw.js`), joined to it by a spacer at the wheels' middle (`dualSpacerSk`: a bar only
+the two (`bodyDualsSk` in `js/map-draw.js`, drawn as the inner tyres are, below), joined to it by a spacer at the wheels' middle (`dualSpacerSk`: a bar only
 across the gap, drawn before the tyres so it never lies over one, the colour of the tractor picture's front axle tinted
 as the vehicle; the tester asked for all of it): a tractor's rear tyres, a combine's front ones and an articulated
 half's are in the body picture (`VEH_DUAL`: the left tyre's outer edge, the dual's width and rows in its 256 px), a
@@ -1034,7 +1034,7 @@ always drawn without their outer tyres (`ART_SINGLE`, the columns kept) and get 
 The list offers what each type carries (tractor: rear, front and rear; combine: front; articulated: dual). Drawing only:
 the track width stays as set. A tester asked for it (25 Nov 2026). Tests: `VehicleWheelsProfileTests`.
 
-**A tractor's tyres at their size** (Vehicle › Wheels › *Tyres, as written on them*, Front and Rear: `VehicleConfig.FrontTyre`,
+**The tyres at their size** (Vehicle › Wheels › *Tyres, as written on them*, Front and Rear: `VehicleConfig.FrontTyre`,
 `RearTyre`, `vehicle.frontTyre` / `vehicle.rearTyre`, saved with the vehicle profile, the Config frame's two strings after
 the dual wheels; "" by default; fork only): the tractor picture drew its tyres the size the picture gives them whatever
 the tractor (on a 1.81 m track and a 2.7 m wheelbase the rear ones 0.69 m wide and 2.05 m tall, the front ones 0.34 by
@@ -1042,11 +1042,15 @@ the tractor (on a 1.81 m track and a 2.7 m wheelbase the rear ones 0.69 m wide a
 small beside them, 1 Dec 2026). A size is read as it is written on the tyre (`TyreSize` in `Models/Configuration`: width
 mm / side % R rim inches; a prefix such as IF and the load and speed after the rim are left out, a space may stand for
 the slash) and kept as `540/65R38`; anything else is refused with a message (`VehicleToolLimits.Check`) and the setting
-keeps what it had. The map (`tractorTyres`, `sizedRearTyresSk` in `js/map-draw.js`) draws each rear tyre that wide and
-that tall, centred half the track out on the rear axle, as the rolling tyres are drawn (the picture without its own),
-still while *Rolling Wheels* is off, and a dual tyre a `DUAL_GAP` beside it; the front wheel's picture is stretched so its
-tyre is that size. Empty, the picture's own, as before. A tractor only (the box is hidden for the other types); AgOpenGPS,
-an older profile and a new one have none. Drawing only. Tests: `TyreSizeTests` (Models), `VehicleWheelsProfileTests`,
+keeps what it had. The map (`vehTyreSizes`, `sizedAxleTyresSk` in `js/map-draw.js`) draws each tyre of a driven axle that
+wide and that tall, centred half the track out on the axle, as the other tyres are drawn (the picture without its own),
+and a dual tyre a `DUAL_GAP` beside it: a tractor's rear tyres, a combine's front (drive) ones, an articulated half's (Front
+the front half, Rear the rear one); a tractor's front wheel picture and a combine's rear steering wheel picture are
+stretched so their tyre is that size. Empty, the picture's own, as before. Each box shows a usual size for the vehicle
+type as its example (`TYRE_EXAMPLES` in `js/settings-panels.js`: the tester's Maxxum, a combine's 800/70R32 and
+600/65R28, an articulated tractor's 710/70R42); the boxes were shown on every type's page with the tractor's sizes and
+drew nothing on the others (`.vc-colourrow`'s `display: flex` beat `hidden`, so the cab roof's showed too; the tester,
+6 Dec 2026). AgOpenGPS, an older profile and a new one have none. Drawing only. Tests: `TyreSizeTests` (Models), `VehicleWheelsProfileTests`,
 `TyreSizeConfigSetTests` (ViewModels: a value refused leaves the size kept).
 
 **A tractor's cab roof at its size** (Vehicle › *Cab roof*, Width, Length and Back edge ahead of the rear axle:
@@ -1066,18 +1070,24 @@ and a new one have none. Drawing only. Tests: `VehicleWheelsProfileTests`.
 
 **Rolling wheels on the map** (Screen & Alerts › *Rolling Wheels*, `DisplayConfig.RollingWheels`, `display.rollingWheels`,
 in AppSettings, on by default; the Display part of the Config frame ends with it; fork only): the tyres' tread moves as
-the wheels roll (`js/map-draw.js`). Each tyre is drawn under its picture as a cylinder seen from above
-(`rollingTyreSk`: one `drawVertices` mesh of 12 bands, the tread repeating along it, bunched and darker towards its
-ends) and the picture leaves its own tyres out (`vehicleTinted` with roll: the dark pixels in `VEH_TYRES` holes). The top of a tyre moves forward by the distance its wheel rolled (`rollDist`: each frame's
+the wheels roll (`js/map-draw.js`). With Fork Extras › *Map drawings* on, each tyre is drawn under its picture as a
+cylinder seen from above (`rollingTyreSk`: one `drawVertices` mesh of 12 bands, the tread repeating along it, bunched and
+darker towards its ends; `vehTyresDrawn`) and the picture leaves its own tyres out (`vehicleTinted` with roll: the dark
+pixels in `VEH_TYRES` holes), the setting on or off: it only says whether they roll (`vehRolling`; off, `rollMove` is
+`ROLL_STILL` and each tyre stays where it stopped). Off drew the picture's own tyres, which are not those (the tractor's
+lugs on its sides only and a dark block behind each mudguard, beside dual tyres drawn with their tread; the holes from
+row 134 took the bottom of the step on each mudguard, and the front wheel's to row 58 its mudguard's edge), so the tyres
+and the mudguards changed as it was switched (the tester, 6 Dec 2026). The top of a tyre moves forward by the distance its wheel rolled (`rollDist`: each frame's
 move taken at the wheel, so outer and steered wheels roll further in a turn, a jump of 5 m or 0.5 rad not rolled), and
 the tread is drawn at the tyre's width, so a big rear tyre's lugs pass slower than a front's. The big tyres use the
-articulated outer tyre's tread, the front wheels their own (`TREADS`); the combine's rear wheels stay as they are.
-A tester asked for it (25 Nov 2026). Tests: `RollingWheels_OnByDefault_AndForSettingsSavedBeforeIt`.
+articulated outer tyre's tread turned upside down (`flip`: a drive tyre's chevrons point the way it drives on top of the
+tyre, and that picture has them the other way; the tester, 6 Dec 2026), the front wheels their own (`TREADS`); the
+combine's rear wheels stay as they are. A tester asked for it (25 Nov 2026). Tests: `RollingWheels_OnByDefault_AndForSettingsSavedBeforeIt`.
 
 **The tractor's tail lights and brake lights** (fork only, `js/map-draw.js`): the tractor picture has its red and amber
 lights on the tyre behind each mudguard, so from above they stood in the air behind it, and over a rolling tyre they
-floated (the tester, 26 Nov 2026). They are taken out of the picture (`VEH_LIGHTS`: left out with rolling wheels, else
-painted with the tyre round them) and drawn on the mudguards' rear ends (`tailLightsSk`, `TAIL_LIGHT` in the picture's
+floated (the tester, 26 Nov 2026). They are taken out of the picture (`VEH_LIGHTS`: left out where its tyres are drawn
+under it, else painted with the tyre round them) and drawn on the mudguards' rear ends (`tailLightsSk`, `TAIL_LIGHT` in the picture's
 pixels). The red ones are brake lights (`brakeSample` on every Tick's speed, smoothed; `brakeLightsLit`): lit, with a
 glow on the ground behind, while the tractor slows down (the speed falling and 0.1 m/s under the highest of the last
 0.5 s, held 1 s after, so one tap of the simulator's speed down shows), dark at a steady speed, off as soon as it
@@ -1095,7 +1105,7 @@ for links (the balls less than 0.35 m behind the axle) the tractor keeps its own
 handrail the whole width, its beacon at the centre and a GPS antenna on a plate at each top corner (*A GPS on a trailed
 implement*, above); the pictures are made by a generator kept with the tester's files, not in the repository.
 **The seed drill's own wheels** are 1.06 m from its middle (`DRILL_WHEEL`), inside its sides, not flush with them (the
-tester, 1 Dec 2026). With *Rolling Wheels* on they are drawn again over the picture as rolling tyres
+tester, 1 Dec 2026). They are drawn again over the picture as the tractor's tyres are (still with *Rolling Wheels* off)
 (`rollingTyreSk`, `implWheelRoll`: the distance the wheel's place on the ground moved along the drill's heading, from
 the frame before only, a jump of 5 m or 0.5 rad not rolled, as the tractor's; `rollFrame` counts every frame in
 `skFrame`, the map drawn or not, so the way driven under the card drawer is not rolled in one step), and
