@@ -13,7 +13,8 @@ namespace AgOpenWeb.Models.Track;
 /// So the width is kept beside it (<see cref="Track.PassWidth"/>) and the number is read in that width: with another
 /// implement the nudge stays what it was, and the pass is the one of the new width nearest where the old one ran
 /// (guidance then takes the pass nearest the tractor, as before). A track with no width kept (a file from before it,
-/// an AgOpenGPS or ISOXML import) is read in the width in use, as before. Fork only.
+/// an AgOpenGPS or ISOXML import) is given one as the field's tracks load (<c>TrackFile.Load</c>, from
+/// <see cref="CountedWidth"/>); with none found it is read in the width in use, as before. Fork only.
 /// </summary>
 public static class TrackPassPosition
 {
@@ -43,7 +44,10 @@ public static class TrackPassPosition
     /// none (a nudge made, or nothing to tell). The track's own width when it has one. A tester's lines saved with an
     /// 8 m sprayer before the width was kept (Couto da Ribeira: 224, 96 and -104 m, 28, 12 and -13 passes) opened with a
     /// 2.956 m drill nudged -0.656, +1.408 and -0.540 m, nudges nobody made (5 Dec 2026). A number that is whole passes of
-    /// two widths is the same pass with no nudge in either: the widest is taken so the answer is one. Fork only.
+    /// two widths has no nudge in either: the width in use is taken first, else the widest of the others, so the answer
+    /// is one. Read in another of them the pass can be the next one over (a pass's centre is half a pass from its
+    /// edge: 96 m is pass 12 of 8 m, centred 100 m out, or pass 32 of 3 m, centred 97.5 m out), never a nudge, and
+    /// guidance takes the pass nearest the tractor in any case. Fork only.
     /// </summary>
     public static double CountedWidth(Track track, double widthInUse, IEnumerable<double> implementWidths)
     {
