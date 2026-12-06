@@ -94,6 +94,28 @@ public class HandTestsPageTests
     }
 
     [Test]
+    public void The_bug_report_opened_from_the_menu_is_the_test_s_being_done_never_the_test_before()
+    {
+        // Renato, tests 61 and 62 (6 Dec 2026): test 61's failed report stayed written in the panel's boxes, and test
+        // 62's Bug Report Dump step made a dump named and described as test 61.
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "hand-tests.js"));
+        var menu = File.ReadAllText(Path.Combine(WwwRoot(), "js", "app-menu.js"));
+        // The menu's own listener opens the panel; the window's, on the same button, writes its boxes.
+        Assert.That(menu, Does.Contain("document.getElementById('fm-bugreport').addEventListener('pointerdown'"));
+        Assert.That(js, Does.Contain("$('fm-bugreport').addEventListener('pointerdown', onBugReportOpened);"));
+        Assert.That(js, Does.Contain("$('br-submit').addEventListener('pointerdown', onBugReportMade);"));
+        // While a test is being done: its own report, at the step it is on; with none, a report already made is cleared;
+        // words the operator typed are left alone.
+        Assert.That(js, Does.Contain("if (!boxesAreOurs()) return;"));
+        Assert.That(js, Does.Contain("if (run) writeReport(reportText(test(run.id), run, false));"));
+        Assert.That(js, Does.Contain("else if (written && written.made) writeReport({ title: '', desc: '' });"));
+        // A sentence added to the description of a report made is part of it: the next test's report takes its place.
+        Assert.That(js, Does.Contain("if (written && b.title === written.title) written = { title: b.title, desc: b.desc, made: true };"));
+        // The failed test's report goes through the same writer, so the next opening knows it.
+        Assert.That(js, Does.Contain("writeReport(reportText(t, run, true));"));
+    }
+
+    [Test]
     public void Every_command_the_window_sends_is_one_the_host_takes()
     {
         var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "hand-tests.js"));
