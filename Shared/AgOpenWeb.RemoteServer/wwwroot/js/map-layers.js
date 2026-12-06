@@ -401,10 +401,21 @@ function coverageWork() {
 // pointing north (or east), so a pass driven either way gives the same tile. The point is moved a whole number of
 // passes to the pass nearest the line's reference (the active track's first point), so it is the same whatever pass
 // is in use: a tile two passes wide (rolled) swapped the shades of every pass painted when the line moved a pass over.
+// The frame is made again with another pass width too (the tool's width or overlap changed, the pass the same), and
+// the way each pass was driven (covWay, covShift) is let go with another field, line or pass width (Sourcery on fork
+// #579, #580): kept, the last field's shades and windrows were laid on the next one until the tool ran along a pass.
+let _covWorkPw = null, _covWorkKey = null;
 function coverageWorkFrame() {
   const tp = scene && scene.toolPass, name = tick && tick.activeTrackName;
-  if (tp && tp.length >= 2 && (tp !== _covWorkPass || name !== _covWorkTrack)) {
-    _covWorkPass = tp; _covWorkTrack = name;
+  const pw0 = toolWidthM() - ((config && config.tool && config.tool.overlap) || 0), pw = Number.isFinite(pw0) ? pw0 : 0;
+  const key = ((scene && scene.fieldName) || '') + '\n' + (name || '') + '\n' + pw;
+  if (key !== _covWorkKey) {
+    _covWorkKey = key;
+    for (const w in covWay) delete covWay[w];
+    covShift.n = 0;
+  }
+  if (tp && tp.length >= 2 && (tp !== _covWorkPass || name !== _covWorkTrack || pw !== _covWorkPw)) {
+    _covWorkPass = tp; _covWorkTrack = name; _covWorkPw = pw;
     const a = tp[0];
     let b = tp[tp.length - 1];
     if (tp.length > 2) { let far = -1; for (const q of tp) { const d = (q.e - a.e) ** 2 + (q.n - a.n) ** 2; if (d > far) { far = d; b = q; } } }
@@ -415,7 +426,6 @@ function coverageWorkFrame() {
       if (dN < -1e-9 || (Math.abs(dN) <= 1e-9 && dE < 0)) { dE = -dE; dN = -dN; }
       let e = a.e, n = a.n;
       const ref = name && scene.tracks && scene.tracks.find(t => t.name === name);
-      const pw = toolWidthM() - ((config && config.tool && config.tool.overlap) || 0);
       let passes = 0;
       if (ref && ref.points.length && pw > 0.05) {
         const r = ref.points[0], k = Math.round(((r.e - e) * dN - (r.n - n) * dE) / pw);
@@ -436,11 +446,12 @@ function coverageWorkFrame() {
 // so passes driven the same way side by side take the shade or windrow of their order.
 // A plough or a mower conditioner works on the side of the ground still to work (the host moves its sections,
 // ImplementWorkSide): every pass's strip lies that far across its line, the same way in the field, so the tile goes with
-// it (m, + right of the frame's direction). Taken while the tool runs along a pass, not in a turn, and kept (fork only).
+// it (m, + right of the frame's direction). Taken while the tool runs along a pass, not in a turn nor in reverse (its
+// heading is then the opposite of the way it goes), and kept (fork only).
 const covShift = { n: 0 };
 function coverageWorkShift(f) {
   const t = tick && tick.tool, k = tick, tl = config && config.tool;
-  if (t && k && tl && !(k.op && k.op.executing) && Number.isFinite(t.heading)) {
+  if (t && k && tl && !(k.op && (k.op.executing || k.op.reverse)) && Number.isFinite(t.heading)) {
     const along = Math.sin(t.heading) * f.dE + Math.cos(t.heading) * f.dN;
     if (Math.abs(along) > 0.9) covShift.n = (implSectionsMiddle(tl) - (tl.offset || 0)) * Math.sign(along);
   }
@@ -449,7 +460,7 @@ function coverageWorkShift(f) {
 const covWay = {};
 function coverageWayFlip(f, way) {
   const t = tick && tick.tool, k = tick;
-  if (t && k && k.pose && Math.abs(k.pose.speed || 0) > 0.3 && !(k.op && k.op.executing) && Number.isFinite(t.heading)) {
+  if (t && k && k.pose && Math.abs(k.pose.speed || 0) > 0.3 && !(k.op && (k.op.executing || k.op.reverse)) && Number.isFinite(t.heading)) {
     const along = Math.sin(t.heading) * f.dE + Math.cos(t.heading) * f.dN;
     if (Math.abs(along) > 0.9) {
       const even = Math.abs(f.passes || 0) % 2 === 0;  // the tool's pass the tile's first (its windrow on its right edge)
