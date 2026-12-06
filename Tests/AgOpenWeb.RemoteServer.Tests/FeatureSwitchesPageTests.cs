@@ -19,9 +19,11 @@ public class FeatureSwitchesPageTests
     [Test]
     public void Hello_carries_the_features_after_the_client_id()
     {
+        // Type, the id's length (i32) and its 3 bytes, then the features (the host's build after them:
+        // HostBuildReloadTests).
         var f = WireCodec.EncodeHello("abc", SwitchedFeature.WebCards | SwitchedFeature.AgShare);
-        Assert.That(f[^1], Is.EqualTo(6), "the last byte: web cards 2 + AgShare 4");
-        Assert.That(WireCodec.EncodeHello("abc", SwitchedFeature.None)[^1], Is.Zero);
+        Assert.That(f[1 + 4 + 3], Is.EqualTo(6), "web cards 2 + AgShare 4");
+        Assert.That(WireCodec.EncodeHello("abc", SwitchedFeature.None)[1 + 4 + 3], Is.Zero);
     }
 
     [Test]

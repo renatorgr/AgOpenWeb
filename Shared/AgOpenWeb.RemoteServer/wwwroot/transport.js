@@ -50,6 +50,18 @@ window.RemoteTransport = {
     const pageId = Math.random().toString(36).slice(2, 8), loadedAt = Date.now();
     const notes = [];
     let links = 0, watchAt = Date.now(), frozenAt = 0;
+
+    // The host's build, from the first Hello (fork only). The host serves the page it was built with, so a
+    // link that comes back to another build is a page left open over an update of the host: its frames
+    // may have fields this page does not read, and read at the wrong places they draw a wrong field or
+    // fail. The page says so in the host's log and loads itself again, reading nothing more from that link.
+    let hostBuild = null, reloading = false;
+    function reloadForBuild(build) {
+      reloading = true; stopped = true;
+      note(`the host is another build (${(hostBuild || 'none').slice(0, 8)} -> ${(build || 'none').slice(0, 8)}): the page loads itself again`);
+      try { ws && ws.close(); } catch (err) { /* already closing */ }
+      location.reload();
+    }
     function note(what) {
       notes.push({ at: Date.now(), what });
       if (notes.length > 30) notes.shift();
@@ -486,6 +498,9 @@ window.RemoteTransport = {
         }
         case TYPE.HELLO: {
           const clientId = str(), features = u8(); // features: SwitchedFeature bits (VT 1, web cards 2, AgShare 4)
+          const build = o < dv.byteLength ? str() : ''; // the host's build (WireCodec.BuildId); none from an older host
+          if (hostBuild !== null && build !== hostBuild) { reloadForBuild(build); return; }
+          hostBuild = build;
           handlers.onHello && handlers.onHello(clientId, features);
           break;
         }
@@ -709,7 +724,7 @@ window.RemoteTransport = {
         flushNotes();
       };
       sock.onmessage = e => {
-        if (ws !== sock) return;
+        if (ws !== sock || reloading) return;
         const gap = Date.now() - lastFrameAt;
         // Over the host's deadman (1.5 s), short of giving the link up: the host may have taken
         // control away though the page never lost the link.
