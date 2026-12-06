@@ -68,9 +68,11 @@ const WebCards = (() => {
       isOpen: () => cards.includes(c),
       fit(w, h) {
         if (w == null) { applySize(); return; }
+        // The width first: the header and the hint wrap by it (fork), so their heights are read after it.
+        card.style.setProperty('--ww', Math.floor(w - 2) + 'px');
         const hdr = card.querySelector('.chart-hdr').offsetHeight || 30;
         const hint = card.querySelector('.web-hint').offsetHeight;
-        card.style.setProperty('--ww', Math.floor(w - 2) + 'px'); card.style.setProperty('--wh', Math.floor(h - hdr - hint - 2) + 'px');
+        card.style.setProperty('--wh', Math.floor(h - hdr - hint - 2) + 'px');
       },
     });
 
