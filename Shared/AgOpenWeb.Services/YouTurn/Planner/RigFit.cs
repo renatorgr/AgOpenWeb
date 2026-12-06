@@ -71,7 +71,7 @@ public sealed class RigFit
     public RigState Start(Vec3 pose)
     {
         if (!_trailed) return new RigState(0, 0, 0, 0, pose.Heading, pose.Heading);
-        double sin = Math.Sin(pose.Heading), cos = Math.Cos(pose.Heading);
+        double sin = PlannerMath.Sin(pose.Heading), cos = PlannerMath.Cos(pose.Heading);
         double e = pose.Easting + sin * _tool.AttachX, n = pose.Northing + cos * _tool.AttachX;
         double tankE = e, tankN = n;
         if (_tank) { tankE = e - sin * _tool.TankTrailingHitchLength; tankN = n - cos * _tool.TankTrailingHitchLength; }
@@ -83,30 +83,30 @@ public sealed class RigFit
     public RigState Step(in RigState before, Vec3 pose)
     {
         if (!_trailed) return new RigState(0, 0, 0, 0, pose.Heading, pose.Heading);
-        double e = pose.Easting + Math.Sin(pose.Heading) * _tool.AttachX, n = pose.Northing + Math.Cos(pose.Heading) * _tool.AttachX;
+        double e = pose.Easting + PlannerMath.Sin(pose.Heading) * _tool.AttachX, n = pose.Northing + PlannerMath.Cos(pose.Heading) * _tool.AttachX;
         double tankHeading = pose.Heading, tankE = e, tankN = n;
         if (_tank)
         {
             tankHeading = Towards(before.TankE, before.TankN, e, n, pose.Heading);
-            tankE = e - Math.Sin(tankHeading) * _tool.TankTrailingHitchLength;
-            tankN = n - Math.Cos(tankHeading) * _tool.TankTrailingHitchLength;
+            tankE = e - PlannerMath.Sin(tankHeading) * _tool.TankTrailingHitchLength;
+            tankN = n - PlannerMath.Cos(tankHeading) * _tool.TankTrailingHitchLength;
         }
         double toolHeading = Towards(before.PivotE, before.PivotN, tankE, tankN, tankHeading);
-        return new RigState(tankE - Math.Sin(toolHeading) * _tool.TrailingHitchLength, tankN - Math.Cos(toolHeading) * _tool.TrailingHitchLength,
+        return new RigState(tankE - PlannerMath.Sin(toolHeading) * _tool.TrailingHitchLength, tankN - PlannerMath.Cos(toolHeading) * _tool.TrailingHitchLength,
             tankE, tankN, toolHeading, tankHeading);
     }
 
     private static double Towards(double fromE, double fromN, double toE, double toN, double otherwise)
     {
         double de = toE - fromE, dn = toN - fromN;
-        return Math.Abs(de) < 1e-9 && Math.Abs(dn) < 1e-9 ? otherwise : Math.Atan2(de, dn);
+        return Math.Abs(de) < 1e-9 && Math.Abs(dn) < 1e-9 ? otherwise : PlannerMath.Atan2(de, dn);
     }
 
     /// <summary>The implement on the ground with the tractor at <paramref name="pose"/>.</summary>
     public RigFootprint Footprint(Vec3 pose, in RigState state)
     {
         double heading = _trailed ? state.ToolHeading : pose.Heading;
-        double sin = Math.Sin(heading), cos = Math.Cos(heading);
+        double sin = PlannerMath.Sin(heading), cos = PlannerMath.Cos(heading);
         // What the body hangs on, and the middle of the line it works.
         double atE, atN, workE, workN;
         if (_trailed)
@@ -116,8 +116,8 @@ public sealed class RigFit
         }
         else
         {
-            atE = workE = pose.Easting + Math.Sin(pose.Heading) * _tool.AttachX;
-            atN = workN = pose.Northing + Math.Cos(pose.Heading) * _tool.AttachX;
+            atE = workE = pose.Easting + PlannerMath.Sin(pose.Heading) * _tool.AttachX;
+            atN = workN = pose.Northing + PlannerMath.Cos(pose.Heading) * _tool.AttachX;
         }
         // A metre to the tool's right is (cos, -sin).
         double sideE = cos * _tool.Offset, sideN = -sin * _tool.Offset, halfE = cos * _tool.Width / 2, halfN = -sin * _tool.Width / 2;
@@ -130,12 +130,16 @@ public sealed class RigFit
             new Vec2(workE - halfE, workN - halfN), new Vec2(workE + halfE, workN + halfN));
     }
 
-    /// <summary>May the rig be at this pose in a turn: the tractor and the implement.</summary>
-    public bool FitsInTurn(Vec3 pose, in RigState state) =>
-        TractorFitsInTurn(pose) && ImplementKeeps(pose, state, _hard ? _fromBoundary : double.NegativeInfinity, _fromBoundary);
+    /// <summary>May the rig be at this pose in a turn: the tractor and the implement.
+    /// <paramref name="give"/> is how much short of the U-turn distance a reading may be: a turn is
+    /// laid out on distances read from a grid, and one that begins or lands exactly on the turn line
+    /// reads a few centimetres either side of it.</summary>
+    public bool FitsInTurn(Vec3 pose, in RigState state, double give = 0) =>
+        TractorFitsInTurn(pose, give)
+        && ImplementKeeps(pose, state, _hard ? _fromBoundary - give : double.NegativeInfinity, _fromBoundary - give);
 
     /// <summary>The tractor alone: the U-turn distance from the fence and from every obstacle.</summary>
-    public bool TractorFitsInTurn(Vec3 pose) => _area.Clearance(pose.Easting, pose.Northing) >= _fromBoundary;
+    public bool TractorFitsInTurn(Vec3 pose, double give = 0) => _area.Clearance(pose.Easting, pose.Northing) >= _fromBoundary - give;
 
     /// <summary>
     /// Whether every edge of the implement is at least <paramref name="fromFence"/> metres inside
