@@ -1493,7 +1493,8 @@ let implementStrip = { half: 1.0, ahead: 0 }; // the strip's half depth and its 
 // The implement's colour (Tool > Type > Colour on the map, tool.pictureColor 0xRRGGBB, red by default; fork only): while a
 // picture drawn from shapes is drawn, its paint (the reds, greens and yellows of IC) is drawn in that colour and its
 // darker parts in a darker shade of it (ip). Tyres, discs, tines, tanks and frames in grey keep theirs. The pictures
-// from photos (the seed drill, the front sprayer) keep their colours; a combine's header takes it (headerFrameSk).
+// from photos (the seed drill, the front sprayer) keep their colours; a combine's header takes it, or the combine's
+// colour while it is left red (headerColour).
 const IMPL_DEFAULT_COLOUR = 0xC8322B; // ToolConfig.DefaultPictureColor
 let implRecolour = null;
 function implColour(tl) {
@@ -1631,7 +1632,7 @@ function frontSprayerPictureSk(canvas, tl, veh) {
 }
 // A combine's header at the working point (Vehicle > Front hitch + Tool > Hitch to working point), as wide
 // as the tool, drawn here rather than from a picture: headers come in every width and the dividers and
-// snouts keep their size. Its frame takes the implement's colour (implColour), and a feeder
+// snouts keep their size. Its frame takes the implement's colour or the combine's (headerColour), and a feeder
 // house joins it to the combine's body (the harvester picture's front, 1.5 wheelbases ahead of the pivot).
 // Metres, the cutter bar (grain) or the stalk rolls (maize) on y = 0, +y forward.
 const hdrPaints = {};
@@ -1673,9 +1674,16 @@ function hdrPoly(canvas, pts, fill, line) {
 // house is drawn from there to the header, so a header set further out is still on the combine: it was drawn from 1.5
 // wheelbases, past the picture's front, and the header floated ahead of the combine (a tester, 6 Dec 2026).
 const HARVESTER_FRONT = 1.5 * (1 - 2 * 66 / 256);
+// A header's colour. Makers paint their headers as their combines (a Claas header green, a New Holland one yellow), so
+// a header left in the implement's red (IMPL_DEFAULT_COLOUR) is drawn in the combine's colour, Vehicle › Machine brand
+// (asked 6 Dec 2026). A colour picked for it, a header of another make, is kept; a combine with no brand keeps the red.
+function headerColour(tl, veh) {
+  const c = implColour(tl), v = veh && typeof veh.color === 'number' ? veh.color & 0xFFFFFF : 0xFFFFFF;
+  return c === IMPL_DEFAULT_COLOUR && v !== 0xFFFFFF ? v : c;
+}
 // The header's frame, its auger and the feeder house: shared by both headers. Returns the paints.
 function headerFrameSk(canvas, tl, veh, w, back) {
-  const frame = implColour(tl);
+  const frame = headerColour(tl, veh);
   const P = {
     frame: hdrPaint('frame', frame), dark: hdrPaint('dark', hdrShade(frame, 0.55)),
     lightRgb: hdrShade(frame, 1.3), steel: hdrPaint('steel', 0x4A4A4A),
@@ -2726,7 +2734,8 @@ function planterTrailedPictureSk(canvas, tl, veh) {
 // The implement pictures, one row each (ToolPicture in ToolConfig.cs): the tool type it is made for (0 front,
 // 1 rear, 2 TBT, 3 trailing), the vehicle types it goes on (0 tractor, 1 harvester, 2 articulated), how it is
 // drawn, and its name and note in Tool > Type > Picture on the map, whose list shows the pictures of the tool
-// and vehicle type chosen (photo: drawn from photos, it keeps its colours; work: the texture of the painted area,
+// and vehicle type chosen (photo: drawn from photos, it keeps its colours; header: a combine's header, in the combine's
+// colour while its own is left red, headerColour; work: the texture of the painted area,
 // WORK_TEXTURES in js/work-textures.js, null for none yet). A combine carries only its header; an articulated tractor pulls big implements, the
 // trailed disc harrow, the ploughs, the four-rotor rake, the air seeders and the trailed planter only so far (a tester, 24 and 25 Nov 2026). A new picture: a ToolPicture value, its icons or draw
 // function (returning the section strip) and a row here. swathSide: a rake that lays its swath to one side of it (its
@@ -2739,12 +2748,12 @@ const IMPLEMENT_PICTURES = [
   { id: 2, type: 0, vehicles: [0], work: 'sprayed', draw: frontSprayerPictureSk, photo: true,
     name: () => tr('Front sprayer boom (8 m) + rear tank (600 L)'),
     hint: () => tr('The boom at the working point, its tank on the rear lower links (Vehicle rear 3-point hitch), drawn to scale.') },
-  { id: 3, type: 0, vehicles: [1], work: null, draw: grainHeaderPictureSk,
+  { id: 3, type: 0, vehicles: [1], work: null, draw: grainHeaderPictureSk, header: true,
     name: () => tr('Grain header (reel)'),
-    hint: () => tr('The cutter bar at the working point, as wide as the tool, in the implement\'s colour.') },
-  { id: 4, type: 0, vehicles: [1], work: null, draw: maizeHeaderPictureSk,
+    hint: () => tr('The cutter bar at the working point, as wide as the tool, in the colour picked below.') },
+  { id: 4, type: 0, vehicles: [1], work: null, draw: maizeHeaderPictureSk, header: true,
     name: () => tr('Maize header (a row unit every 75 cm)'),
-    hint: () => tr('The stalk rolls at the working point, as wide as the tool, in the implement\'s colour.') },
+    hint: () => tr('The stalk rolls at the working point, as wide as the tool, in the colour picked below.') },
   { id: 5, type: 3, vehicles: [0], work: 'manure', draw: manureSpreaderPictureSk,
     name: () => tr('Manure spreader, one axle'),
     hint: () => tr('On the drawbar pin (Vehicle hitch), its axle Trailing hitch behind it, the beaters on the working line; spreads as wide as the tool.') },
