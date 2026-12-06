@@ -122,6 +122,40 @@ public class FrontToolPathOnMapTests
         Assert.That(projector.SceneFingerprint(), Is.Not.EqualTo(before), "no longer a front implement");
     }
 
+    // Fork Extras › Map drawings off: the paths are drawn as planned, for the pivot, as official
+    // draws them; switching it draws a path already on the map again.
+    [Test]
+    public void Switched_off_the_paths_are_drawn_as_planned_for_the_pivot()
+    {
+        var (projector, state, config) = Make("front");
+        config.Tool.Offset = 0.5;
+        state.YouTurn.TurnPath = North();
+        state.Operation.LineEntryPath = North();
+        long on = projector.SceneFingerprint();
+
+        config.ForkExtras.Off = ForkExtra.MapDrawings;
+        Assert.That(projector.SceneFingerprint(), Is.Not.EqualTo(on), "the Scene is sent again when it is switched off");
+        var scene = projector.BuildScene(1);
+        Assert.That(scene.UTurnPath!.Select(p => (p.E, p.N)), Is.EqualTo(North().Select(p => (p.Easting, p.Northing))));
+        Assert.That(scene.EntryPath!.Select(p => (p.E, p.N)), Is.EqualTo(North().Select(p => (p.Easting, p.Northing))));
+
+        config.ForkExtras.Off = ForkExtra.None; // switched on again
+        Assert.That(projector.SceneFingerprint(), Is.EqualTo(on), "and when it is switched on again");
+        var drawn = projector.BuildScene(1).UTurnPath!;
+        Assert.That(drawn[0].N, Is.EqualTo(Reach).Within(1e-9), "at the implement again");
+        Assert.That(drawn.All(p => System.Math.Abs(p.E - 2.5) < 1e-9));
+    }
+
+    [Test]
+    public void Another_extra_switched_off_leaves_the_paths_where_the_implement_goes()
+    {
+        var (projector, state, config) = Make("front");
+        state.YouTurn.TurnPath = North();
+
+        config.ForkExtras.Off = ForkExtra.FieldTools | ForkExtra.BugReport;
+        Assert.That(projector.BuildScene(1).UTurnPath![0].N, Is.EqualTo(Reach).Within(1e-9));
+    }
+
     [Test]
     public void The_way_to_a_recorded_path_is_drawn_as_it_is()
     {

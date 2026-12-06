@@ -104,9 +104,11 @@ public enum ForkExtra : uint
     /// The fork's map drawings: the implement's picture (<c>ToolConfig.Picture</c>) and its colour, the painted area's
     /// texture (<c>ToolConfig.PaintedArea</c>), the vehicle's colour (<c>VehicleConfig.Color</c>), dual wheels
     /// (<c>VehicleConfig.DualWheels</c>), rolling wheels (<c>DisplayConfig.RollingWheels</c>), the tractor's tail and
-    /// brake lights on its mudguards and the 3-point links drawn to an implement's pins. Off, as official draws the map:
-    /// the section bars, the plain coverage colour and the vehicle pictures as they are. The page only (nothing the host
-    /// does changes); the settings are hidden and kept.
+    /// brake lights on its mudguards, the 3-point links drawn to an implement's pins, and the green path of a U-turn and
+    /// of a way onto a pass drawn where a front or a trailed implement goes. Off, as official draws the map: the section
+    /// bars, the plain coverage colour, the vehicle pictures as they are and those paths as planned, for the tractor. The
+    /// page's doors, and one on the host for the paths (<c>SceneProjector.WhereTheToolGoes</c>: drawing only, nothing
+    /// steered or checked changes); the settings are hidden and kept.
     /// </summary>
     MapDrawings = 262144,
     /// <summary>
