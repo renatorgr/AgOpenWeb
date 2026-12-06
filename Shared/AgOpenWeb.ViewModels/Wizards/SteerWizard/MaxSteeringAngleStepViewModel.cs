@@ -310,6 +310,9 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             _pushNow = null;
             if (rightPush.WrongWay)
             {
+                // The reading that stopped it, in the log as well as the history (Sourcery on fork #287).
+                LogLines(FormattableString.Invariant(
+                    $"Readings: start {startAngle:F1}°, pushed right the wheels went the wrong way, to {rightPush.Angle:F1}°."));
                 wrongWay = true;
                 Phase = MaxSteeringAnglePhase.WaitingToStart;
                 Progress = 0;
@@ -331,6 +334,8 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             _pushNow = null;
             if (leftPush.WrongWay)
             {
+                LogLines(FormattableString.Invariant(
+                    $"Readings: start {startAngle:F1}°, pushed right to {rightPush.Angle:F1}°, pushed left the wheels went the wrong way, to {leftPush.Angle:F1}°."));
                 wrongWay = true;
                 Phase = MaxSteeringAnglePhase.WaitingToStart;
                 Progress = 0;
@@ -399,6 +404,8 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             CalibrationCompleted = true;
             TestDone = true;
             Phase = MaxSteeringAnglePhase.Complete;
+            // With a point whatever the computer's language: it is in the log too, and a bug report's numbers are read
+            // with a point (Sourcery on fork #287).
             PhaseResult = FormattableString.Invariant(
                 $"Right max: {DetectedMaxAngleRight:F1}\nLeft max: {DetectedMaxAngleLeft:F1}\nMax steer angle (raw WAS): {MaxSteerAngle}");
             kept = true;

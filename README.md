@@ -354,7 +354,7 @@ The same line again within 30 s is written once.
 - each gain tried;
 - the locks reached.
 
-So a bug report holds the numbers without a screenshot of each result.
+So a bug report holds the numbers without a screenshot of each result, with a point for decimals whatever the computer's language, and the readings of a push that went the wrong way too.
 
 **Network links in the log.** The log names the computer's network links and their addresses when AgOpenWeb starts and each time they change ("[Network] links now: Ethernet 192.168.5.10/24 (were: ...)"). So a bug report says which link dropped when the modules' data stopped and came back.
 

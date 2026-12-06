@@ -2534,7 +2534,10 @@ tried) are in a Bug Report Dump. Tune steering also logs its start (wheel angle,
 the stop the tractor has) and, when a run is stopped, what it had measured by then; the max angle test logs the
 start angle with the two pushes. Before this a dump showed only `[Steer settings]` changes, and reading a tractor
 run (18 Nov 2026) needed a screenshot of each result and the tester's typed readings. A new result text of these
-steps needs nothing more: it is logged when `PhaseResult` changes.
+steps needs nothing more: it is logged when `PhaseResult` changes. After Sourcery's review of fork #287 (6 Dec 2026): the log is
+best-effort (`LogLines` catches a log that throws, line by line: the stop check's start, logged before its `try`, left the
+step running), a push the wrong way writes the readings found so far before the step returns, and the maximum angle's
+result and its refusals are written with a point whatever the computer's language (`CultureInfo.InvariantCulture`).
 
 ## Steer wizard: wheels that stop short of a lock
 The *Maximum Steering Angle* step (`MaxSteeringAngleStepViewModel`) takes no reading under 20° either side as the
