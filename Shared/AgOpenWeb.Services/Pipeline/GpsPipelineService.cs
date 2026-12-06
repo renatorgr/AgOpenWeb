@@ -576,6 +576,10 @@ public sealed class GpsPipelineService : IGpsPipelineService
     private int _droppedWhileBusy;
     private TimeSpan? _planningBudget; // this cycle's time for the U-turn search (ProcessCycle)
 
+    /// <summary>The last cycle's time for the U-turn search (the tests): a live cycle's is
+    /// <see cref="YouTurnStateMachine.LiveCyclePlanningBudget"/>, a synchronous cycle and the time-lapse have none.</summary>
+    internal TimeSpan? LastCyclePlanningBudget => _planningBudget;
+
     private void OnGpsDataUpdated(object? sender, GpsData data)
     {
         if (SynchronousMode)

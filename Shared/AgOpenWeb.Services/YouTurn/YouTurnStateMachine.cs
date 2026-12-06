@@ -2115,7 +2115,7 @@ public sealed class YouTurnStateMachine
 
     private enum Search { Turn, NoTurn, OutOfTime }
 
-    private int _ticks;                 // Tick calls, to tell the very next cycle
+    private int _ticks;                 // GPS cycles (Tick and CycleWithoutTick), to tell the very next one
     private long _searchStartedAt;      // Stopwatch timestamp of this cycle's search
     private TimeSpan? _searchBudget;
     private bool _searchBuilt;          // a turn was built in this cycle's search
@@ -2138,6 +2138,14 @@ public sealed class YouTurnStateMachine
     private YouTurnCreationService.TurnPathResult? _nearCropPlanned;
     private (EndTried End, int? Pass, bool Left, double Offset) _pendingBuildFor;
     private int _pendingBuildTick;
+
+    /// <summary>
+    /// A GPS cycle in which <see cref="Tick"/> is not run (AutoSteer off, U-turns off, no line, a way onto
+    /// the pass driven) is a cycle too: a search or a build stopped in the cycle before is not gone on
+    /// with after it. Counted by Tick alone, a search stopped before AutoSteer went off went on with what
+    /// it had found when it came on again, wherever the tractor had been driven since (Sourcery on fork #324).
+    /// </summary>
+    public void CycleWithoutTick() => _ticks++;
 
     /// <summary>This cycle's search stopped and goes on in the next (<see cref="GoOnNextCycle"/>).</summary>
     private bool SearchGoesOnNextCycle => _searchStopped is { } stopped && stopped.Tick == _ticks;
