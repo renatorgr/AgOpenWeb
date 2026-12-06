@@ -653,6 +653,18 @@ logged). It read into 1024 bytes and took each piece as a command of its own, so
 commands: an outer boundary of 325 points sent as *Draw on map* sends it became 68 points, 1.36 ha
 for 13.24 (Couto da Ribeira, 21 Nov 2026). Tests: `WebSocketHubTests`.
 
+**A page left open over an update of the host** (fork only; Sourcery on fork #60): the host serves the page it was
+built with, but a tab left open while the host is updated (a restart with a new build, a tablet's browser on another
+machine's host) connects again with the old page, which reads a frame given a new field at the wrong places: a wrong
+field drawn, or every frame of that kind failing. The Hello frame ends with the host's build (`WireCodec.BuildId`: the
+module version id of `AgOpenWeb.RemoteServer`, which holds the page and the wire codec; the build is deterministic, so
+the same sources give the same id and a restart of the same build changes nothing), and `transport.js` keeps the build
+of the first Hello: a link that comes back to another build (or to a host from before the build was sent) says so in
+the host's log (`diag.page`), reads nothing more from that link and loads the page again (`reloadForBuild`). A page
+from before this does not do it, so the first update after it still needs a reload by hand. A field added to a frame
+still goes last, for that update. Tests: `HostBuildReloadTests` (the page's `transport.js` run in node on the frames
+`WireCodec` writes).
+
 ### The Vehicle & Tool picker's lists
 The picker's lists (`fillHubList`, `refreshHub` in `js/wizards.js`) start on the profiles in use each time it opens, and
 go to the one in use again when it changes while it is open (a profiles frame: another screen, a hand test's setup, New, a

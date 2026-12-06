@@ -1141,13 +1141,25 @@ public static class WireCodec
     // Sent once per connection so the client learns its own id (to compare against
     // ControlState.HolderId and know whether it holds actuation authority), then the features
     // this host runs of those that can be switched off (SwitchedFeature bits: the page shows only these).
-    public static byte[] EncodeHello(string clientId, AgOpenWeb.Models.SwitchedFeature features)
+    /// <summary>
+    /// The build this host runs, as the page is told it in the Hello frame: the module version id of this
+    /// assembly, which holds the web client (wwwroot is embedded in it) and the wire codec. The build is
+    /// deterministic, so the same sources give the same id and any change to the page or a frame gives
+    /// another. A page left open while the host is updated (a tab over a restart) reloads when its link
+    /// comes back to another build (transport.js), before it reads a frame it does not know (fork only).
+    /// </summary>
+    public static readonly string BuildId = typeof(WireCodec).Assembly.ManifestModule.ModuleVersionId.ToString("N");
+
+    /// <summary>The Hello frame: the client's id, the switched features the host runs, then the host's
+    /// build (<see cref="BuildId"/>, last: a page from before it reads the first two and stops).</summary>
+    public static byte[] EncodeHello(string clientId, AgOpenWeb.Models.SwitchedFeature features, string? build = null)
     {
         using var ms = new MemoryStream();
         using var w = new BinaryWriter(ms);
         w.Write(Hello);
         WriteStr(w, clientId);
         w.Write((byte)features);
+        WriteStr(w, build ?? BuildId);
         return ms.ToArray();
     }
 
