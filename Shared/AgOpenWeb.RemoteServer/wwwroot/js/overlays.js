@@ -501,6 +501,7 @@ const AREA_DOUBLE_TAP_MS = 500, AREA_DOUBLE_TAP_PX = 32;
 let areaDraw = false;   // tapping the corners of an area
 let areaPts = [];       // [{e,n}] corners so far (the preview; the host has the area once it has 3)
 let areaLastTap = null; // { t, e, n }: to see a double tap
+let areaKept = null;    // the area the host had when this drawing started ([{e,n}], or null): put back unless finished
 const AP = {
   panel: document.getElementById('area-panel'), inside: document.getElementById('ap-inside'),
   left: document.getElementById('ap-left'), time: document.getElementById('ap-time'),
@@ -514,12 +515,25 @@ function setAreaHint() {
     ? tr('Tap the corners of the area — double-tap the last one to close it')
     : tr('Area: {n} corners — double-tap or Finish to close it', { n: areaPts.length });
 }
-function sendArea() {
-  transport.send('area.select|' + areaPts.map(p => p.e.toFixed(2) + ',' + p.n.toFixed(2)).join(';'));
+function sendArea(pts = areaPts) {
+  transport.send('area.select|' + pts.map(p => p.e.toFixed(2) + ',' + p.n.toFixed(2)).join(';'));
+}
+// The area the host had before this drawing back on the host (none: cleared). A redraw sends each outline from its
+// third corner, so cancelled, or undone below three corners, it had taken the area away (Sourcery on fork #327).
+function sendKeptArea() {
+  if (areaKept) sendArea(areaKept); else transport.send('area.clear');
 }
 function startAreaDraw() {
   if (!scene || !scene.hasField) return;
+  // Another drawing on the map has the bar's buttons and Escape first, so the area is not started over it: both
+  // stayed on, the area's corners taken and its buttons working the other drawing (Sourcery on fork #327).
+  if (abFlow || satBnd || hlFlow || editSession || polyDraw) {
+    showToast(tr('Finish or cancel the drawing on the map first'));
+    return;
+  }
   if (mapTap) endMapTap();
+  const sel = scene.areaSelection;
+  areaKept = sel && sel.length >= 3 ? sel.map(p => ({ e: p.e, n: p.n })) : null;
   FC.card.style.display = 'none';
   areaDraw = true; areaPts = []; areaLastTap = null;
   showAbBar(false, true, true);           // Undo + Finish + Cancel
@@ -545,7 +559,7 @@ function areaTap(e, n, t) {
 function areaUndo() {
   if (!areaPts.length) return;
   areaPts.pop(); areaLastTap = null;
-  if (areaPts.length >= 3) sendArea(); else transport.send('area.clear');
+  if (areaPts.length >= 3) sendArea(); else sendKeptArea();
   setAreaHint();
 }
 function areaFinish() {
@@ -553,9 +567,9 @@ function areaFinish() {
   sendArea();
   endAreaDraw();
 }
-function areaCancel() { transport.send('area.clear'); endAreaDraw(); }
+function areaCancel() { sendKeptArea(); endAreaDraw(); }
 function endAreaDraw() {
-  areaDraw = false; areaPts = []; areaLastTap = null;
+  areaDraw = false; areaPts = []; areaLastTap = null; areaKept = null;
   drawBar.classList.remove('show'); endMapTap(); hintEl.classList.remove('show');
   renderAreaPanel();
 }
@@ -578,7 +592,8 @@ AP.panel.addEventListener('pointerdown', e => e.stopPropagation());
 document.getElementById('ap-redraw').addEventListener('pointerdown', e => { e.preventDefault(); startAreaDraw(); });
 document.getElementById('ap-close').addEventListener('pointerdown', e => {
   e.preventDefault();
-  if (areaDraw) areaCancel(); else transport.send('area.clear');
+  if (areaDraw) endAreaDraw(); // Close: no area, the one before a redraw neither
+  transport.send('area.clear');
 });
 function renderFieldCard() {
   if (FC.card.style.display !== 'block') return;

@@ -77,6 +77,16 @@ public static class JobJsonService
     /// </summary>
     public static void Save(Job job, string fieldDirectory)
     {
+        lock (FileGate) SaveOne(job, fieldDirectory);
+    }
+
+    // One job.json read or written at a time in the process: the coverage autosave saves the job from its worker
+    // (fork) while the host loop can save it (a job ended or suspended) or read it (the jobs list), and two writes of
+    // one file at once could leave the end of one after the other, or a read take half of one (Sourcery on fork #326).
+    private static readonly object FileGate = new();
+
+    private static void SaveOne(Job job, string fieldDirectory)
+    {
         if (string.IsNullOrWhiteSpace(fieldDirectory))
             throw new ArgumentException("fieldDirectory must be set", nameof(fieldDirectory));
         if (string.IsNullOrWhiteSpace(job.TaskName))
@@ -126,9 +136,12 @@ public static class JobJsonService
     public static Job? Load(string fieldDirectory, string taskName)
     {
         var path = JobFilePath(fieldDirectory, taskName);
-        if (!File.Exists(path)) return null;
-
-        var json = File.ReadAllText(path);
+        string json;
+        lock (FileGate)
+        {
+            if (!File.Exists(path)) return null;
+            json = File.ReadAllText(path);
+        }
         var dto = JsonSerializer.Deserialize<JobDto>(json, SerializerOptions)
                   ?? throw new InvalidDataException($"job.json at {path} deserialized to null");
 
