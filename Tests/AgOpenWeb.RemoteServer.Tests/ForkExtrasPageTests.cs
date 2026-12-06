@@ -197,13 +197,14 @@ public class ForkExtrasPageTests
         {
             Assert.That(draw, Does.Contain("if (!tl || !veh || !extraOn(FX.MAP_DRAWINGS)) return false;"), "no implement picture: the section bars");
             Assert.That(draw, Does.Contain("if (!extraOn(FX.MAP_DRAWINGS)) return null; // Fork Extras"), "the vehicle picture as it is: no colour, its own lights and links");
-            Assert.That(draw, Does.Contain("return extraOn(FX.MAP_DRAWINGS) && !!(config"), "no rolling wheels");
+            Assert.That(draw, Does.Contain("return extraOn(FX.MAP_DRAWINGS) && treadPaint(TREADS.l)"), "the pictures' own tyres, none rolling");
             Assert.That(draw, Does.Contain("veh && extraOn(FX.MAP_DRAWINGS) ? Math.max(0, Math.min(2, veh.dualWheels | 0)) : 0"), "no dual wheels");
             Assert.That(draw, Does.Contain("const cols = extraOn(FX.MAP_DRAWINGS) ? ART_SINGLE : [0, 256];"), "the articulated halves whole");
             Assert.That(layers, Does.Contain("drawnByCpu() || !extraOn(FX.MAP_DRAWINGS)) return null;"), "the plain coverage colour");
             foreach (var setting in new[] { "data-key=\"display.rollingWheels\" data-fx=\"mapDrawings\"",
                          "<div class=\"cfg-label\" data-fx=\"mapDrawings\">Machine brand</div>",
                          "<div class=\"cfg-label\" data-fx=\"mapDrawings\">Wheels</div>",
+                         "<div class=\"cfg-label\" data-fx=\"mapDrawings\">Tyres, as written on them</div>",
                          "<div class=\"cfg-label\" data-fx=\"mapDrawings\">Picture on the map</div>",
                          "data-key=\"tool.picture\" data-fx=\"mapDrawings\"",
                          "<div id=\"tc-piccolrow\" data-fx=\"mapDrawings\" hidden>" })

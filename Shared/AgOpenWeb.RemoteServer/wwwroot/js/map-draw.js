@@ -746,8 +746,8 @@ function vehInTyreBox(boxes, x, y) {
 }
 // The tractor picture's own tail lights (fork only): a red and an amber light in a dark rim (the left pair; the right
 // is its mirror), drawn on the tyre behind the mudguard, so from above they stood in the air behind it, and over the
-// rolling tyre they floated (a tester, 26 Nov 2026). They are taken out of the picture (left out with rolling wheels,
-// the tyre rolling under them; else painted with the tyre, each pixel between the rows above and below the box) and
+// rolling tyre they floated (a tester, 26 Nov 2026). They are taken out of the picture (left out where its tyres are
+// drawn under it, vehTyresDrawn; else painted with the tyre, each pixel between the rows above and below the box) and
 // drawn on the mudguards' rear ends by tailLightsSk, as brake lights.
 const VEH_LIGHTS = { tractor: [56, 222, 74, 237] };
 // The tractor picture's 3-point linkage (its lower links and top link, behind the axle housing): left out when the
@@ -788,8 +788,8 @@ function cabRoof(veh) {
   const w = Number(veh.cabWidth) || 0, l = Number(veh.cabLength) || 0;
   return w > 0 && l > 0 ? { w, l, back: Number(veh.cabBack) || 0 } : null;
 }
-// The loaded picture `img` in the vehicle's colour and, with `roll` (rolling wheels), without its tyres: their dark
-// pixels inside VEH_TYRES' holes are left out, so the rolling tyres drawn under the picture show through them.
+// The loaded picture `img` in the vehicle's colour and, with `roll` (its tyres drawn under it, vehTyresDrawn), without
+// its tyres: their dark pixels inside VEH_TYRES' holes are left out, so the tyres drawn under the picture show through.
 // Without its own tail lights (VEH_LIGHTS) and, with `noLinks`, without its 3-point linkage (VEH_LINKS).
 // Made once per colour, roll and links; null when it would be the picture as it is.
 function vehicleTinted(img, kind, roll, noLinks) {
@@ -919,37 +919,49 @@ function brakeSample(t) {
 function brakeLightsLit() {
   return !brakeStill && performance.now() < brakeUntil;
 }
-// Display > Rolling Wheels (display.rollingWheels, fork only): the tyres' tread moves as the wheels roll. Each tyre
-// is drawn as a turning cylinder seen from above (rollingTyreSk) under its picture, which leaves its own tyres out
-// (vehicleTinted with roll). VEH_TYRES, in a 256 px picture's pixels, the left tyre (the right one is its mirror,
-// unless `one`): `tyre` its whole extent, where the rolling tyre is drawn, `holes` where the picture's dark pixels
-// are left out (the tractor's tail lights are drawn on its mudguards, tailLightsSk). The front wheel's picture is
-// 128 px (its tyre is 49-80 by 42-81): only the tread in front of its mudguard is a hole. The harvester's rear
-// wheels are drawn nearly black and stay as they are.
+// The tyres on the map (fork only): with Fork Extras › Map drawings on, each tyre is drawn as a cylinder seen from
+// above (rollingTyreSk) under its picture, which leaves its own tyres out (vehicleTinted with roll), and Display >
+// Rolling Wheels (display.rollingWheels) only says whether its tread moves as the wheel rolls: off, the same tyre is
+// drawn still. Off drew the picture's own tyres, which are not the same (the tractor's had lugs on its sides only and
+// a dark block behind each mudguard, beside dual tyres drawn with their tread), so a tester saw the tyres and the
+// mudguards change shape as he switched it (6 Dec 2026: "the inner tyres like the outer ones, but not moving").
+// VEH_TYRES, in a 256 px picture's pixels, the left tyre (the right one is its mirror, unless `one`): `tyre` its whole
+// extent, where the rolling tyre is drawn, `holes` where the picture's dark pixels are left out (the tractor's tail
+// lights are drawn on its mudguards, tailLightsSk). The tractor's holes start where its tyre does: from row 134 they
+// took away the bottom of the step on the front of each mudguard. The front wheel's picture is 128 px (its tyre is
+// 49-80 by 42-81): only the tread in front of its mudguard is a hole, up to the mudguard's edge (row 56: to row 58
+// its front edge went too). The harvester's rear wheels are drawn nearly black and stay as they are.
 const VEH_TYRES = {
-  tractor: { tyre: [41, 140, 89, 238], holes: [36, 134, 92, 242] },
+  tractor: { tyre: [41, 140, 89, 238], holes: [36, 140, 92, 242] },
   harvester: { tyre: [50, 109, 78, 147], holes: [46, 104, 80, 150] },
   articulatedRear: { tyre: [41, 78, 82, 177], holes: [41, 74, 84, 181] },
   articulatedFront: { tyre: [41, 78, 82, 177], holes: [41, 74, 84, 181] },
-  frontWheel: { tyre: [98, 84, 160, 162], holes: [92, 80, 166, 116], one: true },
+  frontWheel: { tyre: [98, 84, 160, 162], holes: [92, 80, 166, 112], one: true },
 };
 function vehTyreBoxes(spec, key) {
   const b = spec[key];
   if (!b) return [];
   return spec.one ? [b] : [b, [256 - b[2], b[1], 256 - b[0], b[3]]];
 }
-// The big tyres' tread is needed by every vehicle; the front wheels roll only once their own (treadPaint(TREADS.f)).
+// Are the tyres drawn as cylinders (Map drawings on and the big tyres' tread loaded, which every vehicle needs; the
+// front wheels only once their own, treadPaint(TREADS.f))? And do they roll (Rolling Wheels on too)?
+function vehTyresDrawn() {
+  return extraOn(FX.MAP_DRAWINGS) && treadPaint(TREADS.l) && treadPaint(TREADS.r);
+}
 function vehRolling() {
-  return extraOn(FX.MAP_DRAWINGS) && !!(config && config.display && config.display.rollingWheels) && treadPaint(TREADS.l) && treadPaint(TREADS.r);
+  return !!(config && config.display && config.display.rollingWheels) && vehTyresDrawn();
 }
 // The treads the rolling tyres are drawn with, each one period (p rows) of a picture's tyre, repeating along the
 // tyre (src: its first column, first row and last column in the picture's own pixels; w = its width): the
 // articulated tractor's outer rear tyre, left and its mirror, for the big tyres, and the front wheel's own tread
 // for the front wheels, its rows ky times as tall as wide as the front wheel picture is drawn (FW_H / FW_W).
+// `flip`: the rows upside down. A drive tyre is mounted with the point of its chevrons leading as the wheel turns, so
+// on top of the tyre, seen from above, they point the way the tractor drives; the articulated picture has them the
+// other way round, and the big tyres were drawn so (a tester, 6 Dec 2026). The front wheel's point the right way.
 const FW_W = 0.378 / 0.27, FW_H = 0.85 / 0.29; // the front wheel picture's size: FrontTireWidth/ContentW, Diameter/ContentH
 const TREADS = {
-  l: { key: 'treadL', spr: () => artRearSpr.ready && artRearSpr.img, src: [2, 100, 41], w: 39, p: 15, ky: 1 },
-  r: { key: 'treadR', spr: () => artRearSpr.ready && artRearSpr.img, src: [215, 100, 254], w: 39, p: 15, ky: 1 },
+  l: { key: 'treadL', spr: () => artRearSpr.ready && artRearSpr.img, src: [2, 100, 41], w: 39, p: 15, ky: 1, flip: true },
+  r: { key: 'treadR', spr: () => artRearSpr.ready && artRearSpr.img, src: [215, 100, 254], w: 39, p: 15, ky: 1, flip: true },
   f: { key: 'treadF', spr: () => frontWheelReady && frontWheelImg, src: [49, 45, 80], w: 31, p: 5, ky: FW_H / FW_W },
 };
 // The paint of one tread, made once its picture is loaded (false until then).
@@ -959,7 +971,9 @@ function treadPaint(t) {
   if (!img || !img.naturalWidth) return false;
   const cv = document.createElement('canvas');
   cv.width = t.w; cv.height = t.p;
-  cv.getContext('2d').drawImage(img, t.src[0], t.src[1], t.w, t.p, 0, 0, t.w, t.p);
+  const g = cv.getContext('2d');
+  if (t.flip) { g.translate(0, t.p); g.scale(1, -1); }
+  g.drawImage(img, t.src[0], t.src[1], t.w, t.p, 0, 0, t.w, t.p);
   const sk = CK.MakeImageFromCanvasImageSource(cv);
   const paint = new CK.Paint();
   paint.setAntiAlias(true);
@@ -970,9 +984,10 @@ function treadPaint(t) {
 // How far each wheel has rolled, in metres (rollDist, by a name per wheel): every frame the vehicle's move since the
 // last one (rollMotion: forward, sideways, the turn in radians, +right) is taken at the wheel, so in a turn the outer
 // wheels roll further and the steered ones follow their own heading. A jump (a new position, the simulator reset) is
-// not rolled. rollFrame counts the map's frames, drawn or not (skFrame in js/frame.js): an implement's wheels roll only
-// from the frame before.
-let rollLast = null, rollMove = { f: 0, l: 0, th: 0 }, rollFrame = 0;
+// not rolled, nor any move with Rolling Wheels off (ROLL_STILL: the tyres stay where they stopped). rollFrame counts
+// the map's frames, drawn or not (skFrame in js/frame.js): an implement's wheels roll only from the frame before.
+const ROLL_STILL = Object.freeze({ f: 0, l: 0, th: 0 });
+let rollLast = null, rollMove = ROLL_STILL, rollFrame = 0;
 const rollDistance = {};
 function rollMotion(p) {
   rollMove = { f: 0, l: 0, th: 0 };
@@ -1045,19 +1060,7 @@ const VEH_DUAL = {
   articulated: { edge: 41, w: 39, y0: 78, y1: 177 },
 };
 const DUAL_GAP = 0.08, ART_SINGLE = [41, 215];
-let dualSrcL = null, dualSrcR = null;
 function vehDualWheels(veh) { return veh && extraOn(FX.MAP_DRAWINGS) ? Math.max(0, Math.min(2, veh.dualWheels | 0)) : 0; }
-// The dual tyre in the vehicle frame (+Y forward) from x0 to x1 and from yBack to yFront; left: the left one.
-function dualTyreSk(canvas, x0, x1, yBack, yFront, left) {
-  const img = skSprite(artRearSpr);
-  if (!img) return;
-  if (!dualSrcL) { dualSrcL = CK.LTRBRect(2, 78, 41, 177); dualSrcR = CK.LTRBRect(215, 78, 254, 177); }
-  canvas.save();
-  canvas.scale(1, -1);
-  canvas.drawImageRectOptions(img, left ? dualSrcL : dualSrcR, CK.LTRBRect(x0, -yFront, x1, -yBack),
-    CK.FilterMode.Linear, CK.MipmapMode.None, null);
-  canvas.restore();
-}
 // The spacer that joins a pair of dual wheels on their axle, seen from above: a bar DUAL_SPACER wide at the wheels'
 // middle (y), across the gap between the two tyres' facing edges xa and xb, in the colour of the tractor picture's
 // front axle (grey DUAL_AXLE_GREY, black to the eye) tinted with the vehicle's colour as vehicleTinted tints the axle.
@@ -1076,30 +1079,29 @@ function dualSpacerSk(canvas, xa, xb, y) {
   canvas.drawRect(CK.LTRBRect(lo, y - DUAL_SPACER / 2, hi, y + DUAL_SPACER / 2), SKP.dualSpacer);
 }
 // The dual tyres and their spacers beside a body picture drawn from x = -hx to hx and from y = yTop (row 0) down to
-// yTop - 2 hy. Drawn before the picture, whose tyre is the inner one and covers the spacer's inner end. roll (rolling
-// wheels): { id, cx, cy, dir } as bodyTyresSk, the duals named id + 'l2' and id + 'r2'.
-function bodyDualsSk(canvas, spec, hx, yTop, hy, roll) {
+// yTop - 2 hy, drawn as the inner tyres are (rollingTyreSk; still with Rolling Wheels off). Drawn before the picture,
+// whose tyre is the inner one and covers the spacer's inner end. at: { id, cx, cy, dir } as bodyTyresSk, the duals
+// named id + 'l2' and id + 'r2'. Still, they were the articulated picture's tyre while the inner ones were the body
+// picture's own, and looked nothing alike (a tester, 6 Dec 2026).
+function bodyDualsSk(canvas, spec, hx, yTop, hy, at) {
   const mx = hx / 128, my = hy / 128;
   const edge = -hx + spec.edge * mx, x1 = edge - DUAL_GAP, x0 = x1 - spec.w * mx;
   const yFront = yTop - spec.y0 * my, yBack = yTop - spec.y1 * my, y = (yFront + yBack) / 2;
   dualSpacerSk(canvas, x1, edge, y);
   dualSpacerSk(canvas, -edge, -x1, y);
-  if (roll) {
-    const xc = (x0 + x1) / 2;
-    rollingTyreSk(canvas, x0, x1, yBack, yFront, rollAt(roll.id + 'l2', xc, y, roll), TREADS.l);
-    rollingTyreSk(canvas, -x1, -x0, yBack, yFront, rollAt(roll.id + 'r2', -xc, y, roll), TREADS.r);
-    return;
-  }
-  dualTyreSk(canvas, x0, x1, yBack, yFront, true);
-  dualTyreSk(canvas, -x1, -x0, yBack, yFront, false);
+  const xc = (x0 + x1) / 2;
+  rollingTyreSk(canvas, x0, x1, yBack, yFront, rollAt(at.id + 'l2', xc, y, at), TREADS.l);
+  rollingTyreSk(canvas, -x1, -x0, yBack, yFront, rollAt(at.id + 'r2', -xc, y, at), TREADS.r);
 }
 // Vehicle > Wheels › Tyres (vehicle.frontTyre, vehicle.rearTyre: "540/65R38" as the host keeps it, '' for the picture's
-// own; fork only): a tractor's tyres drawn as wide and as tall as they are. The picture's tyres were drawn the size the
+// own; fork only): the tyres drawn as wide and as tall as they are. A tractor's front and rear; a combine's front (drive)
+// and rear (steering) wheels; an articulated tractor's front and rear half (the tester saw the boxes on those pages,
+// 6 Dec 2026, with the tractor's sizes in them: they drew nothing there). The picture's tyres were drawn the size the
 // picture gives them whatever the tractor: on a 1.81 m track and a 2.7 m wheelbase the rear ones 0.69 m wide and 2.05 m
 // tall and the front ones 0.34 m by 0.89 m, where the tester's 540/65R38 and 440/65R28 are 0.54 by 1.67 and 0.44 by
-// 1.28 (the rear too wide, the front too small beside them: the tester, 1 Dec 2026). Each is drawn as the rolling tyres
+// 1.28 (the rear too wide, the front too small beside them: the tester, 1 Dec 2026). Each is drawn as the other tyres
 // are, under its picture, which leaves its own out; still while Rolling Wheels is off. The width and outside diameter
-// in metres of a size the host keeps, null for '' (and the picture's tyres, as before).
+// in metres of a size the host keeps, null for '' (and the tyres at the picture's size, as before).
 const tyreSizes = {};
 function tyreMetres(code) {
   if (!code) return null;
@@ -1107,23 +1109,19 @@ function tyreMetres(code) {
   const m = /^(\d+)\/(\d+)R(\d+(?:\.\d+)?)$/.exec(code);
   return (tyreSizes[code] = m ? { w: +m[1] / 1000, d: +m[3] * 0.0254 + 2 * m[1] * m[2] / 100000 } : null);
 }
-// The tractor's tyres to draw at their size: { front, rear }, each { w, d } or null for the picture's own (none set,
-// Fork Extras › Map drawings off, or their tread's picture not loaded yet).
-function tractorTyres(veh) {
-  if (!veh || !extraOn(FX.MAP_DRAWINGS)) return { front: null, rear: null };
-  const front = tyreMetres(veh.frontTyre), rear = tyreMetres(veh.rearTyre);
-  return {
-    front: front && treadPaint(TREADS.f) ? front : null,
-    rear: rear && treadPaint(TREADS.l) && treadPaint(TREADS.r) ? rear : null,
-  };
+// The vehicle's tyres to draw at their size: { front, rear }, each { w, d } or null for the picture's size (none set, or
+// Fork Extras › Map drawings off). A tyre drawn as a cylinder needs its tread too (vehTyresDrawn, TREADS.f).
+const NO_TYRE_SIZES = Object.freeze({ front: null, rear: null });
+function vehTyreSizes(veh) {
+  if (!veh || !extraOn(FX.MAP_DRAWINGS)) return NO_TYRE_SIZES;
+  return { front: tyreMetres(veh.frontTyre), rear: tyreMetres(veh.rearTyre) };
 }
-// The rear tyres at their size t ({ w, d }): each centred half the track out and on the rear axle (y 0), with the
-// dual tyres a DUAL_GAP further out and their spacers when duals. Rolling with roll ({ id, cx, cy, dir } as
-// bodyTyresSk, the same wheel names), else still where they stopped.
-function sizedRearTyresSk(canvas, track, t, duals, roll) {
+// One axle's tyres at their size t ({ w, d }): each centred half the track out and on the axle (y 0 of the frame they
+// are drawn in), with the dual tyres a DUAL_GAP further out and their spacers when duals. at: { id, cx, cy, dir } as
+// bodyTyresSk, the same wheel names (still with Rolling Wheels off, rollMove ROLL_STILL).
+function sizedAxleTyresSk(canvas, track, t, duals, at) {
   const xc = track / 2, R = t.d / 2;
-  const tyre = (x, name, tread) => rollingTyreSk(canvas, x - t.w / 2, x + t.w / 2, -R, R,
-    roll ? rollAt(roll.id + name, x, 0, roll) : (rollDistance['t' + name] || 0), tread);
+  const tyre = (x, name, tread) => rollingTyreSk(canvas, x - t.w / 2, x + t.w / 2, -R, R, rollAt(at.id + name, x, 0, at), tread);
   if (duals) {
     const xo = xc + t.w / 2, xd = xo + DUAL_GAP + t.w / 2;
     dualSpacerSk(canvas, -xo - DUAL_GAP, -xo, 0);
@@ -1134,16 +1132,20 @@ function sizedRearTyresSk(canvas, track, t, duals, roll) {
   tyre(-xc, 'l', TREADS.l);
   tyre(xc, 'r', TREADS.r);
 }
-// An articulated half: its picture without the outer tyres (ART_SINGLE), with the dual tyres beside it when duals and
-// its tyres rolling under it when roll (the picture is then the one without its tyres; kind and id name the half).
-function artHalfSk(canvas, img, cx, cy, hx, hy, rotDeg, duals, roll, kind, id) {
-  if (duals || roll) {
+// An articulated half: its picture without the outer tyres (ART_SINGLE), with its tyres drawn under it when tyres
+// (vehTyresDrawn: the picture is then the one without its tyres; kind and id name the half), at their size when sized
+// ({ w, d }, centred half the track out on the half's axle, its middle), and the dual tyres beside them when duals.
+function artHalfSk(canvas, img, cx, cy, hx, hy, rotDeg, duals, tyres, kind, id, sized, track) {
+  if (tyres) {
     canvas.save();
     canvas.translate(cx, cy);
     if (rotDeg) canvas.rotate(rotDeg, 0, 0);
-    const at = roll && { id, cx, cy, dir: -rotDeg }; // canvas.rotate turns it left by rotDeg
-    if (duals) bodyDualsSk(canvas, VEH_DUAL.articulated, hx, hy, hy, at);
-    if (roll) bodyTyresSk(canvas, kind, hx, hy, hy, at);
+    const at = { id, cx, cy, dir: -rotDeg }; // canvas.rotate turns it left by rotDeg
+    if (sized) sizedAxleTyresSk(canvas, track, sized, duals, at);
+    else {
+      if (duals) bodyDualsSk(canvas, VEH_DUAL.articulated, hx, hy, hy, at);
+      bodyTyresSk(canvas, kind, hx, hy, hy, at);
+    }
     canvas.restore();
   }
   // Map drawings off: the whole picture, its own dual tyres touching, as official.
@@ -1168,7 +1170,7 @@ function drawVehSpriteCols(canvas, sk, cx, cy, hx, hy, rotDeg, c0, c1) {
 //               turned by half the steer angle in opposite directions.
 // Returns false until the sprites are loaded so the caller falls back to the triangle.
 function vehicleBodySk(canvas, p, veh, type) {
-  const tw = veh.trackWidth, wb = veh.wheelbase;
+  const tw = veh.trackWidth, wb = veh.wheelbase, sizes = vehTyreSizes(veh);
   const steer = tick ? tick.vehicleSteerAngle : 0; // degrees, +right
   if (type === 1) {
     const body = skSprite(harvesterSpr);
@@ -1180,23 +1182,29 @@ function vehicleBodySk(canvas, p, veh, type) {
         SKP.harvesterWheel = new CK.Paint();
         SKP.harvesterWheel.setColorFilter(CK.ColorFilter.MakeBlend(CK.Color(20, 20, 20, 1), CK.BlendMode.Modulate));
       }
-      for (const sx of [1, -1]) drawVehSprite(canvas, wheel, sx * tw / 2, -wb, 0.25 * tw, 0.5 * wb, steer, SKP.harvesterWheel);
+      // The steering wheels' picture at its size, or stretched so its tyre (VEH_TYRES.frontWheel) is the rear tyres'.
+      const ft = VEH_TYRES.frontWheel.tyre, rs = sizes.rear;
+      const hx = rs ? rs.w * 128 / (ft[2] - ft[0]) : 0.25 * tw, hy = rs ? rs.d * 128 / (ft[3] - ft[1]) : 0.5 * wb;
+      for (const sx of [1, -1]) drawVehSprite(canvas, wheel, sx * tw / 2, -wb, hx, hy, steer, SKP.harvesterWheel);
     }
-    const roll = vehRolling();
-    const at = roll && { id: 'h', cx: 0, cy: 0, dir: 0 };
-    if (vehDualWheels(veh)) bodyDualsSk(canvas, VEH_DUAL.harvester, tw, 1.5 * wb, 1.5 * wb, at);
-    if (roll) bodyTyresSk(canvas, 'harvester', tw, 1.5 * wb, 1.5 * wb, at);
-    drawVehSprite(canvas, vehicleTinted(harvesterSpr.img, 'harvester', roll) || body, 0, 0, tw, 1.5 * wb, 0);
+    const tyres = vehTyresDrawn(), at = { id: 'h', cx: 0, cy: 0, dir: 0 }, duals = vehDualWheels(veh) > 0;
+    // The drive wheels on the front axle, the pivot: at their size, or the picture's.
+    if (tyres && sizes.front) sizedAxleTyresSk(canvas, tw, sizes.front, duals, at);
+    else if (tyres) {
+      if (duals) bodyDualsSk(canvas, VEH_DUAL.harvester, tw, 1.5 * wb, 1.5 * wb, at);
+      bodyTyresSk(canvas, 'harvester', tw, 1.5 * wb, 1.5 * wb, at);
+    }
+    drawVehSprite(canvas, vehicleTinted(harvesterSpr.img, 'harvester', tyres) || body, 0, 0, tw, 1.5 * wb, 0);
   } else {
     const front = skSprite(artFrontSpr), rear = skSprite(artRearSpr);
     if (!front || !rear) return false;
     beginVehicleFrame(canvas, p);
-    const roll = vehRolling();
-    const rearImg = vehicleTinted(artRearSpr.img, 'articulatedRear', roll) || rear;
-    const frontImg = vehicleTinted(artFrontSpr.img, 'articulatedFront', roll) || front;
+    const tyres = vehTyresDrawn();
+    const rearImg = vehicleTinted(artRearSpr.img, 'articulatedRear', tyres) || rear;
+    const frontImg = vehicleTinted(artFrontSpr.img, 'articulatedFront', tyres) || front;
     const duals = vehDualWheels(veh) > 0;
-    artHalfSk(canvas, rearImg, 0, -wb / 2, tw, 0.65 * wb, steer / 2, duals, roll, 'articulatedRear', 'ar');
-    artHalfSk(canvas, frontImg, 0, wb / 2, tw, 0.65 * wb, -steer / 2, duals, roll, 'articulatedFront', 'af');
+    artHalfSk(canvas, rearImg, 0, -wb / 2, tw, 0.65 * wb, steer / 2, duals, tyres, 'articulatedRear', 'ar', sizes.rear, tw);
+    artHalfSk(canvas, frontImg, 0, wb / 2, tw, 0.65 * wb, -steer / 2, duals, tyres, 'articulatedFront', 'af', sizes.front, tw);
     // The antennas ride the half they are on (ahead of the hinge the front one, behind it the rear), turned with it about
     // its middle as artHalfSk turns it: drawn in the frame that is not turned, they stayed put while the cab under them
     // articulated (Sourcery on fork #539).
@@ -1280,7 +1288,7 @@ function svennArrowSk(canvas, p) {
 function vehicleSk(canvas, p) {
   const veh = config && config.vehicle;
   const type = veh ? Math.max(0, Math.min(2, veh.type | 0)) : 0; // 0 Tractor / 1 Harvester / 2 Articulated
-  if (vehRolling()) rollMotion(p); else rollLast = null; // once a frame, before any wheel is drawn
+  if (vehRolling()) rollMotion(p); else { rollLast = null; rollMove = ROLL_STILL; } // once a frame, before any wheel is drawn
   if (type !== 0 && veh.trackWidth > 0.01 && veh.wheelbase > 0.01 && vehicleBodySk(canvas, p, veh, type)) return;
   if (type === 0 && tractorReady && veh && veh.trackWidth > 0.01 && veh.wheelbase > 0.01) {
     if (!skTractor) skTractor = CK.MakeImageFromCanvasImageSource(tractorImg);
@@ -1289,17 +1297,17 @@ function vehicleSk(canvas, p) {
       const bH = veh.wheelbase / (SPR_FRONT - SPR_REAR);
       const half = bW / 2, top = (1 - SPR_REAR) * bH, bot = -SPR_REAR * bH;
       beginVehicleFrame(canvas, p);
-      const duals = vehDualWheels(veh), roll = vehRolling(), tyres = tractorTyres(veh);
-      const at = roll && { id: 't', cx: 0, cy: 0, dir: 0 };
-      if (tyres.rear) sizedRearTyresSk(canvas, veh.trackWidth, tyres.rear, duals > 0, at);
-      else {
+      const duals = vehDualWheels(veh), drawn = vehTyresDrawn(), sizes = vehTyreSizes(veh);
+      const at = { id: 't', cx: 0, cy: 0, dir: 0 };
+      if (drawn && sizes.rear) sizedAxleTyresSk(canvas, veh.trackWidth, sizes.rear, duals > 0, at);
+      else if (drawn) {
         if (duals) bodyDualsSk(canvas, VEH_DUAL.tractor, half, top, bH / 2, at);
-        if (roll) bodyTyresSk(canvas, 'tractor', half, top, bH / 2, at);
+        bodyTyresSk(canvas, 'tractor', half, top, bH / 2, at);
       }
       // Body sprite (scale 1,-1 = bitmap rows top-down → world N up).
       canvas.save();
       canvas.scale(1, -1);
-      const body = vehicleTinted(tractorImg, 'tractor', roll || !!tyres.rear, implOwnLinks) || skTractor;
+      const body = vehicleTinted(tractorImg, 'tractor', drawn, implOwnLinks) || skTractor;
       const whole = CK.LTRBRect(0, 0, body.width(), body.height()), place = CK.LTRBRect(-half, -top, half, -bot);
       const roof = cabRoof(veh);
       if (roof) {
@@ -1337,8 +1345,8 @@ function vehicleSk(canvas, p) {
         const steerDeg = -(tick ? tick.vehicleSteerAngle : 0); // tick angle already in degrees, +right
         const woX = veh.trackWidth / 2, woY = veh.wheelbase - 0.05;
         // The wheel's picture at its size, or stretched so its tyre (VEH_TYRES.frontWheel, in the picture's 256
-        // units) is the front tyres' size (tractorTyres).
-        const ft = VEH_TYRES.frontWheel.tyre, sized = tyres.front;
+        // units) is the front tyres' size (vehTyreSizes; its own tread is needed to draw it there).
+        const ft = VEH_TYRES.frontWheel.tyre, sized = sizes.front && treadPaint(TREADS.f) ? sizes.front : null;
         const ww = sized ? sized.w * 256 / (ft[2] - ft[0]) : FW_W, wh = sized ? sized.d * 256 / (ft[3] - ft[1]) : FW_H;
         const fw = sized ? sized.w : 0.378; // the tyre's width (FrontTireWidth)
         const wsrc = CK.LTRBRect(0, 0, skFrontWheel.width(), skFrontWheel.height());
@@ -1352,8 +1360,8 @@ function vehicleSk(canvas, p) {
           dualSpacerSk(canvas, sx * fw / 2, sx * (fw / 2 + DUAL_GAP), 0);
           canvas.restore();
         }
-        // Rolling, or at its size: the tyre is drawn under the picture without it (still when not rolling).
-        const wheelRoll = roll && treadPaint(TREADS.f), ownTyre = wheelRoll || !!sized;
+        // The tyre is drawn under the picture without it, as the rear ones (still when not rolling).
+        const ownTyre = (drawn && treadPaint(TREADS.f)) || !!sized;
         const wheel = (ownTyre && vehicleTinted(frontWheelImg, 'frontWheel', true)) || skFrontWheel;
         for (const sx of duals === 2 ? [1, -1, 2, -2] : [1, -1]) {
           canvas.save();
@@ -1362,8 +1370,7 @@ function vehicleSk(canvas, p) {
           const out = Math.abs(sx) === 2 ? Math.sign(sx) * (fw + DUAL_GAP) : 0;
           if (out) canvas.translate(out, 0);
           if (ownTyre) {
-            const dist = wheelRoll ? rollAt('f' + sx, out, 0, { cx: Math.sign(sx) * woX, cy: woY, dir: -steerDeg })
-              : (rollDistance['f' + sx] || 0);
+            const dist = rollAt('f' + sx, out, 0, { cx: Math.sign(sx) * woX, cy: woY, dir: -steerDeg });
             rollingTyreSk(canvas, -ww / 2 + ft[0] / 256 * ww, -ww / 2 + ft[2] / 256 * ww,
               wh / 2 - ft[3] / 256 * wh, wh / 2 - ft[1] / 256 * wh, dist, TREADS.f);
           }
@@ -1583,8 +1590,8 @@ function drawImplPic(canvas, sk, l, t, r, b) {
 const DRILL_BALLS_TO_PIN = 0.50, DRILL_BALL_SPREAD = 0.965;
 // The drill's own wheels, where DrillBody.png has them: x from the middle to a wheel's centre (inside the drill's
 // sides, just outside the two bars that carry the axle: the tester's photo, 1 Dec 2026), y behind the pin, the
-// tyre's width and diameter, metres. With the map's rolling wheels on they are drawn again over the picture's as
-// rolling tyres, and they turn only while no section is on: sowing, the drill is carried on its coulters with the
+// tyre's width and diameter, metres. They are drawn again over the picture's as the tractor's tyres are (still with
+// Rolling Wheels off), and they turn only while no section is on: sowing, the drill is carried on its coulters with the
 // wheels off the ground; lifted, it runs on them (the tester asked for it as the sign of which it is).
 const DRILL_WHEEL = { x: 1.06, y: 4.15, w: 0.52, d: 0.79 };
 // How far an implement's own wheel has rolled (rollDistance, by its name): the move of its place on the ground (e, n)
@@ -1626,8 +1633,8 @@ function seedDrillPictureSk(canvas, tl, veh) {
   canvas.scale(1, -1);
   drawImplPic(canvas, body, -1.75, -0.25, 1.75, 5.0);
   canvas.restore();
-  if (vehRolling()) {
-    const w = DRILL_WHEEL, sh = Math.sin(t.heading), ch = Math.cos(t.heading), onWheels = !implSectionOn();
+  if (vehTyresDrawn()) {
+    const w = DRILL_WHEEL, sh = Math.sin(t.heading), ch = Math.cos(t.heading), onWheels = vehRolling() && !implSectionOn();
     for (const s of [-1, 1]) {
       const e = pe + ch * s * w.x - sh * w.y, n = pn - sh * s * w.x - ch * w.y; // the wheel's place on the ground
       const dist = implWheelRoll('drill' + s, e, n, t.heading, onWheels);
