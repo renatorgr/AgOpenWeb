@@ -340,12 +340,12 @@ Flags, recorded paths and the worked area stay where the GPS put them.
 
 **What the operator was told, in the log.** Each of these is written to the log as a "[Screen]" line, so a bug report says what was on the screen and what sounded:
 
-- each message shown on the screen ("[Screen] Toast: RTK lost: the 0.3 m jump...");
+- each message the app sends to the screens ("[Screen] Toast: RTK lost: the 0.3 m jump..."), and the one a screen without control gets when it is pressed;
 - each alarm sound: RTK lost, U-turn, boundary, headland, sprayer ("[Screen] Sound: RtkLost");
 - each module message;
-- each dialog, with the button pressed.
+- each of the app's questions and error boxes, with the button pressed ("[Screen] Dialog answered: Delete Field: Yes").
 
-The same line again within 30 s is written once.
+One sent while no screen was connected starts "No screen connected". A warning the page gives by itself (a value refused as it is typed) and the menus' panels are not in it. The same line again within 30 s is written once.
 
 **Steer wizard results in the log.** The steer wizard's motor test, maximum steering angle test and Tune steering write what they found to the log as "[Steer wizard]" lines:
 
