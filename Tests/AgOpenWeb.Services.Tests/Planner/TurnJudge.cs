@@ -17,8 +17,18 @@ public sealed record Breach(string Rule, double By, string Text)
 }
 
 /// <summary>A turn to judge: its path, the pass it leaves and the pass it lands on, each with the way
-/// it is driven, and where the tractor was when the turn was asked for (when known).</summary>
-public sealed record JudgedTurn(IReadOnlyList<Vec3> Path, int FromPass, Along Way, int ToPass, Along LandWay, Vec3? Tractor = null);
+/// it is driven, where the tractor was when the turn was asked for (when known), and the lengths of the run
+/// driven and the run landed on where either is under the landing room.</summary>
+public sealed record JudgedTurn(IReadOnlyList<Vec3> Path, int FromPass, Along Way, int ToPass, Along LandWay, Vec3? Tractor = null,
+    (double Driven, double Landed)? Runs = null)
+{
+    /// <summary>The runs at the end a stretch is left by and the end another is landed at, where the table says
+    /// both are short of the landing room; otherwise null.</summary>
+    public static (double Driven, double Landed)? ShortRuns(Stretch from, Along way, Stretch to, Along landWay) =>
+        from.EndAhead(way).WhyNot is { Reason: RefusalReason.NoRoomToLand } driven
+        && (landWay == Along.WithTrack ? to.Low : to.High).WhyNot is { Reason: RefusalReason.NoRoomToLand } landed
+            ? (driven.Have, landed.Have) : null;
+}
 
 /// <summary>What the judge measured of a turn, and the rules it breaks.</summary>
 public sealed class Verdict
@@ -37,6 +47,10 @@ public sealed class Verdict
     public double MinRadius = double.MaxValue;
     public double MaxGap;
     public double LandOff, LandAcrossDeg, LandRoom;
+    /// <summary>The path, with the pass ahead of where it lands, goes over its own line (a keyhole turn): measured, not a breach.</summary>
+    public bool CrossesItself;
+    /// <summary>How many times the plain turn's length the turn is.</summary>
+    public double TimesPlain => PlainLength > 0 ? Length / PlainLength : 0;
 
     public override string ToString() => Clean ? "clean" : string.Join("; ", Breaches);
 }
@@ -168,6 +182,30 @@ public sealed class TurnJudge
         v.PlainLength = PlainTurnLength(_in.Settings.Radius,
             _in.SteerOffset(turn.ToPass, turn.LandWay) - _in.SteerOffset(turn.FromPass, turn.Way));
 
+        // Over its own line: two pieces more than 3 m of path apart that cross, the pass landed on counted for the
+        // landing room ahead (a keyhole turn ends short of its own line, and the tractor drives over it on the pass).
+        var line = p.Select(pt => new Vec2(pt.Easting, pt.Northing)).ToList();
+        var along = new List<double>(cum);
+        double landS = to.Project(p[^1].Easting, p[^1].Northing).S;
+        for (double ahead = 1; ahead <= _in.Settings.LandingRoom; ahead++)
+        {
+            double sAhead = landS + (int)turn.LandWay * ahead;
+            if (sAhead < 0 || sAhead > to.Length) break;
+            var pt = to.PointAt(sAhead);
+            line.Add(new Vec2(pt.Easting, pt.Northing)); along.Add(cum[^1] + ahead);
+        }
+        for (int i = 0; i + 1 < p.Count && !v.CrossesItself; i++)
+            for (int j = i + 2; j + 1 < line.Count; j++)
+            {
+                if (along[j] - along[i + 1] < 3) continue;
+                double ax = line[i + 1].Easting - line[i].Easting, ay = line[i + 1].Northing - line[i].Northing;
+                double bx = line[j + 1].Easting - line[j].Easting, by = line[j + 1].Northing - line[j].Northing;
+                double cx = line[j].Easting - line[i].Easting, cy = line[j].Northing - line[i].Northing, den = ax * by - ay * bx;
+                if (Math.Abs(den) < 1e-12) continue;
+                double onFirst = (cx * by - cy * bx) / den, onSecond = (cx * ay - cy * ax) / den;
+                if (onFirst >= 0 && onFirst <= 1 && onSecond >= 0 && onSecond <= 1) { v.CrossesItself = true; break; }
+            }
+
         // Forward only: no step that turns back on the one before.
         for (int i = 2; i < p.Count; i++)
         {
@@ -266,7 +304,11 @@ public sealed class TurnJudge
             if (FenceDistance(q.Easting, q.Northing) < d - Tolerance || ObstacleDistance(q.Easting, q.Northing) < d - Tolerance) break;
         }
         v.LandRoom = room;
-        if (room < _in.Settings.LandingRoom - 0.5)
+        // A corner that widens: with less than the landing room on the run driven, a longer run may be landed on
+        // though it is short too, with half of it ahead of the landing. The two runs are the table's (a run can end
+        // where the implement does not fit, which the tractor's line does not show).
+        bool widens = turn.Runs is { } runs && runs.Driven < _in.Settings.LandingRoom && runs.Landed > runs.Driven && room >= runs.Landed / 2 - 1.5;
+        if (room < _in.Settings.LandingRoom - 0.5 && !widens)
             Add("LANDS-WITHOUT-ROOM", _in.Settings.LandingRoom - room, $"{room:F0} m of pass {turn.ToPass} ahead of the landing, {_in.Settings.LandingRoom:F0} m needed");
 
         if (v.Length > _in.Settings.MaxTurnLength + 1)
