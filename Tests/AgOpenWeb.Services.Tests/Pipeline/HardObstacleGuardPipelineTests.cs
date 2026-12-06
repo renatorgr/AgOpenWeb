@@ -133,7 +133,7 @@ public class HardObstacleGuardPipelineTests
     private static readonly (double E, double N)[] Square = { (-22, -60), (-18, -60), (-18, -56), (-22, -56) };
 
     private void Open(int pass, bool hard = true, (double E, double N)[]? obstacle = null, ObstacleAction at = ObstacleAction.Turn,
-        bool low = false, bool boomPassesOverLow = false)
+        bool low = false, bool boomPassesOverLow = false, (double E, double N)[]? extra = null)
     {
         _obstacle = obstacle ?? Square;
         ConfigurationStore.Instance.Tool.PassesOverLowObstacles = boomPassesOverLow;
@@ -151,6 +151,13 @@ public class HardObstacleGuardPipelineTests
             Level = low ? ObstacleLevel.Low : hard ? ObstacleLevel.Hard : ObstacleLevel.Soft,
             AtObstacle = at,
         });
+        if (extra != null)
+            boundary.InnerBoundaries.Add(new BoundaryPolygon
+            {
+                Points = extra.Select(p => new BoundaryPoint(p.E, p.N, 0)).ToList(),
+                Level = ObstacleLevel.Hard,
+                AtObstacle = ObstacleAction.GoRound,
+            });
         _pipeline.SetBoundary(boundary);
         _pipeline.SetActiveTrack(new Models.Track.Track
         {
@@ -196,16 +203,21 @@ public class HardObstacleGuardPipelineTests
     private (double E, double N)[] _obstacle = Square;
 
     // How far inside the obstacle (a box square to the passes) a point is, 0 outside.
-    private double InSquare(double e, double n)
+    private double InSquare(double e, double n, (double E, double N)[]? box = null)
     {
-        double e0 = _obstacle.Min(p => p.E), e1 = _obstacle.Max(p => p.E), n0 = _obstacle.Min(p => p.N), n1 = _obstacle.Max(p => p.N);
+        box ??= _obstacle;
+        double e0 = box.Min(p => p.E), e1 = box.Max(p => p.E), n0 = box.Min(p => p.N), n1 = box.Max(p => p.N);
         double d = Math.Min(Math.Min(e - e0, e1 - e), Math.Min(n - n0, n1 - n));
         return Math.Max(0, d);
     }
 
     /// <summary>Drive a bicycle north on the cycle's steer angle, <paramref name="cycles"/> tenths of a
-    /// second, until AutoSteer goes off; <paramref name="before"/> runs ahead of each cycle.</summary>
-    private Drive DriveNorth(double e, double n, int cycles, Action<int>? before = null, double speedKmh = SpeedKmh)
+    /// second, until AutoSteer goes off; <paramref name="before"/> runs ahead of each cycle. While a
+    /// U-turn is driven the wheels turn <paramref name="turnSteerShare"/> of the angle asked (wheels
+    /// too slow for the turn); <paramref name="measure"/> is the box the boom is measured in, else the
+    /// obstacle opened.</summary>
+    private Drive DriveNorth(double e, double n, int cycles, Action<int>? before = null, double speedKmh = SpeedKmh,
+        double turnSteerShare = 1, (double E, double N)[]? measure = null)
     {
         var d = new Drive { E = e, N = n };
         double step = speedKmh / 3.6 * 0.1;
@@ -218,7 +230,7 @@ public class HardObstacleGuardPipelineTests
             for (double a = -Reach; a <= Reach; a += 0.25)
                 d.WorstIn = Math.Max(d.WorstIn, InSquare(
                     d.E + Math.Sin(d.H) * Hitch + Math.Cos(d.H) * a,
-                    d.N + Math.Cos(d.H) * Hitch - Math.Sin(d.H) * a));
+                    d.N + Math.Cos(d.H) * Hitch - Math.Sin(d.H) * a, measure));
             // The tractor's four wheels: the rear ones beside the pivot, the front ones a wheelbase ahead, half the track out.
             double halfTrack = ConfigurationStore.Instance.Vehicle.TrackWidth / 2;
             foreach (double ahead in new[] { 0.0, Wheelbase })
@@ -231,6 +243,7 @@ public class HardObstacleGuardPipelineTests
             if (r.AutoSteerDisengagedThisCycle) { d.OffAtN = d.N; return d; }
             d.Steers.Add(r.Guidance!.SteerAngle);
             double steer = r.Guidance!.SteerAngle * Math.PI / 180.0;
+            if (r.YouTurn is { IsExecuting: true }) steer *= turnSteerShare;
             d.H += step / Wheelbase * Math.Tan(steer);
             d.E += Math.Sin(d.H) * step;
             d.N += Math.Cos(d.H) * step;
@@ -287,7 +300,9 @@ public class HardObstacleGuardPipelineTests
         Assert.Multiple(() =>
         {
             Assert.That(d.WorstIn, Is.GreaterThan(0.5), "the boom was over it with AutoSteer on");
-            Assert.That(d.Last.DisengageReason, Is.Not.EqualTo(GpsPipelineService.HardObstacleReason(0)));
+            // The tractor's own net still stops it (Sourcery on fork #291: the test passed without it).
+            Assert.That(d.OffAtN, Is.Not.Null, "AutoSteer stayed on");
+            Assert.That(d.Last.DisengageReason, Is.EqualTo("AutoSteer off: Inner 1 ahead and no U-turn before it. Steer by hand."));
         });
     }
 
@@ -535,6 +550,35 @@ public class HardObstacleGuardPipelineTests
         });
     }
 
+    // A hard obstacle chosen as Go around, just north-east of the U-turn before the square on pass 2:
+    // the turn as planned keeps the boom clear of it.
+    private static readonly (double E, double N)[] BesideTheTurn = { (-18, -64), (-14, -64), (-14, -62), (-18, -62) };
+
+    [Test]
+    public void A_U_turn_driven_wide_into_a_hard_obstacle_takes_AutoSteer_off_with_the_boom_in_it()
+    {
+        // The turn before the square keeps the boom clear of the obstacle beside it. With the wheels
+        // turning 45 % of the angle asked (too slow for the turn) the turn goes wide and the boom into
+        // that obstacle, the turn still being driven: AutoSteer stayed on with the boom 0.97 m in,
+        // nothing looked at the implement in a turn (Sourcery on fork #317).
+        Open(pass: 2, extra: BesideTheTurn);
+        var asPlanned = DriveNorth(-20, StartN, 600, measure: BesideTheTurn);
+        Assert.That(asPlanned.WorstIn, Is.EqualTo(0), "driven as planned, the boom is clear of it");
+
+        TearDown(); SetUp();
+        Open(pass: 2, extra: BesideTheTurn);
+        var d = DriveNorth(-20, StartN, 600, turnSteerShare: 0.45, measure: BesideTheTurn);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(d.OffAtN, Is.Not.Null, "AutoSteer stayed on with the boom in the obstacle");
+            Assert.That(_results[^2].YouTurn is { IsExecuting: true }, Is.True, "the turn was being driven the cycle before");
+            Assert.That(d.Last.DisengageReason, Is.EqualTo(GpsPipelineService.HardObstacleInReason(1)));
+            Assert.That(d.WorstIn, Is.LessThan(0.6), "off as the boom is 0.3 m in, a cycle's travel more at most");
+        });
+        _audio.Received().Play(SoundEffect.UTurnTooClose);
+    }
+
     // A hard obstacle chosen as Go around, 9 m right of pass 3 (E -8): too far for the pass to bend
     // round it (half the boom and the margin are 7 m), so on the pass the boom's end goes by 3 m
     // clear of it. Off the pass nothing kept the boom out of it but the look-ahead.
@@ -594,12 +638,15 @@ public class HardObstacleGuardPipelineTests
     {
         // On pass 3 the boom's right end goes by 3 m from the strip, at a crawl and at speed.
         Open(pass: 3, obstacle: GoAroundRightOfPass3(south: -80, north: -20), at: ObstacleAction.GoRound);
-        var slow = DriveNorth(-8, -90, 100, speedKmh: 1);
+        // The crawl from 3 m short of the strip to 4 m along it: from N -90 its 100 cycles ended
+        // 7 m short of it and looked at nothing beside it (Sourcery on fork #315).
+        var slow = DriveNorth(-8, -83, 260, speedKmh: 1);
         var fast = DriveNorth(-8, -90, 400);
 
         Assert.Multiple(() =>
         {
             Assert.That(slow.OffAtN, Is.Null, slow.Last.DisengageReason);
+            Assert.That(slow.N, Is.GreaterThan(-77), "crawled along the strip");
             Assert.That(fast.OffAtN, Is.Null, fast.Last.DisengageReason);
             Assert.That(fast.WorstIn, Is.EqualTo(0));
             Assert.That(fast.N, Is.GreaterThan(-20), "driven past the strip");
