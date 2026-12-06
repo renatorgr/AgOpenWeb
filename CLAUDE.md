@@ -2159,7 +2159,9 @@ hard Go around obstacles. A lap steered is bent as a loop (`ObstacleDetour.Compu
 (the obstacle is blocked). The piece of a lap shown beside a neck (`FitPieceShown`) is bent as an open line
 (`Lap.Piece`); the U-turn planner asks with `Lap.None` and gets no bend, as before (laps have no U-turns). A front
 implement's line on a bent lap is the implement's pull round the loop (`FrontToolLine.TowedLoop`: the lap three
-times, the middle one kept). The neck check (`PassUnfit`) is made on the unbent lap. An obstacle with no room
+times, the middle one kept), not steered when it bends tighter than the tractor turns anywhere round the lap, its seam
+too (`FrontToolLine.TightestBendRound`: closed at its first point, the 2 m either side of it were not measured;
+Sourcery on fork #318). The neck check (`PassUnfit`) is made on the unbent lap. An obstacle with no room
 either side on a lap is a blocked obstacle: AutoSteer goes off 10 m plus 2 s before it, with the toast "No room
 to go around Inner N on this lap: steer round by hand". Tests: `ClosedLapGoAroundTests`, `ObstacleDetourTests`
 (`A_lap_is_bent_as_a_loop...`), `GoAroundPassesTests`.
