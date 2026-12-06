@@ -1925,17 +1925,18 @@ function implSectionsMiddle(tl) {
 // the U-turn arrow's side (the next turn goes towards the ground still to work). During a U-turn the label
 // names the pass it lands on, driven the other way, so the implement changes side as the turn starts. A pass
 // counts once the tractor has gone 10 m on it without leaving its line (or a U-turn lands on it): crossing passes
-// in a turn by hand does not. Followed on every Tick, a picture shown or not (implementPictureSk), so one chosen in the
+// in a turn by hand does not, nor the way to a Tick on the line from one off it, nor a receiver's noise while the
+// tractor stands (as the host, ImplementWorkSide). Followed on every Tick, a picture shown or not (implementPictureSk), so one chosen in the
 // middle of a job knows the way the work goes; a page loaded then has the U-turn arrow until the pass changes.
 // Started again on another track (another index or name) or another field.
-const implSide = { tick: null, track: null, pass: null, cand: null, candM: 0, step: 0, same: true, e: 0, n: 0, f: null, t: 0 };
+const implSide = { tick: null, track: null, pass: null, cand: null, candM: 0, on: false, step: 0, same: true, e: 0, n: 0, f: null, t: 0 };
 function implWorkLeft() {
   const k = tick;
   if (k && k !== implSide.tick) {
     implSide.tick = k;
     const act = ((scene && scene.trackList) || []).find(t => t.active);
     const track = ((scene && scene.fieldName) || '') + '\n' + (act ? act.index : '') + '\n' + (k.activeTrackName || '');
-    if (track !== implSide.track) { implSide.track = track; implSide.pass = implSide.cand = null; implSide.step = 0; }
+    if (track !== implSide.track) { implSide.track = track; implSide.pass = implSide.cand = null; implSide.candM = 0; implSide.step = 0; implSide.on = false; }
     const m = /^([↑↓])?(\d+)([RL])/.exec(k.lineLabel || '');
     const moved = Math.min(5, Math.hypot(k.pose.e - implSide.e, k.pose.n - implSide.n));
     implSide.e = k.pose.e; implSide.n = k.pose.n;
@@ -1943,13 +1944,15 @@ function implWorkLeft() {
       implSide.same = m[1] !== '↓';
       const pass = m[3] === 'R' ? +m[2] - 1 : -m[2];
       const near = Math.max(0.5, ((config && config.tool && config.tool.totalWidth) || 2) / 4);
-      if (pass !== implSide.cand || Math.abs(k.crossTrackError || 0) > near) { implSide.cand = pass; implSide.candM = 0; }
-      else implSide.candM += moved;
+      const onLine = Math.abs(k.crossTrackError || 0) <= near, moving = Math.abs((k.pose && k.pose.speed) || 0) > 0.1;
+      if (pass !== implSide.cand || !onLine) { implSide.cand = pass; implSide.candM = 0; }
+      else if (implSide.on && moving) implSide.candM += moved;  // from a Tick on this line too
+      implSide.on = onLine && moving;
       if ((k.op.executing || implSide.candM >= 10) && pass !== implSide.pass) {
         if (implSide.pass !== null) implSide.step = Math.sign(pass - implSide.pass);
         implSide.pass = pass;
       }
-    }
+    } else implSide.on = false;
   }
   const same = implSide.same;
   // positive: the work goes towards the passes right of A to B. Before a pass change, from the U-turn arrow
@@ -1975,11 +1978,13 @@ function implWorkTowards(tl, veh) {
   }
 }
 // The side the host put the sections on, when it moved them: the picture goes there, so a page opened in the middle of
-// a job agrees with the painted strip at once. null when the host did not move them (as followed here, then).
+// a job agrees with the painted strip at once. null when the host did not move them (as followed here, then). The host
+// takes the tool offset out of such an implement's sections (it works on its own side, the other one every pass), so
+// their middle is the side's own distance from the tractor's middle.
 function implHostWorkLeft() {
   const tl = config && config.tool, veh = config && config.vehicle;
   if (!tl || !veh) return null;
-  const towards = implWorkTowards(tl, veh), ws = implSectionsMiddle(tl) - (tl.offset || 0);
+  const towards = implWorkTowards(tl, veh), ws = implSectionsMiddle(tl);
   if (Math.abs(towards) < 0.01 || Math.abs(ws) < 0.005) return null;
   return (ws < 0) === (towards > 0);
 }

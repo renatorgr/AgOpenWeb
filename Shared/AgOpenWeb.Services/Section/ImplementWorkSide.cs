@@ -1,5 +1,5 @@
 // AgOpenWeb
-// Copyright (C) 2024-2025 AgOpenWeb Contributors
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
@@ -22,8 +22,10 @@ namespace AgOpenWeb.Services.Section;
 /// change, which way the work goes across the field. Until the pass has changed on this track, the side of the
 /// next U-turn (it goes towards the ground still to work). During a U-turn the pass shown is the one it lands on,
 /// driven the other way, so the implement changes side as the turn starts. A pass counts once the tractor has gone
-/// 10 m on it without leaving its line (or a U-turn lands on it): crossing passes in a turn by hand does not.
-/// Started again on another track.</para>
+/// 10 m on it without leaving its line (or a U-turn lands on it): crossing passes in a turn by hand does not. Only
+/// the way between two fixes on that line counts, each a fix the app takes and the tractor moving: a fix that left
+/// the line, a fix turned down (its place can be anywhere) or a receiver's noise while the tractor stands adds
+/// nothing (Sourcery on fork #580). Started again on another track or in another field.</para>
 ///
 /// <para>Thread: the GPS pipeline's worker, once a cycle (<c>GpsPipelineService.RunCycle</c>, after the guidance);
 /// the shift crosses to the control loop through <see cref="Interfaces.ISectionControlService.WorkSideShift"/>.
@@ -45,6 +47,8 @@ public sealed class ImplementWorkSide
     public const double MowerStripOverLineM = 0.3;
 
     private (string? Name, double E, double N) _track;
+    private object? _field;
+    private bool _onCandidate;
     private int? _pass;
     private int? _candidate;
     private double _candidateM;
@@ -60,18 +64,23 @@ public sealed class ImplementWorkSide
     /// Follows the work for this cycle. <paramref name="shownPass"/> and <paramref name="shownSameWay"/>: the pass
     /// the label names (the U-turn's landing pass while it is driven) and the way it is driven on it;
     /// <paramref name="turnLeft"/> the next U-turn's side (the arrow's); <paramref name="toolWidth"/> the tool's
-    /// width (m), for how near the line a pass counts.
+    /// width (m), for how near the line a pass counts. <paramref name="travelCounts"/>: the fix is one the app takes
+    /// and the tractor moves (the way to it can count). <paramref name="field"/>: the field's own object (its plane),
+    /// so a field opened anew, or a copy of one with the same lines, starts again.
     /// </summary>
     public bool Update(string? trackName, double trackE, double trackN, bool hasGuidance, int shownPass,
         bool shownSameWay, double crossTrackError, double easting, double northing, bool inUTurn, bool turnLeft,
-        double toolWidth)
+        double toolWidth, bool travelCounts = true, object? field = null)
     {
         var track = (trackName, trackE, trackN);
-        if (track != _track)
+        if (track != _track || !ReferenceEquals(field, _field))
         {
             _track = track;
+            _field = field;
             _pass = _candidate = null;
+            _candidateM = 0;
             _step = 0;
+            _onCandidate = false;
         }
         double moved = _hasLast ? Math.Min(5.0, Math.Sqrt(Sq(easting - _lastE) + Sq(northing - _lastN))) : 0;
         _lastE = easting; _lastN = northing; _hasLast = true;
@@ -79,14 +88,17 @@ public sealed class ImplementWorkSide
         {
             _sameWay = shownSameWay;
             double near = Math.Max(0.5, toolWidth / 4);
-            if (shownPass != _candidate || Math.Abs(crossTrackError) > near) { _candidate = shownPass; _candidateM = 0; }
-            else _candidateM += moved;
+            bool onLine = Math.Abs(crossTrackError) <= near;
+            if (shownPass != _candidate || !onLine) { _candidate = shownPass; _candidateM = 0; }
+            else if (_onCandidate && travelCounts) _candidateM += moved; // from a fix on this line too
+            _onCandidate = onLine && travelCounts;
             if ((inUTurn || _candidateM >= PassCountsAfterM) && shownPass != _pass)
             {
                 if (_pass is int before) _step = Math.Sign(shownPass - before);
                 _pass = shownPass;
             }
         }
+        else _onCandidate = false;
         // positive: the work goes towards the passes right of A to B. Before a pass change, from the U-turn's side
         // (seen from the tractor: turnLeft = positive XOR same way).
         bool positive = _step != 0 ? _step > 0 : turnLeft != _sameWay;
@@ -98,6 +110,8 @@ public sealed class ImplementWorkSide
     public void Reset()
     {
         _track = default;
+        _field = null;
+        _onCandidate = false;
         _pass = _candidate = null;
         _candidateM = 0;
         _step = 0;
@@ -114,7 +128,9 @@ public sealed class ImplementWorkSide
     /// the rear tyre in the open furrow, its land side 30 cm inside that tyre (map-draw.js iPloughBodyPlaces), the
     /// others step towards the ground still to plough: its middle is half its width less that from the tractor's.
     /// A mower conditioner swung <see cref="MowerSwingDegrees"/> on its drawbar, as far as its strip still covers
-    /// its pass line by <see cref="MowerStripOverLineM"/>.
+    /// its pass line by <see cref="MowerStripOverLineM"/>. Where such an implement works is its own, the other side
+    /// every pass, so the tool offset (the same side every pass) is taken out: the sections are where the picture
+    /// draws it, which leaves the offset out too (Sourcery on fork #580).
     /// </summary>
     public static double Shift(ConfigurationStore config, bool workLeft)
     {
@@ -135,7 +151,8 @@ public sealed class ImplementWorkSide
                     Math.Max(0, width / 2 - MowerStripOverLineM)),
             _ => 0,
         };
-        return workLeft ? -towardsWork : towardsWork;
+        if (towardsWork == 0) return 0;
+        return (workLeft ? -towardsWork : towardsWork) - (double.IsFinite(tool.Offset) ? tool.Offset : 0);
     }
 
     /// <summary>The widest tool drawn from shapes (map-draw.js IMPL_SHAPES_MAX_W): wider, the section bars.</summary>

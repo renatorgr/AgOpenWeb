@@ -1739,6 +1739,7 @@ tool.offset
   app      GuidanceStep.Run
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
+  app      ImplementWorkSide.Shift
   app      JobRig.From
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
   app      MainViewModel.RefSideOffset
@@ -1778,6 +1779,7 @@ tool.offsetSide
   app      GuidanceStep.Run
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
+  app      ImplementWorkSide.Shift
   app      JobRig.From
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
   app      MainViewModel.RefSideOffset

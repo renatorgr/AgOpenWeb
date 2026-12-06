@@ -996,7 +996,17 @@ pass as worked from the coverage on its line, and a strip over the next pass's l
 picture takes the host's side when the host moved the sections (`implHostWorkLeft`, so a page opened in the middle of a
 job agrees at once) and the mower its swing from the same reach (`implMowerReach`); the texture's tile moves with the
 strips (`coverageWorkShift`). Only with the picture drawn (its tool type, vehicle type and width) and Fork Extras › Map
-drawings on: off, the sections are where the tool settings put them, as official. Tests: `ImplementWorkSideTests`.
+drawings on: off, the sections are where the tool settings put them, as official. After Sourcery's review of fork #579
+and #580 (6 Dec 2026): only the way between two fixes on the pass's line counts towards its 10 m, each a fix the app takes
+with the tractor moving (`ImplementWorkSide.Update`'s `travelCounts`: the way from a fix off the line, to or from a fix
+turned down and a receiver's noise while the tractor stands added up, the page the same with the Tick's speed); another
+field starts again (its plane, so a copy of a field with the same lines too); the tool offset is taken out of such an
+implement's shift (the same side every pass, while the implement changes side: the picture draws it from the tyre or
+the drawbar, so the sections had the offset on top; `implHostWorkLeft` reads the sections' middle as the side's own);
+one control update reads the shift once for every section (`SectionWorldPosition`); and the texture's way of each pass
+(`covWay`, `covShift`) is not taken in reverse and is let go with another field, line or pass width, which also makes the
+tile's frame again (`coverageWorkFrame`). Tests: `ImplementWorkSideTests`, `CoverageWorkWayTests` (RemoteServer: the
+page's functions run in node).
 
 **The vehicle's colour on the map** (Vehicle › *Machine brand*, `VehicleConfig.Color` 0xRRGGBB, `vehicle.color` as hex,
 saved with the vehicle profile, the Config frame's i32 after the IMU offset; fork only): the body picture of every vehicle
