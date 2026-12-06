@@ -189,6 +189,30 @@ public class ProfilePickerTests
         Assert.That(_store.Tool.IsToolFrontFixed, Is.True);
     }
 
+    [Test]
+    public void A_pair_loaded_by_the_picker_is_written_to_the_log_with_the_command_and_the_pair_before_it()
+    {
+        // A hand test loaded the boom; Configure Tool… then loaded the seed drill picked in the list,
+        // and the bug report showed it only by the per-implement toast (6 Dec 2026).
+        _cfg.SaveProfiles("Puma", "Seed drill");
+        Assume.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
+        var lines = new List<string>();
+        var log = new ListLogger(lines);
+
+        Assert.That(ProfilePicker.Apply(_store, _cfg, "profile.configureTool", "Sprayer", log), Is.Null);
+        Assert.That(lines, Is.Empty, "the tool in use is configured, nothing loaded");
+
+        Assert.That(ProfilePicker.Apply(_store, _cfg, "profile.configureTool", "Seed drill", log), Is.Null);
+        Assert.That(_store.ActiveToolProfileName, Is.EqualTo("Seed drill"));
+        Assert.That(lines, Is.EqualTo(new[] { "[Profile] profile.configureTool: Puma / Seed drill loaded (was Puma / Sprayer)" }));
+
+        Assert.That(ProfilePicker.Apply(_store, _cfg, "profile.load", "Vineyard\tSprayer", log), Is.Null);
+        Assert.That(lines[^1], Is.EqualTo("[Profile] profile.load: Vineyard / Sprayer loaded (was Puma / Seed drill)"));
+
+        Assert.That(ProfilePicker.Apply(_store, _cfg, "profile.load", "Ghost\tSprayer", log), Is.Not.Null);
+        Assert.That(lines, Has.Count.EqualTo(2), "a load refused writes no line");
+    }
+
     [TestCase("Case Puma 180 CVX", true)]
     [TestCase("Sprayer 8 m (8 x 1 m)", true)]
     [TestCase("Pulverizador 8 m", true)]
@@ -215,6 +239,14 @@ public class ProfilePickerTests
     {
         public TestVehicleProfileService(string dir)
             : base(NullLogger<VehicleProfileService>.Instance, dir) { }
+    }
+
+    private sealed class ListLogger(List<string> into) : Microsoft.Extensions.Logging.ILogger
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId,
+            TState state, Exception? exception, Func<TState, Exception?, string> formatter) => into.Add(formatter(state, exception));
     }
 
     private sealed class TestToolProfileService : ToolProfileService
