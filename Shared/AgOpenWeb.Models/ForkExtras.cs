@@ -108,7 +108,9 @@ public enum ForkExtra : uint
     /// of a way onto a pass drawn where a front or a trailed implement goes. Off, as official draws the map: the section
     /// bars, the plain coverage colour, the vehicle pictures as they are and those paths as planned, for the tractor. The
     /// page's doors, and one on the host for the paths (<c>SceneProjector.WhereTheToolGoes</c>: drawing only, nothing
-    /// steered or checked changes); the settings are hidden and kept.
+    /// steered or checked changes); the settings are hidden and kept. With the pictures go a reversible plough's and a
+    /// centre-pivot mower conditioner's sections on the side where they work (<c>ImplementWorkSide.Shift</c>): off,
+    /// where the tool settings put them, as official.
     /// </summary>
     MapDrawings = 262144,
     /// <summary>

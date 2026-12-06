@@ -173,8 +173,10 @@ public sealed class SceneProjector : System.IDisposable
         int nSec = Math.Clamp(_sections.NumSections, 0, ToolConfig.MaxSections);
         var states = _sections.SectionStates;
         var toolSections = new List<SectionSpanDto>(nSec);
+        // A plough or a mower conditioner on the side where it works this pass (fork only): where the map paints it
+        double workShift = _sections.WorkSideShift;
         for (int i = 0; i < nSec && i < states.Count; i++)
-            toolSections.Add(new SectionSpanDto(states[i].PositionLeft, states[i].PositionRight));
+            toolSections.Add(new SectionSpanDto(states[i].PositionLeft + workShift, states[i].PositionRight + workShift));
 
         // Planned U-turn path through the headland (when a turn is active). While a recorded path
         // plays, no U-turn is planned or driven, and this is the way from the tractor to the path
@@ -1238,6 +1240,7 @@ public sealed class SceneProjector : System.IDisposable
         var states = _sections.SectionStates;
         for (int i = 0; i < nSec && i < states.Count; i++)
             h = h * 31 + (long)System.Math.Round((states[i].PositionLeft + states[i].PositionRight) * 100);
+        h = h * 31 + (long)System.Math.Round(_sections.WorkSideShift * 100); // the side a plough works (fork only)
 
         // A front implement's place: the U-turn and the way onto a pass are drawn where it goes.
         // The values themselves, not rounded: any change draws the paths again. So does Fork
