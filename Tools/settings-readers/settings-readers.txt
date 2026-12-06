@@ -286,6 +286,7 @@ autosteer.maxSteerAngle
   app      MainViewModel.ctor
   app      MaxSteeringAngleStepViewModel.Keep
   app      MaxSteeringAngleStepViewModel.OnEntering
+  app      MaxSteeringAngleStepViewModel.RunMaxAngleMeasurementAsync
   app      PgnBuilder.BuildVehicleGeometryPgn
   app      SteerSettingsLog.VehicleSettings
   app      UTurnSpeed.TractorOf
