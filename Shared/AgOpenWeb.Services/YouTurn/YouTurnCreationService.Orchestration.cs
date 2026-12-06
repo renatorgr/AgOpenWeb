@@ -725,7 +725,7 @@ public partial class YouTurnCreationService
                     // (Sourcery on fork #472; the net turn takes the bend's angle at the end, endDeviation).
                     int landIndex = exitOnBend && output.Landing is { } landing
                         ? PassEnds.NearestIndex(path, landing.Easting, landing.Northing) : int.MaxValue;
-                    for (int i = arcFrom > 0 ? arcFrom + 1 : 1; i < dirs.Count && dirAt[i] <= landIndex; i++)
+                    for (int i = arcFrom > 0 ? arcFrom + 1 : 1; i < dirs.Count; i++)
                     {
                         double delta = dirs[i] - dirs[i - 1];
                         while (delta > Math.PI) delta -= 2 * Math.PI;
