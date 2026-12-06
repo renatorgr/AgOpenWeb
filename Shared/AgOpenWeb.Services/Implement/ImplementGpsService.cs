@@ -177,6 +177,15 @@ public sealed class ImplementGpsService : IDisposable
 
     public void Dispose() => Stop();
 
+    /// <summary>As <see cref="Stop"/>, waiting up to <paramref name="wait"/> for the day's file to be written and closed;
+    /// true once it is. For tests that read the file next.</summary>
+    public bool StopAndWaitForTheFile(TimeSpan wait)
+    {
+        _stopping = true;
+        _receiver?.Dispose();
+        return _log?.Close(wait) ?? true;
+    }
+
     /// <summary>A datagram given to the listener as if it came in on its port at <paramref name="arrivedMs"/>; nothing
     /// with the listener off. For tests.</summary>
     public void Hear(ReadOnlySpan<byte> datagram, long arrivedMs) => _receiver?.Take(datagram, arrivedMs);
@@ -326,9 +335,19 @@ public sealed class ImplementGpsService : IDisposable
             StepLineShift(result, pass);
             return;
         }
-        if ((result.GpsValid || result.FixQuality > 0) && result.IsToolPositionReady)
+        // A fix the checks took, or one they turned down only for its corrections' age: the app steers by it, and left
+        // out, the file lost the tractor for a minute at each NTRIP drop (#467). Not one turned down for its fix quality
+        // or its HDOP (Sourcery on fork #467: any fix above quality 0 was taken, and paired into a pose).
+        bool oldCorrections = !result.GpsValid && result.FixQuality > 0
+            && result.DifferentialAge > _configStore.Connections.MaxDifferentialAge
+            && Gps.GpsFixQualityValidator.IsAcceptable(result.FixQuality, result.Hdop, 0, out _, _configStore);
+        if ((result.GpsValid || oldCorrections) && result.IsToolPositionReady)
         {
             var g = result.Guidance;
+            // The pass only beside a distance to it: in a U-turn, on a way onto a line, on contour or a recorded route the
+            // distance is to their own path; with AutoSteer off it is the light bar's, to the pass shown. The pass as
+            // named, without the label's arrow for the way driven (Sourcery on fork #477).
+            bool toPass = g is { XteToPass: true };
             _tracker.AddTractor(new TractorEpoch(
                 result.FixTimeCentiseconds,
                 result.HitchEasting, result.HitchNorthing,
@@ -337,9 +356,9 @@ public sealed class ImplementGpsService : IDisposable
                 result.Speed * 3.6, result.RollDegrees, g?.SteerAngle ?? double.NaN,
                 // the cycle's guidance flag: the snapshot's IsGuidanceActive is never set by the cycle, so the
                 // file's xte_cm and pass were empty all day (a tester's drill, 3 Dec 2026)
-                g is { HasGuidance: true } ? g.CrossTrackError : double.NaN,
-                result.IsAutoSteerEngaged, g is { HasGuidance: true } ? g.CurrentLineLabel : "",
-                result.DriftEasting, result.DriftNorthing, result.FixQuality, result.RtkHoldM, pass),
+                g is { HasGuidance: true } || toPass ? g!.CrossTrackError : double.NaN,
+                result.IsAutoSteerEngaged, toPass ? Pipeline.GuidanceStep.PassName(g!.HowManyPathsAway) : "",
+                result.DriftEasting, result.DriftNorthing, result.FixQuality, result.RtkHoldM, pass, oldCorrections),
                 Environment.TickCount64);
         }
         Drain();
@@ -363,10 +382,11 @@ public sealed class ImplementGpsService : IDisposable
 
     private readonly record struct LinePass(Models.Track.Track Track, int Pass, bool SameWay);
 
-    /// <summary>A slip measured on this fix that can be trusted: both receivers RTK fixed, the same instant, the implement
-    /// in work by its board's WORK input, the tractor moving and the implement nearly behind the model's.</summary>
+    /// <summary>A slip measured on this fix that can be trusted: both receivers RTK fixed, the same instant, the tractor's
+    /// fix taken by the fix checks (not one kept for its corrections' age alone), the implement in work by its board's WORK
+    /// input, the tractor moving and the implement nearly behind the model's.</summary>
     internal static bool SlipTrusted(in ImplementGpsSample s, bool workActiveLow) =>
-        s.Pose is { } p && s.Paired && s.Fix.FixQuality == 4 && s.Tractor.FixQuality == 4
+        s.Pose is { } p && s.Paired && s.Fix.FixQuality == 4 && s.Tractor.FixQuality == 4 && !s.Tractor.OldCorrections
         && s.Tractor.SpeedKmh >= SlipMinSpeedKmh && Math.Abs(p.HeadingDiffDeg) <= SlipMaxHeadingDiffDeg
         && ImplementWorkSwitch.InWork(s.Fix.WorkInput, workActiveLow);
 
