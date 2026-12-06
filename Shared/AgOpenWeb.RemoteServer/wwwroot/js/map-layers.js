@@ -391,8 +391,10 @@ function coverageWork() {
   // As the picture: only with the tool and vehicle type it is made for.
   const pic = IMPLEMENT_PICTURES.find(q => q.id === (tl.picture | 0));
   if (!pic || !pic.work || pic.type !== (tl.type | 0) || !pic.vehicles.includes(veh.type | 0)) return null;
-  const tex = workTile(pic.work, toolWidthM() - (tl.overlap || 0));
-  return tex ? { tex, mode: (tl.paintedArea | 0) === PAINTED_AREA.colourWithPattern ? 1 : 0 } : null;
+  const tex = workTile(pic.work, toolWidthM() - (tl.overlap || 0),
+    { track: pic.work === 'sprayed' ? Number(veh.trackWidth) || 0 : 0, pair: !!pic.swathSide });
+  const way = pic.work === 'rolled' ? 'rolled' : pic.swathSide || null;
+  return tex ? { tex, mode: (tl.paintedArea | 0) === PAINTED_AREA.colourWithPattern ? 1 : 0, way } : null;
 }
 // Where the passes lie: a point on a pass's centre line and their direction (a unit vector), from the pass the tool
 // runs on (the Scene's toolPass); the last one kept while no line is in use. The direction is always the one
@@ -414,14 +416,36 @@ function coverageWorkFrame() {
       let e = a.e, n = a.n;
       const ref = name && scene.tracks && scene.tracks.find(t => t.name === name);
       const pw = toolWidthM() - ((config && config.tool && config.tool.overlap) || 0);
+      let passes = 0;
       if (ref && ref.points.length && pw > 0.05) {
         const r = ref.points[0], k = Math.round(((r.e - e) * dN - (r.n - n) * dE) / pw);
-        if (Number.isFinite(k)) { e += k * pw * dN; n -= k * pw * dE; }
+        if (Number.isFinite(k)) { e += k * pw * dN; n -= k * pw * dE; passes = k; }
       }
-      covWorkFrame = { e, n, dE, dN };
+      covWorkFrame = { e, n, dE, dN, passes }; // passes: from the tool's pass to this one
     }
   }
   return covWorkFrame || { e: 0, n: 0, dE: 0, dN: 1 };
+}
+// A tile two passes wide laid by the way each pass was driven (fork only). Rolled: its first pass light, under the
+// passes driven along the frame's direction (north or east), the second dark, under the others, as a rolled field
+// shows its stripes. A rake that lays its swath to one side ('left' or 'right' of it as it goes): the windrow where the
+// tile's two passes meet, on that side of the pass the rake is on, so two passes going back and forth lay their swaths
+// side by side, one windrow (a tester, 6 Dec 2026: some rakes gather to the middle, others to the side). Set from the
+// tool's own pass and the way it goes while it runs along it, not in a turn, and kept: driving back and forth, every
+// pass keeps its shade or its windrow. The page has only the pass the tool runs on, not the way each pass was driven,
+// so passes driven the same way side by side take the shade or windrow of their order.
+const covWay = {};
+function coverageWayFlip(f, way) {
+  const t = tick && tick.tool, k = tick;
+  if (t && k && k.pose && Math.abs(k.pose.speed || 0) > 0.3 && !(k.op && k.op.executing) && Number.isFinite(t.heading)) {
+    const along = Math.sin(t.heading) * f.dE + Math.cos(t.heading) * f.dN;
+    if (Math.abs(along) > 0.9) {
+      const even = Math.abs(f.passes || 0) % 2 === 0;  // the tool's pass the tile's first (its windrow on its right edge)
+      covWay[way] = way === 'rolled' ? (!even === (along > 0) ? 1 : 0)
+        : (even !== ((along > 0) === (way === 'right')) ? 1 : 0);
+    }
+  }
+  return covWay[way] || 0;
 }
 // The crisp edge over a texture (drawCoverageEdgeSk): the tile laid on the ground as the painted area's (world
 // coordinates less the camera's), the look and the tile; null with the plain colour. Its 0.6 m stroke along each side
@@ -441,8 +465,10 @@ function drawCoverageWorkSk(canvas, minE, minN, maxE, maxN) {
   const f = coverageWorkFrame(), W = t.width, H = WORK_TILE_M, ppm = t.canvas.width / W;
   const nE = f.dN, nN = -f.dE;                       // right of the direction
   const pw = toolWidthM() - (config.tool.overlap || 0);
-  // The tile's corner nearest the camera (whole tiles from the pass's left edge), so the numbers stay small.
-  const e0 = f.e - nE * pw / 2, n0 = f.n - nN * pw / 2;
+  // The tile's corner nearest the camera (whole tiles from the pass's left edge), so the numbers stay small; a tile of
+  // the way driven starts a pass over when the tool's pass is to be its other half.
+  const shift = look.way ? coverageWayFlip(f, look.way) * pw : 0;
+  const e0 = f.e - nE * (pw / 2 - shift), n0 = f.n - nN * (pw / 2 - shift);
   const across = (camE - e0) * nE + (camN - n0) * nN, along = (camE - e0) * f.dE + (camN - n0) * f.dN;
   const k = Math.floor(across / W), j = Math.floor(along / H);
   const oE = e0 + k * W * nE + j * H * f.dE, oN = n0 + k * W * nN + j * H * f.dN;

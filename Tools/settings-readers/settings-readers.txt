@@ -2248,7 +2248,7 @@ tram.passes
   app      MainViewModel.ctor
   page     SceneProjector.BuildConfig -> Passes
   page     SceneProjector.ConfigFingerprint
-  js       passes: work-textures.js
+  js       passes: map-layers.js, work-textures.js
   save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tram.width
@@ -2725,7 +2725,7 @@ vehicle.trackWidth
   page     SceneProjector.BuildTick
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       trackWidth: map-draw.js, wizards.js; shown in index.html
+  js       trackWidth: map-draw.js, map-layers.js, wizards.js; shown in index.html
   save     ConfigurationService, ProfileJsonServiceV1, VehicleProfileJsonService
 
 vehicle.type

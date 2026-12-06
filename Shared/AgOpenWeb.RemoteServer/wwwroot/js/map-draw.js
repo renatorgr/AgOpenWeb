@@ -1668,6 +1668,11 @@ function hdrPoly(canvas, pts, fill, line) {
   if (line) canvas.drawPath(path, line);
   path.delete();
 }
+// How far ahead of the pivot the combine's picture ends, in wheelbases: HarvesterAoG.png is drawn 3 wheelbases long
+// (vehicleBodySk) but its body starts 66 of its 256 rows down, so its front is 0.73 of a wheelbase ahead. The feeder
+// house is drawn from there to the header, so a header set further out is still on the combine: it was drawn from 1.5
+// wheelbases, past the picture's front, and the header floated ahead of the combine (a tester, 6 Dec 2026).
+const HARVESTER_FRONT = 1.5 * (1 - 2 * 66 / 256);
 // The header's frame, its auger and the feeder house: shared by both headers. Returns the paints.
 function headerFrameSk(canvas, tl, veh, w, back) {
   const frame = implColour(tl);
@@ -1677,7 +1682,7 @@ function headerFrameSk(canvas, tl, veh, w, back) {
     edge: hdrPaint('edge', 0x1E1E1E, 0.03), flight: hdrPaint('flight', 0x9A9A9A, 0.05),
   };
   // Feeder house to the combine's body.
-  const bodyFront = 1.5 * (veh.wheelbase || 3) - (Math.abs(veh.frontHitchLength) + tl.workingPointFromHitch);
+  const bodyFront = HARVESTER_FRONT * (veh.wheelbase || 3) - (Math.abs(veh.frontHitchLength) + tl.workingPointFromHitch);
   if (bodyFront < back - 0.2) { hdrRect(canvas, -0.7, bodyFront, 0.7, back - 0.2, P.dark); hdrRect(canvas, -0.7, bodyFront, 0.7, back - 0.2, P.edge); }
   // Back wall and auger trough.
   hdrRect(canvas, -w / 2, back - 0.25, w / 2, back, P.frame); hdrRect(canvas, -w / 2, back - 0.25, w / 2, back, P.edge);
@@ -1819,6 +1824,20 @@ function iHeadstock(c, L, depth, rgb, rgbD) {
   iBar(c, 0, L - 0.05, 0, L + depth, rgb, 0.09);
   iBar(c, -0.45, L + 0.02, 0.45, L + 0.02, rgbD, 0.05, false);
 }
+// The tractor's drawbar from under its rear axle to the pin (Vehicle > Drawbar pin), for a picture that hangs on that
+// pin: without it the tongue ended in the air behind the tractor (a tester, 6 Dec 2026). An articulated tractor's
+// pivot is its hinge, so its drawbar starts at the rear axle, half the wheelbase behind it.
+function iTractorDrawbar(canvas, veh) {
+  const p = renderPose();
+  if (!p) return;
+  const H = Math.abs(veh.hitchLength || 0), y0 = (veh.type | 0) === 2 ? Math.abs(veh.wheelbase || 3) / 2 : 0;
+  if (H < y0 + 0.3) return;
+  implTractorFrame(canvas, p);
+  iBar(canvas, 0, y0 + 0.1, 0, H, IC.dark, 0.11);
+  iRRect(canvas, -0.11, H - 0.12, 0.11, H + 0.12, 0.05, ip(IC.grey));                               // the jaw
+  iCircle(canvas, 0, H, 0.05, ip(0xD0D4D8));                                                         // the pin
+  canvas.restore();
+}
 // The tractor's frame, y backwards from the rear axle: for what rides on the tractor.
 function implTractorFrame(canvas, p) {
   beginVehicleFrame(canvas, p);
@@ -1907,6 +1926,8 @@ function implSideNow(rate) {
 // beaters at the back on the working line (Trailing hitch + Pivot distance behind the pin), and the spread
 // as wide as the tool, faint, behind them.
 function manureSpreaderPictureSk(canvas, tl, veh) {
+  if (!implToolPose()) return null;
+  iTractorDrawbar(canvas, veh);
   if (!implTrailFrame(canvas, tl)) return null;
   const ax = tl.trailingHitchLength, beat = ax + tl.trailingToolToPivotLength;
   const back = beat + 0.2, front = Math.min(Math.max(0.9, ax - 2.85), back - 1), half = 1.0, W = Math.max(2, tl.totalWidth || 10);
@@ -2188,6 +2209,8 @@ function iDiscGangsX(c, W, yc, d, g = d * 0.62) {
 // about the working line, as wide as the tool; a pair of wheels more every 4 m past 5 m. The gangs' inner ends keep
 // clear of the wheels, so the frame is longer the wider the harrow (3.7 m for 4 m).
 function discHarrowTrailedPictureSk(canvas, tl, veh) {
+  if (!implToolPose()) return null;
+  iTractorDrawbar(canvas, veh);
   if (!implTrailFrame(canvas, tl)) return null;
   const W = Math.max(2, tl.totalWidth || 4), slant = (W / 2 - 0.15) * Math.tan(16 * Math.PI / 180);
   const clear = 0.28 + 0.36 + 0.2, g = slant + clear, d = g + 0.45;  // a disc's radius, a wheel's, room between
@@ -2557,6 +2580,7 @@ function airSeederCartBetweenPictureSk(canvas, tl, veh) {
   const pe = t.e + Math.sin(t.heading) * back, pn = t.n + Math.cos(t.heading) * back;          // the tank's axle
   const h = implVehicleHitch(p, veh), L = Math.hypot(h.e - pe, h.n - pn);
   const W = Math.max(4, tl.totalWidth || 12), cx = implSectionsMiddle(tl);
+  iTractorDrawbar(canvas, veh);
   if (!implTrailFrame(canvas, tl)) return null;
   iAirDrill(canvas, tl, W, cx, back);
   canvas.restore();
@@ -2574,6 +2598,7 @@ function airSeederCartBehindPictureSk(canvas, tl, veh) {
   if (!p || !t) return null;
   const W = Math.max(4, tl.totalWidth || 12), cx = implSectionsMiddle(tl);
   const back = tl.trailingHitchLength + tl.trailingToolToPivotLength;
+  iTractorDrawbar(canvas, veh);
   if (!implTrailFrame(canvas, tl)) return null;
   const rear = iAirDrill(canvas, tl, W, cx, back);
   iBar(canvas, 0, back + 1.2, 0, rear, IC.red, 0.12);                                               // the rear hitch
@@ -2647,6 +2672,8 @@ function planterFrontHopperPictureSk(canvas, tl, veh) {
 // bars from the tongue to the wings, two seed tanks on the centre frame, the toolbar with a row unit on each section
 // (or every 75 cm), the transport wheels at Trailing hitch held by the toolbar and a gauge wheel at each wing's end.
 function planterTrailedPictureSk(canvas, tl, veh) {
+  if (!implToolPose()) return null;
+  iTractorDrawbar(canvas, veh);
   if (!implTrailFrame(canvas, tl)) return null;
   const W = Math.max(3, tl.totalWidth || 9), cx = implSectionsMiddle(tl);
   const yc = tl.trailingHitchLength + tl.trailingToolToPivotLength, ytb = yc - 0.9;
@@ -2675,7 +2702,9 @@ function planterTrailedPictureSk(canvas, tl, veh) {
 // and vehicle type chosen (photo: drawn from photos, it keeps its colours; work: the texture of the painted area,
 // WORK_TEXTURES in js/work-textures.js, null for none yet). A combine carries only its header; an articulated tractor pulls big implements, the
 // trailed disc harrow, the ploughs, the four-rotor rake, the air seeders and the trailed planter only so far (a tester, 24 and 25 Nov 2026). A new picture: a ToolPicture value, its icons or draw
-// function (returning the section strip) and a row here.
+// function (returning the section strip) and a row here. swathSide: a rake that lays its swath to one side of it (its
+// left or right as it goes), so the raked texture has one windrow for two passes, where they meet, on that side of the
+// pass the rake is on (work-textures.js, coverageWayFlip in map-layers.js).
 const IMPLEMENT_PICTURES = [
   { id: 1, type: 3, vehicles: [0], work: 'seeded', draw: seedDrillPictureSk, photo: true,
     name: () => tr('Seed drill, semi-mounted (3 m, 19 rows)'),
@@ -2722,13 +2751,13 @@ const IMPLEMENT_PICTURES = [
   { id: 15, type: 1, vehicles: [0, 2], work: 'ploughed', draw: discPloughPictureSk,
     name: () => tr('Reversible disc plough (2 to 6 discs)'),
     hint: () => tr('On the rear 3-point hitch, a disc every 30 cm or so of the tool width. It swings across as each U-turn starts: the discs throw the soil towards the land ploughed before.') },
-  { id: 16, type: 1, vehicles: [0], work: 'raked', draw: rakeOneRotorPictureSk,
+  { id: 16, type: 1, vehicles: [0], work: 'raked', draw: rakeOneRotorPictureSk, swathSide: 'left',
     name: () => tr('Rotary rake, one rotor'),
     hint: () => tr('On the rear 3-point hitch: the rotor at the working point, as wide as the tool, the swath laid on its left behind the curtain.') },
   { id: 17, type: 3, vehicles: [0], work: 'raked', draw: rakeTwinCentrePictureSk,
     name: () => tr('Rotary rake, two rotors, centre delivery'),
     hint: () => tr('Its pin behind the lower links (Vehicle hitch): two rotors side by side on the working line, the swath between them, the chassis wheels Trailing hitch behind the pin.') },
-  { id: 18, type: 3, vehicles: [0], work: 'raked', draw: rakeTwinSidePictureSk,
+  { id: 18, type: 3, vehicles: [0], work: 'raked', draw: rakeTwinSidePictureSk, swathSide: 'right',
     name: () => tr('Rotary rake, two rotors, side delivery'),
     hint: () => tr('Its pin behind the lower links (Vehicle hitch): two rotors one behind the other, stepping out to the right, the swath laid on the right of the rear one; their middle on the working line.') },
   { id: 19, type: 3, vehicles: [0, 2], work: 'raked', draw: rakeFourPictureSk,
