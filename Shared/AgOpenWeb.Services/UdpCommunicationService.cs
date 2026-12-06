@@ -60,15 +60,20 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
         public EndPoint Remote = new IPEndPoint(IPAddress.Any, 0);
         /// <summary>The socket tells which network link each datagram came in on, and nothing is
         /// used from a module heard on two (null: it can't tell, everything is used, as before).
-        /// Set to null if the system turns out not to give the link after all.</summary>
+        /// The service's one detector, shared by every such socket. Set to null if the system turns
+        /// out not to give the link after all.</summary>
         public TwoLinkDetector? Links;
-        public Listener(Socket socket, GpsSource source, bool switchControlOnly = false, bool linkInfo = false)
+        public Listener(Socket socket, GpsSource source, bool switchControlOnly = false, TwoLinkDetector? links = null)
         {
-            Socket = socket; Source = source; SwitchControlOnly = switchControlOnly;
-            if (linkInfo) Links = new TwoLinkDetector();
+            Socket = socket; Source = source; SwitchControlOnly = switchControlOnly; Links = links;
         }
     }
     private readonly List<Listener> _listeners = new();
+
+    // One for every socket that gives the link: a module found on two links on one port is held back
+    // on the others too (one each, its datagrams went on being used on the GPS ports until each
+    // found it too; Sourcery on fork #328). A new one at each start, as the sockets are.
+    private TwoLinkDetector _linkDetector = new();
     private CancellationTokenSource? _cancellationTokenSource;
     private bool _isDisposed;
 
@@ -197,7 +202,8 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
 
             _udpSocket.Bind(new IPEndPoint(IPAddress.Any, ModulePort));
             _listeners.Clear();
-            _listeners.Add(new Listener(_udpSocket, GpsSource.ModulePort, linkInfo: TryAskLinkInfo(_udpSocket)));
+            var detector = _linkDetector = new TwoLinkDetector();
+            _listeners.Add(new Listener(_udpSocket, GpsSource.ModulePort, links: TryAskLinkInfo(_udpSocket) ? detector : null));
 
             // Ace's GPS ports: a bridge that keeps two receivers apart sends GPS1 to 2211 and
             // GPS2 to 2222. Text only; a port another program holds is logged and skipped.
@@ -209,7 +215,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                     s.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
                     s.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReceiveBuffer, 65536);
                     s.Bind(new IPEndPoint(IPAddress.Any, port));
-                    _listeners.Add(new Listener(s, source, linkInfo: TryAskLinkInfo(s)));
+                    _listeners.Add(new Listener(s, source, links: TryAskLinkInfo(s) ? detector : null));
                 }
                 catch (Exception ex)
                 {
@@ -491,15 +497,16 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
     /// <summary>
     /// The datagram in <paramref name="l"/>'s buffer comes from a module heard on two network links
     /// (<see cref="TwoLinkDetector"/>): not used. Each detection and its end is logged with both links.
+    /// Only what the app uses counts (<see cref="TwoLinkDetector.IsModuleData"/>).
     /// </summary>
-    private bool IsFromModuleOnTwoLinks(Listener l, int link)
+    private bool IsFromModuleOnTwoLinks(Listener l, int link, int bytes)
     {
         if (l.Links == null || link <= 0 || l.Remote is not IPEndPoint remote) return false;
         Span<byte> addr = stackalloc byte[16];
         if (!remote.Address.TryWriteBytes(addr, out int n) || n != 4) return false;
         uint sender = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(addr);
 
-        bool take = l.Links.Take(sender, link, Environment.TickCount64, out var change);
+        bool take = l.Links.Take(sender, link, l.Buffer.AsSpan(0, bytes), Environment.TickCount64, out var change);
         if (change != TwoLinkDetector.Change.None)
         {
             var (a, b) = l.Links.Links(sender);
@@ -521,15 +528,19 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
 
     private readonly List<TwoLinkDetector.ModuleOnTwoLinks> _twoLinks = new();
 
+    /// <summary>The detector of each listening socket (null: it does not give the link), for the tests.</summary>
+    internal TwoLinkDetector?[] SocketDetectors() => _listeners.Select(l => l.Links).ToArray();
+
     /// <inheritdoc />
     public IReadOnlyList<AgOpenWeb.Models.State.SecondLink> GetSecondLinks()
     {
         lock (_twoLinks)
         {
             _twoLinks.Clear();
-            long now = Environment.TickCount64;
-            foreach (var l in _listeners.ToArray())
-                if (l.Links is { } links && links.Any()) links.AddTo(_twoLinks, now);
+            // The one detector, read once: no copy of the sockets' list made on every call (the
+            // host loop asks ten times a second), and none read while a start or stop changes it.
+            var detector = _linkDetector;
+            if (detector.Any()) detector.AddTo(_twoLinks, Environment.TickCount64);
             if (_twoLinks.Count == 0) return Array.Empty<AgOpenWeb.Models.State.SecondLink>();
             var list = new AgOpenWeb.Models.State.SecondLink[_twoLinks.Count];
             for (int i = 0; i < list.Length; i++)
@@ -616,7 +627,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                 bytesReceived = l.Socket.EndReceiveFrom(ar, ref l.Remote);
             }
 
-            if (bytesReceived > 0 && !IsFromModuleOnTwoLinks(l, link))
+            if (bytesReceived > 0 && !IsFromModuleOnTwoLinks(l, link, bytesReceived))
             {
                 // ZERO-COPY PATH: GPS text (a line, or the rest of a line a bridge cut)
                 // goes to the line splitter + parser straight from the receive buffer

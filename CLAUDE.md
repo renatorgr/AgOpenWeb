@@ -297,6 +297,15 @@ is, nothing from that module is used and `MainViewModel.UpdateSecondLinks` holds
 (`OnBrowserControlEnded`); the page shows a box over the map (`#twolinks`) naming both links, and on cable and
 Wi-Fi only "turn the Wi-Fi off and keep the cable" (`SecondLink.CableAndWiFi`: module data needs the cable). It
 clears 1 s after one link goes quiet. Where the system does not give the link, everything is used, as before.
+After Sourcery's review of fork #328 (6 Dec 2026): one detector serves every socket that gives the link (the module
+port and the GPS ports, `UdpCommunicationService._linkDetector`: one per socket, a module heard on two links through two
+sockets was never found), only what the app uses counts (`TwoLinkDetector.IsModuleData`: a PGN with its header or a GPS
+text line, so a stranger's datagrams on two links never stop the app), a module is followed on up to 4 links
+(`MaxLinks`: on a third, two of them were one record), a run counts up to the 10 a finding needs and stays there, and
+with 64 senders followed the quietest one never found gives its place (`ForgetOne`; the list was cleared, and a module
+held back was used again); the hold never leaves the 100 ms module loop (a failure is logged and tried again at the next
+tick: the loop's catch is outside its `while`, so a throw there stopped it, the GPS-lost check with it), and asking for
+the links allocates nothing with none found.
 Docs/ARCHITECTURE.md has the rule, the measurements and the Linux checks. Tests: `TwoLinkDetectorTests`,
 `TwoLinksTests`. Fork only: the code of official PR #900 (branch `fix/udp-second-link-copies`), which Chris closed
 on 25 Nov 2026 in favour of official #944 (*Data quality: one monitor, many sensors*, above): there `FixTimeSensor`
