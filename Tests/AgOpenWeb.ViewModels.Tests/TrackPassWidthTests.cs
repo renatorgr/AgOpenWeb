@@ -176,6 +176,9 @@ public class TrackPassWidthTests
         var (vm, _, next) = DrivingTheCurve(builder);
 
         vm.SelectedTrack = next;                    // chosen from the list
+        // Only Offset Fix's own push counts: the choice pushed the same pair, so a zero that pushed nothing passed
+        // (Sourcery on fork #576).
+        builder.GpsPipelineService.ClearReceivedCalls();
         vm.OffsetFixZeroCommand!.Execute(null);    // the guidance pushed again before any cycle has run
 
         var (track, pass, nudge) = LastPush(builder);
@@ -187,6 +190,7 @@ public class TrackPassWidthTests
         vm.State.Guidance.ActiveTrack = next;
         vm.State.Guidance.HowManyPathsAway = 13;
         vm.State.Guidance.NudgeOffset = 0.4;
+        builder.GpsPipelineService.ClearReceivedCalls();
         vm.OffsetFixZeroCommand!.Execute(null);
 
         (track, pass, nudge) = LastPush(builder);
