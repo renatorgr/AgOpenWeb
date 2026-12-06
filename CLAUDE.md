@@ -820,7 +820,15 @@ opposite of the offset on the field's plane, the origin stays, and the offset go
 looks the same. What the GPS recorded (flags, recorded paths, contours, coverage) stays. The field is
 closed (saved), moved on disk and opened again with its job, the simulator put back where it was; refused
 with AutoSteer on, a boundary being recorded, or more than 50 m. The Offset Fix itself is not saved: a
-restart puts it back to 0.
+restart puts it back to 0. After Sourcery's review of fork #192 (6 Dec 2026): the field is saved first, still open,
+and one that can't be saved is not moved (the close logs a save that fails and goes on, and the field as it was on the
+disk was moved and opened again); refused also while a path is recorded (the close keeps the saved tracks only) and
+while a field is being saved or opened (`State.UI.IsBusy`: another move or an open ran into it), all asked again once
+the coverage question is answered (`WhyNotMoveField`); a field opened meanwhile is the operator's and is left alone;
+the files move all or nothing (`GeoJsonFieldService.PutInPlace`: `field.geojson`, `HeadlandSegments.json` and
+`PerImplement.json` written aside as `.moving`, then put in place, the ones before kept as `.before-move` and put back
+when one can't be); a field that does not open again with its boundary is told so, not as moved (the offset still moves
+with the drawing on the disk). Tests: `MoveFieldTests`, `FieldMoveAllOrNothingTests`.
 
 ### A headland along the passes
 Field Builder › Headland › Add › *Along the Passes* (`headland.alongPasses|ends,sides`,
