@@ -199,6 +199,15 @@ public class SectionControlService : ISectionControlService
     private volatile bool _isReversing;
     public bool IsReversing { get => _isReversing; set => _isReversing = value; }
 
+    // Written by the GPS pipeline thread each cycle, read by the control loop, the cycle and the map (fork only).
+    private double _workSideShift;
+    /// <inheritdoc/>
+    public double WorkSideShift
+    {
+        get => Volatile.Read(ref _workSideShift);
+        set => Volatile.Write(ref _workSideShift, double.IsFinite(value) ? value : 0);
+    }
+
     private volatile bool _holdPainting;
     /// <inheritdoc/>
     public bool HoldPainting { get => _holdPainting; set => _holdPainting = value; }
@@ -939,15 +948,17 @@ public class SectionControlService : ISectionControlService
 
         // Perpendicular to tool heading (right is positive)
         double perpHeading = toolHeading + Math.PI / 2.0;
+        // A plough or a mower conditioner on the side where it works this pass (fork only)
+        double shift = WorkSideShift;
 
         var left = new Vec2(
-            toolPosition.Easting + Math.Sin(perpHeading) * section.PositionLeft,
-            toolPosition.Northing + Math.Cos(perpHeading) * section.PositionLeft
+            toolPosition.Easting + Math.Sin(perpHeading) * (section.PositionLeft + shift),
+            toolPosition.Northing + Math.Cos(perpHeading) * (section.PositionLeft + shift)
         );
 
         var right = new Vec2(
-            toolPosition.Easting + Math.Sin(perpHeading) * section.PositionRight,
-            toolPosition.Northing + Math.Cos(perpHeading) * section.PositionRight
+            toolPosition.Easting + Math.Sin(perpHeading) * (section.PositionRight + shift),
+            toolPosition.Northing + Math.Cos(perpHeading) * (section.PositionRight + shift)
         );
 
         return (left, right);

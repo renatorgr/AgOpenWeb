@@ -912,8 +912,20 @@ counts after 10 m on it without leaving a quarter of the tool's width of its lin
 or at once when a U-turn lands on it; before any change on the track, the U-turn arrow's side; followed on every Tick, a
 picture shown or not, and started again on another track or field).
 During a U-turn the label names the pass it lands on, driven the other way, so the ploughs turn over (the disc plough's
-beam swings across) and the mower swings across as the turn starts (`implSideNow`, eased over about 3 s). Only the picture changes side: the painted strip stays
-where the tool settings put it.
+beam swings across) and the mower swings across as the turn starts (`implSideNow`, eased over about 3 s). **They paint
+where they work** (a tester, 6 Dec 2026: "the ploughs do not paint the area really worked"): the host follows the same
+side (`ImplementWorkSide` in `Services/Section`, once a GPS cycle after the guidance, from the pass the label names, the
+way it is driven, the passes counted and the next U-turn's side) and moves every section that way
+(`ISectionControlService.WorkSideShift`, + right of the tool, added in `GetSectionWorldPosition` and to the Scene's
+section spans): the coverage, the sections' on and off and the tool's corners go with it; the line, the steering, the
+U-turns and every check made from the passes do not. A plough's middle is half its width less 30 cm inside the rear tyre
+from the tractor's (its front body's land side); the mower conditioner swings 25° on its drawbar, but only as far as
+its strip still covers its own pass line by 30 cm (`MowerStripOverLineM`): the U-turns and the worked-pass checks read a
+pass as worked from the coverage on its line, and a strip over the next pass's line would make it look worked. The
+picture takes the host's side when the host moved the sections (`implHostWorkLeft`, so a page opened in the middle of a
+job agrees at once) and the mower its swing from the same reach (`implMowerReach`); the texture's tile moves with the
+strips (`coverageWorkShift`). Only with the picture drawn (its tool type, vehicle type and width) and Fork Extras › Map
+drawings on: off, the sections are where the tool settings put them, as official. Tests: `ImplementWorkSideTests`.
 
 **The vehicle's colour on the map** (Vehicle › *Machine brand*, `VehicleConfig.Color` 0xRRGGBB, `vehicle.color` as hex,
 saved with the vehicle profile, the Config frame's i32 after the IMU offset; fork only): the body picture of every vehicle

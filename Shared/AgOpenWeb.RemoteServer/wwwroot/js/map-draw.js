@@ -1908,10 +1908,37 @@ function implWorkLeft() {
   const positive = implSide.step ? implSide.step > 0 : (!!(k && k.op.turnLeft)) !== same;
   return positive !== same;
 }
+// How far a plough's or a mower conditioner's work lies from where the tool settings put it, towards the ground still
+// to work (m), as the host moves their sections (ImplementWorkSide.Shift), so the picture and the painted strip agree. A
+// plough's front body behind the rear tyre in the open furrow (iPloughBodyPlaces): its middle half its width less that
+// from the tractor's. The mower swung 25° on its drawbar, as far as its strip still covers its pass line by 30 cm: the
+// U-turns and the worked-pass checks read a pass as worked from the coverage on its line (fork only).
+const MOWER_SWING = 25 * Math.PI / 180, MOWER_STRIP_OVER_LINE = 0.3;
+function implMowerReach(tl) {
+  return Math.min(Math.tan(MOWER_SWING) * Math.abs(tl.trailingHitchLength || 0),
+    Math.max(0, (tl.totalWidth || 0) / 2 - MOWER_STRIP_OVER_LINE));
+}
+function implWorkTowards(tl, veh) {
+  switch (tl.picture | 0) {
+    case 9: case 14: case 15: return (tl.totalWidth || 0) / 2 - ((veh.trackWidth || 1.8) / 2 - 0.3);
+    case 6: return implMowerReach(tl);
+    default: return 0;
+  }
+}
+// The side the host put the sections on, when it moved them: the picture goes there, so a page opened in the middle of
+// a job agrees with the painted strip at once. null when the host did not move them (as followed here, then).
+function implHostWorkLeft() {
+  const tl = config && config.tool, veh = config && config.vehicle;
+  if (!tl || !veh) return null;
+  const towards = implWorkTowards(tl, veh), ws = implSectionsMiddle(tl) - (tl.offset || 0);
+  if (Math.abs(towards) < 0.01 || Math.abs(ws) < 0.005) return null;
+  return (ws < 0) === (towards > 0);
+}
 // The side drawn, -1 (right) to +1 (left), moving towards the side of the ground still to work at `rate`
 // a second: the plough turns over, the mower swings across. 0 is half way (the plough on edge).
 function implSideNow(rate) {
-  const target = implWorkLeft() ? 1 : -1, now = performance.now();
+  const host = implHostWorkLeft(), left = host === null ? implWorkLeft() : host;
+  const target = left ? 1 : -1, now = performance.now();
   const dt = (now - implSide.t) / 1000;
   implSide.t = now;
   if (implSide.f === null || dt > 2) implSide.f = target; // the first picture, or after a long gap: no swing
@@ -1955,8 +1982,8 @@ function manureSpreaderPictureSk(canvas, tl, veh) {
 // A centre-pivot mower conditioner: on the tractor the bar from the lower links to the swivel (Vehicle hitch);
 // from the swivel the tongue to the machine, swung 25° to the side still standing (implWorkLeft), the other side
 // every pass, across as the U-turn starts. Its wheels Trailing hitch behind the swivel, the cutter bar Pivot
-// distance from the wheels (ahead: negative), on the line the map paints. Only across does it follow the side: the
-// map paints behind the tractor, where the tool settings put it.
+// distance from the wheels (ahead: negative), on the line the map paints, swung as far across as the host moves its
+// sections (implMowerReach), so it is drawn over the strip it paints.
 function mowerConditionerPictureSk(canvas, tl, veh) {
   const p = renderPose();
   if (!p || !implToolPose()) return null;
@@ -1969,7 +1996,7 @@ function mowerConditionerPictureSk(canvas, tl, veh) {
   canvas.restore();
   if (!implTrailFrame(canvas, tl)) return null;
   const side = implSideNow(0.6);           // +1: the grass standing on the left
-  const a = -side * 25 * Math.PI / 180;
+  const a = -side * Math.atan2(implMowerReach(tl), Math.max(0.1, Math.abs(tl.trailingHitchLength || 0)));
   const W = Math.max(1.5, tl.totalWidth || 3.2), half = W / 2;
   const wy = tl.trailingHitchLength, wx = Math.tan(a) * wy, cut = wy + tl.trailingToolToPivotLength;
   iRect(canvas, wx - half - 0.15, cut - 0.35, wx + half + 0.15, cut + 0.3, ip(IC.dark));            // the cutter bar
@@ -2723,7 +2750,7 @@ const IMPLEMENT_PICTURES = [
     hint: () => tr('On the drawbar pin (Vehicle hitch), its axle Trailing hitch behind it, the beaters on the working line; spreads as wide as the tool.') },
   { id: 6, type: 3, vehicles: [0], work: 'mown', draw: mowerConditionerPictureSk,
     name: () => tr('Mower conditioner, centre pivot'),
-    hint: () => tr('The swivel on the lower links (Vehicle hitch), the mower swung to the side still standing, the other side every pass. The painted strip stays where the tool settings put it.') },
+    hint: () => tr('The swivel on the lower links (Vehicle hitch), the mower swung to the side still standing, the other side every pass. It paints the strip it cuts, on that side.') },
   { id: 7, type: 1, vehicles: [0], work: 'harrowed', draw: quickDiscHarrowPictureSk,
     name: () => tr('Quick disc harrow with roller'),
     hint: () => tr('On the rear 3-point hitch: two rows of discs at the working point, spring tines and a packer roller, as wide as the tool.') },

@@ -434,6 +434,18 @@ function coverageWorkFrame() {
 // tool's own pass and the way it goes while it runs along it, not in a turn, and kept: driving back and forth, every
 // pass keeps its shade or its windrow. The page has only the pass the tool runs on, not the way each pass was driven,
 // so passes driven the same way side by side take the shade or windrow of their order.
+// A plough or a mower conditioner works on the side of the ground still to work (the host moves its sections,
+// ImplementWorkSide): every pass's strip lies that far across its line, the same way in the field, so the tile goes with
+// it (m, + right of the frame's direction). Taken while the tool runs along a pass, not in a turn, and kept (fork only).
+const covShift = { n: 0 };
+function coverageWorkShift(f) {
+  const t = tick && tick.tool, k = tick, tl = config && config.tool;
+  if (t && k && tl && !(k.op && k.op.executing) && Number.isFinite(t.heading)) {
+    const along = Math.sin(t.heading) * f.dE + Math.cos(t.heading) * f.dN;
+    if (Math.abs(along) > 0.9) covShift.n = (implSectionsMiddle(tl) - (tl.offset || 0)) * Math.sign(along);
+  }
+  return covShift.n;
+}
 const covWay = {};
 function coverageWayFlip(f, way) {
   const t = tick && tick.tool, k = tick;
@@ -467,7 +479,7 @@ function drawCoverageWorkSk(canvas, minE, minN, maxE, maxN) {
   const pw = toolWidthM() - (config.tool.overlap || 0);
   // The tile's corner nearest the camera (whole tiles from the pass's left edge), so the numbers stay small; a tile of
   // the way driven starts a pass over when the tool's pass is to be its other half.
-  const shift = look.way ? coverageWayFlip(f, look.way) * pw : 0;
+  const shift = (look.way ? coverageWayFlip(f, look.way) * pw : 0) + coverageWorkShift(f);
   const e0 = f.e - nE * (pw / 2 - shift), n0 = f.n - nN * (pw / 2 - shift);
   const across = (camE - e0) * nE + (camN - n0) * nN, along = (camE - e0) * f.dE + (camN - n0) * f.dN;
   const k = Math.floor(across / W), j = Math.floor(along / H);

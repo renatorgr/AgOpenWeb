@@ -23,6 +23,7 @@ using AgOpenWeb.Services.Geometry;
 using AgOpenWeb.Services.Gps;
 using AgOpenWeb.Services.Headland;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Section;
 using AgOpenWeb.Services.YouTurn;
 using Microsoft.Extensions.Logging;
 
@@ -49,6 +50,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
     private readonly IGpsService _gpsService;
     private readonly IToolPositionService _toolPositionService;
     private readonly ISectionControlService _sectionControlService;
+    // The side a reversible plough or a centre-pivot mower works (fork only): the cycle's thread only.
+    private readonly ImplementWorkSide _workSide = new();
     private readonly ICoverageMapService _coverageMapService;
     // The coverage test the U-turn planner reads worked passes from; one delegate, not one per cycle.
     private readonly Func<double, double, bool> _isPointCovered;
@@ -1349,6 +1352,16 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // the host loop's flag too, as the rules above do. Only then: written again otherwise, an
         // engage on the host loop since the rules' write would be lost.
         if (engagedBeforeGuidance && !autoSteerEngaged) lock (_stateLock) _autoSteerEngaged = false;
+
+        // ── (11b) The side a reversible plough or a centre-pivot mower conditioner works this pass (fork only) ──
+        // From the pass the label names (the U-turn's landing pass while it is driven) and the way it is driven on it,
+        // as the map's picture follows it: its sections, so the painted area, go there. Nothing steered changes.
+        bool labelSameWay = shownLandingPass.HasValue ? !_guidance.Working.IsHeadingSameWay : _guidance.Working.IsHeadingSameWay;
+        bool workLeft = _workSide.Update(track?.Name, hasTrack ? track!.Points[0].Easting : 0, hasTrack ? track!.Points[0].Northing : 0,
+            hasGuidance, shownLandingPass ?? passNumber, labelSameWay, crossTrackError, driftedEasting, driftedNorthing,
+            _uTurnStep.IsExecuting, nextUTurnDirectionOverride ?? _uTurnStep.Working.IsTurnLeft,
+            config.ActualToolWidth);
+        _sectionControlService.WorkSideShift = ImplementWorkSide.Shift(config, workLeft);
 
         // ── Step 12: the sections, the headland and the lift, the machine state ──
         // SectionControlService.Update is now driven by the host control
