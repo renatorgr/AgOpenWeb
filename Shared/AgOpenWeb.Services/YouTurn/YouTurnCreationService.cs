@@ -1884,7 +1884,7 @@ namespace AgOpenWeb.Services.YouTurn
         /// </summary>
         private static bool LandsBeforeBend(IReadOnlyList<Vec3> path, List<Vec3> line, List<Vec3> bent, Vec3 at, double turnRadius)
         {
-            if (DistanceToLine(bent, at, out _) > LandingOffBend || DistanceToLine(line, at, out _) > LandingOffBend) return false;
+            if (DistanceToLine(bent, at, out _) > LandingOffBend) return false;
             int k = PassEnds.NearestIndex(path, at.Easting, at.Northing);
             int from = k, to = k;
             for (double back = 0; from > 0 && back < LandingBendReach; from--) back += Distance(path[from - 1], path[from]);
