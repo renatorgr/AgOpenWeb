@@ -300,6 +300,73 @@ public class MaxSteeringAngleStepTests
         Assert.That(step.MaxSteerAngle, Is.EqualTo(27));
     }
 
+    [Test]
+    public async Task Wheels_crawling_towards_the_lock_are_not_taken_as_stopped()
+    {
+        // 1.5°/s, each reading 0.15° on from the one before: under the plateau's 0.2° a reading, so five of them read as
+        // a lock 0.75° from the start, "turned left but hardly right" (Sourcery on fork #285). They are still on their
+        // way when the time runs out, and that is what the result says.
+        _store.Vehicle.MaxSteerAngle = 33;
+        var step = StepWithLocks(right: 36, left: 36, perReading: 0.15, leftPerReading: 2);
+        SetActive(step, true);
+
+        await step.RunMaxAngleMeasurementAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.CalibrationCompleted, Is.False);
+            Assert.That(step.PhaseResult, Does.StartWith("Right max: 9.0\nLeft max: 36.0\n"));
+            Assert.That(step.PhaseResult, Does.Contain(MaxSteeringAngleStepViewModel.StillTurningNote(right: true, left: false)));
+            Assert.That(step.PhaseResult, Does.Not.Contain("hardly"));
+        });
+        SetActive(step, false);
+        Assert.That(_store.Vehicle.MaxSteerAngle, Is.EqualTo(33));
+    }
+
+    [Test]
+    public async Task A_run_again_that_finds_no_lock_leaves_the_first_runs_angle_unsaved()
+    {
+        // The first run finds 36° and 30° (27 when the step is left); run again, the wheels do not move. The second run
+        // says "not changed", and the first run's 27 was still saved on leaving (Sourcery on fork #285).
+        _store.Vehicle.MaxSteerAngle = 33;
+        var step = StepWithLocks(right: 36, left: 30);
+        SetActive(step, true);
+        await step.RunMaxAngleMeasurementAsync();
+        Assert.That(step.CalibrationCompleted, Is.True);
+        Assert.That(step.MaxSteerAngle, Is.EqualTo(27));
+
+        step.ReadWasAngle = () => 7.2;
+        await step.RunMaxAngleMeasurementAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.CalibrationCompleted, Is.False);
+            Assert.That(step.DetectedMaxAngleRight, Is.Zero);
+            Assert.That(step.DetectedMaxAngleLeft, Is.Zero);
+            Assert.That(step.MaxSteerAngle, Is.EqualTo(33), "the angle shown is the one in use again");
+            Assert.That(step.PhaseResult, Does.Contain("didn't move").And.Contain("not changed"));
+        });
+        SetActive(step, false);
+        Assert.That(_store.Vehicle.MaxSteerAngle, Is.EqualTo(33), "a run that found nothing must not save the run before it");
+    }
+
+    [Test]
+    [SetCulture("de-DE")]
+    public async Task The_result_has_a_point_whatever_the_language_of_the_computer()
+    {
+        var step = StepWithLocks(right: 36.5, left: 30.5);
+        SetActive(step, true);
+
+        await step.RunMaxAngleMeasurementAsync();
+
+        Assert.That(step.PhaseResult, Does.StartWith("Right max: 36.5\nLeft max: 30.5\n"));
+        Assert.That(MaxSteeringAngleStepViewModel.LockMovementError(1.9, 7.7, 0.7),
+            Does.Contain("moved only 7.0° in all: steered right they stopped at 7.7°, steered left at 0.7° (start 1.9°)"));
+        Assert.That(MaxSteeringAngleStepViewModel.LockMovementError(0, 35, -3), Does.Contain("(start 0.0°, right 35.0°, left -3.0°)"));
+        Assert.That(MaxSteeringAngleStepViewModel.LockMovementError(0, -30, 30), Does.Contain("(right -30.0°, left 30.0°)"));
+        Assert.That(MaxSteeringAngleStepViewModel.LockMovementError(0, 2, -2), Does.Contain("(start 0.0°, right 2.0°, left -2.0°)"));
+    }
+
     [TestCase(false, false, "")]
     [TestCase(true, false, " They were still turning right when the 6 s for that side ran out.")]
     [TestCase(false, true, " They were still turning left when the 6 s for that side ran out.")]

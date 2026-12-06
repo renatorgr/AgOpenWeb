@@ -2470,7 +2470,8 @@ still or at walking pace (not above 6 km/h to start, 10 km/h stops it; wheels wi
   (`SteerTuneMath.SpeedAtPwm`).
 - **Never above the operator's Max Limit**, in any part of the run nor in the result (`PwmCap`; the app can't
   know what a valve's coil or a motor takes): the first-movement search stops there, the speed levels stop there,
-  and a result held there says so.
+  and a result held there says so. A Max Limit under 50 refuses the start (`ModuleLowestMaxPwm`): PGN 252 sends 50
+  whatever it is set to, and the run measured under a cap the module never drove at (Sourcery on fork #275).
 - **Proportional Gain**: 4° turns up a ladder of gains; the lowest gain that settles as fast as the best one
   without swinging, then checked with an 8° turn.
 
@@ -2558,7 +2559,12 @@ lock either (wheels that stopped just before the time ran out, too few steady re
 the approach alone is still in the last second; official #882, Sourcery): the result
 says which side ran out of time (`StillTurningNote`) and the setting is kept. The left push starts from the right lock,
 so a steering slower than 12°/s over 36° locks read the left side short, and 90 % of that was saved (36° right, 25° left
-at 10°/s: 22). Every amber result of this step leaves Max Steer Angle as it was. Tests: `MaxSteeringAngleStepTests`. Fork only.
+at 10°/s: 22). Every amber result of this step leaves Max Steer Angle as it was. After Sourcery's review of fork #279
+and #285 (6 Dec 2026): a plateau's five readings must also move under 1°/s across them (`PlateauMostMoveDeg`), and wheels
+still moving 1°/s at the time's end are still turning, whatever the plateau's 0.2° a reading says (wheels crawling to the
+lock at 1 to 2°/s read as stopped a degree from the centre); each run starts with nothing found (a run again after one
+that set the angle left that angle to be saved on leaving, the page saying "not changed"); its numbers are written with
+a point in any language (they go to the calibration history too). Tests: `MaxSteeringAngleStepTests`. Fork only.
 
 ## Steer wizard: closed by the host
 When the screen in control goes away (its link quiet for the deadman's 1.5 s, its socket dropped) the host closes
@@ -2592,7 +2598,9 @@ wheels (57 standing, 48 at walking pace on that tractor), and the refusal says t
 Leaving the step mid-ramp puts the operator's gain and minimum PWM back at once (`RestoreOperatorSettings`): Cancel
 or a lost screen leaves the step and saves the profile straight away (`EndRemoteSteerWizard`), and the ramp's
 finally runs only on the host loop's next turn, so the ramp's own values (gain 5 to 200, minimum PWM 5) were saved
-(official #881, Sourcery). Tests: `AutoMotorCalKpRampTests`. Fork only.
+(official #881, Sourcery). A reading saved that was taken under 1 km/h (`StandingStillKmh`, from the vehicle state)
+says so and to run the test again at walking pace, and the speed is kept with the reading (`speedKmh`; Sourcery on fork
+#286). Tests: `AutoMotorCalKpRampTests`. Fork only.
 
 ## Tuning on the line
 The AutoSteer page's *Tune on Line* panel (Full view, beside Smart WAS; `LineTuneViewModel` over
