@@ -859,7 +859,7 @@ public partial class YouTurnCreationService
                     // The landing too is the implement's: the pivot's path is metres from it, and found
                     // on it by the nearest point the split below took the wrong part of the path for the
                     // turn's (Sourcery on fork #472).
-                    if (landedAt is { } toolLanding) landedAt = PivotWhenToolIsAt(path, pivotPath, toolLanding);
+                    // bisect C: landing not moved to the pivot path
                     path = pivotPath;
                 }
 
