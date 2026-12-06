@@ -520,8 +520,28 @@ const bmCircD = document.getElementById('bm-circ-d');
 function bmSelItem() {
   return boundary && boundary.selectedIndex >= 0 ? boundary.items.find(i => i.index === boundary.selectedIndex) || null : null;
 }
+// The circle a Move or a diameter being typed is for, as it was when it began: its row and how many rows the
+// list had. It is still that circle while the list has as many rows, that row is still a circle and, unless
+// `anySelected`, still the one selected: an obstacle deleted shifts the rows after it, and the row's number
+// then names another obstacle (Sourcery on fork #60). Null for no circle (the diameter for new circles).
+function bmCircleOf(it, b) {
+  return it && b && it.isInner && it.circleD > 0 ? { index: it.index, rows: b.items.length } : null;
+}
+function bmStillTheCircle(c, b, anySelected) {
+  if (!c || !b || b.items.length !== c.rows || (!anySelected && b.selectedIndex !== c.index)) return null;
+  const it = b.items.find(i => i.index === c.index);
+  return it && it.isInner && it.circleD > 0 ? it : null;
+}
+// What the diameter box is being typed for, taken as it gets the focus: a circle, or null for new circles.
+let bmCircEditing = null;
 function renderCircleBar() {
   const it = bmSelItem(), inner = !!(it && it.isInner), circle = inner && it.circleD > 0;
+  // Another row selected while the box is being typed in (a tap on the map leaves the box the focus): what was
+  // typed goes where it was typed for, and the box then shows the row selected now.
+  if (document.activeElement === bmCircD
+      && (bmCircEditing ? !bmStillTheCircle(bmCircEditing, boundary) : bmCircleOf(it, boundary) !== null)) bmCircD.blur();
+  // A Move whose circle is no longer that row, or no longer selected, ends: its tap would move another one.
+  if (mapTap && mapTap.bmTool === 'move' && !bmStillTheCircle(mapTap.circle, boundary)) endMapTap();
   document.getElementById('bm-circ-lbl').textContent = circle ? it.boundaryType : tr('New circles');
   if (document.activeElement !== bmCircD) writeUnitInput(bmCircD, circle ? it.circleD : bmNewD);
   document.getElementById('bm-circ-add').classList.toggle('on', !!(mapTap && mapTap.bmTool === 'add'));
@@ -530,17 +550,21 @@ function renderCircleBar() {
   document.getElementById('bm-circ-round').disabled = !inner || circle;
 }
 function circleDiameterOk(d) { return d >= 0.5 && d <= 100; }
+bmCircD.addEventListener('focus', () => { bmCircEditing = bmCircleOf(bmSelItem(), boundary); });
 bmCircD.addEventListener('change', () => {
-  const d = readUnitInput(bmCircD);
+  const d = readUnitInput(bmCircD), editing = bmCircEditing;
   if (!circleDiameterOk(d)) {
     showToast(tr('A circle is {min} to {max} across', { min: fmtUnit(0.5, 'm', 1), max: fmtUnit(100, 'm', 0) }));
     renderCircleBar(); return;
   }
   bmNewD = d;
   try { localStorage.setItem(CIRCLE_D_KEY, String(d)); } catch (_) {}
-  const it = bmSelItem();
-  if (it && it.isInner && it.circleD > 0 && Math.abs(it.circleD - d) > 0.001) transport.send('boundary.circle.diameter|' + it.index + ':' + d);
+  // The circle the box held when the typing began, not the one selected now (Sourcery on fork #60): the change
+  // comes as the box loses the focus, another row selected by then. A row that is no longer that circle gets nothing.
+  const it = bmStillTheCircle(editing, boundary, true);
+  if (it && Math.abs(it.circleD - d) > 0.001) transport.send('boundary.circle.diameter|' + it.index + ':' + d);
 });
+bmCircD.addEventListener('blur', () => { bmCircEditing = null; });
 function endCircleTaps() { endMapTap(); renderCircleBar(); }
 document.getElementById('bm-circ-add').addEventListener('pointerdown', ev => {
   ev.stopPropagation();
@@ -631,11 +655,13 @@ document.getElementById('bm-circ-move').addEventListener('pointerdown', ev => {
   if (!it || !(it.circleD > 0)) return;
   if (mapTap && mapTap.bmTool === 'move') { endCircleTaps(); return; }
   if (mapTap) endMapTap();
+  const circle = bmCircleOf(it, boundary);
   startMapTap({
-    bmTool: 'move', hint: tr('Tap the new centre of {name}', { name: it.boundaryType }), onCancel: endCircleTaps,
+    bmTool: 'move', circle, hint: tr('Tap the new centre of {name}', { name: it.boundaryType }), onCancel: endCircleTaps,
     onTap: (te, tn) => {
+      const still = bmStillTheCircle(circle, boundary);
       endCircleTaps();
-      transport.send('boundary.circle.move|' + it.index + ':' + te.toFixed(2) + ',' + tn.toFixed(2));
+      if (still) transport.send('boundary.circle.move|' + still.index + ':' + te.toFixed(2) + ',' + tn.toFixed(2));
     },
   });
   renderCircleBar();
