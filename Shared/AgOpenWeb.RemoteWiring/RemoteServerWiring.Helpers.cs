@@ -861,7 +861,8 @@ public static partial class RemoteServerWiring
     // a second or two, listed at once while the search goes on), then every address of the host's networks
     // (WebPageScanner), for the pages that announce nothing; a page the sweep found whose module the mDNS
     // question did not reach is asked for its name directly; a page found both ways is listed once.
-    // What was asked and who answered goes to the log (logs.txt in a bug report).
+    // What was asked and who answered goes to the log (logs.txt in a bug report). A search with a half
+    // that failed ends "partial", with what the rest found.
     private static async Task ScanWebPagesAsync(IUiDispatcher dispatcher,
         AgOpenWeb.Models.State.ApplicationState state, AgOpenWeb.Services.Interfaces.ILocalNetworkInfoProvider net,
         Microsoft.Extensions.Logging.ILogger? log)
@@ -874,8 +875,17 @@ public static partial class RemoteServerWiring
             var (targets, networks) = AgOpenWeb.Services.Network.WebPageScanner.Targets(local);
             string nets = string.Join(", ", networks);
             state.Connections.WebPageScan = new AgOpenWeb.Models.WebPageScan(seq, "searching", nets, []);
+            // What this search found, only while it is the last one started: its answer is posted, and a
+            // search started before that ran (the press queued as this one ended) had its "searching"
+            // replaced by this older answer (Sourcery on fork #45 and #49).
+            void Show(string status, List<AgOpenWeb.Models.FoundWebPage> list) => dispatcher.Post(() =>
+            {
+                if (Volatile.Read(ref _webScanSeq) == seq)
+                    state.Connections.WebPageScan = new AgOpenWeb.Models.WebPageScan(seq, status, nets, list);
+            });
             var own = new HashSet<System.Net.IPAddress>(local.Select(a => a.Address));
             var pages = new List<AgOpenWeb.Models.FoundWebPage>();
+            bool whole = true;
             Action<string> note = line =>
             {
                 if (log != null) Microsoft.Extensions.Logging.LoggerExtensions.LogInformation(log, "{Line}", line);
@@ -884,35 +894,43 @@ public static partial class RemoteServerWiring
             try
             {
                 pages = await AgOpenWeb.Services.Network.MdnsHttpBrowser.BrowseAsync(local, own, cts.Token, note);
-                if (pages.Count > 0)
-                {
-                    var announced = pages;
-                    dispatcher.Post(() => state.Connections.WebPageScan = new AgOpenWeb.Models.WebPageScan(seq, "searching", nets, announced));
-                }
+                if (pages.Count > 0) Show("searching", pages);
             }
             catch (Exception e)
             {
                 note("mDNS failed: " + e.Message);
                 pages = [];
+                whole = false;
             }
             try
             {
                 var swept = await Task.Run(() => AgOpenWeb.Services.Network.WebPageScanner.ScanAsync(targets, own, cts.Token));
                 note($"sweep of {nets}: " + (swept.Count == 0 ? "no pages" : string.Join(", ", swept.Select(p => $"{p.Title} {p.Url}"))));
+                // The sweep's pages are kept whatever the questions to the modules below do (Sourcery on fork #183).
+                var listed = AgOpenWeb.Services.Network.WebPageScanner.Merge(pages, swept);
                 var unnamed = AgOpenWeb.Services.Network.MdnsHttpBrowser.Unnamed(pages, swept);
                 if (unnamed.Count > 0)
                 {
-                    var asked = await AgOpenWeb.Services.Network.MdnsHttpBrowser.AskHostsAsync(local, own, unnamed, cts.Token, note);
-                    pages = AgOpenWeb.Services.Network.WebPageScanner.Merge(pages, asked);
+                    try
+                    {
+                        var asked = await AgOpenWeb.Services.Network.MdnsHttpBrowser.AskHostsAsync(local, own, unnamed, cts.Token, note);
+                        listed = AgOpenWeb.Services.Network.WebPageScanner.Merge(
+                            AgOpenWeb.Services.Network.WebPageScanner.Join(pages, asked), swept);
+                    }
+                    catch (Exception e)
+                    {
+                        note("asking the modules for their names failed: " + e.Message);
+                        whole = false;
+                    }
                 }
-                pages = AgOpenWeb.Services.Network.WebPageScanner.Merge(pages, swept);
+                pages = listed;
             }
             catch (Exception e)
             {
                 note("sweep failed: " + e.Message);   // what mDNS found stays
+                whole = false;
             }
-            var found = pages;
-            dispatcher.Post(() => state.Connections.WebPageScan = new AgOpenWeb.Models.WebPageScan(seq, "done", nets, found));
+            Show(whole ? "done" : "partial", pages);
         }
         finally
         {
