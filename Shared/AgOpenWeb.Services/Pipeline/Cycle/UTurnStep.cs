@@ -329,8 +329,14 @@ internal sealed class UTurnStep
 
         // Not while the way to the start of the pass is driven: the tractor crosses the headland
         // along it, and a turn would be planned for where it heads now (fork only).
-        if (autoSteerEngaged && hasTickableTrack
-            && youTurnEnabled && hasValidHeadlandLine && !onWayOntoLine)
+        bool autoTick = autoSteerEngaged && hasTickableTrack
+            && youTurnEnabled && hasValidHeadlandLine && !onWayOntoLine;
+        // A cycle without the automatic tick still counts: a search or a build stopped for the cycle's
+        // time goes on only in the very next GPS cycle, not after AutoSteer was off for a while with the
+        // tractor driven on (Sourcery on fork #324; fork only).
+        if (!autoTick)
+            _youTurnStateMachine.CycleWithoutTick();
+        if (autoTick)
         {
             _youTurn.YouTurnCounter++;
 
