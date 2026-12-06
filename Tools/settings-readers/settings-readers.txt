@@ -1251,6 +1251,8 @@ tool.defaultSectionWidth
   app      GuidanceStep.SteeredLineNow  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      GuidanceStep.UpdateDisplayTrack  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      GuidanceStep.UpdateDisplayTrack  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      ImplementWorkSide.Shift  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      ImplementWorkSide.Shift  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ConfigurationStore.NumSections)
   app      JobRig.From  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig.GetSectionWidth)
@@ -1585,6 +1587,8 @@ tool.numSections
   app      GuidanceStep.SteeredLineNow  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      GuidanceStep.UpdateDisplayTrack  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      GuidanceStep.UpdateDisplayTrack  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      ImplementWorkSide.Shift  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
+  app      ImplementWorkSide.Shift  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From
   app      JobRig.From  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
@@ -1752,7 +1756,7 @@ tool.offset
   page     SceneProjector.FrontToolCentre
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
-  js       offset: field-builder.js, map-draw.js, tracks.js, vt.js; shown in index.html
+  js       offset: field-builder.js, map-draw.js, map-layers.js, tracks.js, vt.js; shown in index.html
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
 
 tool.offsetSide
@@ -1791,7 +1795,7 @@ tool.offsetSide
   page     SceneProjector.FrontToolCentre
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
-  js       offset: field-builder.js, map-draw.js, tracks.js, vt.js; shown in index.html
+  js       offset: field-builder.js, map-draw.js, map-layers.js, tracks.js, vt.js; shown in index.html
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
 
 tool.overlap
@@ -1945,6 +1949,7 @@ tool.passesOverLow
 
 tool.picture
   writes   ToolConfig.Picture
+  app      ImplementWorkSide.Shift
   page     SceneProjector.BuildConfig -> Picture
   page     SceneProjector.ConfigFingerprint
   js       picture: fps-test.js, map-draw.js, map-layers.js; shown in config-panels.js, index.html
@@ -2001,6 +2006,7 @@ tool.sectionWidth
   app      GuidanceStep.Run  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      GuidanceStep.SteeredLineNow  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      GuidanceStep.UpdateDisplayTrack  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      ImplementWorkSide.Shift  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig.GetSectionWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig.GetSectionWidth)
@@ -2108,6 +2114,7 @@ tool.tankTrailingHitchLength
 tool.trailingHitchLength
   writes   ToolConfig.TrailingHitchLength
   app      GoAroundPasses.RigBehind
+  app      ImplementWorkSide.Shift
   app      JobRig.From
   app      MainViewModel.SteeringGeometry
   app      ObstacleDetour.TrailedCutIn
@@ -2705,6 +2712,7 @@ vehicle.trackWidth
   app      GoAroundPasses.KeepOut
   app      GoAroundPasses.LowKeepOutFor
   app      GpsPipelineService.UpdateHeadlandWay
+  app      ImplementWorkSide.Shift
   app      PassEnds.RigSides
   app      PgnBuilder.BuildVehicleGeometryPgn
   app      TramLineService.DetectTramWheels
@@ -2735,6 +2743,7 @@ vehicle.type
   app      GoAroundPasses.LowKeepOutFor  (via ToolConfig.MayPassOverLowObstacles)
   app      GpsPipelineService.RunCycle  (via ToolConfig.MayPassOverLowObstacles)
   app      GpsPipelineService.UpdateHeadlandWay  (via ToolConfig.MayPassOverLowObstacles)
+  app      ImplementWorkSide.Shift
   app      JobRig.From
   app      LowObstacleService (initializer)  (via ToolConfig.MayPassOverLowObstacles)
   app      LowObstacleService.Tick  (via ToolConfig.MayPassOverLowObstacles)
