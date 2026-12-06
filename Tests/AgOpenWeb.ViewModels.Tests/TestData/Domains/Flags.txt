@@ -188,6 +188,7 @@
   vm.State.Field.Tracks[0].IsVisible = True
   vm.State.Field.Tracks[0].Name = AB 1
   vm.State.Field.Tracks[0].NoPassOffset = False
+  vm.State.Field.Tracks[0].Nudge = null
   vm.State.Field.Tracks[0].NudgeDistance = 0
   vm.State.Field.Tracks[0].PassWidth = 0
   vm.State.Field.Tracks[0].PointA = (-60.000, -100.000, 0.000)
@@ -209,6 +210,7 @@
   vm.State.Field.Tracks[1].IsVisible = True
   vm.State.Field.Tracks[1].Name = Curve 1
   vm.State.Field.Tracks[1].NoPassOffset = False
+  vm.State.Field.Tracks[1].Nudge = null
   vm.State.Field.Tracks[1].NudgeDistance = 0
   vm.State.Field.Tracks[1].PassWidth = 0
   vm.State.Field.Tracks[1].PointA = (-20.000, -100.000, 0.133)
@@ -230,6 +232,7 @@
   vm.State.Field.Tracks[2].IsVisible = True
   vm.State.Field.Tracks[2].Name = AB 2
   vm.State.Field.Tracks[2].NoPassOffset = False
+  vm.State.Field.Tracks[2].Nudge = null
   vm.State.Field.Tracks[2].NudgeDistance = 0
   vm.State.Field.Tracks[2].PassWidth = 0
   vm.State.Field.Tracks[2].PointA = (-100.000, 0.000, 1.422)
@@ -533,6 +536,7 @@
   vm.State.Field.Tracks[0].IsVisible = (gone)
   vm.State.Field.Tracks[0].Name = (gone)
   vm.State.Field.Tracks[0].NoPassOffset = (gone)
+  vm.State.Field.Tracks[0].Nudge = (gone)
   vm.State.Field.Tracks[0].NudgeDistance = (gone)
   vm.State.Field.Tracks[0].PassWidth = (gone)
   vm.State.Field.Tracks[0].PointA = (gone)
@@ -554,6 +558,7 @@
   vm.State.Field.Tracks[1].IsVisible = (gone)
   vm.State.Field.Tracks[1].Name = (gone)
   vm.State.Field.Tracks[1].NoPassOffset = (gone)
+  vm.State.Field.Tracks[1].Nudge = (gone)
   vm.State.Field.Tracks[1].NudgeDistance = (gone)
   vm.State.Field.Tracks[1].PassWidth = (gone)
   vm.State.Field.Tracks[1].PointA = (gone)
@@ -575,6 +580,7 @@
   vm.State.Field.Tracks[2].IsVisible = (gone)
   vm.State.Field.Tracks[2].Name = (gone)
   vm.State.Field.Tracks[2].NoPassOffset = (gone)
+  vm.State.Field.Tracks[2].Nudge = (gone)
   vm.State.Field.Tracks[2].NudgeDistance = (gone)
   vm.State.Field.Tracks[2].PassWidth = (gone)
   vm.State.Field.Tracks[2].PointA = (gone)
@@ -792,6 +798,7 @@
   vm.State.Field.Tracks[0].IsVisible = True
   vm.State.Field.Tracks[0].Name = AB 1
   vm.State.Field.Tracks[0].NoPassOffset = False
+  vm.State.Field.Tracks[0].Nudge = null
   vm.State.Field.Tracks[0].NudgeDistance = 0
   vm.State.Field.Tracks[0].PassWidth = 0
   vm.State.Field.Tracks[0].PointA = (-60.000, -100.000, 0.000)
@@ -813,6 +820,7 @@
   vm.State.Field.Tracks[1].IsVisible = True
   vm.State.Field.Tracks[1].Name = Curve 1
   vm.State.Field.Tracks[1].NoPassOffset = False
+  vm.State.Field.Tracks[1].Nudge = null
   vm.State.Field.Tracks[1].NudgeDistance = 0
   vm.State.Field.Tracks[1].PassWidth = 0
   vm.State.Field.Tracks[1].PointA = (-20.000, -100.000, 0.133)
@@ -834,6 +842,7 @@
   vm.State.Field.Tracks[2].IsVisible = True
   vm.State.Field.Tracks[2].Name = AB 2
   vm.State.Field.Tracks[2].NoPassOffset = False
+  vm.State.Field.Tracks[2].Nudge = null
   vm.State.Field.Tracks[2].NudgeDistance = 0
   vm.State.Field.Tracks[2].PassWidth = 0
   vm.State.Field.Tracks[2].PointA = (-100.000, 0.000, 1.422)
@@ -1054,6 +1063,7 @@
   vm.State.Field.Tracks[0].IsVisible = (gone)
   vm.State.Field.Tracks[0].Name = (gone)
   vm.State.Field.Tracks[0].NoPassOffset = (gone)
+  vm.State.Field.Tracks[0].Nudge = (gone)
   vm.State.Field.Tracks[0].NudgeDistance = (gone)
   vm.State.Field.Tracks[0].PassWidth = (gone)
   vm.State.Field.Tracks[0].PointA = (gone)
@@ -1075,6 +1085,7 @@
   vm.State.Field.Tracks[1].IsVisible = (gone)
   vm.State.Field.Tracks[1].Name = (gone)
   vm.State.Field.Tracks[1].NoPassOffset = (gone)
+  vm.State.Field.Tracks[1].Nudge = (gone)
   vm.State.Field.Tracks[1].NudgeDistance = (gone)
   vm.State.Field.Tracks[1].PassWidth = (gone)
   vm.State.Field.Tracks[1].PointA = (gone)
@@ -1096,6 +1107,7 @@
   vm.State.Field.Tracks[2].IsVisible = (gone)
   vm.State.Field.Tracks[2].Name = (gone)
   vm.State.Field.Tracks[2].NoPassOffset = (gone)
+  vm.State.Field.Tracks[2].Nudge = (gone)
   vm.State.Field.Tracks[2].NudgeDistance = (gone)
   vm.State.Field.Tracks[2].PassWidth = (gone)
   vm.State.Field.Tracks[2].PointA = (gone)
@@ -1284,6 +1296,7 @@
   vm.State.Field.Tracks[0].IsVisible = True
   vm.State.Field.Tracks[0].Name = AB 1
   vm.State.Field.Tracks[0].NoPassOffset = False
+  vm.State.Field.Tracks[0].Nudge = null
   vm.State.Field.Tracks[0].NudgeDistance = 0
   vm.State.Field.Tracks[0].PassWidth = 0
   vm.State.Field.Tracks[0].PointA = (-60.000, -100.000, 0.000)
@@ -1305,6 +1318,7 @@
   vm.State.Field.Tracks[1].IsVisible = True
   vm.State.Field.Tracks[1].Name = Curve 1
   vm.State.Field.Tracks[1].NoPassOffset = False
+  vm.State.Field.Tracks[1].Nudge = null
   vm.State.Field.Tracks[1].NudgeDistance = 0
   vm.State.Field.Tracks[1].PassWidth = 0
   vm.State.Field.Tracks[1].PointA = (-20.000, -100.000, 0.133)
@@ -1326,6 +1340,7 @@
   vm.State.Field.Tracks[2].IsVisible = True
   vm.State.Field.Tracks[2].Name = AB 2
   vm.State.Field.Tracks[2].NoPassOffset = False
+  vm.State.Field.Tracks[2].Nudge = null
   vm.State.Field.Tracks[2].NudgeDistance = 0
   vm.State.Field.Tracks[2].PassWidth = 0
   vm.State.Field.Tracks[2].PointA = (-100.000, 0.000, 1.422)

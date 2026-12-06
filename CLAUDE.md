@@ -796,6 +796,15 @@ nudge, so a push before then (`SyncGuidanceStateToPipeline`, with `State.Guidanc
 track's own pair again, not the mirror's, and Swap A/B mirrors that pair: the line cycle button pushed twice and gave the
 next line the last one's pass and nudge (a tester's line opened 66 cm off, Couto da Ribeira, 5 Dec 2026). Tests: `TrackPassPositionTests`
 (Models), `TrackPassWidthTests`, `ToolProfilePassWidthsTests`, `GeoJsonFieldServiceTests` (`..._TheWidthATracksPassWasCountedIn_...`).
+After Sourcery's review of fork #478 (6 Dec 2026): the nudge is kept beside the number too (`Track.Nudge`, `nudge` in
+`field.geojson`, written with `passWidth`; `TrackPassPosition.Keep`, `Reset`, `Mirror`): one number cannot tell a nudge of
+half a pass or more (the half-pass nudge buttons, the snap to the tractor) from the nudge the other way on the next pass
+(pass 1 and +4 m with an 8 m boom is 12 m, as is pass 2 and -4 m), the same lines with that implement and lines 1 m apart
+with a 3 m drill; a number that is not a whole number of passes from the nudge kept (written without it) is read as
+before. A track copied to another field keeps `NoPassOffset` (`TrackCopierService`): left out, a boundary-follow curve's
+copy had its passes half a pass off its line (official develop the same). Tests: `TrackPassPositionTests`
+(`A_nudge_of_half_a_pass_or_more_...`), `GeoJsonFieldServiceTests` (`..._TheNudgeKeptBesideTheNumber_...`),
+`TrackCopierServiceTests` (`..._KeepsABoundaryFollowTrackOnItsLine_...`).
 
 **Single guidance service** (`TrackGuidanceService`) handles both Pure Pursuit and Stanley algorithms for all track types. This replaced 4 separate guidance services and reduced ~2,100 lines of duplicated code.
 

@@ -140,6 +140,24 @@ public class TrackCopierServiceTests
     }
 
     [Test]
+    public void ConvertTracks_KeepsABoundaryFollowTrackOnItsLine_AndThePassAndNudgeKept()
+    {
+        // Sourcery on fork #478: NoPassOffset left out, a copied boundary-follow curve had its passes half a pass off
+        // its line (official develop the same).
+        var plane = MakePlane(40.0, -100.0);
+        var src = TrackModel.FromABLine("Boundary", new Vec3(0, 0, 0), new Vec3(10, 10, 0));
+        src.NoPassOffset = true;
+        TrackPassPosition.Keep(src, 2, 4.0, 8);
+
+        var converted = new TrackCopierService().ConvertTracks(new[] { src }, plane, plane)[0];
+
+        Assert.That(converted.NoPassOffset, Is.True);
+        Assert.That(converted.NudgeDistance, Is.EqualTo(20).Within(1e-9));
+        Assert.That(converted.PassWidth, Is.EqualTo(8));
+        Assert.That(converted.Nudge, Is.EqualTo(4));
+    }
+
+    [Test]
     public void ConvertTracks_EmptyInput_ReturnsEmpty()
     {
         var plane = MakePlane(40.0, -100.0);
