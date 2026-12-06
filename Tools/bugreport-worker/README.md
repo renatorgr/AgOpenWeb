@@ -77,7 +77,7 @@ renatorgr/AgOpenWeb has its own service: the app's *Renato (this version)* sends
   sent up again, and the issue already made for it, also one GitHub made without answering (found
   by the dump's link in its text), is answered instead of a second one. A dump whose issue was not
   made stays up for the send again. So no cron and no pruning.
-- Limits on what is read before anything is kept: the form's `meta` at most 256 KB, and an entry of
+- Limits on what is read before anything is kept: the form's `meta` at most 1 MB, and an entry of
   the zip inflated a piece at a time, given up past its limit (the size the zip says is the
   sender's word).
 - What is not done (Sourcery on fork #510, Renato's version has one reporter in practice): the

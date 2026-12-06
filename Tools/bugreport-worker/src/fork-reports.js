@@ -126,9 +126,10 @@ export async function reportId(file) {
   return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', data))).slice(0, 16);
 }
 
-// The longest meta a report's form may carry: a description of 20,000 characters (what cleanMeta
-// keeps) written as JSON with every character escaped, and the rest. Anything longer is not parsed.
-export const MAX_META = 256 * 1024;
+// The longest meta a report's form may carry. cleanMeta keeps 20,000 characters of the description,
+// but the app sends what was typed or pasted (a log pasted in), and a report turned away is not sent
+// again: so the limit is far over any description, and only keeps a JSON the size of a dump unparsed.
+export const MAX_META = 1024 * 1024;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
