@@ -1152,7 +1152,8 @@ internal sealed class GuidanceStep
             && config.ForkExtras.IsOn(Models.ForkExtra.GoAroundSlowDownWarning))
         {
             var follower = new Track.GoAroundSpeed.Follower(config.Vehicle.Wheelbase, config.Vehicle.MaxSteerAngle,
-                LookAheadHold, config.Guidance.GoalPointLookAheadMult, config.Guidance.MinLookAheadDistance);
+                LookAheadHold, config.Guidance.GoalPointLookAheadMult, config.Guidance.MinLookAheadDistance,
+                config.Guidance.GoalPointAcquireFactor);
             if (_goAroundSpeed.Check(track, distAway, bend, currentTrack.Points, driftedEasting, driftedNorthing, headingRad,
                     speedKmh, follower, _goAround.SafetyMargin) is { } slow)
                 AddSlowDown(slow.Notice, "[Go around] " + slow.LogLine);
