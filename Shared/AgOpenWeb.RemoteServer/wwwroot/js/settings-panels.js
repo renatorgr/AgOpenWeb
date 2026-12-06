@@ -102,7 +102,8 @@ document.getElementById('vc-save').addEventListener('pointerdown', e => { e.stop
 // Machine brand (vehicle.color, 0xRRGGBB hex; fork only): the makers' own colours for the vehicle
 // type chosen (a tester asked for the main makers, 24 Nov 2026), or any colour from the picker beside
 // the list. Each is the colour the map shows (vehicleTinted in map-draw.js). Where the maker
-// publishes no code the value is the nearest published one, and says so.
+// publishes no code the value is the nearest published one, and says so. A maker that paints one
+// type in another colour has a line for it (New Holland: blue tractors, yellow combines).
 const VEHICLE_COLOURS = [
   // types: 0 tractor, 1 harvester, 2 articulated
   { name: 'Case IH', color: 'a6192e', types: [0, 1, 2] },          // PMS 187 C (Case IH logo rules, dealer brand manual)
@@ -114,6 +115,7 @@ const VEHICLE_COLOURS = [
   { name: 'Kubota', color: 'e35205', types: [0] },                  // nearest published: no official code
   { name: 'Massey Ferguson', color: 'c71121', types: [0, 1] },       // its red (brandcolorcode.com)
   { name: 'New Holland', color: '1b4f9c', types: [0, 2] },           // nearest published: no official code
+  { name: 'New Holland', color: 'ffc72c', types: [1] },              // its combines' yellow: PMS 123 C (brandcolorcode.com)
 ];
 const vcColor = document.getElementById('vc-color'), vcColorSel = document.getElementById('vc-colorsel');
 let vcColorType = -1;

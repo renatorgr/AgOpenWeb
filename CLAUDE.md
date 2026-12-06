@@ -936,7 +936,9 @@ than `VEH_TYRE_MAX` inside one of the picture's tyre boxes is left as drawn, as 
 the colour matrix used first painted the articulated tractor's tyres too (the tester, 24 Nov 2026). White, the default,
 leaves the picture as it is. The setting is a list of the makers' colours for the vehicle type chosen (`VEHICLE_COLOURS` in
 `js/settings-panels.js`, each with where its value comes from) and a picker for any other. A tester's three tractors are
-red and he asked for the makers' own colours (24 Nov 2026). Tests: `VehicleColorProfileTests`.
+red and he asked for the makers' own colours (24 Nov 2026). A maker that paints one vehicle type in another colour has a
+line of its own for that type: New Holland's tractors and articulated tractors are blue, its combines yellow (PMS 123 C,
+asked 6 Dec 2026). Tests: `VehicleColorProfileTests`.
 
 **Dual wheels on the map** (Vehicle › *Wheels*, `VehicleConfig.DualWheels` 0 single, 1 dual on the drive axle, 2 dual on
 both axles of a tractor; `vehicle.dualWheels`, saved with the vehicle profile, the Config frame's i32 after the colour;
