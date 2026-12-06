@@ -2836,7 +2836,9 @@ only, version 2 with a test's `setup`; refused whole with the reason when anythi
 refused by this one). One window over the map (`#ht-win`, `js/hand-tests.js`): the list, then the test
 being done step by step (Do, Should, As Expected / Not as Expected, a note, Passed / Failed / Stop Test), then the list
 again; not a menu panel, so a tap on the map or a menu leaves it; a failed test offers a bug report with the steps
-written in. `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
+written in, and Bug Report opened from the menu while a test is being done is written for that test at its step (a
+report made from the window's words is cleared once no test is being done; words the tester typed are left alone:
+`onBugReportOpened` in `js/hand-tests.js`; test 62's dump was named as test 61, 6 Dec 2026). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
 `WebBackend.StartServices`, owned by the host loop, not the view model) keeps the pack and `results.jsonl` in
 `<data folder>/HandTests/`, writes `[HandTest]` log lines and a bug report's `hand_tests.txt`, and publishes its state
 as one JSON snapshot that `MapBroadcaster` sends as the HandTests frame (type 100, kept clear of the official numbers)
