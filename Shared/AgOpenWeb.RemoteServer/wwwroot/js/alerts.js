@@ -194,11 +194,13 @@ const Sounds = (() => {
       a.muted = true;
       a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
     }
-    window.removeEventListener('pointerdown', unlock);
-    window.removeEventListener('keydown', unlock);
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('keydown', unlock, true);
   }
-  window.addEventListener('pointerdown', unlock, { passive: true });
-  window.addEventListener('keydown', unlock);
+  // Heard on the way down (capture): a button that stops its event (a web card's ＋, the web cards' nav button) kept
+  // the first tap from reaching the window, and the first alert after it was silent (Sourcery on fork #42).
+  window.addEventListener('pointerdown', unlock, { capture: true, passive: true });
+  window.addEventListener('keydown', unlock, true);
 
   return {
     play(id) {

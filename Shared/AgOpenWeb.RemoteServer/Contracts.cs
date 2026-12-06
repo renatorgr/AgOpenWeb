@@ -749,7 +749,7 @@ public record NtripMountpointsDto(int Seq, string For, string Status, IReadOnlyL
 /// "Search the network" from the bookmark editor (ConnectionState.WebPageScan).</summary>
 public record WebCardsDto(IReadOnlyList<WebCardDto> Cards, WebPageScanDto Scan);
 public record WebCardDto(string Name, string Url);
-/// <summary>Status is "" (none yet), "searching" or "done"; Networks the networks searched; Pages
+/// <summary>Status is "" (none yet), "searching", "done" or "partial"; Networks the networks searched; Pages
 /// the pages found (Name = the page's title, empty when it has none).</summary>
 public record WebPageScanDto(int Seq, string Status, string Networks, IReadOnlyList<WebCardDto> Pages);
 

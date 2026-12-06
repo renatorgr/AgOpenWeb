@@ -1520,6 +1520,21 @@ the page out at 1/zoom of the card and scales it to fit, so a page shows more or
 done by the add-on. Where CSS zoom reaches a frame's page (Chromium) the frame is zoomed, not scaled
 by a transform: Chromium runs a page from another site in a process of its own and opened a scaled
 page's `<select>` lists where the control would be unscaled, off the card. Fork only. `WebCards` in `js/web-cards.js`; plan: `Plans/ADD_ON_CARDS_PLAN.md`.
+After Sourcery's review of fork #41, #42, #45, #49 and #183 (6 Dec 2026): an instance's TXT (its `path=`) is asked for
+until it comes, also once its host is known, and a goodbye (time to live 0) of its SRV, TXT or address takes that out
+(`MdnsHttpBrowser.Answers`); a module asked directly that answered is asked what its answer left out (the hosts not asked
+again are those that answered that question), from every network of the host's that holds its address; a socket or a
+send refused is in the log line (`; failed: ...`); a swept page is named by mDNS only with a page announced on its own
+address and port (`Unnamed`), and is listed once with the pages announced on its server, whatever their path
+(`WebPageScanner.Merge`; `Join` for two announced lists: the server in any case, the path as written); each address's
+answer, its page too, is given 3 s (`ProbeAsync`: a page kept open held the search to its end) and read up to the end of
+its title; the sweep's pages stay when the direct questions fail, a search with a half that failed ends `partial`, and
+only the last search started is shown (`ScanWebPagesAsync`'s `Show`). The page: Add is off while the page is being added
+(5 s, `searchAddState`) and at the host's 20 bookmarks, a page with no title is named by its address cut to 40
+characters, a tap on the zoom redraws only the zoom (`applyZoom`: the bookmark editor kept what was typed) and reads the
+zooms again before it writes them, another tab's zoom followed (`storage`). The sounds are unlocked by the first tap or
+key heard on its way down (capture), so a button that stops its event does not keep the first alert silent (`js/alerts.js`;
+official has the same). Tests: `MdnsHttpBrowserTests`, `WebPageScannerTests`, `WebCardSearchPageTests` (RemoteServer).
 
 **Card pane** (#456): Screen & Alerts › VT & Web Cards sets Floating (the default), Left or Right,
 per browser. In a split layout the open VT and web cards sit in a pane on that side, two to a
