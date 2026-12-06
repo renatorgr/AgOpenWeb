@@ -644,6 +644,16 @@ logged). It read into 1024 bytes and took each piece as a command of its own, so
 commands: an outer boundary of 325 points sent as *Draw on map* sends it became 68 points, 1.36 ha
 for 13.24 (Couto da Ribeira, 21 Nov 2026). Tests: `WebSocketHubTests`.
 
+### The Vehicle & Tool picker's lists
+The picker's lists (`fillHubList`, `refreshHub` in `js/wizards.js`) start on the profiles in use each time it opens, and
+go to the one in use again when it changes while it is open (a profiles frame: another screen, a hand test's setup, New, a
+rename); a name picked stays picked only while the profile in use is the one shown. *Configure Vehicle…* and *Configure
+Tool…* load the name picked (`profile.configureVehicle` / `profile.configureTool`, `ProfilePicker`), and a name picked on
+an earlier visit stayed picked: a hand test set up with the sprayer's boom was driven with the seed drill the app had
+started with (6 Dec 2026), and after New the list stayed on the profile before it. Every pair the picker loads is in the
+log (`[Profile] profile.configureTool: Puma 180 / Gaspardo Diretta loaded (was Puma 180 / Barra pulverizador)`). Tests:
+`VehicleToolHubPageTests`, `ProfilePickerTests` (`A_pair_loaded_by_the_picker_...`). Fork only.
+
 ### A recorded path played back, on the map
 The way from the tractor to a recorded path being played (the Dubins approach, `State.RecordedPath.DubinsApproachPath`
 while `IsFollowingDubinsToPath`) is the Scene's `UTurnPath` (while a path plays no U-turn is planned, and a turn left

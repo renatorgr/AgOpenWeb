@@ -8,6 +8,7 @@ using System.Linq;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace AgOpenWeb.Services.Profile;
 
@@ -24,8 +25,12 @@ public static class ProfilePicker
     /// <summary>
     /// Runs one of the picker's <c>profile.*</c> commands (arguments tab-separated). Returns
     /// what the operator must be told when it is refused or changes more than asked, or null.
+    /// With a <paramref name="log"/>, a pair loaded is written there with the command and the
+    /// pair before it: Configure Tool… loaded the seed drill in place of the boom a hand test had
+    /// just loaded, and the bug report said so only by the per-implement toast (6 Dec 2026).
     /// </summary>
-    public static string? Apply(ConfigurationStore store, IConfigurationService cfg, string cmd, string arg)
+    public static string? Apply(ConfigurationStore store, IConfigurationService cfg, string cmd, string arg,
+        ILogger? log = null)
     {
         var a = arg.Split('\t');
         string kind = a.Length > 0 && a[0] == "tool" ? "tool" : "vehicle";
@@ -40,8 +45,11 @@ public static class ProfilePicker
         string? Load(string vehicle, string tool)
         {
             if ((Unknown("vehicle", vehicle) ?? Unknown("tool", tool)) is { } missing) return missing;
-            cfg.SaveProfiles(store.ActiveVehicleProfileName, store.ActiveToolProfileName);
+            string wasVehicle = store.ActiveVehicleProfileName, wasTool = store.ActiveToolProfileName;
+            cfg.SaveProfiles(wasVehicle, wasTool);
             if (!cfg.LoadProfiles(vehicle, tool)) return $"The vehicle profile '{vehicle}' could not be read";
+            log?.LogInformation("[Profile] {Command}: {Vehicle} / {Tool} loaded (was {WasVehicle} / {WasTool})",
+                cmd, vehicle, tool, wasVehicle, wasTool);
             // A combine takes only a front implement, its header (#111): the type picker keeps
             // to that, so a load does too.
             if (store.Vehicle.Type == VehicleType.Harvester && !store.Tool.IsToolFrontFixed)

@@ -760,7 +760,8 @@ public static partial class RemoteServerWiring
                                 case "profile.configureVehicle": case "profile.configureTool":
                                     if (AgOpenWeb.Services.Profile.ProfilePicker.Apply(
                                         services.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>(),
-                                        configService, cmd, arg) is { } profileNote)
+                                        configService, cmd, arg,
+                                        services.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger("Profiles")) is { } profileNote)
                                         vm.ReportFailure(profileNote);
                                     return;
                                 // --- AutoSteer config hardware-push actions (Phase 9). All
