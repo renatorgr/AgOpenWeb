@@ -1511,4 +1511,18 @@ public class SteerWizardTuneTests
         Assert.That(r.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
         Assert.That(r.Get("reactionS"), Is.Not.Null.And.InRange(0.30, 0.40), "the Max Limit drives timed the steering before the stop");
     }
+
+    [Test]
+    public async Task A_log_that_throws_never_leaves_the_stop_check_stuck()
+    {
+        // Sourcery on fork #287: the stop check's start is logged before its try, and a log that threw there left
+        // the step running with the stop check set: Start did nothing after it.
+        var step = CreateStep();
+        step.Log = _ => throw new InvalidOperationException("the log is full");
+        _fake.Script = f => { if (f.Steering && step.PhaseDescription.StartsWith("Stop check: switch", StringComparison.Ordinal)) f.SwitchOn = false; };
+
+        await step.RunStopCheckAsync();
+
+        Assert.That(step.Stage, Is.EqualTo(TuneStage.StopChecked), step.PhaseResult);
+    }
 }

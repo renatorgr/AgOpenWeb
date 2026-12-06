@@ -295,6 +295,9 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             _pushNow = null;
             if (rightPush.WrongWay)
             {
+                // The reading that stopped it, in the log as well as the history (Sourcery on fork #287).
+                LogLines(FormattableString.Invariant(
+                    $"Readings: start {startAngle:F1}°, pushed right the wheels went the wrong way, to {rightPush.Angle:F1}°."));
                 wrongWay = true;
                 Phase = MaxSteeringAnglePhase.WaitingToStart;
                 Progress = 0;
@@ -316,6 +319,8 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             _pushNow = null;
             if (leftPush.WrongWay)
             {
+                LogLines(FormattableString.Invariant(
+                    $"Readings: start {startAngle:F1}°, pushed right to {rightPush.Angle:F1}°, pushed left the wheels went the wrong way, to {leftPush.Angle:F1}°."));
                 wrongWay = true;
                 Phase = MaxSteeringAnglePhase.WaitingToStart;
                 Progress = 0;
@@ -384,10 +389,10 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             CalibrationCompleted = true;
             TestDone = true;
             Phase = MaxSteeringAnglePhase.Complete;
-            PhaseResult =
-                $"Right max: {DetectedMaxAngleRight:F1}\n" +
-                $"Left max: {DetectedMaxAngleLeft:F1}\n" +
-                $"Max steer angle (raw WAS): {MaxSteerAngle}";
+            // With a point whatever the computer's language: it is in the log too, and a bug report's numbers are read
+            // with a point (Sourcery on fork #287).
+            PhaseResult = string.Create(CultureInfo.InvariantCulture,
+                $"Right max: {DetectedMaxAngleRight:F1}\nLeft max: {DetectedMaxAngleLeft:F1}\nMax steer angle (raw WAS): {MaxSteerAngle}");
             kept = true;
             Keep(CalibrationOutcomes.Set, string.Create(CultureInfo.InvariantCulture,
                     $"Right lock {DetectedMaxAngleRight:F1}°, left lock {DetectedMaxAngleLeft:F1}°: Max Steer Angle {MaxSteerAngle} (90 % of the smaller) when the step is left."),
@@ -526,7 +531,7 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
         if (movedRight >= MinLockMovementDeg && movedLeft >= MinLockMovementDeg)
             return null;
         if (movedRight <= -MinLockMovementDeg && movedLeft <= -MinLockMovementDeg)
-            return $"The wheels moved the opposite way (right {right:F1}°, left {left:F1}°) — check the WAS and motor direction.";
+            return string.Create(CultureInfo.InvariantCulture, $"The wheels moved the opposite way (right {right:F1}°, left {left:F1}°) — check the WAS and motor direction.");
         // One side only when the other reached a real angle. Wheels with too little push turn a
         // few degrees either way of where the tyres rest, and the start is anywhere in that
         // band, so one reading lands beside it: a tester's block read start 1.9°, right 7.7°,
@@ -535,13 +540,13 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
         if (Math.Max(movedRight, movedLeft) >= ShortLockDeg)
         {
             string went = movedRight >= movedLeft ? "right" : "left", stuck = went == "right" ? "left" : "right";
-            return $"The wheels turned {went} but hardly {stuck} (start {start:F1}°, right {right:F1}°, left {left:F1}°).";
+            return string.Create(CultureInfo.InvariantCulture, $"The wheels turned {went} but hardly {stuck} (start {start:F1}°, right {right:F1}°, left {left:F1}°).");
         }
         double span = Math.Max(start, Math.Max(right, left)) - Math.Min(start, Math.Min(right, left));
         if (span >= MinLockMovementDeg)
-            return $"The wheels moved only {span:F1}° in all: steered right they stopped at {right:F1}°, steered left at {left:F1}° (start {start:F1}°).";
+            return string.Create(CultureInfo.InvariantCulture, $"The wheels moved only {span:F1}° in all: steered right they stopped at {right:F1}°, steered left at {left:F1}° (start {start:F1}°).");
         // Arming was checked before the test started, so the switch isn't the cause here.
-        return $"The wheels didn't move (start {start:F1}°, right {right:F1}°, left {left:F1}°). " +
+        return string.Create(CultureInfo.InvariantCulture, $"The wheels didn't move (start {start:F1}°, right {right:F1}°, left {left:F1}°). ") +
                "The module was steering: check the valve or motor, its power, and the WAS.";
     }
 
