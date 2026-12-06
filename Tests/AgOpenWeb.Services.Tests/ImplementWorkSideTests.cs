@@ -102,6 +102,64 @@ public class ImplementWorkSideTests
         Assert.That(Drive(side, 1, false, 3, 0, turnLeft: false, track: "Other"), Is.False);
     }
 
+    // Sourcery on fork #580: only the way between two fixes on the pass's line counts, each a fix the app takes with the
+    // tractor moving, and another field starts again.
+
+    [Test]
+    public void The_way_from_a_fix_off_the_line_does_not_count()
+    {
+        var side = new ImplementWorkSide();
+        for (int i = 0; i <= 12; i++) Drive(side, 0, true, 0, i);       // pass 1R counted, A to B
+        // 2R, driven B to A with the arrow to the right: off its line first, then on it 5 m on and 3 m at a time.
+        Drive(side, 1, false, 3, 20, xte: 1.2);
+        Drive(side, 1, false, 3, 25);
+        Drive(side, 1, false, 3, 28);
+        Assert.That(Drive(side, 1, false, 3, 31), Is.False, "6 m on the line: 2R not counted yet (11 m with the way to it)");
+        Drive(side, 1, false, 3, 34);
+        Assert.That(Drive(side, 1, false, 3, 37), Is.True, "12 m on the line: 2R counted, the work right of A to B");
+    }
+
+    [Test]
+    public void A_receivers_noise_or_a_fix_turned_down_does_not_count()
+    {
+        var side = new ImplementWorkSide();
+        for (int i = 0; i <= 12; i++) Drive(side, 0, true, 0, i);
+        // On 2R standing, the place wandering 0.4 m at each fix: 24 m of noise in all.
+        for (int i = 0; i < 60; i++)
+            side.Update("AB", 0, 0, true, 1, false, 0, 3, i % 2 * 0.4, false, false, 3.0, travelCounts: false);
+        Assert.That(Drive(side, 1, false, 3, 0), Is.False, "standing: 2R not counted");
+        for (int i = 1; i <= 12; i++) Drive(side, 1, false, 3, i);
+        Assert.That(Drive(side, 1, false, 3, 13), Is.True, "driven 12 m: counted");
+    }
+
+    [Test]
+    public void The_way_to_or_from_a_fix_turned_down_does_not_count()
+    {
+        var side = new ImplementWorkSide();
+        for (int i = 0; i <= 12; i++) Drive(side, 0, true, 0, i);
+        Drive(side, 1, false, 3, 20);
+        Drive(side, 1, false, 3, 23);
+        Drive(side, 1, false, 3, 26);                                     // 6 m on 2R
+        side.Update("AB", 0, 0, true, 1, false, 0, 3, 31, false, false, 3.0, travelCounts: false); // 5 m out, turned down
+        Drive(side, 1, false, 3, 29);
+        Assert.That(Drive(side, 1, false, 3, 32), Is.False, "9 m on 2R: not counted (the 5 m to the fix turned down left out)");
+        Assert.That(Drive(side, 1, false, 3, 35), Is.True, "12 m: counted");
+    }
+
+    [Test]
+    public void Another_field_starts_again_with_the_same_line()
+    {
+        var side = new ImplementWorkSide();
+        object fieldA = new(), fieldB = new();
+        bool Go(object field, int pass, bool sameWay, double e, double n) =>
+            side.Update("AB", 0, 0, true, pass, sameWay, 0, e, n, false, false, 3.0, field: field);
+        for (int i = 0; i <= 12; i++) Go(fieldA, 0, true, 0, i);
+        for (int i = 0; i <= 12; i++) Go(fieldA, 1, false, 3, 12 - i);
+        Assert.That(Go(fieldA, 1, false, 3, 0), Is.True, "the work right of A to B");
+        // A copy of the field, its line the same name and place: from the U-turn arrow again.
+        Assert.That(Go(fieldB, 1, false, 3, 0), Is.False);
+    }
+
     // ── How far the sections move ───────────────────────────────────────────────────────────────
 
     [Test]
@@ -146,6 +204,22 @@ public class ImplementWorkSideTests
         Assert.That(ImplementWorkSide.Shift(_config, true), Is.Not.Zero, "on an articulated tractor");
         _config.ForkExtras.Off = ForkExtra.MapDrawings;
         Assert.That(ImplementWorkSide.Shift(_config, true), Is.Zero, "Fork Extras › Map drawings off: as official");
+    }
+
+    [Test]
+    public void The_tool_offset_is_taken_out_so_the_sections_are_where_the_picture_draws_it()
+    {
+        // Sourcery on fork #580: the picture draws the plough from the tractor's tyre and the mower swung on its
+        // drawbar, whatever the offset; the sections had the offset on top.
+        Tool("rear", ToolPicture.ReversiblePlough, 7, 40);
+        _config.Tool.Offset = 0.5;
+        Assert.Multiple(() =>
+        {
+            Assert.That(ImplementWorkSide.Shift(_config, workLeft: false), Is.EqualTo(1.4 - 0.65 - 0.5).Within(1e-9));
+            Assert.That(ImplementWorkSide.Shift(_config, workLeft: true), Is.EqualTo(-(1.4 - 0.65) - 0.5).Within(1e-9));
+        });
+        Tool("rear", ToolPicture.QuickDiscHarrow, 3, 100);
+        Assert.That(ImplementWorkSide.Shift(_config, true), Is.Zero, "another implement keeps its offset");
     }
 
     [Test]

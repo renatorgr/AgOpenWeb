@@ -204,23 +204,66 @@ const HandTests = (() => {
     return note;
   }
 
-  // A failed test: the bug report panel, its title and description already written (the steps and what was said). The
-  // step it failed at is the first one said NOT as expected (the operator may have gone on past it), else the one shown.
-  // In English, not tr(): the report is read by whoever fixes the app, like the dump's hand_tests.txt and the log, and
-  // the steps are the pack's own words.
-  function bugReport(t, run) {
+  // A test's bug report: its title and description already written (the steps and what was said). Failed, the step it
+  // failed at is the first one said NOT as expected (the operator may have gone on past it), else the one shown; made
+  // while the test is being done (a step that asks for a Bug Report Dump), the step it is on. In English, not tr(): the
+  // report is read by whoever fixes the app, like the dump's hand_tests.txt and the log, and the steps are the pack's
+  // own words.
+  function reportText(t, run, failed) {
     const said = m => m === 'ok' ? 'as expected' : m === 'not' ? 'NOT as expected' : 'not said';
     const firstNot = run.marks.indexOf('not');
-    lnOpen('bugreport', 'ln-filemenu', renderBugReport);
-    $('br-title').value = 'Hand test ' + t.id + ' failed: ' + t.title;
-    $('br-desc').value = 'Hand test ' + t.id + ' (' + t.title + ') failed '
-      + (firstNot >= 0 ? 'at step ' + (firstNot + 1) + ', NOT as expected' : 'at step ' + (run.step + 1) + ', no step said NOT as expected') + '.\n'
+    const title = failed ? 'Hand test ' + t.id + ' failed: ' + t.title
+      : 'Hand test ' + t.id + ', step ' + (run.step + 1) + ': ' + t.title;
+    const at = failed
+      ? 'failed ' + (firstNot >= 0 ? 'at step ' + (firstNot + 1) + ', NOT as expected' : 'at step ' + (run.step + 1) + ', no step said NOT as expected')
+      : 'being done, report made at step ' + (run.step + 1) + ' of ' + t.steps.length
+        + (firstNot >= 0 ? ' (step ' + (firstNot + 1) + ' NOT as expected)' : '');
+    const desc = 'Hand test ' + t.id + ' (' + t.title + ') ' + at + '.\n'
       + (run.note ? 'Note: ' + run.note + '\n' : '') + '\n'
       + t.steps.map((st, i) => (i + 1) + '. ' + st.do + ' -> ' + said(run.marks[i])).join('\n')
       + ((run.seen || []).length ? '\n\nSeen by the app (the last ' + run.seen.length + ' of ' + run.seenCount
         + (run.seenCount > run.seen.length ? '; the last ' + Math.min(run.seenCount, MAX_SEEN) + ' in the report\'s hand_tests.txt' : '') + '):\n'
         + run.seen.map(x => clock(x.t) + ' step ' + (x.step + 1) + ': ' + x.what).join('\n') : '');
+    return { title, desc };
+  }
+
+  // What this window last wrote into the bug report panel's title and description, and whether a report has been made
+  // from it. The panel's boxes are the page's and keep their words until changed: a failed test's report was still
+  // written there when the next test asked for a Bug Report Dump, and that dump was named and described as the test
+  // before (Renato, tests 61 and 62, 6 Dec 2026). So while a test is being done the panel opened from the menu is
+  // written for that test, at the step it is on, and with none being done a report already made from this window's
+  // words is cleared from the boxes. Words the operator typed there are left alone.
+  let written = null; // { title, desc, made }
+  const brBoxes = () => ({ title: $('br-title').value, desc: $('br-desc').value });
+  // The boxes empty, or as this window left them: nothing of the operator's in them.
+  function boxesAreOurs() {
+    const b = brBoxes();
+    if (!b.title.trim() && !b.desc.trim()) return true;
+    return !!written && b.title === written.title && b.desc === written.desc;
+  }
+  function writeReport(text) {
+    $('br-title').value = text.title;
+    $('br-desc').value = text.desc;
+    written = { title: text.title, desc: text.desc, made: false };
     for (const id of ['br-title', 'br-desc']) $(id).dispatchEvent(new Event('input'));
+  }
+  function bugReport(t, run) {
+    lnOpen('bugreport', 'ln-filemenu', renderBugReport);
+    writeReport(reportText(t, run, true));
+  }
+  // The panel opened from the app menu (its own listener, in js/app-menu.js, opens it).
+  function onBugReportOpened() {
+    if (!boxesAreOurs()) return;
+    const run = running();
+    if (run) writeReport(reportText(test(run.id), run, false));
+    else if (written && written.made) writeReport({ title: '', desc: '' });
+  }
+  // Create Bug Report pressed: a report is made from the boxes. With the title still this window's, a sentence the
+  // operator added to the description (a step asks for one) is part of that report, and the boxes are this window's
+  // again: the next test's report takes their place.
+  function onBugReportMade() {
+    const b = brBoxes();
+    if (written && b.title === written.title) written = { title: b.title, desc: b.desc, made: true };
   }
 
   function finish(passed) {
@@ -238,6 +281,8 @@ const HandTests = (() => {
   function wire() {
     const on = (id, f) => $(id).addEventListener('click', e => { e.stopPropagation(); f(); });
     $('fm-handtests').addEventListener('pointerdown', e => { e.stopPropagation(); lnCloseAll(); open = true; folded = false; render(); });
+    $('fm-bugreport').addEventListener('pointerdown', onBugReportOpened);
+    $('br-submit').addEventListener('pointerdown', onBugReportMade);
     on('ht-close', () => { open = false; render(); });
     on('ht-fold', () => { folded = !folded; render(); });
     on('ht-load', () => $('ht-file').click());

@@ -280,19 +280,34 @@ internal sealed class GuidanceStep
         if (chosenName == null) return;
         _logger.LogInformation("[Guidance] Line '{Name}' chosen: pass {Pass}, nudge {Nudge} m (+ right of A to B)",
             chosenName, PassName(passNumber), Metres(nudgeOffset));
-        if (Math.Abs(nudgeOffset) >= NudgeShownM)
-            _passNotice = $"Line {chosenName} is nudged {NudgeText(nudgeOffset)}, as it was left: tap the nudge in the AB line options to reset it";
+        // Worded when it is told (TakePassNotice), from the way this cycle finds the new line driven.
+        _chosenNudge = NudgeShown(nudgeOffset) ? (chosenName, nudgeOffset) : null;
     }
 
-    /// <summary>A nudge under half a centimetre shows as none on the pass label (the page rounds to whole cm).</summary>
-    private const double NudgeShownM = 0.005;
+    // A line chosen with a nudge on it, told with this cycle's pass notices.
+    private (string Name, double Nudge)? _chosenNudge;
 
-    /// <summary>A nudge as the pass label shows it: "20 cm&gt;" right of A to B, "&lt;20 cm" left.</summary>
-    internal static string NudgeText(double nudgeM)
+    /// <summary>
+    /// A nudge (m, + right of A to B) as the pass label shows it: from the driver's seat ("20 cm&gt;" to the right,
+    /// "&lt;20 cm" to the left, the side changed when the line is driven B to A) and in inches when the display is
+    /// imperial, rounded as the page rounds. After Sourcery's review of fork #479 (6 Dec 2026): the notice said cm and
+    /// the side of A to B while the label beside it said inches, or the other side.
+    /// </summary>
+    internal string NudgeText(double nudgeM)
     {
-        long cm = (long)Math.Round(Math.Abs(nudgeM) * 100);
-        return nudgeM < 0 ? $"<{cm} cm" : $"{cm} cm>";
+        double seat = _guidanceWorking.IsHeadingSameWay ? nudgeM : -nudgeM;
+        return seat < 0 ? $"<{NudgeAmount(seat)}" : $"{NudgeAmount(seat)}>";
     }
+
+    // "20 cm", or "8 in" with the display imperial, as the page rounds the nudge it is sent: a float on the wire, a half
+    // rounded away from 0 (JavaScript's Math.round on a length). Rounded here half to even and as a double, a nudge the
+    // label showed as none could be told as "0 cm" (Sourcery on fork #479).
+    private string NudgeAmount(double m) => _configStore.IsMetric ? $"{NudgeUnits(m)} cm" : $"{NudgeUnits(m)} in";
+    private long NudgeUnits(double m) =>
+        (long)Math.Round(Math.Abs((double)(float)m) * (_configStore.IsMetric ? 100 : 39.3701), MidpointRounding.AwayFromZero);
+
+    /// <summary>Whether the pass label shows a nudge: one that rounds to nothing in its units shows as none.</summary>
+    private bool NudgeShown(double m) => NudgeUnits(m) > 0;
 
     private static string Metres(double m) => m.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
 
@@ -301,12 +316,12 @@ internal sealed class GuidanceStep
     private void TellNudge(double askedM, double wasM, double nowM)
     {
         string side = askedM > 0 ? "right" : "left";
-        long cm = (long)Math.Round(Math.Abs(askedM) * 100);
-        _passNotice = Math.Abs(nowM) < NudgeShownM
-            ? $"Line nudged {cm} cm {side}: back on its passes"
-            : $"Line nudged {cm} cm {side}: now {NudgeText(nowM)}";
+        TellPassNotice(!NudgeShown(nowM)
+            ? $"Line nudged {NudgeAmount(askedM)} {side}: back on its passes"
+            : $"Line nudged {NudgeAmount(askedM)} {side}: now {NudgeText(nowM)}");
         _logger.LogInformation("[Guidance] Nudge {Side} {Cm} cm: {Was} -> {Now} m (+ right of A to B), pass {Pass}",
-            side, cm, Metres(wasM), Metres(nowM), PassName(_guidanceWorking.HowManyPathsAway));
+            side, (long)Math.Round(Math.Abs(askedM) * 100, MidpointRounding.AwayFromZero), Metres(wasM), Metres(nowM),
+            PassName(_guidanceWorking.HowManyPathsAway));
     }
 
     /// <summary>AutoSteer switched off on the host loop, taken at the cycle's start: the next engage searches the line afresh.</summary>
@@ -348,7 +363,7 @@ internal sealed class GuidanceStep
             string side = intents.GuidanceSnap.Value ? "left" : "right";
             if (snapTrack != null && PassOutsideHardFence(snapTrack, to, _guidanceWorking.NudgeOffset, snapBoundary))
             {
-                _passNotice = $"Pass {PassName(to)} is outside the hard boundary: the line stays on pass {PassName(from)}";
+                TellPassNotice($"Pass {PassName(to)} is outside the hard boundary: the line stays on pass {PassName(from)}");
                 _logger.LogInformation("[Guidance] Lateral move {Side} refused: pass {To} is outside the hard boundary, staying on pass {From}",
                     side, PassName(to), PassName(from));
             }
@@ -358,7 +373,7 @@ internal sealed class GuidanceStep
                 // Told and logged (fork only): the line moves a whole pass with no turn, and a tap on
                 // the lateral button is easy to miss. A report of the line jumping to the next pass
                 // with the tractor standing still had nothing in its log to show what moved it.
-                _passNotice = $"Line moved one pass {side}: now on pass {PassName(to)}";
+                TellPassNotice($"Line moved one pass {side}: now on pass {PassName(to)}");
                 _logger.LogInformation("[Guidance] Lateral move {Side}: pass {From} -> {To}", side, PassName(from), PassName(to));
             }
             // The nudge stays: a lateral move is a pass, not a reset (AgOpenGPS BuildManualYouLateral).
@@ -374,7 +389,7 @@ internal sealed class GuidanceStep
         }
         else if (intents.GuidanceSnap.HasValue)
         {
-            _passNotice = "Finish the U-turn first: the line does not move a pass during a turn";
+            TellPassNotice("Finish the U-turn first: the line does not move a pass during a turn");
             _logger.LogInformation("[Guidance] Lateral move {Side} ignored: a U-turn is being driven",
                 intents.GuidanceSnap.Value ? "left" : "right");
         }
@@ -401,9 +416,9 @@ internal sealed class GuidanceStep
             _guidanceWorking.NudgeOffset = 0;
             _trackGuidanceState = null;
             if (!uTurn.IsExecuting) uTurn.DiscardPlanned();
-            _passNotice = Math.Abs(was) < NudgeShownM
+            TellPassNotice(!NudgeShown(was)
                 ? "Nudge reset: the line was not nudged"
-                : $"Nudge reset: the line is back on its passes (it was {NudgeText(was)})";
+                : $"Nudge reset: the line is back on its passes (it was {NudgeText(was)})");
             _logger.LogInformation("[Guidance] Nudge reset: {Was} -> 0 m (+ right of A to B), pass {Pass}",
                 Metres(was), PassName(_guidanceWorking.HowManyPathsAway));
         }
@@ -1452,13 +1467,21 @@ internal sealed class GuidanceStep
     }
 
     /// <summary>A note about the pass for the operator (the cycle's way onto a pass chose it). Fork only.</summary>
-    public void TellPass(string notice) => _passNotice = notice;
+    public void TellPass(string notice) => TellPassNotice(notice);
 
-    /// <summary>The note about the pass for the operator, once (a lateral move made or refused). Fork only.</summary>
+    // Every note of a cycle is told, in the order it came: one slot kept the last, and a nudge and a reset, or a line
+    // chosen nudged and a lateral move, drained in one cycle told only the second (Sourcery on fork #479).
+    private void TellPassNotice(string notice) => _passNotice = JoinNotices(_passNotice, notice);
+
+    /// <summary>The notes about the pass for the operator, once (a lateral move made or refused). Fork only.</summary>
     public string? TakePassNotice()
     {
-        var notice = _passNotice;
+        string? notice = _chosenNudge is { } c
+            ? $"Line {c.Name} is nudged {NudgeText(c.Nudge)}, as it was left: tap the nudge in the AB line options to reset it"
+            : null;
+        if (_passNotice != null) notice = JoinNotices(notice, _passNotice);
         _passNotice = null;
+        _chosenNudge = null;
         return notice;
     }
 

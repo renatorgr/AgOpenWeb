@@ -214,6 +214,8 @@ public class TrailedToolPathOnMapTests
             state.YouTurn.TurnPath = turn;
             state.Operation.LineEntryPath = North();
             long on = projector.SceneFingerprint();
+            var whereItGoes = projector.BuildScene(1);
+            Assert.That(whereItGoes.UTurnPath![0].N, Is.LessThan(-1), type + ": behind the tractor");
 
             config.ForkExtras.Off = ForkExtra.MapDrawings;
             Assert.That(projector.SceneFingerprint(), Is.Not.EqualTo(on), type + ": the Scene is sent again when it is switched off");
@@ -223,7 +225,10 @@ public class TrailedToolPathOnMapTests
 
             config.ForkExtras.Off = ForkExtra.None; // switched on again
             Assert.That(projector.SceneFingerprint(), Is.EqualTo(on), type + ": and when it is switched on again");
-            Assert.That(projector.BuildScene(1).UTurnPath![0].N, Is.LessThan(-1), type + ": behind the tractor again");
+            // Every point as before it was switched off (Sourcery on fork #577: the first point alone was looked at).
+            var again = projector.BuildScene(1);
+            FrontToolPathOnMapTests.AssertPath(again.UTurnPath!, whereItGoes.UTurnPath!.Select(p => (p.E, p.N)).ToList(), type + ": the U-turn again");
+            FrontToolPathOnMapTests.AssertPath(again.EntryPath!, whereItGoes.EntryPath!.Select(p => (p.E, p.N)).ToList(), type + ": the way onto a pass again");
         }
     }
 

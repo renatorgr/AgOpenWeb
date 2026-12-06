@@ -1371,7 +1371,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         bool workLeft = _workSide.Update(track?.Name, hasTrack ? track!.Points[0].Easting : 0, hasTrack ? track!.Points[0].Northing : 0,
             hasGuidance, shownLandingPass ?? passNumber, labelSameWay, crossTrackError, driftedEasting, driftedNorthing,
             _uTurnStep.IsExecuting, nextUTurnDirectionOverride ?? _uTurnStep.Working.IsTurnLeft,
-            config.ActualToolWidth);
+            config.ActualToolWidth, data.IsValid && Math.Abs(pos.Speed) > HardFenceGuard.MovingSpeed, committedLocalPlane);
         _sectionControlService.WorkSideShift = ImplementWorkSide.Shift(config, workLeft);
 
         // ── Step 12: the sections, the headland and the lift, the machine state ──

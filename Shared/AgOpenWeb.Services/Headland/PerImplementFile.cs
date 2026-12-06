@@ -160,8 +160,16 @@ public static class PerImplementFile
     /// </summary>
     public static void Move(string fieldDirectory, double dEasting, double dNorthing)
     {
-        if (!Exists(fieldDirectory) || Load(fieldDirectory) is not { } root) return;
-        if (root[ImplementsKey] is not JsonObject all) return;
+        if (MovedText(fieldDirectory, dEasting, dNorthing) is { } text)
+            File.WriteAllText(Path.Combine(fieldDirectory, FileName), text);
+    }
+
+    /// <summary>The file's text after <see cref="Move"/>, written nowhere: for the field's move, which puts it in place
+    /// with the field's other files. Null when there is no file, or one that does not read.</summary>
+    public static string? MovedText(string fieldDirectory, double dEasting, double dNorthing)
+    {
+        if (!Exists(fieldDirectory) || Load(fieldDirectory) is not { } root) return null;
+        if (root[ImplementsKey] is not JsonObject all) return null;
         foreach (var name in all.Select(kv => kv.Key).ToList())
         {
             if (Headland(root, name) is not { } h) continue;
@@ -172,7 +180,7 @@ public static class PerImplementFile
             }
             SetHeadland(root, name, h with { Line = h.Line == null ? null : Moved(h.Line, dEasting, dNorthing) });
         }
-        Save(fieldDirectory, root);
+        return root.ToJsonString(Indented);
     }
 
     // The implement's object, found ignoring case; made under the name given when asked to.

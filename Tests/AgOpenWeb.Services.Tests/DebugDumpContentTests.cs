@@ -199,8 +199,11 @@ public class DebugDumpJobContentTests
     {
         var state = new ApplicationState();
         state.Field.ActiveTrack = new AgOpenWeb.Models.Track.Track { Name = "A+ 15:45", NudgeDistance = -149 };
+        state.Guidance.ActiveTrack = new AgOpenWeb.Models.Track.Track { Name = "AB 2" }; // the line before, until a fix
         state.Guidance.HowManyPathsAway = -50;
         state.Guidance.NudgeOffset = 1.0;
+        state.Guidance.CurrentLineLabel = "↓50L";
+        state.Guidance.IsHeadingSameWay = false;
 
         using var json = JsonDocument.Parse(RuntimeStateCapture.From(state).Json);
         var guidance = json.RootElement.GetProperty("Guidance");
@@ -209,8 +212,9 @@ public class DebugDumpJobContentTests
         {
             Assert.That(guidance.GetProperty("HowManyPathsAway").GetInt32(), Is.EqualTo(-50));
             Assert.That(guidance.GetProperty("NudgeOffset").GetDouble(), Is.EqualTo(1.0));
-            Assert.That(guidance.TryGetProperty("CurrentLineLabel", out _), Is.True);
-            Assert.That(guidance.TryGetProperty("IsHeadingSameWay", out _), Is.True);
+            Assert.That(guidance.GetProperty("CurrentLineLabel").GetString(), Is.EqualTo("↓50L"));
+            Assert.That(guidance.GetProperty("IsHeadingSameWay").GetBoolean(), Is.False);
+            Assert.That(guidance.GetProperty("Track").GetString(), Is.EqualTo("AB 2"), "the track the pass and the nudge are for");
             Assert.That(json.RootElement.GetProperty("Field").GetProperty("ActiveTrackNudgeDistance").GetDouble(), Is.EqualTo(-149));
         });
     }
