@@ -54,9 +54,13 @@ public sealed class RemoteServerHost
     /// </summary>
     public void PlaySound(AgOpenWeb.Services.Interfaces.SoundEffect effect)
     {
-        OperatorLog?.Sound(effect);
+        OperatorLog?.Sound(effect, ScreenConnected);
         _ = _ws?.BroadcastAsync(WireCodec.EncodeSound((byte)effect));
     }
+
+    /// <summary>A screen is connected to be told: the log says when a toast, a sound or a module message went to
+    /// none (Sourcery on fork #282: it read as shown, and kept the same line out for 30 s after a screen came).</summary>
+    private bool ScreenConnected => _ws is { ClientCount: > 0 };
 
     /// <summary>Writes each toast, alarm sound and module message sent to the screens to the
     /// log, for a bug report's logs.txt (fork only). Null: nothing is written.</summary>
@@ -70,8 +74,19 @@ public sealed class RemoteServerHost
     /// connected client.</summary>
     public void ShowToast(string message)
     {
-        OperatorLog?.Toast(message);
+        OperatorLog?.Toast(message, ScreenConnected);
         _ = _ws?.BroadcastAsync(WireCodec.EncodeToast(message));
+    }
+
+    /// <summary>The toast for a screen whose command was dropped as it holds no control, written to the log as it is
+    /// sent: a screen was told it, and the log had no line (Sourcery on fork #282).</summary>
+    internal string RefusalFor(bool controlHeldElsewhere)
+    {
+        string text = controlHeldElsewhere
+            ? "This screen is view only: another screen has control"
+            : "This screen has no control: nothing was changed";
+        OperatorLog?.RefusalToast(text);
+        return text;
     }
 
     /// <summary>List the Import folder for the pickers, in the background (<c>import.scan</c>);
@@ -81,7 +96,7 @@ public sealed class RemoteServerHost
     /// <summary>Broadcast a module hardware message (PGN 221, #110).</summary>
     public void ShowHardwareMessage(string text, int seconds, bool warning)
     {
-        OperatorLog?.ModuleMessage(text, warning);
+        OperatorLog?.ModuleMessage(text, warning, ScreenConnected);
         _ = _ws?.BroadcastAsync(WireCodec.EncodeHardwareMessage(text, seconds, warning));
     }
 
@@ -433,9 +448,7 @@ public sealed class RemoteServerHost
         {
             if (id == "config.set") _broadcaster.ResendConfig();
             if (tell)
-                _ws.SendTo(conn, WireCodec.EncodeToast(authority.Snapshot().Held
-                    ? "This screen is view only: another screen has control"
-                    : "This screen has no control: nothing was changed"));
+                _ws.SendTo(conn, WireCodec.EncodeToast(RefusalFor(authority.Snapshot().Held)));
         };
 
         var server = new SimpleWebServer(port);
