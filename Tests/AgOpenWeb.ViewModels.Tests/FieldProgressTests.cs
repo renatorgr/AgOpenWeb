@@ -286,14 +286,22 @@ public class FieldProgressTests
         ConfigurationStore.Instance.NumSections = 1;
         ConfigurationStore.Instance.Tool.SetSectionWidth(0, 1200);
 
-        _p.SetAreaSelection(new[] { new Vec2(-50, 0), new Vec2(80, 0), new Vec2(80, 100), new Vec2(-50, 100) });
+        _p.Open();
+        var tapped = new[] { new Vec2(-50, 0), new Vec2(80, 0), new Vec2(80, 100), new Vec2(-50, 100) };
+        _p.SetAreaSelection(tapped);
         _p.CountNow();
         _p.SampleJobPace(0); // the second's sample takes the speed and the width
 
+        // Each corner and each ring is looked at, not only how many there are (Sourcery on fork #327: other corners,
+        // or a clip with another boundary, passed).
         Assert.Multiple(() =>
         {
-            Assert.That(_vm.State.FieldTools.AreaSelection, Has.Count.EqualTo(4), "kept for the map (the Scene)");
+            Assert.That(_vm.State.FieldTools.AreaSelection, Is.EqualTo(tapped), "kept for the map (the Scene), as tapped");
             Assert.That(clip, Has.Count.EqualTo(2), "kept to the field: its boundary and its obstacle");
+            Assert.That(clip![0], Is.EqualTo(new[] { new Vec2(0, 0), new Vec2(200, 0), new Vec2(200, 500), new Vec2(0, 500) }),
+                "the field's boundary");
+            Assert.That(clip[1], Is.EqualTo(new[] { new Vec2(90, 240), new Vec2(110, 240), new Vec2(110, 260), new Vec2(90, 260) }),
+                "its obstacle");
             Assert.That(_p.SelectionInsideSqM, Is.EqualTo(8000));
             Assert.That(_p.SelectionUnpaintedSqM, Is.EqualTo(2000));
             Assert.That(_p.SelectionTimeLeftSeconds, Is.EqualTo(2000 / (12 * 10 / 3.6)).Within(1e-6),
@@ -318,6 +326,86 @@ public class FieldProgressTests
 
         _p.SetAreaSelection(new[] { new Vec2(0, 0), new Vec2(10, 0), new Vec2(double.NaN, 5) });
         Assert.That(_vm.State.FieldTools.AreaSelection, Is.Null);
+    }
+
+    [Test]
+    public void A_selection_with_no_field_open_or_larger_than_any_field_is_no_selection()
+    {
+        // One that came as the field closed was drawn on a map with no field; one billions of metres tall, with no
+        // boundary to keep it to, was counted row by row over all of it (Sourcery on fork #327).
+        var area = new[] { new Vec2(0, 0), new Vec2(80, 0), new Vec2(80, 100) };
+        _p.SetAreaSelection(area);
+        Assert.That(_vm.State.FieldTools.AreaSelection, Is.Null, "no field open");
+
+        _p.Open();
+        _p.Close();
+        _p.SetAreaSelection(area);
+        Assert.That(_vm.State.FieldTools.AreaSelection, Is.Null, "the field closed");
+
+        _p.Open();
+        _p.SetAreaSelection(new[] { new Vec2(0, 0), new Vec2(80, 0), new Vec2(80, 1e9) });
+        Assert.That(_vm.State.FieldTools.AreaSelection, Is.Null, "taller than any field");
+        _p.SetAreaSelection(new[] { new Vec2(-15000, 0), new Vec2(15000, 0), new Vec2(0, 100) });
+        Assert.That(_vm.State.FieldTools.AreaSelection, Is.Null, "wider than any field");
+
+        _p.SetAreaSelection(area);
+        Assert.That(_vm.State.FieldTools.AreaSelection, Is.EqualTo(area), "an area of the field");
+    }
+
+    [Test]
+    public void The_applied_area_deleted_shows_nothing_painted_at_once_and_a_count_running_then_is_dropped()
+    {
+        // The card showed the ground deleted until a count after the deletion ended, and a count that was running
+        // with the ground as it was showed it once more (Sourcery on fork #326).
+        int hostLoop = Environment.CurrentManagedThreadId;
+        using var countsOnTheWorker = new System.Threading.ManualResetEventSlim(false); // held, so only the host loop's count runs
+        bool deleted = false, deleteInTheCount = false;
+        _b.CoverageMapService.MeasureCoverage(Arg.Any<IReadOnlyList<IReadOnlyList<Vec2>>>(), null).Returns(_ =>
+        {
+            if (Environment.CurrentManagedThreadId != hostLoop) countsOnTheWorker.Wait(10_000);
+            double painted = deleted ? 0 : 30000; // what the map has as the count looks at it
+            if (deleteInTheCount)
+            {
+                deleteInTheCount = false;
+                deleted = true;
+                _p.AppliedAreaDeleted();
+            }
+            return (99600.0, painted);
+        });
+        _b.CoverageMapService.MeasureCoverage(Arg.Is<IReadOnlyList<IReadOnlyList<Vec2>>>(r => r.Count == 1), Arg.Is<IReadOnlyList<IReadOnlyList<Vec2>>?>(c => c != null))
+            .Returns(_ => (4000.0, deleted ? 0.0 : 1000.0));
+        try
+        {
+            _p.Open();
+            _p.SetAreaSelection(new[] { new Vec2(0, 0), new Vec2(80, 0), new Vec2(80, 100) });
+            _p.CountNow();
+            Assert.That(_p.FieldUnpaintedSqM, Is.EqualTo(69600));
+            Assert.That(_p.SelectionUnpaintedSqM, Is.EqualTo(3000));
+
+            deleted = true;
+            _p.AppliedAreaDeleted();
+            Assert.Multiple(() =>
+            {
+                Assert.That(_p.FieldUnpaintedSqM, Is.EqualTo(99600), "nothing painted, at once");
+                Assert.That(_p.SelectionUnpaintedSqM, Is.EqualTo(4000));
+            });
+
+            // Painted again, then deleted while the field is counted: that count's ground is the ground before.
+            deleted = false;
+            _p.CountNow();
+            Assert.That(_p.FieldUnpaintedSqM, Is.EqualTo(69600));
+            deleteInTheCount = true;
+            _p.CountNow();
+            Assert.Multiple(() =>
+            {
+                Assert.That(_p.FieldUnpaintedSqM, Is.EqualTo(99600), "the count of the ground before is dropped");
+                Assert.That(_p.SelectionUnpaintedSqM, Is.EqualTo(4000));
+            });
+        }
+        finally
+        {
+            countsOnTheWorker.Set();
+        }
     }
 
     [Test]

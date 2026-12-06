@@ -5,6 +5,7 @@
 using System;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Base;
+using AgOpenWeb.Models.Tool;
 
 namespace AgOpenWeb.Services.Pipeline;
 
@@ -81,35 +82,39 @@ public static class HardFenceGuard
     /// As <see cref="HeadingOut(BoundaryPolygon, Vec3, double, double, double)"/>, along the curve the
     /// tractor is steering: the ends turn with it about its turning centre, 1/<paramref name="curvature"/>
     /// (+ = to the right) to the side of <paramref name="pivot"/>, by the angle it turns over the
-    /// look-ahead. A front or rear implement is part of the tractor and goes exactly there. A trailed one
-    /// swings out less as the tractor turns away and cuts further in round a bend, so on the outside of a
-    /// bend it stays inside this and on the inside it comes a little further in; straight ahead missed both.
-    /// Going straight, the ends go along <paramref name="toolHeading"/>, as without a curve.
+    /// look-ahead. A front or rear implement is part of the tractor and goes exactly there. Going
+    /// straight, the ends go along <paramref name="toolHeading"/>, as without a curve. A trailed or TBT
+    /// implement, given its <paramref name="trail"/>, is pulled along that curve as the tool position
+    /// pulls it (<see cref="Trail"/>): turned with the tractor, it was taken 1 to 3 m outside the circle
+    /// it cuts in on.
     /// </summary>
     public static double HeadingOut(BoundaryPolygon outer, Vec3 toolCentre, double toolHeading, double reach, double lookAhead,
-        Vec3 pivot, double curvature)
+        Vec3 pivot, double curvature, Trail? trail = null)
     {
         if (outer.Points.Count < 3 || lookAhead < MinLookAhead) return 0;
-        var sweep = new Sweep(toolHeading, pivot, curvature);
+        var sweep = new RigSweep(toolCentre, toolHeading, pivot, curvature, trail);
+        double nowLeft = OutsideBy(outer, toolCentre.Easting - reach * sweep.RightE, toolCentre.Northing - reach * sweep.RightN);
+        double nowRight = OutsideBy(outer, toolCentre.Easting + reach * sweep.RightE, toolCentre.Northing + reach * sweep.RightN);
         double worst = 0;
-        foreach (int side in new[] { -1, 1 })
+        for (int k = 1; k <= Samples; k++)
         {
-            double e0 = toolCentre.Easting + side * reach * sweep.RightE, n0 = toolCentre.Northing + side * reach * sweep.RightN;
-            double now = OutsideBy(outer, e0, n0);
-            for (int k = 1; k <= Samples; k++)
+            sweep.To(lookAhead * k / Samples);
+            for (int side = -1; side <= 1; side += 2)
             {
-                var (e, n) = sweep.At(e0, n0, lookAhead * k / Samples);
-                double ahead = OutsideBy(outer, e, n);
-                if (ahead > Margin && ahead > now + Rising) worst = Math.Max(worst, ahead);
+                double ahead = OutsideBy(outer, sweep.CentreE + side * reach * sweep.RightE, sweep.CentreN + side * reach * sweep.RightN);
+                if (ahead > Margin && ahead > (side < 0 ? nowLeft : nowRight) + Rising) worst = Math.Max(worst, ahead);
             }
         }
         return worst;
     }
 
-    /// <summary>Along the implement and along the look-ahead, a point at most this far from the next is
-    /// looked at for an obstacle: a tree is narrower than the implement, and between its two ends it
-    /// was not seen.</summary>
-    private const double ObstacleStep = 1.0;
+    /// <summary>A point of the implement at most this far from the next, along the look-ahead and across the
+    /// implement, is looked at for an obstacle. A metre apart, a hard strip 0.6 to 1.6 m across (a ditch
+    /// drawn narrow) could lie between two points with neither of them <see cref="ObstacleMargin"/> in it,
+    /// the implement over it and AutoSteer left on (Sourcery on fork #317, #291). A quarter of a metre apart,
+    /// any part of an obstacle 0.43 m or more in is seen (the depth changes by no more than the step between
+    /// two points, half a step from the nearer one). Fork only.</summary>
+    internal const double ObstacleStep = 0.25;
 
     /// <summary>How far inside an obstacle a point of the implement must be going for it to count: less
     /// than the fence's <see cref="Margin"/>, a tree being a circle a metre or two across.</summary>
@@ -120,27 +125,37 @@ public static class HardFenceGuard
     /// <paramref name="lookAhead"/> metres along the curve the tractor is steering, when it is going
     /// into it: further in there than <see cref="ObstacleMargin"/> and further than it is now. 0 otherwise.
     /// The implement is the line <paramref name="reach"/> either side of <paramref name="toolCentre"/>,
-    /// across <paramref name="toolHeading"/>, looked at every metre along it; the curve as in
-    /// <see cref="HeadingOut(BoundaryPolygon, Vec3, double, double, double, Vec3, double)"/>.
+    /// across <paramref name="toolHeading"/>, looked at every <see cref="ObstacleStep"/> along it and along
+    /// the look-ahead; the curve, and a trailed implement's <paramref name="trail"/>, as in
+    /// <see cref="HeadingOut(BoundaryPolygon, Vec3, double, double, double, Vec3, double, Trail?)"/>.
     /// </summary>
     public static double HeadingIn(BoundaryPolygon obstacle, Vec3 toolCentre, double toolHeading, double reach, double lookAhead,
-        Vec3 pivot, double curvature)
+        Vec3 pivot, double curvature, Trail? trail = null)
     {
         if (obstacle.Points.Count < 3 || lookAhead < MinLookAhead) return 0;
-        var sweep = new Sweep(toolHeading, pivot, curvature);
+        var box = Box.Of(obstacle);
+        var sweep = new RigSweep(toolCentre, toolHeading, pivot, curvature, trail);
         int parts = Math.Max(1, (int)Math.Ceiling(2 * reach / ObstacleStep));
         int steps = Math.Max(Samples, (int)Math.Ceiling(lookAhead / ObstacleStep));
-        double worst = 0;
-        for (int i = 0; i <= parts; i++)
-        {
-            double across = -reach + 2 * reach * i / parts;
-            double e0 = toolCentre.Easting + across * sweep.RightE, n0 = toolCentre.Northing + across * sweep.RightN;
-            double now = InsideBy(obstacle, e0, n0);
-            for (int k = 1; k <= steps; k++)
+        // How deep each point of the implement is now (0 for all of it away from the obstacle).
+        Span<double> now = parts < 512 ? stackalloc double[parts + 1] : new double[parts + 1];
+        now.Clear();
+        if (box.Near(sweep.CentreE, sweep.CentreN, reach))
+            for (int i = 0; i <= parts; i++)
             {
-                var (e, n) = sweep.At(e0, n0, lookAhead * k / steps);
-                double ahead = InsideBy(obstacle, e, n);
-                if (ahead > ObstacleMargin && ahead > now + Rising) worst = Math.Max(worst, ahead);
+                double across = -reach + 2 * reach * i / parts;
+                now[i] = InsideBy(obstacle, sweep.CentreE + across * sweep.RightE, sweep.CentreN + across * sweep.RightN);
+            }
+        double worst = 0;
+        for (int k = 1; k <= steps; k++)
+        {
+            sweep.To(lookAhead * k / steps);
+            if (!box.Near(sweep.CentreE, sweep.CentreN, reach)) continue;
+            for (int i = 0; i <= parts; i++)
+            {
+                double across = -reach + 2 * reach * i / parts;
+                double ahead = InsideBy(obstacle, sweep.CentreE + across * sweep.RightE, sweep.CentreN + across * sweep.RightN);
+                if (ahead > ObstacleMargin && ahead > now[i] + Rising) worst = Math.Max(worst, ahead);
             }
         }
         return worst;
@@ -149,11 +164,12 @@ public static class HardFenceGuard
     /// <summary>
     /// How far inside <paramref name="obstacle"/> the deepest point of the implement is now, 0 with none
     /// in it. The implement as in <see cref="HeadingIn"/>: the line <paramref name="reach"/> either side
-    /// of <paramref name="toolCentre"/>, across <paramref name="toolHeading"/>, a point every metre.
+    /// of <paramref name="toolCentre"/>, across <paramref name="toolHeading"/>, a point every <see cref="ObstacleStep"/>.
     /// </summary>
     public static double In(BoundaryPolygon obstacle, Vec3 toolCentre, double toolHeading, double reach)
     {
         if (obstacle.Points.Count < 3) return 0;
+        if (!Box.Of(obstacle).Near(toolCentre.Easting, toolCentre.Northing, reach)) return 0;
         double rightE = Math.Cos(toolHeading), rightN = -Math.Sin(toolHeading);
         int parts = Math.Max(1, (int)Math.Ceiling(2 * reach / ObstacleStep));
         double worst = 0;
@@ -165,37 +181,159 @@ public static class HardFenceGuard
         return worst;
     }
 
-    /// <summary>Where a point of the implement goes over the look-ahead: along the tool's heading going
-    /// straight, else turned with the tractor about its turning centre.</summary>
-    private readonly struct Sweep
+    /// <summary>
+    /// A trailed or TBT implement, for the look-ahead to pull along the curve: its <see cref="Geometry"/>
+    /// (<see cref="RigGeometry.Geometry"/>) and, for a TBT tool, the tank's heading now (radians). The
+    /// implement's own heading is the one the look-ahead is given. Its working centre follows the hitch as
+    /// the tool position has it (Torriem's: the tool's wheels pulled toward the hitch, the drawbar held to
+    /// <see cref="ToolGeometry.MaxAngle"/>), so round a bend it cuts in. Turned with the tractor, as a
+    /// rear implement is, a trailed drill 5.9 m behind the rear axle was 1.3 to 2.8 m outside where it goes
+    /// on a 6 m bend over 2 s of travel at 4 to 12 km/h, and an obstacle on the inside of the bend was seen
+    /// late or not at all (Sourcery on fork #291). Fork only.
+    /// </summary>
+    public readonly record struct Trail(ToolGeometry Geometry, double TankHeading = 0);
+
+    /// <summary>The trailed implement is pulled this far at a time along the look-ahead.</summary>
+    private const double TrailStep = 0.1;
+
+    /// <summary>Where the implement is as the tractor drives the look-ahead: along the tool's heading going
+    /// straight, else turned with the tractor about its turning centre, or for a trailed implement pulled
+    /// along behind its hitch. Distances only go forward (<see cref="To"/>).</summary>
+    private ref struct RigSweep
     {
-        private readonly bool _straight;
-        private readonly double _fe, _fn, _ce, _cn, _curvature;
+        private readonly bool _straight, _trailed;
+        private readonly double _curvature, _ce, _cn;
+        private readonly Vec3 _pivot;
+        private readonly double _e0, _n0, _h0;
+        private readonly ToolGeometry _g;
+        private readonly double _along, _across; // the given centre from the model's, in the tool's frame
+        private double _d, _toolPivotE, _toolPivotN, _tankE, _tankN, _tankH;
 
-        /// <summary>Right of the tool's heading: (cos h, -sin h).</summary>
-        public double RightE => _fn;
-        public double RightN => -_fe;
+        /// <summary>The implement's centre (as given, moved with it) and heading at the distance reached.</summary>
+        public double CentreE, CentreN, Heading;
 
-        public Sweep(double toolHeading, Vec3 pivot, double curvature)
+        /// <summary>Right of the implement's heading: (cos h, -sin h).</summary>
+        public double RightE => Math.Cos(Heading);
+        public double RightN => -Math.Sin(Heading);
+
+        public RigSweep(Vec3 toolCentre, double toolHeading, Vec3 pivot, double curvature, Trail? trail)
         {
             _straight = !double.IsFinite(curvature) || Math.Abs(curvature) < Straight;
-            _curvature = curvature;
-            _fe = Math.Sin(toolHeading);
-            _fn = Math.Cos(toolHeading);
+            _curvature = _straight ? 0 : curvature;
+            _pivot = pivot;
             // The turning centre, on the pivot's right for a right turn (curvature > 0), its left for a left one.
             double radius = _straight ? 0 : 1 / curvature;
             _ce = pivot.Easting + radius * Math.Cos(pivot.Heading);
             _cn = pivot.Northing - radius * Math.Sin(pivot.Heading);
+            _e0 = toolCentre.Easting; _n0 = toolCentre.Northing; _h0 = toolHeading;
+            CentreE = _e0; CentreN = _n0; Heading = _h0;
+            _d = 0;
+            _g = trail?.Geometry ?? default;
+            _trailed = trail.HasValue && _g.Mount is ToolMount.Trailing or ToolMount.TBT;
+            _along = _across = _toolPivotE = _toolPivotN = _tankE = _tankN = _tankH = 0;
+            if (!_trailed) return;
+            // The rig now, from the pivot and the headings: the tool's wheels and its centre behind the hitch
+            // (behind the tank for a TBT tool) along the tool's heading.
+            var (hitchE, hitchN) = Hitch(pivot.Easting, pivot.Northing, pivot.Heading);
+            double fromE = hitchE, fromN = hitchN;
+            if (_g.Mount == ToolMount.TBT)
+            {
+                _tankH = trail!.Value.TankHeading;
+                _tankE = hitchE - Math.Sin(_tankH) * _g.TankTrailingHitchLength;
+                _tankN = hitchN - Math.Cos(_tankH) * _g.TankTrailingHitchLength;
+                fromE = _tankE; fromN = _tankN;
+            }
+            _toolPivotE = fromE - Math.Sin(_h0) * _g.TrailingHitchLength;
+            _toolPivotN = fromN - Math.Cos(_h0) * _g.TrailingHitchLength;
+            double behind = _g.TrailingHitchLength + _g.TrailingToolToPivotLength;
+            double dE = _e0 - (fromE - Math.Sin(_h0) * behind), dN = _n0 - (fromN - Math.Cos(_h0) * behind);
+            _along = dE * Math.Sin(_h0) + dN * Math.Cos(_h0);
+            _across = dE * Math.Cos(_h0) - dN * Math.Sin(_h0);
         }
 
-        public (double E, double N) At(double e0, double n0, double d)
+        /// <summary>The pivot <paramref name="d"/> metres on along the curve: its place and heading.</summary>
+        private readonly (double E, double N, double H) PivotAt(double d)
         {
-            if (_straight) return (e0 + _fe * d, n0 + _fn * d);
-            // Turned clockwise (a right turn) by d × curvature about the centre.
-            double a = d * _curvature, c = Math.Cos(a), s = Math.Sin(a);
-            double de = e0 - _ce, dn = n0 - _cn;
+            if (_straight)
+                return (_pivot.Easting + Math.Sin(_pivot.Heading) * d, _pivot.Northing + Math.Cos(_pivot.Heading) * d, _pivot.Heading);
+            var (e, n) = Turned(_pivot.Easting, _pivot.Northing, d * _curvature);
+            return (e, n, _pivot.Heading + d * _curvature);
+        }
+
+        /// <summary>A point turned clockwise (a right turn) by <paramref name="a"/> radians about the turning centre.</summary>
+        private readonly (double E, double N) Turned(double e, double n, double a)
+        {
+            double c = Math.Cos(a), s = Math.Sin(a), de = e - _ce, dn = n - _cn;
             return (_ce + de * c + dn * s, _cn - de * s + dn * c);
         }
+
+        private readonly (double E, double N) Hitch(double e, double n, double h) =>
+            (e + Math.Sin(h) * _g.AttachX, n + Math.Cos(h) * _g.AttachX);
+
+        /// <summary>On to <paramref name="d"/> metres along the look-ahead (never back).</summary>
+        public void To(double d)
+        {
+            if (!(d > _d)) return;
+            if (!_trailed)
+            {
+                _d = d;
+                if (_straight) { CentreE = _e0 + Math.Sin(_h0) * d; CentreN = _n0 + Math.Cos(_h0) * d; return; }
+                (CentreE, CentreN) = Turned(_e0, _n0, d * _curvature);
+                Heading = _h0 + d * _curvature;
+                return;
+            }
+            while (_d < d)
+            {
+                _d = Math.Min(d, _d + TrailStep);
+                var (pe, pn, ph) = PivotAt(_d);
+                var (hitchE, hitchN) = Hitch(pe, pn, ph);
+                double fromE = hitchE, fromN = hitchN;
+                if (_g.Mount == ToolMount.TBT)
+                {
+                    _tankH = RigGeometry.HoldTrailedAngle(Toward(_tankE, _tankN, hitchE, hitchN, _tankH), ph, _g.MaxAngle);
+                    _tankE = hitchE - Math.Sin(_tankH) * _g.TankTrailingHitchLength;
+                    _tankN = hitchN - Math.Cos(_tankH) * _g.TankTrailingHitchLength;
+                    fromE = _tankE; fromN = _tankN;
+                    Heading = Toward(_toolPivotE, _toolPivotN, fromE, fromN, Heading);
+                }
+                else Heading = RigGeometry.HoldTrailedAngle(Toward(_toolPivotE, _toolPivotN, fromE, fromN, Heading), ph, _g.MaxAngle);
+                double sinH = Math.Sin(Heading), cosH = Math.Cos(Heading);
+                _toolPivotE = fromE - sinH * _g.TrailingHitchLength;
+                _toolPivotN = fromN - cosH * _g.TrailingHitchLength;
+                double behind = _g.TrailingHitchLength + _g.TrailingToolToPivotLength;
+                CentreE = fromE - sinH * behind + _along * sinH + _across * cosH;
+                CentreN = fromN - cosH * behind + _along * cosH - _across * sinH;
+            }
+        }
+
+        /// <summary>The heading from a trailed point to what pulls it; <paramref name="fallback"/> when they meet.</summary>
+        private static double Toward(double fromE, double fromN, double toE, double toN, double fallback)
+        {
+            double dx = toE - fromE, dy = toN - fromN;
+            return Math.Abs(dx) < 1e-9 && Math.Abs(dy) < 1e-9 ? fallback : Math.Atan2(dx, dy);
+        }
+    }
+
+    /// <summary>A polygon's bounding box, for the points of the implement nowhere near it.</summary>
+    private readonly struct Box
+    {
+        private readonly double _minE, _maxE, _minN, _maxN;
+        private Box(double minE, double maxE, double minN, double maxN) { _minE = minE; _maxE = maxE; _minN = minN; _maxN = maxN; }
+
+        public static Box Of(BoundaryPolygon polygon)
+        {
+            double minE = double.MaxValue, maxE = double.MinValue, minN = double.MaxValue, maxN = double.MinValue;
+            foreach (var p in polygon.Points)
+            {
+                minE = Math.Min(minE, p.Easting); maxE = Math.Max(maxE, p.Easting);
+                minN = Math.Min(minN, p.Northing); maxN = Math.Max(maxN, p.Northing);
+            }
+            return new Box(minE, maxE, minN, maxN);
+        }
+
+        /// <summary>Could a point within <paramref name="reach"/> of (e, n) be in the box?</summary>
+        public bool Near(double e, double n, double reach) =>
+            e >= _minE - reach && e <= _maxE + reach && n >= _minN - reach && n <= _maxN + reach;
     }
 
     /// <summary>

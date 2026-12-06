@@ -254,6 +254,9 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     /// </summary>
     private int PwmCap => Math.Clamp(_origMax, 1, 255);
 
+    /// <summary>The lowest Max Limit the module is sent (PGN 252, <c>PgnBuilder</c>): a lower one is sent as this.</summary>
+    internal const int ModuleLowestMaxPwm = 50;
+
     /// <summary>Where the search for the first movement stops: <see cref="ProbeLimitPwm"/>, or the Max Limit.</summary>
     private int ProbeLimit => Math.Min(ProbeLimitPwm, PwmCap);
     private readonly List<double> _reactionMs = new();
@@ -468,6 +471,16 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         {
             Stage = TuneStage.Idle;
             PhaseResult = "Too fast: slow down to walking pace, then press Start.";
+            return;
+        }
+        // A Max Limit under 50 is sent as 50 (PgnBuilder: the module's lowest), so the run would drive harder than the
+        // limit it stays under (Sourcery on fork #275): asked to set it first, as the wizard's row takes any number.
+        if (Config.MaxPwm < ModuleLowestMaxPwm)
+        {
+            Stage = TuneStage.Idle;
+            PhaseResult = string.Create(Inv,
+                $"Max Limit is {Config.MaxPwm}, and the module is sent at least {ModuleLowestMaxPwm} whatever it is set to. " +
+                $"Set Max Limit to {ModuleLowestMaxPwm} or more (AutoSteer, Gain), then press Start.");
             return;
         }
         // A turn sensor that trips at 0 counts lets go at once (the module trips at count >= the

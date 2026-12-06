@@ -77,6 +77,11 @@ public sealed class FieldProgressService
     /// <summary>A selection has at most this many corners (one tapped on the map has a few dozen).</summary>
     public const int MaxSelectionCorners = 1000;
 
+    /// <summary>A selection reaches at most this far east to west and north to south, m: no area on a field is
+    /// larger. A field with no boundary does not keep it to the field, and its count went over every 0.1 m row of
+    /// it: one billions of metres tall held the counting thread for good (Sourcery on fork #327).</summary>
+    public const double MaxSelectionSpanM = 20_000;
+
     /// <summary>Faster than this the instant rate (speed times the width) stands in for a pace the job doesn't have
     /// yet (AgOpenGPS: no estimate below 2 km/h).</summary>
     private const double InstantRateMinMps = 2 / 3.6;
@@ -110,7 +115,7 @@ public sealed class FieldProgressService
     private double _timerScale = 1;     // the motion clock's rate the timer's interval was set for
     private double _lastCountAt = double.NaN; // when the last count was due, real seconds; NaN before the first
     private int _countInFlight;         // 1 while a count runs (Interlocked)
-    private int _generation;            // a count started before the last Open/Close is dropped (_publishGate)
+    private int _generation;            // a count started before the last Open/Close or deletion is dropped (_publishGate)
     private Vec2[]? _selection;         // the area selected, as the count takes it (_publishGate)
     private bool _countPending;
     private double _fieldInsideSqM = double.NaN;
@@ -290,9 +295,10 @@ public sealed class FieldProgressService
         }
     }
 
-    /// <summary>Select an area on the map (its corners, field metres, three to <see cref="MaxSelectionCorners"/>), or
-    /// clear the selection (null, or fewer than three corners, or a corner not a number). It is counted at once, or as
-    /// soon as the count running ends.</summary>
+    /// <summary>Select an area on the map (its corners, field metres, three to <see cref="MaxSelectionCorners"/>, within
+    /// <see cref="MaxSelectionSpanM"/>), or clear the selection (null, or fewer than three corners, or a corner not a
+    /// number, or no field open: a selection that came as the field closed was drawn on a map with no field, Sourcery on
+    /// fork #327). It is counted at once, or as soon as the count running ends.</summary>
     public void SetAreaSelection(IReadOnlyList<Vec2>? corners)
     {
         OwnerThread.Assert(_dispatcher, "Field progress");
@@ -307,6 +313,7 @@ public sealed class FieldProgressService
                 selection[i] = c;
             }
         }
+        if (selection != null && (!_open || !WithinSpan(selection))) selection = null;
         _tools.AreaSelection = selection;
         lock (_publishGate)
         {
@@ -315,6 +322,17 @@ public sealed class FieldProgressService
             Volatile.Write(ref _selectionPaintedSqM, double.NaN);
         }
         if (selection != null && _open) StartCount();
+    }
+
+    private static bool WithinSpan(Vec2[] corners)
+    {
+        double minE = double.MaxValue, maxE = double.MinValue, minN = double.MaxValue, maxN = double.MinValue;
+        foreach (var c in corners)
+        {
+            minE = Math.Min(minE, c.Easting); maxE = Math.Max(maxE, c.Easting);
+            minN = Math.Min(minN, c.Northing); maxN = Math.Max(maxN, c.Northing);
+        }
+        return maxE - minE <= MaxSelectionSpanM && maxN - minN <= MaxSelectionSpanM;
     }
 
     private void OnTimerTick(object? sender, EventArgs e) => Tick();
@@ -373,7 +391,10 @@ public sealed class FieldProgressService
     /// section on from nothing, on the card at once and in the job. <see cref="JobPace"/> also sees the painted area
     /// fall to nothing between two samples, but a job with nothing painted yet (driven with the sections off, or a
     /// section on with the implement not yet over ground to paint) shows no fall, and its time with a section on
-    /// stayed and was saved again (Sourcery on fork #568). Nothing with no field open.</summary>
+    /// stayed and was saved again (Sourcery on fork #568). The field and the selection have nothing painted from then
+    /// on, on the card at once, and a count that was running with the ground as it was is dropped and made again: the
+    /// card showed the ground deleted until a count after it ended, one more when a count was running (Sourcery on
+    /// fork #326). Nothing with no field open.</summary>
     public void AppliedAreaDeleted()
     {
         OwnerThread.Assert(_dispatcher, "Field progress");
@@ -384,6 +405,13 @@ public sealed class FieldProgressService
             _jobPace.Start(0, 0);
             PublishPace();
             if (_paceJob != null) _jobPace.CopyTo(_paceJob);
+            lock (_publishGate)
+            {
+                _generation++;
+                if (double.IsFinite(_fieldPaintedSqM)) Volatile.Write(ref _fieldPaintedSqM, 0);
+                if (double.IsFinite(_selectionPaintedSqM)) Volatile.Write(ref _selectionPaintedSqM, 0);
+            }
+            StartCount();
         }
     }
 

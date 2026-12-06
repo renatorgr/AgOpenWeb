@@ -563,10 +563,13 @@ public class SteerWizardTuneTests
         await RunAsync(step);
 
         Assert.That(step.Stage, Is.EqualTo(TuneStage.Result), step.PhaseResult);
-        // 18°/s is reached at 50 + 18 / 0.3 = 110; 90 % of it, 16.2°/s, at 104 to 110 read between the levels. The levels
-        // above only heat the valve's coil, so the knee is taken, not a PWM near the top.
-        Assert.That(step.FoundMaxPwm, Is.InRange(98, 115), step.PhaseResult);
-        Assert.That(step.FoundWheelSpeed, Is.InRange(15.0, 17.5), step.PhaseResult);
+        // 18°/s is reached at 50 + 18 / 0.3 = 110; 90 % of it, 16.2°/s, read between the levels measured (10.1°/s at 82,
+        // 16.4°/s at 103, 18°/s at 129) is at 103. The levels above only heat the valve's coil, so the knee is taken, not
+        // a PWM near the top, and never one under 90 % of the top: the level before the knee, or a PWM rounded down to
+        // 102, turn the wheels slower (Sourcery on fork #275).
+        Assert.That(step.FoundMaxPwm, Is.InRange(103, 110), step.PhaseResult);
+        Assert.That(step.FoundWheelSpeed, Is.GreaterThanOrEqualTo(TuneSteeringStepViewModel.KneeShare * 18).And.LessThanOrEqualTo(18),
+            step.PhaseResult);
         Assert.That(step.PhaseResult, Does.Contain("the wheels turn hardly any faster"));
     }
 
@@ -692,6 +695,23 @@ public class SteerWizardTuneTests
         {
             Assert.That(step.Stage, Is.EqualTo(TuneStage.Idle));
             Assert.That(step.PhaseResult, Does.Contain("trip at 0 counts"));
+            Assert.That(_fake.FreeDriveOn, Is.False, "the module was never asked to hold the wheels");
+        });
+    }
+
+    [Test]
+    public async Task A_max_limit_under_the_modules_lowest_is_said_before_anything_moves()
+    {
+        // PGN 252 sends Max Limit at 50 or more whatever it is set to, so the test's cap of 40 was not the module's: the
+        // speeds measured under it and the limit found were for a PWM the module never drove at (Sourcery on fork #275).
+        _store.AutoSteer.MaxPwm = 40;
+        var step = CreateStep();
+        await step.RunStopCheckAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.Stage, Is.EqualTo(TuneStage.Idle));
+            Assert.That(step.PhaseResult, Does.Contain("Max Limit is 40, and the module is sent at least 50"));
             Assert.That(_fake.FreeDriveOn, Is.False, "the module was never asked to hold the wheels");
         });
     }
