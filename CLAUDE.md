@@ -2270,6 +2270,14 @@ it was never told; the warning now keeps a bend told only while the line has the
 line holds every stretch of the bend past the spike to the rig's fit. Tests: `FenceCornersTests`
 (`A_corner_that_takes_the_number_of_one_told_about_is_told_too`, `From_the_implements_own_line_...`).
 
+**Round obstacles in the boundary menu** (*+ Circles*, *Move*, *Round*, the diameter box; `js/hud-tools.js`,
+`MainViewModel.ObstacleCircles.Remote.cs`, `ObstacleCircle`; fork only). A command names its obstacle by its row in the
+list, and an obstacle deleted shifts the rows after it. A *Move* armed for a circle ends when the list no longer has as
+many rows, or another row is selected (`bmStillTheCircle`): its tap moved the obstacle that took the row's number. The
+diameter box is for the circle it held when it got the focus (`bmCircEditing`), and lets go of the focus when another
+row is selected (a tap on the map leaves it the focus): typed, then another circle selected, the size went to that one
+(Sourcery on fork #60). Tests: `ObstacleCirclePageTests` (RemoteServer, the page's functions run in node).
+
 ## Low obstacles (a ditch)
 An obstacle has a level (`BoundaryPolygon.Level`, `ObstacleLevel`; fork only): soft, low or hard, set in the boundary
 list's Hard cell (a tap gives the next: hard, low, soft; `boundary.level|row:soft|low|hard`,
