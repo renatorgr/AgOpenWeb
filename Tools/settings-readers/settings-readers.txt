@@ -2283,6 +2283,8 @@ units
   app      AutoSteerRules.FormatSpeed
   app      ConfigurationViewModel.CalculatedTotalWidthText
   app      ConfigurationViewModel.DefaultSectionWidthDisplay
+  app      GuidanceStep.NudgeAmount
+  app      GuidanceStep.NudgeUnits
   app      MainViewModel.BoundaryAreaDisplay
   app      MainViewModel.FormatArea
   app      MainViewModel.ManualTurnTooFast
