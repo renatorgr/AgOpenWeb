@@ -887,8 +887,10 @@ implements over the rear tyres; these two are a tester's own machines, drawn fro
 (24 Nov 2026). A picture is also made for vehicle types (`vehicles` in its row): the drill and the sprayer for a
 tractor; a combine carries only its header, *Grain header* or *Maize header* (`grainHeaderPictureSk`,
 `maizeHeaderPictureSk`: drawn, not pictures, as wide as the tool and in the implement's colour, a row unit every 75 cm,
-a feeder house to the combine's body); an articulated tractor pulls big implements, the trailed disc harrow, the
-ploughs, the four-rotor rake, the air seeders and the trailed planter only so far.
+a feeder house to the combine's body; a header left in the default red is drawn in the combine's colour, `headerColour`,
+as makers paint their headers, and its colour list names that red *The combine's colour*: asked 6 Dec 2026);
+an articulated tractor pulls big implements, the trailed disc harrow, the ploughs, the four-rotor rake, the air seeders
+and the trailed planter only so far.
 Tests: `ToolPictureProfileTests`, `ImplementPictureListTests` (one row per `ToolPicture` value, RemoteServer).
 
 **Implements drawn from shapes** (fork only, 25 Nov 2026): a manure spreader, a centre-pivot mower conditioner, a quick

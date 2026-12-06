@@ -2612,7 +2612,7 @@ vehicle.color
   writes   VehicleConfig.Color
   page     SceneProjector.BuildConfig -> Color
   page     SceneProjector.ConfigFingerprint
-  js       color: card-pane.js, control.js, hud-tools.js, map-draw.js, network.js, overlays.js, tracks.js; shown in settings-panels.js
+  js       color: card-pane.js, control.js, hud-tools.js, map-draw.js, network.js, overlays.js, tracks.js; shown in config-panels.js, settings-panels.js
   save     VehicleProfileJsonService
 
 vehicle.dualWheels

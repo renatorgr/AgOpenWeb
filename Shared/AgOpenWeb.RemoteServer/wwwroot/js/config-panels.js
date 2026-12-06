@@ -25,7 +25,8 @@ document.getElementById('tc-picsel').addEventListener('blur', e => {
 });
 function tcPicListKey(t) { return (t.type | 0) + ':' + (cfgGet('vehicle.type') | 0) + ':' + (t.picture | 0); }
 // The implement's colour on the map (tool.pictureColor, 0xRRGGBB hex; red by default; fork only): a few plain colours by
-// name (no maker's name), or any colour from the picker beside the list.
+// name (no maker's name), or any colour from the picker beside the list. A combine's header left red is drawn in the
+// combine's colour (headerColour in map-draw.js), so for a header on a combine with a brand the red is named so.
 const IMPLEMENT_COLOURS = [
   ['c8322b', () => tr('Red')], ['9b1b1e', () => tr('Dark red')], ['e0661b', () => tr('Orange')], ['e3b505', () => tr('Yellow')],
   ['7ab800', () => tr('Light green')], ['3b8a3a', () => tr('Green')], ['1f5a2a', () => tr('Dark green')],
@@ -33,9 +34,10 @@ const IMPLEMENT_COLOURS = [
   ['2a2c2f', () => tr('Black')], ['f4f6f7', () => tr('White')],
 ];
 const tcPicCol = document.getElementById('tc-piccol'), tcPicColSel = document.getElementById('tc-piccolsel');
-function tcPicColOptions() {
+function tcPicColOptions(combineColour) {
   const add = (v, label) => { const o = document.createElement('option'); o.value = v; o.textContent = label; return o; };
-  tcPicColSel.replaceChildren(...IMPLEMENT_COLOURS.map(([v, n]) => add(v, n())), add('', tr('Another colour: pick it')));
+  tcPicColSel.replaceChildren(...IMPLEMENT_COLOURS.map(([v, n], i) => add(v, combineColour && !i ? tr('The combine\'s colour') : n())),
+    add('', tr('Another colour: pick it')));
 }
 tcPicColSel.addEventListener('change', () => {
   if (tcPicColSel.value) cfgSend('tool.pictureColor', tcPicColSel.value);
@@ -121,7 +123,8 @@ function populateToolCfg(force) {
   document.querySelector('#tc-piccolrow .vc-colourrow').style.display = photo ? 'none' : '';
   const pcol = typeof t.pictureColor === 'number' && t.pictureColor >= 0 ? t.pictureColor & 0xFFFFFF : 0xC8322B;
   if (document.activeElement !== tcPicColSel) {
-    tcPicColOptions();
+    const vc = config.vehicle && typeof config.vehicle.color === 'number' ? config.vehicle.color & 0xFFFFFF : 0xFFFFFF;
+    tcPicColOptions(!!(picRow && picRow.header) && vc !== 0xFFFFFF);
     tcPicColSel.value = IMPLEMENT_COLOURS.some(([v]) => parseInt(v, 16) === pcol) ? hex6(pcol).slice(1) : '';
   }
   if (document.activeElement !== tcPicCol) tcPicCol.value = hex6(pcol);
