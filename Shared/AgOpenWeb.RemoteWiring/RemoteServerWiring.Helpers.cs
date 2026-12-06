@@ -14,6 +14,18 @@ namespace AgOpenWeb.RemoteWiring;
 
 public static partial class RemoteServerWiring
 {
+    /// <summary>A dialog already in front of the operator when the log is joined is written then: the start-up
+    /// recovery prompt is posted by the view model's constructor and runs before the server is wired, and its answer
+    /// was in the log with no dialog before it (Sourcery on fork #282). Fork only.</summary>
+    internal static void LogDialogAlreadyUp(AgOpenWeb.ViewModels.MainViewModel vm,
+        AgOpenWeb.Services.Logging.OperatorMessageLog log)
+    {
+        if (vm.State.UI.ActiveDialog == AgOpenWeb.Models.State.DialogType.Confirmation)
+            log.Dialog(vm.ConfirmationDialogTitle, vm.ConfirmationDialogMessage);
+        else if (vm.State.UI.ActiveDialog == AgOpenWeb.Models.State.DialogType.Error)
+            log.Dialog(vm.ErrorDialogTitle, vm.ErrorDialogMessage);
+    }
+
     // A browser without control is an observer: it sees everything and changes nothing
     // (#397). Only these ids run for it; the hub handles control.*, diag.ping and diag.client itself.
     // Fail-closed: a new id needs control unless it is added here, and only a request

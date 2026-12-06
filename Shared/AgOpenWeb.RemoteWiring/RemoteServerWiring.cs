@@ -52,6 +52,7 @@ public static partial class RemoteServerWiring
             services.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger("Screen"));
         server.OperatorLog = operatorLog;
         vm.OperatorLog = operatorLog;
+        LogDialogAlreadyUp(vm, operatorLog);
 
         // Alert sounds play on the CLIENT, not the host (a headless box has no speaker).
         // The gating-aware WebClientAudioService raises an effect; forward it to clients.
