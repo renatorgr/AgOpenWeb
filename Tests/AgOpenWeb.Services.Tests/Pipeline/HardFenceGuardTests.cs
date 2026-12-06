@@ -6,6 +6,7 @@ using System;
 using System.Linq;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Base;
+using AgOpenWeb.Models.Tool;
 using AgOpenWeb.Services.Pipeline;
 using NUnit.Framework;
 
@@ -184,21 +185,75 @@ public class HardFenceGuardTests
     [Test]
     public void Creeping_no_obstacle_is_looked_at()
     {
+        // The middle of the implement 0.2 m inside the tree's south edge: half a metre on it would be
+        // 0.7 m in, and a metre on 1 m. Creeping (a look under MinLookAhead) nothing is looked at; a
+        // look of a metre sees it (Sourcery on fork #291: from outside the tree half a metre reached
+        // only its edge, and the test passed with the minimum taken out).
         var tree = Tree(-1, 10, 1, 12);
-        Assert.That(HardFenceGuard.HeadingIn(tree, new Vec3(0, 9.5, 0), 0, Reach, 0.5, default, 0), Is.EqualTo(0));
+        Assert.Multiple(() =>
+        {
+            Assert.That(HardFenceGuard.HeadingIn(tree, new Vec3(0, 10.2, 0), 0, Reach, 0.5, default, 0), Is.EqualTo(0), "creeping");
+            Assert.That(HardFenceGuard.HeadingIn(tree, new Vec3(0, 10.2, 0), 0, Reach, HardFenceGuard.MinLookAhead, default, 0),
+                Is.GreaterThan(0.9), "a metre ahead");
+        });
+    }
+
+    // A 6 m seed drill on a pin 1.7 m behind the rear axle, its working centre 4.15 m behind the pin.
+    private static readonly HardFenceGuard.Trail Drill = new(new ToolGeometry(ToolMount.Trailing, Width: 6, Offset: 0,
+        AttachX: -1.7, TrailingHitchLength: 4.15, TrailingToolToPivotLength: 0, TankTrailingHitchLength: 0));
+
+    [Test]
+    public void A_trailed_implement_is_pulled_along_the_curve_not_turned_with_the_tractor()
+    {
+        // The drill straight behind a tractor that turns hard right (a 6 m radius), 2 s at 8 km/h. It goes
+        // on nearly straight for those metres and its right side runs into a tree beside the tractor's track.
+        // Turned with the tractor, as a rear implement is, it swung left, away from the tree, and the tree
+        // was not seen (Sourcery on fork #291).
+        var tree = Tree(1.5, -2, 2.5, -1);
+        var pivot = new Vec3(0, 0, 0);
+        var centre = new Vec3(0, -1.7 - 4.15, 0);
+        Assert.Multiple(() =>
+        {
+            Assert.That(HardFenceGuard.HeadingIn(tree, centre, 0, 3, 4.4, pivot, 1 / 6.0), Is.EqualTo(0), "turned with the tractor");
+            Assert.That(HardFenceGuard.HeadingIn(tree, centre, 0, 3, 4.4, pivot, 1 / 6.0, Drill),
+                Is.GreaterThan(HardFenceGuard.ObstacleMargin), "pulled behind it");
+            Assert.That(HardFenceGuard.HeadingIn(tree, centre, 0, 3, 4.4, pivot, 0, Drill),
+                Is.EqualTo(HardFenceGuard.HeadingIn(tree, centre, 0, 3, 4.4, pivot, 0)).Within(1e-9), "going straight, as before");
+        });
+    }
+
+    [Test]
+    public void A_trailed_implement_heading_out_across_the_fence_is_pulled_along_the_curve_too()
+    {
+        // The same drill and turn, with a bay of the fence where the tree was: its right end goes 0.8 m out
+        // across the fence; turned with the tractor it stayed inside.
+        var outer = new BoundaryPolygon
+        {
+            Points = new[] { (-50.0, -50.0), (50.0, -50.0), (50.0, -3.0), (2.2, -3.0), (2.2, -0.5), (50.0, -0.5), (50.0, 50.0), (-50.0, 50.0) }
+                .Select(p => new BoundaryPoint(p.Item1, p.Item2, 0)).ToList(),
+            IsHard = true,
+        };
+        var pivot = new Vec3(0, 0, 0);
+        var centre = new Vec3(0, -1.7 - 4.15, 0);
+        Assert.Multiple(() =>
+        {
+            Assert.That(HardFenceGuard.HeadingOut(outer, centre, 0, 3, 4.4, pivot, 1 / 6.0), Is.EqualTo(0), "turned with the tractor");
+            Assert.That(HardFenceGuard.HeadingOut(outer, centre, 0, 3, 4.4, pivot, 1 / 6.0, Drill),
+                Is.GreaterThan(HardFenceGuard.Margin), "pulled behind it");
+        });
     }
 
     [Test]
     public void Steering_into_an_obstacle_counts_and_steering_away_does_not()
     {
         // A tree half a metre right of the implement's right end and 3 m on: straight ahead the end
-        // goes by it; turning right on a 10 m radius the end is 0.9 m in after 7 m.
+        // goes by it; turning right on a 10 m radius the end runs through its middle, 1 m in, after 7 m.
         var tree = Tree(4.5, 3, 6.5, 5);
         var pivot = new Vec3(0, 0, 0);
         Assert.Multiple(() =>
         {
             Assert.That(HardFenceGuard.HeadingIn(tree, pivot, 0, Reach, 8.0, pivot, 0), Is.EqualTo(0), "straight");
-            Assert.That(HardFenceGuard.HeadingIn(tree, pivot, 0, Reach, 8.0, pivot, 0.1), Is.EqualTo(0.87).Within(0.05), "right");
+            Assert.That(HardFenceGuard.HeadingIn(tree, pivot, 0, Reach, 8.0, pivot, 0.1), Is.EqualTo(0.98).Within(0.05), "right");
             Assert.That(HardFenceGuard.HeadingIn(tree, pivot, 0, Reach, 8.0, pivot, -0.1), Is.EqualTo(0), "left");
         });
     }
@@ -223,5 +278,35 @@ public class HardFenceGuardTests
     {
         var tree = Tree(-1, 10, 1, 12);
         Assert.That(HardFenceGuard.In(tree, new Vec3(0, 11, 0), 0, Reach), Is.EqualTo(1.0).Within(0.05));
+    }
+
+    // A hard strip 1 m across along the passes, between two points of the implement a metre apart:
+    // looked at every metre, neither point was in it, and the implement went on over it with AutoSteer
+    // on (Sourcery on fork #317). Its middle is 0.5 m in.
+
+    [Test]
+    public void In_sees_a_narrow_strip_between_two_points_a_metre_apart()
+    {
+        var strip = Tree(1, 0, 2, 40);
+        Assert.That(HardFenceGuard.In(strip, new Vec3(0, 20, 0), 0, Reach), Is.EqualTo(0.5).Within(0.05));
+    }
+
+    [Test]
+    public void A_narrow_strip_ahead_between_two_points_a_metre_apart_counts()
+    {
+        var strip = Tree(1, 10, 2, 40);
+        Assert.That(HardFenceGuard.HeadingIn(strip, new Vec3(0, 6, 0), 0, Reach, 5.0, default, 0), Is.EqualTo(0.5).Within(0.05));
+    }
+
+    [Test]
+    public void Any_part_of_an_obstacle_over_0_43_m_in_is_seen_wherever_it_lies_across_the_implement()
+    {
+        // A strip 0.86 m across, its middle 0.43 m in, moved across the implement a centimetre at a time.
+        for (double e = -Reach; e <= Reach - 0.86; e += 0.01)
+        {
+            var strip = Tree(e, 0, e + 0.86, 40);
+            Assert.That(HardFenceGuard.In(strip, new Vec3(0, 20, 0), 0, Reach), Is.GreaterThan(HardFenceGuard.ObstacleMargin),
+                $"the strip from E {e:F2}");
+        }
     }
 }

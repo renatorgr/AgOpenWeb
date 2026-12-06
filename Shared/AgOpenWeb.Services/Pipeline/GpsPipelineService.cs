@@ -1205,7 +1205,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             double reach = toolWidth / 2;
             double curvature = HardFenceGuard.Curvature(lastSteer, config.Vehicle.Wheelbase, config.Vehicle.MaxSteerAngle);
             double outBy = HardFenceGuard.HeadingOut(hardOuter, toolCentre, toolHeading, reach, lookAhead,
-                new Vec3(driftedEasting, driftedNorthing, headingRad), curvature);
+                new Vec3(driftedEasting, driftedNorthing, headingRad), curvature, TrailOf(config));
             if (outBy > 0)
             {
                 autoSteerEngaged = false;
@@ -1244,11 +1244,17 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // and a 12 m implement was 0.4 m in a hard Go around obstacle (margin 0.5 m) with AutoSteer
         // on (the beta robot on Olival, simulator). On the line the bend keeps it at least the
         // margin out, so this asks nothing new of a tractor that follows it. Fork only.
-        if (autoSteerEngaged && !_poseStep.IsReverse && !_uTurnStep.IsExecuting
-            && _guidance.LastLineSteerAngle is double steerNow
+        // While a U-turn is driven, an implement already in a hard obstacle counts too (nothing is
+        // looked at ahead: the turn was planned to keep it out). The turn keeps the implement the
+        // U-turn distance off a hard obstacle as planned, and a turn driven wide of its path (slow
+        // wheels, a slope) had nothing to stop it going on into one (Sourcery on fork #317). Fork only.
+        bool turning = _uTurnStep.IsExecuting;
+        if (autoSteerEngaged && !_poseStep.IsReverse
+            && (turning || _guidance.LastLineSteerAngle is double)
             && boundary is { InnerBoundaries.Count: > 0 }
             && _toolPositionService.HasPosition)
         {
+            double steerNow = _guidance.LastLineSteerAngle ?? 0;
             bool offLine = Math.Abs(_guidance.LastLineXte) > GoAroundOffLine;
             var noRoom = _goAround.CurrentBlocked;
             double lookAhead = HardFenceGuard.LookAheadSeconds * Math.Abs(pos.Speed);
@@ -1261,6 +1267,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             double reach = toolWidth / 2 + Math.Abs(config.Tool.Offset);
             double curvature = HardFenceGuard.Curvature(steerNow, config.Vehicle.Wheelbase, config.Vehicle.MaxSteerAngle);
             var pivotNow = new Vec3(driftedEasting, driftedNorthing, headingRad);
+            var trail = TrailOf(config);
             // A low obstacle (a ditch) the implement passes over is not the implement's to keep out of; the
             // tractor's own checks still keep its wheels out (fork only).
             bool implementOverLow = config.Tool.MayPassOverLowObstacles;
@@ -1270,9 +1277,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
                 if (!inner.IsHardForImplement(implementOverLow) || inner.IsDriveThrough || !inner.IsValid) continue;
                 bool turnedAt = inner.AtObstacle == ObstacleAction.Turn || noRoom.Contains(i);
                 bool inIt = HardFenceGuard.In(inner, toolPos, toolHeading, reach) > HardFenceGuard.ObstacleMargin;
-                if (!inIt && !offLine && !turnedAt) continue;
+                if (!inIt && (turning || (!offLine && !turnedAt))) continue;
                 if (!inIt && HardFenceGuard.HeadingIn(inner, toolPos, toolHeading, reach, offLine ? lookOffLine : lookOnLine,
-                        pivotNow, curvature) <= 0) continue;
+                        pivotNow, curvature, trail) <= 0) continue;
                 autoSteerEngaged = false;
                 autoSteerDisengaged = true;
                 disengageReason = inIt ? HardObstacleInReason(i) : HardObstacleReason(i);
@@ -1783,6 +1790,16 @@ public sealed class GpsPipelineService : IGpsPipelineService
     public const string PassDoesNotFitReason = "AutoSteer off: the field ahead is too narrow for this pass. Take another pass or steer by hand.";
     /// <summary>Why AutoSteer went off on a pass with no line (the offset left nothing of it). Fork only.</summary>
     public const string NoLineReason = "AutoSteer off: this pass has no line to steer on. Take another pass or steer by hand.";
+
+    /// <summary>A trailed or TBT implement for the guards' look-ahead to pull along the curve steered
+    /// (<see cref="HardFenceGuard.Trail"/>), with the tank's heading now; null for a fixed one.</summary>
+    private HardFenceGuard.Trail? TrailOf(ConfigurationStore config)
+    {
+        var geometry = Models.Tool.RigGeometry.Geometry(config.Vehicle, config.Tool, config.ActualToolWidth);
+        return geometry.Mount is Models.Tool.ToolMount.Trailing or Models.Tool.ToolMount.TBT
+            ? new HardFenceGuard.Trail(geometry, _toolPositionService.TankPosition.Heading)
+            : null;
+    }
 
     /// <summary>AutoSteer joining a line from the side with a point of the implement heading into the
     /// hard obstacle <paramref name="inner"/> (0-based): <see cref="HardFenceGuard.HeadingIn"/>.</summary>
