@@ -2087,7 +2087,14 @@ wheelbase), once per line, obstacle, way and half km/h. N is the fastest whole k
 from 2 km/h up: "Slow right down ... (raise the margin)". What cuts a bend is the look-ahead, which grows with
 the speed and with Steer Response: on the obstacle rig a 5 m bend lost 0.2 m of its margin from 4 to 12 km/h
 with Steer Response 3 and twice that with 4, while wheels turning at 15, 25 or 35°/s changed it by under a
-centimetre. Stanley is not looked at. Tests: `GoAroundSpeedTests`, `GoAroundSpeedRigTests` (its explicit `Table`
+centimetre. Stanley is not looked at. After Sourcery's review of fork #321 (6 Dec 2026): off the line the model
+takes the look-ahead the pipeline would (`GoalLookAheadDistance.Of`: the hold times the Acquire Factor from 0.4 m off),
+but only a factor above 1, which lengthens it and cuts the bend more; one under 1 (0.9 by definition) would tell a faster
+speed, and with it the obstacle rig's 8 m front boom was told 11 km/h for a 5 m bend and kept 4 mm less than allowed.
+The safe speed is looked for from the tractor's speed (from that less the tolerance a speed was missed), never from
+over `GoAroundSpeed.FastestKmh` (60 km/h: a speed read wrong ran the model once for every km/h under it); on a lap the place along
+it goes on across its seam (`GoAroundSpeed.Nearest`, `IsClosed`); an obstacle driven past is forgotten both ways, so
+coming back the other way it is told again. Tests: `GoAroundSpeedTests`, `GoAroundSpeedRigTests` (its explicit `Table`
 compares the speed told with the rig's own clearance by radius, margin, Steer Response and implement).
 
 **Slowing down before a U-turn** (fork only; Fork Extras › *Slow down before a U-turn*, `ForkExtra.UTurnSlowDownWarning`).
