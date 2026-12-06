@@ -873,8 +873,20 @@ drawn per edge is kept with a toast. All of it is `PerImplementService` (`Servic
 `BackendServices`, joined and started by `WebBackend.StartServices`, stopped by `StopServices`; host loop, its class
 comment states the thread): the view model only reads the files again. `PerImplement.json` moves with the field (Offset
 Fix › *Move the field instead*) and is copied with its headland. A tool profile renamed or saved under another name is
-another implement. Tests: `PerImplementTests` (ViewModels: the whole chain), `PerImplementFileTests`,
-`HeadlandForImplementTests` (Models).
+another implement. After Sourcery's review of fork #480 and #481 (6 Dec 2026): a switch that fails part way (a file the
+disk refuses) puts back what the field's files held, the last write first (`PutInField`'s undo list), so the file's
+holder still holds them; one that can't be put back either is in the log and told ("the field's may be mixed"). An
+implement's own headland that does not read whole (segments or points not there or not read) is none of its own, kept
+anew from the field's files at the next switch (`PerImplementFile.Headland`: read as empty, it took the headland's
+place), and what this build does not read of it is kept when it is written (`SetHeadland`). The same headland is the
+same segments, points, headings and distance (`Same`: another distance read as the same). The extra switched with a field
+open (`OnExtrasChanged`): off, the files' are kept as their holder's and the file names no holder, so what is edited
+while it is off is the field's, not the last implement's; on, what the field holds is the implement's in use. An
+implement's own line renamed or deleted since is not put in (`LineInField`): the line in use is kept, the toast says so
+and the name is forgotten (the operator was told the drill's line was put in, and the view model kept the one in use). A
+field copied with its headland and its lines takes the line chosen (`ActiveTrack.txt`) with `PerImplement.json`, which
+names the implement whose line the field's file holds. Tests: `PerImplementTests` (ViewModels: the whole chain),
+`PerImplementFileTests`, `FieldCopyServiceTests`, `FieldMoveTests`, `HeadlandForImplementTests` (Models).
 
 ### Replacing a field's outer boundary
 The boundary menu's *Drive around field*, *Draw on map* and *Build from tracks* each give the field its outer
@@ -1561,7 +1573,7 @@ turns from the on-screen buttons) with paths built by `YouTurnCreationService`:
 - Manual: a Dubins path at the configured `UTurnRadius` from 4 m ahead of the tractor to the point abreast on the target pass (an omega when the radius exceeds half the pass offset), laid out along the track's local heading (the curve's heading at the nearest point); the path's first point is the tractor itself. Like AgOpenGPS `BuildManualYouTurn`.
 - Beside a hard outer boundary a manual turn keeps the implement the `UTurnDistanceFromBoundary` from the fence, unless the implement is already nearer than that at the press (a pass along the fence): then it only has to stay inside the fence, and one already across it may go no further across (`ManualTurnClearsHardBoundary`; the turn "from here" the app starts by itself keeps the whole distance, `startedByTheApp`). Before, a turn away from the fence was refused for where the implement already stood. Each corner of the implement is held to its own place at the press (`SweepKeepsToFence`): judged by the worst corner alone, one across the fence let another, inside then, cross it in the turn. AgOpenGPS's manual turn checks nothing. Fork only.
 - The state machine's `StatusMessage` is not sent to the web client. What the operator must see is marked `YouTurnEffects.TellOperator` and shown as a toast (`GpsCycleResult.YouTurnNotice` → `ReportFailure`): a manual U-turn that was refused (every way out of `TriggerManual` but a started turn; with no line to turn on, no track, contour or a recorded path, the pipeline answers: `YouTurnEffects.NoLineForManualTurn`), and a turn that can't be made or was missed, once, with its sound (`SoundMissed`, `SoundCreationFailed`).
-- The skip button's mode (Normal, Alternative, Ignore worked tracks) and the operator's row count are the field's own: `UTurnSkip.json` in the field folder (`UTurnSkipFileService`), written at each tap and when the field is saved (close, exit), read when it opens. A field without it opens in Normal with no rows skipped, so the last field's choice doesn't carry over. Fork Extras › *U-turn skip kept per field* switched off: no file read or written, the choice in memory only, as official.
+- The skip button's mode (Normal, Alternative, Ignore worked tracks) and the operator's row count are the field's own: `UTurnSkip.json` in the field folder (`UTurnSkipFileService`), written at each tap and when the field is saved (close, exit), read when it opens. A field without it opens in Normal with no rows skipped, so the last field's choice doesn't carry over. It is read as soon as the field is the active one (the open step after *active field*, `MainViewModel.FieldSession.cs`): read after the coverage, an opening that failed before it left the last field's choice in memory, and the close-save wrote it to this field (Sourcery on fork #195; `UTurnSkipKeptPerFieldTests`). Fork Extras › *U-turn skip kept per field* switched off: no file read or written, the choice in memory only, as official.
 - The turn hands back to line guidance with 4 m of arc remaining (`EarlyCompletionLookahead`).
 - While a turn is driven (`IsExecuting`) the pass shown is the one it lands on (`GpsPipelineService.TurnTargetPass`): the highlighted line, the tool's band, the guidelines and the pass label, as AgOpenGPS, which moves to the next pass when the turn starts (`CYouTurn.YouTurnTrigger`). The pass worked (`HowManyPathsAway`: the worked-pass mark, the snake order, a turn backed out of, #588) still moves on in `CompleteTurn`.
 - A turn that loops (the next pass closer than twice the radius) is moved in to stay inside the turn line, as AgOpenGPS; when the headland is narrower than the loop is deep it leaves its pass inside the headland line, still working, and the status says "Headland too narrow for this U-turn" with how far before the line (`TurnStartInsideHeadlandLine`).
