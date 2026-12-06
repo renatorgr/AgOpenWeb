@@ -1541,6 +1541,12 @@ and `untrack`). The map's area is set by `setMapArea(l, r)`; what that means for
   it (a drag of the handle snaps on release, a tap toggles Closed); above 2 km/h it can't be
   pulled to Full; it appears Closed when the first card opens and never closes by itself. Full sets both map insets, so everything on the
   map is off-screen. Plan: `Plans/ADD_ON_CARDS_PLAN.md`.
+- A card's header wraps when the card is narrow (fork: its finger-sized buttons, fork #39), so a card's `fit` sets
+  the card's width first and reads the header's height after it (a VT card, whose width its mask sets, sizes the
+  mask again while the header comes out taller than it was sized for), and the buttons wrap within the header
+  rather than run off the card (`.card-btns` in `css/cards.css`; Sourcery on fork #39, 6 Dec 2026). Read before
+  the width, the header's old height was taken: the UI size set to 150 % with the drawer open and two web cards
+  stacked left the second one's bottom 107 px below the window, and on a window 800 px wide Close was cut off.
 
 ## Debugging Tips
 
