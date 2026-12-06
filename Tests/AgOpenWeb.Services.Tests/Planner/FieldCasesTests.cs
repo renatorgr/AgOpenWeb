@@ -164,7 +164,7 @@ public class FieldCasesTests
     [TestCase("Olival", "snake")]
     [TestCase("Baetas", "normal")]
     [TestCase("Baetas", "snake")]
-    [Ignore("#1031 idea 2: the search is not told what is worked; Olival, normal: 14 of 29 turns go over a stretch still to work")]
+    [Ignore("#1031 idea 2: the search is not told what is worked; Olival, normal: 16 of 33 turns go over a stretch still to work")]
     public void Unworked_ground_no_turn_of_a_walk_drives_over_a_stretch_still_to_work(string field, string name)
     {
         var inputs = FieldCases.Corpus(field, 0, FieldCases.FrontBoom(4.7), 8, 2, hard: false);
