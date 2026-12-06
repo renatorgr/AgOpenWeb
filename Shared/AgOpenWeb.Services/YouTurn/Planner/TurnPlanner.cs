@@ -43,8 +43,11 @@ public sealed class TurnPlanner : ITurnPlanner
     /// <summary>A planner for these inputs. With the planner there was before, what the field's
     /// shape alone decides is kept where the shape has not changed (a new track, another tool or
     /// setting: the distances to the fence and the obstacles are not worked out again).</summary>
+    /// <exception cref="ArgumentException">The inputs are not fit to plan in (<see cref="PlannerInputs.Fault"/>).</exception>
     public static TurnPlanner Make(PlannerInputs inputs, TurnPlanner? earlier = null) =>
-        new(inputs, AllowedArea.Build(inputs.Field, earlier?._area));
+        inputs.Fault() is { } fault
+            ? throw new ArgumentException(fault, nameof(inputs))
+            : new(inputs, AllowedArea.Build(inputs.Field, earlier?._area));
 
     /// <summary>What this planner was made for.</summary>
     public PlannerInputs Inputs { get; }
@@ -89,7 +92,7 @@ public sealed class TurnPlanner : ITurnPlanner
     /// </summary>
     public TurnAnswer Turn(TurnRequest request, CancellationToken cancel = default)
     {
-        if (Find(request.From) is not { } from || Find(request.To) is not { } to)
+        if (Find(request.From) is not { } from || Find(request.To) is not { } to || !from.Allows(request.Way) || !to.Allows(request.LandWay))
             return TurnAnswer.Refused(new TurnRefusal(RefusalReason.PassNotInField));
         double tractorAt = _table.Locate(new Vec2(request.Pose.Easting, request.Pose.Northing), from.Id.Pass, request.Way).S;
         return _search.Find(from, request.Way, tractorAt, to, request.LandWay, request.MaxPoses, cancel);

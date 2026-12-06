@@ -1,6 +1,6 @@
 # The U-turn planner: built for production, then wired into the app
 
-**Status:** agreed 2026-12-04; Phase 1 in progress (steps 1.1 to 1.7 built). It follows the spike of
+**Status:** agreed 2026-12-04; Phase 1 built (steps 1.1 to 1.9); Phase 2 in progress (2.1, 2.2, 2.3a and 2.3b built). It follows the spike of
 [UTURN_PLANNER_PLAN.md](UTURN_PLANNER_PLAN.md), whose report is the evidence for it.
 
 ## Decided
@@ -322,25 +322,96 @@ pattern to lose (the snake's order thrown away after a turn off it was the spike
   The rule stays; it decides little.
 
 The plain walk now runs on the planner (`PlannerWalkTests`: 47 fields in the test run, one case
-in thirteen by hand). 426 fields, all four modes: every field worked to the end with no stretch
-left, 24,354 turns, none breaking a rule; half under 35 m, 99 % under 120 m, the longest 369 m.
-4,354 moves by hand, 2,180 of them onto a stretch no turn may land on (2,423 such stretches);
-most of the rest are the 20 m landing room at an end. 48 fields needed no hand at all. The farm
-fields carry over half the hand moves on 30 fields (many obstacles, many short pieces). A field
-takes 6.4 s of planning at the mean, 92 s at the most, on a busy machine.
+in thirteen by hand). 426 fields, all four modes, with the order and the landing as 1.8 left
+them: every field worked to the end with no stretch left, 25,553 turns, none breaking a rule; half
+under 35 m, 99 % under 156 m, the longest 380 m. 3,155 moves by hand, 1,975 of them onto a stretch
+no turn may land on (2,423 such stretches); most of the rest are the landing room at an end. 48
+fields needed no hand at all. The farm fields carry 1,879 of the hand moves on 30 fields (many
+obstacles, many short pieces). A field takes 9.1 s of planning at the mean, 145 s at the most, on
+a busy machine. (As 1.7 was merged: 4,354 moves by hand, 99 % under 120 m. With the other side
+offered: 3,354. With the widening corner: 3,155.)
 
 Not built, and not asked of the order: the route over a whole field (issue #19). Not carried
 over, each measured and worse in the spike: the pass next door, looking turns ahead by cost, the
 snake's dead-end guard, a tighter limit on length. For Phase 2 to look at: skip mode ends with
-the passes between left to the operator (as now), so its walk has the most moves by hand.
+the passes between left to the operator (as now), as do the other modes' passes too short to land on.
 
-**1.8 The present tests.** The 836 tests that touch the U-turn are sorted: those that assert what
-the operator gets from a turn become tests of the planner here; those about the trigger, the arrow
-and the buttons wait for Phase 2; those that assert how the present code gets there are listed for
-removal with it.
+**1.8 The present tests.** Sorted: [UTURN_PRESENT_TESTS.md](UTURN_PRESENT_TESTS.md), with the list
+per test beside it. 515 tests (935 cases) touch the U-turn: 148 assert what the operator gets from
+a turn or the order (P), 218 the trigger, the following, the arrow, buttons and notices (W, for
+Phase 2), 58 how the present code gets there (R, listed for removal with it), 91 something else.
+The P outcomes are asked of the planner: most were already tests of 1.2 to 1.7 or rules the judge
+holds on every turn of the corpus; the rest are `PresentOutcomeTests`, on the present tests' own
+fields and figures (a tool to one side, a tip of fence beside the pass, the orders written out,
+the first side, the hourglass, the curves of issue 694).
 
-**1.9 What it costs.** Time and allocation per question on the development machine and on the Pi
-4B, on the same sample each time, and a budget set from the figures for the table and for a search.
+It found one gap, closed here: with no pass that can be landed on the side the work goes, the
+order now offers the other side (every pass that can be landed on first, the stretches no turn
+may land on last). What else differs from the present method is listed in the sorted document;
+two more were added on the maintainer's word (2026-12-05), and one is left (Open, below).
+- *The widening corner*: a run shorter than the landing room may be landed on from a run shorter
+  still, with half of it ahead of the landing. The judge holds the same rule, with the two runs
+  from the table.
+- *A tool to one side*: each way of a pass is cut on its own. Where the two ways have all but
+  the same stretch it is one, as before; where a tip of fence or an obstacle cuts the pass for
+  one way only, each way has its own stretches (`Stretch.Only`, `Allows`), `Locate` and a turn
+  are asked the way driven, and the order counts ground worked one way as worked the other. A
+  pass at the edge that can be driven one way only is now in the table for that way (1.3 gave it
+  no stretch). The corpus has no tool to one side: this is held by unit tests only, and the
+  plain walk does not yet know stretches that lie over each other.
+
+**1.9 What it costs.** Measured (`PlannerCostTests.What_the_planner_costs`, Release): one table
+in twelve of the corpus (115 planners made) and eight turns of each (906 searches, 934 times
+"which stretch next"), single questions one after another, on the development machine (Apple
+silicon, 10 cores) and on the Raspberry Pi 4B with the app's service and the Hat daemon running.
+
+| | Development machine | Raspberry Pi 4B |
+|---|---|---|
+| A planner made (area, table, rooms): mean / most | 10 ms / 57 ms | 64 ms / 0.4 s |
+| A search: half / 90 % / 99 % / most | 3.5 / 8 / 52 ms / 0.15 s | 27 / 56 ms / 0.43 s / 1.2 s |
+| A search, mean: open AB / obstacles / open curve | 4.6 / 9.3 / 5.3 ms | 32 / 59 / 35 ms |
+| Which stretch next: mean | 0.01 ms | 0.09 ms |
+| A refusal that needs no search | under 0.5 ms | under 2 ms |
+
+The Pi's slowest search was 0.8 to 2.1 s over three runs (the same question each time, with what
+else the Pi was doing). Memory: a planner made allocates 3 to 16 MB (the most on fields with
+obstacles), a search 0.3 to 2.7 MB (half 0.56 MB), "next" 2 to 4 kB. Half the searches expand
+under 770 poses; 35 of 906 reach the 5,000 cap. The spike's figures on the Pi were per turn of a
+walk, several searches each (0.5 / 1.3 / 0.5 s, slowest search 7 s): not the same measure, but no
+search here is near its slowest.
+
+*The budgets* (`The_planner_keeps_its_budgets`, in the test run): in bytes and poses, which do
+not depend on the machine: a planner made under 32 MB, a search under 5 MB and 5,000 poses, "next"
+under 16 kB, each about twice the most measured. Time is measured and is not a gate.
+
+*The same answer on both machines.* The first comparison differed on one turn in 906: the
+system's sine and cosine differ in the last place between macOS and Linux, and in a search that
+is enough. The planner now has its own (`PlannerMath`: additions, multiplications, divisions
+and square roots only, which every machine rounds alike; its bits are held by a test that passes
+on both). With that, every table and every answer on an AB line is the same on both machines
+(61 tables to the last bit, some 1,400 answers). On curves one turn in 285 still differs: the
+pass lines of a curve come from the app's own curve code (`CurveProcessing`, shared with the
+guidance), which uses the system's functions, and 52 of 54 curve tables differ in their last bits
+before the planner has done anything. Both turns keep every rule. To make curves the same too,
+that shared code would use the same functions: Open, below.
+
+*The whole corpus* (`PlannerWalkTests.The_whole_corpus`, Explicit: every field, track, rig, fence
+and mode, 5,536 walks; 11 minutes on a 64-thread spot instance; `WALK_OUT` writes each walk, turn
+and move by hand). Every field worked to the end, no stretch left; 329,153 turns, half under 35 m,
+99 % under 145 m, the longest 400 m; 40,151 moves by hand (7.3 a field, as in the sample), 24,501
+of them onto a stretch no turn may land on; 620 fields with none. A field takes 3.7 s at the mean,
+90 s at the most. The reasons for the moves by hand: the next pass without the landing room at
+this end 21,319; no turn fits 8,260; the mode's next pass not in the field 4,917; no turn within
+the search's 5,000 poses 1,881; the tractor too near the end to start 1,828; skip mode's passes
+left at the end 1,384; the next pass out of reach 437; longer than Max Turn Length 125.
+
+The first run found three turns that broke a rule (of 329,153), all one fault: the curve's last
+metres ran along the pass landed on, before its stretch begins (14 m on Baetas, 50 m on G18's
+wavy curve). The tractor is on the pass from where it joins it, so it landed where the stretch is
+not, without the room ahead; the answer said it landed at the curve's end. The search now refuses
+such a curve (`JoinsBefore`) and finds another: 13 turns changed, no move by hand. The walk's
+length check also took a turn that goes straight on along its own pass past the stretch's end
+for a fault; it now counts that part. With both, the whole corpus breaks no rule.
 
 **Phase 1 is done when**
 - over every field, mode, tool width and skip of 1.1, the judge finds no rule broken in any turn;
@@ -365,8 +436,50 @@ stated. It owns a worker: questions are asked ahead while a pass is driven, a se
 the GPS cycle, and an answer that comes after the field, track or setting changed is dropped. The
 table is made on the field's open step and let go on its close step.
 
+Built: `TurnPlannerService` and `PlannerInputsFromApp`; nothing in the app calls them yet.
+- *One builder for every rig* (`PlannerInputsFromApp.Build`): the fence and whether it is hard,
+  the obstacles that are not drive-through, the operator's headland as the work area, the track
+  with the guidance's nudge, the tool's geometry (`RigGeometry.Geometry`) and the pass spacing as
+  the guidance has it (the sections' width less the overlap), the U-turn radius and distance.
+  Max Turn Length is the default until it is a setting (2.5). On one case in forty of the corpus,
+  every rig, the app's field, track and config give the same rig, settings, fence and obstacles
+  as the corpus, and the same stretches on every pass; a pass, with an overlap, a nudge and a tool
+  to one side, is where `PassGeometry.Offset` puts it.
+- *The service* (`Use`, `AskTurn`, `AskManualTurn`, `Planner`, `Failure`): each new set of inputs
+  is a generation, its planner made on the worker (with the one before, so the field's distances
+  are kept where its shape has not changed). What was asked of the generation before is called
+  off, and its answer dropped, never given; so is a question the asker calls off. `Use(null)`
+  lets the planner go. A question is answered on the question itself, set once by the worker.
+- *When it is made.* Not on the field's open step: the planner needs the track, which is chosen
+  after the field opens, and the nudge, which moves while driving. The GPS cycle gives it inputs
+  when any of them changes (2.2) and none when the field or the track goes; the close step's
+  part is that the cycle's boundary goes then.
+- *Bad input is reported.* The first test of the service found that a fence of points that are not
+  numbers made a planner with no passes and said nothing. `TurnPlanner.Make` now refuses inputs
+  not fit to plan in (`PlannerInputs.Fault`: a point not a number, a fence or obstacle with no
+  area, a track of one point, no pass spacing, no radius, a distance below nothing, no Max Turn
+  Length) with the reason, and the service keeps it as `Failure` and logs it. No case of the
+  corpus has one.
+
 **2.2 The cycle.** `UTurnStep` reads answers and posts questions; nothing is allocated per fix and
 the hot-path budgets hold with the switch on.
+
+Built: the switch and the cycle's link; the turns are still the present method's.
+- *The switch* is `AGOPENWEB_FEATURES=planner` (`SwitchedFeature.UTurnPlanner`; not in `all`, which
+  is for hidden features). With it on, `BackendServices` registers `TurnPlannerService` and the
+  GPS pipeline takes it; with it off the pipeline has no planner and nothing changes.
+- *The link* (`UTurnPlannerLink`, in `UTurnStep`, the cycle's thread): each fix it compares what
+  the inputs are built from (the boundary, its outer ring and points, hard, the obstacles and
+  which are drive-through, the track and its points, the nudge, the headland, the tool's widths,
+  overlap and geometry stamp, the U-turn radius and distance) and gives the service new inputs
+  only when one of them changed; the boundary and track are compared by reference, as the present
+  turn line is. The field or track gone lets the planner go. It locates the tractor on its pass
+  each fix (`Here`: the stretch, where it ends ahead and what ends it), and holds one question at a
+  time (`Ask`, `AskManual`), called off when the inputs change.
+- *What it costs the cycle*, measured on the budget harness's field in Release: about 150 bytes a
+  fix (the place on the stretch), no polygon edges, on an AB line and on a 1,000-point curve
+  (7.0 KB and 34.4 KB a fix without it). The planner is made on its worker; the budgets hold with
+  it on (four scenarios added to `HotPathBudgetTests`).
 
 **2.3 The state machine.** It keeps what is about the person: the trigger and the alarm, the
 arrow, a skip changed mid-turn, backing out, the retry, the hand-back. The creation path per mode
@@ -375,6 +488,50 @@ a failing test first: the first turn's side on Olival from pass -6, a job starte
 of Quinta Torta (J5), and nothing about the end of a pass judged in the tick a turn completes on
 values taken before it (J6). What is worked and what is not becomes the drive's state passed to the
 planner, with the spike's open point settled (a stretch taken over part-way).
+
+Built in three steps, each its own change: (a) the drive's state, (b) the automatic turns from
+the planner, (c) the manual turn.
+
+*2.3a, the drive's state* (built). **What counts as worked** (the maintainer, 2026-12-06): a stretch
+is worked when the job's coverage map or this planner's driving on AutoSteer covers all of it but
+the landing room (20 m, and never more than half the stretch). Ground worked by hand and in an
+earlier session counts, and a rig with no sections still has its driving. A stretch taken over
+part-way is not worked: it stays in the order and is driven whole, from one end (the spike counted
+a stretch entered as worked, and the rest of it was lost). `WorkedStretches`, kept by the cycle's
+link: each fix it records the span driven on the stretch the tractor is on, and looks at the
+coverage of a few stretches not yet worked (500 lookups at most, every 5 m along a stretch, on the
+tool's own line), going round them all; a worked stretch is not looked at again, and a stretch can
+be looked at at once (the one a turn is planned from). A new planner (another field, track,
+nudge, tool or setting) has other stretches: what was driven goes, and the map tells again.
+
+*2.3b, the automatic turns from the planner* (built). With the switch on, the cycle's U-turn step runs
+`YouTurnStateMachine.TickPlanned` (`YouTurnStateMachine.Planned.cs`) in place of the present
+creation; the present code is not changed. At each end (a stretch and the way it is driven) it asks
+the four questions in every mode: where the stretch ends (the link's place), the first turn's side
+(once a track, then the operator's arrow), which stretch next with the stretches worked, and a turn
+onto each candidate in order on the planner's worker. The first found is the turn; with none the
+operator is told the first refusal, once for that end. The state machine keeps the trigger, the
+alarm, the arrow and the completion. The first turn's side is asked of the worker as the turns are
+(`AskFirstSide`): it measures the ground on each side in the work area, 1.4 million polygon edges on
+the budget harness's field, where a fix may use 100,000. What the first walks through the pipeline found (47 cases,
+one in 119 of the corpus) and is now held by tests (`PlannedTurnTests`, in `PlannedTurnRig`):
+- A planner path ends where it joins the next pass, the follower cuts its last bend, and the way
+  the new pass is driven is read from the heading on the next fix: completed early, the tractor drove
+  its new pass the wrong way. The path now goes on 10 m along the pass it lands on (never past the
+  stretch), and a planner turn completes by the tractor's progress along its path (the nearest point
+  looked for a little ahead of the last), since a U-turn's lead-out runs beside its start.
+- A turn's lead-out and landing are the planner's driving too: they count towards the stretches
+  worked (`WorkedStretches.TurnDriven`); without them normal mode turned back onto worked passes.
+- The present method sounds "no U-turn" once until a turn is built; after a move by hand onto
+  another end without a turn the operator heard nothing. Each end is told, and an end driven past
+  before every candidate was asked (a stretch of 1 m) is told with what was found.
+After these the walks match the plain walk: 3,198 turns to 3,206, 526 moves by hand to 503, every
+field done, one turn judged a breach (a landing 17 degrees off the pass on a curve). The present
+walk's judge now excuses a turn between two short stretches with the planner on, as the plain walk's.
+**Open:** 5 of the 526 moves by hand came with nothing said. One is a gap between two stretches of a
+pass at an obstacle, driven into on AutoSteer with a turn planned 224 m on (the planner knows the
+stretch ends there; the operator should be told); two look like an end told once and then reached
+again after a move by hand. Taken up with 2.5.
 
 **2.4 Following a turn.** If turns may cross themselves (1.6) the follower keeps how far along
 the turn the tractor is, and that belongs to the turn (started new with every turn, whoever built
@@ -452,5 +609,12 @@ again as the planner's rules.
 
 ## Open
 
+- **Curves on two machines** (1.9): a curve's pass lines differ in the last bit between macOS
+  and Linux, because `CurveProcessing` uses the system's sine, cosine and arctangent; one turn in
+  some 300 on curves then differs between the two (both good turns). The cure is for that code to
+  use `PlannerMath`'s functions (moved to the models): a change to code the guidance shares, so
+  the maintainer's to decide. It matters when a turn made on a tractor is asked again at a desk.
+- **A manual turn with no field** (from the present tests, 1.8): the present method makes one;
+  the planner is made for a field. Phase 2 decides what answers there.
 - **The harness's "back on the pass"** means the pass landed on, not any pass line; and a turn far
   longer than the plain turn is a finding of its own. Harness changes, made with Phase 2.

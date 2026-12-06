@@ -43,10 +43,13 @@ internal sealed class UTurnStep
     private readonly ConfigurationStore _configStore;
     private readonly Func<double, double, bool> _isPointCovered;
     private readonly ILogger _logger;
+    private readonly UTurnPlannerLink? _planner;
 
     public UTurnStep(YouTurnStateMachine youTurnStateMachine, IAudioService audioService,
-        ConfigurationStore configStore, Func<double, double, bool> isPointCovered, ILogger logger)
+        ConfigurationStore configStore, Func<double, double, bool> isPointCovered, ILogger logger,
+        UTurnPlannerLink? planner = null)
     {
+        _planner = planner;
         _youTurnStateMachine = youTurnStateMachine;
         _audioService = audioService;
         _configStore = configStore;
@@ -73,6 +76,10 @@ internal sealed class UTurnStep
     private Boundary? _syntheticHeadlandSourceBoundary;
     private double _syntheticHeadlandConfigKey;
     private double _syntheticHeadlandInsetUsed;
+
+    /// <summary>The search planner's link, with the planner switched on (Plans/UTURN_PLANNER_BUILD_PLAN.md,
+    /// Phase 2); null with it off, as by default.</summary>
+    public UTurnPlannerLink? Planner => _planner;
 
     /// <summary>The working state itself, for tests that set a turn up.</summary>
     public YouTurnWorkingState Working => _youTurn;
@@ -164,6 +171,11 @@ internal sealed class UTurnStep
         // No U-turns in contour mode (AgOpenGPS DisableYouTurnButtons).
         hasTickableTrack = track != null && track.Points.Count >= 2 && !contourOn && recordedPath == null;
 
+        // The search planner, switched on: its inputs kept this fix's, and the tractor on its stretch.
+        // It plans no turn yet; the turns are still the present method's (2.3).
+        _planner?.Follow(boundary, track, workHeadland, guidance, driftedEasting, driftedNorthing,
+            locate: hasTickableTrack && !_youTurn.IsExecuting, working: autoSteerEngaged);
+
         var tickPosition = pos with { Easting = driftedEasting, Northing = driftedNorthing };
         // An open curve whose ends face each other turns at the opening between them as at a
         // headland: the U-turn gets the field with that opening as a virtual boundary (#694).
@@ -201,7 +213,10 @@ internal sealed class UTurnStep
         {
             _youTurn.YouTurnCounter++;
 
-            var autoEffects = _youTurnStateMachine.Tick(in tickCtx, guidance, _youTurn);
+            // With the search planner switched on its turns are made, in place of the present method's.
+            var autoEffects = _planner != null
+                ? _youTurnStateMachine.TickPlanned(in tickCtx, guidance, _youTurn, _planner)
+                : _youTurnStateMachine.Tick(in tickCtx, guidance, _youTurn);
             // If a manual trigger already set effects this cycle, keep those —
             // state-machine branches make the auto tick a no-op mid-turn anyway.
             youTurnTickEffects ??= autoEffects;
