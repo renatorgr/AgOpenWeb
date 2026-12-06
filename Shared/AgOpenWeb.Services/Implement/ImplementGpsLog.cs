@@ -34,7 +34,8 @@ public sealed class ImplementGpsLog : IDisposable
     /// across and along in centimetres (+ right of, + ahead of the model's working centre). <c>no_pose</c> says why
     /// the solved columns are empty; the tractor's are empty with no tractor fix at all. <c>impl_work_input</c> is the
     /// implement board's WORK input as sent: 1 closed to ground, 0 open, empty when its firmware does not send it.
-    /// New columns go at the end.</summary>
+    /// <c>tractor_checks</c> is what the fix checks made of the tractor's fix: <c>ok</c>, or <c>old_corrections</c>
+    /// (turned down for their age alone: kept, and no slip taken from it). New columns go at the end.</summary>
     public const string Header =
         "tablet_utc,tractor_time,implement_time,paired,time_diff_s," +
         "impl_sentence,impl_fix,impl_sats,impl_hdop,impl_age,impl_lat,impl_lon,impl_alt,impl_speed_kmh," +
@@ -43,7 +44,7 @@ public sealed class ImplementGpsLog : IDisposable
         "model_work_e,model_work_n,model_heading,across_cm,along_cm,heading_diff,receiver_heading_diff," +
         "pin_e,pin_n,pivot_e,pivot_n,tractor_heading,tractor_speed_kmh,tractor_roll,steer_angle,xte_cm,autosteer,pass," +
         "behind_pin,antenna_height,antenna_right,tractor_fix,tractor_rtk_hold_m,no_pose,impl_work_input," +
-        "line_would_cm,line_shift_cm";
+        "line_would_cm,line_shift_cm,tractor_checks";
 
     private readonly string _folder;
     private readonly long _maxFileBytes;
@@ -266,6 +267,8 @@ public sealed class ImplementGpsLog : IDisposable
         b.Append(',');
         if (x.WorkInput != ImplementWorkInput.Unknown) b.Append(x.WorkInput == ImplementWorkInput.Closed ? '1' : '0');
         N(lineWouldM * 100, "0.0"); N(lineShiftM * 100, "0.0");
+        // what the fix checks made of the tractor's fix: ok, or old_corrections (turned down for their age alone)
+        b.Append(','); if (t.FixQuality >= 0) b.Append(t.OldCorrections ? "old_corrections" : "ok");
         return b.ToString();
     }
 
@@ -294,9 +297,13 @@ public sealed class ImplementGpsLog : IDisposable
 
     /// <summary>Writes what is queued and closes the file, waiting up to 2 s for it: for the app going down and for
     /// tests, never on the host loop (that one calls <see cref="CloseFile"/>).</summary>
-    public void Dispose()
+    public void Dispose() => Close(TimeSpan.FromSeconds(2));
+
+    /// <summary>As <see cref="Dispose"/>, waiting up to <paramref name="wait"/>; true once the file is written and
+    /// closed. For tests, which read the file next (Sourcery on fork #477: 2 s is not always enough on a busy machine).</summary>
+    public bool Close(TimeSpan wait)
     {
         _rows.Writer.TryComplete();
-        try { _writer.Wait(TimeSpan.FromSeconds(2)); } catch (AggregateException) { }
+        try { return _writer.Wait(wait); } catch (AggregateException) { return true; }
     }
 }

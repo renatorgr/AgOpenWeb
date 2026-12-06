@@ -304,21 +304,39 @@ public class ImplementGpsServiceTests
         Assume.That(_service.View.Listening, Is.True, _service.View.Error);
         _service.SetLocalPlane(PlaneAtTheAntenna());
 
-        // on a line: the cycle says so with HasGuidance (the snapshot's IsGuidanceActive is never set by the cycle)
+        // on a line: the cycle says so with HasGuidance (the snapshot's IsGuidanceActive is never set by the cycle), and
+        // the distance is to the pass; the pass as named, without the label's arrow (Sourcery on fork #477)
         _service.OnCycle(TractorFix(0) with
         {
-            Guidance = new GuidanceSnapshot { HasGuidance = true, CrossTrackError = 0.123, CurrentLineLabel = "3R" },
+            Guidance = new GuidanceSnapshot
+            {
+                HasGuidance = true, XteToPass = true, CrossTrackError = 0.123, HowManyPathsAway = 2, CurrentLineLabel = "↑3R",
+            },
         });
         BoardFix(0);
         _service.StatusTick();
-        // no line: both columns empty
+        // a U-turn (a way onto a line, contour, a recorded route): the distance is to its own path, so no pass beside it
         _service.OnCycle(TractorFix(5) with
         {
-            Guidance = new GuidanceSnapshot { HasGuidance = false, CrossTrackError = 0.456, CurrentLineLabel = "4R" },
+            Guidance = new GuidanceSnapshot { HasGuidance = true, CrossTrackError = 0.789, HowManyPathsAway = 3, CurrentLineLabel = "↓4R" },
         });
         BoardFix(5);
         _service.StatusTick();
-        _service.Stop();   // the file flushed and closed
+        // AutoSteer off: the light bar's distance to the pass shown, and that pass
+        _service.OnCycle(TractorFix(10) with
+        {
+            Guidance = new GuidanceSnapshot { HasGuidance = false, XteToPass = true, CrossTrackError = -0.5, HowManyPathsAway = -2 },
+        });
+        BoardFix(10);
+        _service.StatusTick();
+        // no line: both columns empty
+        _service.OnCycle(TractorFix(15) with
+        {
+            Guidance = new GuidanceSnapshot { HasGuidance = false, CrossTrackError = 0.456, CurrentLineLabel = "↑4R" },
+        });
+        BoardFix(15);
+        _service.StatusTick();
+        Assert.That(_service.StopAndWaitForTheFile(TimeSpan.FromSeconds(30)), Is.True, "the file written and closed");
 
         string file = Directory.GetFiles(_dataRoot, "ImplementGps_*.csv", SearchOption.AllDirectories).Single();
         string[] lines = File.ReadAllLines(file);
@@ -326,12 +344,83 @@ public class ImplementGpsServiceTests
         int xte = Array.IndexOf(header, "xte_cm"), pass = Array.IndexOf(header, "pass");
         Assume.That(xte, Is.GreaterThan(0));
         Assume.That(pass, Is.GreaterThan(0));
-        Assert.That(lines, Has.Length.EqualTo(3), "a row for each fix of the board");
-        string[] onLine = lines[1].Split(','), offLine = lines[2].Split(',');
-        Assert.That(onLine[xte], Is.EqualTo("12.3"));
-        Assert.That(onLine[pass], Is.EqualTo("3R"));
-        Assert.That(offLine[xte], Is.Empty);
-        Assert.That(offLine[pass], Is.Empty);
+        Assert.That(lines, Has.Length.EqualTo(5), "a row for each fix of the board");
+        string[] onLine = lines[1].Split(','), turn = lines[2].Split(','), byHand = lines[3].Split(','), offLine = lines[4].Split(',');
+        Assert.Multiple(() =>
+        {
+            Assert.That(onLine[xte], Is.EqualTo("12.3"));
+            Assert.That(onLine[pass], Is.EqualTo("3R"));
+            Assert.That(turn[xte], Is.EqualTo("78.9"));
+            Assert.That(turn[pass], Is.Empty, "the distance is not to a pass");
+            Assert.That(byHand[xte], Is.EqualTo("-50.0"));
+            Assert.That(byHand[pass], Is.EqualTo("2L"));
+            Assert.That(offLine[xte], Is.Empty);
+            Assert.That(offLine[pass], Is.Empty);
+        });
+    }
+
+    // Sourcery on fork #467: any tractor fix above quality 0 was kept and paired, one the fix checks turned down for its
+    // HDOP or its fix quality too. Kept: one turned down for its corrections' age alone, and the file says so.
+    [Test]
+    public void Only_a_tractor_fix_turned_down_for_its_corrections_age_alone_is_kept_and_the_file_says_so()
+    {
+        _config.Tool.IsToolTrailing = true;
+        _config.Tool.IsToolTBT = false;
+        _config.Tool.IsToolRearFixed = false;
+        _config.Tool.IsToolFrontFixed = false;
+        _config.Connections.MaxHdop = 2;
+        _config.Connections.MaxDifferentialAge = 5;
+        _config.Connections.ImplementGpsEnabled = true;
+        _service.StatusTick();
+        Assume.That(_service.View.Listening, Is.True, _service.View.Error);
+        _service.SetLocalPlane(PlaneAtTheAntenna());
+
+        _service.OnCycle(TractorFix(0));                                                        // taken
+        BoardFix(0);
+        _service.StatusTick();
+        _service.OnCycle(TractorFix(10) with { GpsValid = false, Hdop = 0.8, DifferentialAge = 12 });  // old corrections
+        BoardFix(10);
+        _service.StatusTick();
+        _service.OnCycle(TractorFix(20) with { GpsValid = false, Hdop = 9, DifferentialAge = 1 });     // its HDOP
+        BoardFix(20, agoMs: 1000);   // past the wait for its own tractor fix
+        _service.StatusTick();
+        _service.OnCycle(TractorFix(30) with { GpsValid = false, Hdop = 9, DifferentialAge = 12 });    // both
+        BoardFix(30, agoMs: 1000);
+        _service.StatusTick();
+        Assert.That(_service.StopAndWaitForTheFile(TimeSpan.FromSeconds(30)), Is.True, "the file written and closed");
+
+        string file = Directory.GetFiles(_dataRoot, "ImplementGps_*.csv", SearchOption.AllDirectories).Single();
+        string[] lines = File.ReadAllLines(file);
+        string[] header = lines[0].Split(',');
+        int tractorTime = Array.IndexOf(header, "tractor_time"), checks = Array.IndexOf(header, "tractor_checks");
+        Assert.That(lines, Has.Length.EqualTo(5), "a row for each fix of the board");
+        string[] Row(int i) => lines[i].Split(',');
+        Assert.Multiple(() =>
+        {
+            Assert.That(Row(1)[tractorTime], Is.EqualTo("10:15:00.00"));
+            Assert.That(Row(1)[checks], Is.EqualTo("ok"));
+            Assert.That(Row(2)[tractorTime], Is.EqualTo("10:15:01.00"), "kept beside its own implement fix");
+            Assert.That(Row(2)[checks], Is.EqualTo("old_corrections"));
+            Assert.That(Row(3)[tractorTime], Is.Not.EqualTo("10:15:02.00"), "turned down for its HDOP: not kept");
+            Assert.That(Row(4)[tractorTime], Is.Not.EqualTo("10:15:03.00"), "turned down for its HDOP too: not kept");
+        });
+    }
+
+    [Test]
+    public void No_slip_is_taken_beside_a_tractor_fix_kept_for_its_corrections_age()
+    {
+        ADrillOnAPass(steer: false);
+        _config.Connections.MaxDifferentialAge = 5;
+        var plane = PlaneAtTheAntenna();
+        _service.SetLocalPlane(plane);
+
+        for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08, f => f with { GpsValid = false, DifferentialAge = 12 });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.LineWouldM, Is.EqualTo(0), "nothing measured");
+            Assert.That(_service.View.LineMeasuring, Is.False);
+        });
     }
 
     // ---- The line moved so the implement works on the pass (ImplementLineShift) ----
@@ -631,7 +720,7 @@ public class ImplementGpsServiceTests
         _service.SetLocalPlane(plane);
 
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08);
-        _service.Stop();   // the file flushed and closed
+        Assert.That(_service.StopAndWaitForTheFile(TimeSpan.FromSeconds(30)), Is.True, "the file written and closed");
 
         Assert.Multiple(() =>
         {

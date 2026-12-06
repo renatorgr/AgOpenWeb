@@ -408,7 +408,7 @@ places), the same fix a second time, and more than 50 fixes a second. On the hos
 each is put beside the **tractor's fix of the same receiver time** (`ImplementGpsTracker`: the tractor's last 40 fixes
 kept, an implement fix waits up to 0.5 s for its own, else the nearest one, marked unpaired;
 `GpsCycleResult.FixTimeCentiseconds`, and `DriftEasting/Northing` so the Offset Fix moves it as the tractor; the RTK
-hold is **not** added, it takes out the tractor receiver's own step; a tractor fix the fix checks turn down only for its corrections, older than Max differential age, is taken too, as the app steers by it: on a tester's field with poor mobile signal the file lost the tractor for a minute at each NTRIP drop, ten times in 34 minutes, 3 Dec 2026; its quality is in the file's `tractor_fix`). **Every fix heard is written; a pose is only
+hold is **not** added, it takes out the tractor receiver's own step; a tractor fix the fix checks turn down only for its corrections, older than Max differential age, is taken too, as the app steers by it: on a tester's field with poor mobile signal the file lost the tractor for a minute at each NTRIP drop, ten times in 34 minutes, 3 Dec 2026; its quality is in the file's `tractor_fix`, and `tractor_checks` says `old_corrections`; no slip is taken beside it, `SlipTrusted`; one turned down for its fix quality or its HDOP is not taken: Sourcery on fork #467, any fix above quality 0 was). **Every fix heard is written; a pose is only
 made when it can be trusted**: none with the implement's receiver at fix 0, beside a tractor fix more than 0.3 s off
 (the tractor's GPS silent: it would be drawn where it is not), with no tractor fix, no plane, or a tool that is not
 trailing (`ImplementGpsNoPose`, the file's `no_pose`, sent to the page as that short name and put into words there).
@@ -428,7 +428,10 @@ point; the columns in `ImplementGpsLog.Header`, raw and solved, so it can be sol
 counts as written once flushed, one that is not is counted and shown; a day's file stops at 512 MB; switching the
 setting off writes what was heard and lets the file go without the host loop waiting for the disk; the page gets the
 file's name in the data folder, never the whole path). Its `xte_cm` and `pass` are the cycle's guidance while it has a line (`GuidanceSnapshot.HasGuidance`):
-taken from the snapshot's `IsGuidanceActive`, which the cycle never sets, they were empty all day (the same drill, 3 Dec 2026). Made to
+taken from the snapshot's `IsGuidanceActive`, which the cycle never sets, they were empty all day (the same drill, 3 Dec 2026).
+With AutoSteer off the light bar's distance to the pass shown is written too, and the pass is written only beside a
+distance to it (`GuidanceSnapshot.XteToPass`, set by `GuidanceStep`), as named, without the label's arrow: a U-turn's, a
+way's, contour's or a recorded route's distance is to its own path (Sourcery on fork #477). Made to
 measure how far a tester's no-till drill is from the model on his slopes before deciding what to do about it (sections
 and coverage by the real drill, then a slow shift of the line; direct implement steering last). At a sync keep the
 fork's Tick and Status endings. Docs/GPS_RECEIVERS.md. Tests: `ImplementGpsTests` (Models), `ImplementGpsTrackerTests`.

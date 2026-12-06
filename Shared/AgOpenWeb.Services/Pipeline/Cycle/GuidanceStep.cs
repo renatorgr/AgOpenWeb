@@ -438,6 +438,7 @@ internal sealed class GuidanceStep
         crossTrackError = 0;
         goalE = 0; goalN = 0;
         hasGuidance = false;
+        _xteToPass = false;
         bool hasDisplaySteer = false; // AutoSteer off: the steer angle the line would ask for (fork only)
         hasGoal = false;
         youTurnCompleted = false;
@@ -701,6 +702,7 @@ internal sealed class GuidanceStep
                 {
                     steerAngle = guidanceResult.Value.steerAngle;
                     crossTrackError = guidanceResult.Value.xte;
+                    _xteToPass = true;
                     goalE = guidanceResult.Value.goalE;
                     goalN = guidanceResult.Value.goalN;
                     hasGuidance = true;
@@ -753,6 +755,7 @@ internal sealed class GuidanceStep
             // The light bar shows the distance to the line in free-drive too, as AgOpenGPS
             // does (it computes the line's distance whether or not AutoSteer is on).
             crossTrackError = displayXte;
+            _xteToPass = true;
             if (nearestDisplayTrack != null)
             {
                 displayTrack = nearestDisplayTrack;
@@ -807,7 +810,11 @@ internal sealed class GuidanceStep
         IReadOnlyList<IReadOnlyList<Vec3>>? guideLines, IReadOnlyList<Vec3>? toolPass) =>
         BuildGuidanceSnapshot(
             WithLineLabel(_guidanceWorking, shownLandingPass), displayTrack, baseTrack, hasGuidance,
-            diagPathAnchorA, diagPathAnchorB, diagTurnPathCount, diagAntiTangentGuardFired) with { GuideLines = guideLines, ToolPass = toolPass };
+            diagPathAnchorA, diagPathAnchorB, diagTurnPathCount, diagAntiTangentGuardFired)
+            with { GuideLines = guideLines, ToolPass = toolPass, XteToPass = _xteToPass };
+
+    // This cycle's cross-track error is to the pass (GuidanceSnapshot.XteToPass); set by Run, read by Snapshot.
+    private bool _xteToPass;
 
     // The pass label, as AgOpenGPS's DrawTrackInfo: an arrow for the way you drive (up = A→B, its
     // font's '{'; down = B→A, its '}') and the pass counted from the reference line, which is the

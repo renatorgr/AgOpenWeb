@@ -318,13 +318,14 @@ public class ImplementGpsTrackerTests
                 Assert.That(V("tractor_rtk_hold_m"), Is.EqualTo("0.000"));
                 Assert.That(V("no_pose"), Is.Empty);
                 Assert.That(V("impl_work_input"), Is.Empty, "a firmware that does not send its WORK input: an empty cell");
+                Assert.That(V("tractor_checks"), Is.EqualTo("ok"));
             });
             // the board's WORK input as sent: 1 closed to ground, 0 open
             string Work(ImplementWorkInput w) =>
                 ImplementGpsLog.Row(DateTime.UtcNow, s with { Fix = s.Fix with { WorkInput = w } }, Fitting).Split(',')[Array.IndexOf(cols, "impl_work_input")];
             Assert.That(Work(ImplementWorkInput.Closed), Is.EqualTo("1"));
             Assert.That(Work(ImplementWorkInput.Open), Is.EqualTo("0"));
-            Assert.That(cols[^3..], Is.EqualTo(new[] { "impl_work_input", "line_would_cm", "line_shift_cm" }),
+            Assert.That(cols[^4..], Is.EqualTo(new[] { "impl_work_input", "line_would_cm", "line_shift_cm", "tractor_checks" }),
                 "a new column goes at the end: the ones before keep their place");
             Assert.That(V("line_would_cm"), Is.Empty, "no line shift given: empty cells");
             string[] shifted = ImplementGpsLog.Row(DateTime.UtcNow, s, Fitting, 0.083, 0.0).Split(',');
