@@ -552,7 +552,19 @@ the third corner each tap sends it (`area.select|e,n;...`, `FieldProgressService
 `FieldToolsState.AreaSelection` and drawn from the Scene's `AreaSelection` on every screen). It is counted with the
 field, kept to the field (`MeasureCoverage`'s clip: the boundary less its obstacles): its ground in the field, how
 much of that is still to paint and the time to paint it at the job's pace, in a panel in the field card's place,
-counted again every 3 s as the work goes on, until Close (`area.clear`) or the field closes. Not saved.
+counted again every 3 s as the work goes on, until Close (`area.clear`) or the field closes. Not saved. After Sourcery's review of
+fork #326, #327 and #329 (6 Dec 2026): a selection with no field open, or wider or taller than 20 km
+(`FieldProgressService.MaxSelectionSpanM`), is no selection (one that came as the field closed was drawn with no field;
+with no boundary a selection that size was counted row by row over all of it); a redraw keeps the area it replaces until
+Finish (Cancel, Escape or Undo below three corners put it back, `areaKept`; Close clears it), and is not started over
+another drawing on the map (a toast); Delete Applied Area puts the painted ground of the field and the selection at
+nothing on the card at once and drops a count running then (`AppliedAreaDeleted` moves the count's generation on); every
+`job.json` is read and written one at a time in the process (`JobJsonService`'s lock: the coverage autosave writes the
+job from its worker, the host loop when a job ends); the gauge and the pad are placed again when the bar's bottom moves
+the card (`placeHud` calls `placeCorner`) and only where they stay on the screen across (`underSideCard`). Tests:
+`FieldProgressTests` (`A_selection_with_no_field_open_or_larger_than_any_field_is_no_selection`,
+`The_applied_area_deleted_shows_nothing_painted_at_once_and_a_count_running_then_is_dropped`), `JobJsonServiceTests`
+(`JobJson_SavedFromTwoThreadsWhileRead_IsAlwaysOneWholeFile`).
 
 **A service of its own** (5 Dec 2026, the rules of *MainViewModel is the control brain* below): all of it is
 `FieldProgressService` (`Services/Fields`), which was the view model's part `MainViewModel.FieldProgress.cs` (10 fields,
