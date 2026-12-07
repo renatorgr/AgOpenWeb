@@ -158,7 +158,9 @@ public static partial class RemoteServerWiring
             case "vehicle.color": if (uint.TryParse(val, System.Globalization.NumberStyles.HexNumber, inv, out var vcol)) veh.Color = vcol; return;
             // Dual wheels on the map: 0 single, 1 on the drive axle, 2 on both (fork only).
             case "vehicle.dualWheels": if (I(out var dw)) veh.DualWheels = dw; return;
-            // A tractor's tyres as written on them, "" for the picture's (fork only; VehicleToolLimits refuses the rest).
+            // The vehicle's tyres as written on them, "" for the picture's: a tractor's front and rear, a combine's drive
+            // (front) and steering (rear) wheels, an articulated tractor's front and rear half (fork only; VehicleToolLimits
+            // refuses the rest).
             case "vehicle.frontTyre": veh.FrontTyre = val; return;
             case "vehicle.rearTyre": veh.RearTyre = val; return;
             // A tractor's cab roof on the map, metres; 0 for the picture's (fork only).
