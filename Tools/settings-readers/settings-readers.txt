@@ -86,6 +86,7 @@ autosteer.currentTripPoint
   app      ModuleSteeringStop.Why
   app      PgnBuilder.SensorTripByte
   app      SteerSettingsLog.AutoSteerSettings
+  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> CurrentTripPoint
   page     SceneProjector.ConfigFingerprint
   js       currentTripPoint: used by no script; shown in index.html
@@ -440,6 +441,7 @@ autosteer.pressureTripPoint
   app      ModuleSteeringStop.Why
   app      PgnBuilder.SensorTripByte
   app      SteerSettingsLog.AutoSteerSettings
+  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> PressureTripPoint
   page     SceneProjector.ConfigFingerprint
   js       pressureTripPoint: used by no script; shown in index.html
@@ -1260,6 +1262,8 @@ tool.defaultSectionWidth
   app      JobRig.From  (via ToolConfig.GetSectionWidth)
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
+  app      LineTuneViewModel.PassSpacing  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      LineTuneViewModel.PassSpacing  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig.GetSectionWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
   app      MainViewModel.HeadlandCalculatedWidth  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
@@ -1601,6 +1605,8 @@ tool.numSections
   app      JobRig.From  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
+  app      LineTuneViewModel.PassSpacing  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
+  app      LineTuneViewModel.PassSpacing  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
   app      MainViewModel.HeadlandCalculatedWidth  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.HeadlandCalculatedWidth  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
@@ -1827,6 +1833,7 @@ tool.overlap
   app      GuidanceStep.Run
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
+  app      LineTuneViewModel.PassSpacing
   app      MainViewModel.InitializeTrackCommands
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
   app      MainViewModel.PassWidth
@@ -1889,6 +1896,7 @@ tool.overlapSide
   app      GuidanceStep.Run
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
+  app      LineTuneViewModel.PassSpacing
   app      MainViewModel.InitializeTrackCommands
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
   app      MainViewModel.PassWidth
@@ -2028,6 +2036,7 @@ tool.sectionWidth
   app      ImplementWorkSide.Shift  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig.GetSectionWidth)
+  app      LineTuneViewModel.PassSpacing  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig.GetSectionWidth)
   app      MainViewModel.HeadlandCalculatedWidth  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.InitializeTrackCommands  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth > VehicleToolLimits.WhyCannotSteer)
