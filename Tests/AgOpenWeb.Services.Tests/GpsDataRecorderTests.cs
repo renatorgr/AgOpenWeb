@@ -239,6 +239,44 @@ public class GpsDataRecorderTests
         });
     }
 
+    /// <summary>A sentence that does not carry the satellites or the HDOP leaves them empty, not 0 as if the receiver
+    /// had said so: KSXT has no HDOP, INSPVAX neither (Sourcery on fork #645).</summary>
+    [Test]
+    public void Satellites_and_hdop_a_sentence_does_not_carry_are_left_empty()
+    {
+        string[] Last(AgOpenWeb.Models.GpsSentenceType type)
+        {
+            var rec = new GpsDataRecorder();
+            rec.Record(MakeResult(0, 0, 0, null) with { SentenceType = type, SatelliteCount = type == AgOpenWeb.Models.GpsSentenceType.Ksxt ? 18 : 0, Hdop = 0 });
+            return LastDataLineFields(rec);
+        }
+        Assert.Multiple(() =>
+        {
+            Assert.That(Last(AgOpenWeb.Models.GpsSentenceType.Ksxt)[^3..^1], Is.EqualTo(new[] { "18", "" }), "KSXT: satellites, no HDOP");
+            Assert.That(Last(AgOpenWeb.Models.GpsSentenceType.Inspvax)[^3..^1], Is.EqualTo(new[] { "", "" }), "INSPVAX: neither");
+            Assert.That(Last(AgOpenWeb.Models.GpsSentenceType.Panda)[^3..^1], Is.EqualTo(new[] { "0", "0.00" }), "PANDA carries both: 0 is the receiver's");
+        });
+    }
+
+    /// <summary>A pass left of the line is written with '-' whatever the computer's language: Append(int) took the
+    /// language's minus sign (U+2212 in some), which a CSV reader does not take for a number (Sourcery on fork #645).</summary>
+    [Test]
+    public void A_negative_pass_is_written_with_a_plain_minus_in_any_language()
+    {
+        var before = CultureInfo.CurrentCulture;
+        var odd = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        odd.NumberFormat.NegativeSign = "\u2212";
+        try
+        {
+            CultureInfo.CurrentCulture = odd;
+            var rec = new GpsDataRecorder();
+            var r = MakeResult(0, 0, 0, null);
+            rec.Record(r with { Guidance = r.Guidance! with { HowManyPathsAway = -7 } });
+            Assert.That(LastDataLineFields(rec)[13], Is.EqualTo("-7"));
+        }
+        finally { CultureInfo.CurrentCulture = before; }
+    }
+
     [Test]
     public void Keeps_five_minutes_at_10_Hz()
     {

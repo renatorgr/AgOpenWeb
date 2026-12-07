@@ -248,7 +248,8 @@ public class DebugDumpService
     /// With <paramref name="includeBackgroundImage"/> off the field's background image (it can be
     /// 10 MB or more, and is rarely what a bug is about) is left out and a note says so.
     /// <paramref name="moreParts"/> adds entries of its own after the attachments (the whole day's logs, fork only:
-    /// <c>DayLogService.AddToReport</c>); one that throws leaves the rest of the report as it is, with a note.
+    /// <c>DayLogService.AddToReport</c>), told how many bytes the zip has so far; one that throws leaves the rest of
+    /// the report as it is, with a note.
     /// Returns the path to the created zip file.
     /// </summary>
     public static string WriteDump(
@@ -261,7 +262,7 @@ public class DebugDumpService
         string? activeJobTaskName = null,
         bool includeBackgroundImage = true,
         string? deviceInfo = null,
-        Action<ZipArchive>? moreParts = null)
+        Action<ZipArchive, Func<long>>? moreParts = null)
     {
         var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
         var dumpDir = outputDirectory
@@ -397,7 +398,7 @@ public class DebugDumpService
         // 11. What the caller adds (fork only: the whole day's logs).
         if (moreParts != null)
         {
-            try { moreParts(archive); }
+            try { moreParts(archive, () => zipStream.Position); }
             catch (Exception ex) { AddTextEntry(archive, "more_parts_error.txt", ex.ToString()); }
         }
 
