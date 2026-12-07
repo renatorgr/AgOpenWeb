@@ -57,6 +57,7 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
         Guidance.PropertyChanged += OnGuidanceSettingChanged;
         _configService.Store.AutoSteer.PropertyChanged += OnSteeringSettingChanged;
         _configService.Store.Vehicle.PropertyChanged += OnSteeringSettingChanged;
+        _configService.Store.Tool.PropertyChanged += OnToolSettingChanged;
         _configService.Store.PropertyChanged += OnStoreChanged;
     }
 
@@ -336,6 +337,10 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
             case nameof(AutoSteerConfig.InvertWas):
             case nameof(AutoSteerConfig.InvertMotor):
             case nameof(AutoSteerConfig.SideHillCompensation):
+            // The dead zone holds the wheels still near the line (AutoSteerService): a value measured with
+            // another one is not the one the operator steers with (Sourcery on the review copy of official #805).
+            case nameof(AutoSteerConfig.DeadzoneHeading):
+            case nameof(AutoSteerConfig.DeadzoneDelay):
             case nameof(VehicleConfig.Wheelbase):
             case nameof(VehicleConfig.MaxSteerAngle):
             case nameof(VehicleConfig.MaxAngularVelocity):
@@ -346,13 +351,34 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
         }
     }
 
+    // The implement's offset, width or overlap moves the line the run steers (the passes are laid with
+    // them): what it measures after that is the line moving, not the steering (Sourcery on the review copy
+    // of official #805).
+    private void OnToolSettingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_run == null)
+            return;
+        switch (e.PropertyName)
+        {
+            case nameof(ToolConfig.Offset):
+            case nameof(ToolConfig.Width):
+            case nameof(ToolConfig.Overlap):
+                _run.Invalidate("A tool setting that moves the line was changed.");
+                break;
+        }
+    }
+
     // Another vehicle profile loaded (or the profile saved under another name): the run and a
     // value found belong to the vehicle they were measured on, whatever its guidance values are.
+    // Another tool profile moves the line as its settings do.
     private void OnStoreChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(ConfigurationStore.ActiveVehicleProfileName) || _run == null)
+        if (_run == null)
             return;
-        _run.Invalidate("Another vehicle profile was loaded.");
+        if (e.PropertyName == nameof(ConfigurationStore.ActiveVehicleProfileName))
+            _run.Invalidate("Another vehicle profile was loaded.");
+        else if (e.PropertyName == nameof(ConfigurationStore.ActiveToolProfileName))
+            _run.Invalidate("Another tool profile was loaded.");
     }
 
     /// <summary>One GPS cycle, on the host loop (MainViewModel.ApplyGpsCycleResult).</summary>

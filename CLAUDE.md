@@ -2775,6 +2775,11 @@ quicker than the operator's own (`RescueFor`). The override is for the line only
 with the operator's gains. State rides the Status frame (`LineTuneDto`, `statusBar.lineTune`), commands
 `linetune.start|stop|accept|discard`, client in `js/config-panels.js`. Tests: `LineTuneRunTests` on a simulated
 tractor with the real `TrackGuidanceService` and a steering with dead time, rate limit and lag (`LineTuneSim`).
+After Sourcery's review of the copy of official #805 (7 Dec 2026): the dead zones (heading and delay), the tool's
+offset, width and overlap and another tool profile in use end a run too, and drop a result waiting; closing the panel
+(✕, Back, another panel) stops a run measuring or joining (`lnStopLineTune` in `js/left-nav.js`: hidden, it went on
+moving the line 30 cm); `Measurements` is a list made at each value's end, never one being added to while the web
+server reads it. Tests: `LineTuneViewModelTests` (`A_dead_zone_or_a_tool_change_...`), `LineTunePanelPageTests`.
 
 Rules from the first runs on tractors (17 and 18 Nov 2026, 3.3 to 6 km/h; keep them at any change):
 - **No value starts while the tractor is on its way to the line**, however early Start was pressed: further

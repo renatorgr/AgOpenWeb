@@ -354,7 +354,7 @@ public static partial class RemoteServerWiring
             // Tab 4 — Gain / PWM
             case "autosteer.proportionalGain": if (I(out var a13)) { ast.ProportionalGain = a13; store.MarkChanged(); } return;
             case "autosteer.maxPwm": if (I(out var a14)) { ast.MaxPwm = a14; store.MarkChanged(); } return;
-            case "autosteer.minPwm": if (I(out var a15)) { ast.MinPwm = a15; store.MarkChanged(); } return;
+            case "autosteer.minPwm": if (I(out var a15)) { ast.MinPwm = Math.Clamp(a15, 1, AgOpenWeb.Models.Configuration.AutoSteerConfig.MaxLowerSideMinPwm); store.MarkChanged(); } return; // what PGN 252 sends (fork)
             // Fork: the left / right balance (PGN 251 bytes 10 and 11; the steer wizard's Tune the Wheel Response
             // finds them): each side's Minimum To Move sets MinPwm (the lower) and SideMinExtra (the difference)
             case "autosteer.sideBalance": if (I(out var aSb)) { ast.SideBalance = aSb; store.MarkChanged(); } return;

@@ -233,6 +233,48 @@ public class LineTuneViewModelTests
         Assert.That(_store.Guidance.GoalPointLookAheadHold, Is.EqualTo(4.0), "the value found is not written");
     }
 
+    // The dead zone holds the wheels near the line; the implement's offset, width and overlap and another
+    // tool profile move the line the run steers: a value measured before and after them does not compare,
+    // and one found is not the operator's to take (Sourcery on the review copy of official #805).
+    [TestCase("deadzoneHeading")]
+    [TestCase("deadzoneDelay")]
+    [TestCase("toolOffset")]
+    [TestCase("toolWidth")]
+    [TestCase("toolOverlap")]
+    [TestCase("toolProfile")]
+    public void A_dead_zone_or_a_tool_change_stops_the_run_and_drops_a_value_found(string what)
+    {
+        _store.ActiveVehicleProfileName = "Maxxum";
+        _store.ActiveToolProfileName = "Drill";
+        _vm.StartCommand.Execute(null);
+        Run(5);
+        Assert.That(_vm.Stage, Is.EqualTo(LineTuneStage.Measuring));
+        Change(what);
+        Assert.That(_vm.Stage, Is.EqualTo(LineTuneStage.Stopped), what);
+        Assert.That(_sim.Override, Is.Null);
+
+        _vm.StartCommand.Execute(null);
+        Run(900);
+        Assert.That(_vm.Stage, Is.EqualTo(LineTuneStage.Result), _vm.ResultText);
+        Change(what);
+        Assert.That(_vm.Stage, Is.EqualTo(LineTuneStage.Stopped), what);
+        _vm.AcceptCommand.Execute(null);
+        Assert.That(_store.Guidance.GoalPointLookAheadHold, Is.EqualTo(4.0), "the value found is not written");
+
+        void Change(string w)
+        {
+            switch (w)
+            {
+                case "deadzoneHeading": _store.AutoSteer.DeadzoneHeading += 0.1; break;
+                case "deadzoneDelay": _store.AutoSteer.DeadzoneDelay += 1; break;
+                case "toolOffset": _store.Tool.Offset += 0.2; break;
+                case "toolWidth": _store.Tool.Width += 0.5; break;
+                case "toolOverlap": _store.Tool.Overlap += 0.1; break;
+                default: _store.ActiveToolProfileName += " 2"; break;
+            }
+        }
+    }
+
     [Test]
     public void A_setting_that_is_not_steering_leaves_the_run_alone()
     {

@@ -24,6 +24,7 @@ const lnScrim = document.getElementById('ln-scrim');
 const PROFILE_PANELS = ['vehiclecfg', 'toolcfg', 'autosteercfg'];
 function lnCloseAll() {
   if (mapTap && mapTap.bmTool) endMapTap(); // the boundary menu's circle taps end with it
+  lnStopLineTune();
   if (PROFILE_PANELS.some(id => document.getElementById(id).classList.contains('open'))) {
     // A box still being typed in sends its value when it loses focus, after this tap: blur it
     // first so the value is in before the save (as Save Profile does).
@@ -42,6 +43,15 @@ function lnCloseAll() {
   document.getElementById('ln-filemenu').classList.remove('active');
   document.getElementById('ln-tools').classList.remove('active');
   document.getElementById('ln-fieldtools').classList.remove('active');
+}
+// Tune on Line moves the line and steers with the values it tries while it runs (Waiting, Measuring): its panel
+// going (its ✕ or Back, another menu opened) stops the run, so nothing changes the steering with its status and
+// its Stop out of sight. Only the screen in control sends it (another's would be dropped). Fork only (Sourcery on
+// the review copy of official #805).
+function lnStopLineTune() {
+  if (!document.getElementById('linetune').classList.contains('open')) return;
+  const lt = statusBar && statusBar.lineTune;
+  if (lt && (lt.stage === 1 || lt.stage === 2) && iHoldControl) transport.send('linetune.stop');
 }
 // Panels that show fields, jobs, tracks or profiles from disk. The host reads those lists when
 // they change, not in its loop (#604); opening one asks it to read them again, which also shows

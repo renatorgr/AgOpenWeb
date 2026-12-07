@@ -86,7 +86,6 @@ autosteer.currentTripPoint
   app      ModuleSteeringStop.Why
   app      PgnBuilder.SensorTripByte
   app      SteerSettingsLog.AutoSteerSettings
-  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> CurrentTripPoint
   page     SceneProjector.ConfigFingerprint
   js       currentTripPoint: used by no script; shown in index.html
@@ -441,7 +440,6 @@ autosteer.pressureTripPoint
   app      ModuleSteeringStop.Why
   app      PgnBuilder.SensorTripByte
   app      SteerSettingsLog.AutoSteerSettings
-  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> PressureTripPoint
   page     SceneProjector.ConfigFingerprint
   js       pressureTripPoint: used by no script; shown in index.html
