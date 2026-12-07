@@ -184,10 +184,12 @@ function renderBugReport() {
 let brFiles = [], brFilesFor = null, brAttaching = false;
 // One change to the report's zip at a time: while a file, a screenshot or the notes go in, Attach,
 // Take Screenshot and Send wait (sent then, the report went without what was being added; fork only,
-// Sourcery on the review copy of official #824).
+// Sourcery on the review copy of official #824). A file taken out goes through the same gate, and the
+// list's ✕ wait with them (brDetach; Sourcery on fork #643).
 function brSetAttaching(on) {
   brAttaching = on;
   for (const id of ['br-attach', 'br-screenshot']) document.getElementById(id).disabled = on || brSendBusy;
+  renderBrFiles();
   brUpdateSend();
 }
 const brSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
@@ -198,10 +200,17 @@ function renderBrFiles() {
     const nm = document.createElement('span'); nm.className = 'br-fname'; nm.textContent = f.name; nm.translate = false;
     const sz = document.createElement('span'); sz.className = 'br-fsize'; sz.textContent = brSize(f.size);
     const x = document.createElement('button'); x.className = 'ln-x'; x.textContent = '✕'; x.title = tr('Remove');
-    x.disabled = brSendBusy;
-    x.addEventListener('pointerdown', e => { e.stopPropagation(); brChangeFiles('detach', f.name, new Uint8Array(0)); });
+    x.disabled = brSendBusy || brAttaching;
+    x.addEventListener('pointerdown', e => { e.stopPropagation(); brDetach(f.name); });
     row.append(nm, sz, x); box.appendChild(row);
   }
+}
+// A file taken out of the report: one change to the zip at a time, as a file going in.
+async function brDetach(name) {
+  if (!brFile || brSendBusy || brAttaching) return;
+  brSetAttaching(true);
+  try { await brChangeFiles('detach', name, new Uint8Array(0)); }
+  finally { brSetAttaching(false); }
 }
 // zip: the report the file is for, read before any wait (a report created meanwhile is another one).
 async function brChangeFiles(op, name, body, zip = brFile) {
@@ -247,10 +256,15 @@ document.getElementById('br-file').addEventListener('change', async e => {
 // file (screen-HHMMSS.jpg). html-to-image (vendor/) draws the page; the map's WebGL canvas can't
 // be read that way, so the map is drawn first from its own picture (mapPictureCanvas, frame.js)
 // and the page, with a see-through background, over it. With the card drawer full over the map
-// the map is not drawn, and the page alone is taken. At the map's own pixel ratio (dpr, at most 2):
-// a 3x screen's whole page at its own ratio was canvases of 9 times its size.
+// the map is not drawn, and the page alone is taken: also when the drawer goes full while the map's
+// picture is waited for (frame.js then answers at once; Sourcery on fork #643). At the map's own
+// pixel ratio (dpr, at most 2): a 3x screen's whole page at its own ratio was canvases of 9 times its size.
 async function brScreenshot() {
-  const map = CardPane.coversMap ? null : await mapPictureCanvas();
+  let map = null;
+  if (!CardPane.coversMap) {
+    try { map = await mapPictureCanvas(); }
+    catch (e) { if (!CardPane.coversMap) throw e; }
+  }
   const rc = ckcv.getBoundingClientRect();
   const panel = document.getElementById('bugreport');
   const page = await htmlToImage.toCanvas(document.body, {

@@ -45,6 +45,9 @@ public class PageBoxesKeysTests
             "Enter creates once and is kept from the window's hotkeys; a held Enter creates nothing; a letter goes on");
     }
 
+    // The page's own populateScreenAlerts is run on the host's Config (Sourcery on fork #643): a box sent with Enter
+    // keeps the focus and shows the value the host kept (50 for an 80 typed), and a box being typed in again is left
+    // alone; the cm-per-pixel box the same.
     [Test]
     public void A_Screen_and_Alerts_box_sent_with_Enter_shows_what_the_host_kept()
     {
@@ -52,21 +55,38 @@ public class PageBoxesKeysTests
         var r = Run(new StringBuilder("""
             const sent = [];
             const cfgSend = (k, v) => sent.push(k + '=' + v);
-            const box = { value: '', dataset: {}, handlers: {}, addEventListener(t, f) { this.handlers[t] = f; } };
-            const document = { activeElement: null };
+            const box = () => ({ value: '', dataset: {}, handlers: {}, addEventListener(t, f) { this.handlers[t] = f; } });
+            const saExtra = box(), saCmpp = box();
+            const toggles = { classList: { toggle() {} } };
+            const saPanel = { querySelectorAll: () => [] }, saImagery = toggles, saBarOn = toggles;
+            const fieldLacksImagery = () => false, fieldCardOpacity = () => 100, CardPane = { layout: 'float' };
+            const document = { activeElement: null, getElementById: () => ({ textContent: '' }) };
+            let config = { display: { extraGuidelinesCount: 6 }, autosteer: { cmPerPixel: 4 } };
 
-            """).AppendLine(Definition(js, "saSentBox")).AppendLine(Const(js, "saShowKept")).AppendLine("""
-            saSentBox(box, 'display.extraGuidelinesCount');
-            document.activeElement = box;
-            const typing = saShowKept(box);          // being typed in: left alone
-            box.value = '80'; box.handlers.change();  // Enter: sent, the box keeps the focus
-            const afterSend = saShowKept(box);       // the host's value (50) shows in it
-            box.handlers.input();                     // typed in again
-            const typingAgain = saShowKept(box);
-            document.activeElement = null;
-            out([typing, afterSend, typingAgain, saShowKept(box), sent.join()].join(','));
+            """).AppendLine(Definition(js, "saSentBox")).AppendLine(Const(js, "saShowKept"))
+            .AppendLine(Definition(js, "populateScreenAlerts")).AppendLine("""
+            saSentBox(saExtra, 'display.extraGuidelinesCount'); saSentBox(saCmpp, 'autosteer.cmPerPixel');
+            populateScreenAlerts();
+            const shown = saExtra.value;                         // the host's 6
+            document.activeElement = saExtra;
+            saExtra.value = '7';                                  // being typed in: a Config frame leaves it alone
+            populateScreenAlerts();
+            const typing = saExtra.value;
+            saExtra.value = '80'; saExtra.handlers.change();     // Enter: sent, the box keeps the focus
+            config = { display: { extraGuidelinesCount: 50 }, autosteer: { cmPerPixel: 4 } };
+            populateScreenAlerts();
+            const kept = saExtra.value;                          // the host kept 50: shown in the box
+            saExtra.handlers.input(); saExtra.value = '5';       // typed in again: left alone
+            populateScreenAlerts();
+            const typingAgain = saExtra.value;
+            document.activeElement = saCmpp;
+            saCmpp.value = '9'; saCmpp.handlers.change();
+            config = { display: { extraGuidelinesCount: 50 }, autosteer: { cmPerPixel: 4 } };
+            populateScreenAlerts();
+            out([shown, typing, kept, typingAgain, saCmpp.value, sent.join()].join(','));
             """).ToString());
-        Assert.That(r, Is.EqualTo("false,true,false,true,display.extraGuidelinesCount=80"));
+        Assert.That(r, Is.EqualTo("6,7,50,5,4,display.extraGuidelinesCount=80,autosteer.cmPerPixel=9"),
+            "the host's value shown; left alone while typed in; the host's kept value shown once sent with Enter");
     }
 
     private static string Run(string script)

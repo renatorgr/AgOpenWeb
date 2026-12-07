@@ -229,6 +229,100 @@ public class DebugDumpJobContentTests
         });
     }
 
+    // With no field.geojson that reads, which image is the background can't be told: every image of the field's
+    // folder is left out, and the note says why (taken as none, a background of another name went in; Sourcery on
+    // fork #643).
+    [Test]
+    public void Dump_leaves_out_every_image_when_the_fields_file_does_not_read()
+    {
+        var fieldDir = Path.Combine(_dir, "Fields", "unread");
+        Directory.CreateDirectory(fieldDir);
+        File.WriteAllText(Path.Combine(fieldDir, "field.geojson"), "not a field");
+        File.WriteAllBytes(Path.Combine(fieldDir, "Aerial.JPG"), new byte[1048576]);
+        File.WriteAllBytes(Path.Combine(fieldDir, "background.png"), new byte[16]);
+        File.WriteAllText(Path.Combine(fieldDir, "elevation.csv"), "1,2,3");
+        var state = new ApplicationState();
+        state.Field.ActiveField = new Field { Name = "unread", DirectoryPath = fieldDir };
+        var snap = DebugDumpService.Capture(Settings(), RuntimeStateCapture.From(state), new ConfigurationStore());
+
+        using var with = ZipFile.OpenRead(DebugDumpService.WriteDump(snap, outputDirectory: Path.Combine(_dir, "with")));
+        using var without = ZipFile.OpenRead(DebugDumpService.WriteDump(snap, outputDirectory: Path.Combine(_dir, "without"),
+            includeBackgroundImage: false));
+        var note = without.GetEntry("field_background_left_out.txt");
+        Assert.Multiple(() =>
+        {
+            Assert.That(with.GetEntry("field/Aerial.JPG"), Is.Not.Null, "included when asked");
+            Assert.That(without.GetEntry("field/Aerial.JPG"), Is.Null, "an image of another name is left out");
+            Assert.That(without.GetEntry("field/background.png"), Is.Null);
+            Assert.That(without.GetEntry("field/elevation.csv"), Is.Not.Null, "what is not an image stays");
+            Assert.That(without.GetEntry("field/field.geojson"), Is.Not.Null);
+            Assert.That(note, Is.Not.Null);
+            var text = new StreamReader(note!.Open()).ReadToEnd();
+            Assert.That(text, Does.Contain("field/Aerial.JPG (1.0 MB) was left out"));
+            Assert.That(text, Does.Contain("field/background.png"));
+            Assert.That(text, Does.Contain("which image is the background could not be told"));
+        });
+    }
+
+    // The image the field names is the file of that spelling where the disk has one: a disk that tells case apart can
+    // hold another file whose name differs only by case, and that one is not the background (Sourcery on fork #643).
+    [Test]
+    public void Dump_leaves_out_the_image_the_field_names_and_not_one_whose_name_differs_only_by_case()
+    {
+        var fieldDir = Path.Combine(_dir, "Fields", "cases");
+        Directory.CreateDirectory(fieldDir);
+        GeoJsonFieldService.Save(new Field
+        {
+            Name = "cases",
+            DirectoryPath = fieldDir,
+            Origin = new Position { Latitude = 52.0, Longitude = 5.0 },
+        }, tracks: null);
+        GeoJsonFieldService.SaveBackground(fieldDir, new FieldBackground("BackPic.png", 52.001, 4.999, 51.999, 5.001, null));
+        File.WriteAllBytes(Path.Combine(fieldDir, "BackPic.png"), new byte[16]);
+        bool tellsCaseApart = !File.Exists(Path.Combine(fieldDir, "BACKPIC.PNG"));
+        if (tellsCaseApart)
+            File.WriteAllBytes(Path.Combine(fieldDir, "backpic.png"), new byte[16]);
+        var state = new ApplicationState();
+        state.Field.ActiveField = new Field { Name = "cases", DirectoryPath = fieldDir };
+        var snap = DebugDumpService.Capture(Settings(), RuntimeStateCapture.From(state), new ConfigurationStore());
+
+        using var without = ZipFile.OpenRead(DebugDumpService.WriteDump(snap, outputDirectory: Path.Combine(_dir, "without"),
+            includeBackgroundImage: false));
+        Assert.Multiple(() =>
+        {
+            Assert.That(without.GetEntry("field/BackPic.png"), Is.Null, "the image the field names");
+            if (tellsCaseApart)
+                Assert.That(without.GetEntry("field/backpic.png"), Is.Not.Null, "another file on a disk that tells case apart");
+        });
+    }
+
+    // A file only in another case than the name the field gives (Sourcery on fork #643): on a disk that tells case
+    // apart the app does not find it under that name, so it is not the background and goes in; on one that does not,
+    // it is the background and is left out.
+    [Test]
+    public void Dump_takes_an_image_spelled_in_another_case_for_the_background_only_where_the_disk_does()
+    {
+        var fieldDir = Path.Combine(_dir, "Fields", "othercase");
+        Directory.CreateDirectory(fieldDir);
+        GeoJsonFieldService.Save(new Field
+        {
+            Name = "othercase",
+            DirectoryPath = fieldDir,
+            Origin = new Position { Latitude = 52.0, Longitude = 5.0 },
+        }, tracks: null);
+        GeoJsonFieldService.SaveBackground(fieldDir, new FieldBackground("BackPic.png", 52.001, 4.999, 51.999, 5.001, null));
+        File.WriteAllBytes(Path.Combine(fieldDir, "backpic.png"), new byte[16]);
+        bool tellsCaseApart = !File.Exists(Path.Combine(fieldDir, "BackPic.png"));
+        var state = new ApplicationState();
+        state.Field.ActiveField = new Field { Name = "othercase", DirectoryPath = fieldDir };
+        var snap = DebugDumpService.Capture(Settings(), RuntimeStateCapture.From(state), new ConfigurationStore());
+
+        using var without = ZipFile.OpenRead(DebugDumpService.WriteDump(snap, outputDirectory: Path.Combine(_dir, "without"),
+            includeBackgroundImage: false));
+        Assert.That(without.GetEntry("field/backpic.png") != null, Is.EqualTo(tellsCaseApart),
+            tellsCaseApart ? "not the background where the disk tells case apart" : "the background where it does not");
+    }
+
     // The line's pass and nudge (fork only): a tester's line ran 1 m right of its passes all day, and the dump had
     // to be read through the track file and the GPS log to see it was a nudge (3 Dec 2026).
     [Test]

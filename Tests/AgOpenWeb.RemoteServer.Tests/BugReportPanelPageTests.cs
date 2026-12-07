@@ -47,15 +47,79 @@ public class BugReportPanelPageTests
         Assert.That(r, Is.EqualTo("true|bugreport_a.zip|kept.txt"));
     }
 
+    // The list on the screen, not only the array behind it (Sourcery on fork #643): renderBrFiles is a spy here.
     [Test]
     public void The_list_shown_follows_a_file_added_to_the_report_shown()
     {
         var r = Run("""
             brFile = 'bugreport_a.zip'; brFiles = [];
             fetch = async () => ({ ok: true, status: 200, json: async () => ({ files: [{ name: 'screen.jpg', size: 1 }] }) });
-            brChangeFiles('attach', 'screen.jpg', new Uint8Array(1)).then(ok => out(ok + '|' + brFiles.map(f => f.name)));
+            brChangeFiles('attach', 'screen.jpg', new Uint8Array(1)).then(ok => out(ok + '|' + rendered.at(-1)));
             """);
         Assert.That(r, Is.EqualTo("true|screen.jpg"));
+    }
+
+    // A file taken out goes through the same gate as one going in (Sourcery on fork #643): refused while something
+    // is being added, and while it is taken out nothing else goes in, Send waits, and the list's ✕ are redrawn off.
+    [Test]
+    public void A_file_is_taken_out_one_change_at_a_time()
+    {
+        var r = Run("""
+            brFile = 'bugreport_a.zip'; brFiles = [{ name: 'a.txt', size: 1 }, { name: 'b.txt', size: 1 }];
+            let answer;
+            fetch = (url) => { asked.push(url); return new Promise(ok => { answer = ok; }); };
+            brAttaching = true;
+            brDetach('a.txt');                                   // something is being added: refused
+            const refused = asked.length;
+            brAttaching = false;
+            const p = brDetach('a.txt');
+            const during = [brAttaching, el('br-send').disabled, el('br-attach').disabled, rendered.at(-1) + '@' + brAttaching].join(',');
+            brDetach('b.txt');                                   // a second ✕ while the first goes: refused
+            answer({ ok: true, status: 200, json: async () => ({ files: [{ name: 'b.txt', size: 1 }] }) });
+            p.then(() => out(refused + '|' + during + '|' + asked.length + '|' + brAttaching + ',' + el('br-attach').disabled
+              + '|' + rendered.at(-1)));
+            """);
+        Assert.That(r, Is.EqualTo("0|true,true,true,a.txt+b.txt@true|1|false,false|b.txt"));
+    }
+
+    // The drawer can go full over the map while its picture is waited for: the page alone is taken, as with the
+    // drawer full from the start (Sourcery on fork #643).
+    [Test]
+    public void The_drawer_going_full_while_the_map_is_waited_for_takes_the_page_alone()
+    {
+        var r = Run("""
+            mapPictureCanvas = () => { CardPane.coversMap = true; return Promise.reject(new Error('map not drawn')); };
+            brScreenshot().then(b => out(b + '|' + drawn.join()), e => out('failed: ' + e.message));
+            """);
+        Assert.That(r, Is.EqualTo("jpeg|page"));
+    }
+
+    // The map's picture waited for is answered at once when the frame does not draw the map (the drawer went full),
+    // not after its 2 s (frame.js; Sourcery on fork #643); a frame that draws it gives the picture.
+    [Test]
+    public void A_frame_that_does_not_draw_the_map_answers_its_picture_at_once()
+    {
+        var frame = File.ReadAllText(Path.Combine(WwwRoot(), "js", "frame.js"));
+        var script = new StringBuilder("""
+            let skSurface = {}; const CardPane = { coversMap: false }; let given = 0;
+            const giveMapPictures = () => { given++; const ws = _mapPictureWaiters; _mapPictureWaiters = []; for (const w of ws) w.resolve('cv'); };
+
+            """);
+        script.AppendLine(Regex.Match(frame, @"^let _mapPictureWaiters = \[\];$", RegexOptions.Multiline).Value);
+        foreach (var name in new[] { "mapPictureCanvas", "answerMapPictures" })
+            script.AppendLine(Definition(frame, name));
+        script.AppendLine("""
+            const out = v => process.stdout.write(String(v));
+            const t0 = Date.now(), seen = [];
+            const a = mapPictureCanvas().then(v => seen.push('drawn:' + v), e => seen.push('a:' + e.message));
+            answerMapPictures(true);
+            const b = mapPictureCanvas().then(v => seen.push(v), e => seen.push('b:' + e.message + ':' + (Date.now() - t0 < 1000)));
+            CardPane.coversMap = true;
+            answerMapPictures(false);
+            answerMapPictures(false);                             // nothing waits: nothing to do
+            Promise.all([a, b]).then(() => out(seen.join('|') + '|' + given));
+            """);
+        Assert.That(RunScript(script.ToString()), Is.EqualTo("drawn:cv|b:map not drawn:true|1"));
     }
 
     [TestCase(false, "2|map")]
@@ -79,13 +143,14 @@ public class BugReportPanelPageTests
             const el = id => { if (!els.has(id)) els.set(id, { id, value: '', disabled: false, textContent: '' }); return els.get(id); };
             const document = { getElementById: el, body: {}, createElement: () => canvas() };
             el('br-ghuser').value = 'renatorgr';
-            const tr = (s, v) => s, brToNow = () => 'fork', brAttachHint = () => '', renderBrFiles = () => {};
+            const tr = (s, v) => s, brToNow = () => 'fork', brAttachHint = () => '';
+            const rendered = [], renderBrFiles = () => rendered.push(brFiles.map(f => f.name).join('+'));
             const drawn = [];
             const canvas = () => ({ width: 0, height: 0,
               getContext: () => ({ fillRect() {}, drawImage: x => drawn.push(x === 'mapcv' ? 'map' : 'page') }),
               toBlob: cb => cb('jpeg') });
             const CardPane = { coversMap: false };
-            const mapPictureCanvas = () => CardPane.coversMap ? Promise.reject(new Error('map not drawn')) : Promise.resolve('mapcv');
+            let mapPictureCanvas = () => CardPane.coversMap ? Promise.reject(new Error('map not drawn')) : Promise.resolve('mapcv');
             const htmlToImage = { ratio: 0, toCanvas: async (n, o) => { htmlToImage.ratio = o.pixelRatio; const c = canvas(); c.width = 10; c.height = 10; return c; } };
             const ckcv = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }) };
             const getComputedStyle = () => ({ backgroundColor: '#000', display: 'block' });
@@ -95,12 +160,17 @@ public class BugReportPanelPageTests
             const brChars = s => [...s].length;
 
             """);
-        foreach (var name in new[] { "brSetAttaching", "brUpdateSend", "brMissing", "brChangeFiles", "brScreenshot" })
+        foreach (var name in new[] { "brSetAttaching", "brUpdateSend", "brMissing", "brDetach", "brChangeFiles", "brScreenshot" })
             script.AppendLine(Definition(js, name));
         script.AppendLine("const out = v => process.stdout.write(String(v));");
         script.AppendLine(body);
+        return RunScript(script.ToString());
+    }
+
+    private static string RunScript(string script)
+    {
         var path = Path.Combine(Path.GetTempPath(), "aow-bugreport-" + Guid.NewGuid().ToString("N") + ".js");
-        File.WriteAllText(path, script.ToString());
+        File.WriteAllText(path, script);
         try
         {
             var start = new ProcessStartInfo("node", path) { RedirectStandardOutput = true, RedirectStandardError = true };
@@ -120,7 +190,7 @@ public class BugReportPanelPageTests
     private static string Definition(string js, string name)
     {
         var f = Regex.Match(js, @"^(async )?function " + Regex.Escape(name) + @"\(", RegexOptions.Multiline);
-        Assert.That(f.Success, Is.True, $"app-menu.js has no {name}");
+        Assert.That(f.Success, Is.True, $"the page has no {name}");
         int i = js.IndexOf('{', f.Index), depth = 0;
         for (; i < js.Length; i++)
         {

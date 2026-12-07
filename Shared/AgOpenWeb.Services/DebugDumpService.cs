@@ -204,19 +204,42 @@ public class DebugDumpService
             additionalNotes, screenshotPng, outputDirectory, filePrefix, userAttachments, activeJobTaskName);
 
     /// <summary>
-    /// The file name of the image the field's background placement names (field.geojson), or null with none or
-    /// a file that does not read. A field brought in from AgOpenGPS keeps its <c>BackPic.png</c>, and another
-    /// program may name any file: compared with the default name only, the image went into a report made with
-    /// it left out (fork only; Sourcery on the review copy of official #823).
+    /// The file name of the image the field's background placement names (field.geojson), null with none. A
+    /// field brought in from AgOpenGPS keeps its <c>BackPic.png</c>, and another program may name any file:
+    /// compared with the default name only, the image went into a report made with it left out (fork only;
+    /// Sourcery on the review copy of official #823). <paramref name="known"/> is false when there is no
+    /// field.geojson or it does not read: the image can then be any of the folder's, and every image is left
+    /// out (taken as none, a background of another name went in; Sourcery on fork #643).
     /// </summary>
-    private static string? BackgroundImageOf(string fieldDir)
+    private static string? BackgroundImageOf(string fieldDir, out bool known)
     {
         try
         {
             var image = GeoJson.GeoJsonFieldService.LoadBackground(fieldDir)?.ImageFile;
+            known = true;
             return string.IsNullOrEmpty(image) ? null : Path.GetFileName(image);
         }
-        catch (Exception) { return null; } // no field.geojson, or one that does not read: the default name only
+        catch (Exception) { known = false; return null; }
+    }
+
+    private static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"];
+
+    /// <summary>
+    /// The folder's file a name stands for, as it is spelled on the disk: the same spelling where there is
+    /// one; else, where the disk finds the name in another case (one that does not tell case apart), that
+    /// file; else none. Compared without case, a disk that tells case apart could have a file of another
+    /// case left out that the name is not (Sourcery on fork #643).
+    /// </summary>
+    private static string? FileOnDisk(string dir, IReadOnlyList<string> names, string? name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return null;
+        var same = names.FirstOrDefault(n => string.Equals(n, name, StringComparison.Ordinal));
+        if (same != null)
+            return same;
+        if (!File.Exists(Path.Combine(dir, name)))
+            return null;
+        return names.FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>
@@ -261,8 +284,13 @@ public class DebugDumpService
             var fieldDir = snapshot.FieldDirectory;
             if (!string.IsNullOrEmpty(fieldDir) && Directory.Exists(fieldDir))
             {
-                var background = BackgroundImageOf(fieldDir);
-                foreach (var file in Directory.GetFiles(fieldDir))
+                var files = Directory.GetFiles(fieldDir);
+                var names = files.Select(f => Path.GetFileName(f)).ToList();
+                var background = BackgroundImageOf(fieldDir, out bool placementKnown);
+                var backgroundFile = FileOnDisk(fieldDir, names, background);
+                var defaultFile = FileOnDisk(fieldDir, names, FieldBackground.DefaultImageFile);
+                var leftOut = new StringBuilder();
+                foreach (var file in files)
                 {
                     var fileName = Path.GetFileName(file);
                     // Skip large binary files
@@ -271,16 +299,23 @@ public class DebugDumpService
                         continue;
 
                     if (!includeBackgroundImage
-                        && (fileName.Equals(FieldBackground.DefaultImageFile, StringComparison.OrdinalIgnoreCase)
-                            || fileName.Equals(background, StringComparison.OrdinalIgnoreCase)))
+                        && (string.Equals(fileName, defaultFile, StringComparison.Ordinal)
+                            || string.Equals(fileName, backgroundFile, StringComparison.Ordinal)
+                            || (!placementKnown && ImageExtensions.Contains(ext))))
                     {
                         var mb = new FileInfo(file).Length / 1048576.0;
-                        AddTextEntry(archive, "field_background_left_out.txt", string.Create(CultureInfo.InvariantCulture,
+                        leftOut.Append(string.Create(CultureInfo.InvariantCulture,
                             $"field/{fileName} ({mb:0.0} MB) was left out: \"Include the field's background image\" was off.\n"));
                         continue;
                     }
 
                     AddFileEntry(archive, $"field/{fileName}", file);
+                }
+                if (leftOut.Length > 0)
+                {
+                    if (!placementKnown)
+                        leftOut.Append("field.geojson is not there or did not read, so which image is the background could not be told: every image of the field's folder was left out.\n");
+                    AddTextEntry(archive, "field_background_left_out.txt", leftOut.ToString());
                 }
             }
         }
