@@ -213,6 +213,28 @@ public class ProfilePickerTests
         Assert.That(lines, Has.Count.EqualTo(2), "a load refused writes no line");
     }
 
+    [Test]
+    public void A_tool_profile_that_does_not_read_is_said_with_the_tool_still_in_use_never_as_loaded()
+    {
+        // Sourcery on fork #598: the tool is read best-effort, so a tool file that does not read left the tool before
+        // it in use, and the log said the one asked for was loaded.
+        _cfg.SaveProfiles("Puma", "Seed drill");
+        Assume.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
+        foreach (var f in Directory.GetFiles(_tools, "Seed drill.json*")) File.Delete(f);
+        File.WriteAllText(Path.Combine(_tools, "Seed drill.json"), "{ this is not a tool profile");
+        var lines = new List<string>();
+
+        var told = ProfilePicker.Apply(_store, _cfg, "profile.load", "Vineyard\tSeed drill", new ListLogger(lines));
+
+        Assert.That(_store.ActiveVehicleProfileName, Is.EqualTo("Vineyard"));
+        Assert.That(_store.ActiveToolProfileName, Is.EqualTo("Sprayer"), "the tool before it is still in use");
+        Assert.That(told, Is.EqualTo("The tool profile 'Seed drill' could not be read: 'Sprayer' is still in use"));
+        Assert.That(lines, Is.EqualTo(new[]
+        {
+            "[Profile] profile.load: the tool profile Seed drill could not be read; Vineyard / Sprayer in use (was Puma / Sprayer)",
+        }));
+    }
+
     [TestCase("Case Puma 180 CVX", true)]
     [TestCase("Sprayer 8 m (8 x 1 m)", true)]
     [TestCase("Pulverizador 8 m", true)]

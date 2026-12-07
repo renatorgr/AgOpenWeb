@@ -227,43 +227,80 @@ const HandTests = (() => {
     return { title, desc };
   }
 
-  // What this window last wrote into the bug report panel's title and description, and whether a report has been made
-  // from it. The panel's boxes are the page's and keep their words until changed: a failed test's report was still
-  // written there when the next test asked for a Bug Report Dump, and that dump was named and described as the test
-  // before (Renato, tests 61 and 62, 6 Dec 2026). So while a test is being done the panel opened from the menu is
-  // written for that test, at the step it is on, and with none being done a report already made from this window's
-  // words is cleared from the boxes. Words the operator typed there are left alone.
-  let written = null; // { title, desc, made }
+  // What this window last wrote into the bug report panel's title and description, and what became of it. The panel's
+  // boxes are the page's and keep their words until changed: a failed test's report was still written there when the
+  // next test asked for a Bug Report Dump, and that dump was named and described as the test before (Renato, tests 61
+  // and 62, 6 Dec 2026). So while a test is being done the panel opened from the menu is written for that test, at the
+  // step it is on, and with none being done a report made from this window's words, or one it wrote for a test as the
+  // panel opened and nobody made, is cleared from the boxes. Words the operator typed there are left alone.
+  // kind: 'step' (the test being done, written as the panel opened) or 'failed' (asked for at a failed test's verdict).
+  // pressed: the host's report status when Create was pressed with these words (null before); made: the host has said
+  // a report was saved since. Made on the press itself, a press the host never took (no link, not in control) or a
+  // dump that failed was cleared as made, and the report's words were lost (Sourcery on fork #602).
+  let written = null; // { title, desc, kind, test, pressed, made }
   const brBoxes = () => ({ title: $('br-title').value, desc: $('br-desc').value });
+  // The boxes as this window left them.
+  function boxesAsWritten() {
+    const b = brBoxes();
+    return !!written && b.title === written.title && b.desc === written.desc;
+  }
   // The boxes empty, or as this window left them: nothing of the operator's in them.
   function boxesAreOurs() {
     const b = brBoxes();
-    if (!b.title.trim() && !b.desc.trim()) return true;
-    return !!written && b.title === written.title && b.desc === written.desc;
+    return (!b.title.trim() && !b.desc.trim()) || boxesAsWritten();
   }
-  function writeReport(text) {
+  // The same words again keep what became of them (Sourcery on fork #602): written again as the panel opened, a report
+  // already made from them was taken for one not made, and was left in the boxes once the test ended.
+  function writeReport(text, kind, id) {
+    if (written && written.title === text.title && written.desc === text.desc && written.kind === kind && boxesAsWritten()) return;
     $('br-title').value = text.title;
     $('br-desc').value = text.desc;
-    written = { title: text.title, desc: text.desc, made: false };
+    written = { title: text.title, desc: text.desc, kind, test: id, pressed: null, made: false };
     for (const id of ['br-title', 'br-desc']) $(id).dispatchEvent(new Event('input'));
   }
+  // The host's word on the last Create: "Saved: <the zip>" once a report is written (app.bugReport in
+  // RemoteServerWiring.Helpers.cs), "Error: ..." when it is not.
+  const hostReportStatus = () => (typeof appInfo !== 'undefined' && appInfo && appInfo.bugReportStatus) || '';
+  function madeNow() {
+    if (!written) return false;
+    if (!written.made && written.pressed !== null) {
+      const s = hostReportStatus();
+      if (s.startsWith('Saved: ') && s !== written.pressed) written.made = true;
+    }
+    return written.made;
+  }
+  // The note as this window has it: the one typed in the open box (not sent yet), else the host's.
+  const noteNow = run => noteOpen ? $('ht-note').value.trim() : (run.note || '');
+  const stepReport = run => reportText(test(run.id), Object.assign({}, run, { note: noteNow(run) }), false);
   function bugReport(t, run) {
     lnOpen('bugreport', 'ln-filemenu', renderBugReport);
-    writeReport(reportText(t, run, true));
+    writeReport(reportText(t, run, true), 'failed', t.id);
   }
-  // The panel opened from the app menu (its own listener, in js/app-menu.js, opens it).
+  // The panel opened from the app menu (its own listener, in js/app-menu.js, opens it). The note typed in the open box
+  // is sent first and is in the report (Sourcery on fork #602: the report and the dump's hand_tests.txt had the note
+  // last saved).
   function onBugReportOpened() {
     if (!boxesAreOurs()) return;
     const run = running();
-    if (run) writeReport(reportText(test(run.id), run, false));
-    else if (written && written.made) writeReport({ title: '', desc: '' });
+    if (run) { saveNote(); writeReport(stepReport(run), 'step', run.id); }
+    else if (written && (madeNow() || (written.kind === 'step' && written.pressed === null))) writeReport({ title: '', desc: '' }, null, null);
   }
-  // Create Bug Report pressed: a report is made from the boxes. With the title still this window's, a sentence the
+  // A step or a mark sent just before the panel opened reaches the host's frame after it, so the report of the test
+  // being done follows the frames while the panel is open with its words as written, until Create is pressed
+  // (Sourcery on fork #602: it described the step before).
+  function followReport() {
+    const run = running();
+    if (!run || !written || written.kind !== 'step' || written.test !== run.id || written.pressed !== null) return;
+    if (!$('bugreport').classList.contains('open') || !boxesAsWritten()) return;
+    writeReport(stepReport(run), 'step', run.id);
+  }
+  // Create Bug Report pressed: a report is asked for from the boxes. With the title still this window's, a sentence the
   // operator added to the description (a step asks for one) is part of that report, and the boxes are this window's
-  // again: the next test's report takes their place.
+  // again. It counts as made once the host says it saved one (madeNow), not on the press.
   function onBugReportMade() {
     const b = brBoxes();
-    if (written && b.title === written.title) written = { title: b.title, desc: b.desc, made: true };
+    if (written && b.title === written.title)
+      written = Object.assign({}, written, { desc: b.desc, pressed: hostReportStatus() });
   }
 
   function finish(passed) {
@@ -333,6 +370,7 @@ const HandTests = (() => {
       const id = s && s.run ? s.run.id : null;
       if (id !== lastRunId) { lastRunId = id; folded = false; noteOpen = false; }
       render();
+      followReport();
     },
   };
 })();

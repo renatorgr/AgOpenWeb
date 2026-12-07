@@ -104,15 +104,171 @@ public class HandTestsPageTests
         Assert.That(menu, Does.Contain("document.getElementById('fm-bugreport').addEventListener('pointerdown'"));
         Assert.That(js, Does.Contain("$('fm-bugreport').addEventListener('pointerdown', onBugReportOpened);"));
         Assert.That(js, Does.Contain("$('br-submit').addEventListener('pointerdown', onBugReportMade);"));
-        // While a test is being done: its own report, at the step it is on; with none, a report already made is cleared;
-        // words the operator typed are left alone.
+        // While a test is being done: its own report, at the step it is on, with the note typed; with none, a report
+        // made, or one written for a test as the panel opened and never asked for, is cleared; words the operator typed
+        // are left alone (what each does: the tests below, the page's script run in node).
         Assert.That(js, Does.Contain("if (!boxesAreOurs()) return;"));
-        Assert.That(js, Does.Contain("if (run) writeReport(reportText(test(run.id), run, false));"));
-        Assert.That(js, Does.Contain("else if (written && written.made) writeReport({ title: '', desc: '' });"));
-        // A sentence added to the description of a report made is part of it: the next test's report takes its place.
-        Assert.That(js, Does.Contain("if (written && b.title === written.title) written = { title: b.title, desc: b.desc, made: true };"));
+        Assert.That(js, Does.Contain("if (run) { saveNote(); writeReport(stepReport(run), 'step', run.id); }"));
+        Assert.That(js, Does.Contain("else if (written && (madeNow() || (written.kind === 'step' && written.pressed === null))) writeReport({ title: '', desc: '' }, null, null);"));
+        // A sentence added to the description of a report asked for is part of it; it is made once the host says so.
+        Assert.That(js, Does.Contain("written = Object.assign({}, written, { desc: b.desc, pressed: hostReportStatus() });"));
         // The failed test's report goes through the same writer, so the next opening knows it.
-        Assert.That(js, Does.Contain("writeReport(reportText(t, run, true));"));
+        Assert.That(js, Does.Contain("writeReport(reportText(t, run, true), 'failed', t.id);"));
+    }
+
+    // Sourcery on fork #602 (7 Dec 2026), each point as the page does it: hand-tests.js run in node over a page of
+    // stand-in elements, the app menu's own listener opening the panel as js/app-menu.js does.
+
+    [Test]
+    public void The_note_typed_and_not_saved_is_in_the_report_and_sent_first()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            $('ht-notebtn').click();
+            $('ht-note').value = 'the list kept the sprayer';
+            press('fm-bugreport');
+            out({ sent, desc: $('br-desc').value });
+            """);
+        Assert.That(r, Does.Contain("\"sent\":[\"handtest.note|the list kept the sprayer\"]"));
+        Assert.That(r, Does.Contain("Note: the list kept the sprayer"));
+    }
+
+    [Test]
+    public void A_step_that_reaches_the_page_after_the_panel_opened_is_the_step_in_the_report_until_it_is_asked_for()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            press('fm-bugreport');
+            const first = $('br-title').value;
+            HandTests.set(frame(run(62, 1, ['ok'], '')));
+            const followed = $('br-title').value;
+            press('br-submit');
+            HandTests.set(frame(run(62, 0, ['ok'], '')));
+            const asked = $('br-title').value;
+            out([first, followed, asked]);
+            """);
+        Assert.That(r, Is.EqualTo("[\"Hand test 62, step 1: Drill on the map\",\"Hand test 62, step 2: Drill on the map\",\"Hand test 62, step 2: Drill on the map\"]"));
+    }
+
+    [Test]
+    public void A_report_the_host_never_saved_is_kept_and_one_it_saved_is_cleared_once_no_test_is_being_done()
+    {
+        var r = RunPage("""
+            appInfo.bugReportStatus = 'Saved: /data/bugreport_before.zip';
+            HandTests.set(frame(run(61, 1, ['ok', 'not'], '')));
+            $('ht-failed').click();                       // the verdict: failed, and a bug report now
+            HandTests.set(frame(null));
+            const failed = $('br-title').value;
+            press('br-submit');                           // asked for, and the host never says it is saved
+            press('fm-bugreport');
+            const kept = $('br-title').value;
+            appInfo.bugReportStatus = 'Error: the disk is full';
+            press('fm-bugreport');
+            const keptAfterError = $('br-title').value;
+            appInfo.bugReportStatus = 'Saved: /data/bugreport_test_61.zip';
+            press('fm-bugreport');
+            out([failed, kept, keptAfterError, $('br-title').value, $('br-desc').value]);
+            """);
+        Assert.That(r, Is.EqualTo("[\"Hand test 61 failed: Vehicle and tool picked\",\"Hand test 61 failed: Vehicle and tool picked\",\"Hand test 61 failed: Vehicle and tool picked\",\"\",\"\"]"));
+    }
+
+    [Test]
+    public void A_report_written_again_with_the_same_words_keeps_what_became_of_it()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            press('fm-bugreport');
+            press('br-submit');
+            appInfo.bugReportStatus = 'Saved: /data/bugreport_test_62.zip';
+            press('fm-bugreport');                        // opened again on the same step: the same words
+            HandTests.set(frame(run(62, 1, ['ok'], ''))); // made: a step after it does not write it again
+            const made = $('br-title').value;
+            HandTests.set(frame(null));
+            press('fm-bugreport');
+            out([made, $('br-title').value]);
+            """);
+        Assert.That(r, Is.EqualTo("[\"Hand test 62, step 1: Drill on the map\",\"\"]"));
+    }
+
+    [Test]
+    public void A_report_opened_for_a_test_and_never_asked_for_is_cleared_and_the_operator_s_words_never_are()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            press('fm-bugreport');
+            HandTests.set(frame(null));
+            press('fm-bugreport');
+            const cleared = $('br-title').value;
+            $('br-title').value = 'Map froze';
+            HandTests.set(frame(run(61, 0, [], '')));
+            press('fm-bugreport');
+            out([cleared, $('br-title').value]);
+            """);
+        Assert.That(r, Is.EqualTo("[\"\",\"Map froze\"]"));
+    }
+
+    // hand-tests.js, as the page loads it, over stand-in elements made as they are asked for; app-menu.js's listener
+    // on the menu's button (it opens the panel) is in before it, as the page loads the two.
+    private static string RunPage(string body)
+    {
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "hand-tests.js"));
+        var script = new StringBuilder("""
+            class Ev { constructor(type) { this.type = type; } stopPropagation() {} preventDefault() {} }
+            globalThis.Event = Ev;
+            class Classes {
+              constructor() { this.s = new Set(); }
+              add(c) { this.s.add(c); } remove(c) { this.s.delete(c); } contains(c) { return this.s.has(c); }
+              toggle(c, on) { if (on === undefined) on = !this.s.has(c); if (on) this.s.add(c); else this.s.delete(c); return on; }
+            }
+            class El {
+              constructor() { this.value = ''; this.textContent = ''; this.hidden = false; this.className = ''; this.disabled = false; this.classList = new Classes(); this.on = {}; this.files = []; }
+              addEventListener(type, f) { (this.on[type] = this.on[type] || []).push(f); }
+              dispatchEvent(e) { for (const f of this.on[e.type] || []) f(e); return true; }
+              appendChild(c) { return c; } replaceChildren() {} focus() {} select() {}
+              click() { this.dispatchEvent(new Ev('click')); }
+            }
+            const els = new Map();
+            globalThis.document = {
+              getElementById: id => { if (!els.has(id)) els.set(id, new El()); return els.get(id); },
+              createElement: () => new El(),
+            };
+            const sent = [];
+            const transport = { send: c => sent.push(c) };
+            const tr = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v && k in v ? String(v[k]) : '');
+            const showToast = () => {}, showConfirm = (title, text, yes) => yes(), lnCloseAll = () => {}, renderBugReport = () => {};
+            const lnOpen = id => document.getElementById(id).classList.add('open');
+            let appInfo = { bugReportStatus: '' };
+            document.getElementById('fm-bugreport').addEventListener('pointerdown', () => lnOpen('bugreport'));
+
+            """);
+        script.AppendLine(js);
+        script.AppendLine("""
+            const $ = id => document.getElementById(id);
+            const press = id => $(id).dispatchEvent(new Ev('pointerdown'));
+            const steps = [{ do: 'Open the picker', should: 'The pair in use' }, { do: 'Load it', should: 'Loaded' }];
+            const pack = { name: 'Hand tests', made: '7 Dec', tests: [
+              { id: 61, title: 'Vehicle and tool picked', group: 'Profiles', steps },
+              { id: 62, title: 'Drill on the map', group: 'Profiles', steps }] };
+            const run = (id, step, marks, note) => ({ id, step, marks, note, seen: [], seenCount: 0 });
+            const frame = r => ({ pack, run: r, results: [] });
+            const out = v => process.stdout.write(JSON.stringify(v));
+            """);
+        script.AppendLine(body);
+        var path = Path.Combine(Path.GetTempPath(), "aow-hand-tests-" + Guid.NewGuid().ToString("N") + ".js");
+        File.WriteAllText(path, script.ToString());
+        try
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("node", path) { RedirectStandardOutput = true, RedirectStandardError = true };
+            System.Diagnostics.Process p;
+            try { p = System.Diagnostics.Process.Start(start)!; }
+            catch (System.ComponentModel.Win32Exception) { Assert.Ignore("node is not installed"); throw; }
+            var stdout = p.StandardOutput.ReadToEndAsync();
+            var stderr = p.StandardError.ReadToEnd();
+            Assert.That(p.WaitForExit(30_000), Is.True, "node did not finish");
+            Assert.That(p.ExitCode, Is.Zero, stderr);
+            return stdout.Result;
+        }
+        finally { File.Delete(path); }
     }
 
     [Test]

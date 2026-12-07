@@ -672,8 +672,11 @@ rename); a name picked stays picked only while the profile in use is the one sho
 Tool…* load the name picked (`profile.configureVehicle` / `profile.configureTool`, `ProfilePicker`), and a name picked on
 an earlier visit stayed picked: a hand test set up with the sprayer's boom was driven with the seed drill the app had
 started with (6 Dec 2026), and after New the list stayed on the profile before it. Every pair the picker loads is in the
-log (`[Profile] profile.configureTool: Puma 180 / Gaspardo Diretta loaded (was Puma 180 / Barra pulverizador)`). Tests:
-`VehicleToolHubPageTests`, `ProfilePickerTests` (`A_pair_loaded_by_the_picker_...`). Fork only.
+log (`[Profile] profile.configureTool: Puma 180 / Gaspardo Diretta loaded (was Puma 180 / Barra pulverizador)`), as the
+pair in use after it: a tool profile that does not read leaves the tool before it in use (the tool is read best-effort),
+and the log and the operator say so (Sourcery on fork #598). The wiring's door is `RemoteServerWiring.ApplyProfileCommand`.
+Tests: `VehicleToolHubPageTests`, `ProfilePickerTests` (`A_pair_loaded_by_the_picker_...`, `A_tool_profile_that_does_not_read_...`),
+`ProfileCommandLogTests` (ViewModels: through the wiring). Fork only.
 
 ### A recorded path played back, on the map
 The way from the tractor to a recorded path being played (the Dubins approach, `State.RecordedPath.DubinsApproachPath`
@@ -2905,7 +2908,10 @@ being done step by step (Do, Should, As Expected / Not as Expected, a note, Pass
 again; not a menu panel, so a tap on the map or a menu leaves it; a failed test offers a bug report with the steps
 written in, and Bug Report opened from the menu while a test is being done is written for that test at its step (a
 report made from the window's words is cleared once no test is being done; words the tester typed are left alone:
-`onBugReportOpened` in `js/hand-tests.js`; test 62's dump was named as test 61, 6 Dec 2026). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
+`onBugReportOpened` in `js/hand-tests.js`; test 62's dump was named as test 61, 6 Dec 2026; after Sourcery's review of
+fork #602: the note typed is saved first and is in the report, the report follows a step that reaches the page after the
+panel opened until Create is pressed, a report counts as made only once the host says `Saved:` after the press, and the
+same words written again keep that; `HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
 `WebBackend.StartServices`, owned by the host loop, not the view model) keeps the pack and `results.jsonl` in
 `<data folder>/HandTests/`, writes `[HandTest]` log lines and a bug report's `hand_tests.txt`, and publishes its state
 as one JSON snapshot that `MapBroadcaster` sends as the HandTests frame (type 100, kept clear of the official numbers)

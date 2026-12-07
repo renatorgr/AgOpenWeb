@@ -27,7 +27,8 @@ public static class ProfilePicker
     /// what the operator must be told when it is refused or changes more than asked, or null.
     /// With a <paramref name="log"/>, a pair loaded is written there with the command and the
     /// pair before it: Configure Tool… loaded the seed drill in place of the boom a hand test had
-    /// just loaded, and the bug report said so only by the per-implement toast (6 Dec 2026).
+    /// just loaded, and the bug report said so only by the per-implement toast (6 Dec 2026). A
+    /// tool profile that does not read is said there and to the operator, with the tool still in use.
     /// </summary>
     public static string? Apply(ConfigurationStore store, IConfigurationService cfg, string cmd, string arg,
         ILogger? log = null)
@@ -48,16 +49,29 @@ public static class ProfilePicker
             string wasVehicle = store.ActiveVehicleProfileName, wasTool = store.ActiveToolProfileName;
             cfg.SaveProfiles(wasVehicle, wasTool);
             if (!cfg.LoadProfiles(vehicle, tool)) return $"The vehicle profile '{vehicle}' could not be read";
-            log?.LogInformation("[Profile] {Command}: {Vehicle} / {Tool} loaded (was {WasVehicle} / {WasTool})",
-                cmd, vehicle, tool, wasVehicle, wasTool);
+            // The pair in use now, as the store has it, is what the log says (Sourcery on fork #598): the tool is
+            // read best-effort (ConfigurationService.LoadProfiles), so a tool file that does not read leaves the tool
+            // before it in use, and the log said the one asked for was loaded. The operator is told too.
+            string? note = null;
+            string nowVehicle = store.ActiveVehicleProfileName, nowTool = store.ActiveToolProfileName;
+            if (nowTool != tool)
+            {
+                log?.LogWarning("[Profile] {Command}: the tool profile {Tool} could not be read; {Vehicle} / {NowTool} in use (was {WasVehicle} / {WasTool})",
+                    cmd, tool, nowVehicle, nowTool, wasVehicle, wasTool);
+                note = $"The tool profile '{tool}' could not be read: '{nowTool}' is still in use";
+            }
+            else
+                log?.LogInformation("[Profile] {Command}: {Vehicle} / {Tool} loaded (was {WasVehicle} / {WasTool})",
+                    cmd, nowVehicle, nowTool, wasVehicle, wasTool);
             // A combine takes only a front implement, its header (#111): the type picker keeps
             // to that, so a load does too.
             if (store.Vehicle.Type == VehicleType.Harvester && !store.Tool.IsToolFrontFixed)
             {
                 store.Tool.SetToolType("front");
-                return "Implement set to front: a combine takes only a front implement";
+                const string front = "Implement set to front: a combine takes only a front implement";
+                return note is null ? front : note + ". " + front;
             }
-            return null;
+            return note;
         }
 
         switch (cmd)

@@ -26,6 +26,16 @@ public static partial class RemoteServerWiring
             log.Dialog(vm.ErrorDialogTitle, vm.ErrorDialogMessage);
     }
 
+    /// <summary>One of the Vehicle &amp; Tool picker's <c>profile.*</c> commands, as a screen sends it: the picker runs it
+    /// on the store with the container's <c>Profiles</c> log, where every pair it loads is written. What the operator
+    /// must be told, or null. A door of its own so a test goes through it with the log the wiring gives (Sourcery on
+    /// fork #598: the picker's test gave it a log itself, and would pass with the wiring giving none). Fork only.</summary>
+    internal static string? ApplyProfileCommand(IServiceProvider services, IConfigurationService configService,
+        string cmd, string arg)
+        => AgOpenWeb.Services.Profile.ProfilePicker.Apply(
+            services.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>(), configService, cmd, arg,
+            services.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger("Profiles"));
+
     // A browser without control is an observer: it sees everything and changes nothing
     // (#397). Only these ids run for it; the hub handles control.*, diag.ping and diag.client itself.
     // Fail-closed: a new id needs control unless it is added here, and only a request
