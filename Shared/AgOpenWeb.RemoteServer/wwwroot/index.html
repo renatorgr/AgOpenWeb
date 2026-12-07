@@ -1999,8 +1999,11 @@
       <path fill="none" stroke="#E91E90" stroke-width="2.5" stroke-linecap="round"
             d="M 130,12 A 22,28 0 0 1 130,68 M 141,20 L 149,20 M 148,30 L 156,30 M 152,40 L 160,40 M 148,50 L 156,50 M 141,60 L 149,60"/>
       <rect id="roll-bar" x="50" y="38" width="100" height="4" rx="2" fill="#2ECC71"/>
+      <!-- The implement's own roll (fork only: its GPS, Network IO › Implement GPS), shown while it is heard. -->
+      <rect id="roll-bar-impl" x="50" y="39" width="100" height="2" rx="1" fill="#FF9800" display="none"/>
       <circle cx="100" cy="40" r="3" fill="#fff"/>
       <text id="roll-deg" x="100" y="32" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold" font-family="system-ui,sans-serif">0.0</text>
+      <text id="roll-deg-impl" x="100" y="66" text-anchor="middle" fill="#FF9800" font-size="16" font-weight="bold" font-family="system-ui,sans-serif" display="none">0.0</text>
     </svg>
     <div id="campad">
       <button class="cp-up" id="cp-tiltup" title="Tilt toward overhead (2D)">▲</button>

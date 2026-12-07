@@ -210,12 +210,15 @@ window.RemoteTransport = {
             const ip = { ready, across: f32(), along: f32(), headingDiff: f32(), antAcross: f32(), antAlong: f32(), age: f32() };
             if (ready) implementPose = ip;
           }
+          // ... and its roll for the roll gauge (deg, + right side down; NaN while it is not heard), pose or not.
+          // Read only when the frame has it (a host from before it ends with the pose).
+          const implementRoll = o + 4 <= dv.byteLength ? f32() : NaN;
           handlers.onTick && handlers.onTick({
             sceneVersion, pose, fix, sections, crossTrackError, guidanceActive, lineLabel,
             activeTrackName: atn.length ? atn : null, tool, op, roll, tools,
             headlandDist, headlandWarn, steerAngleError,
             chartSetSteer, chartActualSteer, chartPwm, chartImuHeading,
-            hitchE, hitchN, vehicleSteerAngle, hostMs, goal, chartGpsHeading, implementPose,
+            hitchE, hitchN, vehicleSteerAngle, hostMs, goal, chartGpsHeading, implementPose, implementRoll,
           });
           break;
         }

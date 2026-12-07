@@ -7,10 +7,28 @@
 // ---- Lower-right cluster: roll gauge + camera/mode pad + clock ----
 const rollBar = document.getElementById('roll-bar');
 const rollDeg = document.getElementById('roll-deg');
+// A GPS on a trailed implement (fork only, Network IO › Implement GPS): its roll on the same gauge, a thinner orange bar
+// over the tractor's green one and its value under them, smaller and orange; hidden while its GPS is not heard (the
+// host sends NaN then). Hidden with the display attribute: placeCorner measures the gauge's parts and leaves out the
+// ones with no width.
+const rollBarImpl = document.getElementById('roll-bar-impl');
+const rollDegImpl = document.getElementById('roll-deg-impl');
+let rollImplShown = null;
 function renderRoll() {
   const r = (tick && typeof tick.roll === 'number') ? tick.roll : 0;
   if (rollBar) rollBar.setAttribute('transform', 'rotate(' + r.toFixed(2) + ' 100 40)');
   if (rollDeg) rollDeg.textContent = r.toFixed(1);
+  const ri = tick ? tick.implementRoll : NaN;
+  const show = Number.isFinite(ri);
+  if (show !== rollImplShown && rollBarImpl && rollDegImpl) {
+    rollImplShown = show;
+    rollBarImpl.setAttribute('display', show ? 'inline' : 'none');
+    rollDegImpl.setAttribute('display', show ? 'inline' : 'none');
+  }
+  if (show && rollBarImpl && rollDegImpl) {
+    rollBarImpl.setAttribute('transform', 'rotate(' + ri.toFixed(2) + ' 100 40)');
+    rollDegImpl.textContent = ri.toFixed(1);
+  }
 }
 const cpMode = document.getElementById('cp-mode');
 function camModeLabel() { return cameraMode === 1 ? 'H' : cameraMode === 0 ? 'N' : cameraMode === 3 ? 'M' : 'C'; }

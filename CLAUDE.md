@@ -442,6 +442,15 @@ measure how far a tester's no-till drill is from the model on his slopes before 
 and coverage by the real drill, then a slow shift of the line; direct implement steering last). At a sync keep the
 fork's Tick and Status endings. Docs/GPS_RECEIVERS.md. Tests: `ImplementGpsTests` (Models), `ImplementGpsTrackerTests`.
 
+**The implement's roll on the roll gauge** (7 Dec 2026; a tester asked how to see his drill's tilt beside the tractor's):
+while the implement's GPS is heard (a fix in the last 2 s, `ImplementGpsView.Heard`, pose or not) the Tick ends with its
+roll as used, after its zero (`ImplementRollDeg`, f32, + right side down, NaN while it is not heard; after
+`ImplementPose`, read by the page only when the frame has it: `RemoteServerHost.ImplementRollProvider`, wired in
+`RemoteServerWiring`). The gauge (`#rollgauge` in `index.html`, `renderRoll` in `js/hud-tools.js`) draws it as a thinner
+orange bar over the tractor's green one and its value under them, smaller and orange (`roll-bar-impl`, `roll-deg-impl`,
+hidden by their `display` attribute, so `placeCorner` leaves them out while hidden). Drawing only. Tests:
+`ImplementRollGaugeTests` (RemoteServer: the frame, `transport.js` and `renderRoll` run in node).
+
 **The implement board's WORK input** (30 Nov 2026): a trailed drill moves differently in work (wheels off the ground)
 and lifted (on its wheels), so a sensor on the drill is wired to the WORK input of its own board, which sends it with
 each position as one more field after the yaw rate, `W1` closed to ground or `W0` open
