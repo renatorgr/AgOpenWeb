@@ -293,7 +293,11 @@ public static class VehicleProfileJsonService
         public uint? Color { get; set; }
         /// <summary>Dual wheels on the map: 0 single, 1 on the drive axle, 2 on both; missing = single (fork only).</summary>
         public int? DualWheels { get; set; }
-        /// <summary>The tractor's front and rear tyres as written on them ("540/65R38"); missing = the picture's (fork only).</summary>
+        /// <summary>
+        /// The vehicle's front and rear tyres as written on them ("540/65R38"): a tractor's front and rear, a combine's
+        /// drive (front) and steering (rear) wheels, an articulated tractor's front and rear half; missing = the
+        /// picture's (fork only).
+        /// </summary>
         public string? FrontTyre { get; set; }
         public string? RearTyre { get; set; }
         /// <summary>The tractor's cab roof on the map: width, length, back edge ahead of the rear axle (m); missing = the picture's (fork only).</summary>

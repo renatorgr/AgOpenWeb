@@ -1063,7 +1063,8 @@ type as its example (`TYRE_EXAMPLES` in `js/settings-panels.js`: the tester's Ma
 600/65R28, an articulated tractor's 710/70R42); the boxes were shown on every type's page with the tractor's sizes and
 drew nothing on the others (`.vc-colourrow`'s `display: flex` beat `hidden`, so the cab roof's showed too; the tester,
 6 Dec 2026). AgOpenGPS, an older profile and a new one have none. Drawing only. Tests: `TyreSizeTests` (Models), `VehicleWheelsProfileTests`,
-`TyreSizeConfigSetTests` (ViewModels: a value refused leaves the size kept).
+`TyreSizeConfigSetTests` (ViewModels: a value refused leaves the size kept), `MapTyresPageTests` (RemoteServer: each
+type's sizes on its own wheels, the page's drawing run in node; Sourcery on fork #606).
 
 **A tractor's cab roof at its size** (Vehicle › *Cab roof*, Width, Length and Back edge ahead of the rear axle:
 `VehicleConfig.CabWidth`, `CabLength`, `CabBack`, metres, `vehicle.cabWidth` / `cabLength` / `cabBack`, saved with the vehicle
@@ -1094,7 +1095,8 @@ move taken at the wheel, so outer and steered wheels roll further in a turn, a j
 the tread is drawn at the tyre's width, so a big rear tyre's lugs pass slower than a front's. The big tyres use the
 articulated outer tyre's tread turned upside down (`flip`: a drive tyre's chevrons point the way it drives on top of the
 tyre, and that picture has them the other way; the tester, 6 Dec 2026), the front wheels their own (`TREADS`); the
-combine's rear wheels stay as they are. A tester asked for it (25 Nov 2026). Tests: `RollingWheels_OnByDefault_AndForSettingsSavedBeforeIt`.
+combine's rear wheels stay as they are. A tester asked for it (25 Nov 2026). Tests: `RollingWheels_OnByDefault_AndForSettingsSavedBeforeIt`,
+`MapTyresPageTests` (the same tyres on or off, still while off and no jump when on again, the seed drill's wheel too).
 
 **The tractor's tail lights and brake lights** (fork only, `js/map-draw.js`): the tractor picture has its red and amber
 lights on the tyre behind each mudguard, so from above they stood in the air behind it, and over a rolling tyre they

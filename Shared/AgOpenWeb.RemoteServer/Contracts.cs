@@ -678,8 +678,9 @@ public record VehicleConfigDto(
     double ImuOffset,
     int Color = 0xFFFFFF,          // the vehicle's colour on the map, 0xRRGGBB (fork only)
     int DualWheels = 0,            // dual wheels on the map: 0 single, 1 drive axle, 2 both (fork only)
-    string FrontTyre = "",         // a tractor's tyres as written on them ("540/65R38"), "" the picture's (fork only)
-    string RearTyre = "",
+    string FrontTyre = "",         // the vehicle's tyres as written on them ("540/65R38"), "" the picture's: a tractor's
+    string RearTyre = "",          // front and rear, a combine's drive (front) and steering (rear) wheels, an articulated
+                                   // tractor's front and rear half (fork only)
     double CabWidth = 0,           // a tractor's cab roof on the map: width, length, back edge ahead of the rear
     double CabLength = 0,          // axle (m); width or length 0 = the picture's roof (fork only)
     double CabBack = 0);

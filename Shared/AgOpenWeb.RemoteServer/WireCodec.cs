@@ -384,8 +384,8 @@ public static class WireCodec
         w.Write(v.ImuOffset);
         w.Write(v.Color);              // i32, 0xRRGGBB (fork only)
         w.Write(v.DualWheels);         // i32, 0 single, 1 drive axle, 2 both (fork only)
-        WriteStr(w, v.FrontTyre);      // a tractor's tyres as written on them, "" the picture's (fork only)
-        WriteStr(w, v.RearTyre);
+        WriteStr(w, v.FrontTyre);      // the vehicle's tyres as written on them, "" the picture's: front and rear (a
+        WriteStr(w, v.RearTyre);       // combine's drive and steering wheels, an articulated tractor's halves; fork only)
         w.Write(v.CabWidth);           // f64 x3: a tractor's cab roof, width, length, back edge (m; fork only)
         w.Write(v.CabLength);
         w.Write(v.CabBack);
