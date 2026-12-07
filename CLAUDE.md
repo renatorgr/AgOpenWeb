@@ -672,8 +672,15 @@ rename); a name picked stays picked only while the profile in use is the one sho
 Tool…* load the name picked (`profile.configureVehicle` / `profile.configureTool`, `ProfilePicker`), and a name picked on
 an earlier visit stayed picked: a hand test set up with the sprayer's boom was driven with the seed drill the app had
 started with (6 Dec 2026), and after New the list stayed on the profile before it. Every pair the picker loads is in the
-log (`[Profile] profile.configureTool: Puma 180 / Gaspardo Diretta loaded (was Puma 180 / Barra pulverizador)`). Tests:
-`VehicleToolHubPageTests`, `ProfilePickerTests` (`A_pair_loaded_by_the_picker_...`). Fork only.
+log (`[Profile] profile.configureTool: Puma 180 / Gaspardo Diretta loaded (was Puma 180 / Barra pulverizador)`), as the
+pair in use after it: a tool profile that does not read leaves the tool before it in use (the tool is read best-effort),
+and the log and the operator say so (Sourcery on fork #598), by the load's own answer (`IConfigurationService.LastToolProfileNotRead`:
+asked for the tool already in use, its name is the one asked for either way; Sourcery on fork #618); after a vehicle
+profile of the older combined kind (v1, AgOpenGPS XML), which sets the tool as it is read, they say the tool settings in
+use are that vehicle profile's (`LastToolSettingsFromVehicle`, `IVehicleProfileService.LastLoadCarriedTool`). The wiring's door is
+`RemoteServerWiring.ApplyProfileCommand`. Tests: `VehicleToolHubPageTests`, `ProfilePickerTests` (`A_pair_loaded_by_the_picker_...`,
+`A_tool_profile_that_does_not_read_...`, `The_tool_in_use_asked_for_again_...`),
+`ProfileCommandLogTests` (ViewModels: through the wiring). Fork only.
 
 ### A recorded path played back, on the map
 The way from the tractor to a recorded path being played (the Dubins approach, `State.RecordedPath.DubinsApproachPath`
@@ -836,6 +843,18 @@ before. A track copied to another field keeps `NoPassOffset` (`TrackCopierServic
 copy had its passes half a pass off its line (official develop the same). Tests: `TrackPassPositionTests`
 (`A_nudge_of_half_a_pass_or_more_...`), `GeoJsonFieldServiceTests` (`..._TheNudgeKeptBesideTheNumber_...`),
 `TrackCopierServiceTests` (`..._KeepsABoundaryFollowTrackOnItsLine_...`).
+After Sourcery's review of fork #615 (7 Dec 2026, the copy of official #1022's nudge commit): `Keep`, `Reset` and `Mirror`
+are pure (`TrackPassPosition.Kept`, the three set together by the view model); A and B swapped with no width mirror the
+distance (a width under `MinWidth` is none, as `Read` counts it) and keep no nudge; what a track keeps, `field.geojson`
+writes and it reads go by one rule (`TrackPassPosition.IsKeptWidth`: over 0.1 m and under 1000 m; `IsKeptNudge`: finite,
+under 1000 m either way; a nudge of a kilometre was written and dropped on reading), and a `nudge` is read only beside
+its `passWidth` (alone, `TrackFile.Load` gave it the width it works out: Sourcery on fork #619). The width Swap A/B
+mirrors in, `Mirror`'s own test and the width `CountedWidth` gives a track as its field loads go by the same rule (a
+track holding 1.5 km was mirrored in it, 1.5 km off and with no width kept; the next round of both reviews). A save between Reset
+nudge and the next cycle writes the old nudge back (it reads the cycle's copy), as for any nudge, and as official
+develop: not changed. Tests: `TrackPassPositionTests` (`..._with_no_width_...`, `The_helpers_...`,
+`What_is_kept_is_what_the_field_file_keeps`), `GeoJsonFieldServiceTests` (`..._OfAKilometreOrMore_...`,
+`Load_ANudgeWithoutItsPassWidth_...`), `TrackPassWidthTests` (`Swap_AB_of_a_track_with_a_width_not_kept_...`).
 
 **Single guidance service** (`TrackGuidanceService`) handles both Pure Pursuit and Stanley algorithms for all track types. This replaced 4 separate guidance services and reduced ~2,100 lines of duplicated code.
 
@@ -2918,7 +2937,28 @@ being done step by step (Do, Should, As Expected / Not as Expected, a note, Pass
 again; not a menu panel, so a tap on the map or a menu leaves it; a failed test offers a bug report with the steps
 written in, and Bug Report opened from the menu while a test is being done is written for that test at its step (a
 report made from the window's words is cleared once no test is being done; words the tester typed are left alone:
-`onBugReportOpened` in `js/hand-tests.js`; test 62's dump was named as test 61, 6 Dec 2026). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
+`onBugReportOpened` in `js/hand-tests.js`; test 62's dump was named as test 61, 6 Dec 2026; after Sourcery's review of
+fork #602: the note typed is saved first and is in the report, the report follows a step that reaches the page after the
+panel opened until Create is pressed, a report counts as made only once the host says `Saved:` after the press, and the
+same words written again keep that; after Sourcery's review of fork #618: the note in the report is the host's (one line,
+`MaxNote`), a sentence the tester added after the description is kept there as the report follows the step
+(`addedByOperator`), Create pressed while a step, mark or note is on its way waits for its frame, a second at most
+(`holdCreate`, capture phase), and a report is made only by the host's `Saved:` naming its own zip, each press on its own
+(`savedAs`, the slug `app.bugReport` gives the title); after Sourcery's second review of fork #618: a hold with no frame
+in its second sends nothing and asks to press again (`giveUpHold`), a failed test's report nobody asked for is cleared
+too, the sentence of a report asked for and not made goes on with the next step (`sent`, kept apart from the window's
+`desc`), the zip's name is matched with any one unit for a character outside ASCII (`slugPattern`: .NET's lower case is
+not JavaScript's) and a `_2` after a second report of one name in the same second (`DebugDumpService.WriteDump` makes
+each dump a file of its own, `NewZip`: the second wrote over the first; official develop the same), and a tab in the
+note is a space; after its third: only a command the host takes is waited for, by what tells its frame from the test
+before (a mark that moves the test on is its next step, `takesStep`), every frame is looked at as it comes, a press after
+a hold given up waits for the command still, which is no longer waited for 10 s after it was sent (`WAIT_MS`), and
+`NewZip` tries every name taken; after its fourth: a wait is for what its command changes in the test it was sent in, a
+later command for the same thing taking its place (a frame carries only the last state; a mark already there ends the
+wait too, and a note is sent when it is not the one last sent, `forget`, `pendingNote`), a frame of another test ends
+the waits of the test before and gives up a held Create, the note is trimmed as .NET trims (U+0085) and never cut
+inside a pair of UTF-16 units, and a failed test's report keeps the sentence added to that test's step report;
+`HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
 `WebBackend.StartServices`, owned by the host loop, not the view model) keeps the pack and `results.jsonl` in
 `<data folder>/HandTests/`, writes `[HandTest]` log lines and a bug report's `hand_tests.txt`, and publishes its state
 as one JSON snapshot that `MapBroadcaster` sends as the HandTests frame (type 100, kept clear of the official numbers)

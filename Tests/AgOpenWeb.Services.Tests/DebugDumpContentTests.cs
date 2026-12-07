@@ -310,6 +310,50 @@ public class DebugDumpJobContentTests
         Assert.That(cfg.RootElement.GetProperty("AutoSteer").GetProperty("CountsPerDegree").GetDouble(), Is.EqualTo(100));
     }
 
+    // Create pressed twice: two reports of one name in the same second were written to one path from two threads, and
+    // the second wrote over the first or failed (Sourcery on fork #618). Each gets a file of its own, whole.
+    [Test]
+    public void Dumps_of_one_name_written_at_once_are_each_a_whole_file_of_its_own()
+    {
+        var snap = DebugDumpService.Capture(Settings(), RuntimeStateCapture.From(new ApplicationState()), new ConfigurationStore());
+        using var start = new ManualResetEventSlim();
+        var writes = Enumerable.Range(1, 4).Select(i => Task.Run(() =>
+        {
+            start.Wait();
+            return DebugDumpService.WriteDump(snap, additionalNotes: "report " + i, outputDirectory: _dir, filePrefix: "bugreport_same");
+        })).ToArray();
+        start.Set();
+        var zips = Task.WhenAll(writes).GetAwaiter().GetResult();
+
+        var notes = zips.Select(z =>
+        {
+            using var a = ZipFile.OpenRead(z);
+            return new StreamReader(a.GetEntry("user_notes.txt")!.Open()).ReadToEnd();
+        }).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(zips.Distinct().Count(), Is.EqualTo(4), string.Join(", ", zips.Select(Path.GetFileName)));
+            Assert.That(notes, Is.EquivalentTo(new[] { "report 1", "report 2", "report 3", "report 4" }));
+            Assert.That(zips.Select(Path.GetFileName), Has.All.Match(@"^bugreport_same_\d{8}_\d{6}(_\d+)?\.zip$"));
+        });
+    }
+
+    [Test]
+    public void A_name_taken_a_hundred_times_and_more_still_gives_a_file_of_its_own()
+    {
+        // Sourcery on fork #618's third round: the names stopped at the hundredth and the report was not written.
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(Path.Combine(_dir, "bugreport_full_20261207_120000.zip"), "taken");
+        for (var n = 2; n <= 120; n++)
+            File.WriteAllText(Path.Combine(_dir, $"bugreport_full_20261207_120000_{n}.zip"), "taken");
+
+        var (path, stream) = DebugDumpService.NewZip(_dir, "bugreport_full_20261207_120000");
+        stream.Dispose();
+
+        Assert.That(Path.GetFileName(path), Is.EqualTo("bugreport_full_20261207_120000_121.zip"));
+        Assert.That(File.ReadAllText(Path.Combine(_dir, "bugreport_full_20261207_120000_100.zip")), Is.EqualTo("taken"));
+    }
+
     // #922: the dump said "Unix 36.0.0.0, localhost, 8 processors" of an Android tablet, and
     // nothing of how the modules were connected (a USB Ethernet adapter, taken for Wi-Fi).
     [Test]

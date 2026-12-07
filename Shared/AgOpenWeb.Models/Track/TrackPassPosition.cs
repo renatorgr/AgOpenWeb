@@ -21,12 +21,23 @@ public static class TrackPassPosition
     /// <summary>A pass width under this is no width (no implement set up): pass 0, no nudge.</summary>
     public const double MinWidth = 0.1;
 
+    /// <summary>A width or a nudge kept is under this (m), either way: a larger one is a number typed wrong.</summary>
+    public const double MaxKept = 1000;
+
+    /// <summary>A width kept beside the number (<see cref="Track.PassWidth"/>, <c>passWidth</c> in the field file):
+    /// over <see cref="MinWidth"/> and under <see cref="MaxKept"/>. One rule for what is kept, written and read.</summary>
+    public static bool IsKeptWidth(double width) => width > MinWidth && width < MaxKept;
+
+    /// <summary>A nudge kept beside the number (<see cref="Track.Nudge"/>, <c>nudge</c> in the field file): a finite
+    /// number under <see cref="MaxKept"/> either way, kept only with a width (<see cref="IsKeptWidth"/>).</summary>
+    public static bool IsKeptNudge(double nudge) => double.IsFinite(nudge) && Math.Abs(nudge) < MaxKept;
+
     /// <summary>The pass and the nudge the track was left on, the pass in passes of
     /// <paramref name="widthMinusOverlap"/> (the width in use).</summary>
     public static (int Pass, double Nudge) Read(Track track, double widthMinusOverlap)
     {
         if (widthMinusOverlap <= MinWidth) return (0, 0);
-        double counted = track.PassWidth > MinWidth ? track.PassWidth : widthMinusOverlap;
+        double counted = IsKeptWidth(track.PassWidth) ? track.PassWidth : widthMinusOverlap;
         var (pass, nudge) = Split(track, counted);
         if (Math.Abs(counted - widthMinusOverlap) < 1e-6) return (pass, nudge);
         double ran = PassGeometry.Offset(track, pass, counted);
@@ -43,7 +54,7 @@ public static class TrackPassPosition
     /// </summary>
     private static (int Pass, double Nudge) Split(Track track, double counted)
     {
-        if (track.PassWidth > MinWidth && track.Nudge is double kept && double.IsFinite(kept))
+        if (IsKeptWidth(track.PassWidth) && track.Nudge is double kept && IsKeptNudge(kept))
         {
             int whole = (int)Math.Round((track.NudgeDistance - kept) / counted);
             if (Math.Abs(track.NudgeDistance - kept - whole * counted) < WholePassesWithin) return (whole, kept);
@@ -52,31 +63,44 @@ public static class TrackPassPosition
         return (pass, track.NudgeDistance - pass * counted);
     }
 
-    /// <summary>The track left on <paramref name="pass"/> with <paramref name="nudge"/>, in passes of
-    /// <paramref name="widthMinusOverlap"/>: its number, the width and the nudge, as a save keeps them.</summary>
-    public static void Keep(Track track, int pass, double nudge, double widthMinusOverlap)
+    /// <summary>What a track keeps of where it was left: its number (<see cref="Track.NudgeDistance"/>), the width
+    /// it was counted in (<see cref="Track.PassWidth"/>) and the nudge (<see cref="Track.Nudge"/>), to be set on it
+    /// together. The functions below only work them out: a model holds no behaviour but pure helpers (Sourcery on
+    /// fork #615).</summary>
+    public readonly record struct Kept(double NudgeDistance, double PassWidth, double? Nudge);
+
+    /// <summary>A track left on <paramref name="pass"/> with <paramref name="nudge"/>, in passes of
+    /// <paramref name="widthMinusOverlap"/>, as a save keeps it. The width and the nudge are kept only as the field
+    /// file keeps them (<see cref="IsKeptWidth"/>, <see cref="IsKeptNudge"/>), so the track reads the same before a
+    /// save and after it is opened again. With no width (no implement set up) no nudge is kept beside the number: there
+    /// are no passes to tell it from.</summary>
+    public static Kept Keep(int pass, double nudge, double widthMinusOverlap)
     {
-        track.NudgeDistance = pass * widthMinusOverlap + nudge;
-        track.PassWidth = widthMinusOverlap;
-        track.Nudge = nudge;
+        bool width = IsKeptWidth(widthMinusOverlap);
+        return new(pass * widthMinusOverlap + nudge, width ? widthMinusOverlap : 0, width && IsKeptNudge(nudge) ? nudge : null);
     }
 
     /// <summary>The nudge reset: pass 0 and no nudge, the width the track was counted in kept.</summary>
-    public static void Reset(Track track)
+    public static Kept Reset(Track track)
     {
-        track.NudgeDistance = 0;
-        track.Nudge = track.PassWidth > MinWidth ? 0 : null;
+        bool width = IsKeptWidth(track.PassWidth);
+        return new(0, width ? track.PassWidth : 0, width ? 0 : null);
     }
 
     /// <summary>
     /// A and B swapped: "right of the line" flips with the direction, so pass n is pass <paramref name="mirror"/> - n
     /// (-n - 1, as pass n is n + ½ widths out; -n on a boundary-follow track) and the nudge is the other way, in passes
-    /// of <paramref name="widthMinusOverlap"/> (the width the track was counted in, else the one in use).
+    /// of <paramref name="widthMinusOverlap"/> (the width the track was counted in, else the one in use). With no
+    /// width (no implement set up, none kept) the number is mirrored as a distance, with no pass to step over (a width
+    /// under <see cref="MinWidth"/> or one not kept, <see cref="IsKeptWidth"/>, counts as none), and no nudge is kept: it is not
+    /// split by a width that is none (Sourcery on fork #615 and #619).
     /// </summary>
-    public static void Mirror(Track track, int mirror, double widthMinusOverlap)
+    public static Kept Mirror(Track track, int mirror, double widthMinusOverlap)
     {
+        if (!IsKeptWidth(widthMinusOverlap))
+            return new(0.0 - track.NudgeDistance, 0, null); // 0 - x: no "-0" in the file
         var (pass, nudge) = Split(track, widthMinusOverlap);
-        Keep(track, mirror - pass, 0.0 - nudge, widthMinusOverlap); // 0 - x: no "-0" in the file
+        return Keep(mirror - pass, 0.0 - nudge, widthMinusOverlap); // 0 - x: no "-0" in the file
     }
 
     /// <summary>How near a whole number of passes the number must be to be taken as one (m).</summary>
@@ -96,11 +120,11 @@ public static class TrackPassPosition
     /// </summary>
     public static double CountedWidth(Track track, double widthInUse, IEnumerable<double> implementWidths)
     {
-        if (track.PassWidth > MinWidth) return track.PassWidth;
-        if (WholePasses(track.NudgeDistance, widthInUse)) return widthInUse;
+        if (IsKeptWidth(track.PassWidth)) return track.PassWidth;
+        if (IsKeptWidth(widthInUse) && WholePasses(track.NudgeDistance, widthInUse)) return widthInUse;
         double found = 0;
         foreach (double width in implementWidths)
-            if (width > found && WholePasses(track.NudgeDistance, width)) found = width;
+            if (width > found && IsKeptWidth(width) && WholePasses(track.NudgeDistance, width)) found = width;
         return found;
     }
 

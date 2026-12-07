@@ -512,9 +512,10 @@ public partial class GeoJsonFieldService
             [FieldPropertyKeys.IsVisible] = track.IsVisible,
         };
         // the width nudgeDistance was counted in, when known (fork only: TrackPassPosition)
-        if (track.PassWidth > 0) props[FieldPropertyKeys.PassWidth] = track.PassWidth;
+        if (TrackPassPosition.IsKeptWidth(track.PassWidth)) props[FieldPropertyKeys.PassWidth] = track.PassWidth;
         // and the nudge in it (TrackPassPosition: one number cannot hold a nudge of half a pass or more)
-        if (track.PassWidth > 0 && track.Nudge is double nudge && double.IsFinite(nudge)) props[FieldPropertyKeys.Nudge] = nudge;
+        if (TrackPassPosition.IsKeptWidth(track.PassWidth) && track.Nudge is double nudge && TrackPassPosition.IsKeptNudge(nudge))
+            props[FieldPropertyKeys.Nudge] = nudge;
         return new GeoJsonFeature
         {
             Geometry = new GeoJsonGeometry
@@ -672,6 +673,13 @@ public partial class GeoJsonFieldService
         if (trackType == TrackType.ABLine && points.Count == 2)
             points = Models.Track.Track.LengthenShortABLine(points, storedHeading);
 
+        // The width the number was counted in, and the nudge beside it only with that width (they are written together):
+        // a nudge with no width, kept, would be put to a width worked out later. Each is read as it is written
+        // (TrackPassPosition.IsKeptWidth, IsKeptNudge: 1e9999 reads as infinity and is not kept).
+        double passWidth = GetDoubleProp(feature, FieldPropertyKeys.PassWidth) is double pw && TrackPassPosition.IsKeptWidth(pw) ? pw : 0;
+        double? nudge = passWidth > 0 && HasProp(feature, FieldPropertyKeys.Nudge)
+            && GetDoubleProp(feature, FieldPropertyKeys.Nudge) is double nd && TrackPassPosition.IsKeptNudge(nd) ? nd : null;
+
         return new Models.Track.Track
         {
             Name = GetStringProp(feature, FieldPropertyKeys.Name) ?? string.Empty,
@@ -680,9 +688,8 @@ public partial class GeoJsonFieldService
             IsClosed = GetBoolProp(feature, FieldPropertyKeys.IsClosed),
             NoPassOffset = GetBoolProp(feature, FieldPropertyKeys.NoPassOffset),
             NudgeDistance = GetDoubleProp(feature, FieldPropertyKeys.NudgeDistance),
-            PassWidth = GetDoubleProp(feature, FieldPropertyKeys.PassWidth) is double pw and > 0 and < 1000 ? pw : 0,
-            Nudge = HasProp(feature, FieldPropertyKeys.Nudge) && GetDoubleProp(feature, FieldPropertyKeys.Nudge) is double nd
-                && double.IsFinite(nd) && Math.Abs(nd) < 1000 ? nd : null,
+            PassWidth = passWidth,
+            Nudge = nudge,
             IsVisible = GetBoolPropDefault(feature, FieldPropertyKeys.IsVisible, true),
             UnknownProperties = Unknown(feature, TrackKeys),
         };
