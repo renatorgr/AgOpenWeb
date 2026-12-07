@@ -150,6 +150,12 @@ public static class BackendServices
         // Each implement's own headland in a field (fork only): the field's files hold the one in use
         services.AddSingleton<AgOpenWeb.Services.Headland.PerImplementService>();
 
+        // A line chosen with a nudge nobody may have made is asked about (fork only): given the two parts of the state
+        // it watches, not the whole application state (ThreadingModelTests).
+        services.AddSingleton(sp => ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Track.LineNudgeQuestionService>(
+            sp, sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>().Field,
+            sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>().UI));
+
         // Tool position service (for trailing implements)
         services.AddSingleton<IToolPositionService, ToolPositionService>();
 
