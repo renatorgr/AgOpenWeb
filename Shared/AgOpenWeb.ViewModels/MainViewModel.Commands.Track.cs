@@ -1760,7 +1760,7 @@ public partial class MainViewModel
         // The pair goes to the pipeline with the re-pushed track (SetActiveTrack); the cycle's next snapshot
         // mirrors it. Seeded from State.Guidance only when it is this track's: else the sync reads the swapped NudgeDistance.
         int mirror = track.NoPassOffset ? 0 : -1;
-        double width = track.PassWidth > TrackPassPosition.MinWidth ? track.PassWidth : ConfigStore.ActualToolWidth - ConfigStore.Tool.Overlap;
+        double width = TrackPassPosition.IsKeptWidth(track.PassWidth) ? track.PassWidth : ConfigStore.ActualToolWidth - ConfigStore.Tool.Overlap;
         bool isActive = track == SelectedTrack;
         if (isActive && ReferenceEquals(State.Guidance.ActiveTrack, track))
         {

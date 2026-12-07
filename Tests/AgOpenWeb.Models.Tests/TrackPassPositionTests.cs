@@ -117,6 +117,10 @@ public class TrackPassPositionTests
         Assert.That(TrackPassPosition.CountedWidth(Line(0, 0), 2.956, CoutoImplements), Is.EqualTo(0), "pass 0, no nudge: any width");
         Assert.That(TrackPassPosition.CountedWidth(Line(96, 0), 2.956, Array.Empty<double>()), Is.EqualTo(0), "no other implement");
         Assert.That(TrackPassPosition.CountedWidth(Line(96, 0), 0, new double[] { 0, double.NaN }), Is.EqualTo(0), "no widths");
+        // Sourcery on fork #619: only a width the field file keeps (IsKeptWidth) is given to a track
+        Assert.That(TrackPassPosition.CountedWidth(Line(2400, 1500), 1200, new double[] { 1200 }), Is.EqualTo(0), "widths not kept");
+        Assert.That(TrackPassPosition.CountedWidth(Line(32 * 2.956, 1500), 2.956, CoutoImplements), Is.EqualTo(2.956),
+            "a width not kept on the track is worked out again");
     }
 
     [Test]
@@ -178,6 +182,7 @@ public class TrackPassPositionTests
 
     [TestCase(0.0)]
     [TestCase(0.05)]   // under MinWidth: no implement set up
+    [TestCase(1500.0)] // a width not kept (MaxKept): a number typed wrong
     public void A_and_B_swapped_with_no_width_mirror_the_distance_and_keep_no_nudge(double width)
     {
         // Sourcery on fork #615 and #619. A track with no width kept, swapped with no implement set up: the number is mirrored as a distance, with no
