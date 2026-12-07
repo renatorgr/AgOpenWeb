@@ -1360,6 +1360,11 @@ AgShare stores outlines only, and a hole it brings new is drive-through; fork on
 controller's section control (#312) is not hidden.
 **In this fork they are on** (`FeatureSwitches.Default` is `All`, which leaves the U-turn planner off, as official): the sprayer and seed drill modules' own
 pages are web cards. At a sync keep the fork's default and its test.
+With `planner` switched on, two of the fork's AutoSteer guards stand aside (Renato, 7 Dec 2026): the U-turn obstacle ahead
+with no turn before it (`ObstacleAheadWithoutTurn`) and the line joined in the headland that runs out of the field
+(`LineAheadLeavesField`), both in `GpsPipelineService` behind `_uTurnStep.Planner == null`: they judge this method's turns
+and crop, and stopped the planner's own tests (`PlannedTurnTests`, G08 and Tapada da Casa). Which fork guards stay on top
+of the planner is decided when official switches it on for everyone (its step 2.7): stop and ask Renato then.
 
 ## The Fork Extras page
 File / Application Menu › *Fork Extras* (`js/fork-extras.js`, `css/fork-extras.css`; fork only) switches some of the
