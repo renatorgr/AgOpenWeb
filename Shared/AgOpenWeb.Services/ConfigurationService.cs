@@ -42,6 +42,12 @@ public class ConfigurationService(
     /// </summary>
     public ProfileLoadProbe? LastRecovery { get; private set; }
 
+    /// <inheritdoc/>
+    public bool LastToolProfileNotRead { get; private set; }
+
+    /// <inheritdoc/>
+    public bool LastToolSettingsFromVehicle { get; private set; }
+
     #region Profile Management
 
     public IReadOnlyList<string> GetAvailableProfiles()
@@ -159,6 +165,8 @@ public class ConfigurationService(
         // can record it for the startup recovery prompt after the load.
         var probe = ProbeProfiles(vehicleName, toolName);
         Store.ProfileMigrationNote = null;
+        LastToolProfileNotRead = false;
+        LastToolSettingsFromVehicle = false;
 
         // profileService.Load transparently recovers from the .bak
         // last-known-good copy when the primary v2 file is damaged.
@@ -171,8 +179,9 @@ public class ConfigurationService(
         // Tool side is best-effort: a matching tool file may not exist yet
         // (pre-#346 user, no migration run, fresh install with no tool yet).
         // Failure leaves the tool/sections sub-store as the v1 reader (or
-        // CreateDefaultProfile path) populated it.
-        toolProfileService.Load(toolName, Store);
+        // CreateDefaultProfile path) populated it. Kept, for the picker to say so.
+        LastToolProfileNotRead = !toolProfileService.Load(toolName, Store);
+        LastToolSettingsFromVehicle = LastToolProfileNotRead && profileService.LastLoadCarriedTool;
 
         // A vehicle file from before the hitch moved to the vehicle loads with no hitch (NaN); a
         // format-2 tool loaded with it filled it in (HitchMigration). With no tool file to take it
