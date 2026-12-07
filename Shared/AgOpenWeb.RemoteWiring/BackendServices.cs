@@ -2,6 +2,7 @@
 // Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+using AgOpenWeb.Models;
 using AgOpenWeb.Models.Pipeline;
 using AgOpenWeb.Services;
 using AgOpenWeb.Services.AutoSteer;
@@ -122,6 +123,9 @@ public static class BackendServices
         services.AddSingleton<YouTurnGuidanceService>();
         services.AddSingleton<YouTurnPathingService>();
         services.AddSingleton<YouTurnStateMachine>();
+        // The search planner (Plans/UTURN_PLANNER_BUILD_PLAN.md, Phase 2), only when it is switched on
+        // (AGOPENWEB_FEATURES=planner): the GPS pipeline takes it then, and plans as before without it.
+        if (FeatureSwitches.UTurnPlanner) services.AddSingleton<TurnPlannerService>();
 
         // Low obstacles (a ditch): an obstacle's level, and whether the implement passes over them (fork only)
         // It is given the open field only, not the whole application state (ThreadingModelTests).

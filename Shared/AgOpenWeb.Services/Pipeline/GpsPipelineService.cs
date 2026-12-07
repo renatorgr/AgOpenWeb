@@ -255,6 +255,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         ILogger<GpsPipelineService> logger,
         ConfigurationStore configStore,
         IPositionEstimator? positionEstimator = null,
+        TurnPlannerService? turnPlanner = null,
         Track.GoAroundPasses? goAround = null)
     {
         _gpsService = gpsService;
@@ -269,7 +270,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
         _autoSteerService = autoSteerService;
         _guidance = new GuidanceStep(configStore, trackGuidanceService, youTurnGuidanceService, autoSteerService, logger,
             audioService, _goAround); // fork only: its alarms, and the bent passes shared with the planner
-        _uTurnStep = new UTurnStep(youTurnStateMachine, audioService, configStore, _isPointCovered, logger);
+        // The search planner is given only when it is switched on (BackendServices registers it then).
+        _uTurnStep = new UTurnStep(youTurnStateMachine, audioService, configStore, _isPointCovered, logger,
+            turnPlanner is null ? null : new UTurnPlannerLink(turnPlanner, configStore, _isPointCovered));
         _youTurnStateMachine = youTurnStateMachine; // fork only
         _headlandWay = new HeadlandWayStep(youTurnStateMachine, logger); // fork only
         _prepareHeadlandWay = PrepareHeadlandWay; // one delegate: the cycle makes none (Sourcery on fork #412)
@@ -529,6 +532,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
     // ══════════════════════════════════════════════════════════════════════
 
     public bool IsAutoSteerEngaged { get { lock (_stateLock) return _autoSteerEngaged; } }
+    /// <summary>The search planner's link (UTurnStep); null with the planner switched off.</summary>
+    internal UTurnPlannerLink? PlannerLink => _uTurnStep.Planner;
+
     /// <summary>The U-turn's working state, for tests that set a turn up (UTurnStep).</summary>
     internal YouTurnWorkingState YouTurnWorking => _uTurnStep.Working;
     /// <summary>The guidance step, for tests that read its working state or steering memory.</summary>

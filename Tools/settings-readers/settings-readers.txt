@@ -1307,6 +1307,8 @@ tool.defaultSectionWidth
   app      PerImplementService.Offer  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      PgnBuilder.BuildSectionDimensionsPgn  (via ToolConfig.GetSectionWidth)
   app      PgnBuilder.BuildSectionDimensionsPgn  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
+  app      PlannerInputsFromApp.Build  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      PlannerInputsFromApp.Build  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth > VehicleToolLimits.Check)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via VehicleToolLimits.ImplementWidthAfter > VehicleToolLimits.Check)
   app      RenderPose.OnRenderPullTick  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
@@ -1320,6 +1322,8 @@ tool.defaultSectionWidth
   app      ToolProfilePassWidths.Read  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      TramLineService.DetectTramWheels  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      TramLineService.DetectTramWheels  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      UTurnPlannerLink.KeyOf  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      UTurnPlannerLink.KeyOf  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      UTurnStep.OnTrack  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      UTurnStep.OnTrack  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      YouTurnCreationService (initializer)  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
@@ -1640,6 +1644,8 @@ tool.numSections
   app      PerImplementService.Offer  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      PerImplementService.Offer  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      PgnBuilder.BuildSectionDimensionsPgn  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
+  app      PlannerInputsFromApp.Build  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
+  app      PlannerInputsFromApp.Build  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth > VehicleToolLimits.Check)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via VehicleToolLimits.ImplementWidthAfter > VehicleToolLimits.Check)
   app      RenderPose.OnRenderPullTick  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
@@ -1651,6 +1657,8 @@ tool.numSections
   app      ToolProfilePassWidths.Read  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      TramLineService.DetectTramWheels  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      TramLineService.DetectTramWheels  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      UTurnPlannerLink.KeyOf  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
+  app      UTurnPlannerLink.KeyOf  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      UTurnStep.OnTrack  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      UTurnStep.OnTrack  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      YouTurnCreationService (initializer)  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
@@ -1833,8 +1841,10 @@ tool.overlap
   app      MainViewModel.SyncGuidanceStateToPipeline
   app      MainViewModel.TramValueRefused  (via VehicleToolLimits.Check)
   app      PerImplementService.Offer
+  app      PlannerInputsFromApp.Build
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via VehicleToolLimits.Check)
   app      ToolProfilePassWidths.Read
+  app      UTurnPlannerLink.KeyOf
   app      UTurnStep.OnTrack
   app      YouTurnCreationService.BuildCreationInput
   app      YouTurnCreationService.ManualArcPathFor
@@ -1893,8 +1903,10 @@ tool.overlapSide
   app      MainViewModel.SyncGuidanceStateToPipeline
   app      MainViewModel.TramValueRefused  (via VehicleToolLimits.Check)
   app      PerImplementService.Offer
+  app      PlannerInputsFromApp.Build
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via VehicleToolLimits.Check)
   app      ToolProfilePassWidths.Read
+  app      UTurnPlannerLink.KeyOf
   app      UTurnStep.OnTrack
   app      YouTurnCreationService.BuildCreationInput
   app      YouTurnCreationService.ManualArcPathFor
@@ -2037,12 +2049,14 @@ tool.sectionWidth
   app      PassEnds.RigSides  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      PerImplementService.Offer  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      PgnBuilder.BuildSectionDimensionsPgn  (via ToolConfig.GetSectionWidth)
+  app      PlannerInputsFromApp.Build  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth > VehicleToolLimits.Check)
   app      RenderPose.OnRenderPullTick  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      SectionControlService.RecalculateSectionPositions  (via ToolConfig.GetSectionWidth)
   app      SprayerService.OnUdpDataReceived  (via ToolConfig.GetSectionWidth)
   app      ToolProfilePassWidths.Read  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      TramLineService.DetectTramWheels  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      UTurnPlannerLink.KeyOf  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      UTurnStep.OnTrack  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      YouTurnCreationService (initializer)  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      YouTurnCreationService.BuildCreationInput  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
@@ -2325,6 +2339,8 @@ uturn.distanceFromBoundary
   app      GpsPipelineService.UpdateHeadlandWay
   app      GuidanceStep.CheckUTurnSpeed
   app      PerImplementService.Offer
+  app      PlannerInputsFromApp.Build
+  app      UTurnPlannerLink.KeyOf
   app      UTurnStep.GetOrComputeSyntheticHeadland
   app      UTurnStep.OpeningTurnRoom
   app      YouTurnCreationService.BuildCreationInput
@@ -2449,6 +2465,8 @@ uturn.radius
   app      MainViewModel.RecalculateDubinsPreview
   app      MainViewModel.StartDrivingRecordedPath
   app      PerImplementService.Offer
+  app      PlannerInputsFromApp.Build
+  app      UTurnPlannerLink.KeyOf
   app      YouTurnCreationService.BuildCreationInput
   app      YouTurnCreationService.CreateTurnPathFor
   app      YouTurnCreationService.EntryWay

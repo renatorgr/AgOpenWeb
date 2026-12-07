@@ -1353,11 +1353,12 @@ are built but switched off (`FeatureSwitches` in `AgOpenWeb.Models`, `Default` n
 the VT service (no terminal, no gateway browsing) and refuses `vt.*`, `webcard.*`, `agshare.*` and the
 `conn.agShare*` settings; the page starts with them hidden (`fs-no-*` classes on the body, `css/base.css`)
 and the Hello frame's feature byte shows the ones the host runs. Settings made for them are kept.
-`AGOPENWEB_FEATURES=vt,webcards,agshare` (or `all`) turns them on for development. An AgShare re-download keeps
-what the operator chose for a hole that is still where the field has one (`FieldFileWriter.SameHole`; AgShare stores
-outlines only, and a hole it brings new is drive-through; fork only). The ISOBUS task
+`AGOPENWEB_FEATURES=vt,webcards,agshare` (or `all`) turns them on for development. `planner` (not in `all`)
+switches the U-turn to the search planner being wired in (`Plans/UTURN_PLANNER_BUILD_PLAN.md`, Phase 2). An AgShare
+re-download keeps what the operator chose for a hole that is still where the field has one (`FieldFileWriter.SameHole`;
+AgShare stores outlines only, and a hole it brings new is drive-through; fork only). The ISOBUS task
 controller's section control (#312) is not hidden.
-**In this fork they are on** (`FeatureSwitches.Default` is `All`): the sprayer and seed drill modules' own
+**In this fork they are on** (`FeatureSwitches.Default` is `All`, which leaves the U-turn planner off, as official): the sprayer and seed drill modules' own
 pages are web cards. At a sync keep the fork's default and its test.
 
 ## The Fork Extras page
