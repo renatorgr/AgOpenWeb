@@ -80,10 +80,13 @@ public class ImplementRollGaugeTests
     public void The_roll_is_sent_with_no_pose_too()
     {
         TickDto t = Tick(1.25);
+        byte[] f = WireCodec.EncodeTick(t);
         Assert.Multiple(() =>
         {
             Assert.That(t.ImplementPose, Is.Null);
             Assert.That(t.ImplementRollDeg, Is.EqualTo(1.25));
+            Assert.That(BitConverter.ToSingle(f, f.Length - 4), Is.EqualTo(1.25f), "in the frame, with no pose before it");
+            Assert.That(RunTransport(f), Is.EqualTo("roll=1.25 pose=none"), "and read so by the page");
         });
     }
 
@@ -113,11 +116,12 @@ public class ImplementRollGaugeTests
             tick = { roll: -0.5 }; renderRoll(); show();
             """);
         Assert.That(r, Is.EqualTo(string.Join("|",
-            "tractor 1.5 rotate(1.50 100 40) implement none",
-            "tractor 1.5 rotate(1.50 100 40) implement inline -2.3 rotate(-2.34 100 40)",
-            "tractor -0.5 rotate(-0.50 100 40) implement inline 4.1 rotate(4.06 100 40)",
-            "tractor -0.5 rotate(-0.50 100 40) implement none",
-            "tractor -0.5 rotate(-0.50 100 40) implement none") + "|"));
+            "tractor 1.5 rotate(1.50 100 40) implement none corner laid out 1",
+            "tractor 1.5 rotate(1.50 100 40) implement inline -2.3 rotate(-2.34 100 40) corner laid out 2",
+            "tractor -0.5 rotate(-0.50 100 40) implement inline 4.1 rotate(4.06 100 40) corner laid out 2",
+            "tractor -0.5 rotate(-0.50 100 40) implement none corner laid out 3",
+            "tractor -0.5 rotate(-0.50 100 40) implement none corner laid out 3") + "|"),
+            "the corner laid out again each time the implement's parts show or hide (a side card over them), not every tick");
     }
 
     [Test]
@@ -204,13 +208,15 @@ public class ImplementRollGaugeTests
               return els.get(id);
             } };
             const out = v => process.stdout.write(String(v));
+            let corners = 0;
+            function placeCorner() { corners++; }
             const show = () => {
               const b = document.getElementById('roll-bar'), d = document.getElementById('roll-deg');
               const bi = document.getElementById('roll-bar-impl'), di = document.getElementById('roll-deg-impl');
               const shown = bi.getAttribute('display') === 'inline';
               if (shown !== (di.getAttribute('display') === 'inline')) out('the bar and the value differ ');
               out('tractor ' + d.textContent + ' ' + b.getAttribute('transform') + ' implement '
-                + (shown ? 'inline ' + di.textContent + ' ' + bi.getAttribute('transform') : 'none') + '|');
+                + (shown ? 'inline ' + di.textContent + ' ' + bi.getAttribute('transform') : 'none') + ' corner laid out ' + corners + '|');
             };
 
             """);
@@ -225,7 +231,9 @@ public class ImplementRollGaugeTests
         File.WriteAllText(path, script);
         try
         {
-            var start = new ProcessStartInfo("node", path) { RedirectStandardOutput = true, RedirectStandardError = true };
+            // The path as one argument, so a temporary folder with spaces in its name is one too (Sourcery on fork #648).
+            var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, RedirectStandardError = true };
+            start.ArgumentList.Add(path);
             Process p;
             try { p = Process.Start(start)!; }
             catch (System.ComponentModel.Win32Exception) { Assert.Ignore("node is not installed"); throw; }

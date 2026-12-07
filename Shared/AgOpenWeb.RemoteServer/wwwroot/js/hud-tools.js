@@ -10,7 +10,8 @@ const rollDeg = document.getElementById('roll-deg');
 // A GPS on a trailed implement (fork only, Network IO › Implement GPS): its roll on the same gauge, a thinner orange bar
 // over the tractor's green one and its value under them, smaller and orange; hidden while its GPS is not heard (the
 // host sends NaN then). Hidden with the display attribute: placeCorner measures the gauge's parts and leaves out the
-// ones with no width.
+// ones with no width, so it lays the corner out again when they show or hide (a side card open over them was measured
+// without them: Sourcery on fork #648).
 const rollBarImpl = document.getElementById('roll-bar-impl');
 const rollDegImpl = document.getElementById('roll-deg-impl');
 let rollImplShown = null;
@@ -24,6 +25,7 @@ function renderRoll() {
     rollImplShown = show;
     rollBarImpl.setAttribute('display', show ? 'inline' : 'none');
     rollDegImpl.setAttribute('display', show ? 'inline' : 'none');
+    if (typeof placeCorner === 'function') placeCorner();
   }
   if (show && rollBarImpl && rollDegImpl) {
     rollBarImpl.setAttribute('transform', 'rotate(' + ri.toFixed(2) + ' 100 40)');

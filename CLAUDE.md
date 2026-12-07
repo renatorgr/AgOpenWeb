@@ -448,7 +448,8 @@ roll as used, after its zero (`ImplementRollDeg`, f32, + right side down, NaN wh
 `ImplementPose`, read by the page only when the frame has it: `RemoteServerHost.ImplementRollProvider`, wired in
 `RemoteServerWiring`). The gauge (`#rollgauge` in `index.html`, `renderRoll` in `js/hud-tools.js`) draws it as a thinner
 orange bar over the tractor's green one and its value under them, smaller and orange (`roll-bar-impl`, `roll-deg-impl`,
-hidden by their `display` attribute, so `placeCorner` leaves them out while hidden). Drawing only. Tests:
+hidden by their `display` attribute, so `placeCorner` leaves them out while hidden, and is run again when they show or
+hide: a side card open over the gauge was measured without them, Sourcery on fork #648). Drawing only. Tests:
 `ImplementRollGaugeTests` (RemoteServer: the frame, `transport.js` and `renderRoll` run in node).
 
 **The implement board's WORK input** (30 Nov 2026): a trailed drill moves differently in work (wheels off the ground)
