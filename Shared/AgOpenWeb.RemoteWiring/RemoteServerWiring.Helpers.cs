@@ -708,11 +708,14 @@ public static partial class RemoteServerWiring
                 configService.SaveAppSettings();
                 return;
             case "app.bugReport": // arg = title \t description \t 1 to include the field's background image
+                                  //       \t 1 to add the day's logs not sent yet (a report for Renato, fork only)
             {
                 var t = arg.Split('\t');
                 var title = t.ElementAtOrDefault(0) ?? "";
                 var desc = t.ElementAtOrDefault(1) ?? "";
                 var withBackground = t.ElementAtOrDefault(2) == "1";
+                var dayLogs = t.ElementAtOrDefault(3) == "1" && store.ForkExtras.IsOn(AgOpenWeb.Models.ForkExtra.DayLogs)
+                    ? services.GetService<AgOpenWeb.Services.Logging.DayLogService>() : null;
                 var state = services.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>();
                 state.BugReportStatus = "Creating bug report…";
                 BugReportRemote.NewReport(null);
@@ -762,7 +765,8 @@ public static partial class RemoteServerWiring
                         catch { /* the dump is written without it */ }
                         zip = AgOpenWeb.Services.DebugDumpService.WriteDump(snap,
                             additionalNotes: notes, outputDirectory: dir, filePrefix: "bugreport_" + slug,
-                            activeJobTaskName: job?.Task, includeBackgroundImage: withBackground, deviceInfo: device);
+                            activeJobTaskName: job?.Task, includeBackgroundImage: withBackground, deviceInfo: device,
+                            moreParts: dayLogs == null ? null : dayLogs.AddToReport);
                         status = "Saved: " + zip;
                     }
                     catch (Exception ex) { status = "Error: " + ex.Message; }

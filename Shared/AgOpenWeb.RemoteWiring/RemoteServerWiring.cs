@@ -31,7 +31,10 @@ public static partial class RemoteServerWiring
         // this dispatcher (this backend's; let go when it stops).
         AgShareRemote.Ui = dispatcher;
 
-        // Send Report: the outbox retries reports queued while offline, from now on.
+        // Send Report: the outbox retries reports queued while offline, from now on. A report sent moves the whole day's
+        // logs on past what it held (fork only), set first: the outbox's first send goes at once.
+        BugReportRemote.ReportSent = services.GetService<AgOpenWeb.Services.Logging.DayLogService>() is { } dayLogs
+            ? dayLogs.MarkSent : null;
         BugReportRemote.Start(services.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>(), dispatcher,
             services.GetService<AgOpenWeb.Services.Network.INetworkWatcher>());
 

@@ -13,7 +13,7 @@ const FX = { VT: 1, WEB_CARDS: 2, AGSHARE: 4, FIELD_CARD: 8, RATE: 16, FIELD_LEF
   OBSTACLES: 16384, UTURN_EXTRAS: 32768, FIELD_TOOLS: 65536,
   STEER_TESTS: 131072, MAP_DRAWINGS: 262144, BUG_REPORT: 524288, SIM_BUTTON: 1048576,
   CAMERA_PAD: 2097152, BAR_BUTTONS: 4194304, PER_IMPLEMENT: 8388608, FIELD_CARD_LOOK: 16777216,
-  UTURN_PLANNER: 33554432 };
+  UTURN_PLANNER: 33554432, DAY_LOGS: 67108864 };
 const FORK_EXTRAS = [
   { key: 'fieldCard', bit: FX.FIELD_CARD, name: tr('Field card beside the buttons'),
     on: tr('The field data card opens beside the buttons on the right, clear of the map ahead of the tractor.'),
@@ -61,6 +61,9 @@ const FORK_EXTRAS = [
   { key: 'bugReport', bit: FX.BUG_REPORT, name: tr('Bug report: screenshot, field image, send to Renato'),
     on: tr('Take Screenshot, the field\'s background image left out unless ticked, and the choice to send the report to Renato: an issue on his GitHub, the zip kept where only he can open it.'),
     off: tr('No screenshot button, the background image always in, and Send Report to the official maintainers.') },
+  { key: 'dayLogs', bit: FX.DAY_LOGS, name: tr('Whole day\'s logs kept, and sent with a report to Renato'),
+    on: tr('Every GPS position and every line of the app\'s log are kept on this computer, a file a day in the DayLogs folder (2 GB at most, the oldest days deleted first). A report sent to Renato takes everything written since the last one sent, the implement\'s GPS too: send one at the end of each job and it has the whole job.'),
+    off: tr('Nothing is kept: a report has the last 5 minutes of GPS positions and the last lines of the log.') },
   { key: 'uTurnSkipPerField', bit: FX.SKIP_PER_FIELD, name: tr('U-turn skip kept per field'),
     on: tr('Each field keeps its own U-turn skip mode and rows, also after AgOpenWeb is closed; a field with none opens in Normal.'),
     off: tr('The choice is kept until AgOpenWeb closes, and the next field opened gets the last one used.') },
