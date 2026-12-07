@@ -161,6 +161,13 @@ public enum ForkExtra : uint
     /// planner when it is made (<see cref="PlannerAtStart"/>).
     /// </summary>
     UTurnPlanner = 33554432,
+    /// <summary>
+    /// The whole day's logs kept on this computer (<c>DayLogService</c>): every GPS cycle as a bug report's
+    /// <c>gps_data_log.csv</c> has it and every line of the app's log, a file each per day in <c>DayLogs/</c>, and a
+    /// report to Renato carries what was written since the last one sent, with the implement's GPS. Off, as official:
+    /// nothing written, and a report has the last 5 minutes of the GPS cycle and the log's last lines kept in memory.
+    /// </summary>
+    DayLogs = 67108864,
 }
 
 /// <summary>One extra on the page: its bit, the key it is saved and sent under, and its name.</summary>
@@ -197,6 +204,7 @@ public static class ForkExtras
             OnlyWithAutoSteerOff: true),
         new ForkExtraInfo(ForkExtra.MapDrawings, "mapDrawings", "Map drawings: implement pictures, colours, texture, wheels and lights"),
         new ForkExtraInfo(ForkExtra.BugReport, "bugReport", "Bug report: screenshot, field image, send to Renato"),
+        new ForkExtraInfo(ForkExtra.DayLogs, "dayLogs", "Whole day's logs kept, and sent with a report to Renato"),
         new ForkExtraInfo(ForkExtra.UTurnSkipPerField, "uTurnSkipPerField", "U-turn skip kept per field"),
         new ForkExtraInfo(ForkExtra.PerImplement, "perImplement", "Headland, U-turn skip and line kept per implement"),
         new ForkExtraInfo(ForkExtra.SimButtonOnlyWhileSimulatorOn, "simButton", "SIM button on the map only while the simulator is on"),

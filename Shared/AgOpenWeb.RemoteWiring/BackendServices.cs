@@ -218,6 +218,14 @@ public static class BackendServices
             sp.GetService<IConfigurationService>(),
             sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()));
 
+        // The whole day's logs on the disk, every GPS cycle and every line of the app's log, for a report to Renato at
+        // the end of a job (fork only; Fork Extras › Whole day's logs).
+        services.AddSingleton(sp => new AgOpenWeb.Services.Logging.DayLogService(
+            AgOpenWeb.Services.Logging.GpsDataRecorder.Instance,
+            AgOpenWeb.Services.Logging.LogStore.Instance,
+            sp.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>(),
+            sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()));
+
         return services;
     }
 

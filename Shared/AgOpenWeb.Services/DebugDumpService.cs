@@ -208,6 +208,8 @@ public class DebugDumpService
     /// the screenshot, notes and attachments. Reads only the disk and the snapshot: any thread.
     /// With <paramref name="includeBackgroundImage"/> off the field's background image (it can be
     /// 10 MB or more, and is rarely what a bug is about) is left out and a note says so.
+    /// <paramref name="moreParts"/> adds entries of its own after the attachments (the whole day's logs, fork only:
+    /// <c>DayLogService.AddToReport</c>); one that throws leaves the rest of the report as it is, with a note.
     /// Returns the path to the created zip file.
     /// </summary>
     public static string WriteDump(
@@ -219,7 +221,8 @@ public class DebugDumpService
         IReadOnlyList<string>? userAttachments = null,
         string? activeJobTaskName = null,
         bool includeBackgroundImage = true,
-        string? deviceInfo = null)
+        string? deviceInfo = null,
+        Action<ZipArchive>? moreParts = null)
     {
         var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
         var dumpDir = outputDirectory
@@ -336,6 +339,13 @@ public class DebugDumpService
                     AddTextEntry(archive, $"attachments/{Path.GetFileName(filePath)}_error.txt", ex.ToString());
                 }
             }
+        }
+
+        // 11. What the caller adds (fork only: the whole day's logs).
+        if (moreParts != null)
+        {
+            try { moreParts(archive); }
+            catch (Exception ex) { AddTextEntry(archive, "more_parts_error.txt", ex.ToString()); }
         }
 
         return zipPath;
@@ -608,8 +618,8 @@ public class DebugDumpService
         var entries = LogStore.Instance.GetSnapshot();
         foreach (var entry in entries)
         {
-            sb.AppendLine(CultureInfo.InvariantCulture,
-                $"[{entry.Timestamp:HH:mm:ss.fff}] [{entry.Level}] {entry.Category}: {entry.Message}");
+            entry.AppendTo(sb);
+            sb.AppendLine();
         }
         return sb.ToString();
     }

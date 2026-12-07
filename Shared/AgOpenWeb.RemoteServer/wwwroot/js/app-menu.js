@@ -401,5 +401,7 @@ document.getElementById('br-submit').addEventListener('pointerdown', e => {
   const bg = !extraOn(FX.BUG_REPORT) || document.getElementById('br-bgimage').checked ? '1' : '0';
   document.getElementById('br-status').textContent = tr('Creating bug report…');
   sendClientDiag(); // this browser's GPU and frame rate as they are now, into the dump
-  transport.send('app.bugReport|' + brOne('br-title') + '\t' + desc + '\t' + bg);
+  // Fork only: a report for Renato takes the whole day's logs not sent yet (Fork Extras › Whole day's logs).
+  const dayLogs = brToNow() === 'fork' && extraOn(FX.DAY_LOGS) ? '1' : '0';
+  transport.send('app.bugReport|' + brOne('br-title') + '\t' + desc + '\t' + bg + '\t' + dayLogs);
 });

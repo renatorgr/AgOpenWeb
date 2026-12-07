@@ -161,6 +161,9 @@ public sealed class WebBackend
         // The calibration history of the vehicle profile in use, after the profiles are loaded (fork only; a rig
         // without it keeps none).
         sp.GetService<Services.Calibration.CalibrationHistoryService>()?.Start();
+        // The whole day's logs (fork only): its writer takes the GPS cycles and the log's lines once a second, the log
+        // from its first line, so where it starts makes no difference. A rig without it writes none.
+        sp.GetService<Services.Logging.DayLogService>()?.Start();
         vm.Start(sp.GetRequiredService<IUdpCommunicationService>().StartAsync());
     }
 
@@ -197,6 +200,8 @@ public sealed class WebBackend
         sp.GetRequiredService<IGpsPipelineService>().Stop();
         sp.GetRequiredService<IAutoSteerService>().Stop();
         sp.GetRequiredService<IBatteryService>().Stop();
+        // Last, so the day's log has what the stop wrote: it writes what is left and closes its files (fork only).
+        sp.GetService<Services.Logging.DayLogService>()?.Stop();
     }
 
     /// <summary>Wire cross-referencing services after the container is built: the

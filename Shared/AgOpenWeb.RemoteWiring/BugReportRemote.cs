@@ -28,6 +28,10 @@ internal static class BugReportRemote
 
     internal static string ReportsDirectory => Path.Combine(AppDataRoot.Documents, "BugReports");
 
+    /// <summary>Fork only: told the path of each report the service took, on the outbox's task (the whole day's logs
+    /// move on past what it held, <c>DayLogService.MarkSent</c>). Set by the wiring with the backend, let go with it.</summary>
+    internal static Action<string>? ReportSent;
+
     /// <summary>
     /// Fork only: Renato's version's own bug report service (Tools/bugreport-worker, src/fork-reports.js,
     /// deployed to his Cloudflare account by .github/workflows/fork-bugreport-deploy.yml). The panel's
@@ -48,6 +52,7 @@ internal static class BugReportRemote
         _state = null;
         _ui = null;
         _current = null;
+        ReportSent = null;
     }
 
     /// <summary>Once per backend, from RemoteServerWiring.Wire.</summary>
@@ -71,6 +76,11 @@ internal static class BugReportRemote
         if (_outbox == null || _state == null) return;
         var a = arg.Split('\t');
         var zip = a.Length > 0 ? a[0] : "";
+        if (endpoint == null && HoldsDayLogs(zip))
+        {   // fork only: the whole day's logs are for Renato's version's own service, never the official maintainers'
+            _state.BugReportSendStatus = "rejected|This report holds the whole day's logs for Renato. Create it again to send it to the official maintainers.";
+            return;
+        }
         try
         {
             _outbox.Enqueue(zip, new BugReportMeta(
@@ -90,6 +100,18 @@ internal static class BugReportRemote
         Kick();
     }
 
+    // Does the report hold the whole day's logs (fork only)? A zip that can't be read is the outbox's to refuse.
+    private static bool HoldsDayLogs(string zip)
+    {
+        try
+        {
+            if (zip != Path.GetFileName(zip)) return false;
+            using var archive = System.IO.Compression.ZipFile.OpenRead(Path.Combine(ReportsDirectory, zip));
+            return archive.GetEntry(AgOpenWeb.Services.Logging.DayLogService.RangesEntry) != null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { return false; }
+    }
+
     /// <summary>A new dump replaces the one the panel shows; its send state starts empty.</summary>
     public static void NewReport(string? zipPath)
     {
@@ -107,6 +129,11 @@ internal static class BugReportRemote
             {
                 foreach (var (zip, r) in await outbox.SendDueAsync(networkChanged: networkChanged).ConfigureAwait(false))
                 {
+                    if (r.Outcome == BugReportOutcome.Sent && ReportSent is { } sent)
+                    {
+                        try { sent(Path.Combine(ReportsDirectory, zip)); }
+                        catch (Exception) { /* the day's logs send it again with the next report */ }
+                    }
                     if (zip != _current) continue;
                     var status = r.Outcome switch
                     {

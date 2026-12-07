@@ -213,27 +213,29 @@ public class GpsDataRecorderTests
         var row = LastDataLineFields(rec);
         Assert.Multiple(() =>
         {
-            Assert.That(header[^6..^1], Is.EqualTo(new[] { "sentence", "sentence_heading", "imu_valid", "reverse", "dual_missing" }));
+            Assert.That(header[^9..^4], Is.EqualTo(new[] { "sentence", "sentence_heading", "imu_valid", "reverse", "dual_missing" }));
             Assert.That(header[26], Is.EqualTo("anti_tangent_guard_fired"), "existing columns keep their positions");
             Assert.That(row.Length, Is.EqualTo(header.Length));
-            Assert.That(row[^6..^1], Is.EqualTo(new[] { "PAOGI", "50.25", "0", "1", "0" }));
+            Assert.That(row[^9..^4], Is.EqualTo(new[] { "PAOGI", "50.25", "0", "1", "0" }));
         });
     }
 
-    /// <summary>The receiver's differential age is the last column: it shows, beside the fix
-    /// quality, whether corrections were reaching the receiver (RTCM forwarding plan).</summary>
+    /// <summary>The receiver's differential age shows, beside the fix quality, whether corrections were reaching the
+    /// receiver (RTCM forwarding plan). After it (fork only) the satellites, the HDOP and the RTK hold: a receiver that
+    /// keeps RTK fixed on corrections up to 10 minutes old still says fix 4 under trees (Renato, 7 Dec 2026).</summary>
     [Test]
-    public void Differential_age_is_the_last_column()
+    public void Differential_age_then_satellites_hdop_and_rtk_hold_end_the_row()
     {
         var rec = new GpsDataRecorder();
-        rec.Record(MakeResult(0, 0, 0, null) with { DifferentialAge = 2.46 });
+        rec.Record(MakeResult(0, 0, 0, null) with { DifferentialAge = 2.46, SatelliteCount = 23, Hdop = 0.71, RtkHoldM = 0.4567 });
 
         var header = rec.ExportCsv().Split('\n')[0].TrimEnd('\r').Split(',');
         var row = LastDataLineFields(rec);
         Assert.Multiple(() =>
         {
-            Assert.That(header[^1], Is.EqualTo("diff_age"));
-            Assert.That(row[^1], Is.EqualTo("2.5"));
+            Assert.That(header[^4..], Is.EqualTo(new[] { "diff_age", "sats", "hdop", "rtk_hold_m" }));
+            Assert.That(row[^4..], Is.EqualTo(new[] { "2.5", "23", "0.71", "0.457" }));
+            Assert.That(row, Has.Length.EqualTo(header.Length));
         });
     }
 
