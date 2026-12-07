@@ -838,11 +838,14 @@ copy had its passes half a pass off its line (official develop the same). Tests:
 `TrackCopierServiceTests` (`..._KeepsABoundaryFollowTrackOnItsLine_...`).
 After Sourcery's review of fork #615 (7 Dec 2026, the copy of official #1022's nudge commit): `Keep`, `Reset` and `Mirror`
 are pure (`TrackPassPosition.Kept`, the three set together by the view model); A and B swapped with no width mirror the
-number as one and keep no nudge; `field.geojson` writes and reads `passWidth` and `nudge` by one rule, under 1000 m
-(`KeptPassWidth`, `KeptNudge`: a nudge of a kilometre was written and dropped on reading). A save between Reset nudge and
-the next cycle writes the old nudge back (it reads the cycle's copy), as for any nudge, and as official develop: not
-changed. Tests: `TrackPassPositionTests` (`..._with_no_width_...`, `The_helpers_...`), `GeoJsonFieldServiceTests`
-(`..._OfAKilometreOrMore_...`).
+distance (a width under `MinWidth` is none, as `Read` counts it) and keep no nudge; what a track keeps, `field.geojson`
+writes and it reads go by one rule (`TrackPassPosition.IsKeptWidth`: over 0.1 m and under 1000 m; `IsKeptNudge`: finite,
+under 1000 m either way; a nudge of a kilometre was written and dropped on reading), and a `nudge` is read only beside
+its `passWidth` (alone, `TrackFile.Load` gave it the width it works out: Sourcery on fork #619). A save between Reset
+nudge and the next cycle writes the old nudge back (it reads the cycle's copy), as for any nudge, and as official
+develop: not changed. Tests: `TrackPassPositionTests` (`..._with_no_width_...`, `The_helpers_...`,
+`What_is_kept_is_what_the_field_file_keeps`), `GeoJsonFieldServiceTests` (`..._OfAKilometreOrMore_...`,
+`Load_ANudgeWithoutItsPassWidth_...`).
 
 **Single guidance service** (`TrackGuidanceService`) handles both Pure Pursuit and Stanley algorithms for all track types. This replaced 4 separate guidance services and reduced ~2,100 lines of duplicated code.
 
