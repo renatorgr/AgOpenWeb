@@ -125,7 +125,18 @@ public static class BackendServices
         services.AddSingleton<YouTurnStateMachine>();
         // The search planner (Plans/UTURN_PLANNER_BUILD_PLAN.md, Phase 2), only when it is switched on
         // (AGOPENWEB_FEATURES=planner): the GPS pipeline takes it then, and plans as before without it.
-        if (FeatureSwitches.UTurnPlanner) services.AddSingleton<TurnPlannerService>();
+        // Fork: or by Fork Extras › U-turns by the new planner, saved in the settings, so it is decided when the pipeline
+        // is made, after the settings are loaded (WebBackend.StartAsync), not here: none (null) when off, and a change
+        // waits for the next start. Its worker is made only with its first question, so nothing runs before.
+        // The choice is made once (UTurnPlannerAtStart), as a planner of none is not kept by the container and is asked
+        // for again by the Fork Extras service.
+        services.AddSingleton(sp => new AgOpenWeb.Services.Extras.UTurnPlannerAtStart(ForkExtras.PlannerAtStart(
+            sp.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>().ForkExtras.Off,
+            System.Environment.GetEnvironmentVariable(FeatureSwitches.EnvironmentVariable))));
+        services.AddSingleton<TurnPlannerService>(sp =>
+            sp.GetRequiredService<AgOpenWeb.Services.Extras.UTurnPlannerAtStart>().On
+                ? ActivatorUtilities.CreateInstance<TurnPlannerService>(sp)
+                : null!);
 
         // Low obstacles (a ditch): an obstacle's level, and whether the implement passes over them (fork only)
         // It is given the open field only, not the whole application state (ThreadingModelTests).

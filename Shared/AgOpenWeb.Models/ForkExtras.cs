@@ -152,6 +152,15 @@ public enum ForkExtra : uint
     /// official: a solid card spaced as before; the setting is hidden and kept. The page only.
     /// </summary>
     FieldCardSeeThrough = 16777216,
+    /// <summary>
+    /// The official app's search U-turn planner (Plans/UTURN_PLANNER_BUILD_PLAN.md, being wired in) makes the U-turns in
+    /// place of the present method, as <c>AGOPENWEB_FEATURES=planner</c> does (<see cref="SwitchedFeature.UTurnPlanner"/>),
+    /// so it can be tried before the official app switches it on for everyone. Two of the fork's AutoSteer guards stand
+    /// aside with it (an obstacle ahead with no turn before it, a line joined in the headland that runs out of the
+    /// field). Off by default, as official; a change takes effect at the next start, as the GPS pipeline is given the
+    /// planner when it is made (<see cref="PlannerAtStart"/>).
+    /// </summary>
+    UTurnPlanner = 33554432,
 }
 
 /// <summary>One extra on the page: its bit, the key it is saved and sent under, and its name.</summary>
@@ -181,6 +190,8 @@ public static class ForkExtras
         new ForkExtraInfo(ForkExtra.Obstacles, "obstacles", "Go around, low obstacles and the obstacle tools",
             OnlyWithAutoSteerOff: true),
         new ForkExtraInfo(ForkExtra.UTurnExtras, "uTurnExtras", "The U-turn tab's extras", OnlyWithAutoSteerOff: true),
+        new ForkExtraInfo(ForkExtra.UTurnPlanner, "uTurnPlanner", "U-turns by the new planner (being built, for testing)",
+            AtNextStart: true, OffByDefault: true),
         new ForkExtraInfo(ForkExtra.FieldTools, "fieldTools", "Field tools: move the field, Along the Passes, unpainted in an area"),
         new ForkExtraInfo(ForkExtra.SteerTests, "steerTests", "Steering tests: Tune steering, Tune on Line, Bench",
             OnlyWithAutoSteerOff: true),
@@ -261,6 +272,15 @@ public static class ForkExtras
 
     /// <summary>What a settings file names on: the extras off by default that are on (not in <paramref name="off"/>).</summary>
     public static List<string> ToSavedOn(ForkExtra off) => ToKeys(OffByDefault & ~off);
+
+    /// <summary>
+    /// Whether a backend started with the extras <paramref name="off"/> plans its U-turns with the search planner: with
+    /// <see cref="ForkExtra.UTurnPlanner"/> on, or with <c>planner</c> in <paramref name="features"/> (the value of
+    /// <c>AGOPENWEB_FEATURES</c>, read afresh: on Android and iOS the process outlives a backend, and
+    /// <see cref="FeatureSwitches.Enabled"/> holds the last one's).
+    /// </summary>
+    public static bool PlannerAtStart(ForkExtra off, string? features) =>
+        (off & ForkExtra.UTurnPlanner) == 0 || (FeatureSwitches.Parse(features) & SwitchedFeature.UTurnPlanner) != 0;
 
     /// <summary>The official app's switched features that <paramref name="off"/> switches off.</summary>
     public static SwitchedFeature FeaturesOff(ForkExtra off) =>

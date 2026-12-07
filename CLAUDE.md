@@ -1365,6 +1365,14 @@ with no turn before it (`ObstacleAheadWithoutTurn`) and the line joined in the h
 (`LineAheadLeavesField`), both in `GpsPipelineService` behind `_uTurnStep.Planner == null`: they judge this method's turns
 and crop, and stopped the planner's own tests (`PlannedTurnTests`, G08 and Tapada da Casa). Which fork guards stay on top
 of the planner is decided when official switches it on for everyone (its step 2.7): stop and ask Renato then.
+Fork Extras › *U-turns by the new planner (being built, for testing)* (`uTurnPlanner`, `ForkExtra.UTurnPlanner`, **off by
+default**, at the next start) switches it on too, without `AGOPENWEB_FEATURES` (Renato, 7 Dec 2026). `BackendServices`
+registers `TurnPlannerService` always, as none (null) unless `UTurnPlannerAtStart` says so: decided once, when the pipeline is
+made after the settings are loaded (`ForkExtras.PlannerAtStart`: the extra on, or `planner` in `AGOPENWEB_FEATURES`, read
+afresh). `ForkExtrasService` takes the same planner and sets the Hello frame's planner bit from it, so the page (`fs-no-planner`,
+the lines of official #1050 copied as they are) shows what the pipeline runs. At a sync keep the fork's registration in place
+of official's `if (FeatureSwitches.UTurnPlanner)`; when official switches the planner on for everyone (2.7) the extra goes.
+Tests: `ForkExtrasTests`, `ForkExtrasServiceTests` (`The_U_turn_planner_changes_at_the_next_start_...`), `BackendServicesTests`.
 
 ## The Fork Extras page
 File / Application Menu › *Fork Extras* (`js/fork-extras.js`, `css/fork-extras.css`; fork only) switches some of the
@@ -1479,6 +1487,9 @@ a bug report's `system_info.txt` names them. **AutoSteer, the section buttons (m
 button and File / Application Menu are never in the list**: what starts or stops the machine stays on the screen, and so
 does the way back to the page. Off, every button shows, as official, and the choice is kept. A tester asked for it
 (his tram lines, 1 Dec 2026).
+*U-turns by the new planner (being built, for testing)* (`uTurnPlanner`, off by default, at the next start): the official
+search U-turn planner in place of the present method (*Features switched off*, above). Its row says when the host runs
+another choice than the page's (`runs`, from the Hello frame), as the virtual terminal's does.
 When the official app takes an extra, its switch goes at that sync. Tests: `ForkExtrasTests` (Models),
 `ForkExtrasServiceTests`, `GoAroundSpeedRigTests` (switched off: no warning, the same steering), `FrontToolCurveTests`
 and `SideStepPipelineTests` (switched off: the wheels of a rear implement on the same lap, and of a move where no S is
