@@ -75,6 +75,14 @@ public interface IConfigurationService
     ProfileLoadProbe? LastRecovery { get; }
 
     /// <summary>
+    /// Whether the most recent <see cref="LoadProfiles"/> could not read its tool profile. The tool is read
+    /// best-effort, so the tool before it stays in the store, its name and its settings: asked for the tool already in
+    /// use, the name alone does not tell (Sourcery on fork #618). False after a load whose vehicle did not read (the
+    /// tool is not tried then).
+    /// </summary>
+    bool LastToolProfileNotRead { get; }
+
+    /// <summary>
     /// Saves the current ConfigurationStore to a vehicle profile and a
     /// tool profile (#346 split).
     /// </summary>

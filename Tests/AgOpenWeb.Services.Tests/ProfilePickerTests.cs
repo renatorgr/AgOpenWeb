@@ -228,11 +228,47 @@ public class ProfilePickerTests
 
         Assert.That(_store.ActiveVehicleProfileName, Is.EqualTo("Vineyard"));
         Assert.That(_store.ActiveToolProfileName, Is.EqualTo("Sprayer"), "the tool before it is still in use");
+        Assert.That(_cfg.LastToolProfileNotRead, Is.True);
         Assert.That(told, Is.EqualTo("The tool profile 'Seed drill' could not be read: 'Sprayer' is still in use"));
         Assert.That(lines, Is.EqualTo(new[]
         {
             "[Profile] profile.load: the tool profile Seed drill could not be read; Vineyard / Sprayer in use (was Puma / Sprayer)",
         }));
+    }
+
+    [Test]
+    public void The_tool_in_use_asked_for_again_and_not_read_is_said_by_the_load_s_own_answer()
+    {
+        // Sourcery on fork #618: asked for the tool already in use, a tool file that does not read leaves that name in
+        // the store, with its settings from before the load, and the name compared said it was loaded.
+        var cfg = Substitute.For<IConfigurationService>();
+        cfg.GetAvailableProfiles().Returns(new[] { "Puma", "Vineyard" });
+        cfg.GetAvailableToolProfiles().Returns(new[] { "Sprayer" });
+        _store.ActiveVehicleProfileName = "Puma";
+        _store.ActiveToolProfileName = "Sprayer";
+        cfg.LoadProfiles("Vineyard", "Sprayer").Returns(_ => { _store.ActiveVehicleProfileName = "Vineyard"; return true; });
+        cfg.LastToolProfileNotRead.Returns(true);
+        var lines = new List<string>();
+
+        var told = ProfilePicker.Apply(_store, cfg, "profile.load", "Vineyard\tSprayer", new ListLogger(lines));
+
+        Assert.That(told, Is.EqualTo("The tool profile 'Sprayer' could not be read: its settings in use are kept"));
+        Assert.That(lines, Is.EqualTo(new[]
+        {
+            "[Profile] profile.load: the tool profile Sprayer could not be read; Vineyard / Sprayer in use (was Puma / Sprayer)",
+        }));
+    }
+
+    [Test]
+    public void A_tool_profile_read_resets_what_the_load_before_said()
+    {
+        _cfg.SaveProfiles("Puma", "Sprayer");
+        File.WriteAllText(Path.Combine(_tools, "Broken.json"), "{ this is not a tool profile");
+        Assume.That(_cfg.LoadProfiles("Puma", "Broken"), Is.True);
+        Assume.That(_cfg.LastToolProfileNotRead, Is.True);
+
+        Assert.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
+        Assert.That(_cfg.LastToolProfileNotRead, Is.False);
     }
 
     [TestCase("Case Puma 180 CVX", true)]

@@ -674,8 +674,10 @@ an earlier visit stayed picked: a hand test set up with the sprayer's boom was d
 started with (6 Dec 2026), and after New the list stayed on the profile before it. Every pair the picker loads is in the
 log (`[Profile] profile.configureTool: Puma 180 / Gaspardo Diretta loaded (was Puma 180 / Barra pulverizador)`), as the
 pair in use after it: a tool profile that does not read leaves the tool before it in use (the tool is read best-effort),
-and the log and the operator say so (Sourcery on fork #598). The wiring's door is `RemoteServerWiring.ApplyProfileCommand`.
-Tests: `VehicleToolHubPageTests`, `ProfilePickerTests` (`A_pair_loaded_by_the_picker_...`, `A_tool_profile_that_does_not_read_...`),
+and the log and the operator say so (Sourcery on fork #598), by the load's own answer (`IConfigurationService.LastToolProfileNotRead`:
+asked for the tool already in use, its name is the one asked for either way; Sourcery on fork #618). The wiring's door is
+`RemoteServerWiring.ApplyProfileCommand`. Tests: `VehicleToolHubPageTests`, `ProfilePickerTests` (`A_pair_loaded_by_the_picker_...`,
+`A_tool_profile_that_does_not_read_...`, `The_tool_in_use_asked_for_again_...`),
 `ProfileCommandLogTests` (ViewModels: through the wiring). Fork only.
 
 ### A recorded path played back, on the map
@@ -2911,7 +2913,11 @@ report made from the window's words is cleared once no test is being done; words
 `onBugReportOpened` in `js/hand-tests.js`; test 62's dump was named as test 61, 6 Dec 2026; after Sourcery's review of
 fork #602: the note typed is saved first and is in the report, the report follows a step that reaches the page after the
 panel opened until Create is pressed, a report counts as made only once the host says `Saved:` after the press, and the
-same words written again keep that; `HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
+same words written again keep that; after Sourcery's review of fork #618: the note in the report is the host's (one line,
+`MaxNote`), a sentence the tester added after the description is kept there as the report follows the step
+(`addedByOperator`), Create pressed while a step, mark or note is on its way waits for its frame, a second at most
+(`holdCreate`, capture phase), and a report is made only by the host's `Saved:` naming its own zip, each press on its own
+(`savedAs`, the slug `app.bugReport` gives the title); `HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
 `WebBackend.StartServices`, owned by the host loop, not the view model) keeps the pack and `results.jsonl` in
 `<data folder>/HandTests/`, writes `[HandTest]` log lines and a bug report's `hand_tests.txt`, and publishes its state
 as one JSON snapshot that `MapBroadcaster` sends as the HandTests frame (type 100, kept clear of the official numbers)

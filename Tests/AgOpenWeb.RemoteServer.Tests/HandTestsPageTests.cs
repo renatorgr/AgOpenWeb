@@ -110,8 +110,13 @@ public class HandTestsPageTests
         Assert.That(js, Does.Contain("if (!boxesAreOurs()) return;"));
         Assert.That(js, Does.Contain("if (run) { saveNote(); writeReport(stepReport(run), 'step', run.id); }"));
         Assert.That(js, Does.Contain("else if (written && (madeNow() || (written.kind === 'step' && written.pressed === null))) writeReport({ title: '', desc: '' }, null, null);"));
-        // A sentence added to the description of a report asked for is part of it; it is made once the host says so.
-        Assert.That(js, Does.Contain("written = Object.assign({}, written, { desc: b.desc, pressed: hostReportStatus() });"));
+        // A sentence added to the description of a report asked for is part of it; each press is made once the host
+        // says it saved that report.
+        Assert.That(js, Does.Contain("written = Object.assign({}, written, { desc: b.desc, pressed: hostReportStatus(), made: false });"));
+        // Create waits, in the capture phase, for a command of the window still on its way.
+        Assert.That(js, Does.Contain("document.addEventListener('pointerdown', holdCreate, true);"));
+        // The note as the host keeps it.
+        Assert.That(js, Does.Contain("const MAX_NOTE = " + AgOpenWeb.Services.HandTests.HandTestService.MaxNote + "; // HandTestService.MaxNote"));
         // The failed test's report goes through the same writer, so the next opening knows it.
         Assert.That(js, Does.Contain("writeReport(reportText(t, run, true), 'failed', t.id);"));
     }
@@ -154,7 +159,7 @@ public class HandTestsPageTests
     public void A_report_the_host_never_saved_is_kept_and_one_it_saved_is_cleared_once_no_test_is_being_done()
     {
         var r = RunPage("""
-            appInfo.bugReportStatus = 'Saved: /data/bugreport_before.zip';
+            appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_map-froze_20261206_180000.zip';
             HandTests.set(frame(run(61, 1, ['ok', 'not'], '')));
             $('ht-failed').click();                       // the verdict: failed, and a bug report now
             HandTests.set(frame(null));
@@ -165,7 +170,7 @@ public class HandTestsPageTests
             appInfo.bugReportStatus = 'Error: the disk is full';
             press('fm-bugreport');
             const keptAfterError = $('br-title').value;
-            appInfo.bugReportStatus = 'Saved: /data/bugreport_test_61.zip';
+            appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_hand-test-61-failed--vehicle-and-tool-picked_20261206_190000.zip';
             press('fm-bugreport');
             out([failed, kept, keptAfterError, $('br-title').value, $('br-desc').value]);
             """);
@@ -179,7 +184,7 @@ public class HandTestsPageTests
             HandTests.set(frame(run(62, 0, [], '')));
             press('fm-bugreport');
             press('br-submit');
-            appInfo.bugReportStatus = 'Saved: /data/bugreport_test_62.zip';
+            appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_hand-test-62--step-1--drill-on-the-map_20261206_191700.zip';
             press('fm-bugreport');                        // opened again on the same step: the same words
             HandTests.set(frame(run(62, 1, ['ok'], ''))); // made: a step after it does not write it again
             const made = $('br-title').value;
@@ -207,13 +212,114 @@ public class HandTestsPageTests
         Assert.That(r, Is.EqualTo("[\"\",\"Map froze\"]"));
     }
 
+    // Sourcery on fork #618 (7 Dec 2026), each point as the page does it.
+
+    [Test]
+    public void A_report_counts_as_made_only_by_the_host_s_word_on_its_own_zip()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(61, 1, ['ok', 'not'], '')));
+            $('ht-failed').click();
+            HandTests.set(frame(null));
+            press('br-submit');
+            appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_map-froze_20261207_101500.zip'; // another report
+            press('fm-bugreport');
+            const keptForAnother = $('br-title').value;
+            appInfo.bugReportStatus = 'Saved: C:\\AgOpenWeb\\BugReports\\bugreport_hand-test-61-failed--vehicle-and-tool-picked_20261207_101502.zip';
+            press('fm-bugreport');
+            out([keptForAnother, $('br-title').value]);
+            """);
+        Assert.That(r, Is.EqualTo("[\"Hand test 61 failed: Vehicle and tool picked\",\"\"]"));
+    }
+
+    [Test]
+    public void Each_press_is_a_report_of_its_own_made_once_the_host_saves_it()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(61, 1, ['ok', 'not'], '')));
+            $('ht-failed').click();
+            HandTests.set(frame(null));
+            press('br-submit');
+            appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_hand-test-61-failed--vehicle-and-tool-picked_20261207_101500.zip';
+            $('br-desc').value += '\nThe tool list showed the drill.';
+            press('br-submit');                               // asked for again, with a sentence added
+            appInfo.bugReportStatus = 'Error: the disk is full';
+            press('fm-bugreport');
+            const keptAfterError = $('br-desc').value.endsWith('The tool list showed the drill.');
+            appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_hand-test-61-failed--vehicle-and-tool-picked_20261207_101530.zip';
+            press('fm-bugreport');
+            out([keptAfterError, $('br-desc').value]);
+            """);
+        Assert.That(r, Is.EqualTo("[true,\"\"]"));
+    }
+
+    [Test]
+    public void A_sentence_the_operator_added_is_kept_and_the_report_still_follows_the_step()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            press('fm-bugreport');
+            $('br-desc').value += '\nThe drill was drawn red.';
+            HandTests.set(frame(run(62, 1, ['ok'], '')));     // a step that reaches the page with the panel open
+            const followed = [$('br-title').value, $('br-desc').value.endsWith('\nThe drill was drawn red.'), $('br-desc').value.includes('1. Open the picker -> as expected')];
+            $('bugreport').classList.remove('open');            // closed, and opened again at the next step
+            HandTests.set(frame(run(62, 0, ['ok'], '')));
+            press('fm-bugreport');
+            out([followed, $('br-title').value, $('br-desc').value.endsWith('\nThe drill was drawn red.')]);
+            """);
+        Assert.That(r, Is.EqualTo("[[\"Hand test 62, step 2: Drill on the map\",true,true],\"Hand test 62, step 1: Drill on the map\",true]"));
+    }
+
+    [Test]
+    public void Create_pressed_before_a_step_s_frame_waits_for_it_and_names_the_step_the_host_has()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            press('fm-bugreport');
+            $('ht-ok').click();                                // as expected: the host moves the test to step 2
+            press('br-submit');                                // pressed before that frame is here
+            const held = sent.filter(c => c.startsWith('app.bugReport')).length;
+            HandTests.set(frame(run(62, 1, ['ok'], '')));
+            out([held, sent.filter(c => c.startsWith('app.bugReport'))]);
+            """);
+        Assert.That(r, Is.EqualTo("[0,[\"app.bugReport|Hand test 62, step 2: Drill on the map\"]]"));
+    }
+
+    [Test]
+    public void Create_held_for_a_frame_that_never_comes_goes_on_after_a_second_once()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            press('fm-bugreport');
+            $('ht-ok').click();
+            press('br-submit');
+            press('br-submit');                                // pressed again while held: still one report
+            setTimeout(() => out(sent.filter(c => c.startsWith('app.bugReport'))), 1300);
+            """);
+        Assert.That(r, Is.EqualTo("[\"app.bugReport|Hand test 62, step 1: Drill on the map\"]"));
+    }
+
+    [Test]
+    public void The_note_in_the_report_is_the_note_the_host_keeps()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            $('ht-notebtn').click();
+            $('ht-note').value = 'first line\r\nsecond line\n' + 'x'.repeat(2100);
+            press('fm-bugreport');
+            const kept = ('first line second line ' + 'x'.repeat(2100)).slice(0, 2000);
+            out([sent[0] === 'handtest.note|' + kept, $('br-desc').value.includes('Note: ' + kept + '\n')]);
+            """);
+        Assert.That(r, Is.EqualTo("[true,true]"));
+    }
+
     // hand-tests.js, as the page loads it, over stand-in elements made as they are asked for; app-menu.js's listener
     // on the menu's button (it opens the panel) is in before it, as the page loads the two.
     private static string RunPage(string body)
     {
         var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "hand-tests.js"));
         var script = new StringBuilder("""
-            class Ev { constructor(type) { this.type = type; } stopPropagation() {} preventDefault() {} }
+            class Ev { constructor(type) { this.type = type; this.stopped = false; } stopPropagation() { this.stopped = true; } preventDefault() {} }
             globalThis.Event = Ev;
             class Classes {
               constructor() { this.s = new Set(); }
@@ -223,14 +329,22 @@ public class HandTestsPageTests
             class El {
               constructor() { this.value = ''; this.textContent = ''; this.hidden = false; this.className = ''; this.disabled = false; this.classList = new Classes(); this.on = {}; this.files = []; }
               addEventListener(type, f) { (this.on[type] = this.on[type] || []).push(f); }
-              dispatchEvent(e) { for (const f of this.on[e.type] || []) f(e); return true; }
+              // The document's capture listeners first, then the element's own unless one stopped it there.
+              dispatchEvent(e) {
+                e.target = this;
+                for (const f of capture[e.type] || []) f(e);
+                if (e.stopped) return true;
+                for (const f of this.on[e.type] || []) f(e);
+                return true;
+              }
               appendChild(c) { return c; } replaceChildren() {} focus() {} select() {}
               click() { this.dispatchEvent(new Ev('click')); }
             }
-            const els = new Map();
+            const els = new Map(), capture = {};
             globalThis.document = {
               getElementById: id => { if (!els.has(id)) els.set(id, new El()); return els.get(id); },
               createElement: () => new El(),
+              addEventListener: (type, f, useCapture) => { if (useCapture) (capture[type] = capture[type] || []).push(f); },
             };
             const sent = [];
             const transport = { send: c => sent.push(c) };
@@ -239,6 +353,9 @@ public class HandTestsPageTests
             const lnOpen = id => document.getElementById(id).classList.add('open');
             let appInfo = { bugReportStatus: '' };
             document.getElementById('fm-bugreport').addEventListener('pointerdown', () => lnOpen('bugreport'));
+            // The panel's Create (js/app-menu.js): the report asked for from the boxes.
+            document.getElementById('br-submit').addEventListener('pointerdown',
+              () => sent.push('app.bugReport|' + document.getElementById('br-title').value));
 
             """);
         script.AppendLine(js);

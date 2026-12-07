@@ -33,6 +33,10 @@ const HandTests = (() => {
 
   const OUTCOME = { passed: '✅', failed: '❌', stopped: '⏹' };
   const MAX_SEEN = 100; // HandTestService.MaxSeen: what a test keeps of what the app told the operator
+  const MAX_NOTE = 2000; // HandTestService.MaxNote
+  // The note as the host keeps it (HandTestService.SetNote: one line, MAX_NOTE characters at most), so the report says
+  // the note the dump's hand_tests.txt has (Sourcery on fork #618).
+  const hostNote = s => s.replace(/\r\n|\n|\r/g, ' ').trim().slice(0, MAX_NOTE);
   const localDay = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toDateString(); };
   const shortDate = d => isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
@@ -194,13 +198,28 @@ const HandTests = (() => {
     else { $('ht-head').textContent = tr('Hand Tests'); renderList(); }
   }
 
+  // A command that changes the test being done, and what its frame will show once the host took it. A report asked
+  // for before that frame is here captures the test after the command (the host takes commands in order), and its
+  // title would name the step before: Create waits for the frame, HOLD_MS at most (Sourcery on fork #618). A command
+  // the host refuses (a mark sent twice) shows nothing new: Create goes on after HOLD_MS. Each command is still sent
+  // with its name written at the send (the tests read every send).
+  const HOLD_MS = 1000;
+  let awaited = [];        // [{ shown: run => bool, until: ms }]
+  const awaitFrame = shown => awaited.push({ shown, until: Date.now() + HOLD_MS });
+  // Every command sent shown by the host's frame, or given up waiting for.
+  function settled() {
+    const run = running(), now = Date.now();
+    awaited = run ? awaited.filter(a => a.until > now && !a.shown(run)) : [];
+    return awaited.length === 0;
+  }
+
   // The note typed in the open box, sent if it changed (before a step change, the verdict or a stop).
   function saveNote() {
     const run = running();
     if (!run) return '';
     if (!noteOpen) return run.note || '';
-    const note = $('ht-note').value.trim();
-    if (note !== (run.note || '')) transport.send('handtest.note|' + note);
+    const note = hostNote($('ht-note').value);
+    if (note !== (run.note || '')) { transport.send('handtest.note|' + note); awaitFrame(r => (r.note || '') === note); }
     return note;
   }
 
@@ -234,73 +253,113 @@ const HandTests = (() => {
   // step it is on, and with none being done a report made from this window's words, or one it wrote for a test as the
   // panel opened and nobody made, is cleared from the boxes. Words the operator typed there are left alone.
   // kind: 'step' (the test being done, written as the panel opened) or 'failed' (asked for at a failed test's verdict).
-  // pressed: the host's report status when Create was pressed with these words (null before); made: the host has said
-  // a report was saved since. Made on the press itself, a press the host never took (no link, not in control) or a
-  // dump that failed was cleared as made, and the report's words were lost (Sourcery on fork #602).
+  // pressed: the host's report status when Create was last pressed with these words (null before); made: the host has
+  // said since that it saved this report. Made on the press itself, a press the host never took (no link, not in
+  // control) or a dump that failed was cleared as made, and the report's words were lost (Sourcery on fork #602); made
+  // by a report saved after the press, another report's (another title, another screen) or a press before a failed
+  // one counted too (Sourcery on fork #618).
   let written = null; // { title, desc, kind, test, pressed, made }
   const brBoxes = () => ({ title: $('br-title').value, desc: $('br-desc').value });
-  // The boxes as this window left them.
-  function boxesAsWritten() {
+  // What the operator added after this window's description, its title as written: '' with nothing added, null when
+  // the boxes were changed otherwise (a word changed in this window's own, another title, emptied).
+  function addedByOperator() {
     const b = brBoxes();
-    return !!written && b.title === written.title && b.desc === written.desc;
+    if (!written || b.title !== written.title || !b.desc.startsWith(written.desc)) return null;
+    return b.desc.slice(written.desc.length);
   }
+  // The boxes as this window left them.
+  const boxesAsWritten = () => addedByOperator() === '';
   // The boxes empty, or as this window left them: nothing of the operator's in them.
   function boxesAreOurs() {
     const b = brBoxes();
     return (!b.title.trim() && !b.desc.trim()) || boxesAsWritten();
   }
   // The same words again keep what became of them (Sourcery on fork #602): written again as the panel opened, a report
-  // already made from them was taken for one not made, and was left in the boxes once the test ended.
-  function writeReport(text, kind, id) {
-    if (written && written.title === text.title && written.desc === text.desc && written.kind === kind && boxesAsWritten()) return;
+  // already made from them was taken for one not made, and was left in the boxes once the test ended. What the
+  // operator added after the description is kept after the new one (added).
+  function writeReport(text, kind, id, added = '') {
+    if (written && written.title === text.title && written.desc === text.desc && written.kind === kind && addedByOperator() === added) return;
     $('br-title').value = text.title;
-    $('br-desc').value = text.desc;
+    $('br-desc').value = text.desc + added;
     written = { title: text.title, desc: text.desc, kind, test: id, pressed: null, made: false };
     for (const id of ['br-title', 'br-desc']) $(id).dispatchEvent(new Event('input'));
   }
   // The host's word on the last Create: "Saved: <the zip>" once a report is written (app.bugReport in
   // RemoteServerWiring.Helpers.cs), "Error: ..." when it is not.
   const hostReportStatus = () => (typeof appInfo !== 'undefined' && appInfo && appInfo.bugReportStatus) || '';
+  // The zip's name the host gives a report of this title, as app.bugReport makes it: bugreport_<the title, letters and
+  // digits kept, lower case, anything else '-', 60 at most>_<yyyyMMdd_HHmmss>.zip (DebugDumpService.WriteDump).
+  function reportSlug(title) {
+    const t = title.replace(/\t/g, ' ').trim();
+    if (!t) return 'untitled';
+    return t.toLowerCase().split('').map(c => /[\p{L}\p{Nd}]/u.test(c) ? c : '-').join('').slice(0, 60);
+  }
+  const savedAs = (status, title) => status.startsWith('Saved: ')
+    && new RegExp('(^|[\\\\/])bugreport_' + reportSlug(title) + '_\\d{8}_\\d{6}\\.zip$').test(status.slice(7));
   function madeNow() {
     if (!written) return false;
     if (!written.made && written.pressed !== null) {
       const s = hostReportStatus();
-      if (s.startsWith('Saved: ') && s !== written.pressed) written.made = true;
+      if (s !== written.pressed && savedAs(s, written.title)) written.made = true;
     }
     return written.made;
   }
   // The note as this window has it: the one typed in the open box (not sent yet), else the host's.
-  const noteNow = run => noteOpen ? $('ht-note').value.trim() : (run.note || '');
+  const noteNow = run => noteOpen ? hostNote($('ht-note').value) : (run.note || '');
   const stepReport = run => reportText(test(run.id), Object.assign({}, run, { note: noteNow(run) }), false);
   function bugReport(t, run) {
     lnOpen('bugreport', 'ln-filemenu', renderBugReport);
     writeReport(reportText(t, run, true), 'failed', t.id);
   }
+  // The report this window wrote for the test being done, not asked for yet: it follows the test.
+  const following = run => !!run && !!written && written.kind === 'step' && written.test === run.id && written.pressed === null;
   // The panel opened from the app menu (its own listener, in js/app-menu.js, opens it). The note typed in the open box
   // is sent first and is in the report (Sourcery on fork #602: the report and the dump's hand_tests.txt had the note
-  // last saved).
+  // last saved). A report of the test being done with a sentence the operator added is written for the step it is on,
+  // the sentence kept after it (Sourcery on fork #618).
   function onBugReportOpened() {
+    const run = running(), added = addedByOperator();
+    if (following(run) && added !== null) { saveNote(); writeReport(stepReport(run), 'step', run.id, added); return; }
     if (!boxesAreOurs()) return;
-    const run = running();
     if (run) { saveNote(); writeReport(stepReport(run), 'step', run.id); }
     else if (written && (madeNow() || (written.kind === 'step' && written.pressed === null))) writeReport({ title: '', desc: '' }, null, null);
   }
   // A step or a mark sent just before the panel opened reaches the host's frame after it, so the report of the test
-  // being done follows the frames while the panel is open with its words as written, until Create is pressed
-  // (Sourcery on fork #602: it described the step before).
+  // being done follows the frames while the panel is open, until Create is pressed (Sourcery on fork #602: it described
+  // the step before), a sentence the operator added after its description kept after it (Sourcery on fork #618: one
+  // added stopped it following).
   function followReport() {
-    const run = running();
-    if (!run || !written || written.kind !== 'step' || written.test !== run.id || written.pressed !== null) return;
-    if (!$('bugreport').classList.contains('open') || !boxesAsWritten()) return;
-    writeReport(stepReport(run), 'step', run.id);
+    const run = running(), added = addedByOperator();
+    if (!following(run) || !$('bugreport').classList.contains('open') || added === null) return;
+    writeReport(stepReport(run), 'step', run.id, added);
   }
   // Create Bug Report pressed: a report is asked for from the boxes. With the title still this window's, a sentence the
   // operator added to the description (a step asks for one) is part of that report, and the boxes are this window's
-  // again. It counts as made once the host says it saved one (madeNow), not on the press.
+  // again. Each press is a report of its own, made once the host says it saved it (madeNow), not on the press: a press
+  // again after one made, with words changed, kept the first one's made and a dump that failed was taken for made
+  // (Sourcery on fork #618).
   function onBugReportMade() {
     const b = brBoxes();
     if (written && b.title === written.title)
-      written = Object.assign({}, written, { desc: b.desc, pressed: hostReportStatus() });
+      written = Object.assign({}, written, { desc: b.desc, pressed: hostReportStatus(), made: false });
+  }
+  // Create pressed while a command of this window waits for its frame: held in the capture phase, before the panel's
+  // own listener (js/app-menu.js) sends the report and this window's records the press, then let go with the report
+  // written for the step the host has (settled, set) or after HOLD_MS. Pressed again meanwhile, still one report.
+  let createHeld = null, lettingGo = false;
+  const isCreate = t => !!t && (t === $('br-submit') || (typeof t.closest === 'function' && !!t.closest('#br-submit')));
+  function holdCreate(e) {
+    if (lettingGo || !isCreate(e.target) || settled()) return;
+    e.stopPropagation();
+    if (createHeld === null) createHeld = setTimeout(letCreateGo, HOLD_MS);
+  }
+  function letCreateGo() {
+    clearTimeout(createHeld);
+    createHeld = null;
+    awaited = [];
+    followReport();
+    lettingGo = true;
+    try { $('br-submit').dispatchEvent(new Event('pointerdown', { bubbles: true })); } finally { lettingGo = false; }
   }
 
   function finish(passed) {
@@ -320,6 +379,7 @@ const HandTests = (() => {
     $('fm-handtests').addEventListener('pointerdown', e => { e.stopPropagation(); lnCloseAll(); open = true; folded = false; render(); });
     $('fm-bugreport').addEventListener('pointerdown', onBugReportOpened);
     $('br-submit').addEventListener('pointerdown', onBugReportMade);
+    document.addEventListener('pointerdown', holdCreate, true);
     on('ht-close', () => { open = false; render(); });
     on('ht-fold', () => { folded = !folded; render(); });
     on('ht-load', () => $('ht-file').click());
@@ -338,11 +398,13 @@ const HandTests = (() => {
       else { box.focus(); box.select(); try { if (document.execCommand('copy')) done(); } catch { /* left selected, to copy by hand */ } }
     });
     const run = () => running();
-    on('ht-back', () => { if (run()) { saveNote(); transport.send('handtest.step|' + (run().step - 1)); } });
-    on('ht-next', () => { if (run()) { saveNote(); noteOpen = false; transport.send('handtest.step|' + (run().step + 1)); } });
+    const toStep = n => { transport.send('handtest.step|' + n); awaitFrame(r => r.step === n); };
+    const mark = (m, s) => { transport.send('handtest.mark|' + s + '|' + m); awaitFrame(r => r.marks[s] === m); };
+    on('ht-back', () => { if (run()) { saveNote(); toStep(run().step - 1); } });
+    on('ht-next', () => { if (run()) { saveNote(); noteOpen = false; toStep(run().step + 1); } });
     // The note typed is sent before anything that changes the step, and before its box closes: never left in the box.
-    on('ht-ok', () => { if (run()) { saveNote(); transport.send('handtest.mark|' + run().step + '|ok'); } });
-    on('ht-not', () => { if (run()) { saveNote(); transport.send('handtest.mark|' + run().step + '|not'); noteOpen = true; render(); } });
+    on('ht-ok', () => { if (run()) { saveNote(); mark('ok', run().step); } });
+    on('ht-not', () => { if (run()) { saveNote(); mark('not', run().step); noteOpen = true; render(); } });
     on('ht-notebtn', () => { if (noteOpen) saveNote(); noteOpen = !noteOpen; render(); if (noteOpen) $('ht-note').focus(); });
     on('ht-notesave', () => { saveNote(); noteOpen = false; render(); });
     on('ht-prepare', () => { if (run()) transport.send('handtest.prepare'); });
@@ -371,6 +433,7 @@ const HandTests = (() => {
       if (id !== lastRunId) { lastRunId = id; folded = false; noteOpen = false; }
       render();
       followReport();
+      if (createHeld !== null && settled()) letCreateGo();
     },
   };
 })();

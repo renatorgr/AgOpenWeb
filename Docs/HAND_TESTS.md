@@ -28,11 +28,14 @@ drives and does every step himself.
 - **Bug Report** opened from the app menu while a test is being done (a step that asks for a Bug Report Dump) has
   that test's title and description written in the same way, at the step it is on (*Hand test N, step x: ...*); a
   sentence the step asks for is added to the description. A note typed and not saved yet is saved first and is in the
-  report. A step said just before the panel opened reaches the page after it, so the report follows the test's step
-  while the panel is open, until *Create Bug Report* is pressed. With no test being done, a report made from the
-  window's words is cleared from the boxes, and so is one written for a test as the panel opened and never asked for;
-  a report is made once the app says it saved it (a press it never took, or a dump that failed, keeps the words).
-  Words typed there by the tester are left as they are. The boxes are the page's and kept their words: a failed
+  report, as the app keeps it (one line, 2000 characters at most). A step said just before the panel opened reaches
+  the page after it, so the report follows the test's step while the panel is open, until *Create Bug Report* is
+  pressed; a sentence the tester added at the end of the description stays at the end. *Create Bug Report* pressed
+  while a step, a mark or a note is still on its way to the app waits for the app to show it (a second at most), so
+  the report names the step the dump has. With no test being done, a report made from the window's words is cleared
+  from the boxes, and so is one written for a test as the panel opened and never asked for; a report is made once the
+  app says it saved that report's zip (a press it never took, a dump that failed, or another report saved meanwhile
+  keeps the words; each press counts on its own). Words typed there by the tester are left as they are. The boxes are the page's and kept their words: a failed
   test's report was still written there when the next test asked for its dump, and that dump was named and
   described as the test before (tests 61 and 62, 6 Dec 2026).
 - The window is not a menu panel: tapping the map or opening a menu (a step may need the Boundary menu) leaves it

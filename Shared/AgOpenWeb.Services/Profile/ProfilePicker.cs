@@ -51,14 +51,18 @@ public static class ProfilePicker
             if (!cfg.LoadProfiles(vehicle, tool)) return $"The vehicle profile '{vehicle}' could not be read";
             // The pair in use now, as the store has it, is what the log says (Sourcery on fork #598): the tool is
             // read best-effort (ConfigurationService.LoadProfiles), so a tool file that does not read leaves the tool
-            // before it in use, and the log said the one asked for was loaded. The operator is told too.
+            // before it in use, and the log said the one asked for was loaded. The operator is told too. Whether it
+            // read is the load's own answer (Sourcery on fork #618): asked for the tool already in use, its name is
+            // the one asked for either way, with its settings from before the load.
             string? note = null;
             string nowVehicle = store.ActiveVehicleProfileName, nowTool = store.ActiveToolProfileName;
-            if (nowTool != tool)
+            if (cfg.LastToolProfileNotRead || nowTool != tool)
             {
                 log?.LogWarning("[Profile] {Command}: the tool profile {Tool} could not be read; {Vehicle} / {NowTool} in use (was {WasVehicle} / {WasTool})",
                     cmd, tool, nowVehicle, nowTool, wasVehicle, wasTool);
-                note = $"The tool profile '{tool}' could not be read: '{nowTool}' is still in use";
+                note = nowTool == tool
+                    ? $"The tool profile '{tool}' could not be read: its settings in use are kept"
+                    : $"The tool profile '{tool}' could not be read: '{nowTool}' is still in use";
             }
             else
                 log?.LogInformation("[Profile] {Command}: {Vehicle} / {Tool} loaded (was {WasVehicle} / {WasTool})",
