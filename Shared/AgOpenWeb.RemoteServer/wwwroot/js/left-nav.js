@@ -47,11 +47,12 @@ function lnCloseAll() {
 // Tune on Line moves the line and steers with the values it tries while it runs (Waiting, Measuring): its panel
 // going (its ✕ or Back, another menu opened) stops the run, so nothing changes the steering with its status and
 // its Stop out of sight. Only the screen in control sends it (another's would be dropped). Fork only (Sourcery on
-// the review copy of official #805).
+// the review copy of official #805). Sent whatever the last Status frame said: a run started just before the
+// panel closed is not in it yet, and the host's stop changes nothing outside a run (a value found still waits
+// for its answer; Sourcery on fork #642).
 function lnStopLineTune() {
   if (!document.getElementById('linetune').classList.contains('open')) return;
-  const lt = statusBar && statusBar.lineTune;
-  if (lt && (lt.stage === 1 || lt.stage === 2) && iHoldControl) transport.send('linetune.stop');
+  if (iHoldControl) transport.send('linetune.stop');
 }
 // Panels that show fields, jobs, tracks or profiles from disk. The host reads those lists when
 // they change, not in its loop (#604); opening one asks it to read them again, which also shows

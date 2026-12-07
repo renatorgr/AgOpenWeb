@@ -301,7 +301,7 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         "Finds Minimum To Move, Max Limit and Proportional Gain by moving the wheels and measuring how they answer. " +
         "Engine at working speed, oil warm, wheels about straight, nobody near the front wheels; best while rolling " +
         "slowly on open ground. The wheels move by themselves for one to two minutes: small moves first, then swings " +
-        $"of up to {WindowDeg - 2:F0}° from where they started. Nothing is kept until you press Use these values. You can also leave this step out with Next.";
+        $"of up to {WindowDeg - 2:F0}° from where they started (wheels that go on past {WindowDeg:F0}° stop the test). Nothing is kept until you press Use these values. You can also leave this step out with Next.";
 
     // Left out with GPS only, and with Fork Extras › Steering tests off (the official wizard has no such step).
     public override bool ShouldSkip => _hardwareStep?.HardwareLevel == 0 || !ConfigService.Store.ForkExtras.IsOn(ForkExtra.SteerTests);
@@ -419,11 +419,17 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     {
         // The module has one trip point for its sensors, PGN 251 byte 6 (PgnBuilder.SensorTripByte): the
         // pressure sensor's when it is on, else the current sensor's, else the turn sensor's counts. A
-        // pressure or current trip point of 0 is sent as 255, which they never reach: with the pressure
-        // sensor on at 0 a current sensor set to trip is no stop either, as the module reads it against
-        // the pressure's (taken one by one, the step waited for it and gave up: Sourcery on the review
-        // copy of official #765). A turn sensor counts up to that trip point, 255 at most: a stop.
-        bool kickSensor = (a.PressureSensorEnabled || a.CurrentSensorEnabled) && PgnBuilder.SensorTripByte(a) != 255;
+        // pressure or current trip point of 0 is no trip point: with the pressure sensor on at 0 a current
+        // sensor set to trip is no stop either, as the module reads it against the pressure's (taken one by
+        // one, the step waited for it and gave up: Sourcery on the review copy of official #765). It is
+        // judged by the setting, not by the byte it is sent as (0 is sent as 255, 1 to 99 % as 3 to 252):
+        // the module trips at a reading of 255 or more, which a sensor at full scale reaches (AiO_WEB
+        // Autosteer.ino), so a byte of 255 is no sign of "no stop" (Sourcery on fork #642). A turn sensor
+        // counts up to that trip point, 255 at most: a stop.
+        int tripPercent = a.PressureSensorEnabled ? a.PressureTripPoint
+                        : a.CurrentSensorEnabled ? a.CurrentTripPoint
+                        : 0;
+        bool kickSensor = tripPercent > 0;
         bool sensor = kickSensor || a.TurnSensorEnabled;
         bool sw = a.ExternalEnable != 0;
         return sensor && sw ? TuneStopKind.SwitchOrSensor

@@ -1187,6 +1187,19 @@ public class SteerWizardTuneTests
         Assert.That(TuneSteeringStepViewModel.StopKindFor(t), Is.EqualTo(TuneStopKind.Sensor), "a turn sensor counts up to 255 at most");
     }
 
+    // Judged by the trip point set, not by the byte it is sent as (Sourcery on fork #642): every trip point
+    // from 1 to 99 % is a stop, whichever sensor it is.
+    [TestCase(true, 1)]
+    [TestCase(true, 99)]
+    [TestCase(false, 1)]
+    [TestCase(false, 99)]
+    public void Every_trip_point_set_is_a_stop_at_the_wheel(bool pressure, int percent)
+    {
+        var a = new AutoSteerConfig { ExternalEnable = 0, PressureSensorEnabled = pressure, CurrentSensorEnabled = !pressure };
+        if (pressure) a.PressureTripPoint = percent; else a.CurrentTripPoint = percent;
+        Assert.That(TuneSteeringStepViewModel.StopKindFor(a), Is.EqualTo(TuneStopKind.Sensor));
+    }
+
     [Test]
     public async Task Leaving_the_step_in_the_middle_stops_it()
     {

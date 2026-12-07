@@ -59,6 +59,7 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
         _configService.Store.Vehicle.PropertyChanged += OnSteeringSettingChanged;
         _configService.Store.Tool.PropertyChanged += OnToolSettingChanged;
         _configService.Store.PropertyChanged += OnStoreChanged;
+        _passSpacing = PassSpacing();
     }
 
     private GuidanceConfig Guidance => _configService.Store.Guidance;
@@ -346,6 +347,11 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
             case nameof(VehicleConfig.MaxAngularVelocity):
             case nameof(VehicleConfig.AntennaPivot):
             case nameof(VehicleConfig.AntennaOffset):
+            // Where the implement hangs: a front implement's reach moves the line steered round a bend
+            // (FrontToolLine), the drawbar the trailed implement's slip the line is moved by
+            // (ImplementLineShift) (Sourcery on fork #642).
+            case nameof(VehicleConfig.HitchLength):
+            case nameof(VehicleConfig.FrontHitchLength):
                 _run.Invalidate("A steering setting was changed.");
                 break;
         }
@@ -353,19 +359,48 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
 
     // The implement's offset, width or overlap moves the line the run steers (the passes are laid with
     // them): what it measures after that is the line moving, not the steering (Sourcery on the review copy
-    // of official #805).
+    // of official #805). So do the sections' widths (the pass spacing is their sum less the overlap), the
+    // way the implement is hung (a front implement's line round a bend, a trailed implement's line shift)
+    // and its lengths (Sourcery on fork #642).
     private void OnToolSettingChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // The page and a profile set the sections' widths again whole, often to what they were: only a
+        // change of the pass spacing moves the line.
+        bool spacingMoved = PassSpacingMoved();
         if (_run == null)
             return;
         switch (e.PropertyName)
         {
+            case nameof(ToolConfig.SectionWidths):
+                if (spacingMoved)
+                    _run.Invalidate("A tool setting that moves the line was changed.");
+                break;
             case nameof(ToolConfig.Offset):
             case nameof(ToolConfig.Width):
             case nameof(ToolConfig.Overlap):
+            case nameof(ToolConfig.IsToolTrailing):
+            case nameof(ToolConfig.IsToolTBT):
+            case nameof(ToolConfig.IsToolRearFixed):
+            case nameof(ToolConfig.IsToolFrontFixed):
+            case nameof(ToolConfig.WorkingPointFromHitch):
+            case nameof(ToolConfig.TrailingHitchLength):
+            case nameof(ToolConfig.TankTrailingHitchLength):
+            case nameof(ToolConfig.TrailingToolToPivotLength):
                 _run.Invalidate("A tool setting that moves the line was changed.");
                 break;
         }
+    }
+
+    // The pass spacing as the pipeline lays the passes (GuidanceStep: ActualToolWidth less the overlap),
+    // kept to tell a change of it from the same widths set again.
+    private double _passSpacing;
+    private double PassSpacing() => _configService.Store.ActualToolWidth - _configService.Store.Tool.Overlap;
+    private bool PassSpacingMoved()
+    {
+        double now = PassSpacing();
+        bool moved = !now.Equals(_passSpacing);
+        _passSpacing = now;
+        return moved;
     }
 
     // Another vehicle profile loaded (or the profile saved under another name): the run and a
@@ -373,9 +408,12 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
     // Another tool profile moves the line as its settings do.
     private void OnStoreChanged(object? sender, PropertyChangedEventArgs e)
     {
+        bool spacingMoved = PassSpacingMoved();
         if (_run == null)
             return;
-        if (e.PropertyName == nameof(ConfigurationStore.ActiveVehicleProfileName))
+        if (e.PropertyName == nameof(ConfigurationStore.NumSections) && spacingMoved)
+            _run.Invalidate("A tool setting that moves the line was changed.");
+        else if (e.PropertyName == nameof(ConfigurationStore.ActiveVehicleProfileName))
             _run.Invalidate("Another vehicle profile was loaded.");
         else if (e.PropertyName == nameof(ConfigurationStore.ActiveToolProfileName))
             _run.Invalidate("Another tool profile was loaded.");

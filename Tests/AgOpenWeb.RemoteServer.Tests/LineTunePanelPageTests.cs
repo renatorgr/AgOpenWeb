@@ -18,14 +18,16 @@ namespace AgOpenWeb.RemoteServer.Tests;
 [TestFixture]
 public class LineTunePanelPageTests
 {
-    // stage: 0 Ready, 1 Waiting, 2 Measuring, 3 Done (a value waiting for an answer), 4 In use, 5 Stopped.
-    [TestCase(1, "linetune.stop")]
-    [TestCase(2, "linetune.stop")]
-    [TestCase(0, "")]
-    [TestCase(3, "")]
-    [TestCase(4, "")]
-    [TestCase(5, "")]
-    public void Closing_the_panel_stops_a_run_under_way_and_nothing_else(int stage, string sent)
+    // stage: 0 Ready, 1 Waiting, 2 Measuring, 3 Done (a value waiting for an answer), 4 In use, 5 Stopped. The stop
+    // is sent whatever the last Status frame said: a run started just before the panel closed is not in it yet, and
+    // the host's stop changes nothing outside a run (LineTuneRun.Stop; Sourcery on fork #642).
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(4)]
+    [TestCase(5)]
+    public void Closing_the_panel_stops_a_run_whatever_the_last_status_said(int stage)
     {
         var r = Run($$"""
             statusBar = { lineTune: { stage: {{stage}} } };
@@ -33,7 +35,21 @@ public class LineTunePanelPageTests
             lnCloseAll();
             out(sent.join(';') + '|' + isOpen('linetune'));
             """);
-        Assert.That(r, Is.EqualTo(sent + "|false"));
+        Assert.That(r, Is.EqualTo("linetune.stop|false"));
+    }
+
+    // Start pressed and the panel closed before the Status frame that shows the run: the page still has no
+    // line tune status at all.
+    [Test]
+    public void A_run_started_just_before_the_panel_closed_is_stopped_too()
+    {
+        var r = Run("""
+            statusBar = {};
+            open('linetune');
+            lnCloseAll();
+            out(sent.join(';'));
+            """);
+        Assert.That(r, Is.EqualTo("linetune.stop"));
     }
 
     [Test]
