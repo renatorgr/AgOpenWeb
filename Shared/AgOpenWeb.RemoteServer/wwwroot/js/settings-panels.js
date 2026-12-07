@@ -31,7 +31,15 @@ for (const b of saPanel.querySelectorAll('.sa-opt[data-val]'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); cfgSend(b.dataset.key, b.dataset.val); });
 const saBarOn = document.getElementById('sa-baron'), saCmpp = document.getElementById('sa-cmpp');
 saBarOn.addEventListener('pointerdown', e => { e.stopPropagation(); cfgSend(saBarOn.dataset.key, saBarOn.classList.contains('active') ? '0' : '1'); });
-saCmpp.addEventListener('change', () => { const v = parseInt(saCmpp.value); if (Number.isFinite(v)) cfgSend('autosteer.cmPerPixel', v); });
+// Screen & Alerts' two number boxes, as the settings' own (wireCfgControls): a box sent with Enter keeps the focus, so
+// it is marked sent until typed in again and shows what the host kept (a count of 80 is kept as 50; fork only,
+// Sourcery on the review copy of official #1033).
+function saSentBox(box, key) {
+  box.addEventListener('input', () => { delete box.dataset.sent; });
+  box.addEventListener('change', () => { const v = parseInt(box.value); if (Number.isFinite(v)) { box.dataset.sent = '1'; cfgSend(key, v); } });
+}
+const saShowKept = box => document.activeElement !== box || !!box.dataset.sent;
+saSentBox(saCmpp, 'autosteer.cmPerPixel');
 // Aerial Imagery (#500): an open field without imagery shows off, and a tap offers to get it
 // for the field's boundary; otherwise the button shows and flips the setting.
 const saImagery = document.getElementById('sa-imagery');
@@ -45,13 +53,13 @@ saImagery.addEventListener('pointerdown', e => {
   });
 });
 const saExtra = document.getElementById('sa-extracount');
-saExtra.addEventListener('change', () => { const v = parseInt(saExtra.value); if (Number.isFinite(v)) cfgSend('display.extraGuidelinesCount', v); });
+saSentBox(saExtra, 'display.extraGuidelinesCount');
 function populateScreenAlerts() {
   if (!config || !config.display) return;
   const d = config.display;
   for (const b of saPanel.querySelectorAll('.sa-tgl[data-key]')) b.classList.toggle('active', !!d[b.dataset.key.split('.')[1]]);
   saImagery.classList.toggle('active', !!d.imageryVisible && !fieldLacksImagery());
-  if (document.activeElement !== saExtra) saExtra.value = d.extraGuidelinesCount;
+  if (saShowKept(saExtra)) saExtra.value = d.extraGuidelinesCount;
   document.getElementById('sa-quality').textContent = d.resolutionLabel || '—';
   for (const b of saPanel.querySelectorAll('.sa-scale[data-scale]')) b.classList.toggle('active', +b.dataset.scale === (d.uiScale || 100));
   for (const b of saPanel.querySelectorAll('.sa-fcbg')) b.classList.toggle('active', +b.dataset.pct === fieldCardOpacity());
@@ -61,7 +69,7 @@ function populateScreenAlerts() {
     for (const b of saPanel.querySelectorAll('.sa-opt[data-val]'))
       b.classList.toggle('active', (b.dataset.val === '1') === !!a.steerBarEnabled);
     saBarOn.classList.toggle('active', !!a.lightbarEnabled);
-    if (document.activeElement !== saCmpp) saCmpp.value = a.cmPerPixel;
+    if (saShowKept(saCmpp)) saCmpp.value = a.cmPerPixel;
   }
 }
 // Vehicle config panel (Vehicle/GPS/Roll).

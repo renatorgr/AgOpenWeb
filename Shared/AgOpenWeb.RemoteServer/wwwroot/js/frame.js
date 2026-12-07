@@ -135,6 +135,14 @@ function giveMapPictures() {
   finally { if (img) img.delete(); }
   for (const w of waiters) cv ? w.resolve(cv) : w.reject(new Error('no picture'));
 }
+// After each frame: the map drawn gives its picture; not drawn (the card drawer went full over it after
+// the picture was asked for) the waiters are told at once, not after their 2 s (Sourcery on fork #643).
+function answerMapPictures(drawn) {
+  if (!_mapPictureWaiters.length) return;
+  if (drawn) { giveMapPictures(); return; }
+  const waiters = _mapPictureWaiters; _mapPictureWaiters = [];
+  for (const w of waiters) w.reject(new Error('map not drawn'));
+}
 function skFrame(ts) {
   // rAF runs at the display's rate; a frame that comes too soon is skipped whole (map and DOM
   // overlays). _frameLast advances by the interval, so the average holds on any refresh rate
@@ -161,12 +169,13 @@ function skFrame(ts) {
   rollFrame++;               // every frame, the map drawn or not: an implement's wheels roll from the frame before only (fork)
   // Under a full card drawer the map isn't seen, so it isn't drawn (a tablet's battery); the
   // first frame after it opens draws from the latest state.
-  if (skSurface && !CardPane.coversMap) {
+  const mapDrawn = !!skSurface && !CardPane.coversMap;
+  if (mapDrawn) {
     const _t0 = performance.now();
     try { renderSkia(skSurface.getCanvas(), rp); skSurface.flush(); noteDrawMs(performance.now() - _t0); }
     catch (e) { ckStatus = 'render err: ' + (e && e.message || e); }
-    if (_mapPictureWaiters.length) giveMapPictures();
   }
+  answerMapPictures(mapDrawn);
   // DOM overlays (independent of the GL surface). One that throws must not end the frame
   // loop (a page loaded with a field and a line open could do that before CanvasKit was up):
   // the next frame is always asked for, and an error is reported once per message.
