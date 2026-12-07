@@ -55,7 +55,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/fields.js` | Field Operations (fields and jobs), AgShare |
 | `js/app-menu.js` | The application menu: settings and tools, language, About, bug report |
 | `js/hand-tests.js` | The guided hand tests' window: the pack's list, then the test being done step by step (fork only, `Docs/HAND_TESTS.md`) |
-| `js/fork-extras.js` | The Fork Extras page: the fork's extras switched on or off on this computer (`extraOn`, `FX`), their page-side doors (fork only) |
+| `js/fork-extras.js` | The Fork Extras page: the fork's extras switched on or off on this computer (`extraOn`, `FX`), in groups that fold (`FX_GROUPS`), their page-side doors (fork only) |
 | `js/bar-buttons.js` | The Bar Buttons page: the buttons of the map's bars hidden on this computer (`data-bb`, `BAR_BUTTONS`; fork only) |
 | `js/wizards.js` | Steer wizard, vehicle and tool picker |
 | `js/control.js` | Control authority (operator / observer, #397) and the right nav's actions |

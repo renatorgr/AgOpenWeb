@@ -1,6 +1,17 @@
 /* The Fork Extras page and the official ways the extras switched off there bring back (fork only, js/fork-extras.js). */
 
-#fx-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; max-width: 420px; }
+#fx-list { display: flex; flex-direction: column; margin-top: 8px; max-width: 420px; }
+/* The groups (FX_GROUPS in js/fork-extras.js): a header as wide as the list and a finger's height, saying how many of
+   its extras are on (orange with some off), folded until tapped; its rows indented under it. */
+.fx-group { border-top: 1px solid var(--border); }
+.fx-ghead { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 2px;
+  background: none; border: 0; color: var(--text); font-size: 14px; font-weight: 700;
+  text-align: left; cursor: pointer; }
+.fx-garrow { width: 14px; flex: none; color: var(--text-muted); }
+.fx-gname { flex: 1; }
+.fx-gcount { flex: none; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.fx-gcount.some-off { color: #f59e0b; }
+.fx-grows { display: flex; flex-direction: column; gap: 10px; padding: 0 0 10px 24px; }
 .fx-row { border-top: 1px solid var(--border); padding-top: 8px; }
 .fx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;
   font-size: 13px; font-weight: 700; color: var(--text-2); }
