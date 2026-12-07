@@ -134,19 +134,21 @@ const ForkExtras = (() => {
 
   // The groups open on the page; every Config frame draws the page again and keeps them open.
   const opened = new Set();
-  // Each group's header as last drawn, so a header opened from the keyboard keeps the focus once drawn again.
+  // Each group's header as last drawn: the header the focus was on keeps it when the page is drawn again (opened or
+  // folded from the keyboard, or a Config frame).
   const heads = new Map();
 
   // A group's header opens or folds it. A tap acts as the finger comes down, as the page's other buttons do; Enter on
-  // the header the focus is on (or a screen reader's press) comes as a click with no pointer (detail 0), and the focus
-  // stays on it. Space is the simulator's Stop key on every screen (map-input.js), which takes it from the buttons.
-  function toggle(id, byKeyboard) {
+  // the header the focus is on (or a screen reader's press) comes as a click with no pointer (detail 0). Space is the
+  // simulator's Stop key on every screen (map-input.js), which takes it from the buttons.
+  function toggle(id) {
     if (opened.has(id)) opened.delete(id); else opened.add(id);
     render();
-    if (byKeyboard) heads.get(id).focus();
   }
 
   function render() {
+    let focusedGroup = null;
+    for (const [id, h] of heads) if (h === document.activeElement) focusedGroup = id;
     list.innerHTML = '';
     heads.clear();
     for (const g of FX_GROUPS) {
@@ -162,8 +164,8 @@ const ForkExtras = (() => {
       c.classList.toggle('some-off', !count.allOn);
       const head = box.querySelector('.fx-ghead');
       head.setAttribute('aria-expanded', open ? 'true' : 'false');
-      head.addEventListener('pointerdown', e => { e.stopPropagation(); toggle(g.id, false); });
-      head.addEventListener('click', e => { if (e.detail === 0) toggle(g.id, true); }); // a tap's own click is detail 1
+      head.addEventListener('pointerdown', e => { e.stopPropagation(); toggle(g.id); });
+      head.addEventListener('click', e => { if (e.detail === 0) toggle(g.id); }); // a tap's own click is detail 1
       heads.set(g.id, head);
       if (open) {
         const rows = document.createElement('div'); rows.className = 'fx-grows';
@@ -172,6 +174,7 @@ const ForkExtras = (() => {
       }
       list.appendChild(box);
     }
+    if (focusedGroup) heads.get(focusedGroup).focus();
   }
 
   // One extra's row: its name and switch, what it does on and off (the one in force marked), and its notes.

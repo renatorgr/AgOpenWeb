@@ -72,15 +72,18 @@ public class ForkExtrasPageTests
             head('map').fire('pointerdown');                          // a tap
             head('map').fire('click', 1);                             // the tap's own click, on the header drawn again
             lines.push(show());
-            head('steering').fire('click', 0);                        // Enter on the header the focus is on
+            head('steering').focus();                                 // Tab to the header,
+            head('steering').fire('click', 0);                        // and Enter
             lines.push(show());
-            head('steering').fire('click', 0);
+            head('steering').fire('click', 0);                        // Enter again: the header drawn again has the focus
             lines.push(show());
             for (const g of FX_GROUPS) if (head(g.id).getAttribute('aria-expanded') !== 'true') head(g.id).fire('pointerdown');
             lines.push(list.children.flatMap(b => b.children[0].children.map(r => r.dataset.key)).join(','));
             $('forkextras').classList.add('open');
             ForkExtras.onConfig({ forkExtrasOff: 0 });                // a Config frame draws the page again, the groups kept open
-            lines.push(list.children.filter(b => b.className.includes('open')).length);
+            lines.push(list.children.filter(b => b.className.includes('open')).length
+              + (focused === head('steering') ? ' focus kept' : ' focus lost'));
+            focused = null;                                           // the menu's button pressed
             $('fm-forkextras').fire('pointerdown');                  // opened from the menu again: all folded
             lines.push(show());
             out(lines.join('\n'));
@@ -92,7 +95,7 @@ public class ForkExtrasPageTests
             "steering+@ frontBends,sideStep,steerTests|uTurns-|field-|fieldCard-|map+ mapDrawings,cameraPad,barButtons,kmh|simulator-|reports-|cards-"));
         Assert.That(r[3], Is.EqualTo("steering-@|uTurns-|field-|fieldCard-|map+ mapDrawings,cameraPad,barButtons,kmh|simulator-|reports-|cards-"));
         Assert.That(r[4], Is.EqualTo(string.Join(",", ForkExtras.All.Select(x => x.Key))), "every extra drawn once, in the host's order");
-        Assert.That(r[5], Is.EqualTo("8"));
+        Assert.That(r[5], Is.EqualTo("8 focus kept"), "the header the focus is on keeps it when a Config frame draws the page again");
         Assert.That(r[6], Is.EqualTo(folded));
     }
 
@@ -494,7 +497,7 @@ public class ForkExtrasPageTests
               fire(type, detail) { for (const f of this.on[type] || []) f({ type, detail: detail || 0, stopPropagation() {} }); }
             }
             const els = new Map();
-            const document = { body: new El(), createElement: () => new El(),
+            const document = { body: new El(), createElement: () => new El(), get activeElement() { return focused; },
               getElementById: id => { if (!els.has(id)) els.set(id, new El()); return els.get(id); } };
             const $ = id => document.getElementById(id), list = $('fx-list');
             const tr = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
@@ -517,7 +520,8 @@ public class ForkExtrasPageTests
         File.WriteAllText(path, script);
         try
         {
-            var start = new ProcessStartInfo("node", path) { RedirectStandardOutput = true, RedirectStandardError = true };
+            var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, RedirectStandardError = true };
+            start.ArgumentList.Add(path); // one argument, a temporary folder with a space in its path too
             Process p;
             try { p = Process.Start(start)!; }
             catch (System.ComponentModel.Win32Exception) { Assert.Ignore("node is not installed"); throw; }
