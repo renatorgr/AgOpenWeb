@@ -211,8 +211,11 @@ public record TickDto(
     // back, 2 it runs over sprayed ground, 3 it ends) and how far ahead (m): the operator should take over.
     int ContourAhead,
     double ContourAheadM,
-    // The real implement from its own GPS, against the model's (fork only, UDP 9990); null with none. Last.
-    ImplementPoseDto? ImplementPose = null);
+    // The real implement from its own GPS, against the model's (fork only, UDP 9990); null with none.
+    ImplementPoseDto? ImplementPose = null,
+    // The implement's roll as used (after its zero, deg, + right side down) while its GPS is heard, for the roll
+    // gauge beside the tractor's; NaN with none. Heard with no pose too (fork only). Last.
+    double ImplementRollDeg = double.NaN);
 
 /// <summary>Where a trailed implement really is, from a GPS on it (fork only, <c>ImplementGpsService</c>), against
 /// the model's working centre and heading: the client draws it from the model's implement as drawn, so it moves with it.</summary>

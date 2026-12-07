@@ -1336,6 +1336,12 @@ public static partial class RemoteServerWiring
                         return new AgOpenWeb.RemoteServer.ImplementPoseDto(v.Paired ? 1 : 2, v.AcrossM, v.AlongM,
                             v.HeadingDiffDeg, v.AntennaAcrossM, v.AntennaAlongM, age);
                     };
+                    // the drill's roll on the roll gauge while its GPS is heard (a fix in the last 2 s), pose or not
+                    server.ImplementRollProvider = () =>
+                    {
+                        var v = implementGps.View;
+                        return v.Enabled && v.Heard ? v.RollUsedDeg : double.NaN;
+                    };
                     server.SystemDataProvider = () =>
                     {
                         var d = gpsSvc.CurrentData;

@@ -769,6 +769,9 @@ public static class WireCodec
         w.Write((float)(ip?.AntennaAcrossM ?? 0));
         w.Write((float)(ip?.AntennaAlongM ?? 0));
         w.Write((float)(ip?.AgeS ?? 0));
+        // ... then its roll for the roll gauge (f32, deg, + right side down; NaN while it is not heard), with no pose
+        // too. The Tick's tail: a new field goes after it, and the page reads each only when the frame has it.
+        w.Write((float)t.ImplementRollDeg);
         return ms.ToArray();
     }
 

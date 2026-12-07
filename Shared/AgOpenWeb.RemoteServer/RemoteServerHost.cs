@@ -323,6 +323,14 @@ public sealed class RemoteServerHost
     }
     private Func<ImplementPoseDto?>? _implementPoseProvider;
 
+    /// <summary>... and its roll for the roll gauge, in every Tick (NaN while it is not heard).</summary>
+    public Func<double>? ImplementRollProvider
+    {
+        get => _broadcaster?.Projector.ImplementRollProvider;
+        set { _implementRollProvider = value; if (_broadcaster is not null) _broadcaster.Projector.ImplementRollProvider = value; }
+    }
+    private Func<double>? _implementRollProvider;
+
     public Func<IReadOnlyList<HeadlandSegInfoDto>>? HeadlandSegsProvider
     {
         get => _broadcaster?.Projector.HeadlandSegsProvider;
@@ -430,6 +438,7 @@ public sealed class RemoteServerHost
         _broadcaster.Projector.DataQualityProvider = _dataQualityProvider;
         _broadcaster.Projector.ImplementGpsProvider = _implementGpsProvider;
         _broadcaster.Projector.ImplementPoseProvider = _implementPoseProvider;
+        _broadcaster.Projector.ImplementRollProvider = _implementRollProvider;
         _broadcaster.Projector.TramLinesProvider = _tramLinesProvider;
 
         // Control authority → broadcast state to clients + drive the native banner;

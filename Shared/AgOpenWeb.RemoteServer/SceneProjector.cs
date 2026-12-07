@@ -70,6 +70,8 @@ public sealed class SceneProjector : System.IDisposable
     // A GPS on a trailed implement (fork only): Network IO's numbers, and the Tick's real implement.
     public System.Func<ImplementGpsDto?>? ImplementGpsProvider { get; set; }
     public System.Func<ImplementPoseDto?>? ImplementPoseProvider { get; set; }
+    // ... and its roll for the roll gauge (deg, + right side down), NaN while it is not heard.
+    public System.Func<double>? ImplementRollProvider { get; set; }
 
     /// <summary>Host-supplied projector for the generated tram lines (ITramLineService's
     /// ParallelTramLines — pipeline state, but the service isn't injected here). Set by the
@@ -506,7 +508,8 @@ public sealed class SceneProjector : System.IDisposable
             _state.Field.IsOutOfBounds,
             _state.Guidance.IsContourMode ? _state.Guidance.ContourAhead : 0,
             _state.Guidance.ContourAheadM,
-            ImplementPoseProvider?.Invoke());
+            ImplementPoseProvider?.Invoke(),
+            ImplementRollProvider?.Invoke() ?? double.NaN);
     }
 
     // Top status-bar readouts (Phase 1). All state-projected: fix/age/sats from
