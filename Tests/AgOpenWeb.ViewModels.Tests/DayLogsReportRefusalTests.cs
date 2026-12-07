@@ -5,7 +5,12 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using AgOpenWeb.RemoteWiring;
+using AgOpenWeb.Services.BugReport;
 using AgOpenWeb.Services.Logging;
 using NUnit.Framework;
 
@@ -60,6 +65,31 @@ public class DayLogsReportRefusalTests
     {
         File.WriteAllText(Path.Combine(_dir, "broken.zip"), "not a zip");
         Assert.That(BugReportRemote.WhyNotOfficial(_dir, "broken.zip"), Does.StartWith("The report could not be read"));
+    }
+
+    private sealed class CountingService : HttpMessageHandler
+    {
+        public int Posts;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Interlocked.Increment(ref Posts);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Created) { Content = new StringContent("{}") });
+        }
+    }
+
+    [Test]
+    public async Task A_report_with_day_logs_queued_for_the_official_service_before_the_check_is_not_sent_there()
+    {   // Sourcery on fork #646: queued by a build with #645 and not its fixes, it went at the next start or retry
+        string zip = Zip("queued.zip", "logs.txt", DayLogService.ReportFolder + "log_2026-12-07.txt");
+        using var service = new CountingService();
+        new BugReportOutbox(_dir, service).Enqueue(zip, new BugReportMeta("t", "d", "", "en"));
+        var outbox = new BugReportOutbox(_dir, service, whyNotToOwnService: BugReportRemote.WhyNotOfficialAt);
+        var results = await outbox.SendDueAsync();
+        Assert.That(service.Posts, Is.Zero);
+        Assert.That(results, Has.Count.EqualTo(1));
+        Assert.That(results[0].Result.Outcome, Is.EqualTo(BugReportOutcome.Rejected));
+        Assert.That(results[0].Result.Message, Does.Contain("whole day's logs"));
+        Assert.That(outbox.Pending, Is.Zero);
     }
 
     [Test]

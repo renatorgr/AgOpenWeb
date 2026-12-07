@@ -125,6 +125,7 @@ public sealed class DayLogService
     private long _lastTidyMs = long.MinValue;
     private volatile bool _lowDisk;
     private long _rowsLost, _linesLost, _notWritten;
+    private long _gpsDroppedTold, _logDroppedTold; // the writer's
 
     private CancellationTokenSource? _stop;
     private Task? _writer;
@@ -186,6 +187,10 @@ public sealed class DayLogService
     /// <summary>Has the writer ended? For tests.</summary>
     internal bool WriterEnded => _writer is null or { IsCompleted: true };
 
+    /// <summary>How many passes this service's writer has begun. For tests.</summary>
+    internal int PassesMade => Volatile.Read(ref _passesMade);
+    private int _passesMade;
+
     private async Task WriteLoopAsync(CancellationToken stop)
     {
         try
@@ -207,6 +212,7 @@ public sealed class DayLogService
         {
             _gps.Close();
             _logFile.Close();
+            TellDropped();
         }
     }
 
@@ -214,6 +220,7 @@ public sealed class DayLogService
     /// minute the disk looked at. The writer's; a test calls it with no writer started.</summary>
     internal void Pass()
     {
+        Interlocked.Increment(ref _passesMade);
         // On from where any writer of this recorder and log got to: one started after another's end (a new backend's,
         // or this one's again) does not write again what that one wrote.
         _gpsNext = Math.Max(_gpsNext, Volatile.Read(ref RowsWritten.GetOrCreateValue(_recorder).Value));
@@ -222,6 +229,7 @@ public sealed class DayLogService
         if (_lastTidyMs == long.MinValue || nowMs - _lastTidyMs >= TidyEveryMs)
         {
             _lastTidyMs = nowMs;
+            TellDropped();
             Tidy();
         }
         bool on = _store.ForkExtras.IsOn(ForkExtra.DayLogs);
@@ -275,6 +283,25 @@ public sealed class DayLogService
     {
         _gps.Close();
         _logFile.Close();
+        TellDropped();
+    }
+
+    // The lines not written since the last note (refused by the disk, or past the day's size), said in the app's log once a minute and as the writer ends: the
+    // count in Describe is this run's, and the log keeps it past a restart (logs.txt in a report, and the day's log
+    // file once the disk takes lines again, from the next writer if not this one).
+    private void TellDropped()
+    {
+        TellDropped(_gps, "GPS rows", ref _gpsDroppedTold);
+        TellDropped(_logFile, "log lines", ref _logDroppedTold);
+    }
+
+    private void TellDropped(DayFile file, string what, ref long told)
+    {
+        long dropped = file.Dropped;
+        if (dropped <= told) return;
+        _log?.LogWarning("[DayLog] {Count} {What} not written to the day's file ({Why})", dropped - told, what,
+            file.Error ?? file.LastFailure ?? "not known");
+        told = dropped;
     }
 
     // Once a minute on the writer: the disk's free space, and the folder kept under its size by deleting whole days,
@@ -716,9 +743,9 @@ public sealed class DayLogService
         private readonly long _max;
         private StreamWriter? _w;
         private DateTime _date = DateTime.MinValue;
-        private long _size, _dropped;
+        private long _size, _dropped, _unflushed;
         private bool _failed, _full;
-        private volatile string? _name, _error, _openDay;
+        private volatile string? _name, _error, _openDay, _lastFailure;
 
         public DayFile(string folder, string prefix, string extension, string? header, long max)
         {
@@ -732,9 +759,19 @@ public sealed class DayLogService
         /// <summary>The day of the file being written (<c>yyyy-MM-dd</c>), or null.</summary>
         public string? OpenDay => _openDay;
 
+        /// <summary>Lines not written: refused by the disk, held in the writer's buffer when a write or the flush failed
+        /// (counted as not written, though some may have reached the disk), or past the day's size. This run's.</summary>
+        public long Dropped => Interlocked.Read(ref _dropped);
+
+        /// <summary>What stops the lines now (the disk's answer, the day's file full), or null.</summary>
+        public string? Error => _error;
+
+        /// <summary>What the disk said last time it refused a line, or null.</summary>
+        public string? LastFailure => _lastFailure;
+
         public void Write(DateTime local, StringBuilder line)
         {
-            if (_failed) { _dropped++; return; }
+            if (_failed) { Interlocked.Increment(ref _dropped); return; }
             try
             {
                 if (_w == null || local.Date != _date) Open(local.Date);
@@ -742,7 +779,7 @@ public sealed class DayLogService
                 foreach (var chunk in line.GetChunks()) bytes += Utf8.GetByteCount(chunk.Span);
                 if (_size + bytes > _max)
                 {
-                    _dropped++;
+                    Interlocked.Increment(ref _dropped);
                     _full = true;
                     _error = string.Create(CultureInfo.InvariantCulture, $"the day's file is full ({_max >> 20} MB)");
                     return;
@@ -750,9 +787,11 @@ public sealed class DayLogService
                 _w!.Write(line);
                 _w.WriteLine();
                 Interlocked.Add(ref _size, bytes);
+                _unflushed++;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                Interlocked.Increment(ref _dropped); // this line, and the ones in the buffer with it (Fail)
                 Fail(ex);
             }
         }
@@ -765,16 +804,20 @@ public sealed class DayLogService
             try
             {
                 _w.Flush();
+                _unflushed = 0;
                 if (!_full) _error = null;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Fail(ex); }
         }
 
+        // The writer let go after the disk refused a write or the flush: the lines in its buffer since the last flush
+        // that went through are counted as not written with it.
         private void Fail(Exception ex)
         {
-            _dropped++;
+            Interlocked.Add(ref _dropped, _unflushed);
+            _unflushed = 0;
             _failed = true;
-            _error = ex.Message;
+            _error = _lastFailure = ex.Message;
             try { _w?.Dispose(); } catch (Exception e2) when (e2 is IOException or UnauthorizedAccessException) { }
             _w = null;
             _openDay = null;
@@ -812,7 +855,12 @@ public sealed class DayLogService
         {
             if (_w == null) return;
             try { _w.Dispose(); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _error = ex.Message; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {   // the last lines, held in the buffer, did not reach the disk
+                Interlocked.Add(ref _dropped, _unflushed);
+                _error = _lastFailure = ex.Message;
+            }
+            _unflushed = 0;
             _w = null;
             _openDay = null;
         }
@@ -825,12 +873,18 @@ public sealed class DayLogService
             return path;
         }
 
+        // Read only as far as the columns go: a file whose first line has no end (one filled with zeros by a power cut)
+        // was read whole into one line.
         private bool HasOtherColumns(string path)
         {
             var info = new FileInfo(path);
             if (!info.Exists || info.Length == 0) return false;
             using var r = new StreamReader(OpenShared(path), Utf8);
-            return r.ReadLine() != _header;
+            var first = new char[_header!.Length + 2];
+            int n = r.ReadBlock(first, 0, first.Length);
+            var line = first.AsSpan(0, n);
+            int end = line.IndexOfAny('\r', '\n');
+            return end < 0 || !line[..end].SequenceEqual(_header);
         }
 
         private static bool EndsMidLine(string path)
@@ -846,7 +900,7 @@ public sealed class DayLogService
             var name = _name;
             var b = new StringBuilder(name ?? _prefix + "(none yet)");
             if (name != null) b.Append(CultureInfo.InvariantCulture, $" {Interlocked.Read(ref _size) / 1048576.0:0.0} MB");
-            if (_dropped > 0) b.Append(CultureInfo.InvariantCulture, $", {_dropped} not written");
+            if (Dropped is > 0 and var dropped) b.Append(CultureInfo.InvariantCulture, $", {dropped} not written");
             if (_error is { } e) b.Append(", ").Append(e);
             return b.ToString();
         }

@@ -265,6 +265,35 @@ public class DayLogServiceTests
     }
 
     [Test]
+    public void Rows_held_in_the_writers_buffer_when_the_disk_refuses_the_flush_are_counted_as_not_written()
+    {   // Sourcery on fork #646: a failed flush counted one row, and the rows in the buffer with it were lost uncounted
+        if (!OperatingSystem.IsLinux() || !File.Exists("/dev/full")) Assert.Ignore("needs Linux's /dev/full");
+        var folder = Path.Combine(_dir, DayLogService.FolderName);
+        Directory.CreateDirectory(folder);
+        File.CreateSymbolicLink(LogFile(Today), "/dev/full"); // a disk with no room left: every write refused
+        var s = Service();
+        Line("a"); Line("b"); Line("c");
+        s.Pass();
+        s.CloseFiles();
+        Assert.That(s.Describe(), Does.Contain("3 not written"), s.Describe());
+    }
+
+    [Test]
+    public void A_days_file_whose_first_line_has_no_end_is_not_read_whole_and_the_rows_go_to_its_second()
+    {   // a file filled with zeros by a power cut was read whole into one line to compare its columns
+        var folder = Path.Combine(_dir, DayLogService.FolderName);
+        Directory.CreateDirectory(folder);
+        using (var f = new FileStream(GpsFile(Today), FileMode.CreateNew)) f.SetLength(64L * 1024 * 1024);
+        var s = Service();
+        Fix(1);
+        s.Pass();
+        s.CloseFiles();
+        var second = Path.Combine(folder, $"gps_{Today}_2.csv");
+        Assert.That(Lines(second).Skip(1).Select(r => r.Split(',')[1]), Is.EqualTo(new[] { "1.000" }));
+        Assert.That(new FileInfo(GpsFile(Today)).Length, Is.EqualTo(64L * 1024 * 1024), "left as it is");
+    }
+
+    [Test]
     public void Rows_the_ring_passed_over_before_they_were_written_are_counted()
     {
         var s = Service();
@@ -494,11 +523,16 @@ public class DayLogServiceTests
         second.Start();
         Fix(1);
         WaitFor(() => RowsInFile() >= 1, "the first writer's row");
+        int firstsPasses = first.PassesMade;
+        WaitFor(() => first.PassesMade >= firstsPasses + 2, "two more passes of the first writer");
+        Assert.That(second.PassesMade, Is.Zero,
+            "the second writer made no pass while the first one wrote (beside it, it made one a second)");
         Assert.That(second.WriterEnded, Is.False);
         first.Stop();
         Assert.That(first.WriterEnded, Is.True);
         Fix(2);
         WaitFor(() => RowsInFile() >= 2, "the second writer's row");
+        Assert.That(second.PassesMade, Is.GreaterThan(0));
         second.Stop();
         Assert.That(Lines(GpsFile(Today)).Skip(1).Select(r => r.Split(',')[1]), Is.EqualTo(new[] { "1.000", "2.000" }),
             "each row once: the second writer started after the first ended, from where it got to");

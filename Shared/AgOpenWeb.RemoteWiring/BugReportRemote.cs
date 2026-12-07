@@ -63,8 +63,11 @@ internal static class BugReportRemote
         _ui = ui;
         // AGOPENWEB_BUGREPORT_URL points a test run at a local `wrangler dev`.
         var url = Environment.GetEnvironmentVariable("AGOPENWEB_BUGREPORT_URL");
+        // Fork only: asked before every try at the official service too, so a report an earlier build queued for it
+        // with some of the day's logs in it is not sent there either.
         _outbox = new BugReportOutbox(ReportsDirectory,
-            endpoint: Uri.TryCreate(url, UriKind.Absolute, out var u) ? u : null);
+            endpoint: Uri.TryCreate(url, UriKind.Absolute, out var u) ? u : null,
+            whyNotToOwnService: WhyNotOfficialAt);
         network?.Subscribe(NetworkStage.Uploads, reason => Kick(reason == NetworkCheckReason.AddressChanged));
         Kick();
     }
@@ -104,6 +107,10 @@ internal static class BugReportRemote
     // (any entry under day_logs/, not only a whole copy with its ranges: a copy that failed part way leaves the files
     // it had copied), or it can't be read to say it does not.
     internal static string? WhyNotOfficial(string zip) => WhyNotOfficial(ReportsDirectory, zip);
+
+    /// <summary>The same, by the report's path: what the outbox asks before each try at the official service.</summary>
+    internal static string? WhyNotOfficialAt(string zipPath) =>
+        WhyNotOfficial(Path.GetDirectoryName(zipPath) ?? "", Path.GetFileName(zipPath));
 
     internal static string? WhyNotOfficial(string directory, string zip)
     {
