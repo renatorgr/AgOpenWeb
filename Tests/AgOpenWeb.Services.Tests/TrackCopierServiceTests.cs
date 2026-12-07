@@ -147,7 +147,7 @@ public class TrackCopierServiceTests
         var plane = MakePlane(40.0, -100.0);
         var src = TrackModel.FromABLine("Boundary", new Vec3(0, 0, 0), new Vec3(10, 10, 0));
         src.NoPassOffset = true;
-        TrackPassPosition.Keep(src, 2, 4.0, 8);
+        (src.NudgeDistance, src.PassWidth, src.Nudge) = TrackPassPosition.Keep(2, 4.0, 8);
 
         var converted = new TrackCopierService().ConvertTracks(new[] { src }, plane, plane)[0];
 
