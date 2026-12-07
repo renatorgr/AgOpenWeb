@@ -36,8 +36,12 @@ const HandTests = (() => {
   const MAX_NOTE = 2000; // HandTestService.MaxNote
   // The note as the host keeps it (HandTestService.SetNote: one line, MAX_NOTE characters at most), so the report says
   // the note the dump's hand_tests.txt has (Sourcery on fork #618). A tab is a space too: the panel sends the report's
-  // description with its tabs as spaces (js/app-menu.js), and the host keeps the note as it is sent.
-  const hostNote = s => s.replace(/\r\n|\n|\r|\t/g, ' ').trim().slice(0, MAX_NOTE);
+  // description with its tabs as spaces (js/app-menu.js), and the host keeps the note as it is sent. What .NET's Trim
+  // takes off the ends is taken off here too (U+0085 is white space there and not in JavaScript), the cut never ends
+  // inside a pair of UTF-16 units (the link sends text, and half a pair arrives as another character), and the ends are
+  // trimmed again after the cut, so the host keeps exactly what is sent (Sourcery on fork #618's fourth round).
+  const trimEnds = s => s.replace(/^[\s\u0085]+|[\s\u0085]+$/g, '');
+  const hostNote = s => trimEnds(trimEnds(s.replace(/\r\n|\n|\r|\t/g, ' ')).slice(0, MAX_NOTE).replace(/[\uD800-\uDBFF]$/, ''));
   const localDay = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toDateString(); };
   const shortDate = d => isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
@@ -209,13 +213,29 @@ const HandTests = (() => {
   // and the next press sent the step before). WAIT_MS after a command with no frame showing it (the link lost it), it
   // is no longer waited for, or no report could be made from the window. Each command is still sent with its name
   // written at the send (the tests read every send).
+  // A wait is for what its command changes (`what`: the step, a step's mark, the note) in the test it was sent in
+  // (`runOf`), and a later command for the same thing takes its place: the host takes commands in order and a frame
+  // carries only the last state, so two steps sent before the next frame showed the second only and the first was
+  // waited for until WAIT_MS (Sourcery on fork #618's fourth round). A frame of another test ends the waits of the test
+  // before (the host took its commands before the test changed), and a Create held then is not let go on that frame.
   const HOLD_MS = 1000, WAIT_MS = 10000;
-  let awaited = [];        // [{ shown: run => bool, until: ms }]
-  const awaitFrame = shown => awaited.push({ shown, until: Date.now() + WAIT_MS });
+  // A command that needs no wait (a mark already there as the page last saw it) still ends the wait of the one before
+  // it for the same thing (forget), and a note is sent when it is not the one last sent (pendingNote).
+  let awaited = [];        // [{ what, run: runOf, shown: run => bool, until: ms, value }]
+  const runOf = run => run ? run.id + '|' + (run.started || '') : '';
+  const forget = what => { const of = runOf(running()); awaited = awaited.filter(a => a.what !== what || a.run !== of); };
+  function awaitFrame(what, shown, value) {
+    forget(what);
+    awaited.push({ what, run: runOf(running()), shown, until: Date.now() + WAIT_MS, value });
+  }
+  const pendingNote = run => {
+    const a = awaited.find(x => x.what === 'note' && x.run === runOf(run) && x.until > Date.now());
+    return a ? a.value : (run.note || '');
+  };
   // Every command sent shown by the host's frame, or no longer waited for.
   function settled() {
-    const run = running(), now = Date.now();
-    awaited = run ? awaited.filter(a => a.until > now && !a.shown(run)) : [];
+    const run = running(), of = runOf(run), now = Date.now();
+    awaited = run ? awaited.filter(a => a.until > now && a.run === of && !a.shown(run)) : [];
     return awaited.length === 0;
   }
   // The host takes a step, a mark and a note only with the test's steps shown (HandTestService.StepsShown), and a step
@@ -229,7 +249,7 @@ const HandTests = (() => {
     if (!run) return '';
     if (!noteOpen) return run.note || '';
     const note = hostNote($('ht-note').value);
-    if (note !== (run.note || '')) { transport.send('handtest.note|' + note); awaitFrame(r => (r.note || '') === note); }
+    if (note !== pendingNote(run)) { transport.send('handtest.note|' + note); awaitFrame('note', r => (r.note || '') === note, note); }
     return note;
   }
 
@@ -333,9 +353,12 @@ const HandTests = (() => {
   // The note as this window has it: the one typed in the open box (not sent yet), else the host's.
   const noteNow = run => noteOpen ? hostNote($('ht-note').value) : (run.note || '');
   const stepReport = run => reportText(test(run.id), Object.assign({}, run, { note: noteNow(run) }), false);
+  // A failed test's report, asked for at its verdict. A sentence the operator added to this test's report of a step,
+  // not made, is kept after it (Sourcery on fork #618's fourth round: it was written over).
   function bugReport(t, run) {
+    const added = written && written.kind === 'step' && written.test === t.id && !madeNow() ? addedByOperator() || '' : '';
     lnOpen('bugreport', 'ln-filemenu', renderBugReport);
-    writeReport(reportText(t, run, true), 'failed', t.id);
+    writeReport(reportText(t, run, true), 'failed', t.id, added);
   }
   // The report this window wrote for the test being done, not asked for yet: it follows the test.
   const following = run => !!run && !!written && written.kind === 'step' && written.test === run.id && written.pressed === null;
@@ -381,12 +404,12 @@ const HandTests = (() => {
   // Create pressed while a command of this window waits for its frame: held in the capture phase, before the panel's
   // own listener (js/app-menu.js) sends the report and this window's records the press, then let go with the report
   // written for the step the host has (settled, set). Pressed again meanwhile, still one report.
-  let createHeld = null, lettingGo = false;
+  let createHeld = null, heldIn = '', lettingGo = false;   // heldIn: the test it was held in (runOf)
   const isCreate = t => !!t && (t === $('br-submit') || (typeof t.closest === 'function' && !!t.closest('#br-submit')));
   function holdCreate(e) {
     if (lettingGo || !isCreate(e.target) || settled()) return;
     e.stopPropagation();
-    if (createHeld === null) createHeld = setTimeout(giveUpHold, HOLD_MS);
+    if (createHeld === null) { heldIn = runOf(running()); createHeld = setTimeout(giveUpHold, HOLD_MS); }
   }
   function letCreateGo() {
     clearTimeout(createHeld);
@@ -398,11 +421,15 @@ const HandTests = (() => {
   // No frame in HOLD_MS (a slow link): the report is not sent from what the page last had, which may not be the test
   // the host writes into the dump (Sourcery on fork #618: it was sent all the same). The boxes follow the host's frames
   // and the operator presses again; the commands are still waited for (settled).
-  function giveUpHold() {
+  // Held as another test's frame came (the test ended or another began meanwhile), it is not let go on that frame:
+  // the report's words may be the test before's.
+  function giveUpHold(otherTest) {
     clearTimeout(createHeld);
     createHeld = null;
     followReport();
-    showToast(tr('The test has not caught up yet: press Create Bug Report again.'));
+    showToast(otherTest === true
+      ? tr('The test changed before the report was made: check its words and press Create Bug Report again.')
+      : tr('The test has not caught up yet: press Create Bug Report again.'));
   }
 
   function finish(passed) {
@@ -441,7 +468,7 @@ const HandTests = (() => {
       else { box.focus(); box.select(); try { if (document.execCommand('copy')) done(); } catch { /* left selected, to copy by hand */ } }
     });
     const run = () => running();
-    const toStep = n => { const r = run(); transport.send('handtest.step|' + n); if (takesStep(r, n)) awaitFrame(x => x.step === n); };
+    const toStep = n => { const r = run(); transport.send('handtest.step|' + n); if (takesStep(r, n)) awaitFrame('step', x => x.step === n); };
     // As expected on the step shown moves the test on (HandTestService.Mark): its frame is the next step, whatever the
     // step was marked before (Sourcery on fork #618's third round: a step marked again as it was showed at once).
     const mark = (m, s) => {
@@ -449,8 +476,9 @@ const HandTests = (() => {
       transport.send('handtest.mark|' + s + '|' + m);
       if (!r || !stepsShown(r)) return;
       const moves = m === 'ok' && s === r.step && s + 1 < test(r.id).steps.length;
-      if (moves) awaitFrame(x => x.marks[s] === m && x.step !== s);
-      else if (r.marks[s] !== m) awaitFrame(x => x.marks[s] === m);
+      if (moves) awaitFrame('mark' + s, x => x.marks[s] === m && x.step !== s);
+      else if (r.marks[s] !== m) awaitFrame('mark' + s, x => x.marks[s] === m);
+      else forget('mark' + s);
     };
     on('ht-back', () => { if (run()) { saveNote(); toStep(run().step - 1); } });
     on('ht-next', () => { if (run()) { saveNote(); noteOpen = false; toStep(run().step + 1); } });
@@ -485,7 +513,8 @@ const HandTests = (() => {
       if (id !== lastRunId) { lastRunId = id; folded = false; noteOpen = false; }
       render();
       followReport();
-      if (settled() && createHeld !== null) letCreateGo();
+      const caughtUp = settled();
+      if (createHeld !== null) { if (runOf(running()) !== heldIn) giveUpHold(true); else if (caughtUp) letCreateGo(); }
     },
   };
 })();

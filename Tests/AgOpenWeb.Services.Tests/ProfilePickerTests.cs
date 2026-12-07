@@ -295,6 +295,26 @@ public class ProfilePickerTests
     }
 
     [Test]
+    public void An_AgOpenGPS_vehicle_profile_with_no_tool_settings_replaces_the_tool_before_it_all_the_same()
+    {
+        // Sourcery on fork #618's fourth round asked whether a vehicle .XML with no tool settings leaves the tool before
+        // it in use, so that "the tool settings in use are the ones in the vehicle profile" would be wrong. It does not:
+        // AgOpenGpsSettings.ApplyToStore sets every tool setting and the sections, from the file or AgOpenGPS's own.
+        _store.Tool.Width = 8.0;                         // the 8 m sprayer in use
+        File.WriteAllText(Path.Combine(_vehicles, "Old tractor.XML"),
+            "<?xml version=\"1.0\"?><settings><setting name=\"setVehicle_wheelbase\"><value>2.6</value></setting></settings>");
+        foreach (var f in Directory.GetFiles(_tools, "Seed drill.json*")) File.Delete(f);
+        File.WriteAllText(Path.Combine(_tools, "Seed drill.json"), "{ this is not a tool profile");
+
+        var told = ProfilePicker.Apply(_store, _cfg, "profile.load", "Old tractor\tSeed drill");
+
+        Assert.That(_store.Vehicle.Wheelbase, Is.EqualTo(2.6));
+        Assert.That(_store.Tool.Width, Is.EqualTo(6.0), "AgOpenGPS's tool width, not the sprayer's");
+        Assert.That(_cfg.LastToolSettingsFromVehicle, Is.True);
+        Assert.That(told, Is.EqualTo("The tool profile 'Seed drill' could not be read: the tool settings in use are the ones in the vehicle profile 'Old tractor'"));
+    }
+
+    [Test]
     public void A_tool_profile_read_resets_what_the_load_before_said()
     {
         _cfg.SaveProfiles("Puma", "Sprayer");

@@ -2928,7 +2928,12 @@ each dump a file of its own, `NewZip`: the second wrote over the first; official
 note is a space; after its third: only a command the host takes is waited for, by what tells its frame from the test
 before (a mark that moves the test on is its next step, `takesStep`), every frame is looked at as it comes, a press after
 a hold given up waits for the command still, which is no longer waited for 10 s after it was sent (`WAIT_MS`), and
-`NewZip` tries every name taken; `HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
+`NewZip` tries every name taken; after its fourth: a wait is for what its command changes in the test it was sent in, a
+later command for the same thing taking its place (a frame carries only the last state; a mark already there ends the
+wait too, and a note is sent when it is not the one last sent, `forget`, `pendingNote`), a frame of another test ends
+the waits of the test before and gives up a held Create, the note is trimmed as .NET trims (U+0085) and never cut
+inside a pair of UTF-16 units, and a failed test's report keeps the sentence added to that test's step report;
+`HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
 `WebBackend.StartServices`, owned by the host loop, not the view model) keeps the pack and `results.jsonl` in
 `<data folder>/HandTests/`, writes `[HandTest]` log lines and a bug report's `hand_tests.txt`, and publishes its state
 as one JSON snapshot that `MapBroadcaster` sends as the HandTests frame (type 100, kept clear of the official numbers)

@@ -118,7 +118,7 @@ public class HandTestsPageTests
         // The note as the host keeps it.
         Assert.That(js, Does.Contain("const MAX_NOTE = " + AgOpenWeb.Services.HandTests.HandTestService.MaxNote + "; // HandTestService.MaxNote"));
         // The failed test's report goes through the same writer, so the next opening knows it.
-        Assert.That(js, Does.Contain("writeReport(reportText(t, run, true), 'failed', t.id);"));
+        Assert.That(js, Does.Contain("writeReport(reportText(t, run, true), 'failed', t.id, added);"));
     }
 
     // Sourcery on fork #602 (7 Dec 2026), each point as the page does it: hand-tests.js run in node over a page of
@@ -133,9 +133,11 @@ public class HandTestsPageTests
             $('ht-note').value = 'the list kept the sprayer';
             press('fm-bugreport');
             press('br-submit');                                // Create before the note's frame (Sourcery on fork #618)
+            const before = sent.slice();                       // and nothing asked for until it is here (its fourth round)
             HandTests.set(frame(run(62, 0, [], 'the list kept the sprayer')));
-            out({ sent, desc: $('br-desc').value });
+            out({ before, sent, desc: $('br-desc').value });
             """);
+        Assert.That(r, Does.Contain("\"before\":[\"handtest.note|the list kept the sprayer\"]"));
         Assert.That(r, Does.Contain("\"sent\":[\"handtest.note|the list kept the sprayer\",\"app.bugReport|Hand test 62, step 1: Drill on the map\"]"));
         Assert.That(r, Does.Contain("Note: the list kept the sprayer"));
     }
@@ -245,14 +247,16 @@ public class HandTestsPageTests
             appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_hand-test-61-failed--vehicle-and-tool-picked_20261207_101500.zip';
             $('br-desc').value += '\nThe tool list showed the drill.';
             press('br-submit');                               // asked for again, with a sentence added
+            press('fm-bugreport');                            // the save before that press does not make it (its fourth round)
+            const keptBeforeAnswer = $('br-desc').value.endsWith('The tool list showed the drill.');
             appInfo.bugReportStatus = 'Error: the disk is full';
             press('fm-bugreport');
             const keptAfterError = $('br-desc').value.endsWith('The tool list showed the drill.');
             appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_hand-test-61-failed--vehicle-and-tool-picked_20261207_101530.zip';
             press('fm-bugreport');
-            out([keptAfterError, $('br-desc').value]);
+            out([keptBeforeAnswer, keptAfterError, $('br-desc').value]);
             """);
-        Assert.That(r, Is.EqualTo("[true,\"\"]"));
+        Assert.That(r, Is.EqualTo("[true,true,\"\"]"));
     }
 
     [Test]
@@ -375,6 +379,104 @@ public class HandTestsPageTests
             out([sent[0] === 'handtest.note|' + kept, $('br-desc').value.includes('Note: ' + kept + '\n')]);
             """);
         Assert.That(r, Is.EqualTo("[true,true]"));
+    }
+
+    // Sourcery on fork #618's own review (7 Dec 2026, its fourth round).
+
+    [Test]
+    public void A_sentence_added_to_a_step_s_report_is_kept_in_the_failed_test_s_report()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(61, 1, ['ok', 'not'], '')));
+            press('fm-bugreport');
+            $('br-desc').value += '\nThe tool list showed the drill.';
+            $('ht-failed').click();                            // the verdict: failed, and a bug report now
+            out([$('br-title').value, $('br-desc').value.includes('failed at step 2'), $('br-desc').value.endsWith('\nThe tool list showed the drill.')]);
+            """);
+        Assert.That(r, Is.EqualTo("[\"Hand test 61 failed: Vehicle and tool picked\",true,true]"));
+    }
+
+    [Test]
+    public void The_note_sent_is_the_one_the_host_keeps_whatever_white_space_or_pair_of_units_ends_it()
+    {
+        // .NET's Trim takes U+0085 off the ends and JavaScript's does not; a cut inside a pair of UTF-16 units arrives
+        // as another character; a space left at the end of the cut is trimmed by the host. Each made the note waited
+        // for differ from the host's, and Create waited for it until WAIT_MS.
+        var r = RunPage("""
+            const note = s => {
+              HandTests.set(frame(run(62, 0, [], '')));
+              $('ht-notebtn').click(); $('ht-note').value = s; sent.length = 0; $('ht-notesave').click();
+              HandTests.set(frame(run(62, 0, [], sent[0].slice('handtest.note|'.length))));   // the app's frame with it
+              return sent[0];
+            };
+            out([
+              note('wheel slips\u0085'),
+              note('x'.repeat(1999) + '\uD83D\uDE9C more').length,
+              note('x'.repeat(1999) + ' y'),
+            ]);
+            """);
+        Assert.That(r, Is.EqualTo("[\"handtest.note|wheel slips\"," + ("handtest.note|".Length + 1999) + ",\"handtest.note|" + new string('x', 1999) + "\"]"));
+        // HandTestService.SetNote keeps each of those as it was sent.
+        foreach (var kept in new[] { "wheel slips", new string('x', 1999) })
+            Assert.That(kept.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ').Trim(), Is.EqualTo(kept));
+        Assert.That("wheel slips\u0085".Trim(), Is.EqualTo("wheel slips"), ".NET's Trim takes U+0085 off");
+    }
+
+    [Test]
+    public void Two_commands_for_the_same_thing_before_the_next_frame_wait_for_the_last()
+    {
+        // NOT then as expected on one step: the host takes both in order and its frame shows the second only; the
+        // first was waited for until WAIT_MS and Create gave up.
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            press('fm-bugreport');
+            $('ht-not').click();
+            $('ht-ok').click();
+            press('br-submit');
+            const held = sent.filter(c => c.startsWith('app.bugReport')).length;
+            HandTests.set(frame(run(62, 1, ['ok'], '')));      // the one frame, after both
+            out([held, sent.filter(c => c.startsWith('app.bugReport')), toasts]);
+            """);
+        Assert.That(r, Is.EqualTo("[0,[\"app.bugReport|Hand test 62, step 2: Drill on the map\"],[]]"));
+    }
+
+    [Test]
+    public void A_mark_or_a_note_put_back_before_the_next_frame_is_sent_and_not_waited_for()
+    {
+        // On the last step, said as expected before: NOT, then as expected again (already there as the page last saw
+        // it); and a note typed, saved, then put back as it was before the app showed it. The app ends as the page
+        // last saw the test, so Create goes at once, and the note put back is sent.
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 1, ['ok', 'ok'], '')));
+            press('fm-bugreport');
+            $('ht-not').click();
+            $('ht-ok').click();
+            $('ht-note').value = 'wheel slips';
+            $('ht-notesave').click();
+            $('ht-notebtn').click();
+            $('ht-note').value = '';
+            $('ht-notesave').click();
+            press('br-submit');
+            out([sent.filter(c => c.startsWith('handtest.note')), sent.filter(c => c.startsWith('app.bugReport')), toasts]);
+            """);
+        Assert.That(r, Is.EqualTo("[[\"handtest.note|wheel slips\",\"handtest.note|\"],[\"app.bugReport|Hand test 62, step 2: Drill on the map\"],[]]"));
+    }
+
+    [Test]
+    public void A_frame_of_another_test_ends_the_waits_of_the_test_before_and_does_not_let_a_held_report_go()
+    {
+        // The test done again from the start: its frame has the step and mark the test before waited for.
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '', '2026-12-07T10:00:00Z')));
+            press('fm-bugreport');
+            $('ht-ok').click();
+            press('br-submit');                                // held for the mark's frame
+            HandTests.set(frame(run(62, 1, ['ok'], '', '2026-12-07T10:05:00Z')));
+            const onOther = [sent.filter(c => c.startsWith('app.bugReport')).length, toasts.length];
+            press('br-submit');                                // pressed again: nothing on its way in this test
+            out([onOther, toasts[0].startsWith('The test changed'), sent.filter(c => c.startsWith('app.bugReport'))]);
+            """);
+        Assert.That(r, Is.EqualTo("[[0,1],true,[\"app.bugReport|Hand test 62, step 2: Drill on the map\"]]"));
     }
 
     // Sourcery on fork #618's own review (7 Dec 2026, its second round).
@@ -528,7 +630,7 @@ public class HandTestsPageTests
               { id: 61, title: 'Vehicle and tool picked', group: 'Profiles', steps },
               { id: 62, title: 'Drill on the map', group: 'Profiles', steps },
               { id: 63, title: '__UNICODE__', group: 'Profiles', steps }] };
-            const run = (id, step, marks, note) => ({ id, step, marks, note, seen: [], seenCount: 0 });
+            const run = (id, step, marks, note, started) => ({ id, step, marks, note, seen: [], seenCount: 0, started });
             const frame = r => ({ pack, run: r, results: [] });
             const out = v => process.stdout.write(JSON.stringify(v));
             """.Replace("'__UNICODE__'", System.Text.Json.JsonSerializer.Serialize(UnicodeTitle)));
