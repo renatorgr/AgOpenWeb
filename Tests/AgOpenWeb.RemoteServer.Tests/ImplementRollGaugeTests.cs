@@ -1,5 +1,5 @@
 // AgOpenWeb
-// Copyright (C) 2026 AgOpenWeb Contributors
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics;
@@ -213,10 +213,11 @@ public class ImplementRollGaugeTests
             const show = () => {
               const b = document.getElementById('roll-bar'), d = document.getElementById('roll-deg');
               const bi = document.getElementById('roll-bar-impl'), di = document.getElementById('roll-deg-impl');
-              const shown = bi.getAttribute('display') === 'inline';
-              if (shown !== (di.getAttribute('display') === 'inline')) out('the bar and the value differ ');
+              // the display attribute as written (inline or none), never inferred: a hidden part is display="none"
+              const shown = bi.getAttribute('display');
+              if (shown !== di.getAttribute('display')) out('the bar and the value differ ');
               out('tractor ' + d.textContent + ' ' + b.getAttribute('transform') + ' implement '
-                + (shown ? 'inline ' + di.textContent + ' ' + bi.getAttribute('transform') : 'none') + ' corner laid out ' + corners + '|');
+                + (shown === 'inline' ? 'inline ' + di.textContent + ' ' + bi.getAttribute('transform') : shown) + ' corner laid out ' + corners + '|');
             };
 
             """);
