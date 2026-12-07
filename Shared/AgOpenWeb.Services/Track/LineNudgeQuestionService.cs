@@ -215,9 +215,15 @@ public sealed class LineNudgeQuestionService
         ? m.ToString("0.00", CultureInfo.InvariantCulture) + " m"
         : (m / 0.3048).ToString("0.0", CultureInfo.InvariantCulture) + " ft";
 
-    private string Amount(double m) => _store.IsMetric
-        ? Math.Round(Math.Abs(m) * 100, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture) + " cm"
-        : Math.Round(Math.Abs(m) * 39.3701, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture) + " in";
+    // Never "0": a nudge that shows is 5 mm or more, 1 cm when rounded, and under an inch it is given in tenths
+    // (Sourcery on fork #649: 5 to 12 mm read "0 in").
+    private string Amount(double m)
+    {
+        if (_store.IsMetric)
+            return Math.Round(Math.Abs(m) * 100, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture) + " cm";
+        double inches = Math.Abs(m) / 0.0254;
+        return Math.Round(inches, inches < 1 ? 1 : 0, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture) + " in";
+    }
 
     private static string Metres(double m) => m.ToString("0.000", CultureInfo.InvariantCulture);
 }

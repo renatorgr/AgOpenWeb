@@ -246,6 +246,16 @@ public class LineNudgeQuestionTests
         _store.ActiveToolProfileName = "";
         _field.ActiveTrack = Line(-16);
         Assert.That(_asked[0].Message, Does.Contain("passes of 9.7 ft: 48 in is left over"));
+
+        _field.ActiveTrack = Line(-5 * Drill + 0.006, name: "B"); // under an inch: in tenths, never "0 in"
+        Assert.That(_asked[1].Message, Does.Contain(": 0.2 in is left over"));
+    }
+
+    [Test]
+    public void The_smallest_nudge_asked_about_reads_1_cm()
+    {
+        _field.ActiveTrack = Line(-5 * Drill - 0.0051); // just over the 5 mm the pass label shows
+        Assert.That(_asked[0].Message, Does.Contain(": 1 cm is left over"));
     }
 }
 
