@@ -836,6 +836,13 @@ before. A track copied to another field keeps `NoPassOffset` (`TrackCopierServic
 copy had its passes half a pass off its line (official develop the same). Tests: `TrackPassPositionTests`
 (`A_nudge_of_half_a_pass_or_more_...`), `GeoJsonFieldServiceTests` (`..._TheNudgeKeptBesideTheNumber_...`),
 `TrackCopierServiceTests` (`..._KeepsABoundaryFollowTrackOnItsLine_...`).
+After Sourcery's review of fork #615 (7 Dec 2026, the copy of official #1022's nudge commit): `Keep`, `Reset` and `Mirror`
+are pure (`TrackPassPosition.Kept`, the three set together by the view model); A and B swapped with no width mirror the
+number as one and keep no nudge; `field.geojson` writes and reads `passWidth` and `nudge` by one rule, under 1000 m
+(`KeptPassWidth`, `KeptNudge`: a nudge of a kilometre was written and dropped on reading). A save between Reset nudge and
+the next cycle writes the old nudge back (it reads the cycle's copy), as for any nudge, and as official develop: not
+changed. Tests: `TrackPassPositionTests` (`..._with_no_width_...`, `The_helpers_...`), `GeoJsonFieldServiceTests`
+(`..._OfAKilometreOrMore_...`).
 
 **Single guidance service** (`TrackGuidanceService`) handles both Pure Pursuit and Stanley algorithms for all track types. This replaced 4 separate guidance services and reduced ~2,100 lines of duplicated code.
 
