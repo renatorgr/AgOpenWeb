@@ -758,10 +758,7 @@ public static partial class RemoteServerWiring
                                 case "profile.load": case "profile.new": case "profile.delete":
                                 case "profile.rename": case "profile.reset":
                                 case "profile.configureVehicle": case "profile.configureTool":
-                                    if (AgOpenWeb.Services.Profile.ProfilePicker.Apply(
-                                        services.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>(),
-                                        configService, cmd, arg,
-                                        services.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger("Profiles")) is { } profileNote)
+                                    if (ApplyProfileCommand(services, configService, cmd, arg) is { } profileNote)
                                         vm.ReportFailure(profileNote);
                                     return;
                                 // --- AutoSteer config hardware-push actions (Phase 9). All
