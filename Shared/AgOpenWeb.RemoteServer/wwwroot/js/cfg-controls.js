@@ -35,8 +35,9 @@ function cfgSideRange(s) {
   if (k !== 'autosteer.minPwmRight' && k !== 'autosteer.minPwmLeft') return;
   const other = cfgGet(k === 'autosteer.minPwmRight' ? 'autosteer.minPwmLeft' : 'autosteer.minPwmRight');
   if (typeof other !== 'number') return;
-  s.min = Math.max(1, other - 50);
-  s.max = other <= 200 ? other + 50 : 200;
+  const o = Math.min(250, Math.max(1, other)); // held as the host holds it, so min never passes max
+  s.min = Math.max(1, o - 50);
+  s.max = o <= 200 ? o + 50 : 200;
 }
 // A setting changed since the settings panel opened: closing the Vehicle, Tool or AutoSteer
 // panel then saves the profile, as AgOpenGPS does when its settings form closes. Unsaved, a

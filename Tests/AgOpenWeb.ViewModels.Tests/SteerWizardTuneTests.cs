@@ -1169,6 +1169,37 @@ public class SteerWizardTuneTests
         Assert.That(TuneSteeringStepViewModel.StopKindFor(b), Is.EqualTo(TuneStopKind.Switch));
     }
 
+    // The module reads every sensor against one trip point, the pressure sensor's when it is on
+    // (PgnBuilder.SensorTripByte): a current sensor set to trip beside a pressure sensor at 0 never
+    // lets go, and the step waited for it until it gave up (Sourcery on the review copy of official #765).
+    [Test]
+    public void A_current_sensor_beside_a_pressure_sensor_with_no_trip_point_is_no_stop_at_the_wheel()
+    {
+        var a = new AutoSteerConfig { ExternalEnable = 0, PressureSensorEnabled = true, PressureTripPoint = 0,
+            CurrentSensorEnabled = true, CurrentTripPoint = 40 };
+        Assert.That(TuneSteeringStepViewModel.StopKindFor(a), Is.EqualTo(TuneStopKind.Screen));
+        a.PressureSensorEnabled = false;
+        Assert.That(TuneSteeringStepViewModel.StopKindFor(a), Is.EqualTo(TuneStopKind.Sensor), "the current sensor alone, at 40 %");
+        a.PressureSensorEnabled = true;
+        a.PressureTripPoint = 30;
+        Assert.That(TuneSteeringStepViewModel.StopKindFor(a), Is.EqualTo(TuneStopKind.Sensor), "both read against the pressure's 30 %");
+        var t = new AutoSteerConfig { ExternalEnable = 0, TurnSensorEnabled = true, PressureSensorEnabled = true, PressureTripPoint = 0 };
+        Assert.That(TuneSteeringStepViewModel.StopKindFor(t), Is.EqualTo(TuneStopKind.Sensor), "a turn sensor counts up to 255 at most");
+    }
+
+    // Judged by the trip point set, not by the byte it is sent as (Sourcery on fork #642): every trip point
+    // from 1 to 99 % is a stop, whichever sensor it is.
+    [TestCase(true, 1)]
+    [TestCase(true, 99)]
+    [TestCase(false, 1)]
+    [TestCase(false, 99)]
+    public void Every_trip_point_set_is_a_stop_at_the_wheel(bool pressure, int percent)
+    {
+        var a = new AutoSteerConfig { ExternalEnable = 0, PressureSensorEnabled = pressure, CurrentSensorEnabled = !pressure };
+        if (pressure) a.PressureTripPoint = percent; else a.CurrentTripPoint = percent;
+        Assert.That(TuneSteeringStepViewModel.StopKindFor(a), Is.EqualTo(TuneStopKind.Sensor));
+    }
+
     [Test]
     public async Task Leaving_the_step_in_the_middle_stops_it()
     {

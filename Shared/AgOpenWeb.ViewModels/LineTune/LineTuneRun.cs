@@ -267,8 +267,12 @@ public sealed class LineTuneRun : ILineTuneSession
     public string Description { get; private set; } = "";
     /// <summary>The outcome, for the page ("" until there is one).</summary>
     public string ResultText { get; private set; } = "";
-    /// <summary>Every value tried, one line each.</summary>
-    public string Measurements => BuildMeasurements();
+    /// <summary>Every value tried, one line each. Made again by the run's own thread (the host loop) each time
+    /// <see cref="Levels"/> changes and read whole: the web server's status frame reads it from the broadcaster's
+    /// thread, and made there from the list it enumerated the list while a value was added to it (Sourcery on the
+    /// review copy of official #805).</summary>
+    public string Measurements => _measurements;
+    private volatile string _measurements = "";
     /// <summary>The values tried, in order.</summary>
     public List<LineTuneLevel> Levels { get; } = new();
     /// <summary>The value being tried when the run ended, not in <see cref="Levels"/> (its moves so far); null between values.</summary>
@@ -389,6 +393,7 @@ public sealed class LineTuneRun : ILineTuneSession
     public void Start()
     {
         Levels.Clear();
+        _measurements = "";
         _byIndex.Clear();
         Found = null;
         ResultText = "";
@@ -1033,6 +1038,7 @@ public sealed class LineTuneRun : ILineTuneSession
     {
         var level = _level!;
         Levels.Add(level);
+        _measurements = BuildMeasurements();
         if (level.Failure != null)
             Note(string.Create(Inv, $"{NameOf(level)} {level.Value:0.0#}: {level.Failure}."));
         if (!level.HeadingTrial)
