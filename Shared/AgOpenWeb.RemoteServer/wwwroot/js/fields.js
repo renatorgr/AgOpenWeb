@@ -205,11 +205,14 @@ function createFromKml() {
 document.getElementById('iso-create').addEventListener('pointerdown', e => { e.stopPropagation(); createFromIsoXml(); });
 document.getElementById('kml-create').addEventListener('pointerdown', e => { e.stopPropagation(); createFromKml(); });
 // Enter in a new field's name box does what its Create Field button does (the on-screen
-// keyboard's OK sends Enter too). A held key creates once.
+// keyboard's OK sends Enter too). A held key creates once. The Enter is this box's alone: creating
+// closes the panel and the box loses the focus, so a hotkey set on Enter (js/map-input.js, on the
+// window) would act on it too (fork only; Sourcery on the review copy of official #826).
 for (const [box, create] of [['nf-name', createNewField], ['fe-name', createFromExisting], ['iso-name', createFromIsoXml], ['kml-name', createFromKml]])
   document.getElementById(box).addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.isComposing) return;
     e.preventDefault();
+    e.stopPropagation();
     if (!e.repeat) create();
   });
 

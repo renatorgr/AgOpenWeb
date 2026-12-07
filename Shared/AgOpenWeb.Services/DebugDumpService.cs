@@ -204,6 +204,22 @@ public class DebugDumpService
             additionalNotes, screenshotPng, outputDirectory, filePrefix, userAttachments, activeJobTaskName);
 
     /// <summary>
+    /// The file name of the image the field's background placement names (field.geojson), or null with none or
+    /// a file that does not read. A field brought in from AgOpenGPS keeps its <c>BackPic.png</c>, and another
+    /// program may name any file: compared with the default name only, the image went into a report made with
+    /// it left out (fork only; Sourcery on the review copy of official #823).
+    /// </summary>
+    private static string? BackgroundImageOf(string fieldDir)
+    {
+        try
+        {
+            var image = GeoJson.GeoJsonFieldService.LoadBackground(fieldDir)?.ImageFile;
+            return string.IsNullOrEmpty(image) ? null : Path.GetFileName(image);
+        }
+        catch (Exception) { return null; } // no field.geojson, or one that does not read: the default name only
+    }
+
+    /// <summary>
     /// Write a captured dump to its zip with the field's files, the active job's coverage tiles,
     /// the screenshot, notes and attachments. Reads only the disk and the snapshot: any thread.
     /// With <paramref name="includeBackgroundImage"/> off the field's background image (it can be
@@ -245,6 +261,7 @@ public class DebugDumpService
             var fieldDir = snapshot.FieldDirectory;
             if (!string.IsNullOrEmpty(fieldDir) && Directory.Exists(fieldDir))
             {
+                var background = BackgroundImageOf(fieldDir);
                 foreach (var file in Directory.GetFiles(fieldDir))
                 {
                     var fileName = Path.GetFileName(file);
@@ -254,7 +271,8 @@ public class DebugDumpService
                         continue;
 
                     if (!includeBackgroundImage
-                        && fileName.Equals(FieldBackground.DefaultImageFile, StringComparison.OrdinalIgnoreCase))
+                        && (fileName.Equals(FieldBackground.DefaultImageFile, StringComparison.OrdinalIgnoreCase)
+                            || fileName.Equals(background, StringComparison.OrdinalIgnoreCase)))
                     {
                         var mb = new FileInfo(file).Length / 1048576.0;
                         AddTextEntry(archive, "field_background_left_out.txt", string.Create(CultureInfo.InvariantCulture,

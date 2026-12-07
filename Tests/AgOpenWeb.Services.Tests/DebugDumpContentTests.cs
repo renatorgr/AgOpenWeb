@@ -7,6 +7,7 @@ using System.Text.Json;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
+using AgOpenWeb.Services.GeoJson;
 using AgOpenWeb.Services.Interfaces;
 using NSubstitute;
 
@@ -189,6 +190,42 @@ public class DebugDumpJobContentTests
             Assert.That(without.GetEntry("field/field.geojson"), Is.Not.Null, "the rest of the field stays");
             Assert.That(note, Is.Not.Null);
             Assert.That(new StreamReader(note!.Open()).ReadToEnd(), Does.Contain("field/background.png (3.0 MB) was left out"));
+        });
+    }
+
+    // A field's background placement may name another image than background.png: a field brought in from
+    // AgOpenGPS keeps its BackPic.png. Left out by its name too (fork only; Sourcery on the review copy of
+    // official #823).
+    [Test]
+    public void Dump_leaves_out_the_image_the_fields_background_names_when_asked()
+    {
+        var fieldDir = Path.Combine(_dir, "Fields", "backpic");
+        Directory.CreateDirectory(fieldDir);
+        GeoJsonFieldService.Save(new Field
+        {
+            Name = "backpic",
+            DirectoryPath = fieldDir,
+            Origin = new Position { Latitude = 52.0, Longitude = 5.0 },
+        }, tracks: null);
+        GeoJsonFieldService.SaveBackground(fieldDir, new FieldBackground("BackPic.png", 52.001, 4.999, 51.999, 5.001, null));
+        File.WriteAllBytes(Path.Combine(fieldDir, "BackPic.png"), new byte[2 * 1048576]);
+        File.WriteAllBytes(Path.Combine(fieldDir, "Other.png"), new byte[16]);
+        var state = new ApplicationState();
+        state.Field.ActiveField = new Field { Name = "backpic", DirectoryPath = fieldDir };
+        var snap = DebugDumpService.Capture(Settings(), RuntimeStateCapture.From(state), new ConfigurationStore());
+
+        using var with = ZipFile.OpenRead(DebugDumpService.WriteDump(snap, outputDirectory: Path.Combine(_dir, "with")));
+        using var without = ZipFile.OpenRead(DebugDumpService.WriteDump(snap, outputDirectory: Path.Combine(_dir, "without"),
+            includeBackgroundImage: false));
+        var note = without.GetEntry("field_background_left_out.txt");
+        Assert.Multiple(() =>
+        {
+            Assert.That(with.GetEntry("field/BackPic.png"), Is.Not.Null, "included when asked");
+            Assert.That(without.GetEntry("field/BackPic.png"), Is.Null, "the image the field names is left out");
+            Assert.That(without.GetEntry("field/Other.png"), Is.Not.Null, "another picture in the folder is not the background");
+            Assert.That(without.GetEntry("field/field.geojson"), Is.Not.Null, "the rest of the field stays");
+            Assert.That(note, Is.Not.Null);
+            Assert.That(new StreamReader(note!.Open()).ReadToEnd(), Does.Contain("field/BackPic.png (2.0 MB) was left out"));
         });
     }
 
