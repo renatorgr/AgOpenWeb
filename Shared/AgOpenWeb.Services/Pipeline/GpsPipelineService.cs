@@ -335,13 +335,19 @@ public sealed class GpsPipelineService : IGpsPipelineService
             _activeTrack = track;
             // The pass, the nudge and the guidance's memory are the cycle's: it takes them at its
             // next start (TakeHostChanges), so a cycle under way finishes on the track it began.
-            _pendingTrack = (passNumber, nudgeOffset, chosen);
+            _pendingTrack = (track, passNumber, nudgeOffset, chosen);
         }
     }
 
     // What the host loop changed in the cycle's own state, taken by the next cycle at its start.
     // Under _stateLock.
-    private (int PassNumber, double NudgeOffset, string? Chosen)? _pendingTrack;
+    private (Models.Track.Track? Track, int PassNumber, double NudgeOffset, string? Chosen)? _pendingTrack;
+    // The track whose pass and nudge the cycle took last (TakeHostChanges): the cycle reads this one, not the track
+    // last pushed. Read after the pair was taken, a track pushed between the two was steered, and named in the
+    // result, with the last track's pass and nudge; the view model, taking that for the new track's own pair, pushed
+    // it back (a U-turn completed then, or any push before the next cycle), and the new line opened on the old one's
+    // pass (fork only; Sourcery on the review copy of official #1043). Cycle thread, under _stateLock.
+    private Models.Track.Track? _cycleTrack;
     private bool _steeringResetPending;
     private bool _fieldOpenedPending;
 
@@ -355,6 +361,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
     {
         if (_pendingTrack is { } t)
         {
+            _cycleTrack = t.Track;
             _guidance.TrackChosen(t.PassNumber, t.NudgeOffset, t.Chosen);
             _pendingTrack = null;
         }
@@ -745,7 +752,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // A lateral move is not made onto a pass wholly outside a hard outer boundary (fork only).
         Models.Track.Track? snapTrack = null;
         Boundary? snapBoundary = null;
-        if (intents.GuidanceSnap.HasValue) lock (_stateLock) { snapTrack = _activeTrack; snapBoundary = _boundary; }
+        if (intents.GuidanceSnap.HasValue) lock (_stateLock) { snapTrack = _cycleTrack; snapBoundary = _boundary; }
         _guidance.ApplyIntents(intents, _uTurnStep, snapTrack, snapBoundary);
 
         // ── Step 2: fix-quality status. The validator labels the fix; it does not
@@ -790,7 +797,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         lock (_stateLock)
         {
             autoSteerEngaged = _autoSteerEngaged;
-            track = _activeTrack;
+            track = _cycleTrack;
             // Stamp which track this cycle's pass number / nudge belong to, so the VM can
             // tell a mirror of the current track's values from a stale one right after a
             // track switch (SaveTracksToFile, #107).

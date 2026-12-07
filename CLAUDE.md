@@ -855,6 +855,12 @@ nudge and the next cycle writes the old nudge back (it reads the cycle's copy), 
 develop: not changed. Tests: `TrackPassPositionTests` (`..._with_no_width_...`, `The_helpers_...`,
 `What_is_kept_is_what_the_field_file_keeps`), `GeoJsonFieldServiceTests` (`..._OfAKilometreOrMore_...`,
 `Load_ANudgeWithoutItsPassWidth_...`), `TrackPassWidthTests` (`Swap_AB_of_a_track_with_a_width_not_kept_...`).
+After Sourcery's review of the copy of official #1043 (7 Dec 2026): the pipeline takes a track with its pass and nudge
+in one step, at the cycle's start (`GpsPipelineService._cycleTrack`, from `_pendingTrack` in `TakeHostChanges`). The
+track was set at once and its pass and nudge only at the next cycle's start, so a track pushed while a cycle ran was
+steered and reported in that cycle with the last track's pass and nudge, and the view model then took that pair as the
+new track's (official develop the same). Tests: `TrackPushedMidCycleTests`; `TrackPassWidthTests` mirror the cycle
+through `ApplyGpsCycleResult`, not by writing `State.Guidance`.
 
 **Single guidance service** (`TrackGuidanceService`) handles both Pure Pursuit and Stanley algorithms for all track types. This replaced 4 separate guidance services and reduced ~2,100 lines of duplicated code.
 
