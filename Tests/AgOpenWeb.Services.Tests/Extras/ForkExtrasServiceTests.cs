@@ -9,6 +9,8 @@ using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.Extras;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
+using AgOpenWeb.Services.YouTurn;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 
@@ -40,8 +42,8 @@ public class ForkExtrasServiceTests
     [TearDown]
     public void TearDown() => FeatureSwitches.Enabled = _enabledBefore;
 
-    private ForkExtrasService Service(IUiDispatcher? host = null) =>
-        new(_config, _configService, host ?? new InlineUiDispatcher(), _pipeline, _log);
+    private ForkExtrasService Service(IUiDispatcher? host = null, TurnPlannerService? planner = null) =>
+        new(_config, _configService, host ?? new InlineUiDispatcher(), _pipeline, _log, planner);
 
     [Test]
     public void A_switch_from_the_page_is_saved_and_written_in_the_log()
@@ -205,6 +207,50 @@ public class ForkExtrasServiceTests
         s.Set("vt|0", simulator10xOn: false);
         Service().Start(); // the next start, with the choice saved
         Assert.That(FeatureSwitches.VirtualTerminal, Is.False);
+    }
+
+    [Test]
+    public void The_U_turn_planner_changes_at_the_next_start_and_the_Hello_bit_is_the_pipelines()
+    {
+        string? featuresBefore = Environment.GetEnvironmentVariable(FeatureSwitches.EnvironmentVariable);
+        Environment.SetEnvironmentVariable(FeatureSwitches.EnvironmentVariable, null);
+        try
+        {
+            var s = Service(); // the pipeline was made with no planner
+            s.Start();
+            Assert.That(FeatureSwitches.UTurnPlanner, Is.False, "off by default, as official");
+            Assert.That(s.Set("uTurnPlanner|1", simulator10xOn: false),
+                Is.EqualTo("U-turns by the new planner (being built, for testing): on the next time AgOpenWeb starts"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(_config.ForkExtras.IsOn(ForkExtra.UTurnPlanner), Is.True, "saved");
+                Assert.That(FeatureSwitches.UTurnPlanner, Is.False, "the pipeline plans as before until the app starts again");
+            });
+            Assert.That(s.Set("uTurnPlanner|0", simulator10xOn: false), Is.Null, "back to what runs: nothing to wait for");
+
+            // The next start: the pipeline was given the planner (BackendServices), so the Hello frame says it runs.
+            s.Set("uTurnPlanner|1", simulator10xOn: false);
+            s.Stop(); // this backend's end
+            using var planner = new TurnPlannerService(NullLogger<TurnPlannerService>.Instance);
+            var next = Service(planner: planner);
+            next.Start();
+            Assert.That(FeatureSwitches.UTurnPlanner, Is.True);
+            _config.ForkExtras.Off |= ForkExtra.WebCards; // another extra switched: the planner bit stays the pipeline's
+            Assert.That(FeatureSwitches.UTurnPlanner && !FeatureSwitches.WebCards, Is.True);
+            Assert.That(next.Set("uTurnPlanner|0", simulator10xOn: false),
+                Is.EqualTo("U-turns by the new planner (being built, for testing): off the next time AgOpenWeb starts"));
+            Assert.That(FeatureSwitches.UTurnPlanner, Is.True, "it plans with it until the app starts again");
+
+            // AGOPENWEB_FEATURES=planner on this computer keeps it on, whatever the page says.
+            Environment.SetEnvironmentVariable(FeatureSwitches.EnvironmentVariable, "planner");
+            next.Set("uTurnPlanner|1", simulator10xOn: false);
+            Assert.That(next.Set("uTurnPlanner|0", simulator10xOn: false),
+                Is.EqualTo("U-turns by the new planner (being built, for testing): stays on, AGOPENWEB_FEATURES=planner is set on this computer"));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(FeatureSwitches.EnvironmentVariable, featuresBefore);
+        }
     }
 
     [Test]

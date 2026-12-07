@@ -12,7 +12,8 @@ const FX = { VT: 1, WEB_CARDS: 2, AGSHARE: 4, FIELD_CARD: 8, RATE: 16, FIELD_LEF
   FRONT_BENDS: 512, SIDE_STEP: 1024, TIME_LAPSE: 2048, SKIP_PER_FIELD: 4096, DIAG_LINE: 8192,
   OBSTACLES: 16384, UTURN_EXTRAS: 32768, FIELD_TOOLS: 65536,
   STEER_TESTS: 131072, MAP_DRAWINGS: 262144, BUG_REPORT: 524288, SIM_BUTTON: 1048576,
-  CAMERA_PAD: 2097152, BAR_BUTTONS: 4194304, PER_IMPLEMENT: 8388608, FIELD_CARD_LOOK: 16777216 };
+  CAMERA_PAD: 2097152, BAR_BUTTONS: 4194304, PER_IMPLEMENT: 8388608, FIELD_CARD_LOOK: 16777216,
+  UTURN_PLANNER: 33554432 };
 const FORK_EXTRAS = [
   { key: 'fieldCard', bit: FX.FIELD_CARD, name: tr('Field card beside the buttons'),
     on: tr('The field data card opens beside the buttons on the right, clear of the map ahead of the tractor.'),
@@ -44,6 +45,10 @@ const FORK_EXTRAS = [
   { key: 'uTurnExtras', bit: FX.UTURN_EXTRAS, name: tr('The U-turn tab\'s extras'),
     on: tr('Driving across a headland gap, joining a new line at the start of the pass, the way through the headland at a dead end, U-turns planned for a front or trailed implement, the teardrop U-turn at obstacles, and U-turns near the crop.'),
     off: tr('Turned at the first crossing, the nearest point of a new line, AutoSteer off at a dead end, U-turns planned for the tractor, no teardrop, U-turns at the turn line. Those settings are hidden, and kept for when it is switched on again.'), autoSteerOff: true },
+  { key: 'uTurnPlanner', bit: FX.UTURN_PLANNER, name: tr('U-turns by the new planner (being built, for testing)'),
+    on: tr('The official app\'s new U-turn planner, still being built, makes the automatic and manual U-turns, to try it in the simulator before it is everyone\'s. Not for the field yet: two AutoSteer guards stand aside with it (an obstacle ahead with no turn before it, a line joined in the headland that runs out of the field).'),
+    off: tr('U-turns are made as before.'), atNextStart: true, offByDefault: true,
+    runs: () => !document.body.classList.contains('fs-no-planner') },
   { key: 'fieldTools', bit: FX.FIELD_TOOLS, name: tr('Field tools: move the field, Along the Passes, unpainted in an area'),
     on: tr('Offset Fix can move the field\'s drawing, a headland can be made along the passes, and the field card shows what is left to paint in an area drawn on the map.'),
     off: tr('Those three tools are hidden. A headland already made along the passes stays the field\'s headland.') },
@@ -100,7 +105,8 @@ const ForkExtras = (() => {
   const list = document.getElementById('fx-list');
   let lastOff = -1;
 
-  // The virtual terminal the host runs is the one it started with (the Hello frame's fs-no-vt), whatever the choice.
+  // The virtual terminal the host runs is the one it started with (the Hello frame's fs-no-vt), whatever the choice;
+  // the U-turn planner too (fs-no-planner): an extra that waits for the next start says what it runs (its runs()).
   const vtRuns = () => !document.body.classList.contains('fs-no-vt');
 
   function render() {
@@ -128,7 +134,7 @@ const ForkExtras = (() => {
       if (x.autoSteerOff) row.querySelector('.fx-note').textContent = tr('Switched only with AutoSteer off: it changes the steering.');
       if (x.sim10xOff) row.querySelector('.fx-note').textContent = tr('Switched only with the simulator\'s 10x off.');
       if (x.offByDefault) row.querySelector('.fx-note').textContent = tr('Off until it is switched on here, as official.');
-      if (x.atNextStart && on !== vtRuns())
+      if (x.atNextStart && on !== (x.runs ? x.runs() : vtRuns()))
         row.querySelector('.fx-wait').textContent = on
           ? tr('On the next time AgOpenWeb starts.') : tr('Off the next time AgOpenWeb starts.');
       list.appendChild(row);
