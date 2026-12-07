@@ -402,10 +402,11 @@ public sealed class DayLogService
     /// kind at most the newest <see cref="DefaultReportBytesPerKind"/> (the GPS rows twice that), with <see cref="RangesEntry"/> (read again when
     /// the report is sent) and a README that says what is in and what was left out. A part that starts in the middle of
     /// a file gets the file's first line again (the columns). On the report's own thread: it only reads the files.
-    /// <paramref name="zipBytes"/> says how big the zip is so far: the day's logs stop where the report would pass
-    /// <see cref="DefaultReportZipCap"/>, the GPS rows first, and what does not go in stays for the next report.
+    /// <paramref name="zipBytes"/> says how big the zip is so far (its stream's position): the day's logs never take it
+    /// past <see cref="DefaultReportZipCap"/> less <see cref="ZipTail"/>, whole lines only, the GPS rows first, and what
+    /// does not go in stays for the next report. It is asked for: a report with no measure of its zip had no cap.
     /// </summary>
-    public void AddToReport(ZipArchive archive, Func<long>? zipBytes = null)
+    public void AddToReport(ZipArchive archive, Func<long> zipBytes)
     {
         Dictionary<string, (string File, long To)> sent;
         lock (SentLock) sent = ReadSent();
@@ -430,8 +431,8 @@ public sealed class DayLogService
             unsent.Add((kind, parts, leftOut, notRead));
             packed += parts.Sum(p => p.To - p.From) * kind.Packed;
         }
-        long zipRoom = zipBytes == null ? long.MaxValue : _reportZipCap - zipBytes() - 64 * 1024;
-        if (zipBytes != null && packed > Math.Max(0, zipRoom))
+        long zipRoom = _reportZipCap - zipBytes() - ZipTail;
+        if (packed > Math.Max(0, zipRoom))
         {
             double share = Math.Max(0, zipRoom) / packed;
             for (int i = 0; i < unsent.Count; i++)
@@ -448,29 +449,24 @@ public sealed class DayLogService
             for (int i = 0; i < parts.Count; i++)
             {
                 var p = parts[i];
-                // Measured as they go in: a part that would take the zip past the cap waits, with the ones after it
-                // (the next report starts where this one ended).
-                if (zipBytes != null && zipBytes() + (long)((p.To - p.From) * kind.Packed) > _reportZipCap)
+                // Measured as it is written: the lines that would take the zip past the cap, however the part packs,
+                // wait for the next report with the parts after them (the next report starts where this one ended).
+                long end = Copy(archive, p, zipBytes, _reportZipCap - ZipTail);
+                if (end > p.From)
                 {
-                    long waits = parts.Skip(i).Sum(q => q.To - q.From);
-                    readme.Append(CultureInfo.InvariantCulture,
-                        $"Not in this report for its size: {kind.Key} from {p.Name}, {waits / 1048576.0:0.0} MB; the next report takes it.\n");
-                    break;
+                    any = true;
+                    ranges.Append(CultureInfo.InvariantCulture, $"{kind.Key}\t{p.Name}\t{p.From}\t{end}\n");
+                    readme.Append(CultureInfo.InvariantCulture, $"{p.Name}: ")
+                        .Append(p.From == 0 && end == p.To ? "the whole file"
+                            : string.Create(CultureInfo.InvariantCulture, $"bytes {p.From} to {end}"))
+                        .Append(CultureInfo.InvariantCulture, $", {(end - p.From) / 1048576.0:0.0} MB\n");
                 }
-                // ...and as it is written: a part that packs worse than taken ends at a line where the zip reached
-                // the cap, and the rest waits for the next report (the next report starts where this one ended)
-                long end = Copy(archive, p, zipBytes, _reportZipCap);
-                any = true;
-                ranges.Append(CultureInfo.InvariantCulture, $"{kind.Key}\t{p.Name}\t{p.From}\t{end}\n");
-                readme.Append(CultureInfo.InvariantCulture, $"{p.Name}: ")
-                    .Append(p.From == 0 && end == p.To ? "the whole file"
-                        : string.Create(CultureInfo.InvariantCulture, $"bytes {p.From} to {end}"))
-                    .Append(CultureInfo.InvariantCulture, $", {(end - p.From) / 1048576.0:0.0} MB\n");
                 if (end < p.To)
                 {
                     long waits = p.To - end + parts.Skip(i + 1).Sum(q => q.To - q.From);
-                    readme.Append(CultureInfo.InvariantCulture,
-                        $"Not in this report for its size: {kind.Key} from {p.Name} byte {end}, {waits / 1048576.0:0.0} MB; the next report takes it.\n");
+                    readme.Append(CultureInfo.InvariantCulture, $"Not in this report for its size: {kind.Key} from {p.Name}")
+                        .Append(end > p.From ? string.Create(CultureInfo.InvariantCulture, $" byte {end}") : "")
+                        .Append(CultureInfo.InvariantCulture, $", {waits / 1048576.0:0.0} MB; the next report takes it.\n");
                     break;
                 }
             }
@@ -576,40 +572,86 @@ public sealed class DayLogService
         return to;
     }
 
-    // How much of a part is written between two looks at the zip's size (some 0.35 MB of the zip for the GPS rows).
-    private const long ZipLookEvery = 1024 * 1024;
+    /// <summary>What the README, the ranges and the zip's own directory, written after the day's logs, are given of the
+    /// report's room.</summary>
+    internal const long ZipTail = 64 * 1024;
 
-    /// <summary>Writes the part into the report and says where it ended: its end, or the end of the line being written
-    /// when the zip had passed <paramref name="cap"/> (looked at every <see cref="ZipLookEvery"/>: a part that packs
-    /// worse than its kind is taken to stops there, never far past the cap).</summary>
-    private static long Copy(ZipArchive archive, Part p, Func<long>? zipBytes, long cap)
+    /// <summary>The most <paramref name="raw"/> bytes can take in the zip once deflated: stored as they are when they do
+    /// not pack, with a stored block's few bytes every 16 KB at worst, a flush's marker, and the entry's own header and
+    /// data descriptor. Never under what they take, so lines that fit by it fit in the zip.</summary>
+    internal static long MostPacked(long raw) => raw + raw / 256 + 4096;
+
+    // The most raw bytes that fit in `room` by MostPacked.
+    private static long RawThatFits(long room) => room <= 4096 ? 0 : (room - 4096) * 256 / 257;
+
+    /// <summary>Writes as much of the part into the report as fits under <paramref name="cap"/>, whole lines only, and
+    /// says where it ended (<c>p.From</c>: nothing written, and no entry made). Whenever the lines to be written next
+    /// could take the zip past the cap by <see cref="MostPacked"/>, what was written is flushed into it and its size read
+    /// again: lines that do not fit then wait for the next report, however the part packs, the last one too, a short
+    /// part too and a line longer than the room left (Sourcery on fork #646).</summary>
+    private static long Copy(ZipArchive archive, Part p, Func<long> zipBytes, long cap)
     {
-        var entry = archive.CreateEntry(ReportFolder + p.Name, CompressionLevel.Optimal);
-        using var output = entry.Open();
         using var input = OpenShared(p.Path);
+        byte[] header = [];
         if (p.From > 0 && p.Kind.HasHeader)
         {   // the file's first line, the columns, before a part from further in
             var first = new byte[64 * 1024];
             int n = input.Read(first, 0, first.Length);
             int lineEnd = Array.IndexOf(first, (byte)'\n', 0, Math.Max(0, n));
-            if (lineEnd >= 0) output.Write(first, 0, lineEnd + 1);
+            if (lineEnd >= 0) header = first[..(lineEnd + 1)];
         }
-        input.Position = p.From;
-        var buffer = new byte[81920];
-        long at = p.From, lookAt = p.From + ZipLookEvery, end = p.To;
-        while (at < end)
+        Stream? output = null;
+        try
         {
-            int n = input.Read(buffer, 0, (int)Math.Min(buffer.Length, end - at));
-            if (n <= 0) break;
-            output.Write(buffer, 0, n);
-            at += n;
-            if (zipBytes != null && at < end && at >= lookAt)
+            var buffer = new byte[81920];
+            long at = p.From;
+            long measured = zipBytes(), since = 0; // the zip's size when last read, and what was written after it
+            while (at < p.To)
             {
-                lookAt = at + ZipLookEvery;
-                if (zipBytes() > cap) end = NextLineStart(p.Path, at, end); // the line being written is ended
+                input.Position = at;
+                int n = input.Read(buffer, 0, (int)Math.Min(buffer.Length, p.To - at));
+                if (n <= 0) break;
+                // the next lines: those that end in what was read, or the one line it is the start of
+                int last = Array.LastIndexOf(buffer, (byte)'\n', n - 1);
+                long to = last >= 0 ? at + last + 1 : NextLineStart(p.Path, at + n, p.To);
+                long headerFirst = output == null ? header.Length : 0;
+                if (measured + MostPacked(since + headerFirst + (to - at)) > cap)
+                {
+                    output?.Flush(); // all of it into the zip (the deflater's sync flush): the size read is the zip's own
+                    measured = zipBytes();
+                    since = 0;
+                    if (measured + MostPacked(headerFirst + (to - at)) > cap)
+                    {   // not all of them: the lines that fit even if none packs (the zip is read again after them, and
+                        // they mostly pack, so more may fit), and with none, the rest waits
+                        long fits = RawThatFits(cap - measured) - headerFirst;
+                        int cut = fits <= 0 ? -1 : Array.LastIndexOf(buffer, (byte)'\n', (int)Math.Min(n, fits) - 1);
+                        if (cut < 0) break;
+                        to = at + cut + 1;
+                    }
+                }
+                if (output == null)
+                {
+                    output = archive.CreateEntry(ReportFolder + p.Name, CompressionLevel.Optimal).Open();
+                    output.Write(header);
+                }
+                if (to - at <= n) output.Write(buffer, 0, (int)(to - at));
+                else
+                {   // a line longer than the buffer
+                    output.Write(buffer, 0, n);
+                    for (long pos = at + n; pos < to;)
+                    {
+                        int m = input.Read(buffer, 0, (int)Math.Min(buffer.Length, to - pos));
+                        if (m <= 0) throw new EndOfStreamException(p.Name + " ended inside a line");
+                        output.Write(buffer, 0, m);
+                        pos += m;
+                    }
+                }
+                since += headerFirst + (to - at);
+                at = to;
             }
+            return at;
         }
-        return at;
+        finally { output?.Dispose(); }
     }
 
     private static void AddText(ZipArchive archive, string name, string text)

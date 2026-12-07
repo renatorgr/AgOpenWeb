@@ -71,12 +71,7 @@ public class DayLogServiceTests
         return r.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).ToArray();
     }
 
-    private string Report(DayLogService s)
-    {
-        var path = Path.Combine(_dir, "report_" + Guid.NewGuid().ToString("N") + ".zip");
-        using (var zip = ZipFile.Open(path, ZipArchiveMode.Create)) s.AddToReport(zip);
-        return path;
-    }
+    private string Report(DayLogService s) => MeasuredReport(s);
 
     // A report whose day's logs are measured in the zip as they go in, as the bug report makes it; `size` says what the
     // zip holds so far (default: the stream's length).
@@ -644,7 +639,7 @@ public class DayLogServiceTests
         File.WriteAllText(LogFile(Today), text.ToString());
         var s = Service(zipCap: cap);
         var zip = MeasuredReport(s);
-        Assert.That(new FileInfo(zip).Length, Is.LessThan(cap + 1024 * 1024), "never far past the cap");
+        Assert.That(new FileInfo(zip).Length, Is.LessThanOrEqualTo(cap), "never past the cap");
         var range = Entry(zip, DayLogService.RangesEntry).Split('\n')[0].Split('\t');
         long end = long.Parse(range[3], CultureInfo.InvariantCulture);
         Assert.That(range[0], Is.EqualTo("log"));
@@ -657,5 +652,53 @@ public class DayLogServiceTests
         var next = Report(Service());
         Assert.That(first + Entry(next, DayLogService.ReportFolder + $"log_{Today}.txt"), Is.EqualTo(text.ToString()),
             "the next report goes on where this one ended");
+    }
+
+    // Lines of random hex: they pack to some 55 %, where the log is taken to pack to 15 %.
+    private static string RandomLines(Random rnd, int bytes)
+    {
+        var text = new System.Text.StringBuilder();
+        while (text.Length < bytes)
+            text.Append("[12:00:00.000] [Debug] Test: ").Append(rnd.NextInt64().ToString("x16", CultureInfo.InvariantCulture))
+                .Append(rnd.NextInt64().ToString("x16", CultureInfo.InvariantCulture)).Append('\n');
+        return text.ToString();
+    }
+
+    [Test]
+    public void A_short_part_that_packs_worse_than_taken_never_takes_the_zip_past_its_cap()
+    {   // under 1 MB the zip was never looked at while the part was written, nor after its last read (Sourcery on fork #646)
+        const long cap = 256 * 1024;
+        Directory.CreateDirectory(Path.Combine(_dir, DayLogService.FolderName));
+        string text = RandomLines(new Random(12), 600 * 1024);
+        File.WriteAllText(LogFile(Today), text);
+        var zip = MeasuredReport(Service(zipCap: cap));
+        Assert.That(new FileInfo(zip).Length, Is.LessThanOrEqualTo(cap));
+        long end = long.Parse(Entry(zip, DayLogService.RangesEntry).Split('\n')[0].Split('\t')[3], CultureInfo.InvariantCulture);
+        Assert.That(end, Is.LessThan(text.Length).And.GreaterThan(cap / 2));
+        var first = Entry(zip, DayLogService.ReportFolder + $"log_{Today}.txt");
+        Assert.That(first, Has.Length.EqualTo(end).And.EndsWith("\n"));
+        Assert.That(Entry(zip, DayLogService.ReadmeEntry), Does.Contain($"Not in this report for its size: log from log_{Today}.txt byte {end}"));
+        Service().MarkSent(zip);
+        var next = Report(Service());
+        Assert.That(first + Entry(next, DayLogService.ReportFolder + $"log_{Today}.txt"), Is.EqualTo(text));
+    }
+
+    [Test]
+    public void A_line_longer_than_the_room_left_waits_for_the_next_report()
+    {   // the line being written was run on to its end past the cap (Sourcery on fork #646)
+        const long cap = 256 * 1024;
+        Directory.CreateDirectory(Path.Combine(_dir, DayLogService.FolderName));
+        var rnd = new Random(13);
+        string before = RandomLines(rnd, 20 * 1024);
+        string longLine = string.Concat(Enumerable.Range(0, 30 * 1024).Select(_ => rnd.NextInt64().ToString("x16", CultureInfo.InvariantCulture))) + "\n";
+        string after = RandomLines(rnd, 20 * 1024);
+        File.WriteAllText(LogFile(Today), before + longLine + after);
+        var zip = MeasuredReport(Service(zipCap: cap));
+        Assert.That(new FileInfo(zip).Length, Is.LessThanOrEqualTo(cap));
+        Assert.That(Entry(zip, DayLogService.ReportFolder + $"log_{Today}.txt"), Is.EqualTo(before), "up to the line that does not fit");
+        Assert.That(Entry(zip, DayLogService.ReadmeEntry), Does.Contain($"byte {before.Length}"));
+        Service().MarkSent(zip);
+        var next = Report(Service());
+        Assert.That(Entry(next, DayLogService.ReportFolder + $"log_{Today}.txt"), Is.EqualTo(longLine + after), "the next report takes it");
     }
 }

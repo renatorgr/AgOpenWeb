@@ -106,11 +106,10 @@ public sealed class BugReportOutbox
     {
         if (zipName != Path.GetFileName(zipName) || !File.Exists(Path.Combine(_dir, zipName)))
             throw new FileNotFoundException("No such bug report", zipName);
-        long size = new FileInfo(Path.Combine(_dir, zipName)).Length;
-        if (size > MaxSentBytes)
-            throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture,
-                $"The report is {size / 1048576.0:0.0} MB, and the report service takes 50 MB at most. Create it again without the field's background image or the attachments, or keep it and send it another way."));
-        WriteContact(Path.Combine(_dir, zipName), meta.Email.Trim());
+        string zipPath = Path.Combine(_dir, zipName);
+        RefuseTooLarge(zipPath);
+        WriteContact(zipPath, meta.Email.Trim());
+        RefuseTooLarge(zipPath); // with the email in it too (Sourcery on fork #646)
         Directory.CreateDirectory(OutboxDir);
         var now = _utcNow();
         Save(new Entry
@@ -181,6 +180,15 @@ public sealed class BugReportOutbox
     }
 
     // contact.txt in the dump holds the email as of this send; an empty one removes it.
+    // Fork only: a report the service would turn away for its size is not queued (it went up whole and was refused).
+    private static void RefuseTooLarge(string zipPath)
+    {
+        long size = new FileInfo(zipPath).Length;
+        if (size > MaxSentBytes)
+            throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture,
+                $"The report is {size / 1048576.0:0.0} MB, and the report service takes 50 MB at most. Create it again without the field's background image or the attachments, or keep it and send it another way."));
+    }
+
     private static void WriteContact(string zipPath, string email)
     {
         using var zip = ZipFile.Open(zipPath, ZipArchiveMode.Update);

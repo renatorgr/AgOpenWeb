@@ -335,6 +335,24 @@ public class BugReportOutboxTests
     }
 
     [Test]
+    public void AReportTheEmailTakesPastWhatTheServiceTakes_IsRefused()
+    {
+        // Sourcery on fork #646: measured only before the email was written into it, a report just under the limit with
+        // a long email that does not pack went past it
+        const string Near = "bugreport_near_2026-10-20_090300.zip";
+        using (var f = new FileStream(Path.Combine(_dir, Near), FileMode.CreateNew))
+        using (var zip = new ZipArchive(f, ZipArchiveMode.Create))
+        using (var e = zip.CreateEntry("system_info.txt", CompressionLevel.NoCompression).Open())
+            e.Write(new byte[BugReportOutbox.MaxSentBytes - 8 * 1024]);
+        var rnd = new Random(5);
+        var email = new string(Enumerable.Range(0, 64 * 1024).Select(_ => (char)('a' + rnd.Next(26))).ToArray()) + "@example.org";
+        var ex = Assert.Throws<InvalidDataException>(() => _outbox.Enqueue(Near, Meta with { Email = email }));
+        Assert.That(ex!.Message, Does.Contain("50 MB at most"));
+        Assert.That(_outbox.Pending, Is.Zero);
+        File.Delete(Path.Combine(_dir, Near));
+    }
+
+    [Test]
     public void Enqueue_OnlyTakesAZipInTheReportsFolder()
     {
         Assert.Throws<FileNotFoundException>(() => _outbox.Enqueue("../" + Zip, Meta));
