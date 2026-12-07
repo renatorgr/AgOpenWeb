@@ -654,13 +654,18 @@ public class DayLogServiceTests
             "the next report goes on where this one ended");
     }
 
-    // Lines of random hex: they pack to some 55 %, where the log is taken to pack to 15 %.
+    // Lines of random base64: six bits a character, so no deflate packs them under 75 %, where the log is taken to pack to
+    // 15 %. Lines of random hex behind a log line's prefix packed to 55 % here and to under 42 % on the CI runner (another
+    // zlib), and a whole part the test needs left out fitted there.
     private static string RandomLines(Random rnd, int bytes)
     {
         var text = new System.Text.StringBuilder();
+        var line = new byte[48];
         while (text.Length < bytes)
-            text.Append("[12:00:00.000] [Debug] Test: ").Append(rnd.NextInt64().ToString("x16", CultureInfo.InvariantCulture))
-                .Append(rnd.NextInt64().ToString("x16", CultureInfo.InvariantCulture)).Append('\n');
+        {
+            rnd.NextBytes(line);
+            text.Append(Convert.ToBase64String(line)).Append('\n');
+        }
         return text.ToString();
     }
 
