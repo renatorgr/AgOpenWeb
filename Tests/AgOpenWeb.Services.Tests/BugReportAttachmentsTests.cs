@@ -83,6 +83,22 @@ public class BugReportAttachmentsTests
             Is.EqualTo(BugReportAttachments.Refusal.None));
     }
 
+    /// <summary>Near the limit a file is measured as it goes into the zip, deflated: a text file that packs to little is
+    /// taken, one that does not pack is refused (Sourcery on fork #646).</summary>
+    [Test]
+    public void Near_the_limit_a_file_counts_as_the_size_it_packs_to()
+    {
+        using (var z = ZipFile.Open(_zip, ZipArchiveMode.Update))
+        using (var s = z.CreateEntry("day_logs/gps_2026-12-07.csv", CompressionLevel.NoCompression).Open())
+            s.Write(new byte[40 * 1024 * 1024]);
+        var noise = new byte[10 * 1024 * 1024];
+        new Random(7).NextBytes(noise);
+        Assert.That(BugReportAttachments.Add(_zip, "noise.bin", noise).Refusal, Is.EqualTo(BugReportAttachments.Refusal.ReportTooLarge));
+        var log = System.Text.Encoding.ASCII.GetBytes(string.Concat(Enumerable.Repeat("[12:00:00.000] [Information] Gps: fix 4\n", 250_000)));
+        Assert.That(log.Length, Is.GreaterThan(9 * 1024 * 1024));
+        Assert.That(BugReportAttachments.Add(_zip, "log.txt", log).Refusal, Is.EqualTo(BugReportAttachments.Refusal.None));
+    }
+
     [TestCase("C:\\Users\\me\\Desktop\\shot.png", "shot.png")]
     [TestCase("../../etc/passwd", "passwd")]
     [TestCase("a<b>c:d|e?f*.txt", "a_b_c_d_e_f_.txt")]

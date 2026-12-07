@@ -596,4 +596,32 @@ public class DayLogServiceTests
         var next = Report(s);
         Assert.That(EntryLines(next, DayLogService.ReportFolder + $"gps_{Today}.csv").Skip(1).Single().Split(',')[1], Is.EqualTo("1.000"));
     }
+    [Test]
+    public void A_part_that_packs_worse_than_taken_ends_at_a_line_where_the_zip_reached_its_cap()
+    {   // the zip's own size is looked at while a part is written too: an estimate under the real packing never takes
+        // the report far past the cap, and the rest of the part goes in the next report (Sourcery on fork #646)
+        const long cap = 2L * 1024 * 1024;
+        Directory.CreateDirectory(Path.Combine(_dir, DayLogService.FolderName));
+        var rnd = new Random(11);
+        var text = new System.Text.StringBuilder();
+        while (text.Length < 8 * 1024 * 1024)
+            text.Append("[12:00:00.000] [Debug] Test: ").Append(rnd.NextInt64().ToString("x16", CultureInfo.InvariantCulture))
+                .Append(rnd.NextInt64().ToString("x16", CultureInfo.InvariantCulture)).Append('\n');
+        File.WriteAllText(LogFile(Today), text.ToString());
+        var s = Service(zipCap: cap);
+        var zip = MeasuredReport(s);
+        Assert.That(new FileInfo(zip).Length, Is.LessThan(cap + 1024 * 1024), "never far past the cap");
+        var range = Entry(zip, DayLogService.RangesEntry).Split('\n')[0].Split('\t');
+        long end = long.Parse(range[3], CultureInfo.InvariantCulture);
+        Assert.That(range[0], Is.EqualTo("log"));
+        Assert.That(end, Is.LessThan(text.Length).And.GreaterThan(cap / 2));
+        var first = Entry(zip, DayLogService.ReportFolder + $"log_{Today}.txt");
+        Assert.That(first.Length, Is.EqualTo(end));
+        Assert.That(first, Does.EndWith("\n"), "ended at a line");
+        Assert.That(Entry(zip, DayLogService.ReadmeEntry), Does.Contain($"Not in this report for its size: log from log_{Today}.txt byte {end}"));
+        s.MarkSent(zip);
+        var next = Report(Service());
+        Assert.That(first + Entry(next, DayLogService.ReportFolder + $"log_{Today}.txt"), Is.EqualTo(text.ToString()),
+            "the next report goes on where this one ended");
+    }
 }

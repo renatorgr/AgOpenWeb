@@ -47,7 +47,7 @@ public static class BugReportAttachments
             : bytes.Length > MaxFileBytes ? Refusal.TooLarge
             : files.Count >= MaxFiles ? Refusal.TooMany
             : files.Sum(f => f.Size) + bytes.Length > MaxTotalBytes ? Refusal.TotalTooLarge
-            : new FileInfo(zipPath).Length + bytes.Length > MaxReportBytes ? Refusal.ReportTooLarge
+            : TakesReportPast(new FileInfo(zipPath).Length, name, bytes) ? Refusal.ReportTooLarge
             : Refusal.None;
         if (refusal != Refusal.None) return (refusal, files);
 
@@ -58,6 +58,36 @@ public static class BugReportAttachments
         using (var s = zip.CreateEntry(Folder + safe, level).Open())
             s.Write(bytes, 0, bytes.Length);
         return (Refusal.None, List(zipPath)); // sizes read back once the zip is written
+    }
+
+    // Would the file take the report past MaxReportBytes? By its size, and near the limit by the size it goes into the
+    // zip at (deflated as Add writes it, the entry's headers too), so a text file that fits once packed is taken.
+    private static bool TakesReportPast(long zipBytes, string name, byte[] bytes)
+    {
+        const long EntryHeaders = 1024; // the entry's local header and its central directory record, name included
+        if (zipBytes + bytes.Length + EntryHeaders <= MaxReportBytes) return false;
+        if (IsCompressed(SafeName(name))) return true;
+        var counted = new CountingStream();
+        using (var deflate = new DeflateStream(counted, CompressionLevel.Optimal, leaveOpen: true))
+            deflate.Write(bytes, 0, bytes.Length);
+        return zipBytes + Math.Min(counted.Length, bytes.Length) + EntryHeaders > MaxReportBytes;
+    }
+
+    /// <summary>A stream that only counts what is written to it.</summary>
+    private sealed class CountingStream : Stream
+    {
+        private long _length;
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => _length;
+        public override long Position { get => _length; set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => _length += count;
+        public override void Write(ReadOnlySpan<byte> buffer) => _length += buffer.Length;
     }
 
     /// <summary>Take a file back out. Unknown names change nothing.</summary>

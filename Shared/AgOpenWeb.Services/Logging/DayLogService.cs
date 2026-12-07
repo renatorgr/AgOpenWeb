@@ -430,16 +430,26 @@ public sealed class DayLogService
                         $"Not in this report for its size: {kind.Key} from {p.Name}, {waits / 1048576.0:0.0} MB; the next report takes it.\n");
                     break;
                 }
-                Copy(archive, p);
+                // ...and as it is written: a part that packs worse than taken ends at a line where the zip reached
+                // the cap, and the rest waits for the next report (the next report starts where this one ended)
+                long end = Copy(archive, p, zipBytes, _reportZipCap);
                 any = true;
-                ranges.Append(CultureInfo.InvariantCulture, $"{kind.Key}\t{p.Name}\t{p.From}\t{p.To}\n");
+                ranges.Append(CultureInfo.InvariantCulture, $"{kind.Key}\t{p.Name}\t{p.From}\t{end}\n");
                 readme.Append(CultureInfo.InvariantCulture, $"{p.Name}: ")
-                    .Append(p.From == 0 ? "the whole file" : string.Create(CultureInfo.InvariantCulture, $"from byte {p.From}"))
-                    .Append(CultureInfo.InvariantCulture, $", {(p.To - p.From) / 1048576.0:0.0} MB\n");
+                    .Append(p.From == 0 && end == p.To ? "the whole file"
+                        : string.Create(CultureInfo.InvariantCulture, $"bytes {p.From} to {end}"))
+                    .Append(CultureInfo.InvariantCulture, $", {(end - p.From) / 1048576.0:0.0} MB\n");
+                if (end < p.To)
+                {
+                    long waits = p.To - end + parts.Skip(i + 1).Sum(q => q.To - q.From);
+                    readme.Append(CultureInfo.InvariantCulture,
+                        $"Not in this report for its size: {kind.Key} from {p.Name} byte {end}, {waits / 1048576.0:0.0} MB; the next report takes it.\n");
+                    break;
+                }
             }
             if (leftOut > 0)
                 readme.Append(CultureInfo.InvariantCulture,
-                    $"Left out of {kind.Key}: {leftOut / 1048576.0:0.0} MB written before that (no room in this report), still on the computer.\n");
+                    $"Left out of {kind.Key}: {leftOut / 1048576.0:0.0} MB written before that (no room in this report): kept on the computer in {kind.Folder}, not in a later report (a report takes the newest).\n");
             if (notRead != null)
                 readme.Append(CultureInfo.InvariantCulture,
                     $"Could not read {notRead}: it and the {kind.Key} files after it wait for the next report.\n");
@@ -539,7 +549,13 @@ public sealed class DayLogService
         return to;
     }
 
-    private static void Copy(ZipArchive archive, Part p)
+    // How much of a part is written between two looks at the zip's size (some 0.35 MB of the zip for the GPS rows).
+    private const long ZipLookEvery = 1024 * 1024;
+
+    /// <summary>Writes the part into the report and says where it ended: its end, or the end of the line being written
+    /// when the zip had passed <paramref name="cap"/> (looked at every <see cref="ZipLookEvery"/>: a part that packs
+    /// worse than its kind is taken to stops there, never far past the cap).</summary>
+    private static long Copy(ZipArchive archive, Part p, Func<long>? zipBytes, long cap)
     {
         var entry = archive.CreateEntry(ReportFolder + p.Name, CompressionLevel.Optimal);
         using var output = entry.Open();
@@ -548,19 +564,25 @@ public sealed class DayLogService
         {   // the file's first line, the columns, before a part from further in
             var first = new byte[64 * 1024];
             int n = input.Read(first, 0, first.Length);
-            int end = Array.IndexOf(first, (byte)'\n', 0, Math.Max(0, n));
-            if (end >= 0) output.Write(first, 0, end + 1);
+            int lineEnd = Array.IndexOf(first, (byte)'\n', 0, Math.Max(0, n));
+            if (lineEnd >= 0) output.Write(first, 0, lineEnd + 1);
         }
         input.Position = p.From;
         var buffer = new byte[81920];
-        long left = p.To - p.From;
-        while (left > 0)
+        long at = p.From, lookAt = p.From + ZipLookEvery, end = p.To;
+        while (at < end)
         {
-            int n = input.Read(buffer, 0, (int)Math.Min(buffer.Length, left));
+            int n = input.Read(buffer, 0, (int)Math.Min(buffer.Length, end - at));
             if (n <= 0) break;
             output.Write(buffer, 0, n);
-            left -= n;
+            at += n;
+            if (zipBytes != null && at < end && at >= lookAt)
+            {
+                lookAt = at + ZipLookEvery;
+                if (zipBytes() > cap) end = NextLineStart(p.Path, at, end); // the line being written is ended
+            }
         }
+        return at;
     }
 
     private static void AddText(ZipArchive archive, string name, string text)
