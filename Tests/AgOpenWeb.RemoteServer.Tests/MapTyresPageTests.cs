@@ -21,7 +21,8 @@ namespace AgOpenWeb.RemoteServer.Tests;
 public class MapTyresPageTests
 {
     // Each vehicle type with each of its dual wheel choices: 0 tractor (single, rear, front and rear), 1 combine, 2
-    // articulated. With the tyre sizes set and without.
+    // articulated. With the tyre sizes set and without, the wheels steered 10°. Each tyre by its size and where its middle
+    // is in the vehicle's frame, through every move and turn the canvas was given before it.
     [Test]
     public void Rolling_Wheels_on_or_off_draws_the_same_tyres()
     {
@@ -30,8 +31,8 @@ public class MapTyresPageTests
             for (const [type, duals] of [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0], [2, 1]])
               for (const sized of [false, true]) {
                 const name = `${type}/${duals}/${sized ? 'sized' : '-'}`;
-                const on = boxes(frame({ type, duals, sized, rolling: true }, P(0)));
-                const off = boxes(frame({ type, duals, sized, rolling: false }, P(0)));
+                const on = boxes(frame({ type, duals, sized, rolling: true, steer: 10 }, P(0)));
+                const off = boxes(frame({ type, duals, sized, rolling: false, steer: 10 }, P(0)));
                 seen.push(`${name}:${on.length}`);
                 if (on.join(' ') !== off.join(' ')) differ.push(`${name} on ${on.join(' ')} off ${off.join(' ')}`);
               }
@@ -66,17 +67,23 @@ public class MapTyresPageTests
             "2: 1.00 0.00 0.00 0.00 1.00"));
     }
 
-    // The seed drill's wheel (implWheelRoll): five frames driven 1 m each with Rolling Wheels off (the wheel drawn, not
-    // on the ground), then a frame with it on, 1 m further. Only that last metre is rolled.
+    // The seed drill's wheels as the page draws them (seedDrillPictureSk), driven 1 m a frame: two frames with Rolling
+    // Wheels on, four with it off, two on again, one sowing (a section on: the drill on its coulters, its wheels off the
+    // ground) and one lifted. How far its wheels turned in each frame, in metres: nothing while off, and on again only
+    // the last metre, not the way driven meanwhile.
     [Test]
     public void A_seed_drill_wheel_is_not_rolled_by_the_way_driven_while_Rolling_Wheels_was_off()
     {
         var r = Run("""
-            const rolled = [];
-            for (let n = 0; n <= 6; n++) { rollFrame++; rolled.push(implWheelRoll('drill1', 0, n, 0, n >= 6).toFixed(2)); }
-            out(rolled.join(' '));
+            const steps = [[true, false], [true, false], [false, false], [false, false], [false, false], [false, false],
+              [true, false], [true, false], [true, true], [true, false]];
+            const drawn = steps.map(([rolling, sowing], n) => drillFrame(n, rolling, sowing));
+            const turned = [];
+            for (let i = 1; i < drawn.length; i++)
+              turned.push([...new Set(drawn[i].map((d, k) => (d - drawn[i - 1][k]).toFixed(2)))].join('/'));
+            out(drawn[0].length + ' wheels: ' + turned.join(' '));
             """);
-        Assert.That(r, Is.EqualTo("0.00 0.00 0.00 0.00 0.00 0.00 1.00"));
+        Assert.That(r, Is.EqualTo("2 wheels: 1.00 0.00 0.00 0.00 0.00 1.00 1.00 0.00 1.00"));
     }
 
     // Front 440/65R28 (0.440 m wide, 1.283 m tall), rear 540/65R38 (0.540 m, 1.667 m) on a 1.8 m track. Each tyre drawn
@@ -123,12 +130,35 @@ public class MapTyresPageTests
         const skSprite = () => pic, vehicleTinted = () => pic, cabRoof = () => null, brakeLightsLit = () => false;
         function tailLightsSk() {} function gpsAntennasSk() {} function dualSpacerSk() {} function drawVehSpriteCols() {}
         function beginVehicleFrame() {}
-        const canvas = { save() {}, restore() {}, translate() {}, rotate() {}, scale() {}, concat() {}, clipRect() {}, drawImageRectOptions() {} };
+        // A canvas that draws nothing but keeps its matrix (x' = a x + c y + e, y' = b x + d y + f), as Skia's.
+        let M = [1, 0, 0, 1, 0, 0];
+        const stack = [];
+        const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
+          m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+        const canvas = {
+          save() { stack.push(M); }, restore() { M = stack.pop(); },
+          translate(x, y) { M = mul(M, [1, 0, 0, 1, x, y]); },
+          scale(x, y) { M = mul(M, [x, 0, 0, y, 0, 0]); },
+          rotate(deg, px = 0, py = 0) {
+            const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+            M = mul(mul(mul(M, [1, 0, 0, 1, px, py]), [c, s, -s, c, 0, 0]), [1, 0, 0, 1, -px, -py]);
+          },
+          concat() {}, clipRect() {}, drawImageRectOptions() {},
+        };
+        const place = (x, y) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]];
         let tyres = [], sprites = [];
-        function rollingTyreSk(c, x0, x1, yBack, yFront, dist, tread) { tyres.push({ x0, x1, yBack, yFront, dist, tread: tread.n }); }
+        function rollingTyreSk(c, x0, x1, yBack, yFront, dist, tread) {
+          tyres.push({ x0, x1, yBack, yFront, dist, tread: tread.n, at: place((x0 + x1) / 2, (yBack + yFront) / 2) });
+        }
         function drawVehSprite(c, sk, cx, cy, hx, hy) { sprites.push({ cx, cy, hx, hy }); }
+        // The page's clock, a tenth of a second a frame: the drill's wheel is not rolled after a second's gap.
+        let clock = 0;
+        const performance = { now: () => clock };
         const P = n => ({ e: 0, n, heading: 0 });
         function frame(o, p) {
+          rollFrame++; clock += 100;
+          tick = { vehicleSteerAngle: o.steer || 0, sections: [] };
+          M = [1, 0, 0, 1, 0, 0];
           config = { display: { rollingWheels: o.rolling }, gps: {},
             vehicle: { type: o.type, trackWidth: 1.8, wheelbase: 2.7, dualWheels: o.duals, antennaPivot: 0,
               frontTyre: o.sized ? '440/65R28' : '', rearTyre: o.sized ? '540/65R38' : '' } };
@@ -136,7 +166,23 @@ public class MapTyresPageTests
           vehicleSk(canvas, p);
           return tyres;
         }
-        const boxes = ts => ts.map(t => `${t.tread}[${[t.x0, t.x1, t.yBack, t.yFront].map(v => v.toFixed(3))}]`);
+        const boxes = ts => ts.map(t => `${t.tread}[${[t.x1 - t.x0, t.yFront - t.yBack, ...t.at].map(v => v.toFixed(3))}]`);
+        // The seed drill drawn once, its pin 100 + n metres north (at 0, 0 the page has no implement yet), with a section on
+        // when sowing.
+        let drillTool = null;
+        const renderTool = () => drillTool, renderPose = () => ({ e: 0, n: drillTool.n + 1.7, heading: 0 });
+        const implSprite = () => pic, IC = { dark: 0 };
+        function drawImplPic() {} function implTractorFrame() {} function iBar() {}
+        let perspM = null, camE = 0, camN = 0;
+        function drillFrame(n, rolling, sowing) {
+          rollFrame++; clock += 100;
+          tick = { vehicleSteerAngle: 0, sections: [sowing ? 2 : 0] };
+          config = { display: { rollingWheels: rolling }, gps: {}, vehicle: { hitchLength: -1.7 } };
+          drillTool = { e: 0, n: 100 + n, heading: 0 };
+          tyres = []; M = [1, 0, 0, 1, 0, 0];
+          seedDrillPictureSk(canvas, { trailingHitchLength: 0, trailingToolToPivotLength: 0 }, config.vehicle);
+          return tyres.map(t => t.dist);
+        }
         """;
 
     private static readonly string[] Names =
@@ -144,7 +190,7 @@ public class MapTyresPageTests
         "SPR_REAR", "FW_W", "VEH_TYRES", "vehTyresDrawn", "vehRolling", "ROLL_STILL", "rollLast", "rollDistance",
         "rollMotion", "rollDist", "rollAt", "bodyTyresSk", "VEH_DUAL", "DUAL_GAP", "vehDualWheels", "bodyDualsSk",
         "tyreSizes", "tyreMetres", "NO_TYRE_SIZES", "vehTyreSizes", "sizedAxleTyresSk", "artHalfSk", "vehicleBodySk",
-        "vehicleSk", "implWheelAt", "implWheelRoll",
+        "vehicleSk", "implWheelAt", "implWheelRoll", "DRILL_BALLS_TO_PIN", "DRILL_WHEEL", "implSectionOn", "seedDrillPictureSk",
     ];
 
     private static string Run(string body)
@@ -158,15 +204,26 @@ public class MapTyresPageTests
         File.WriteAllText(path, script.ToString());
         try
         {
-            var start = new ProcessStartInfo("node", path) { RedirectStandardOutput = true, RedirectStandardError = true };
+            // The path as an argument of its own (a temporary folder with a space in it), both streams read as they come
+            // and node stopped at the time limit, so a script that hangs fails the test instead of holding the run.
+            var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, RedirectStandardError = true };
+            start.ArgumentList.Add(path);
             Process p;
             try { p = Process.Start(start)!; }
             catch (System.ComponentModel.Win32Exception) { Assert.Ignore("node is not installed"); throw; }
-            var stdout = p.StandardOutput.ReadToEndAsync();
-            var stderr = p.StandardError.ReadToEnd();
-            Assert.That(p.WaitForExit(30_000), Is.True, "node did not finish");
-            Assert.That(p.ExitCode, Is.Zero, stderr);
-            return stdout.Result;
+            using (p)
+            {
+                var stdout = p.StandardOutput.ReadToEndAsync();
+                var stderr = p.StandardError.ReadToEndAsync();
+                if (!p.WaitForExit(30_000))
+                {
+                    p.Kill(entireProcessTree: true);
+                    Assert.Fail("node did not finish in 30 s");
+                }
+                p.WaitForExit(); // the streams to their end
+                Assert.That(p.ExitCode, Is.Zero, stderr.Result);
+                return stdout.Result;
+            }
         }
         finally { File.Delete(path); }
     }
