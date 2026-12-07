@@ -88,6 +88,7 @@ public class BackendServicesTests
     public void The_pipeline_gets_the_U_turn_planner_only_with_its_extra_on_when_it_is_made(bool extraOn)
     {
         string? featuresBefore = Environment.GetEnvironmentVariable(AgOpenWeb.Models.FeatureSwitches.EnvironmentVariable);
+        var enabledBefore = AgOpenWeb.Models.FeatureSwitches.Enabled;
         Environment.SetEnvironmentVariable(AgOpenWeb.Models.FeatureSwitches.EnvironmentVariable, null);
         try
         {
@@ -102,16 +103,29 @@ public class BackendServicesTests
             var link = pipeline.GetType().GetProperty("PlannerLink",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(pipeline);
             store.ForkExtras.Off ^= AgOpenWeb.Models.ForkExtra.UTurnPlanner; // switched after: the next start's
+
+            // The Fork Extras service the container makes, started on the host loop as the backend starts it: the
+            // Hello frame's planner bit is the pipeline's planner, not the choice switched since.
+            var extras = sp.GetRequiredService<AgOpenWeb.Services.Extras.ForkExtrasService>();
+            bool helloPlanner = false;
+            Assert.That(sp.GetRequiredService<IUiDispatcher>().InvokeAsync(() =>
+            {
+                extras.Start();
+                helloPlanner = AgOpenWeb.Models.FeatureSwitches.UTurnPlanner;
+                extras.Stop();
+            }).Wait(TimeSpan.FromSeconds(10)), Is.True, "the host loop ran the start");
             Assert.Multiple(() =>
             {
                 Assert.That(link is not null, Is.EqualTo(extraOn), "the pipeline plans with the planner");
                 Assert.That(sp.GetService<AgOpenWeb.Services.YouTurn.TurnPlannerService>() is not null, Is.EqualTo(extraOn),
                     "the one given to the Fork Extras service, for the Hello frame");
+                Assert.That(helloPlanner, Is.EqualTo(extraOn), "the Hello frame's planner bit says what the pipeline runs");
             });
         }
         finally
         {
             Environment.SetEnvironmentVariable(AgOpenWeb.Models.FeatureSwitches.EnvironmentVariable, featuresBefore);
+            AgOpenWeb.Models.FeatureSwitches.Enabled = enabledBefore;
         }
     }
 }
