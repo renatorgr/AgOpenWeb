@@ -46,8 +46,9 @@ public class DayLogServiceTests
     }
 
     private DayLogService Service(long maxDay = DayLogService.DefaultMaxDayFileBytes, long maxFolder = DayLogService.DefaultMaxFolderBytes,
-        long minFree = 0, long reportBytes = DayLogService.DefaultReportBytesPerKind, Func<DateTime>? now = null) =>
-        new(_recorder, _logs, _store, null, _dir, maxDay, maxFolder, minFree, reportBytes, now);
+        long minFree = 0, long reportBytes = DayLogService.DefaultReportBytesPerKind, Func<DateTime>? now = null,
+        long zipCap = DayLogService.DefaultReportZipCap) =>
+        new(_recorder, _logs, _store, null, _dir, maxDay, maxFolder, minFree, reportBytes, now, zipCap);
 
     private void Fix(double e, int sats = 20, double hdop = 0.7, double age = 1.0, double hold = 0) =>
         _recorder.Record(new GpsCycleResult
@@ -76,6 +77,29 @@ public class DayLogServiceTests
         using (var zip = ZipFile.Open(path, ZipArchiveMode.Create)) s.AddToReport(zip);
         return path;
     }
+
+    // A report whose day's logs are measured in the zip as they go in, as the bug report makes it; `size` says what the
+    // zip holds so far (default: the stream's length).
+    private string MeasuredReport(DayLogService s, Func<long, long>? size = null)
+    {
+        var path = Path.Combine(_dir, "report_" + Guid.NewGuid().ToString("N") + ".zip");
+        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite);
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+            s.AddToReport(zip, () => size == null ? stream.Position : size(stream.Position));
+        return path;
+    }
+
+    private static void WaitFor(Func<bool> done, string what)
+    {
+        var until = DateTime.UtcNow.AddSeconds(10);
+        while (!done())
+        {
+            if (DateTime.UtcNow > until) Assert.Fail("Waited 10 s for " + what);
+            System.Threading.Thread.Sleep(50);
+        }
+    }
+
+    private int RowsInFile() => File.Exists(GpsFile(Today)) ? Lines(GpsFile(Today)).Length - 1 : 0;
 
     private static string Entry(string zip, string name)
     {
@@ -431,5 +455,145 @@ public class DayLogServiceTests
         var sb = new StringBuilder();
         new LogEntry { Timestamp = new DateTime(2026, 12, 7, 9, 8, 7, 6), Level = LogLevel.Warning, Category = "C", Message = "m" }.AppendTo(sb);
         Assert.That(sb.ToString(), Is.EqualTo("[09:08:07.006] [Warning] C: m"));
+    }
+
+    // ---- After Sourcery's review of fork #645 ----
+
+    [Test]
+    public void The_GPS_cycles_before_the_service_was_made_are_written_too()
+    {   // the pipeline can run its first cycles before the backend makes this service
+        Fix(1);
+        Fix(2);
+        var s = Service();
+        Fix(3);
+        s.Pass();
+        s.CloseFiles();
+        Assert.That(Lines(GpsFile(Today)).Skip(1).Select(r => r.Split(',')[1]), Is.EqualTo(new[] { "1.000", "2.000", "3.000" }));
+    }
+
+    [Test]
+    public void A_second_service_on_the_same_recorder_goes_on_from_where_the_first_stopped()
+    {   // Android and iOS: the process outlives the backend, and the recorder (GpsDataRecorder.Instance) with it
+        var first = Service();
+        Fix(1);
+        first.Pass();
+        first.CloseFiles();
+        var second = Service();
+        Fix(2);
+        second.Pass();
+        second.CloseFiles();
+        Assert.That(Lines(GpsFile(Today)).Skip(1).Select(r => r.Split(',')[1]), Is.EqualTo(new[] { "1.000", "2.000" }));
+    }
+
+    [Test]
+    public void A_writer_started_while_another_writes_the_same_files_waits_for_it_to_end()
+    {   // a stop waits 2 s for its writer; one the disk held up longer went on beside the next backend's
+        var first = Service();
+        first.Start();
+        var second = Service();
+        second.Start();
+        Fix(1);
+        WaitFor(() => RowsInFile() >= 1, "the first writer's row");
+        Assert.That(second.WriterEnded, Is.False);
+        first.Stop();
+        Assert.That(first.WriterEnded, Is.True);
+        Fix(2);
+        WaitFor(() => RowsInFile() >= 2, "the second writer's row");
+        second.Stop();
+        Assert.That(Lines(GpsFile(Today)).Skip(1).Select(r => r.Split(',')[1]), Is.EqualTo(new[] { "1.000", "2.000" }),
+            "each row once: the second writer started after the first ended, from where it got to");
+    }
+
+    [Test]
+    public void A_service_started_again_after_its_stop_writes_again()
+    {
+        var s = Service();
+        s.Start();
+        s.Stop();
+        s.Start();
+        Fix(1);
+        WaitFor(() => RowsInFile() >= 1, "the row");
+        s.Stop();
+        Assert.That(RowsInFile(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void A_days_tenth_file_comes_after_its_second_in_the_report_and_in_what_was_sent()
+    {   // by name, gps_..._10.csv came before gps_..._2.csv: the sent mark passed the tenth unsent, or went back
+        var folder = Path.Combine(_dir, DayLogService.FolderName);
+        Directory.CreateDirectory(folder);
+        string day = "2026-12-07";
+        File.WriteAllText(Path.Combine(folder, $"log_{day}_2.txt"), "second\n");
+        File.WriteAllText(Path.Combine(folder, $"log_{day}_10.txt"), "tenth\n");
+        File.WriteAllText(Path.Combine(folder, DayLogService.SentFileName), $"log\tlog_{day}_2.txt\t7\n");
+        var s = Service(now: () => new DateTime(2026, 12, 7, 9, 0, 0));
+        var zip = Report(s);
+        Assert.That(Entry(zip, DayLogService.ReportFolder + $"log_{day}_10.txt"), Is.EqualTo("tenth\n"));
+        Assert.That(Entry(zip, DayLogService.ReportFolder + $"log_{day}_2.txt"), Is.Empty);
+        s.MarkSent(zip);
+        Assert.That(File.ReadAllText(Path.Combine(folder, DayLogService.SentFileName)), Is.EqualTo($"log\tlog_{day}_10.txt\t6\n"));
+        Assert.That(DayLogService.Place($"log_{day}_10.txt", "log_", ".txt"), Is.EqualTo((day, 10L)));
+        Assert.That(DayLogService.Place($"log_{day}.txt", "log_", ".txt"), Is.EqualTo((day, 1L)));
+    }
+
+    [Test]
+    public void A_file_that_cannot_be_read_waits_with_the_ones_after_it_for_the_next_report()
+    {   // skipped, a later file sent moved the mark past it for good
+        Assume.That(!OperatingSystem.IsWindows(), "a link to nothing stands for a file that can't be read");
+        var folder = Path.Combine(_dir, DayLogService.FolderName);
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "log_2026-12-05.txt"), "fifth\n");
+        File.CreateSymbolicLink(Path.Combine(folder, "log_2026-12-06.txt"), Path.Combine(folder, "gone.txt"));
+        File.WriteAllText(Path.Combine(folder, "log_2026-12-07.txt"), "seventh\n");
+        File.WriteAllText(Path.Combine(folder, DayLogService.SentFileName), "log\tlog_2026-12-04.txt\t3\n");
+        var s = Service(now: () => new DateTime(2026, 12, 7, 9, 0, 0));
+        var zip = Report(s);
+        Assert.That(Entry(zip, DayLogService.ReportFolder + "log_2026-12-05.txt"), Is.EqualTo("fifth\n"));
+        Assert.That(Entry(zip, DayLogService.ReportFolder + "log_2026-12-07.txt"), Is.Empty, "not past the file not read");
+        Assert.That(Entry(zip, DayLogService.ReadmeEntry), Does.Contain("Could not read log_2026-12-06.txt"));
+        s.MarkSent(zip);
+
+        File.Delete(Path.Combine(folder, "log_2026-12-06.txt"));
+        File.WriteAllText(Path.Combine(folder, "log_2026-12-06.txt"), "sixth\n");
+        var next = Report(s);
+        Assert.That(Entry(next, DayLogService.ReportFolder + "log_2026-12-06.txt"), Is.EqualTo("sixth\n"));
+        Assert.That(Entry(next, DayLogService.ReportFolder + "log_2026-12-07.txt"), Is.EqualTo("seventh\n"));
+    }
+
+    [Test]
+    public void The_days_logs_take_only_the_room_the_zip_has_left_the_newest_kept()
+    {   // the service takes 50 MB and refuses more: day's logs near their room with a big dump went over it
+        var s = Service(zipCap: 64 * 1024 + 60 * 1024);
+        for (int pass = 0; pass < 8; pass++)
+        {
+            for (int i = 0; i < 500; i++) Fix(pass * 500 + i);
+            s.Pass();
+        }
+        s.CloseFiles();
+        long whole = new FileInfo(GpsFile(Today)).Length;
+        var zip = MeasuredReport(s);
+        Assert.That(new FileInfo(zip).Length, Is.LessThan(64 * 1024 + 60 * 1024));
+        var range = Entry(zip, DayLogService.RangesEntry).Split('\n')[0].Split('\t');
+        Assert.That(range[0], Is.EqualTo("gps"));
+        Assert.That(long.Parse(range[2], CultureInfo.InvariantCulture), Is.GreaterThan(0), "the newest rows, not the whole day");
+        Assert.That(long.Parse(range[3], CultureInfo.InvariantCulture), Is.EqualTo(whole));
+        Assert.That(Entry(zip, DayLogService.ReadmeEntry), Does.Contain("Left out of gps"));
+        Assert.That(EntryLines(zip, DayLogService.ReportFolder + $"gps_{Today}.csv").Last().Split(',')[1], Is.EqualTo("3999.000"));
+    }
+
+    [Test]
+    public void A_part_that_would_take_the_zip_past_its_cap_waits_for_the_next_report()
+    {   // the zip's own count is looked at before each part: an estimate under the real size never takes it over
+        var s = Service();
+        Fix(1); Line("a");
+        s.Pass();
+        s.CloseFiles();
+        int asked = 0;
+        var zip = MeasuredReport(s, at => asked++ == 0 ? at : DayLogService.DefaultReportZipCap);
+        Assert.That(Entry(zip, DayLogService.RangesEntry), Is.Empty);
+        Assert.That(Entry(zip, DayLogService.ReadmeEntry), Does.Contain("Not in this report for its size: gps"));
+        s.MarkSent(zip);
+        var next = Report(s);
+        Assert.That(EntryLines(next, DayLogService.ReportFolder + $"gps_{Today}.csv").Skip(1).Single().Split(',')[1], Is.EqualTo("1.000"));
     }
 }

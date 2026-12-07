@@ -23,9 +23,12 @@ public static class BugReportAttachments
     public const int MaxFiles = 10;
     public const long MaxFileBytes = 20L * 1024 * 1024;
     public const long MaxTotalBytes = 25L * 1024 * 1024;
+    /// <summary>The report with the file in it stays under this: the bug report service takes 50 MB, and the rest is
+    /// for the form around it. Fork only: a report for Renato holds the whole day's logs, up to 40 MB of the zip.</summary>
+    public const long MaxReportBytes = 49L * 1024 * 1024;
 
     /// <summary>Why a file was not added. The web client words these.</summary>
-    public enum Refusal { None, Empty, TooLarge, TotalTooLarge, TooMany }
+    public enum Refusal { None, Empty, TooLarge, TotalTooLarge, TooMany, ReportTooLarge }
 
     public sealed record Attachment(string Name, long Size);
 
@@ -44,6 +47,7 @@ public static class BugReportAttachments
             : bytes.Length > MaxFileBytes ? Refusal.TooLarge
             : files.Count >= MaxFiles ? Refusal.TooMany
             : files.Sum(f => f.Size) + bytes.Length > MaxTotalBytes ? Refusal.TotalTooLarge
+            : new FileInfo(zipPath).Length + bytes.Length > MaxReportBytes ? Refusal.ReportTooLarge
             : Refusal.None;
         if (refusal != Refusal.None) return (refusal, files);
 

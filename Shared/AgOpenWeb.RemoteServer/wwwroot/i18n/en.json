@@ -1735,6 +1735,7 @@
   "{name} is empty": "{name} is empty",
   "{name} is too large (20 MB at most)": "{name} is too large (20 MB at most)",
   "{name} is too large (512 kB at most)": "{name} is too large (512 kB at most)",
+  "{name} would make the report larger than the 50 MB the report service takes": "{name} would make the report larger than the 50 MB the report service takes",
   "{name} · made {made} · {n} tests": "{name} · made {made} · {n} tests",
   "{n} / 200 min": "{n} / 200 min",
   "{n} checksum": "{n} checksum",

@@ -227,6 +227,7 @@ async function brChangeFiles(op, name, body, zip = brFile) {
   const why = {
     TooLarge: tr('{name} is too large (20 MB at most)', { name }),
     TotalTooLarge: tr('Attachments are limited to 25 MB in all'),
+    ReportTooLarge: tr('{name} would make the report larger than the 50 MB the report service takes', { name }),
     TooMany: tr('At most 10 attachments'),
     Empty: tr('{name} is empty', { name }),
     Busy: tr('The report is being sent; try again in a moment'),

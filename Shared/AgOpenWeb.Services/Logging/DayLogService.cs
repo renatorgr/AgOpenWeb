@@ -72,21 +72,26 @@ public sealed class DayLogService
     /// about 30 %, the log lines to 9 % and the implement's rows to 13 % (Renato's reports of 5 Dec 2026), so a report
     /// with all three full is some 40 MB, under the 50 MB the report service takes.</summary>
     public const long DefaultReportBytesPerKind = 48L * 1024 * 1024;
+    /// <summary>A report with the day's logs in it is no bigger than this once they are in: the report service takes
+    /// 50 MB, and room is left for a screenshot or a photo added after (<c>BugReportAttachments</c> refuses one that
+    /// would take the report past the service's limit). The day's logs are measured in the zip as they go in.</summary>
+    public const long DefaultReportZipCap = 40L * 1024 * 1024;
 
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
     private const long TidyEveryMs = 60_000;
     private static readonly UTF8Encoding Utf8 = new(false);
 
     /// <summary>A kind of file a report takes: its folder in the data folder, its name before the day and its
-    /// extension, whether its first line names the columns (given again to a part that starts further in), and how many
-    /// times <see cref="DefaultReportBytesPerKind"/> a report takes of it.</summary>
-    private sealed record Kind(string Key, string Folder, string Prefix, string Extension, bool HasHeader, int Room);
+    /// extension, whether its first line names the columns (given again to a part that starts further in), how many
+    /// times <see cref="DefaultReportBytesPerKind"/> a report takes of it, and the share of its bytes the zip is taken
+    /// to keep (a little more than measured on Renato's reports: GPS rows 30 %, log lines 9 %, the implement's 13 %).</summary>
+    private sealed record Kind(string Key, string Folder, string Prefix, string Extension, bool HasHeader, int Room, double Packed);
 
     private readonly Kind[] _kinds =
     {
-        new("gps", FolderName, GpsPrefix, ".csv", true, 2),
-        new("log", FolderName, LogPrefix, ".txt", false, 1),
-        new("implement", Implement.ImplementGpsLog.FolderName, "ImplementGps_", ".csv", true, 1),
+        new("gps", FolderName, GpsPrefix, ".csv", true, 2, 0.35),
+        new("log", FolderName, LogPrefix, ".txt", false, 1, 0.15),
+        new("implement", Implement.ImplementGpsLog.FolderName, "ImplementGps_", ".csv", true, 1, 0.2),
     };
 
     private readonly GpsDataRecorder _recorder;
@@ -94,9 +99,12 @@ public sealed class DayLogService
     private readonly ConfigurationStore _store;
     private readonly ILogger? _log;
     private readonly string _dataFolder, _folder;
-    private readonly long _maxFolderBytes, _minFreeBytes, _reportBytesPerKind;
+    private readonly long _maxFolderBytes, _minFreeBytes, _reportBytesPerKind, _reportZipCap;
     private readonly Func<DateTime> _now;
-    private readonly object _sentLock = new();
+
+    // What was sent is read and written under one lock for the process: a report sent by the backend before this one
+    // (on Android and iOS the process outlives it) is marked by that backend's service on the same file.
+    private static readonly object SentLock = new();
 
     // the writer's own (see the class comment)
     private readonly GpsDataRecorder.GpsRecord[] _rows = new GpsDataRecorder.GpsRecord[600];
@@ -105,9 +113,15 @@ public sealed class DayLogService
     private readonly DayFile _gps, _logFile;
     private long _gpsNext, _logNext;
 
-    // How far each log store's lines were written, for the process (on Android and iOS the process outlives the
-    // backend, and the next backend's service goes on from there instead of writing the log kept again).
+    // How far each log store's lines and each recorder's rows were written, for the process (on Android and iOS the
+    // process outlives the backend, and the next backend's service goes on from there instead of writing again what the
+    // ring still holds; the first one starts from the first, so what came before it was made is written too).
     private static readonly ConditionalWeakTable<LogStore, StrongBox<long>> Written = new();
+    private static readonly ConditionalWeakTable<GpsDataRecorder, StrongBox<long>> RowsWritten = new();
+
+    // The writer of each folder in the process: a writer starts only once the one before it on the same files has
+    // ended (a stop waits 2 s for it, and one held up by the disk longer goes on after that).
+    private static readonly Dictionary<string, Task> Writers = new(StringComparer.Ordinal);
     private long _lastTidyMs = long.MinValue;
     private volatile bool _lowDisk;
     private long _rowsLost, _linesLost, _notWritten;
@@ -118,7 +132,7 @@ public sealed class DayLogService
     public DayLogService(GpsDataRecorder recorder, LogStore logs, ConfigurationStore store, ILoggerFactory? loggers = null,
         string? dataFolder = null, long maxDayFileBytes = DefaultMaxDayFileBytes, long maxFolderBytes = DefaultMaxFolderBytes,
         long minFreeBytes = DefaultMinFreeBytes, long reportBytesPerKind = DefaultReportBytesPerKind,
-        Func<DateTime>? localNow = null)
+        Func<DateTime>? localNow = null, long reportZipCap = DefaultReportZipCap)
     {
         _recorder = recorder;
         _logs = logs;
@@ -129,34 +143,48 @@ public sealed class DayLogService
         _maxFolderBytes = maxFolderBytes;
         _minFreeBytes = minFreeBytes;
         _reportBytesPerKind = reportBytesPerKind;
+        _reportZipCap = reportZipCap;
         _now = localNow ?? (() => DateTime.Now);
         _gps = new DayFile(_folder, GpsPrefix, ".csv", GpsDataRecorder.Header, maxDayFileBytes);
         _logFile = new DayFile(_folder, LogPrefix, ".txt", null, maxDayFileBytes);
-        // From the next GPS cycle; the log from its first line (or where the backend before this one in the process
-        // stopped), so what the app said as it started is in the day's file.
-        _gpsNext = recorder.Total;
+        // From the first GPS cycle and the log's first line, or where the backend before this one in the process
+        // stopped: the cycles and what the app said as it started, before this was made, are in the day's file too.
+        _gpsNext = Volatile.Read(ref RowsWritten.GetOrCreateValue(recorder).Value);
         _logNext = Volatile.Read(ref Written.GetOrCreateValue(logs).Value);
     }
 
     /// <summary>On the host loop, from <c>WebBackend.StartServices</c>: the writer starts.</summary>
     public void Start()
     {
-        if (_writer != null) return;
-        _stop = new CancellationTokenSource();
-        var stop = _stop.Token;
-        _writer = Task.Run(() => WriteLoopAsync(stop));
+        lock (Writers)
+        {
+            if (_writer is { IsCompleted: false } && _stop is { IsCancellationRequested: false }) return;
+            _stop = new CancellationTokenSource();
+            var stop = _stop.Token;
+            // After the writer before it on these files, this service's or another backend's, has ended: a stop waits
+            // 2 s for it, and one the disk holds up longer would write the same files beside this one.
+            var before = Writers.TryGetValue(_folder, out var w) ? w : Task.CompletedTask;
+            var writer = before.ContinueWith(_ => WriteLoopAsync(stop), CancellationToken.None,
+                TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+            _writer = Writers[_folder] = writer;
+            string folder = _folder;
+            writer.ContinueWith(t => { lock (Writers) if (Writers.TryGetValue(folder, out var now) && now == t) Writers.Remove(folder); },
+                CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        }
     }
 
     /// <summary>On the host loop, from <c>WebBackend.StopServices</c>: what is left is written and the files closed,
-    /// waited for up to 2 s.</summary>
+    /// waited for up to 2 s. A writer the disk holds up longer is still followed, so the next start waits for it.</summary>
     public void Stop()
     {
         var writer = _writer;
         if (writer == null) return;
         _stop?.Cancel();
         try { writer.Wait(TimeSpan.FromSeconds(2)); } catch (AggregateException) { }
-        _writer = null;
     }
+
+    /// <summary>Has the writer ended? For tests.</summary>
+    internal bool WriterEnded => _writer is null or { IsCompleted: true };
 
     private async Task WriteLoopAsync(CancellationToken stop)
     {
@@ -186,6 +214,10 @@ public sealed class DayLogService
     /// minute the disk looked at. The writer's; a test calls it with no writer started.</summary>
     internal void Pass()
     {
+        // On from where any writer of this recorder and log got to: one started after another's end (a new backend's,
+        // or this one's again) does not write again what that one wrote.
+        _gpsNext = Math.Max(_gpsNext, Volatile.Read(ref RowsWritten.GetOrCreateValue(_recorder).Value));
+        _logNext = Math.Max(_logNext, Volatile.Read(ref Written.GetOrCreateValue(_logs).Value));
         long nowMs = Environment.TickCount64;
         if (_lastTidyMs == long.MinValue || nowMs - _lastTidyMs >= TidyEveryMs)
         {
@@ -204,6 +236,7 @@ public sealed class DayLogService
         do
         {
             n = _recorder.CopySince(_gpsNext, _rows, out _gpsNext, out long lost);
+            Volatile.Write(ref RowsWritten.GetOrCreateValue(_recorder).Value, _gpsNext);
             if (!on) continue;
             if (lost > 0) Interlocked.Add(ref _rowsLost, lost);
             if (!write) { Interlocked.Add(ref _notWritten, n); continue; }
@@ -342,11 +375,13 @@ public sealed class DayLogService
     /// kind at most the newest <see cref="DefaultReportBytesPerKind"/> (the GPS rows twice that), with <see cref="RangesEntry"/> (read again when
     /// the report is sent) and a README that says what is in and what was left out. A part that starts in the middle of
     /// a file gets the file's first line again (the columns). On the report's own thread: it only reads the files.
+    /// <paramref name="zipBytes"/> says how big the zip is so far: the day's logs stop where the report would pass
+    /// <see cref="DefaultReportZipCap"/>, the GPS rows first, and what does not go in stays for the next report.
     /// </summary>
-    public void AddToReport(ZipArchive archive)
+    public void AddToReport(ZipArchive archive, Func<long>? zipBytes = null)
     {
         Dictionary<string, (string File, long To)> sent;
-        lock (_sentLock) sent = ReadSent();
+        lock (SentLock) sent = ReadSent();
         string today = Day(_now());
         var ranges = new StringBuilder();
         var readme = new StringBuilder();
@@ -357,12 +392,44 @@ public sealed class DayLogService
             .Append("  ImplementGps_*.csv: the implement's GPS (Network IO, Implement GPS), when it was on.\n")
             .Append(CultureInfo.InvariantCulture, $"Made {_now():yyyy-MM-dd HH:mm:ss} (local). {Describe()}\n\n");
         bool any = false;
+        // The room the zip has for them: each kind's part of it by what its parts are taken to pack to, so a report
+        // whose other parts are big still has some of each, the newest; the rest is left out as a report's room is.
+        var unsent = new List<(Kind Kind, List<Part> Parts, long LeftOut, string? NotRead)>();
+        double packed = 0;
         foreach (var kind in _kinds)
         {
             sent.TryGetValue(kind.Key, out var mark);
-            var parts = Unsent(kind, mark.File, mark.To, today, out long leftOut);
-            foreach (var p in parts)
+            var parts = Unsent(kind, mark.File, mark.To, today, _reportBytesPerKind * kind.Room, out long leftOut, out string? notRead);
+            unsent.Add((kind, parts, leftOut, notRead));
+            packed += parts.Sum(p => p.To - p.From) * kind.Packed;
+        }
+        long zipRoom = zipBytes == null ? long.MaxValue : _reportZipCap - zipBytes() - 64 * 1024;
+        if (zipBytes != null && packed > Math.Max(0, zipRoom))
+        {
+            double share = Math.Max(0, zipRoom) / packed;
+            for (int i = 0; i < unsent.Count; i++)
             {
+                var (kind, parts, _, _) = unsent[i];
+                sent.TryGetValue(kind.Key, out var mark);
+                long room = (long)(parts.Sum(p => p.To - p.From) * share);
+                var fewer = Unsent(kind, mark.File, mark.To, today, room, out long leftOut, out string? notRead);
+                unsent[i] = (kind, fewer, leftOut, notRead);
+            }
+        }
+        foreach (var (kind, parts, leftOut, notRead) in unsent)
+        {
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var p = parts[i];
+                // Measured as they go in: a part that would take the zip past the cap waits, with the ones after it
+                // (the next report starts where this one ended).
+                if (zipBytes != null && zipBytes() + (long)((p.To - p.From) * kind.Packed) > _reportZipCap)
+                {
+                    long waits = parts.Skip(i).Sum(q => q.To - q.From);
+                    readme.Append(CultureInfo.InvariantCulture,
+                        $"Not in this report for its size: {kind.Key} from {p.Name}, {waits / 1048576.0:0.0} MB; the next report takes it.\n");
+                    break;
+                }
                 Copy(archive, p);
                 any = true;
                 ranges.Append(CultureInfo.InvariantCulture, $"{kind.Key}\t{p.Name}\t{p.From}\t{p.To}\n");
@@ -372,7 +439,10 @@ public sealed class DayLogService
             }
             if (leftOut > 0)
                 readme.Append(CultureInfo.InvariantCulture,
-                    $"Left out of {kind.Key}: {leftOut / 1048576.0:0.0} MB written before that (a report takes {(_reportBytesPerKind * kind.Room) >> 20} MB of it at most), still on the computer.\n");
+                    $"Left out of {kind.Key}: {leftOut / 1048576.0:0.0} MB written before that (no room in this report), still on the computer.\n");
+            if (notRead != null)
+                readme.Append(CultureInfo.InvariantCulture,
+                    $"Could not read {notRead}: it and the {kind.Key} files after it wait for the next report.\n");
         }
         if (!any) readme.Append("Nothing written since the last report sent.\n");
         AddText(archive, RangesEntry, ranges.ToString());
@@ -380,29 +450,37 @@ public sealed class DayLogService
     }
 
     // The parts of one kind's files not sent yet: from what was sent (that file from its end, the later ones whole), or
-    // with nothing sent yet today's; the newest kept up to the report's room, the rest counted as left out.
-    private List<Part> Unsent(Kind kind, string? sentFile, long sentTo, string today, out long leftOut)
+    // with nothing sent yet today's; the newest kept up to the room, the rest counted as left out. A file that can't be
+    // read ends the list there (named in notRead), so no report goes past it and it waits for the next one.
+    private List<Part> Unsent(Kind kind, string? sentFile, long sentTo, string today, long room, out long leftOut,
+        out string? notRead)
     {
         leftOut = 0;
+        notRead = null;
         var parts = new List<Part>();
         string dir = Path.Combine(_dataFolder, kind.Folder);
         if (!Directory.Exists(dir)) return parts;
+        var order = FileOrder(kind);
         var names = Directory.GetFiles(dir, kind.Prefix + "*" + kind.Extension)
             .Select(f => Path.GetFileName(f))
             .Where(n => DayOf(n, kind.Prefix, kind.Extension) != null)
-            .OrderBy(n => n, StringComparer.Ordinal);
+            .OrderBy(n => n, order);
         foreach (var name in names)
         {
-            if (sentFile == null ? DayOf(name, kind.Prefix, kind.Extension) != today : string.CompareOrdinal(name, sentFile) < 0)
+            if (sentFile == null ? DayOf(name, kind.Prefix, kind.Extension) != today : order.Compare(name, sentFile) < 0)
                 continue;
             string path = Path.Combine(dir, name);
             long to, from = name == sentFile ? sentTo : 0;
             try { to = LastLineEnd(path); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                notRead = name + " (" + ex.Message + ")";
+                _log?.LogWarning("[DayLog] Could not read {File} for a report: {Why}", name, ex.Message);
+                break;
+            }
             if (to < from) from = 0; // not the file that was sent (made again)
             if (to > from) parts.Add(new Part(kind, name, path, from, to));
         }
-        long room = _reportBytesPerKind * kind.Room;
         for (int i = parts.Count - 1; i >= 0; i--)
         {
             var p = parts[i];
@@ -510,7 +588,7 @@ public sealed class DayLogService
                 var f = line.Split('\t');
                 if (f.Length < 4 || _kinds.All(k => k.Key != f[0]) || f[1] != Path.GetFileName(f[1])
                     || !long.TryParse(f[3], NumberStyles.None, CultureInfo.InvariantCulture, out long to)) continue;
-                if (!took.TryGetValue(f[0], out var had) || Later(f[1], to, had)) took[f[0]] = (f[1], to);
+                if (!took.TryGetValue(f[0], out var had) || Later(KindOf(f[0]), f[1], to, had)) took[f[0]] = (f[1], to);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
@@ -519,12 +597,12 @@ public sealed class DayLogService
             return;
         }
         if (took.Count == 0) return;
-        lock (_sentLock)
+        lock (SentLock)
         {
             var sent = ReadSent();
             bool changed = false;
             foreach (var (kind, at) in took)
-                if (!sent.TryGetValue(kind, out var had) || Later(at.File, at.To, had))
+                if (!sent.TryGetValue(kind, out var had) || Later(KindOf(kind), at.File, at.To, had))
                 {
                     sent[kind] = at;
                     changed = true;
@@ -538,15 +616,40 @@ public sealed class DayLogService
         }
     }
 
-    private static bool Later(string file, long to, (string File, long To) than)
+    private bool Later(Kind kind, string file, long to, (string File, long To) than)
     {
-        int c = string.CompareOrdinal(file, than.File);
+        int c = FileOrder(kind).Compare(file, than.File);
         return c > 0 || (c == 0 && to > than.To);
     }
 
+    private Kind KindOf(string key) => _kinds.First(k => k.Key == key);
+
+    /// <summary>A kind's files in the order they were written: by day, then a day's <c>_2</c>, <c>_3</c> ... by number
+    /// (by name, <c>_10</c> came before <c>_2</c>); a name that is not a day's file after them, by name.</summary>
+    private static IComparer<string> FileOrder(Kind kind) => Comparer<string>.Create((a, b) =>
+    {
+        var (dayA, nA) = Place(kind, a);
+        var (dayB, nB) = Place(kind, b);
+        int c = string.CompareOrdinal(dayA, dayB);
+        if (c == 0) c = nA.CompareTo(nB);
+        return c != 0 ? c : string.CompareOrdinal(a, b);
+    });
+
+    // A day's file's day and its number (1 for the first, 2 for _2 ...); a name that is not one sorts last.
+    internal static (string Day, long Number) Place(string name, string prefix, string extension)
+    {
+        var day = DayOf(name, prefix, extension);
+        if (day == null) return ("\uffff", 0);
+        var rest = name.Substring(prefix.Length + 10, name.Length - prefix.Length - 10 - extension.Length);
+        return (day, rest.Length == 0 ? 1
+            : long.TryParse(rest.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out long n) ? n : long.MaxValue);
+    }
+
+    private static (string Day, long Number) Place(Kind kind, string name) => Place(name, kind.Prefix, kind.Extension);
+
     private string SentPath => Path.Combine(_folder, SentFileName);
 
-    // Under _sentLock.
+    // Under SentLock.
     private Dictionary<string, (string File, long To)> ReadSent()
     {
         var sent = new Dictionary<string, (string File, long To)>(StringComparer.Ordinal);
@@ -567,7 +670,7 @@ public sealed class DayLogService
         return sent;
     }
 
-    // Under _sentLock: written aside, then put in the file's place whole.
+    // Under SentLock: written aside, then put in the file's place whole.
     private void WriteSent(Dictionary<string, (string File, long To)> sent)
     {
         Directory.CreateDirectory(_folder);

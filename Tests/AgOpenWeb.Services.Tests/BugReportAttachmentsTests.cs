@@ -68,6 +68,21 @@ public class BugReportAttachmentsTests
         Assert.That(BugReportAttachments.List(_zip), Has.Count.EqualTo(BugReportAttachments.MaxFiles));
     }
 
+    /// <summary>The report with the file in it stays under the service's 50 MB (fork only: a report for Renato holds
+    /// the whole day's logs, up to 40 MB of the zip; the service refused one over and the outbox dropped it, Sourcery
+    /// on fork #645).</summary>
+    [Test]
+    public void A_file_that_would_take_the_report_past_the_services_limit_is_refused()
+    {
+        using (var z = ZipFile.Open(_zip, ZipArchiveMode.Update))
+        using (var s = z.CreateEntry("day_logs/gps_2026-12-07.csv", CompressionLevel.NoCompression).Open())
+            s.Write(new byte[40 * 1024 * 1024]);
+        Assert.That(BugReportAttachments.Add(_zip, "photo.jpg", new byte[10 * 1024 * 1024]).Refusal,
+            Is.EqualTo(BugReportAttachments.Refusal.ReportTooLarge));
+        Assert.That(BugReportAttachments.Add(_zip, "screenshot.png", new byte[5 * 1024 * 1024]).Refusal,
+            Is.EqualTo(BugReportAttachments.Refusal.None));
+    }
+
     [TestCase("C:\\Users\\me\\Desktop\\shot.png", "shot.png")]
     [TestCase("../../etc/passwd", "passwd")]
     [TestCase("a<b>c:d|e?f*.txt", "a_b_c_d_e_f_.txt")]

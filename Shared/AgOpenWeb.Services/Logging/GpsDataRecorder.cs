@@ -168,7 +168,7 @@ public sealed class GpsDataRecorder
         sb.Append(ci, $"{r.Northing:F3}"); sb.Append(',');
         sb.Append(ci, $"{r.Heading:F2}"); sb.Append(',');
         sb.Append(ci, $"{r.Speed:F2}"); sb.Append(',');
-        sb.Append(r.FixQuality); sb.Append(',');
+        sb.Append(ci, $"{r.FixQuality}"); sb.Append(',');
         sb.Append(ci, $"{r.RollDegrees:F2}"); sb.Append(',');
         sb.Append(ci, $"{r.ToolEasting:F3}"); sb.Append(',');
         sb.Append(ci, $"{r.ToolNorthing:F3}"); sb.Append(',');
@@ -176,7 +176,9 @@ public sealed class GpsDataRecorder
         sb.Append(ci, $"{r.SteerAngle:F3}"); sb.Append(',');
         sb.Append(ci, $"{r.CrossTrackError:F4}"); sb.Append(',');
         sb.Append(r.HasGuidance ? "1" : "0"); sb.Append(',');
-        sb.Append(r.HowManyPathsAway); sb.Append(',');
+        // Whole numbers too: a negative pass (a pass left of the line) is written with the current culture's minus
+        // sign by Append(int), which in some languages is not '-' (fork only; official develop the same).
+        sb.Append(ci, $"{r.HowManyPathsAway}"); sb.Append(',');
         sb.Append(r.IsAutoSteerEngaged ? "1" : "0"); sb.Append(',');
         sb.Append(r.YouTurnTriggered ? "1" : "0"); sb.Append(',');
         sb.Append(r.YouTurnExecuting ? "1" : "0"); sb.Append(',');
@@ -204,9 +206,9 @@ public sealed class GpsDataRecorder
         }
 
         // Path-anchor / direction / guard diagnostic columns.
-        sb.Append(r.PathAnchorA); sb.Append(',');
-        sb.Append(r.PathAnchorB); sb.Append(',');
-        sb.Append(r.TurnPathPointCount); sb.Append(',');
+        sb.Append(ci, $"{r.PathAnchorA}"); sb.Append(',');
+        sb.Append(ci, $"{r.PathAnchorB}"); sb.Append(',');
+        sb.Append(ci, $"{r.TurnPathPointCount}"); sb.Append(',');
         sb.Append(r.IsTurnLeft ? "1" : "0"); sb.Append(',');
         sb.Append(r.AntiTangentGuardFired ? "1" : "0"); sb.Append(',');
         sb.Append(r.SentenceType switch
@@ -224,8 +226,12 @@ public sealed class GpsDataRecorder
         sb.Append(r.IsReverse ? "1" : "0"); sb.Append(',');
         sb.Append(r.IsDualHeadingMissing ? "1" : "0"); sb.Append(',');
         sb.Append(ci, $"{r.DifferentialAge:F1}"); sb.Append(',');
-        sb.Append(r.Satellites); sb.Append(',');
-        sb.Append(ci, $"{r.Hdop:F2}"); sb.Append(',');
+        // Empty where the sentence does not carry it, not 0 as if the receiver had said so: KSXT has no HDOP, INSPVAX
+        // neither satellites nor HDOP (the parser sets them to 0).
+        if (r.SentenceType != GpsSentenceType.Inspvax) sb.Append(ci, $"{r.Satellites}");
+        sb.Append(',');
+        if (r.SentenceType is not (GpsSentenceType.Inspvax or GpsSentenceType.Ksxt)) sb.Append(ci, $"{r.Hdop:F2}");
+        sb.Append(',');
         sb.Append(ci, $"{r.RtkHoldM:F3}");
     }
 
