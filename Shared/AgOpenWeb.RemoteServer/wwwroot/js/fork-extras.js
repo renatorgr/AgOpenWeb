@@ -134,9 +134,21 @@ const ForkExtras = (() => {
 
   // The groups open on the page; every Config frame draws the page again and keeps them open.
   const opened = new Set();
+  // Each group's header as last drawn, so a header opened from the keyboard keeps the focus once drawn again.
+  const heads = new Map();
+
+  // A group's header opens or folds it. A tap acts as the finger comes down, as the page's other buttons do; Enter on
+  // the header the focus is on (or a screen reader's press) comes as a click with no pointer (detail 0), and the focus
+  // stays on it. Space is the simulator's Stop key on every screen (map-input.js), which takes it from the buttons.
+  function toggle(id, byKeyboard) {
+    if (opened.has(id)) opened.delete(id); else opened.add(id);
+    render();
+    if (byKeyboard) heads.get(id).focus();
+  }
 
   function render() {
     list.innerHTML = '';
+    heads.clear();
     for (const g of FX_GROUPS) {
       const open = opened.has(g.id), count = fxGroupCount(g.id);
       const box = document.createElement('div'); box.className = 'fx-group' + (open ? ' open' : '');
@@ -148,11 +160,11 @@ const ForkExtras = (() => {
       const c = box.querySelector('.fx-gcount');
       c.textContent = count.text;
       c.classList.toggle('some-off', !count.allOn);
-      box.querySelector('.fx-ghead').addEventListener('pointerdown', e => {
-        e.stopPropagation();
-        if (opened.has(g.id)) opened.delete(g.id); else opened.add(g.id);
-        render();
-      });
+      const head = box.querySelector('.fx-ghead');
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      head.addEventListener('pointerdown', e => { e.stopPropagation(); toggle(g.id, false); });
+      head.addEventListener('click', e => { if (e.detail === 0) toggle(g.id, true); }); // a tap's own click is detail 1
+      heads.set(g.id, head);
       if (open) {
         const rows = document.createElement('div'); rows.className = 'fx-grows';
         for (const x of FORK_EXTRAS) if (x.group === g.id) rows.appendChild(rowOf(x));
@@ -166,6 +178,7 @@ const ForkExtras = (() => {
   function rowOf(x) {
     const on = extraOn(x.bit);
     const row = document.createElement('div'); row.className = 'fx-row';
+    row.dataset.key = x.key;
     if (x.bit === FX.KMH) row.dataset.keepKmh = ''; // its own words keep "km/h" with the switch off (i18n.js)
     row.innerHTML = '<div class="fx-head"><span class="fx-name"></span><button class="rc-tgl fx-tgl"></button></div>'
       + '<div class="fx-what fx-on"><b></b> <span></span></div><div class="fx-what fx-off"><b></b> <span></span></div>'

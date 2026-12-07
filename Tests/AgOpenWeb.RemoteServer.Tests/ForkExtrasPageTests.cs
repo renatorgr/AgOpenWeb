@@ -48,8 +48,52 @@ public class ForkExtrasPageTests
         Assert.That(rows.Select(r => r.Key), Is.EqualTo(ForkExtras.All.Select(x => x.Key)), "every row names its group");
         var order = rows.Select(r => r.Group).Where((g, i) => i == 0 || g != rows[i - 1].Group).ToList();
         Assert.That(order, Is.EqualTo(groups), "each group's rows together, in the groups' order, and no group empty");
-        // Opened from the menu, every group is folded; a Config frame drawing the page again keeps the ones open.
-        Assert.That(js, Does.Contain("lnOpen('forkextras', 'ln-filemenu', () => { opened.clear(); render(); });"));
+    }
+
+    [Test]
+    public void The_page_draws_its_groups_folded_and_a_groups_rows_once_it_is_opened_by_a_tap_or_the_keyboard()
+    {
+        // The page's own render() over stand-in elements (Sourcery on fork #647: the test above reads the source only).
+        // Each line: what the page shows after a step, a group "id+" open or "id-" folded (its header's aria-expanded),
+        // "@" where the focus is, an open group's rows by key.
+        var r = RunWholePage("""
+            const show = () => list.children.map(b => {
+              const head = b.querySelector('.fx-ghead'), open = head.getAttribute('aria-expanded') === 'true';
+              if (open !== b.className.includes('open')) throw new Error('header out of step with its group');
+              const rows = open ? b.children[0].children.map(r => r.dataset.key) : [];
+              const name = FX_GROUPS.find(g => g.id === b.dataset.group).name;
+              return b.dataset.group + (open ? '+' : '-') + (focused === head ? '@' : '') + (rows.length ? ' ' + rows.join(',') : '')
+                + (b.querySelector('.fx-gname').textContent === name ? '' : ' (no name)');
+            }).join('|');
+            const head = id => list.children.find(b => b.dataset.group === id).querySelector('.fx-ghead');
+            const lines = [];
+            $('fm-forkextras').fire('pointerdown');                  // opened from the menu
+            lines.push(show());
+            head('map').fire('pointerdown');                          // a tap
+            head('map').fire('click', 1);                             // the tap's own click, on the header drawn again
+            lines.push(show());
+            head('steering').fire('click', 0);                        // Enter on the header the focus is on
+            lines.push(show());
+            head('steering').fire('click', 0);
+            lines.push(show());
+            for (const g of FX_GROUPS) if (head(g.id).getAttribute('aria-expanded') !== 'true') head(g.id).fire('pointerdown');
+            lines.push(list.children.flatMap(b => b.children[0].children.map(r => r.dataset.key)).join(','));
+            $('forkextras').classList.add('open');
+            ForkExtras.onConfig({ forkExtrasOff: 0 });                // a Config frame draws the page again, the groups kept open
+            lines.push(list.children.filter(b => b.className.includes('open')).length);
+            $('fm-forkextras').fire('pointerdown');                  // opened from the menu again: all folded
+            lines.push(show());
+            out(lines.join('\n'));
+            """).Split('\n');
+        const string folded = "steering-|uTurns-|field-|fieldCard-|map-|simulator-|reports-|cards-";
+        Assert.That(r[0], Is.EqualTo(folded));
+        Assert.That(r[1], Is.EqualTo("steering-|uTurns-|field-|fieldCard-|map+ mapDrawings,cameraPad,barButtons,kmh|simulator-|reports-|cards-"));
+        Assert.That(r[2], Is.EqualTo(
+            "steering+@ frontBends,sideStep,steerTests|uTurns-|field-|fieldCard-|map+ mapDrawings,cameraPad,barButtons,kmh|simulator-|reports-|cards-"));
+        Assert.That(r[3], Is.EqualTo("steering-@|uTurns-|field-|fieldCard-|map+ mapDrawings,cameraPad,barButtons,kmh|simulator-|reports-|cards-"));
+        Assert.That(r[4], Is.EqualTo(string.Join(",", ForkExtras.All.Select(x => x.Key))), "every extra drawn once, in the host's order");
+        Assert.That(r[5], Is.EqualTo("8"));
+        Assert.That(r[6], Is.EqualTo(folded));
     }
 
     // A group's header says how many of its extras are on, "!" here where some are off (orange on the page).
@@ -420,8 +464,57 @@ public class ForkExtrasPageTests
             script.AppendLine(Definition(js, name));
         script.AppendLine("const out = v => process.stdout.write(String(v));");
         script.AppendLine(body);
+        return Node(script.ToString());
+    }
+
+    // The whole of fork-extras.js, as the page loads it, over stand-in elements: one made for each id asked for, and
+    // one for each selector asked of an element whose markup was set (the page's markup is not parsed); what the page
+    // adds is in `children`. The menu's lnOpen opens the panel and runs its callback.
+    private static string RunWholePage(string body)
+    {
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "fork-extras.js"));
+        var script = new StringBuilder("""
+            class Classes {
+              constructor() { this.s = new Set(); }
+              add(c) { this.s.add(c); } remove(c) { this.s.delete(c); } contains(c) { return this.s.has(c); }
+              toggle(c, on) { if (on === undefined) on = !this.s.has(c); if (on) this.s.add(c); else this.s.delete(c); return on; }
+            }
+            let focused = null;
+            class El {
+              constructor() { this.children = []; this.parts = new Map(); this.on = {}; this.attrs = {}; this.dataset = {};
+                this.classList = new Classes(); this.className = ''; this.textContent = ''; this.html = ''; }
+              set innerHTML(h) { this.html = h; this.children = []; this.parts = new Map(); }
+              get innerHTML() { return this.html; }
+              querySelector(sel) { if (!this.parts.has(sel)) this.parts.set(sel, new El()); return this.parts.get(sel); }
+              appendChild(c) { this.children.push(c); return c; }
+              addEventListener(type, f) { (this.on[type] = this.on[type] || []).push(f); }
+              setAttribute(k, v) { this.attrs[k] = String(v); }
+              getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+              focus() { focused = this; }
+              fire(type, detail) { for (const f of this.on[type] || []) f({ type, detail: detail || 0, stopPropagation() {} }); }
+            }
+            const els = new Map();
+            const document = { body: new El(), createElement: () => new El(),
+              getElementById: id => { if (!els.has(id)) els.set(id, new El()); return els.get(id); } };
+            const $ = id => document.getElementById(id), list = $('fx-list');
+            const tr = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+            let config = null;
+            const transport = { send() {} }, LN_NAV_PANELS = [], brShowTo = () => {};
+            const WebCards = { enable() {}, disable() {} }, UNIT_DEFS = { kmh: {} }, applyUnits = () => {}, I18n = { setKph() {} };
+            let areaDraw = null; const endAreaDraw = () => {};
+            const lnOpen = (id, from, then) => { $(id).classList.add('open'); then(); };
+            const out = v => process.stdout.write(String(v));
+
+            """);
+        script.AppendLine(js);
+        script.AppendLine(body);
+        return Node(script.ToString());
+    }
+
+    private static string Node(string script)
+    {
         var path = Path.Combine(Path.GetTempPath(), "aow-forkextras-" + Guid.NewGuid().ToString("N") + ".js");
-        File.WriteAllText(path, script.ToString());
+        File.WriteAllText(path, script);
         try
         {
             var start = new ProcessStartInfo("node", path) { RedirectStandardOutput = true, RedirectStandardError = true };
