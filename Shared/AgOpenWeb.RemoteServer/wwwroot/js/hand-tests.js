@@ -35,8 +35,9 @@ const HandTests = (() => {
   const MAX_SEEN = 100; // HandTestService.MaxSeen: what a test keeps of what the app told the operator
   const MAX_NOTE = 2000; // HandTestService.MaxNote
   // The note as the host keeps it (HandTestService.SetNote: one line, MAX_NOTE characters at most), so the report says
-  // the note the dump's hand_tests.txt has (Sourcery on fork #618).
-  const hostNote = s => s.replace(/\r\n|\n|\r/g, ' ').trim().slice(0, MAX_NOTE);
+  // the note the dump's hand_tests.txt has (Sourcery on fork #618). A tab is a space too: the panel sends the report's
+  // description with its tabs as spaces (js/app-menu.js), and the host keeps the note as it is sent.
+  const hostNote = s => s.replace(/\r\n|\n|\r|\t/g, ' ').trim().slice(0, MAX_NOTE);
   const localDay = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toDateString(); };
   const shortDate = d => isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
@@ -253,12 +254,14 @@ const HandTests = (() => {
   // step it is on, and with none being done a report made from this window's words, or one it wrote for a test as the
   // panel opened and nobody made, is cleared from the boxes. Words the operator typed there are left alone.
   // kind: 'step' (the test being done, written as the panel opened) or 'failed' (asked for at a failed test's verdict).
-  // pressed: the host's report status when Create was last pressed with these words (null before); made: the host has
-  // said since that it saved this report. Made on the press itself, a press the host never took (no link, not in
-  // control) or a dump that failed was cleared as made, and the report's words were lost (Sourcery on fork #602); made
-  // by a report saved after the press, another report's (another title, another screen) or a press before a failed
-  // one counted too (Sourcery on fork #618).
-  let written = null; // { title, desc, kind, test, pressed, made }
+  // desc: the description this window wrote, without what the operator added after it. pressed: the host's report
+  // status when Create was last pressed with this title (null before); sent: the description then, with what the
+  // operator added; made: the host has said since that it saved that report. Made on the press itself, a press the host
+  // never took (no link, not in control) or a dump that failed was cleared as made, and the report's words were lost
+  // (Sourcery on fork #602); made by a report saved after the press, another report's (another title, another screen)
+  // or a press before a failed one counted too, and a sentence the operator added and asked for was taken in as this
+  // window's and written over when the panel opened again (Sourcery on fork #618).
+  let written = null; // { title, desc, kind, test, pressed, sent, made }
   const brBoxes = () => ({ title: $('br-title').value, desc: $('br-desc').value });
   // What the operator added after this window's description, its title as written: '' with nothing added, null when
   // the boxes were changed otherwise (a word changed in this window's own, another title, emptied).
@@ -267,12 +270,17 @@ const HandTests = (() => {
     if (!written || b.title !== written.title || !b.desc.startsWith(written.desc)) return null;
     return b.desc.slice(written.desc.length);
   }
-  // The boxes as this window left them.
+  // The boxes as this window wrote them, nothing added.
   const boxesAsWritten = () => addedByOperator() === '';
-  // The boxes empty, or as this window left them: nothing of the operator's in them.
+  // The boxes as they were when Create was last pressed: the report asked for, what the operator added in it.
+  function boxesAsSent() {
+    const b = brBoxes();
+    return !!written && written.sent !== null && b.title === written.title && b.desc === written.sent;
+  }
+  // The boxes empty, or holding only what this window wrote or a report was asked for with: nothing typed since.
   function boxesAreOurs() {
     const b = brBoxes();
-    return (!b.title.trim() && !b.desc.trim()) || boxesAsWritten();
+    return (!b.title.trim() && !b.desc.trim()) || boxesAsWritten() || boxesAsSent();
   }
   // The same words again keep what became of them (Sourcery on fork #602): written again as the panel opened, a report
   // already made from them was taken for one not made, and was left in the boxes once the test ended. What the
@@ -281,21 +289,30 @@ const HandTests = (() => {
     if (written && written.title === text.title && written.desc === text.desc && written.kind === kind && addedByOperator() === added) return;
     $('br-title').value = text.title;
     $('br-desc').value = text.desc + added;
-    written = { title: text.title, desc: text.desc, kind, test: id, pressed: null, made: false };
+    written = { title: text.title, desc: text.desc, kind, test: id, pressed: null, sent: null, made: false };
     for (const id of ['br-title', 'br-desc']) $(id).dispatchEvent(new Event('input'));
   }
   // The host's word on the last Create: "Saved: <the zip>" once a report is written (app.bugReport in
   // RemoteServerWiring.Helpers.cs), "Error: ..." when it is not.
   const hostReportStatus = () => (typeof appInfo !== 'undefined' && appInfo && appInfo.bugReportStatus) || '';
-  // The zip's name the host gives a report of this title, as app.bugReport makes it: bugreport_<the title, letters and
-  // digits kept, lower case, anything else '-', 60 at most>_<yyyyMMdd_HHmmss>.zip (DebugDumpService.WriteDump).
-  function reportSlug(title) {
+  // The zip's name the host gives a report of this title, as app.bugReport makes it: bugreport_<the title one UTF-16
+  // unit at a time, a letter or digit in lower case, anything else '-', 60 at most>_<yyyyMMdd_HHmmss>.zip, and _2, _3...
+  // before .zip for another of that name in the same second (DebugDumpService.WriteDump). A unit outside ASCII is any one
+  // unit but a path's separator: what is a letter and its lower case is for the host's .NET to say, and JavaScript's
+  // tables differ ('İ' is two units in lower case, a final 'Σ' another letter; Sourcery on fork #618). This window's
+  // titles start "Hand test <n>", in ASCII.
+  function slugPattern(title) {
     const t = title.replace(/\t/g, ' ').trim();
     if (!t) return 'untitled';
-    return t.toLowerCase().split('').map(c => /[\p{L}\p{Nd}]/u.test(c) ? c : '-').join('').slice(0, 60);
+    let p = '';
+    for (let i = 0; i < Math.min(t.length, 60); i++) {
+      const c = t[i];
+      p += t.charCodeAt(i) > 0x7f ? '[^\\\\/]' : /[A-Za-z0-9]/.test(c) ? c.toLowerCase() : '-';
+    }
+    return p;
   }
   const savedAs = (status, title) => status.startsWith('Saved: ')
-    && new RegExp('(^|[\\\\/])bugreport_' + reportSlug(title) + '_\\d{8}_\\d{6}\\.zip$').test(status.slice(7));
+    && new RegExp('(^|[\\\\/])bugreport_' + slugPattern(title) + '_\\d{8}_\\d{6}(_\\d+)?\\.zip$').test(status.slice(7));
   function madeNow() {
     if (!written) return false;
     if (!written.made && written.pressed !== null) {
@@ -316,13 +333,22 @@ const HandTests = (() => {
   // The panel opened from the app menu (its own listener, in js/app-menu.js, opens it). The note typed in the open box
   // is sent first and is in the report (Sourcery on fork #602: the report and the dump's hand_tests.txt had the note
   // last saved). A report of the test being done with a sentence the operator added is written for the step it is on,
-  // the sentence kept after it (Sourcery on fork #618).
+  // the sentence kept after it, and so is a report asked for and not made yet (no word from the host, or it failed):
+  // its sentence is the operator's still (Sourcery on fork #618). A report made had it in its zip, and the next one
+  // starts without it; one not made whose words of this window the operator changed is left as it is, to ask for again.
+  // With no test being done, a report this window wrote and nobody asked for is cleared, a failed test's too (Sourcery
+  // on fork #618: only a step's was, and the next report could be named after the failed test), and so is one made.
   function onBugReportOpened() {
     const run = running(), added = addedByOperator();
     if (following(run) && added !== null) { saveNote(); writeReport(stepReport(run), 'step', run.id, added); return; }
     if (!boxesAreOurs()) return;
-    if (run) { saveNote(); writeReport(stepReport(run), 'step', run.id); }
-    else if (written && (madeNow() || (written.kind === 'step' && written.pressed === null))) writeReport({ title: '', desc: '' }, null, null);
+    if (run) {
+      const made = madeNow();
+      if (!made && boxesAsSent() && added === null) return;
+      saveNote();
+      writeReport(stepReport(run), 'step', run.id, made || added === null ? '' : added);
+    }
+    else if (written && (boxesAsWritten() ? madeNow() || written.pressed === null : madeNow())) writeReport({ title: '', desc: '' }, null, null);
   }
   // A step or a mark sent just before the panel opened reaches the host's frame after it, so the report of the test
   // being done follows the frames while the panel is open, until Create is pressed (Sourcery on fork #602: it described
@@ -334,32 +360,41 @@ const HandTests = (() => {
     writeReport(stepReport(run), 'step', run.id, added);
   }
   // Create Bug Report pressed: a report is asked for from the boxes. With the title still this window's, a sentence the
-  // operator added to the description (a step asks for one) is part of that report, and the boxes are this window's
-  // again. Each press is a report of its own, made once the host says it saved it (madeNow), not on the press: a press
-  // again after one made, with words changed, kept the first one's made and a dump that failed was taken for made
+  // operator added to the description (a step asks for one) is part of that report, kept apart from this window's own
+  // words (sent). Each press is a report of its own, made once the host says it saved it (madeNow), not on the press: a
+  // press again after one made, with words changed, kept the first one's made and a dump that failed was taken for made
   // (Sourcery on fork #618).
   function onBugReportMade() {
     const b = brBoxes();
     if (written && b.title === written.title)
-      written = Object.assign({}, written, { desc: b.desc, pressed: hostReportStatus(), made: false });
+      written = Object.assign({}, written, { sent: b.desc, pressed: hostReportStatus(), made: false });
   }
   // Create pressed while a command of this window waits for its frame: held in the capture phase, before the panel's
   // own listener (js/app-menu.js) sends the report and this window's records the press, then let go with the report
-  // written for the step the host has (settled, set) or after HOLD_MS. Pressed again meanwhile, still one report.
+  // written for the step the host has (settled, set). Pressed again meanwhile, still one report.
   let createHeld = null, lettingGo = false;
   const isCreate = t => !!t && (t === $('br-submit') || (typeof t.closest === 'function' && !!t.closest('#br-submit')));
   function holdCreate(e) {
     if (lettingGo || !isCreate(e.target) || settled()) return;
     e.stopPropagation();
-    if (createHeld === null) createHeld = setTimeout(letCreateGo, HOLD_MS);
+    if (createHeld === null) createHeld = setTimeout(giveUpHold, HOLD_MS);
   }
   function letCreateGo() {
     clearTimeout(createHeld);
     createHeld = null;
-    awaited = [];
     followReport();
     lettingGo = true;
     try { $('br-submit').dispatchEvent(new Event('pointerdown', { bubbles: true })); } finally { lettingGo = false; }
+  }
+  // No frame in HOLD_MS (a slow link, a command the host refused): the report is not sent from what the page last had,
+  // which may not be the test the host writes into the dump (Sourcery on fork #618: it was sent all the same). The
+  // boxes follow the host's frames and the operator presses again; nothing is waited for then.
+  function giveUpHold() {
+    clearTimeout(createHeld);
+    createHeld = null;
+    awaited = [];
+    followReport();
+    showToast(tr('The test has not caught up yet: press Create Bug Report again.'));
   }
 
   function finish(passed) {

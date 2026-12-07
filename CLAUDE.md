@@ -2917,7 +2917,13 @@ same words written again keep that; after Sourcery's review of fork #618: the no
 `MaxNote`), a sentence the tester added after the description is kept there as the report follows the step
 (`addedByOperator`), Create pressed while a step, mark or note is on its way waits for its frame, a second at most
 (`holdCreate`, capture phase), and a report is made only by the host's `Saved:` naming its own zip, each press on its own
-(`savedAs`, the slug `app.bugReport` gives the title); `HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
+(`savedAs`, the slug `app.bugReport` gives the title); after Sourcery's second review of fork #618: a hold with no frame
+in its second sends nothing and asks to press again (`giveUpHold`), a failed test's report nobody asked for is cleared
+too, the sentence of a report asked for and not made goes on with the next step (`sent`, kept apart from the window's
+`desc`), the zip's name is matched with any one unit for a character outside ASCII (`slugPattern`: .NET's lower case is
+not JavaScript's) and a `_2` after a second report of one name in the same second (`DebugDumpService.WriteDump` makes
+each dump a file of its own, `NewZip`: the second wrote over the first; official develop the same), and a tab in the
+note is a space; `HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
 `WebBackend.StartServices`, owned by the host loop, not the view model) keeps the pack and `results.jsonl` in
 `<data folder>/HandTests/`, writes `[HandTest]` log lines and a bug report's `hand_tests.txt`, and publishes its state
 as one JSON snapshot that `MapBroadcaster` sends as the HandTests frame (type 100, kept clear of the official numbers)

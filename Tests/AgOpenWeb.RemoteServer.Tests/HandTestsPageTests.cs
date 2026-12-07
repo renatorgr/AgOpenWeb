@@ -108,11 +108,11 @@ public class HandTestsPageTests
         // made, or one written for a test as the panel opened and never asked for, is cleared; words the operator typed
         // are left alone (what each does: the tests below, the page's script run in node).
         Assert.That(js, Does.Contain("if (!boxesAreOurs()) return;"));
-        Assert.That(js, Does.Contain("if (run) { saveNote(); writeReport(stepReport(run), 'step', run.id); }"));
-        Assert.That(js, Does.Contain("else if (written && (madeNow() || (written.kind === 'step' && written.pressed === null))) writeReport({ title: '', desc: '' }, null, null);"));
-        // A sentence added to the description of a report asked for is part of it; each press is made once the host
-        // says it saved that report.
-        Assert.That(js, Does.Contain("written = Object.assign({}, written, { desc: b.desc, pressed: hostReportStatus(), made: false });"));
+        Assert.That(js, Does.Contain("writeReport(stepReport(run), 'step', run.id, made || added === null ? '' : added);"));
+        Assert.That(js, Does.Contain("else if (written && (boxesAsWritten() ? madeNow() || written.pressed === null : madeNow())) writeReport({ title: '', desc: '' }, null, null);"));
+        // A sentence added to the description of a report asked for is part of it, kept apart from the window's words;
+        // each press is made once the host says it saved that report.
+        Assert.That(js, Does.Contain("written = Object.assign({}, written, { sent: b.desc, pressed: hostReportStatus(), made: false });"));
         // Create waits, in the capture phase, for a command of the window still on its way.
         Assert.That(js, Does.Contain("document.addEventListener('pointerdown', holdCreate, true);"));
         // The note as the host keeps it.
@@ -286,17 +286,23 @@ public class HandTestsPageTests
     }
 
     [Test]
-    public void Create_held_for_a_frame_that_never_comes_goes_on_after_a_second_once()
+    public void Create_held_for_a_frame_that_never_comes_sends_nothing_and_the_next_press_sends_the_host_s_step()
     {
+        // Sourcery on fork #618's own review: after the second it sent the report all the same, from the words the page
+        // last had, which may not be the test the host writes into the dump.
         var r = RunPage("""
             HandTests.set(frame(run(62, 0, [], '')));
             press('fm-bugreport');
             $('ht-ok').click();
             press('br-submit');
-            press('br-submit');                                // pressed again while held: still one report
-            setTimeout(() => out(sent.filter(c => c.startsWith('app.bugReport'))), 1300);
+            press('br-submit');                                // pressed again while held: nothing more
+            setTimeout(() => {
+              const after = [sent.filter(c => c.startsWith('app.bugReport')).length, toasts.length];
+              press('br-submit');                              // pressed again once told: nothing waited for
+              out([after, sent.filter(c => c.startsWith('app.bugReport'))]);
+            }, 1300);
             """);
-        Assert.That(r, Is.EqualTo("[\"app.bugReport|Hand test 62, step 1: Drill on the map\"]"));
+        Assert.That(r, Is.EqualTo("[[0,1],[\"app.bugReport|Hand test 62, step 1: Drill on the map\"]]"));
     }
 
     [Test]
@@ -305,12 +311,108 @@ public class HandTestsPageTests
         var r = RunPage("""
             HandTests.set(frame(run(62, 0, [], '')));
             $('ht-notebtn').click();
-            $('ht-note').value = 'first line\r\nsecond line\n' + 'x'.repeat(2100);
+            $('ht-note').value = 'first line\r\nsecond\tline\n' + 'x'.repeat(2100);   // a tab too: the panel sends it as a space
             press('fm-bugreport');
             const kept = ('first line second line ' + 'x'.repeat(2100)).slice(0, 2000);
             out([sent[0] === 'handtest.note|' + kept, $('br-desc').value.includes('Note: ' + kept + '\n')]);
             """);
         Assert.That(r, Is.EqualTo("[true,true]"));
+    }
+
+    // Sourcery on fork #618's own review (7 Dec 2026, its second round).
+
+    [Test]
+    public void A_failed_test_s_report_nobody_asked_for_is_cleared_once_no_test_is_being_done_and_one_with_words_added_is_not()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(61, 1, ['ok', 'not'], '')));
+            $('ht-failed').click();                            // a bug report now: the panel opens with it
+            HandTests.set(frame(null));
+            $('bugreport').classList.remove('open');           // closed with no Create
+            press('fm-bugreport');                             // the next report, with no test being done
+            const cleared = [$('br-title').value, $('br-desc').value];
+            HandTests.set(frame(run(62, 1, ['ok', 'not'], '')));
+            $('ht-failed').click();
+            $('br-desc').value += '\nThe drill was drawn red.';
+            HandTests.set(frame(null));
+            $('bugreport').classList.remove('open');
+            press('fm-bugreport');
+            out([cleared, $('br-title').value, $('br-desc').value.endsWith('\nThe drill was drawn red.')]);
+            """);
+        Assert.That(r, Is.EqualTo("[[\"\",\"\"],\"Hand test 62 failed: Drill on the map\",true]"));
+    }
+
+    [Test]
+    public void A_sentence_in_a_report_asked_for_and_not_made_goes_on_with_the_next_step_and_one_made_does_not()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            press('fm-bugreport');
+            $('br-desc').value += '\nThe drill was drawn red.';
+            press('br-submit');
+            appInfo.bugReportStatus = 'Error: no link';        // not made
+            $('bugreport').classList.remove('open');
+            HandTests.set(frame(run(62, 1, ['ok'], '')));
+            press('fm-bugreport');                             // opened again a step on
+            const notMade = [$('br-title').value, $('br-desc').value.endsWith('\nThe drill was drawn red.')];
+            press('br-submit');
+            appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_hand-test-62--step-2--drill-on-the-map_20261207_110000.zip';
+            $('bugreport').classList.remove('open');
+            HandTests.set(frame(run(62, 0, ['ok'], '')));
+            press('fm-bugreport');                             // made: the sentence was in its zip
+            out([notMade, $('br-title').value, $('br-desc').value.includes('drawn red')]);
+            """);
+        Assert.That(r, Is.EqualTo("[[\"Hand test 62, step 2: Drill on the map\",true],\"Hand test 62, step 1: Drill on the map\",false]"));
+    }
+
+    [Test]
+    public void A_report_saved_as_the_second_of_its_name_in_one_second_counts_as_made()
+    {
+        // DebugDumpService.WriteDump names it <name>_2.zip (two of one name in the same second wrote one file).
+        var r = RunPage("""
+            HandTests.set(frame(run(61, 1, ['ok', 'not'], '')));
+            $('ht-failed').click();
+            HandTests.set(frame(null));
+            appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_hand-test-61-failed--vehicle-and-tool-picked_20261207_101500.zip';
+            press('br-submit');
+            appInfo.bugReportStatus = 'Saved: /data/BugReports/bugreport_hand-test-61-failed--vehicle-and-tool-picked_20261207_101500_2.zip';
+            press('fm-bugreport');
+            out($('br-title').value);
+            """);
+        Assert.That(r, Is.EqualTo("\"\""));
+    }
+
+    [Test]
+    public void A_report_of_a_title_outside_ascii_counts_as_made_by_the_name_the_host_gives_it()
+    {
+        // JavaScript's lower case and letters are not .NET's ('İ' is two units in lower case, a final 'Σ' another
+        // letter), so the page's name for the zip missed the host's and the words stayed.
+        var wiring = File.ReadAllText(Path.Combine(Shared(), "AgOpenWeb.RemoteWiring", "RemoteServerWiring.Helpers.cs"));
+        Assert.That(wiring, Does.Contain("new string(title.Trim().ToLowerInvariant().Select(ch => char.IsLetterOrDigit(ch) ? ch : '-').ToArray());"));
+        Assert.That(wiring, Does.Contain("if (slug.Length > 60) slug = slug.Substring(0, 60);"));
+        var zip = System.Text.Json.JsonSerializer.Serialize(
+            "Saved: /data/BugReports/bugreport_" + HostSlug("Hand test 63 failed: " + UnicodeTitle) + "_20261207_120000.zip");
+        var r = RunPage($$"""
+            HandTests.set(frame(run(63, 1, ['ok', 'not'], '')));
+            $('ht-failed').click();
+            HandTests.set(frame(null));
+            const title = $('br-title').value;
+            press('br-submit');
+            appInfo.bugReportStatus = {{zip}};
+            press('fm-bugreport');
+            out([title, $('br-title').value]);
+            """);
+        Assert.That(System.Text.Json.JsonSerializer.Deserialize<string[]>(r), Is.EqualTo(new[] { "Hand test 63 failed: " + UnicodeTitle, "" }));
+    }
+
+    private const string UnicodeTitle = "İzmir ΣΑΣ – 3° ok 🚜";
+
+    // app.bugReport's name for a report's zip (RemoteServerWiring.Helpers.cs, held to it above).
+    private static string HostSlug(string title)
+    {
+        var slug = string.IsNullOrWhiteSpace(title) ? "untitled"
+            : new string(title.Trim().ToLowerInvariant().Select(ch => char.IsLetterOrDigit(ch) ? ch : '-').ToArray());
+        return slug.Length > 60 ? slug.Substring(0, 60) : slug;
     }
 
     // hand-tests.js, as the page loads it, over stand-in elements made as they are asked for; app-menu.js's listener
@@ -349,7 +451,8 @@ public class HandTestsPageTests
             const sent = [];
             const transport = { send: c => sent.push(c) };
             const tr = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v && k in v ? String(v[k]) : '');
-            const showToast = () => {}, showConfirm = (title, text, yes) => yes(), lnCloseAll = () => {}, renderBugReport = () => {};
+            const toasts = [], showToast = t => toasts.push(t);
+            const showConfirm = (title, text, yes) => yes(), lnCloseAll = () => {}, renderBugReport = () => {};
             const lnOpen = id => document.getElementById(id).classList.add('open');
             let appInfo = { bugReportStatus: '' };
             document.getElementById('fm-bugreport').addEventListener('pointerdown', () => lnOpen('bugreport'));
@@ -365,17 +468,19 @@ public class HandTestsPageTests
             const steps = [{ do: 'Open the picker', should: 'The pair in use' }, { do: 'Load it', should: 'Loaded' }];
             const pack = { name: 'Hand tests', made: '7 Dec', tests: [
               { id: 61, title: 'Vehicle and tool picked', group: 'Profiles', steps },
-              { id: 62, title: 'Drill on the map', group: 'Profiles', steps }] };
+              { id: 62, title: 'Drill on the map', group: 'Profiles', steps },
+              { id: 63, title: '__UNICODE__', group: 'Profiles', steps }] };
             const run = (id, step, marks, note) => ({ id, step, marks, note, seen: [], seenCount: 0 });
             const frame = r => ({ pack, run: r, results: [] });
             const out = v => process.stdout.write(JSON.stringify(v));
-            """);
+            """.Replace("'__UNICODE__'", System.Text.Json.JsonSerializer.Serialize(UnicodeTitle)));
         script.AppendLine(body);
         var path = Path.Combine(Path.GetTempPath(), "aow-hand-tests-" + Guid.NewGuid().ToString("N") + ".js");
         File.WriteAllText(path, script.ToString());
         try
         {
-            var start = new System.Diagnostics.ProcessStartInfo("node", path) { RedirectStandardOutput = true, RedirectStandardError = true };
+            var start = new System.Diagnostics.ProcessStartInfo("node", path)
+                { RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
             System.Diagnostics.Process p;
             try { p = System.Diagnostics.Process.Start(start)!; }
             catch (System.ComponentModel.Win32Exception) { Assert.Ignore("node is not installed"); throw; }
