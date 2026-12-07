@@ -871,6 +871,22 @@ track was set at once and its pass and nudge only at the next cycle's start, so 
 steered and reported in that cycle with the last track's pass and nudge, and the view model then took that pair as the
 new track's (official develop the same). Tests: `TrackPushedMidCycleTests`; `TrackPassWidthTests` mirror the cycle
 through `ApplyGpsCycleResult`, not by writing `State.Guidance`.
+**A line whose width is not known is asked about** (7 Dec 2026): where `CountedWidth` finds none (the tool profile that
+made the line is not in the data folder), the remainder is still read as a nudge, and the next save keeps it as the
+operator's. A tester copied his fields to a tablet with only the drill's profile: a line left 2 passes of his 8 m boom
+out (-16 m) opened with the 2.956 m drill 1.22 m off its passes, told only by a toast (Monte). `LineNudgeQuestionService`
+(`Services/Track`, host loop, given `FieldState` and `UIState`, registered in `BackendServices`, joined and started by
+`WebBackend.StartServices` after the per-implement service, so its headland offer goes first) watches the active track: a
+line with no width kept chosen with a nudge that shows (`NudgeNobodyMayHaveMade`: 5 mm or more) is asked about once the
+field is open (`UIState.IsBusy` off) and no dialog is shown (the view model has one at a time), on the confirmation
+dialog. As it is asked the line is given the width in use beside its number, as a save keeps it (its pass and nudge read
+the same): *Remove the nudge* runs the view model's `ResetNudgeCommand` (the AB line options' reset), *Keep it* (or a tap
+beside the dialog) leaves it as the operator's, not asked again whichever line is chosen before the save (the save
+writes the active line's width only). Nothing is asked or removed while AutoSteer is on: a toast says the line will be
+asked about, and it is at the first GPS cycle with AutoSteer off (`IGpsPipelineService.CycleCompleted`, a flag read on
+the cycle's thread). After Sourcery's review of fork #649 (7 Dec 2026): a line chosen with AutoSteer on was marked asked
+and never was. A safety fix: no Fork Extras switch. Official develop reads every line so (it keeps no width). Tests:
+`LineNudgeQuestionTests` (the service, and through the view model).
 
 **Single guidance service** (`TrackGuidanceService`) handles both Pure Pursuit and Stanley algorithms for all track types. This replaced 4 separate guidance services and reduced ~2,100 lines of duplicated code.
 

@@ -151,6 +151,14 @@ public sealed class WebBackend
             vm.FieldFullyLoaded += perImplement.OnFieldLoaded;
             perImplement.Start();
         }
+        if (sp.GetService<Services.Track.LineNudgeQuestionService>() is { } lineNudge)
+        {   // a line chosen with a nudge nobody may have made (fork only): asked in the view model's dialog once nothing
+            // else is shown (so after the headland offered above), the nudge removed by the view model's own reset
+            lineNudge.Ask += vm.ShowConfirmationDialog;
+            lineNudge.Notice += vm.ReportFailure;
+            if (vm.ResetNudgeCommand is { } resetNudge) lineNudge.ResetNudge += resetNudge.Execute;
+            lineNudge.Start();
+        }
         // The implement's GPS (fork only): its 5 Hz look at its setting, after the pipeline whose fixes it is put
         // beside and before the view model's own start, as when the view model's status tick did it.
         sp.GetRequiredService<Services.Implement.ImplementGpsService>().Start();
@@ -182,6 +190,13 @@ public sealed class WebBackend
         sp.GetService<Services.Extras.ForkExtrasService>()?.Stop(); // no longer follows the store's choice (fork only)
         sp.GetRequiredService<Services.Implement.ImplementGpsService>().Stop();
         sp.GetService<Services.Fields.FieldProgressService>()?.Stop(); // its 1 s timer (fork only)
+        if (sp.GetService<Services.Track.LineNudgeQuestionService>() is { } lineNudge)
+        {   // let go of this view model, which StartServices joined it to
+            lineNudge.Stop();
+            if (vm.ResetNudgeCommand is { } resetNudge) lineNudge.ResetNudge -= resetNudge.Execute;
+            lineNudge.Notice -= vm.ReportFailure;
+            lineNudge.Ask -= vm.ShowConfirmationDialog;
+        }
         if (sp.GetService<Services.Headland.PerImplementService>() is { } perImplement)
         {   // let go of this view model, which StartServices joined it to
             perImplement.Stop();

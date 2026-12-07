@@ -1262,6 +1262,8 @@ tool.defaultSectionWidth
   app      JobRig.From  (via ToolConfig.GetSectionWidth)
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
+  app      LineNudgeQuestionService.WidthInUse  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      LineNudgeQuestionService.WidthInUse  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig.GetSectionWidth)
@@ -1605,6 +1607,8 @@ tool.numSections
   app      JobRig.From  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
+  app      LineNudgeQuestionService.WidthInUse  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
+  app      LineNudgeQuestionService.WidthInUse  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
@@ -1833,6 +1837,7 @@ tool.overlap
   app      GuidanceStep.Run
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
+  app      LineNudgeQuestionService.WidthInUse
   app      LineTuneViewModel.PassSpacing
   app      MainViewModel.InitializeTrackCommands
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
@@ -1896,6 +1901,7 @@ tool.overlapSide
   app      GuidanceStep.Run
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
+  app      LineNudgeQuestionService.WidthInUse
   app      LineTuneViewModel.PassSpacing
   app      MainViewModel.InitializeTrackCommands
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
@@ -2036,6 +2042,7 @@ tool.sectionWidth
   app      ImplementWorkSide.Shift  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig.GetSectionWidth)
+  app      LineNudgeQuestionService.WidthInUse  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig.GetSectionWidth)
   app      MainViewModel.HeadlandCalculatedWidth  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
@@ -2308,6 +2315,8 @@ units
   app      ConfigurationViewModel.DefaultSectionWidthDisplay
   app      GuidanceStep.NudgeAmount
   app      GuidanceStep.NudgeUnits
+  app      LineNudgeQuestionService.Amount
+  app      LineNudgeQuestionService.Width
   app      MainViewModel.BoundaryAreaDisplay
   app      MainViewModel.FormatArea
   app      MainViewModel.ManualTurnTooFast
