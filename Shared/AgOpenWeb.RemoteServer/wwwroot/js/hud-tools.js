@@ -332,32 +332,163 @@ function renderRecPath() {
   document.getElementById('rp-info').textContent = r.recordedPathInfo || '';
 }
 
-// Boundary recording menu: the field's boundaries (Outer / Inner N) with area + the
-// Drive-Thru / Hard flags. Tap a row to select; tap a flag cell to select + toggle it.
+// Boundary recording menu: the field's boundaries (Outer / Inner N). The outer one shows its
+// area and the Hard flag; each obstacle (inner boundary) its size and what the tractor does at
+// it: a U-turn or drive through, one lit cell of two. The obstacles are listed by
+// size, smallest first, so the few big ones sit together at the end. Tap a row to select it
+// (its obstacle is outlined on the map), a cell to give that obstacle the choice, a column
+// title to give it to all of them.
+// ObstacleAction: 0 U-turn, 2 drive through (1 is left for going around, not part of this yet).
+const OBSTACLE_ACTIONS = { turn: 0, driveThrough: 2 };
+let bmShownSel = -1;
 function renderBoundaryMenu() {
   const b = boundary;
   const list = document.getElementById('bm-list'); list.innerHTML = '';
-  const items = b ? b.items : [];
+  const items = b ? b.items.slice() : [];
   if (!items.length) { list.innerHTML = '<div class="fj-empty">No boundaries yet — drive around the field to record one.</div>'; return; }
+  items.sort((x, y) => (x.isInner - y.isInner) || (x.isInner ? x.sizeM - y.sizeM : 0) || x.index - y.index);
+  let selRow = null;
   for (const it of items) {
     const row = document.createElement('div');
-    row.className = 'bm-row' + (b && it.index === b.selectedIndex ? ' sel' : '');
-    row.innerHTML = '<span class="bm-name"></span><span class="bm-area"></span>'
-      + '<span class="bm-flag ' + (it.driveThru ? 'on' : 'off') + '" data-flag="driveThru"></span>'
-      + '<span class="bm-flag ' + (it.hard ? 'on' : 'off') + '" data-flag="hard"></span>';
-    row.querySelector('.bm-name').textContent = it.boundaryType;
-    row.querySelector('.bm-area').textContent = fmtUnit(it.areaHa, 'ha');
-    row.querySelector('[data-flag="driveThru"]').textContent = it.driveThru ? tr('Yes') : '--';
-    row.querySelector('[data-flag="hard"]').textContent = it.hard ? tr('Hard') : tr('Soft');
-    row.addEventListener('pointerdown', ev => { ev.stopPropagation(); transport.send('boundary.select|' + it.index); });
-    row.querySelector('[data-flag="driveThru"]').addEventListener('pointerdown', ev => {
-      ev.stopPropagation(); transport.send('boundary.select|' + it.index); transport.send('boundary.driveThru');
-    });
-    row.querySelector('[data-flag="hard"]').addEventListener('pointerdown', ev => {
+    const sel = b && it.index === b.selectedIndex;
+    row.className = 'bm-row' + (sel ? ' sel' : '');
+    if (sel) selRow = row;
+    const name = document.createElement('span'); name.className = 'bm-name'; name.textContent = it.boundaryType;
+    const size = document.createElement('span'); size.className = 'bm-area';
+    size.textContent = it.circleD > 0 ? '⌀ ' + fmtUnit(it.circleD, 'm', 1) : it.isInner ? fmtUnit(it.sizeM, 'm', 1) : fmtUnit(it.areaHa, 'ha');
+    row.append(name, size);
+    if (it.isInner) {
+      Object.entries(OBSTACLE_ACTIONS).forEach(([act, k]) => {
+        const c = document.createElement('button');
+        c.className = 'bm-choice' + (it.atObstacle === k ? ' on' : '');
+        const dot = document.createElement('span'); dot.className = 'bm-dot k' + (k + 1);
+        c.appendChild(dot);
+        c.title = choiceLabel(k);
+        c.addEventListener('pointerdown', ev => {
+          ev.stopPropagation();
+          if (it.atObstacle !== k) transport.send('boundary.atObstacle|' + it.index + ':' + act);
+          else transport.send('boundary.select|' + it.index);
+        });
+        row.appendChild(c);
+      });
+    } else {
+      const none = document.createElement('span'); none.className = 'bm-none'; none.textContent = '--';
+      row.appendChild(none);
+    }
+    const hard = document.createElement('span');
+    hard.className = 'bm-flag ' + (it.hard ? 'on' : 'off');
+    hard.textContent = it.hard ? tr('Hard') : tr('Soft');
+    hard.addEventListener('pointerdown', ev => {
       ev.stopPropagation(); transport.send('boundary.select|' + it.index); transport.send('boundary.hard');
     });
+    row.appendChild(hard);
+    row.addEventListener('pointerdown', ev => { ev.stopPropagation(); transport.send('boundary.select|' + it.index); });
     list.appendChild(row);
   }
+  // A row picked on the map comes into view; a re-render for another reason leaves the scroll.
+  const selIndex = b ? b.selectedIndex : -1;
+  if (selRow && selIndex !== bmShownSel) selRow.scrollIntoView({ block: 'nearest' });
+  bmShownSel = selIndex;
+  renderCircleBar();
+}
+function choiceLabel(k) { return k === 2 ? tr('Drive through') : tr('U-turn'); }
+for (const h of document.querySelectorAll('#boundarymenu .bm-colhdr')) h.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  const k = OBSTACLE_ACTIONS[h.dataset.all];
+  const n = boundary ? boundary.items.filter(i => i.isInner).length : 0;
+  if (!n) { showToast(tr('The field has no obstacles')); return; }
+  showConfirm(tr('Every obstacle'), tr('Give all {n} obstacles "{choice}"?', { n, choice: choiceLabel(k) }),
+    () => transport.send('boundary.atObstacleAll|' + h.dataset.all));
+});
+// Round obstacles (trees), under the list. The box holds the selected circle's diameter, else
+// the diameter for new circles (kept per browser); a new circle takes what the box shows, so
+// the next tree gets the size of the one just placed. "+ Circles" stays armed: every tap on the
+// map puts a circle centred there, until it is tapped again or the menu closes. "Round" makes
+// the selected drawn obstacle the smallest circle that holds it, "Round all" every one up to a
+// tree's size. A tap on an obstacle already there selects it instead of adding a circle on it
+// (the host decides: MainViewModel.RemoteAddObstacleCircle).
+const CIRCLE_D_KEY = 'aow.newCircleDiameter';
+const ROUND_ALL_MAX_D = 10; // metres across: the host's ObstacleCircle.MaxRoundAllDiameter
+let bmNewD = 6;
+try { const v = parseFloat(localStorage.getItem(CIRCLE_D_KEY)); if (v >= 0.5 && v <= 100) bmNewD = v; } catch (_) {}
+const bmCircD = document.getElementById('bm-circ-d');
+function bmSelItem() {
+  return boundary && boundary.selectedIndex >= 0 ? boundary.items.find(i => i.index === boundary.selectedIndex) || null : null;
+}
+function renderCircleBar() {
+  const it = bmSelItem(), inner = !!(it && it.isInner), circle = inner && it.circleD > 0;
+  document.getElementById('bm-circ-lbl').textContent = circle ? it.boundaryType : tr('New circles');
+  if (document.activeElement !== bmCircD) writeUnitInput(bmCircD, circle ? it.circleD : bmNewD);
+  document.getElementById('bm-circ-add').classList.toggle('on', !!(mapTap && mapTap.bmTool === 'add'));
+  document.getElementById('bm-circ-move').classList.toggle('on', !!(mapTap && mapTap.bmTool === 'move'));
+  document.getElementById('bm-circ-move').disabled = !circle;
+  document.getElementById('bm-circ-round').disabled = !inner || circle;
+}
+function circleDiameterOk(d) { return d >= 0.5 && d <= 100; }
+bmCircD.addEventListener('change', () => {
+  const d = readUnitInput(bmCircD);
+  if (!circleDiameterOk(d)) {
+    showToast(tr('A circle is {min} to {max} across', { min: fmtUnit(0.5, 'm', 1), max: fmtUnit(100, 'm', 0) }));
+    renderCircleBar(); return;
+  }
+  bmNewD = d;
+  try { localStorage.setItem(CIRCLE_D_KEY, String(d)); } catch (_) {}
+  const it = bmSelItem();
+  if (it && it.isInner && it.circleD > 0 && Math.abs(it.circleD - d) > 0.001) transport.send('boundary.circle.diameter|' + it.index + ':' + d);
+});
+function endCircleTaps() { endMapTap(); renderCircleBar(); }
+document.getElementById('bm-circ-add').addEventListener('pointerdown', ev => {
+  ev.stopPropagation();
+  if (mapTap && mapTap.bmTool === 'add') { endCircleTaps(); return; }
+  if (mapTap) endMapTap();
+  startMapTap({
+    bmTool: 'add', hint: tr('Tap the centre of each tree. Tap "+ Circles" again to stop.'), onCancel: endCircleTaps,
+    onTap: (te, tn) => {
+      const d = readUnitInput(bmCircD);
+      transport.send('boundary.circle.add|' + te.toFixed(2) + ',' + tn.toFixed(2) + ',' + (circleDiameterOk(d) ? d : bmNewD));
+    },
+  });
+  renderCircleBar();
+});
+document.getElementById('bm-circ-move').addEventListener('pointerdown', ev => {
+  ev.stopPropagation();
+  const it = bmSelItem();
+  if (!it || !(it.circleD > 0)) return;
+  if (mapTap && mapTap.bmTool === 'move') { endCircleTaps(); return; }
+  if (mapTap) endMapTap();
+  startMapTap({
+    bmTool: 'move', hint: tr('Tap the new centre of {name}', { name: it.boundaryType }), onCancel: endCircleTaps,
+    onTap: (te, tn) => {
+      endCircleTaps();
+      transport.send('boundary.circle.move|' + it.index + ':' + te.toFixed(2) + ',' + tn.toFixed(2));
+    },
+  });
+  renderCircleBar();
+});
+document.getElementById('bm-circ-round').addEventListener('pointerdown', ev => {
+  ev.stopPropagation();
+  const it = bmSelItem();
+  if (it && it.isInner && !(it.circleD > 0)) transport.send('boundary.circle.round|' + it.index);
+});
+document.getElementById('bm-circ-all').addEventListener('pointerdown', ev => {
+  ev.stopPropagation();
+  // There is no undo; a long, thin or big obstacle keeps its shape (the host decides).
+  const n = boundary ? boundary.items.filter(i => i.isInner && !(i.circleD > 0)).length : 0;
+  if (!n) { showToast(tr('No obstacle to make round')); return; }
+  showConfirm(tr('Round obstacles'),
+    tr('Make the obstacles up to {d} across round? Each becomes the smallest circle that holds it; long, thin ones and bigger ones keep their shape. This cannot be undone.', { d: fmtUnit(ROUND_ALL_MAX_D, 'm', 0) }),
+    () => transport.send('boundary.circle.roundAll'));
+});
+// With the boundary menu open, a tap on the map is the menu's: the host picks the obstacle there
+// and selects its row (boundary.selectAt, MainViewModel.RemoteSelectObstacleAt: the smallest
+// obstacle holding the point, else the one whose edge is within reach of the finger, a tree being
+// a few pixels across when zoomed out). The page sends where the tap was and how far a finger
+// reaches at this zoom. True when the menu is open: the tap is not the vehicle's then.
+function boundaryMenuTap(px, py) {
+  if (!document.getElementById('boundarymenu').classList.contains('open')) return false;
+  const w = s2w(px, py);
+  if (w) transport.send('boundary.selectAt|' + w.e.toFixed(2) + ',' + w.n.toFixed(2) + ',' + (24 / pxPerM).toFixed(2));
+  return true;
 }
 
 // Boundary player: live drive-around recording controls + point count / area.
