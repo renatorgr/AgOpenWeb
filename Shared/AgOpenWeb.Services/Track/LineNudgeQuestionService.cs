@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
+using System.Threading;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
 using AgOpenWeb.Models.Track;
@@ -25,14 +25,19 @@ namespace AgOpenWeb.Services.Track;
 /// tablet that had the sprayer's profile to one with only the seed drill's: a line left 2 passes of the 8 m boom out
 /// (-16 m) opened with the 2.956 m drill 1.22 m off its passes, told only by a toast, and the close saved it so
 /// (Monte, 7 Dec 2026). Such a line, chosen with a nudge that shows (1 cm or more) and no width kept, is now asked about
-/// once: <i>Remove the nudge</i> does what the AB line options' reset does (the backend joins <see cref="ResetNudge"/> to
-/// the view model's command), <i>Keep it</i> (or a tap beside the dialog) leaves it, and the next save keeps it with the
-/// width in use, so it is not asked again. Nothing is changed while AutoSteer is on: the line never moves under the
-/// tractor. A safety fix: no Fork Extras switch.
+/// once: as it is asked the line is given the width in use beside its number, as a save would (its pass and nudge read
+/// the same), <i>Remove the nudge</i> does what the AB line options' reset does (the backend joins
+/// <see cref="ResetNudge"/> to the view model's command), and <i>Keep it</i> (or a tap beside the dialog) leaves it, kept
+/// as the operator's: it is not asked again, whichever line is chosen before the next save. Nothing is asked or changed
+/// while AutoSteer is on: the line never moves under the tractor and no dialog covers the map while it steers. A toast
+/// says the line will be asked about, and it is once AutoSteer is off (a cycle that says so; Sourcery on fork #649: the
+/// line was marked asked and never was). A safety fix: no Fork Extras switch.
 ///
 /// <para><b>Thread.</b> The host loop owns its state (the line waiting to be asked about, the lines asked about in this
 /// field): the view model writes the field state's active track and the UI state's busy flag and dialog there, and the
-/// question's answer comes back there from the view model's dialog. A change raised off the host loop is posted to it.
+/// question's answer comes back there from the view model's dialog, and the line's width is written there, as the view
+/// model's save writes it. A change raised off the host loop is posted to it. The pipeline's cycle (its worker thread)
+/// only reads a flag and posts one look once AutoSteer is off, while a line waits for it.
 /// <see cref="Ask"/>, <see cref="ResetNudge"/> and <see cref="Notice"/> are raised there. The question waits while a
 /// field is opening (busy) or another dialog is open, so it never takes the place of one: the view model has one dialog
 /// at a time. <see cref="IGpsPipelineService.IsAutoSteerEngaged"/> is read from there, as the Fork Extras service reads
@@ -50,9 +55,9 @@ public sealed class LineNudgeQuestionService
     private readonly IUiDispatcher _host;
     private readonly ILogger<LineNudgeQuestionService> _logger;
 
-    // The lines of the open field already asked about (each once; a field opened again loads new ones).
-    private readonly HashSet<Models.Track.Track> _asked = new(ReferenceEqualityComparer.Instance);
     private Models.Track.Track? _waiting; // chosen with a nudge nobody may have made: asked once nothing else is shown
+    private Models.Track.Track? _toldHeld; // the line the operator was told waits for AutoSteer off (told once)
+    private int _heldByAutoSteer;         // 1 while a line waits for AutoSteer off; the cycle's thread reads it
     private bool _started;
 
     public LineNudgeQuestionService(FieldState field, UIState ui, ConfigurationStore store, IGpsPipelineService pipeline,
@@ -84,6 +89,7 @@ public sealed class LineNudgeQuestionService
         _started = true;
         _field.PropertyChanged += OnFieldChanged;
         _ui.PropertyChanged += OnUiChanged;
+        _pipeline.CycleCompleted += OnCycle;
     }
 
     public void Stop()
@@ -92,8 +98,10 @@ public sealed class LineNudgeQuestionService
         _started = false;
         _field.PropertyChanged -= OnFieldChanged;
         _ui.PropertyChanged -= OnUiChanged;
+        _pipeline.CycleCompleted -= OnCycle;
         _waiting = null;
-        _asked.Clear();
+        _toldHeld = null;
+        Interlocked.Exchange(ref _heldByAutoSteer, 0);
     }
 
     /// <summary>
@@ -124,13 +132,19 @@ public sealed class LineNudgeQuestionService
         if (!_started) return;
         if (property == nameof(FieldState.ActiveField))
         {
-            _asked.Clear(); // another field (or none): its lines are new ones, each chosen as it opens
-            _waiting = null;
+            _waiting = null; // another field (or none): its lines are new ones, each chosen as it opens
+            _toldHeld = null;
             return;
         }
         var track = _field.ActiveTrack;
-        _waiting = track != null && !_asked.Contains(track) && NudgeNobodyMayHaveMade(track, WidthInUse) != null ? track : null;
+        _waiting = track != null && NudgeNobodyMayHaveMade(track, WidthInUse) != null ? track : null;
         if (_waiting != null) _host.Post(Look); // after the choice is made whole (the view model's setter pushes it on)
+    }
+
+    // The pipeline's worker thread, every fix: nothing but a flag read while no line waits for AutoSteer off.
+    private void OnCycle(GpsCycleResult result)
+    {
+        if (!result.IsAutoSteerEngaged && Interlocked.Exchange(ref _heldByAutoSteer, 0) == 1) _host.Post(Look);
     }
 
     private void OnUiChanged(object? sender, PropertyChangedEventArgs e)
@@ -141,23 +155,34 @@ public sealed class LineNudgeQuestionService
     }
 
     // Asks about the line waiting, once nothing else is shown: not while a field opens (the line is chosen by its open
-    // steps, before the field's own notices) and never over another dialog.
+    // steps, before the field's own notices), never over another dialog and not while AutoSteer is on.
     private void Look()
     {
         OwnerThread.Assert(_host, "The line whose nudge is asked about");
         if (!_started || _waiting is not { } track || _ui.IsBusy || _ui.IsDialogOpen) return;
-        _waiting = null;
-        if (!ReferenceEquals(_field.ActiveTrack, track) || _asked.Contains(track)) return;
         double width = WidthInUse;
-        if (NudgeNobodyMayHaveMade(track, width) is not double nudge) return;
-        _asked.Add(track);
-        if (_pipeline.IsAutoSteerEngaged)
+        if (!ReferenceEquals(_field.ActiveTrack, track) || NudgeNobodyMayHaveMade(track, width) is not double nudge)
         {
-            // Not over the map while it steers: the pass label and the toast say the nudge, and the reset is a tap away.
-            _logger.LogInformation("[Guidance] Line '{Name}' chosen with a nudge nobody may have made ({Nudge} m in passes of {Width} m): not asked, AutoSteer is on",
-                track.Name, Metres(nudge), Metres(width));
+            _waiting = null; // another line chosen since, or this one given a width (another implement, a save)
             return;
         }
+        if (_pipeline.IsAutoSteerEngaged)
+        {
+            // Not over the map while it steers: it waits for AutoSteer off (the next cycle that says so looks again)
+            Interlocked.Exchange(ref _heldByAutoSteer, 1);
+            if (ReferenceEquals(_toldHeld, track)) return;
+            _toldHeld = track;
+            _logger.LogInformation("[Guidance] Line '{Name}' chosen with a nudge nobody may have made ({Nudge} m in passes of {Width} m): asked once AutoSteer is off",
+                track.Name, Metres(nudge), Metres(width));
+            Notice?.Invoke($"Line {track.Name} may have a nudge nobody made ({Amount(nudge)}): you will be asked about it once AutoSteer is off.");
+            return;
+        }
+        _waiting = null;
+        // The width in use kept beside the number, as the next save keeps it: the pass and the nudge read the same, and
+        // the line, kept, is not asked about again (the save writes the active line's only: another chosen before it
+        // left this one with none; Sourcery on fork #649). Remove resets it as the AB line options' reset does.
+        var (pass, _) = TrackPassPosition.Read(track, width);
+        (track.NudgeDistance, track.PassWidth, track.Nudge) = TrackPassPosition.Keep(pass, nudge, width);
         _logger.LogInformation("[Guidance] Line '{Name}' chosen with a nudge nobody may have made ({Nudge} m in passes of {Width} m, no width kept): asked",
             track.Name, Metres(nudge), Metres(width));
         string tool = string.IsNullOrWhiteSpace(_store.ActiveToolProfileName)

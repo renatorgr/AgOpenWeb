@@ -77,6 +77,7 @@ public class LineNudgeQuestionTests
     {
         _ui.IsBusy = true; // the field's open steps choose its line
         var line = Line(-16);
+        Assert.That(Question.NudgeNobodyMayHaveMade(line, Drill), Is.EqualTo(-1.22).Within(1e-9));
         _field.ActiveTrack = line;
         Assert.That(_asked, Is.Empty, "not while the field opens");
 
@@ -87,7 +88,27 @@ public class LineNudgeQuestionTests
         Assert.That(title, Is.EqualTo("Nudge on line A+ 16:55"));
         Assert.That(message, Does.Contain("Drill (2.96 m)").And.Contain("122 cm is left over"));
         Assert.That((remove, keep), Is.EqualTo(("Remove the nudge", "Keep it")));
-        Assert.That(Question.NudgeNobodyMayHaveMade(line, Drill), Is.EqualTo(-1.22).Within(1e-9));
+    }
+
+    [Test]
+    public void Asked_the_line_keeps_the_width_in_use_so_kept_it_is_not_asked_again_whichever_line_is_saved()
+    {
+        // Sourcery on fork #649: kept, and another line chosen before the save (which writes the active line's width
+        // only), it had no width and was asked about again at the next open.
+        var line = Line(-16);
+        _field.ActiveTrack = line;
+
+        Assert.That(line.PassWidth, Is.EqualTo(Drill).Within(1e-9), "the width in use, as a save keeps it");
+        Assert.That(line.Nudge, Is.EqualTo(-1.22).Within(1e-9));
+        Assert.That(line.NudgeDistance, Is.EqualTo(-16).Within(1e-9), "the same number: pass -5 and the nudge");
+        var (pass, nudge) = TrackPassPosition.Read(line, Drill);
+        Assert.That(pass, Is.EqualTo(-5));
+        Assert.That(nudge, Is.EqualTo(-1.22).Within(1e-9));
+        Assert.That(Question.NudgeNobodyMayHaveMade(line, Drill), Is.Null, "kept: not a nudge nobody made now");
+
+        _field.ActiveTrack = Line(0, name: "Other");
+        _field.ActiveTrack = line;
+        Assert.That(_asked, Has.Count.EqualTo(1));
     }
 
     [Test]
@@ -143,14 +164,49 @@ public class LineNudgeQuestionTests
         Assert.That(Question.NudgeNobodyMayHaveMade(Line(-16), 0), Is.Null, "no implement set up");
     }
 
+    private void Cycle(bool autoSteer) =>
+        _pipeline.CycleCompleted += Raise.Event<Action<GpsCycleResult>>(new GpsCycleResult { IsAutoSteerEngaged = autoSteer });
+
     [Test]
-    public void Nothing_is_asked_or_removed_while_AutoSteer_is_on()
+    public void A_line_chosen_while_AutoSteer_is_on_is_told_and_asked_about_once_AutoSteer_is_off()
+    {
+        // Sourcery on fork #649: it was marked asked, so it never was, and nothing told the operator.
+        _pipeline.IsAutoSteerEngaged.Returns(true);
+        var line = Line(-16); // Auto Track, or the tracks list, chose it while steering
+        _field.ActiveTrack = line;
+        Assert.That(_asked, Is.Empty, "not over the map while it steers");
+        Assert.That(_notices, Is.EqualTo(new[]
+            { "Line A+ 16:55 may have a nudge nobody made (122 cm): you will be asked about it once AutoSteer is off." }));
+        Assert.That(line.PassWidth, Is.EqualTo(0), "nothing changed on it");
+
+        _ui.ShowDialog(DialogType.Tracks); // other looks while it still steers: told once
+        _ui.CloseDialog();
+        Cycle(autoSteer: true);
+        Assert.That(_asked, Is.Empty);
+        Assert.That(_notices, Has.Count.EqualTo(1));
+
+        _pipeline.IsAutoSteerEngaged.Returns(false);
+        Cycle(autoSteer: false);
+        Cycle(autoSteer: false);
+
+        Assert.That(_asked, Has.Count.EqualTo(1), "asked once, at the first cycle with AutoSteer off");
+        Assert.That(_asked[0].Title, Is.EqualTo("Nudge on line A+ 16:55"));
+    }
+
+    [Test]
+    public void A_line_waiting_for_AutoSteer_off_and_left_for_another_is_not_asked_about()
     {
         _pipeline.IsAutoSteerEngaged.Returns(true);
         _field.ActiveTrack = Line(-16);
-        Assert.That(_asked, Is.Empty, "not over the map while it steers");
-
+        _field.ActiveTrack = Line(0, name: "Other");
         _pipeline.IsAutoSteerEngaged.Returns(false);
+        Cycle(autoSteer: false);
+        Assert.That(_asked, Is.Empty);
+    }
+
+    [Test]
+    public void An_answer_given_after_AutoSteer_went_on_removes_nothing()
+    {
         _field.ActiveTrack = Line(-16, name: "B");
         _pipeline.IsAutoSteerEngaged.Returns(true); // switched on before the answer
         _asked[0].OnRemove();
@@ -174,8 +230,12 @@ public class LineNudgeQuestionTests
     [Test]
     public void Stopped_it_asks_nothing()
     {
-        _question.Stop();
+        _pipeline.IsAutoSteerEngaged.Returns(true);
         _field.ActiveTrack = Line(-16);
+        _question.Stop();
+        _pipeline.IsAutoSteerEngaged.Returns(false);
+        Cycle(autoSteer: false);
+        _field.ActiveTrack = Line(-16, name: "B");
         Assert.That(_asked, Is.Empty);
     }
 
@@ -273,7 +333,9 @@ public class LineNudgeQuestionViewModelTests
 
         Assert.That(vm.State.UI.ActiveDialog, Is.EqualTo(DialogType.None));
         Assert.That(builder.Intents.Drain().GuidanceResetNudge, Is.False);
-        Assert.That(line.NudgeDistance, Is.EqualTo(-16));
+        Assert.That(line.NudgeDistance, Is.EqualTo(-16).Within(1e-9), "the same number");
+        Assert.That(line.PassWidth, Is.EqualTo(2.956).Within(1e-9), "kept as the operator's, with the width in use");
+        Assert.That(line.Nudge, Is.EqualTo(-1.22).Within(1e-9));
         question.Stop();
     }
 }
