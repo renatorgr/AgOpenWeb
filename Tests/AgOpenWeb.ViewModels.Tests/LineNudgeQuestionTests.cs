@@ -240,6 +240,18 @@ public class LineNudgeQuestionTests
     }
 
     [Test]
+    public void An_answer_given_after_the_service_stopped_does_nothing()
+    {
+        _field.ActiveTrack = Line(-16);
+        _question.Stop(); // the backend stopping with the dialog open
+
+        _asked[0].OnRemove();
+
+        Assert.That(_resets, Is.EqualTo(0));
+        Assert.That(_notices, Is.Empty);
+    }
+
+    [Test]
     public void Imperial_units_say_feet_and_inches()
     {
         _store.IsMetric = false;

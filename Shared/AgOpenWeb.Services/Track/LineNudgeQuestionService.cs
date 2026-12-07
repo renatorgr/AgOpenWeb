@@ -196,6 +196,7 @@ public sealed class LineNudgeQuestionService
     private void Remove(Models.Track.Track track)
     {
         OwnerThread.Assert(_host, "The nudge removed from a line");
+        if (!_started) return; // an answer after the backend stopped: nothing joined to reset with (Sourcery on fork #649)
         if (!ReferenceEquals(_field.ActiveTrack, track))
         {
             _logger.LogInformation("[Guidance] Nudge on line '{Name}' not removed: another line is in use now", track.Name);
