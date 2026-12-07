@@ -836,6 +836,12 @@ before. A track copied to another field keeps `NoPassOffset` (`TrackCopierServic
 copy had its passes half a pass off its line (official develop the same). Tests: `TrackPassPositionTests`
 (`A_nudge_of_half_a_pass_or_more_...`), `GeoJsonFieldServiceTests` (`..._TheNudgeKeptBesideTheNumber_...`),
 `TrackCopierServiceTests` (`..._KeepsABoundaryFollowTrackOnItsLine_...`).
+After Sourcery's review of the copy of official #1043 (7 Dec 2026): the pipeline takes a track with its pass and nudge
+in one step, at the cycle's start (`GpsPipelineService._cycleTrack`, from `_pendingTrack` in `TakeHostChanges`). The
+track was set at once and its pass and nudge only at the next cycle's start, so a track pushed while a cycle ran was
+steered and reported in that cycle with the last track's pass and nudge, and the view model then took that pair as the
+new track's (official develop the same). Tests: `TrackPushedMidCycleTests`; `TrackPassWidthTests` mirror the cycle
+through `ApplyGpsCycleResult`, not by writing `State.Guidance`.
 
 **Single guidance service** (`TrackGuidanceService`) handles both Pure Pursuit and Stanley algorithms for all track types. This replaced 4 separate guidance services and reduced ~2,100 lines of duplicated code.
 
