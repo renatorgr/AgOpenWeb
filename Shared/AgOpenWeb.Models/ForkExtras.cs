@@ -181,42 +181,53 @@ public sealed record ForkExtraInfo(ForkExtra Extra, string Key, string Name, boo
 /// <summary>The list of the fork's extras that can be switched off, and their saved form (fork only).</summary>
 public static class ForkExtras
 {
-    /// <summary>Every switchable extra, in the page's order. The page's own list (<c>js/fork-extras.js</c>) has the same keys.</summary>
+    /// <summary>
+    /// Every switchable extra, in the page's order: by the page's groups (<c>FX_GROUPS</c>), named in the comments. The
+    /// page's own list (<c>js/fork-extras.js</c>) has the same keys in the same order, and a new extra goes in its group.
+    /// </summary>
     public static IReadOnlyList<ForkExtraInfo> All { get; } = new[]
     {
-        new ForkExtraInfo(ForkExtra.FieldCardBesideButtons, "fieldCard", "Field card beside the buttons"),
-        new ForkExtraInfo(ForkExtra.FieldCardSeeThrough, "fieldCardLook", "Field card see-through and compact"),
-        new ForkExtraInfo(ForkExtra.RateBySectionsOn, "rate", "Rate counts the sections on"),
-        new ForkExtraInfo(ForkExtra.FieldLeftAndTimeLeft, "fieldLeft", "Ground left, time left and work time"),
-        new ForkExtraInfo(ForkExtra.GoAroundSlowDownWarning, "goAroundSlowDown", "Slow down before a Go around bend"),
-        new ForkExtraInfo(ForkExtra.UTurnSlowDownWarning, "uTurnSlowDown", "Slow down before a U-turn"),
+        // Steering
         new ForkExtraInfo(ForkExtra.FrontImplementBends, "frontBends", "A front implement round bends",
             OnlyWithAutoSteerOff: true),
         new ForkExtraInfo(ForkExtra.SideStepBesideHardFence, "sideStep", "An S onto a line beside a hard fence",
             OnlyWithAutoSteerOff: true),
-        new ForkExtraInfo(ForkExtra.Obstacles, "obstacles", "Go around, low obstacles and the obstacle tools",
-            OnlyWithAutoSteerOff: true),
-        new ForkExtraInfo(ForkExtra.UTurnExtras, "uTurnExtras", "The U-turn tab's extras", OnlyWithAutoSteerOff: true),
-        new ForkExtraInfo(ForkExtra.UTurnPlanner, "uTurnPlanner", "U-turns by the new planner (being built, for testing)",
-            AtNextStart: true, OffByDefault: true),
-        new ForkExtraInfo(ForkExtra.FieldTools, "fieldTools", "Field tools: move the field, Along the Passes, unpainted in an area"),
         new ForkExtraInfo(ForkExtra.SteerTests, "steerTests", "Steering tests: Tune steering, Tune on Line, Bench",
             OnlyWithAutoSteerOff: true),
-        new ForkExtraInfo(ForkExtra.MapDrawings, "mapDrawings", "Map drawings: implement pictures, colours, texture, wheels and lights"),
-        new ForkExtraInfo(ForkExtra.BugReport, "bugReport", "Bug report: screenshot, field image, send to Renato"),
-        new ForkExtraInfo(ForkExtra.DayLogs, "dayLogs", "Whole day's logs kept, and sent with a report to Renato"),
+        // U-turns
+        new ForkExtraInfo(ForkExtra.UTurnExtras, "uTurnExtras", "The U-turn tab's extras", OnlyWithAutoSteerOff: true),
+        new ForkExtraInfo(ForkExtra.UTurnSlowDownWarning, "uTurnSlowDown", "Slow down before a U-turn"),
         new ForkExtraInfo(ForkExtra.UTurnSkipPerField, "uTurnSkipPerField", "U-turn skip kept per field"),
+        new ForkExtraInfo(ForkExtra.UTurnPlanner, "uTurnPlanner", "U-turns by the new planner (being built, for testing)",
+            AtNextStart: true, OffByDefault: true),
+        // Field, headland and obstacles
+        new ForkExtraInfo(ForkExtra.Obstacles, "obstacles", "Go around, low obstacles and the obstacle tools",
+            OnlyWithAutoSteerOff: true),
+        new ForkExtraInfo(ForkExtra.GoAroundSlowDownWarning, "goAroundSlowDown", "Slow down before a Go around bend"),
+        new ForkExtraInfo(ForkExtra.FieldTools, "fieldTools", "Field tools: move the field, Along the Passes, unpainted in an area"),
         new ForkExtraInfo(ForkExtra.PerImplement, "perImplement", "Headland, U-turn skip and line kept per implement"),
-        new ForkExtraInfo(ForkExtra.SimButtonOnlyWhileSimulatorOn, "simButton", "SIM button on the map only while the simulator is on"),
+        // Field card
+        new ForkExtraInfo(ForkExtra.FieldCardBesideButtons, "fieldCard", "Field card beside the buttons"),
+        new ForkExtraInfo(ForkExtra.FieldCardSeeThrough, "fieldCardLook", "Field card see-through and compact"),
+        new ForkExtraInfo(ForkExtra.RateBySectionsOn, "rate", "Rate counts the sections on"),
+        new ForkExtraInfo(ForkExtra.FieldLeftAndTimeLeft, "fieldLeft", "Ground left, time left and work time"),
+        // Map and screen
+        new ForkExtraInfo(ForkExtra.MapDrawings, "mapDrawings", "Map drawings: implement pictures, colours, texture, wheels and lights"),
         new ForkExtraInfo(ForkExtra.CameraPadFolded, "cameraPad", "Tilt and view buttons folded away until asked for"),
         new ForkExtraInfo(ForkExtra.BarButtonsHidden, "barButtons", "Buttons hidden on the Bar Buttons page"),
+        new ForkExtraInfo(ForkExtra.KmPerHour, "kmh", "Speeds in km/h"),
+        // Simulator
         new ForkExtraInfo(ForkExtra.SimulatorTimeLapse, "timeLapse", "The simulator's 10x is a time-lapse",
             OnlyWithSimulator10xOff: true),
-        new ForkExtraInfo(ForkExtra.KmPerHour, "kmh", "Speeds in km/h"),
+        new ForkExtraInfo(ForkExtra.SimButtonOnlyWhileSimulatorOn, "simButton", "SIM button on the map only while the simulator is on"),
+        // Bug reports, logs and diagnostics
+        new ForkExtraInfo(ForkExtra.BugReport, "bugReport", "Bug report: screenshot, field image, send to Renato"),
+        new ForkExtraInfo(ForkExtra.DayLogs, "dayLogs", "Whole day's logs kept, and sent with a report to Renato"),
         new ForkExtraInfo(ForkExtra.DiagnosticsLine, "diagLine", "Diagnostics line (FPS, LINK, CTRL)", OffByDefault: true),
+        // Cards and AgShare (off in the official app)
         new ForkExtraInfo(ForkExtra.WebCards, "webCards", "Web cards"),
-        new ForkExtraInfo(ForkExtra.AgShare, "agShare", "AgShare"),
         new ForkExtraInfo(ForkExtra.VirtualTerminal, "vt", "ISOBUS virtual terminal", AtNextStart: true),
+        new ForkExtraInfo(ForkExtra.AgShare, "agShare", "AgShare"),
     };
 
     /// <summary>The extras that are off until switched on: what a new settings file has off.</summary>

@@ -98,7 +98,7 @@ public class ForkExtrasTests
     {
         Assert.That(ForkExtras.Describe(ForkExtras.OffByDefault), Is.EqualTo("as by default"));
         Assert.That(ForkExtras.Describe(ForkExtra.GoAroundSlowDownWarning | ForkExtra.FieldCardBesideButtons | ForkExtras.OffByDefault),
-            Is.EqualTo("off: Field card beside the buttons, Slow down before a Go around bend"));
+            Is.EqualTo("off: Slow down before a Go around bend, Field card beside the buttons"), "in the page's order");
         Assert.That(ForkExtras.Describe(ForkExtra.KmPerHour | ForkExtra.UTurnPlanner),
             Is.EqualTo("off: Speeds in km/h; on: Diagnostics line (FPS, LINK, CTRL)"));
         Assert.That(ForkExtras.Describe(ForkExtra.None),
@@ -195,8 +195,8 @@ public class ForkExtrasTests
     public void The_extras_that_change_the_steering_are_switched_only_with_AutoSteer_off()
     {
         Assert.That(ForkExtras.All.Where(x => x.OnlyWithAutoSteerOff).Select(x => x.Extra),
-            Is.EqualTo(new[] { ForkExtra.FrontImplementBends, ForkExtra.SideStepBesideHardFence, ForkExtra.Obstacles, ForkExtra.UTurnExtras,
-                ForkExtra.SteerTests }));
+            Is.EquivalentTo(new[] { ForkExtra.FrontImplementBends, ForkExtra.SideStepBesideHardFence, ForkExtra.Obstacles,
+                ForkExtra.UTurnExtras, ForkExtra.SteerTests }));
     }
 
     [Test]

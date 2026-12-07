@@ -1405,7 +1405,13 @@ Tests: `ForkExtrasTests`, `ForkExtrasServiceTests` (`The_U_turn_planner_changes_
 File / Application Menu › *Fork Extras* (`js/fork-extras.js`, `css/fork-extras.css`; fork only) switches some of the
 fork's extras off on this computer: off, the app runs the official way at that point. The list is `ForkExtras.All`
 (`Shared/AgOpenWeb.Models/ForkExtras.cs`, one `ForkExtra` bit and key each; the page's `FORK_EXTRAS` has the same keys and
-bits, `ForkExtrasPageTests`). Every extra is on by default but those marked `ForkExtraInfo.OffByDefault` (the official
+bits, in the same order, `ForkExtrasPageTests`). **The page shows them in groups** (Renato, 7 Dec 2026: the list of 27 had
+grown in no order, and a tablet showed six): `FX_GROUPS` in `js/fork-extras.js` (Steering, U-turns, Field, headland and
+obstacles, Field card, Map and screen, Simulator, Bug reports, logs and diagnostics, Cards and AgShare), each row naming its
+`group`, a group's rows together in the groups' order and `ForkExtras.All` in the same order (named in its comments). Each
+group is a header with how many of its extras are on (`fxGroupCount`: "all on", or "2 of 4 on" in orange), folded until
+tapped; all are folded when the page is opened from the menu, and a Config frame drawing the page again keeps the ones open.
+A new extra goes in the group it belongs to. The order changes nothing saved or sent: the bits and keys stay. Every extra is on by default but those marked `ForkExtraInfo.OffByDefault` (the official
 app's way until switched on, `ForkExtras.OffByDefault`); AppSettings names only the ones switched away from that
 (`ForkExtrasOff` and `ForkExtrasOn`, keys; `ForkExtras.FromSaved`, `ToSavedOff`, `ToSavedOn`), so an extra added later
 starts as by default and a key no extra has is left out; the page's rows carry `offByDefault` too, so `extraOn` answers
