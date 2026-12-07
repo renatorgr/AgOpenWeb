@@ -255,6 +255,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         ILogger<GpsPipelineService> logger,
         ConfigurationStore configStore,
         IPositionEstimator? positionEstimator = null,
+        TurnPlannerService? turnPlanner = null,
         Track.GoAroundPasses? goAround = null)
     {
         _gpsService = gpsService;
@@ -269,7 +270,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
         _autoSteerService = autoSteerService;
         _guidance = new GuidanceStep(configStore, trackGuidanceService, youTurnGuidanceService, autoSteerService, logger,
             audioService, _goAround); // fork only: its alarms, and the bent passes shared with the planner
-        _uTurnStep = new UTurnStep(youTurnStateMachine, audioService, configStore, _isPointCovered, logger);
+        // The search planner is given only when it is switched on (BackendServices registers it then).
+        _uTurnStep = new UTurnStep(youTurnStateMachine, audioService, configStore, _isPointCovered, logger,
+            turnPlanner is null ? null : new UTurnPlannerLink(turnPlanner, configStore, _isPointCovered));
         _youTurnStateMachine = youTurnStateMachine; // fork only
         _headlandWay = new HeadlandWayStep(youTurnStateMachine, logger); // fork only
         _prepareHeadlandWay = PrepareHeadlandWay; // one delegate: the cycle makes none (Sourcery on fork #412)
@@ -529,6 +532,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
     // ══════════════════════════════════════════════════════════════════════
 
     public bool IsAutoSteerEngaged { get { lock (_stateLock) return _autoSteerEngaged; } }
+    /// <summary>The search planner's link (UTurnStep); null with the planner switched off.</summary>
+    internal UTurnPlannerLink? PlannerLink => _uTurnStep.Planner;
+
     /// <summary>The U-turn's working state, for tests that set a turn up (UTurnStep).</summary>
     internal YouTurnWorkingState YouTurnWorking => _uTurnStep.Working;
     /// <summary>The guidance step, for tests that read its working state or steering memory.</summary>
@@ -967,10 +973,16 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // Not on the way through the headland at a dead end: it keeps clear of every obstacle as a
         // turn does, and a look straight ahead of the tractor or along the pass sees obstacles it
         // goes round.
+        // Not with the U-turn search planner switched on (`planner`, off in the fork as in official):
+        // the planner ends a stretch at an obstacle and its turn is not this method's, so the look
+        // stopped its own tests on Tapada da Casa; which of the fork's guards stay on top of the
+        // planner is decided when the planner is switched on for everyone (Renato, 7 Dec 2026).
         if (autoSteerEngaged && hasTickableTrack && boundary != null && boundary.InnerBoundaries.Count > 0 && !headlandWayDriven)
         {
             double reach = ObstacleStopDistance + ObstacleStopSeconds * Math.Abs(pos.Speed);
-            int inner = _youTurnStateMachine.ObstacleAheadWithoutTurn(in tickCtx, _uTurnStep.Working, reach, _goAround.CurrentBlocked);
+            int inner = _uTurnStep.Planner == null
+                ? _youTurnStateMachine.ObstacleAheadWithoutTurn(in tickCtx, _uTurnStep.Working, reach, _goAround.CurrentBlocked)
+                : -1;
             if (inner >= 0)
             {
                 autoSteerEngaged = false;
@@ -1096,7 +1108,10 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // goes off before the fence (_headlandPassWatch, below). Walked to MaxWalkToFence, the look
         // refused pass 13L on Tapada da Casa (23 Nov 2026), in the headland band along the west
         // fence with the north fence 155 m ahead, and its strip stayed unsprayed. Fork only.
-        if ((joinedNewLine || _lineEntryOfferUntaken) && autoSteerEngaged && !_poseStep.IsReverse && !_uTurnStep.IsExecuting
+        // Not with the U-turn search planner switched on: its passes are its own stretches, not this
+        // method's crop, and the look stopped its own tests at a stretch's start (G08); as the
+        // obstacle ahead above (Renato, 7 Dec 2026).
+        if (_uTurnStep.Planner == null && (joinedNewLine || _lineEntryOfferUntaken) && autoSteerEngaged && !_poseStep.IsReverse && !_uTurnStep.IsExecuting
             && _lineEntryPath == null && _lineEntryOffer == null
             && boundary?.OuterBoundary is { IsHard: true, IsValid: true } && hasValidHeadlandLine && hasTickableTrack
             && InHeadland(boundary, headlandLine!, driftedEasting, driftedNorthing))
