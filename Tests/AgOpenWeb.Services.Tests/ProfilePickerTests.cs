@@ -260,6 +260,41 @@ public class ProfilePickerTests
     }
 
     [Test]
+    public void A_tool_profile_that_does_not_read_after_an_older_combined_vehicle_profile_names_the_vehicle_as_the_source()
+    {
+        // Sourcery on fork #618's third round: a v1 vehicle profile sets the tool as it is read, so the tool settings
+        // in use were its own, and the picker said the tool before the load was kept.
+        var old = new ConfigurationStore();
+        old.Tool.Width = 7.5;
+        old.NumSections = 3;
+        for (int i = 0; i < 3; i++) old.Tool.SetSectionWidth(i, 250);
+        ProfileJsonServiceV1.Save(_vehicles, "Old tractor", old);
+        _cfg.SaveProfiles("Puma", "Seed drill");
+        Assume.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
+        foreach (var f in Directory.GetFiles(_tools, "Seed drill.json*")) File.Delete(f);
+        File.WriteAllText(Path.Combine(_tools, "Seed drill.json"), "{ this is not a tool profile");
+        var lines = new List<string>();
+
+        var told = ProfilePicker.Apply(_store, _cfg, "profile.load", "Old tractor\tSeed drill", new ListLogger(lines));
+
+        Assert.That(_store.Tool.Width, Is.EqualTo(7.5), "the tool settings in use are the vehicle profile's");
+        Assert.That(_cfg.LastToolSettingsFromVehicle, Is.True);
+        Assert.That(told, Is.EqualTo("The tool profile 'Seed drill' could not be read: the tool settings in use are the ones in the vehicle profile 'Old tractor'"));
+        Assert.That(lines, Is.EqualTo(new[]
+        {
+            "[Profile] profile.load: the tool profile Seed drill could not be read; the tool settings in use are the ones in the vehicle profile Old tractor (an older combined profile), named Sprayer (was Puma / Sprayer)",
+        }));
+
+        // A vehicle profile of its own kind leaves the tool before it, and says so as before (the file that did not
+        // read was put aside as it was read).
+        Assume.That(ProfilePicker.Apply(_store, _cfg, "profile.load", "Puma\tSprayer"), Is.Null);
+        File.WriteAllText(Path.Combine(_tools, "Seed drill.json"), "{ this is not a tool profile");
+        Assert.That(ProfilePicker.Apply(_store, _cfg, "profile.load", "Vineyard\tSeed drill"),
+            Is.EqualTo("The tool profile 'Seed drill' could not be read: 'Sprayer' is still in use"));
+        Assert.That(_cfg.LastToolSettingsFromVehicle, Is.False);
+    }
+
+    [Test]
     public void A_tool_profile_read_resets_what_the_load_before_said()
     {
         _cfg.SaveProfiles("Puma", "Sprayer");

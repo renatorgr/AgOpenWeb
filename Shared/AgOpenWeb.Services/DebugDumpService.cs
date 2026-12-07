@@ -404,14 +404,16 @@ public class DebugDumpService
     // A file of its own for each dump: two reports of one name in the same second (Create pressed twice) were written
     // to one path from two threads, and the second wrote over the first or failed (Sourcery on fork #618; official
     // develop the same). CreateNew fails when the file is there, so taking a name and making the file are one step:
-    // the second is <name>_2.zip, and so on.
-    private static (string Path, FileStream Stream) NewZip(string dir, string name)
+    // the second is <name>_2.zip, and so on. Every name taken is a file there, so the next is tried however many there
+    // are (Sourcery on fork #618: it stopped at the hundredth and the report was not written); a name that fails for
+    // another reason (the folder refused) is the error it is.
+    internal static (string Path, FileStream Stream) NewZip(string dir, string name)
     {
         for (var n = 1; ; n++)
         {
             var path = Path.Combine(dir, n == 1 ? name + ".zip" : name + "_" + n.ToString(CultureInfo.InvariantCulture) + ".zip");
             try { return (path, new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None)); }
-            catch (IOException) when (n < 100 && File.Exists(path)) { /* taken: the next name */ }
+            catch (IOException) when (File.Exists(path)) { /* taken: the next name */ }
         }
     }
 

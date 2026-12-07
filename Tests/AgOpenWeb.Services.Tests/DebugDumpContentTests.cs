@@ -301,6 +301,22 @@ public class DebugDumpJobContentTests
         });
     }
 
+    [Test]
+    public void A_name_taken_a_hundred_times_and_more_still_gives_a_file_of_its_own()
+    {
+        // Sourcery on fork #618's third round: the names stopped at the hundredth and the report was not written.
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(Path.Combine(_dir, "bugreport_full_20261207_120000.zip"), "taken");
+        for (var n = 2; n <= 120; n++)
+            File.WriteAllText(Path.Combine(_dir, $"bugreport_full_20261207_120000_{n}.zip"), "taken");
+
+        var (path, stream) = DebugDumpService.NewZip(_dir, "bugreport_full_20261207_120000");
+        stream.Dispose();
+
+        Assert.That(Path.GetFileName(path), Is.EqualTo("bugreport_full_20261207_120000_121.zip"));
+        Assert.That(File.ReadAllText(Path.Combine(_dir, "bugreport_full_20261207_120000_100.zip")), Is.EqualTo("taken"));
+    }
+
     // #922: the dump said "Unix 36.0.0.0, localhost, 8 processors" of an Android tablet, and
     // nothing of how the modules were connected (a USB Ethernet adapter, taken for Wi-Fi).
     [Test]

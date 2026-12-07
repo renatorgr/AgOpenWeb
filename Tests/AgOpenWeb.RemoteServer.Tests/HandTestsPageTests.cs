@@ -132,9 +132,11 @@ public class HandTestsPageTests
             $('ht-notebtn').click();
             $('ht-note').value = 'the list kept the sprayer';
             press('fm-bugreport');
+            press('br-submit');                                // Create before the note's frame (Sourcery on fork #618)
+            HandTests.set(frame(run(62, 0, [], 'the list kept the sprayer')));
             out({ sent, desc: $('br-desc').value });
             """);
-        Assert.That(r, Does.Contain("\"sent\":[\"handtest.note|the list kept the sprayer\"]"));
+        Assert.That(r, Does.Contain("\"sent\":[\"handtest.note|the list kept the sprayer\",\"app.bugReport|Hand test 62, step 1: Drill on the map\"]"));
         Assert.That(r, Does.Contain("Note: the list kept the sprayer"));
     }
 
@@ -286,10 +288,11 @@ public class HandTestsPageTests
     }
 
     [Test]
-    public void Create_held_for_a_frame_that_never_comes_sends_nothing_and_the_next_press_sends_the_host_s_step()
+    public void Create_held_for_a_frame_that_does_not_come_sends_nothing_and_pressed_again_waits_for_it_still()
     {
         // Sourcery on fork #618's own review: after the second it sent the report all the same, from the words the page
-        // last had, which may not be the test the host writes into the dump.
+        // last had, which may not be the test the host writes into the dump; and its third round: pressed again after
+        // that, nothing was waited for and the report named the step before.
         var r = RunPage("""
             HandTests.set(frame(run(62, 0, [], '')));
             press('fm-bugreport');
@@ -298,11 +301,66 @@ public class HandTestsPageTests
             press('br-submit');                                // pressed again while held: nothing more
             setTimeout(() => {
               const after = [sent.filter(c => c.startsWith('app.bugReport')).length, toasts.length];
-              press('br-submit');                              // pressed again once told: nothing waited for
-              out([after, sent.filter(c => c.startsWith('app.bugReport'))]);
+              press('br-submit');                              // pressed again once told: the step is still on its way
+              const heldAgain = sent.filter(c => c.startsWith('app.bugReport')).length;
+              HandTests.set(frame(run(62, 1, ['ok'], '')));    // its frame
+              out([after, heldAgain, sent.filter(c => c.startsWith('app.bugReport'))]);
             }, 1300);
             """);
-        Assert.That(r, Is.EqualTo("[[0,1],[\"app.bugReport|Hand test 62, step 1: Drill on the map\"]]"));
+        Assert.That(r, Is.EqualTo("[[0,1],0,[\"app.bugReport|Hand test 62, step 2: Drill on the map\"]]"));
+    }
+
+    // Sourcery on fork #618's own review (7 Dec 2026, its third round).
+
+    [Test]
+    public void A_step_marked_as_expected_again_is_waited_for_until_the_host_moves_the_test_on()
+    {
+        // Gone back to a step said as expected and said so again: the mark was there already, so the wait ended at
+        // once and the report named the step the host had just left.
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, ['ok'], '')));
+            press('fm-bugreport');
+            $('ht-ok').click();
+            press('br-submit');
+            const held = sent.filter(c => c.startsWith('app.bugReport')).length;
+            HandTests.set(frame(run(62, 1, ['ok'], '')));
+            out([held, sent.filter(c => c.startsWith('app.bugReport'))]);
+            """);
+        Assert.That(r, Is.EqualTo("[0,[\"app.bugReport|Hand test 62, step 2: Drill on the map\"]]"));
+    }
+
+    [Test]
+    public void Each_frame_is_looked_at_as_it_comes_and_a_command_the_host_does_not_take_is_not_waited_for()
+    {
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            $('ht-ok').click();
+            HandTests.set(frame(run(62, 1, ['ok'], '')));    // the mark's frame: step 2
+            $('ht-back').click();
+            HandTests.set(frame(run(62, 0, ['ok'], '')));    // and Back's
+            press('fm-bugreport');
+            press('br-submit');                                // nothing on its way
+            $('ht-back').click();                              // on the first step: the host takes no step before it
+            press('br-submit');
+            out(sent.filter(c => c.startsWith('app.bugReport')));
+            """);
+        Assert.That(r, Is.EqualTo("[\"app.bugReport|Hand test 62, step 1: Drill on the map\",\"app.bugReport|Hand test 62, step 1: Drill on the map\"]"));
+    }
+
+    [Test]
+    public void A_command_no_frame_shows_for_ten_seconds_is_no_longer_waited_for()
+    {
+        // The link lost it: waited for on every press, no report could be made from the window.
+        var r = RunPage("""
+            HandTests.set(frame(run(62, 0, [], '')));
+            press('fm-bugreport');
+            $('ht-ok').click();
+            const then = Date.now;
+            Date.now = () => then() + 10500;
+            press('br-submit');
+            out(sent.filter(c => c.startsWith('app.bugReport')));
+            """);
+        Assert.That(r, Is.EqualTo("[\"app.bugReport|Hand test 62, step 1: Drill on the map\"]"));
     }
 
     [Test]

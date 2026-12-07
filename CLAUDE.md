@@ -675,7 +675,9 @@ started with (6 Dec 2026), and after New the list stayed on the profile before i
 log (`[Profile] profile.configureTool: Puma 180 / Gaspardo Diretta loaded (was Puma 180 / Barra pulverizador)`), as the
 pair in use after it: a tool profile that does not read leaves the tool before it in use (the tool is read best-effort),
 and the log and the operator say so (Sourcery on fork #598), by the load's own answer (`IConfigurationService.LastToolProfileNotRead`:
-asked for the tool already in use, its name is the one asked for either way; Sourcery on fork #618). The wiring's door is
+asked for the tool already in use, its name is the one asked for either way; Sourcery on fork #618); after a vehicle
+profile of the older combined kind (v1, AgOpenGPS XML), which sets the tool as it is read, they say the tool settings in
+use are that vehicle profile's (`LastToolSettingsFromVehicle`, `IVehicleProfileService.LastLoadCarriedTool`). The wiring's door is
 `RemoteServerWiring.ApplyProfileCommand`. Tests: `VehicleToolHubPageTests`, `ProfilePickerTests` (`A_pair_loaded_by_the_picker_...`,
 `A_tool_profile_that_does_not_read_...`, `The_tool_in_use_asked_for_again_...`),
 `ProfileCommandLogTests` (ViewModels: through the wiring). Fork only.
@@ -2923,7 +2925,10 @@ too, the sentence of a report asked for and not made goes on with the next step 
 `desc`), the zip's name is matched with any one unit for a character outside ASCII (`slugPattern`: .NET's lower case is
 not JavaScript's) and a `_2` after a second report of one name in the same second (`DebugDumpService.WriteDump` makes
 each dump a file of its own, `NewZip`: the second wrote over the first; official develop the same), and a tab in the
-note is a space; `HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
+note is a space; after its third: only a command the host takes is waited for, by what tells its frame from the test
+before (a mark that moves the test on is its next step, `takesStep`), every frame is looked at as it comes, a press after
+a hold given up waits for the command still, which is no longer waited for 10 s after it was sent (`WAIT_MS`), and
+`NewZip` tries every name taken; `HandTestsPageTests` runs the script in node). `HandTestService` (`Services/HandTests`, registered in `BackendServices`, started in
 `WebBackend.StartServices`, owned by the host loop, not the view model) keeps the pack and `results.jsonl` in
 `<data folder>/HandTests/`, writes `[HandTest]` log lines and a bug report's `hand_tests.txt`, and publishes its state
 as one JSON snapshot that `MapBroadcaster` sends as the HandTests frame (type 100, kept clear of the official numbers)

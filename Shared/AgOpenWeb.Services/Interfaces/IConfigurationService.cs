@@ -83,6 +83,14 @@ public interface IConfigurationService
     bool LastToolProfileNotRead { get; }
 
     /// <summary>
+    /// Whether the tool settings in use after the most recent <see cref="LoadProfiles"/> are the vehicle profile's own:
+    /// its tool profile did not read and the vehicle's file was a combined one (a v1 profile or AgOpenGPS XML), which
+    /// set the tool and its sections as it was read. The store keeps the tool's name from before the load (Sourcery on
+    /// fork #618: the picker said that tool's settings were kept).
+    /// </summary>
+    bool LastToolSettingsFromVehicle { get; }
+
+    /// <summary>
     /// Saves the current ConfigurationStore to a vehicle profile and a
     /// tool profile (#346 split).
     /// </summary>

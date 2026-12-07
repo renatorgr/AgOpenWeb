@@ -32,8 +32,10 @@ drives and does every step himself.
   the page after it, so the report follows the test's step while the panel is open, until *Create Bug Report* is
   pressed; a sentence the tester added at the end of the description stays at the end. *Create Bug Report* pressed
   while a step, a mark or a note is still on its way to the app waits for the app to show it (a second at most), so
-  the report names the step the dump has; when the app has not shown it within that second, nothing is sent and a
-  message asks to press again. With no test being done, a report made from the window's words is cleared from the
+  the report names the step the dump has (a step said as expected moves the test on, also when it was said so
+  before); when the app has not shown it within that second, nothing is sent and a message asks to press again, and a
+  press again waits for it still. A command the app does not take (Back on the first step) is not waited for, and one
+  the app has not shown 10 seconds after it was sent (a link lost) no longer is. With no test being done, a report made from the window's words is cleared from the
   boxes, and so is one the window wrote and nobody asked for (a step's, or a failed test's closed without
   *Create Bug Report*); a report is made once the app says it saved that report's zip (a press it never took, a dump
   that failed, or another report saved meanwhile keeps the words; each press counts on its own, and two reports of one

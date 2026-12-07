@@ -53,10 +53,19 @@ public static class ProfilePicker
             // read best-effort (ConfigurationService.LoadProfiles), so a tool file that does not read leaves the tool
             // before it in use, and the log said the one asked for was loaded. The operator is told too. Whether it
             // read is the load's own answer (Sourcery on fork #618): asked for the tool already in use, its name is
-            // the one asked for either way, with its settings from before the load.
+            // the one asked for either way, with its settings from before the load. A vehicle profile of the older
+            // combined kind (v1, AgOpenGPS XML) sets the tool as it is read, so after it the tool settings in use are
+            // its own, under the name from before (Sourcery on fork #618's third round: they were said to be the tool's
+            // before the load).
             string? note = null;
             string nowVehicle = store.ActiveVehicleProfileName, nowTool = store.ActiveToolProfileName;
-            if (cfg.LastToolProfileNotRead || nowTool != tool)
+            if (cfg.LastToolSettingsFromVehicle)
+            {
+                log?.LogWarning("[Profile] {Command}: the tool profile {Tool} could not be read; the tool settings in use are the ones in the vehicle profile {Vehicle} (an older combined profile), named {NowTool} (was {WasVehicle} / {WasTool})",
+                    cmd, tool, nowVehicle, nowTool, wasVehicle, wasTool);
+                note = $"The tool profile '{tool}' could not be read: the tool settings in use are the ones in the vehicle profile '{nowVehicle}'";
+            }
+            else if (cfg.LastToolProfileNotRead || nowTool != tool)
             {
                 log?.LogWarning("[Profile] {Command}: the tool profile {Tool} could not be read; {Vehicle} / {NowTool} in use (was {WasVehicle} / {WasTool})",
                     cmd, tool, nowVehicle, nowTool, wasVehicle, wasTool);
