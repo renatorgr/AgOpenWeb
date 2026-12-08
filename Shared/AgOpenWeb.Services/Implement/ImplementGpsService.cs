@@ -231,7 +231,8 @@ public sealed class ImplementGpsService : IDisposable
     /// fork #651). Called by <c>WebBackend.StopServices</c> before it stops the history, from any thread: the end runs on
     /// the host loop, waited for up to <paramref name="wait"/>, and nothing is done once the loop is gone. An end the loop
     /// had not begun when the wait ran out never runs: it would come after the history stopped, its record in no file;
-    /// one it had begun is waited for to its end (Sourcery on fork #651). True when there was nothing to end or it ended.</summary>
+    /// one it had begun is waited for up to as long again, then the stop goes on (Sourcery on fork #651). True when there
+    /// was nothing to end or it ended.</summary>
     public bool EndRollZeroTurn(TimeSpan wait)
     {
         int claim = 0;   // 1: the end runs, 2: the stop went on without it (whichever comes first)
@@ -255,10 +256,13 @@ public sealed class ImplementGpsService : IDisposable
                     wait.TotalSeconds);
                 return false;
             }
-            // it began just as the wait ran out: waited for to the end, so its record is in before the history stops
-            // (Sourcery on fork #651). An end at the stop is never a zero kept: it saves nothing, it writes its record.
-            end.Wait();
-            return true;
+            // it began just as the wait ran out: waited for up to as long again, so its record is in before the history
+            // stops; bounded, so the backend's stop goes on whatever holds it up (Sourcery on fork #651). An end at the
+            // stop is never a zero kept: it saves nothing, it writes its record.
+            if (end.Wait(wait)) return true;
+            _logger.LogWarning("[ImplementGps] The end of the roll zero by turning round began at the stop and had not ended {S} s later: the stop goes on, its record may be in no file",
+                wait.TotalSeconds);
+            return false;
         }
         catch (AggregateException ex)
         {   // the loop gone (the end cancelled) or the end failed: the backend's stop goes on
@@ -323,8 +327,10 @@ public sealed class ImplementGpsService : IDisposable
     private void StopListening()
     {
         _receiver?.Dispose();          // no more datagrams; the queue is still there to empty
-        Drain(flush: true);
+        // a roll zero by turning round under way stops first: switched off is a stop, and a stop never keeps a zero, so
+        // the fixes still queued are written but never end it (Sourcery on fork #651)
         if (_turnZero.Cancel() is { } turnNews) TellTurnZero(turnNews, "Implement GPS switched off");
+        Drain(flush: true);
         _receiver = null;
         _bindError = null;
         _log?.CloseFile();

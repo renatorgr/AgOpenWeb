@@ -522,6 +522,73 @@ public class ImplementRollTurnZeroServiceTests
     }
 
     [Test]
+    public void An_end_begun_at_the_stop_and_held_up_is_waited_for_no_longer_than_as_long_again()
+    {
+        // the backend's stop is bounded whatever holds the end up (Sourcery on fork #651): here a screen told of it
+        _service.Dispose();   // UDP 9990 for the one on a real host loop
+        using var loop = new HostLoopDispatcher();
+        using var held = new ManualResetEventSlim();
+        _service = new ImplementGpsService(_config, loop, loop, NullLogger<ImplementGpsService>.Instance, _configService);
+        _service.Notice += msg =>
+        {
+            _notices.Add(msg);
+            if (msg.Contains("AgOpenWeb closed", StringComparison.Ordinal)) held.Wait(TimeSpan.FromSeconds(10));
+        };
+        loop.InvokeAsync(() =>
+        {
+            _service.StatusTick();
+            _service.RollZeroTurn("start");
+            Stand(Environment.TickCount64, roll: 3.3, heading: 10);
+            _service.StatusTick();
+        }).Wait(TimeSpan.FromSeconds(10));
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), _service.View.Error);
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        bool ended = _service.EndRollZeroTurn(TimeSpan.FromMilliseconds(200));
+        watch.Stop();
+        held.Set();
+        loop.InvokeAsync(() => { }).Wait(TimeSpan.FromSeconds(10));   // the end goes on to its end on the host loop
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ended, Is.False, "not ended in time");
+            Assert.That(watch.Elapsed, Is.LessThan(TimeSpan.FromSeconds(5)), "the stop went on: twice the wait, not the 10 s held");
+            Assert.That(_notices[^1], Does.Contain("stopped: AgOpenWeb closed"));
+            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero)!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped),
+                "a stop, never a zero kept");
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13));
+        });
+    }
+
+    [Test]
+    public void Implement_GPS_switched_off_with_a_whole_second_way_still_queued_keeps_no_zero()
+    {
+        // switched off is a stop, and a stop never keeps a zero: the run stops before the fixes still queued are
+        // taken (Sourcery on fork #651)
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        _service.RollZeroTurn("second");
+        Stand(base1 + 20_000, roll: -1.7, heading: 190, fixes: 91);                       // looked at to its 90th fix
+        Stand(base1 + 29_100, roll: -1.7, heading: 190, fixes: 10, look: false);         // the rest of it still queued
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.SecondWay));
+
+        _config.Connections.ImplementGpsEnabled = false;
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the zero as it was");
+            _configService.DidNotReceive().SaveAppSettings();
+            Assert.That(_notices[^1], Does.Contain("stopped: Implement GPS switched off"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+        });
+    }
+
+    [Test]
     public void A_zero_kept_that_can_t_be_saved_is_told_and_recorded_all_the_same()
     {
         // the save failing (Sourcery on fork #651): the zero is in force until AgOpenWeb closes, and the operator knows

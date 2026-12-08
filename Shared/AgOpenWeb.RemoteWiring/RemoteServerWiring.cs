@@ -121,17 +121,6 @@ public static partial class RemoteServerWiring
                                 if (handTests is not null) HandTestCommand(handTests, handTestSetup, server, cmd, arg);
                                 return;
                             }
-                            // the implement GPS's roll zero by turning round, and the settings it goes by refused while
-                            // it is under way (fork only)
-                            if (ApplyImplementGpsCommand(implementGps, cmd, arg, out var implementGpsNote))
-                            {
-                                if (implementGpsNote != null)
-                                {
-                                    vm.ReportFailure(implementGpsNote);
-                                    server.ResendConfig();   // the box shows what is kept
-                                }
-                                return;
-                            }
                             switch (cmd)
                             {
                                 // Before the switched features' gate: it is how they are switched back on.
@@ -156,6 +145,18 @@ public static partial class RemoteServerWiring
                             if (!AgOpenWeb.Models.FeatureSwitches.Allows(cmd, arg, AgOpenWeb.Models.FeatureSwitches.Enabled)) return;
                             // Nor does an extra switched off on the Fork Extras page (ForkExtras.OwnerOf).
                             if (forkExtras?.Takes(cmd, arg) == false) return;
+                            // the implement GPS's roll zero by turning round, and the settings it goes by refused while
+                            // it is under way (fork only); after the two gates, so a gate given to them holds them
+                            // (Sourcery on fork #651)
+                            if (ApplyImplementGpsCommand(implementGps, cmd, arg, out var implementGpsNote))
+                            {
+                                if (implementGpsNote != null)
+                                {
+                                    vm.ReportFailure(implementGpsNote);
+                                    server.ResendConfig();   // the box shows what is kept
+                                }
+                                return;
+                            }
                             var inv = System.Globalization.CultureInfo.InvariantCulture;
                             // Starting a line or path turns contour off first, like AgOpenGPS's
                             // track / AB+ / draw / record / path Go buttons (#110).

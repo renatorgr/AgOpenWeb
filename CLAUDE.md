@@ -455,7 +455,7 @@ hide: a side card open over the gauge was measured without them, Sourcery on for
 **The implement's roll zero by turning round** (8 Dec 2026; a tester has no level place long enough for his tractor
 and seed drill, and the drill rolls on its own about a horizontal pin at the tractor's arms, so only the spots its own
 wheels stand on matter): Network IO › Implement GPS › *Zero by turning round* (`implGps.rollZeroTurn|start|second|cancel`,
-routed by `RemoteServerWiring.ApplyImplementGpsCommand`, before the wiring's switch, to `ImplementGpsService.RollZeroTurn`, host loop). The implement lifted and standing still,
+routed by `RemoteServerWiring.ApplyImplementGpsCommand`, after the switched features' gates and before the wiring's switch, to `ImplementGpsService.RollZeroTurn`, host loop). The implement lifted and standing still,
 its wheels' spots marked, the first press measures the roll as sent for 10 s; turned round with its wheels on the same
 marks, the second press measures it again. The board's mounting error reads the same both ways and the ground's roll with
 one sign each way, so the zero is the mean of the two (after *Invert roll*) and half their difference is the ground's
@@ -484,7 +484,8 @@ following a rename); a way refused at its first fix is kept too; the second way 
 the calibration history stops (`ImplementGpsService.EndRollZeroTurn`, first in `WebBackend.StopServices`, on the host
 loop: the history's stop hands a later record only to a next backend, and a desktop's exit has none; an end the host loop
 had not begun when the stop's 2 s ran out never runs, as its record would be in no file, and one it had begun is waited
-for to its end); a zero kept that can't be saved (or with no settings service) is told so and recorded all the same, in
+for up to as long again, then the stop goes on); Implement GPS switched off stops it before the fixes still queued are
+taken, so they never end it with a zero kept (a stop never keeps one); a zero kept that can't be saved (or with no settings service) is told so and recorded all the same, in
 force until AgOpenWeb closes. The card drawn and
 its buttons pressed are run in node (`renderImplementGps`, the handlers). The zero kept goes into `Connections.ImplementGpsRollZero`, saved
 (`IConfigurationService`, injected), told as a toast (`ImplementGpsService.Notice`, joined to `ShowToast` in the wiring)
