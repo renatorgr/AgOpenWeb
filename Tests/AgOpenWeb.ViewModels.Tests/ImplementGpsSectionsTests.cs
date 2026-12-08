@@ -135,6 +135,7 @@ public class ImplementGpsSectionsTests
             Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01), "turned clockwise about the pin");
             Assert.That(v.On, Is.True);
             Assert.That(v.Following, Is.True);
+            Assert.That(v.Why, Is.EqualTo(ImplementSectionsWhy.None), "followed: no reason");
             Assert.That(v.DiffDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
             Assert.That(v.AcrossM, Is.EqualTo(-0.08).Within(0.001), "8 cm left of the model, as its GPS says");
         });
@@ -166,6 +167,7 @@ public class ImplementGpsSectionsTests
         Assert.That(_service.SectionsView.Following, Is.True, "0.9 s");
         for (int t = 59; t < 62; t++) Drive(t, slipM: -0.08, boardQuality, tractorQuality);
         Assert.That(_service.SectionsView.Following, Is.False, "1.1 s with nothing trusted");
+        Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.NotRtkFixed), "Network IO says why");
         Assert.That(TurnDeg, Is.GreaterThan(0), "eased back, not dropped");
         for (int t = 62; t < 70; t++) Drive(t, slipM: -0.08, boardQuality, tractorQuality);
         Assert.That(TurnDeg, Is.EqualTo(0), "back on the model");
@@ -175,10 +177,14 @@ public class ImplementGpsSectionsTests
     public void An_implement_not_heard_gives_the_sections_back_to_the_model()
     {
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
-        for (int t = 50; t < 70; t++) Drive(t, slipM: double.NaN);
+        for (int t = 50; t < 61; t++) Drive(t, slipM: double.NaN);
+        Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.NotRecent), "1.1 s: not followed, heard 1.1 s ago");
+        for (int t = 61; t < 75; t++) Drive(t, slipM: double.NaN);
         Assert.Multiple(() =>
         {
             Assert.That(_service.SectionsView.Following, Is.False);
+            Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.NotHeard),
+                "no position for 2 s of the receivers' own time");
             Assert.That(TurnDeg, Is.EqualTo(0));
         });
     }
@@ -191,6 +197,7 @@ public class ImplementGpsSectionsTests
         {
             Assert.That(_service.View.HasPose, Is.True);
             Assert.That(_service.SectionsView.Following, Is.False);
+            Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.PastLimit));
             Assert.That(TurnDeg, Is.EqualTo(0));
         });
     }

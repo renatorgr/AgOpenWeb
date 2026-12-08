@@ -352,7 +352,7 @@ window.RemoteTransport = {
               lost: i32(), repeated: i32(), otherSender: str(), fromOthers: i32(),
               workInput: 0, workUse: 0, steerOn: false, lineShift: 0, lineWould: 0, lineMeasuring: false,
               turnStep: 0, turnFirst: NaN, turnLeft: 0, turnChecks: 0, turnOff: NaN, turnAcross: NaN, turnAlong: NaN,
-              sectionsOn: false, sectionsByGps: false, sectionsAcross: 0,
+              sectionsOn: false, sectionsByGps: false, sectionsAcross: 0, sectionsWhy: 0,
             };
             // Each later group is read only when the frame has it: ImplementGps ends the Status frame, so a page newer
             // than its host (the host updated back, a page kept open) finds the frame ending here, where reading on
@@ -390,12 +390,14 @@ window.RemoteTransport = {
             const turnChecks = u8(), turnOff = f32(), turnAcross = f32(), turnAlong = f32();
             if (implementGps) Object.assign(implementGps, { turnChecks, turnOff, turnAcross, turnAlong });
           }
-          // Where a trailed implement's sections are placed: the option (bit 0), by its GPS now (bit 1), and the working
-          // centre against the model's (metres, + right).
+          // Where a trailed implement's sections are placed: the option (bit 0), by its GPS now (bit 1), with the option
+          // on and its GPS not followed why (bits 2 to 4, ImplementSectionsWhy), and the working centre against the
+          // model's (metres, + right).
           if (o + 5 <= dv.byteLength) {
             const sections = u8(), sectionsAcross = f32();
             if (implementGps) {
               implementGps.sectionsOn = !!(sections & 1); implementGps.sectionsByGps = !!(sections & 2);
+              implementGps.sectionsWhy = (sections >> 2) & 7;
               implementGps.sectionsAcross = sectionsAcross;
             }
           }

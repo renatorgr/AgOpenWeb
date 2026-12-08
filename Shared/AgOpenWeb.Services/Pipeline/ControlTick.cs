@@ -84,7 +84,10 @@ public sealed class ControlTick
     private readonly Implement.ImplementSectionHeading? _implementHeading;
 
     /// <param name="implementHeading">A trailed implement's sections placed where its own GPS puts it (fork only; none:
-    /// always the model's).</param>
+    /// always the model's). The container gives the one registered in <c>BackendServices</c>, the
+    /// <see cref="Implement.ImplementGpsService"/>'s too (an optional parameter the container has is given:
+    /// <c>BackendServicesTests</c> holds it); a host or a rig that registers none gives none, and then that service places
+    /// nothing either.</param>
     public ControlTick(
         IToolPositionService toolPositionService,
         ISectionControlService sectionControlService,
@@ -98,6 +101,9 @@ public sealed class ControlTick
         _positionEstimator = positionEstimator;
         _implementHeading = implementHeading;
     }
+
+    /// <summary>The turn this tick places a trailed implement's sections by (fork only); null: none, always the model's.</summary>
+    public Implement.ImplementSectionHeading? ImplementHeading => _implementHeading;
 
 #if DEBUG
     private int _running;

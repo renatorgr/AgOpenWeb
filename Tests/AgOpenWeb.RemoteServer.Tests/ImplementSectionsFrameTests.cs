@@ -52,7 +52,9 @@ public class ImplementSectionsFrameTests
     public void Where_the_sections_are_placed_is_the_Status_frame_s_last_five_bytes_and_nothing_else()
     {
         byte[] model = Frame(Heard), following = Frame(Heard with { SectionsOn = true, SectionsByGps = true, SectionsAcrossM = -0.08 }),
-            easing = Frame(Heard with { SectionsOn = false, SectionsByGps = false, SectionsAcrossM = 0.031 });
+            easing = Frame(Heard with { SectionsOn = false, SectionsByGps = false, SectionsAcrossM = 0.031 }),
+            notRtk = Frame(Heard with { SectionsOn = true, SectionsWhy = 3 }),
+            notRecent = Frame(Heard with { SectionsOn = true, SectionsWhy = 6 });
         int at = model.Length - 5;
         Assert.Multiple(() =>
         {
@@ -64,6 +66,9 @@ public class ImplementSectionsFrameTests
             Assert.That(BitConverter.ToSingle(following, at + 1), Is.EqualTo(-0.08f));
             Assert.That(easing[at], Is.EqualTo(0));
             Assert.That(BitConverter.ToSingle(easing, at + 1), Is.EqualTo(0.031f));
+            Assert.That(notRtk.Length, Is.EqualTo(model.Length), "why it is not followed: in the same byte");
+            Assert.That(notRtk[at], Is.EqualTo(1 | 3 << 2), "on, and why in bits 2 to 4");
+            Assert.That(notRecent[at], Is.EqualTo(1 | 6 << 2));
         });
     }
 
@@ -81,8 +86,10 @@ public class ImplementSectionsFrameTests
         byte[] frame = Frame(Heard with { SectionsOn = true, SectionsByGps = true, SectionsAcrossM = -0.08, TurnStep = 2 });
         Assert.Multiple(() =>
         {
-            Assert.That(RunTransport(frame), Is.EqualTo("on=true gps=true across=-0.080 step=2 roll=3.30|"));
-            Assert.That(RunTransport(frame[..^5]), Is.EqualTo("on=false gps=false across=0.000 step=2 roll=3.30|"),
+            Assert.That(RunTransport(frame), Is.EqualTo("on=true gps=true across=-0.080 why=0 step=2 roll=3.30|"));
+            Assert.That(RunTransport(Frame(Heard with { SectionsOn = true, SectionsWhy = 5, SectionsAcrossM = 0.02 })),
+                Is.EqualTo("on=true gps=false across=0.020 why=5 step=0 roll=3.30|"), "why it is not followed");
+            Assert.That(RunTransport(frame[..^5]), Is.EqualTo("on=false gps=false across=0.000 why=0 step=2 roll=3.30|"),
                 "a host from before them: the model's place, and the rest of the frame read as before");
             Assert.That(RunTransport(Frame(null)), Is.EqualTo("off|"), "Implement GPS off: nothing to put them on");
         });
@@ -100,8 +107,13 @@ public class ImplementSectionsFrameTests
             show({ sectionsOn: true, sectionsByGps: true, sectionsAcross: -0.08 });
             show({ sectionsOn: true, sectionsByGps: true, sectionsAcross: 0.031 });
             show({ sectionsOn: true, sectionsByGps: true, sectionsAcross: 0.002 });
-            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: -0.05 });
-            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: 0 });
+            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: -0.05, sectionsWhy: 3 });
+            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: 0, sectionsWhy: 1 });
+            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: 0, sectionsWhy: 2 });
+            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: 0, sectionsWhy: 3 });
+            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: 0, sectionsWhy: 4 });
+            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: 0, sectionsWhy: 5 });
+            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: 0, sectionsWhy: 6 });
             show({ sectionsOn: false, sectionsByGps: false, sectionsAcross: 0.04 });
             """);
         Assert.That(shown.Split('|', StringSplitOptions.RemoveEmptyEntries), Is.EqualTo(new[]
@@ -110,8 +122,13 @@ public class ImplementSectionsFrameTests
             "on / Sections and painting by its GPS: 8 cm left of the model",
             "on / Sections and painting by its GPS: 3 cm right of the model",
             "on / Sections and painting by its GPS: on the model",
-            "on / Sections going back to the model's place: 5 cm left of the model",
-            "on / Sections and painting by the model: no fix of both receivers RTK fixed at the same instant, within 15° of it",
+            "on / Sections going back to the model's place: 5 cm left of the model; a receiver is not RTK fixed",
+            "on / Sections and painting by the model: no position from its GPS for 2 s",
+            "on / Sections and painting by the model: no pose of the implement",
+            "on / Sections and painting by the model: a receiver is not RTK fixed",
+            "on / Sections and painting by the model: the tractor's fix is on old corrections or held since RTK was lost",
+            "on / Sections and painting by the model: more than 15° off the model",
+            "on / Sections and painting by the model: no fix of both receivers at the same instant in the last second",
             "off / Sections going back to the model's place: 4 cm right of the model",
         }).AsCollection);
     }
@@ -150,7 +167,7 @@ public class ImplementSectionsFrameTests
             const deliver = (s, b64) => { const b = Buffer.from(b64, 'base64'); s.onmessage({ data: b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }); };
             window.RemoteTransport.create({
               onStatusBar: s => { const g = s.implementGps; out(g ? 'on=' + g.sectionsOn + ' gps=' + g.sectionsByGps
-                + ' across=' + g.sectionsAcross.toFixed(3) + ' step=' + g.turnStep + ' roll=' + g.rollRaw.toFixed(2) + '|' : 'off|'); },
+                + ' across=' + g.sectionsAcross.toFixed(3) + ' why=' + g.sectionsWhy + ' step=' + g.turnStep + ' roll=' + g.rollRaw.toFixed(2) + '|' : 'off|'); },
             }).start();
             sockets[0].readyState = 1; sockets[0].onopen();
             deliver(sockets[0], '{{hello}}');

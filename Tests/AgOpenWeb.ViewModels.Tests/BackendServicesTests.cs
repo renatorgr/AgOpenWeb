@@ -80,6 +80,26 @@ public class BackendServicesTests
     }
 
     /// <summary>
+    /// Fork: <i>Sections and painting where it really is</i>. The control tick the container makes is given the
+    /// implement's turn registered in the container (an optional parameter of its constructor), the same one the implement
+    /// GPS service sets: given none, the tick would place the sections by the model whatever the option says (Sourcery on
+    /// fork #654).
+    /// </summary>
+    [Test]
+    public void The_control_tick_places_the_sections_by_the_turn_the_implement_GPS_service_sets()
+    {
+        using var sp = Build();
+        var registered = sp.GetRequiredService<AgOpenWeb.Services.Implement.ImplementSectionHeading>();
+        Assert.Multiple(() =>
+        {
+            Assert.That(sp.GetRequiredService<AgOpenWeb.Services.Pipeline.ControlTick>().ImplementHeading, Is.SameAs(registered),
+                "the tick's");
+            Assert.That(sp.GetRequiredService<AgOpenWeb.Services.Implement.ImplementGpsService>().SectionHeading,
+                Is.SameAs(registered), "the service's");
+        });
+    }
+
+    /// <summary>
     /// Fork: Fork Extras › U-turns by the new planner is read from the settings when the pipeline is made, so the
     /// pipeline (and the Fork Extras service, for the Hello frame's planner bit) get the planner only with it on then.
     /// </summary>

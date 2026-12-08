@@ -399,6 +399,10 @@ public record StatusDto(
 /// Sent in the frame's tail.</param>
 /// <param name="SectionsAcrossM">Where the sections' working centre is against the model's, metres, + right; 0 the
 /// model's. Sent in the frame's tail.</param>
+/// <param name="SectionsWhy">With <paramref name="SectionsOn"/> and not <paramref name="SectionsByGps"/>, why
+/// (<c>ImplementSectionsWhy</c>: 1 not heard, 2 no pose, 3 a receiver not RTK fixed, 4 the tractor's fix on old
+/// corrections or held, 5 more than 15° off the model, 6 no fix of both at the same instant in the last second); 0
+/// otherwise. Sent in the frame's tail, in the sections' byte.</param>
 public record ImplementGpsDto(
     bool Listening, string Error, string Sender, string Sentence, bool Heard, double RateHz,
     int FixQuality, int Satellites, double AgeS, bool Paired, double TimeDiffS,
@@ -412,7 +416,7 @@ public record ImplementGpsDto(
     int TurnStep = 0, double TurnFirstDeg = double.NaN, double TurnSecondsLeft = 0,
     int TurnChecks = 0, double TurnOffRoundDeg = double.NaN, double TurnApartAcrossM = double.NaN,
     double TurnApartAlongM = double.NaN,
-    bool SectionsOn = false, bool SectionsByGps = false, double SectionsAcrossM = 0);
+    bool SectionsOn = false, bool SectionsByGps = false, double SectionsAcrossM = 0, int SectionsWhy = 0);
 
 /// <summary>Tuning on the line: <c>LineTuneStage</c> (0 Idle, 1 Waiting, 2 Measuring, 3 Result,
 /// 4 Accepted, 5 Stopped, 6 Failed), whether it tunes the Stanley gains (else Steer Response),

@@ -177,7 +177,10 @@ public sealed class ImplementSectionHeading
 /// <param name="DiffDeg">The heading the sections are given against the model's, degrees, + clockwise; 0 the model's.</param>
 /// <param name="AcrossM">Where that puts the working centre against the model's, metres, + right.</param>
 /// <param name="AtMs">When the host loop published it (<see cref="System.Environment.TickCount64"/>).</param>
-public sealed record ImplementSectionsView(bool On, bool Following, double DiffDeg, double AcrossM, long AtMs)
+/// <param name="Why">With the option on and its GPS not followed, why (<see cref="ImplementSectionsWhy"/>); otherwise
+/// <see cref="ImplementSectionsWhy.None"/>.</param>
+public sealed record ImplementSectionsView(bool On, bool Following, double DiffDeg, double AcrossM, long AtMs,
+    ImplementSectionsWhy Why = ImplementSectionsWhy.None)
 {
     public static readonly ImplementSectionsView Off = new(false, false, 0, 0, 0);
 
@@ -190,8 +193,36 @@ public sealed record ImplementSectionsView(bool On, bool Following, double DiffD
     /// working centre's place across that gives (<paramref name="placedAcrossM"/>), with the option <paramref name="on"/>
     /// as the settings are then (Sourcery on fork #654: kept from the last view, it said On with the option switched off).
     /// Allocates only when that changes it.</summary>
-    public ImplementSectionsView AsPlaced(bool on, double placedDeg, double placedAcrossM) =>
-        On == on && !Following && DiffDeg.Equals(placedDeg) && AcrossM.Equals(placedAcrossM)
+    /// <remarks>Its <see cref="Why"/> is the last one published, or, when that was none (it followed then, or was off),
+    /// <see cref="ImplementSectionsWhy.NotRecent"/>: the host loop held up takes no fix of the implement's.</remarks>
+    public ImplementSectionsView AsPlaced(bool on, double placedDeg, double placedAcrossM)
+    {
+        var why = !on ? ImplementSectionsWhy.None : Why == ImplementSectionsWhy.None ? ImplementSectionsWhy.NotRecent : Why;
+        return On == on && !Following && DiffDeg.Equals(placedDeg) && AcrossM.Equals(placedAcrossM) && Why == why
             ? this
-            : this with { On = on, Following = false, DiffDeg = placedDeg, AcrossM = placedAcrossM };
+            : this with { On = on, Following = false, DiffDeg = placedDeg, AcrossM = placedAcrossM, Why = why };
+    }
+}
+
+/// <summary>Why a trailed implement's sections are placed by the model with <i>Sections and painting where it really
+/// is</i> on (fork only): what Network IO says and the log writes, from the newest fix of the implement's the service
+/// looked at (Sourcery on fork #654: one sentence was given for every cause). Sent to the page in three bits.</summary>
+public enum ImplementSectionsWhy : byte
+{
+    /// <summary>Followed, or the option is not on.</summary>
+    None = 0,
+    /// <summary>No position from the implement's board for 2 s of the tractor receiver's time.</summary>
+    NotHeard = 1,
+    /// <summary>Heard, with no pose made (Network IO's own line says why: no tractor fix beside it, not trailing...).</summary>
+    NoPose = 2,
+    /// <summary>The implement's receiver or the tractor's is not RTK fixed.</summary>
+    NotRtkFixed = 3,
+    /// <summary>The tractor's fix is kept for its corrections' age alone, or held off its receiver since RTK was lost
+    /// (Hold the line when RTK is lost).</summary>
+    TractorFixNotUsed = 4,
+    /// <summary>More than <see cref="ImplementSectionPlacement.MaxDiffDeg"/> off the model's heading.</summary>
+    PastLimit = 5,
+    /// <summary>No fix of both receivers at the same instant in the last second (each with its own tractor fix): what is
+    /// left when none of the others is the cause.</summary>
+    NotRecent = 6,
 }

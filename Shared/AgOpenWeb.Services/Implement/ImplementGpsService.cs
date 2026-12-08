@@ -182,6 +182,14 @@ public sealed class ImplementGpsService : IDisposable
     private readonly ISectionControlService? _sectionControl;   // its work side's shift, for the place told (fork #654)
     private double _sectionsLastE = double.NaN, _sectionsLastN = double.NaN;
     private bool _sectionsFollowing;              // at the last step: for the log, which says each change
+    // why the newest fix of the implement's looked at was not followed (None: taken), for Network IO and the log
+    private ImplementSectionsWhy _sectionsWhy = ImplementSectionsWhy.None;
+    // a fix of the implement's looked at in this drain; the tractor receiver's time of the last step that had one; and
+    // none for 2 s of that time (the reason "not heard", by the receivers' own time, as the rest of the rule is)
+    private bool _sectionsSawFix;
+    private long _sectionsSeenMs;
+    private bool _sectionsSeen;
+    private bool _sectionsNotHeard = true;
     private volatile ImplementSectionsView _sectionsView = ImplementSectionsView.Off;
 
     /// <summary>A trusted slip needs the implement nearly behind the model's (degrees off its heading): further, the
@@ -448,6 +456,7 @@ public sealed class ImplementGpsService : IDisposable
     {
         bool shown = _sections.Following || _sections.HasTaken || !double.IsNaN(_sections.MeasuredDeg);
         _sections.ForgetMeasures();
+        ForgetSectionsWhy();
         if (shown) PublishSections(now);
     }
 
@@ -677,9 +686,17 @@ public sealed class ImplementGpsService : IDisposable
     /// corrections' age alone) and not held off its receiver (Hold the line when RTK is lost: the pin would be where the
     /// tractor is held, the implement's antenna where its receiver is). Moving or not, in work or not, in a turn or not:
     /// what is not a slope's slip is left out by <see cref="ImplementSectionPlacement.MaxDiffDeg"/>.</summary>
-    internal static bool SectionsTrusted(in ImplementGpsSample s) =>
-        s.Pose is not null && s.Paired && s.Fix.FixQuality == 4 && s.Tractor.FixQuality == 4 && !s.Tractor.OldCorrections
-        && Math.Abs(s.Tractor.RtkHoldM) <= 0.005;
+    internal static bool SectionsTrusted(in ImplementGpsSample s) => SectionsRefusal(s) == ImplementSectionsWhy.None;
+
+    /// <summary>Why <see cref="SectionsTrusted"/> refuses a fix (<see cref="ImplementSectionsWhy.None"/>: it does not), the
+    /// first of its tests that fails, for Network IO and the log (Sourcery on fork #654: one sentence was given for
+    /// every cause).</summary>
+    internal static ImplementSectionsWhy SectionsRefusal(in ImplementGpsSample s) =>
+        s.Pose is null ? ImplementSectionsWhy.NoPose
+        : s.Fix.FixQuality != 4 || s.Tractor.FixQuality != 4 ? ImplementSectionsWhy.NotRtkFixed
+        : s.Tractor.OldCorrections || Math.Abs(s.Tractor.RtkHoldM) > 0.005 ? ImplementSectionsWhy.TractorFixNotUsed
+        : !s.Paired ? ImplementSectionsWhy.NotRecent
+        : ImplementSectionsWhy.None;
 
     // Every fix the last drain solved that can be trusted, its heading against the model's, for the next step: aged by
     // the tractor receiver's time of the fix it was paired with, as the next step is by its own fix's.
@@ -690,8 +707,19 @@ public sealed class ImplementGpsService : IDisposable
     {
         if (!SectionsOn()) return;
         foreach (var s in _samples)
-            if (s.Number > _sectionsFromNumber && SectionsTrusted(s))
-                _sections.Take(s.Pose!.Value.HeadingDiffDeg, s.Tractor.TimeCentiseconds * 10L);
+        {
+            if (s.Number <= _sectionsFromNumber) continue;
+            _sectionsSawFix = true;
+            var why = SectionsRefusal(s);
+            if (why == ImplementSectionsWhy.None)
+            {
+                double diff = s.Pose!.Value.HeadingDiffDeg;
+                if (!_sections.Take(diff, s.Tractor.TimeCentiseconds * 10L))
+                    why = Math.Abs(diff) > ImplementSectionPlacement.MaxDiffDeg ? ImplementSectionsWhy.PastLimit
+                        : ImplementSectionsWhy.NotRecent;   // no receiver time, or a copy come too late
+            }
+            _sectionsWhy = why;   // the newest decides
+        }
     }
 
     /// <summary>Once per tractor fix (with the listener off too, so a turn eases back to the model's as the tractor
@@ -718,7 +746,12 @@ public sealed class ImplementGpsService : IDisposable
             _sectionsLastE = result.Easting; _sectionsLastN = result.Northing;
         }
         if (_sectionHeading == null) return;
-        _sections.Step(step, SectionsOn(), result.FixTimeCentiseconds * 10L);
+        long timeMs = result.FixTimeCentiseconds * 10L;
+        if (_sectionsSawFix && timeMs >= 0) { _sectionsSeenMs = timeMs; _sectionsSeen = true; }
+        _sectionsSawFix = false;
+        long sinceSeen = ImplementSectionPlacement.DayClockSince(timeMs, _sectionsSeenMs);
+        _sectionsNotHeard = !_sectionsSeen || timeMs < 0 || sinceSeen < 0 || sinceSeen > NotHeardMs;
+        _sections.Step(step, SectionsOn(), timeMs);
         PublishSections(now);
     }
 
@@ -733,6 +766,7 @@ public sealed class ImplementGpsService : IDisposable
         if (_sectionHeading == null) return;
         bool shown = _sections.DiffDeg != 0 || _sections.Following || !double.IsNaN(_sections.MeasuredDeg);
         _sections.Reset();
+        ForgetSectionsWhy();
         _sectionHeading.Forget();
         if (shown) PublishSections(Environment.TickCount64);
     }
@@ -759,7 +793,8 @@ public sealed class ImplementGpsService : IDisposable
         bool on = SectionsOn();
         double across = SectionsAcrossM(_configStore.Tool, diffDeg, WorkSideShift);
         bool following = on && _sections.Following;
-        _sectionsView = new ImplementSectionsView(on, following, diffDeg, across, now);
+        var why = SectionsWhyNow(on, following);
+        _sectionsView = new ImplementSectionsView(on, following, diffDeg, across, now, why);
         if (following == _sectionsFollowing) return;
         _sectionsFollowing = following;
         if (following)
@@ -767,9 +802,40 @@ public sealed class ImplementGpsService : IDisposable
                 _sections.MeasuredDeg);
         else
             _logger.LogInformation("[ImplementGps] Sections and painting back to the model ({Why})",
-                on ? "no fix of both receivers RTK fixed at the same instant, within 15 deg of the model, for 1 s"
-                : option ? "the tool is not a trailed one" : "the option is off");
+                on ? SectionsWhyText(why) : option ? "the tool is not a trailed one" : "the option is off");
     }
+
+    /// <summary>Why the implement's GPS is not followed now, with the option <paramref name="on"/> and not
+    /// <paramref name="following"/> (else none): the board not heard, else the newest fix's refusal, else no fix of both
+    /// receivers at the same instant in the last second (Sourcery on fork #654: Network IO gave the RTK sentence for
+    /// every cause).</summary>
+    private ImplementSectionsWhy SectionsWhyNow(bool on, bool following) =>
+        !on || following ? ImplementSectionsWhy.None
+        : _sectionsNotHeard ? ImplementSectionsWhy.NotHeard
+        : _sectionsWhy != ImplementSectionsWhy.None ? _sectionsWhy
+        : ImplementSectionsWhy.NotRecent;
+
+    // No fix of the implement's looked at for this long of the tractor receiver's time: "not heard", as the card's 2 s.
+    private const long NotHeardMs = 2000;
+
+    private void ForgetSectionsWhy()
+    {
+        _sectionsWhy = ImplementSectionsWhy.None;
+        _sectionsSawFix = false;
+        _sectionsSeen = false;
+        _sectionsNotHeard = true;
+    }
+
+    /// <summary>The log's words for a cause (the page has its own, translated, in <c>implGpsSectionsWhy</c>).</summary>
+    internal static string SectionsWhyText(ImplementSectionsWhy why) => why switch
+    {
+        ImplementSectionsWhy.NotHeard => "no position from the implement's GPS for 2 s",
+        ImplementSectionsWhy.NoPose => "no pose of the implement",
+        ImplementSectionsWhy.NotRtkFixed => "a receiver is not RTK fixed",
+        ImplementSectionsWhy.TractorFixNotUsed => "the tractor's fix is on old corrections or held since RTK was lost",
+        ImplementSectionsWhy.PastLimit => "more than 15 deg off the model",
+        _ => "no fix of both receivers at the same instant in the last second",
+    };
 
     // The 5 Hz look: the view published again when what it says of the option is not so any more, with no tractor fix
     // coming to do it (the receiver silent, GPS lost): the option or Implement GPS switched off, the tool's type changed.
@@ -778,7 +844,7 @@ public sealed class ImplementGpsService : IDisposable
         if (_sectionHeading == null) return;
         var v = _sectionsView;
         bool on = SectionsOn();
-        if (v.On != on || v.Following && !on) PublishSectionsView(now);
+        if (v.On != on || v.Following && !on || v.Why != SectionsWhyNow(on, v.Following)) PublishSectionsView(now);
     }
 
     /// <summary>Where the sections' middle goes against the model's when turned about the pin by

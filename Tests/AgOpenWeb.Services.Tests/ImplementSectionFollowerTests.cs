@@ -138,7 +138,7 @@ public class ImplementSectionFollowerTests
         var p = new ImplementSectionFollower();
         Assert.That(p.Take(2.0, -10), Is.False, "no time: not paired by the receiver's time");
         Drive(p, 1, 2.0, enabled: true);
-        Assume.That(p.DiffDeg, Is.EqualTo(2.0).Within(1e-9));
+        Assert.That(p.DiffDeg, Is.EqualTo(2.0).Within(1e-9), "followed before the fix with no time");
         p.Step(Step, true, -10);
         Assert.That(p.Following, Is.False, "a tractor fix with no time: no measure is fresh");
         Assert.That(p.DiffDeg, Is.EqualTo(1.7).Within(1e-9), "eased back as the tractor drives");
