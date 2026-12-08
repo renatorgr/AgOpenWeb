@@ -649,6 +649,31 @@ public class ImplementGpsSectionsTests
             "the tool made a fixed one");
     }
 
+    // Sourcery on fork #654 (its tenth review): another tool profile in use with the host loop not yet looked (its view
+    // less than 2 s old), Network IO still said the sections followed the implement's GPS, while the control tick puts
+    // them on the model's place for that profile.
+    [Test]
+    public void Another_tool_profile_before_the_host_loop_looks_Network_IO_says_they_do_not_follow()
+    {
+        string drill = _config.ActiveToolProfileName ?? "";
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assert.That(_service.SectionsViewAt(Environment.TickCount64) is { On: true, Following: true }, Is.True);
+
+        _config.ActiveToolProfileName = "Another drill";
+        Tick(9.8 - 2);
+        var v = _service.SectionsViewAt(Environment.TickCount64);
+        Assert.Multiple(() =>
+        {
+            Assert.That(v is { On: true, Following: false }, Is.True, "not followed: the tick places the model for it");
+            Assert.That(PlacedDeg, Is.EqualTo(0), "the tick put them on the model's place");
+            Assert.That(v.DiffDeg, Is.EqualTo(0), "and Network IO says so");
+        });
+
+        _config.ActiveToolProfileName = drill;
+        Assert.That(_service.SectionsViewAt(Environment.TickCount64) is { On: true, Following: true }, Is.True,
+            "the drill back in use: as the host loop last said");
+    }
+
     // Sourcery on fork #654 (its ninth review): a fix of the board come late (a second network link), older than one
     // already looked at, gave its own reason for the newest position, in the same drain or a later one.
     [Test]

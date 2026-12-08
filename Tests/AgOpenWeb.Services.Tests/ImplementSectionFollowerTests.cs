@@ -220,6 +220,43 @@ public class ImplementSectionFollowerTests
         Assert.That(p.Following, Is.True);
     }
 
+    // Sourcery on fork #654 (its tenth review): a fix heard twice (a copy by a second network link) within the second the
+    // receiver's own check of the fix before it does not reach was taken twice, and weighed twice in the mean.
+    [Test]
+    public void A_copy_of_a_fix_taken_is_not_counted_again_in_the_mean()
+    {
+        var p = new ImplementSectionFollower();
+        Assert.That(p.Take(1.0, 1100), Is.True);
+        Assert.That(p.Take(3.0, 1200), Is.True);
+        Assert.That(p.Take(3.0, 1200), Is.True, "the same instant again: in the measure already");
+        p.Step(0.1, enabled: true, 1200);
+        Assert.That(p.MeasuredDeg, Is.EqualTo(2.0).Within(1e-9), "each instant once: (1 + 3) / 2, not (1 + 3 + 3) / 3");
+
+        // the copy of a fix stepped before, come late within the second
+        Assert.That(p.Take(5.0, 1300), Is.True);
+        Assert.That(p.Take(1.0, 1100), Is.True, "the fix of 1.1 s again");
+        p.Step(0.1, enabled: true, 1300);
+        Assert.That(p.MeasuredDeg, Is.EqualTo(5.0).Within(1e-9), "not in this measure either");
+    }
+
+    // The instants taken are forgotten with a receiver's clock set back: its fixes from then on are new, whatever their time.
+    [Test]
+    public void After_a_receivers_clock_set_back_a_fix_at_a_time_taken_before_is_a_new_one()
+    {
+        var p = new ImplementSectionFollower();
+        p.Take(2.0, 60_000);
+        p.Step(0.1, enabled: true, 60_000);
+        p.Step(0.1, enabled: true, 58_000);   // the tractor's fix two seconds back: its clock was set back
+        for (long t = 58_100; t < 60_000; t += 100)
+        {
+            p.Take(2.0, t);
+            p.Step(0.1, enabled: true, t);
+        }
+        Assert.That(p.Take(4.0, 60_000), Is.True);
+        p.Step(0.1, enabled: true, 60_000);
+        Assert.That(p.MeasuredDeg, Is.EqualTo(4.0).Within(1e-9), "the clock's 60 s again is not a copy of the fix before it was set back");
+    }
+
     [Test]
     public void Taken_says_whether_a_measure_waits_for_the_next_step()
     {

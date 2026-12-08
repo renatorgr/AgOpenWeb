@@ -260,7 +260,10 @@ public sealed class ImplementGpsService : IDisposable
     /// tractor fix too (Sourcery on fork #654). Allocates only when what it says changes.</summary>
     /// <remarks>Whether the option is in use is read from the settings as they are then, as the host loop would publish
     /// it: the option or the tool's type changed and the host loop not yet looked, a view still fresh said On and
-    /// following (Sourcery on fork #654).</remarks>
+    /// following (Sourcery on fork #654). So is the tool profile in use: a view published for another one
+    /// (<see cref="ImplementSectionsView.IsFor"/>; a profile loaded, renamed or saved under another name, the host loop
+    /// not yet looked) is not following, as the tick puts the sections on the model's place for that profile's turn
+    /// (Sourcery's next review).</remarks>
     public ImplementSectionsView SectionsViewAt(long nowMs)
     {
         var v = _sectionsView;
@@ -268,7 +271,8 @@ public sealed class ImplementGpsService : IDisposable
         bool on = SectionsOn();
         double placedDeg = _sectionHeading.PlacedRad * 180.0 / Math.PI;
         double acrossM = SectionsAcrossM(_configStore.Tool, placedDeg, WorkSideShift);
-        return on && v.On && !v.IsStaleAt(nowMs) ? v.AtPlace(placedDeg, acrossM) : v.AsPlaced(on, placedDeg, acrossM);
+        return on && v.On && !v.IsStaleAt(nowMs) && v.IsFor(_configStore.ActiveToolProfileName)
+            ? v.AtPlace(placedDeg, acrossM) : v.AsPlaced(on, placedDeg, acrossM);
     }
 
     /// <summary>The turn the control tick gives the sections: the one registered in the container, the tick's too; null
@@ -895,7 +899,8 @@ public sealed class ImplementGpsService : IDisposable
         double across = SectionsAcrossM(_configStore.Tool, diffDeg, WorkSideShift);
         bool following = on && _sections.Following;
         var why = SectionsWhyNow(on, following);
-        _sectionsView = new ImplementSectionsView(on, following, diffDeg, across, now, why);
+        _sectionsView = new ImplementSectionsView(on, following, diffDeg, across, now, why,
+            _configStore.ActiveToolProfileName ?? "");
         if (following == _sectionsFollowing) return;
         _sectionsFollowing = following;
         if (following)

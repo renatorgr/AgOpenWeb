@@ -31,16 +31,29 @@ namespace AgOpenWeb.Services.Implement;
 /// most <see cref="ImplementSectionPlacement.RateDegPerM"/> for each metre driven (and no more than
 /// <see cref="ImplementSectionPlacement.RateStepM"/> metres' worth in one fix), so starting, ending and every change
 /// between fixes leave no step in the coverage, and nothing changes while the tractor stands. Plain numbers: no clock,
-/// no allocation.</para>
+/// no allocation after it is made.</para>
+///
+/// <para><b>Each instant once.</b> A trusted measure is of the implement's fix and the tractor's of the same instant, so its
+/// time is that fix's own: a second measure at a time already taken is the same fix again (a copy by a second network
+/// link, within the second the receiver's check of the fix before it does not reach) and is not added to the mean a
+/// second time, whether its first is still to be stepped or was stepped already (Sourcery on fork #654: counted again,
+/// the copy weighed twice in the mean).</para>
 /// </summary>
 public sealed class ImplementSectionFollower
 {
+    /// <summary>How many instants taken are remembered to know a copy by: more than the most fixes a receiver can give in
+    /// <see cref="ImplementSectionPlacement.FreshMs"/> (the receiver keeps 50 a second), and a measure older than the
+    /// newest by more than that is not taken anyway.</summary>
+    public const int InstantsKept = 64;
+
     private double _sumDeg;
     private int _count;
     private double _measuredDeg;
     private bool _hasMeasure;
     private long _measuredMs;
     private bool _hasTime;
+    private readonly long[] _instantsMs = new long[InstantsKept];
+    private int _instants, _nextInstant;
 
     /// <summary>The implement's heading against the model's as the sections and the coverage use it, degrees, + clockwise
     /// (to the right of the model's); 0 = the model's.</summary>
@@ -58,7 +71,8 @@ public sealed class ImplementSectionFollower
     /// <summary>A trusted measure of the implement's heading against the model's (degrees, + clockwise), paired with the
     /// tractor's fix of <paramref name="timeMs"/> (the receiver's time of day, ms). Not a number, larger than
     /// <see cref="ImplementSectionPlacement.MaxDiffDeg"/> either way, or with no time, is not taken.</summary>
-    /// <returns>It was taken.</returns>
+    /// <returns>It is in the measure: taken now, or the same instant was taken before (a copy of that fix, not counted
+    /// again: see the class's <i>Each instant once</i>).</returns>
     /// <remarks>The measure's time is the newest taken: a fix that came late (heard by a second link, its tractor fix
     /// waited for) is in the mean but does not make the measure older than one taken before it (Sourcery on fork #654).
     /// One more than <see cref="ImplementSectionPlacement.FreshMs"/> older than the newest is not taken: it could never
@@ -69,16 +83,27 @@ public sealed class ImplementSectionFollower
     {
         if (!double.IsFinite(diffDeg) || Math.Abs(diffDeg) > ImplementSectionPlacement.MaxDiffDeg || timeMs < 0)
             return false;
+        if (TakenBefore(timeMs)) return true;
         long since = ImplementSectionPlacement.DayClockSince(timeMs, _measuredMs);
         if (_hasTime && since < -ImplementSectionPlacement.FreshMs) return false;
         _sumDeg += diffDeg;
         _count++;
+        _instantsMs[_nextInstant] = timeMs;
+        _nextInstant = (_nextInstant + 1) % InstantsKept;
+        if (_instants < InstantsKept) _instants++;
         if (!_hasTime || since >= 0)
         {
             _measuredMs = timeMs;
             _hasTime = true;
         }
         return true;
+    }
+
+    private bool TakenBefore(long timeMs)
+    {
+        for (int i = 0; i < _instants; i++)
+            if (_instantsMs[i] == timeMs) return true;
+        return false;
     }
 
     /// <summary>Once per tractor fix: the measures taken since the last step become the one followed, and the heading used
@@ -91,7 +116,8 @@ public sealed class ImplementSectionFollower
     /// fresh.</param>
     /// <remarks>A tractor fix more than <see cref="ImplementSectionPlacement.FreshMs"/> before the measure's time is its
     /// receiver's clock set back: the measure's time is forgotten, so the next measure taken sets it (one fix is not
-    /// followed). A copy come late is never this: <see cref="Take"/> leaves it out.</remarks>
+    /// followed), and so are the instants taken (a fix of the clock as it is now is never a copy of one of those). A copy
+    /// come late is never this: <see cref="Take"/> leaves it out.</remarks>
     public void Step(double stepM, bool enabled, long timeMs)
     {
         if (_count > 0)
@@ -107,6 +133,7 @@ public sealed class ImplementSectionFollower
         {
             _hasTime = false;
             _measuredMs = 0;
+            ForgetInstants();
         }
         Following = enabled && _hasMeasure && _hasTime && timeMs >= 0 && age >= 0
             && age <= ImplementSectionPlacement.FreshMs;
@@ -137,5 +164,12 @@ public sealed class ImplementSectionFollower
         _measuredMs = 0;
         _hasTime = false;
         Following = false;
+        ForgetInstants();
+    }
+
+    private void ForgetInstants()
+    {
+        _instants = 0;
+        _nextInstant = 0;
     }
 }

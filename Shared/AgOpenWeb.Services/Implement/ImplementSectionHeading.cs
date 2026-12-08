@@ -195,9 +195,18 @@ public sealed class ImplementSectionHeading
 /// <param name="AtMs">When the host loop published it (<see cref="System.Environment.TickCount64"/>).</param>
 /// <param name="Why">With the option on and its GPS not followed, why (<see cref="ImplementSectionsWhy"/>); otherwise
 /// <see cref="ImplementSectionsWhy.None"/>.</param>
+/// <param name="Tool">The tool profile in use when the host loop published it (<see cref="ConfigurationStore.ActiveToolProfileName"/>),
+/// whose turn it handed the control tick; null: none named. Read through <c>ImplementGpsService.SectionsViewAt</c>, a view
+/// of another profile than the one in use is not following: the tick places the sections on the model's place for it
+/// (Sourcery on fork #654).</param>
 public sealed record ImplementSectionsView(bool On, bool Following, double DiffDeg, double AcrossM, long AtMs,
-    ImplementSectionsWhy Why = ImplementSectionsWhy.None)
+    ImplementSectionsWhy Why = ImplementSectionsWhy.None, string? Tool = null)
 {
+    /// <summary>It was published for the tool profile <paramref name="toolInUse"/> (null and "" are the same: none named),
+    /// as the control tick compares a turn's (ordinal).</summary>
+    public bool IsFor(string? toolInUse) =>
+        string.Equals(Tool ?? "", toolInUse ?? "", StringComparison.Ordinal);
+
     public static readonly ImplementSectionsView Off = new(false, false, 0, 0, 0);
 
     /// <summary>The host loop has not published it again for <see cref="ImplementSectionHeading.StaleMs"/> (held up): the
