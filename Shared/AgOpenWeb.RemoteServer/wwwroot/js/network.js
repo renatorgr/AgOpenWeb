@@ -305,6 +305,38 @@ function renderImplementGps(s) {
   const steer = document.getElementById('nio-impl-steer');
   if (document.activeElement !== steer) steer.checked = !!g.steerOn;
   document.getElementById('nio-impl-shift').textContent = implGpsShiftLine(g);
+  const sections = document.getElementById('nio-impl-sections');
+  // the option as ticked (and saved), not whether it is in use: with a fixed tool it is kept and not used, and the box
+  // must still show it, and untick it
+  if (document.activeElement !== sections) sections.checked = !!g.sectionsSet;
+  document.getElementById('nio-impl-sections-line').textContent = implGpsSectionsLine(g);
+}
+// Where the sections and the painted area are placed: by the implement's own GPS, going back to the model's place, or the
+// model's (with the option on, why: the host's ImplementSectionsWhy)
+function implGpsSectionsLine(g) {
+  const cm = Math.round(Math.abs(g.sectionsAcross || 0) * 100);
+  const side = cm === 0 ? tr('on the model') : g.sectionsAcross > 0 ? tr('{n} cm right of the model', { n: cm })
+    : tr('{n} cm left of the model', { n: cm });
+  if (g.sectionsByGps) return tr('Sections and painting by its GPS: {side}', { side });
+  // ticked and kept, and not used: only a trailed implement turns about the pin
+  if (g.sectionsSet && !g.sectionsOn && !g.trailed && cm === 0) return tr('Not used: the tool is not a trailed one');
+  const why = g.sectionsOn ? implGpsSectionsWhy(g.sectionsWhy) : '';
+  if (cm > 0) return why ? tr('Sections going back to the model\'s place: {side}; {why}', { side, why })
+    : tr('Sections going back to the model\'s place: {side}', { side });
+  return why ? tr('Sections and painting by the model: {why}', { why }) : '';
+}
+// Why its GPS is not followed (ImplementSectionsWhy): 1 not heard, 2 no pose (its own line above says why), 3 a receiver
+// not RTK fixed, 4 the tractor's fix on old corrections or held since RTK was lost, 5 past 15°, else no fix of both
+// receivers at the same instant in the last second
+function implGpsSectionsWhy(why) {
+  switch (why) {
+    case 1: return tr('no position from its GPS for 2 s');
+    case 2: return tr('no pose of the implement');
+    case 3: return tr('a receiver is not RTK fixed');
+    case 4: return tr('the tractor\'s fix is on old corrections or held since RTK was lost');
+    case 5: return tr('more than 15° off the model');
+    default: return tr('no fix of both receivers at the same instant in the last second');
+  }
 }
 // The tractor's line moved for the implement's slip (+ right of the way driven): what it is now, or with the option
 // off what it would be

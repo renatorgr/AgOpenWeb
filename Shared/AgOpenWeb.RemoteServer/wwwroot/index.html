@@ -1091,6 +1091,12 @@
       </label>
       <div class="sa-hint">The slip is averaged over the last 10 m driven, only in work (its WORK input), with both receivers RTK fixed, on a pass. The line moves at most 2 cm a metre and goes back to its pass at each U-turn. Check the antenna's measures and Zero roll first.</div>
       <div class="sa-hint" id="nio-impl-shift"></div>
+      <label class="nio-bcrow" title="On a slope a trailed implement slides downhill of the model. The sections are switched and the area painted where its own GPS puts it.">
+        <input type="checkbox" class="nio-chk" id="nio-impl-sections" data-key="conn.implementGpsSections">
+        <span class="nio-mod">Sections and painting where it really is</span>
+      </label>
+      <div class="sa-hint">Placed by its own GPS, turned about the pin from the model, while both receivers are RTK fixed at the same instant. Without that for 1 s, or more than 15° off the model, the model's place is used again, eased as the tractor drives. Check the antenna's measures and the roll zero first.</div>
+      <div class="sa-hint" id="nio-impl-sections-line"></div>
     </div>
   </div>
   <!-- The implement's roll zero by turning round (fork only): a sub-panel of Network IO, opened from Implement GPS, with no

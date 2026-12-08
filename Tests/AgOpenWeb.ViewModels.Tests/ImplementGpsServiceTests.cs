@@ -42,10 +42,25 @@ public class ImplementGpsServiceTests
         Directory.CreateDirectory(_dataRoot);
         Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, _dataRoot);   // the day's file: not in the developer's own folder
         _config = new ConfigurationStore();   // its own: nothing here reads the static one
+        _plane = null;   // one fixture for every test: each service starts with none
         _timers = new List<ManualUiTimer>();
         _service = new ImplementGpsService(_config, new InlineUiDispatcher(),
             new RecordingTimerFactory(_timers), NullLogger<ImplementGpsService>.Instance);
     }
+
+    // The plane last pushed to the service, as the view model pushes the field's: the pipeline names the plane each
+    // cycle's metres are in, and the service leaves out a cycle of another plane, one that names none too.
+    private LocalPlane? _plane;
+
+    private void SetPlane(LocalPlane? plane)
+    {
+        _plane = plane;
+        _service.SetLocalPlane(plane);
+    }
+
+    // A tractor fix as the pipeline gives it: in the plane pushed last (the real cycle is held to naming it by
+    // CycleInputsTests.A_cycles_result_names_the_plane_its_metres_are_in_a_plane_pushed_while_it_runs_too).
+    private void Cycle(GpsCycleResult result) => _service.OnCycle(result with { Plane = _plane });
 
     [TearDown]
     public void TearDown()
@@ -88,7 +103,7 @@ public class ImplementGpsServiceTests
     {
         _config.Connections.ImplementGpsWorkSwitch = true;   // the option alone, Implement GPS off: not in force
         _service.StatusTick();
-        _service.OnCycle(new GpsCycleResult());
+        Cycle(new GpsCycleResult());
 
         Assert.That(_service.View, Is.SameAs(ImplementGpsView.Off));
         Assert.That(_service.OwnsWorkSwitch, Is.False);
@@ -164,7 +179,7 @@ public class ImplementGpsServiceTests
         Assume.That(_service.View.Listening, Is.True, _service.View.Error);
 
         // no plane pushed yet (no field, no first fix): heard, with nothing to draw
-        _service.OnCycle(TractorFix(0));
+        Cycle(TractorFix(0));
         BoardFix(0);
         _service.StatusTick();
         Assert.That(_service.View.Heard, Is.True);
@@ -172,8 +187,8 @@ public class ImplementGpsServiceTests
         Assert.That(_service.View.Why, Is.EqualTo("no_plane"));
 
         // the view model pushes the field's plane: the next pair of fixes is solved on it
-        _service.SetLocalPlane(PlaneAtTheAntenna());
-        _service.OnCycle(TractorFix(1));
+        SetPlane(PlaneAtTheAntenna());
+        Cycle(TractorFix(1));
         BoardFix(1);
         _service.StatusTick();
         Assert.That(_service.View.HasPose, Is.True, _service.View.Why);
@@ -181,7 +196,7 @@ public class ImplementGpsServiceTests
         Assert.That(_service.View.AntennaAcrossM, Is.EqualTo(0).Within(0.01), "the antenna is on the model's centre line here");
 
         // another field: its plane is another one, and the tractor's fixes kept are in the old one's metres
-        _service.SetLocalPlane(PlaneAtTheAntenna());
+        SetPlane(PlaneAtTheAntenna());
         BoardFix(2, agoMs: ImplementGpsTracker.HoldMs + 100);   // it has waited for its tractor fix long enough
         _service.StatusTick();
         Assert.That(_service.View.HasPose, Is.False, "not put beside a tractor fix of the old plane");
@@ -189,9 +204,9 @@ public class ImplementGpsServiceTests
 
         // the same plane pushed again (a property raised twice) forgets nothing
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
-        _service.OnCycle(TractorFix(3));
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
+        Cycle(TractorFix(3));
+        SetPlane(plane);
         BoardFix(3);
         _service.StatusTick();
         Assert.That(_service.View.HasPose, Is.True, _service.View.Why);
@@ -207,10 +222,10 @@ public class ImplementGpsServiceTests
         _config.Connections.ImplementGpsEnabled = true;
         _service.StatusTick();
         Assume.That(_service.View.Listening, Is.True, _service.View.Error);
-        _service.SetLocalPlane(PlaneAtTheAntenna());
+        SetPlane(PlaneAtTheAntenna());
 
         // the fix checks turned it down (its corrections older than Max differential age), the app steers by it
-        _service.OnCycle(TractorFix(0) with { GpsValid = false, DifferentialAge = 12.0 });
+        Cycle(TractorFix(0) with { GpsValid = false, DifferentialAge = 12.0 });
         BoardFix(0);
         _service.StatusTick();
         Assert.That(_service.View.HasPose, Is.True, _service.View.Why);
@@ -218,7 +233,7 @@ public class ImplementGpsServiceTests
 
         // a cycle with no position at all is still not a tractor fix: half a second on, the board's fix has only
         // the one above beside it, too far off for a pose
-        _service.OnCycle(TractorFix(5) with { GpsValid = false, FixQuality = 0 });
+        Cycle(TractorFix(5) with { GpsValid = false, FixQuality = 0 });
         BoardFix(5, agoMs: ImplementGpsTracker.HoldMs + 100);
         _service.StatusTick();
         Assert.That(_service.View.HasPose, Is.False);
@@ -239,10 +254,10 @@ public class ImplementGpsServiceTests
         _config.Connections.ImplementGpsEnabled = true;
         _service.StatusTick();
         Assume.That(_service.View.Listening, Is.True, _service.View.Error);
-        _service.SetLocalPlane(PlaneAtTheAntenna());
+        SetPlane(PlaneAtTheAntenna());
         for (int t = 0; t < 3; t++)
         {
-            _service.OnCycle(TractorFix(t));
+            Cycle(TractorFix(t));
             BoardFix(t);
             _service.StatusTick();
         }
@@ -276,14 +291,14 @@ public class ImplementGpsServiceTests
         _config.Connections.ImplementGpsEnabled = true;
         _service.StatusTick();
         Assume.That(_service.View.Listening, Is.True, _service.View.Error);
-        _service.SetLocalPlane(PlaneAtTheAntenna());
+        SetPlane(PlaneAtTheAntenna());
         for (int t = 0; t < 2; t++)
         {
-            _service.OnCycle(TractorFix(t));
+            Cycle(TractorFix(t));
             BoardFix(t);
             _service.StatusTick();
         }
-        _service.OnCycle(TractorFix(2));
+        Cycle(TractorFix(2));
         BoardFix(2);   // heard, its tractor fix there, no look since
 
         var lines = _service.RecentCsv()!.TrimEnd('\n').Split('\n');
@@ -302,11 +317,11 @@ public class ImplementGpsServiceTests
         _config.Connections.ImplementGpsEnabled = true;
         _service.StatusTick();
         Assume.That(_service.View.Listening, Is.True, _service.View.Error);
-        _service.SetLocalPlane(PlaneAtTheAntenna());
+        SetPlane(PlaneAtTheAntenna());
 
         // on a line: the cycle says so with HasGuidance (the snapshot's IsGuidanceActive is never set by the cycle), and
         // the distance is to the pass; the pass as named, without the label's arrow (Sourcery on fork #477)
-        _service.OnCycle(TractorFix(0) with
+        Cycle(TractorFix(0) with
         {
             Guidance = new GuidanceSnapshot
             {
@@ -316,21 +331,21 @@ public class ImplementGpsServiceTests
         BoardFix(0);
         _service.StatusTick();
         // a U-turn (a way onto a line, contour, a recorded route): the distance is to its own path, so no pass beside it
-        _service.OnCycle(TractorFix(5) with
+        Cycle(TractorFix(5) with
         {
             Guidance = new GuidanceSnapshot { HasGuidance = true, CrossTrackError = 0.789, HowManyPathsAway = 3, CurrentLineLabel = "↓4R" },
         });
         BoardFix(5);
         _service.StatusTick();
         // AutoSteer off: the light bar's distance to the pass shown, and that pass
-        _service.OnCycle(TractorFix(10) with
+        Cycle(TractorFix(10) with
         {
             Guidance = new GuidanceSnapshot { HasGuidance = false, XteToPass = true, CrossTrackError = -0.5, HowManyPathsAway = -2 },
         });
         BoardFix(10);
         _service.StatusTick();
         // no line: both columns empty
-        _service.OnCycle(TractorFix(15) with
+        Cycle(TractorFix(15) with
         {
             Guidance = new GuidanceSnapshot { HasGuidance = false, CrossTrackError = 0.456, CurrentLineLabel = "↑4R" },
         });
@@ -373,18 +388,18 @@ public class ImplementGpsServiceTests
         _config.Connections.ImplementGpsEnabled = true;
         _service.StatusTick();
         Assume.That(_service.View.Listening, Is.True, _service.View.Error);
-        _service.SetLocalPlane(PlaneAtTheAntenna());
+        SetPlane(PlaneAtTheAntenna());
 
-        _service.OnCycle(TractorFix(0));                                                        // taken
+        Cycle(TractorFix(0));                                                        // taken
         BoardFix(0);
         _service.StatusTick();
-        _service.OnCycle(TractorFix(10) with { GpsValid = false, Hdop = 0.8, DifferentialAge = 12 });  // old corrections
+        Cycle(TractorFix(10) with { GpsValid = false, Hdop = 0.8, DifferentialAge = 12 });  // old corrections
         BoardFix(10);
         _service.StatusTick();
-        _service.OnCycle(TractorFix(20) with { GpsValid = false, Hdop = 9, DifferentialAge = 1 });     // its HDOP
+        Cycle(TractorFix(20) with { GpsValid = false, Hdop = 9, DifferentialAge = 1 });     // its HDOP
         BoardFix(20, agoMs: 1000);   // past the wait for its own tractor fix
         _service.StatusTick();
-        _service.OnCycle(TractorFix(30) with { GpsValid = false, Hdop = 9, DifferentialAge = 12 });    // both
+        Cycle(TractorFix(30) with { GpsValid = false, Hdop = 9, DifferentialAge = 12 });    // both
         BoardFix(30, agoMs: 1000);
         _service.StatusTick();
         Assert.That(_service.StopAndWaitForTheFile(TimeSpan.FromSeconds(30)), Is.True, "the file written and closed");
@@ -412,7 +427,7 @@ public class ImplementGpsServiceTests
         ADrillOnAPass(steer: false);
         _config.Connections.MaxDifferentialAge = 5;
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
 
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08, f => f with { GpsValid = false, DifferentialAge = 12 });
 
@@ -466,7 +481,7 @@ public class ImplementGpsServiceTests
         string work = "W1")
     {
         var fix = OnThePass(tenths);
-        _service.OnCycle(cycle == null ? fix : cycle(fix));
+        Cycle(cycle == null ? fix : cycle(fix));
         HearTheBoard(plane, tenths, slipM, work);
         _service.StatusTick();
     }
@@ -505,7 +520,7 @@ public class ImplementGpsServiceTests
     {
         ADrillOnAPass(steer: true);
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
 
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08);   // 40 m
 
@@ -547,7 +562,7 @@ public class ImplementGpsServiceTests
     {
         ADrillOnAPass(steer: true);
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08);
         Assume.That(_service.View.LineShiftM, Is.EqualTo(0.08).Within(0.005));
 
@@ -570,7 +585,7 @@ public class ImplementGpsServiceTests
     {
         ADrillOnAPass(steer: true);
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08);
         Assume.That(_pushed[^1], Is.EqualTo(0.08).Within(0.005));
 
@@ -602,7 +617,7 @@ public class ImplementGpsServiceTests
     {
         ADrillOnAPass(steer: true);
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08);
         Assume.That(_pushed[^1], Is.EqualTo(0.08).Within(0.005));
         Assert.That(_pushedFor, Is.All.EqualTo((NorthLine, 0, true)), "every step of the shift names pass 0, A to B");
@@ -635,7 +650,7 @@ public class ImplementGpsServiceTests
     {
         ADrillOnAPass(steer: true);
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
         // 20 m with the drill lifted: nothing measured, no line moved
         for (int t = 0; t < 100; t++) Drive(plane, t, slipM: -0.08, work: "W0");
         Assume.That(_service.View.LineShiftM, Is.EqualTo(0));
@@ -645,14 +660,14 @@ public class ImplementGpsServiceTests
         _config.Connections.ImplementGpsEnabled = false;
         _service.StatusTick();
         Assume.That(_service.View.Listening, Is.False);
-        for (int t = 100; t < 120; t++) _service.OnCycle(OnThePass(t));
+        for (int t = 100; t < 120; t++) Cycle(OnThePass(t));
 
         // on again with the drill lowered, and the board's fix is heard before the tractor's of the same instant, 8 cm left
         _config.Connections.ImplementGpsEnabled = true;
         _service.StatusTick();
         Assume.That(_service.View.Listening, Is.True, _service.View.Error);
         HearTheBoard(plane, 120, slipM: -0.08);
-        _service.OnCycle(OnThePass(120));
+        Cycle(OnThePass(120));
         _service.StatusTick();
 
         Assert.Multiple(() =>
@@ -671,7 +686,7 @@ public class ImplementGpsServiceTests
     {
         ADrillOnAPass(steer: true);
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08);
         Assume.That(_pushed[^1], Is.EqualTo(0.08).Within(0.005));
 
@@ -702,7 +717,7 @@ public class ImplementGpsServiceTests
     {
         ADrillOnAPass(steer: true);
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08);
         Assume.That(_pushed[^1], Is.EqualTo(0.08).Within(0.005));
 
@@ -717,7 +732,7 @@ public class ImplementGpsServiceTests
     {
         ADrillOnAPass(steer: false);
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
 
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08);
         Assert.That(_service.StopAndWaitForTheFile(TimeSpan.FromSeconds(30)), Is.True, "the file written and closed");
@@ -746,7 +761,7 @@ public class ImplementGpsServiceTests
     {
         ADrillOnAPass(steer: true);
         var plane = PlaneAtTheAntenna();
-        _service.SetLocalPlane(plane);
+        SetPlane(plane);
 
         for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08, work: "W0");
 

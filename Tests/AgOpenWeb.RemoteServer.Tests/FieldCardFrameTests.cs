@@ -56,8 +56,9 @@ public class FieldCardFrameTests
     private static byte[] Status(FieldDataDto? card) => WireCodec.EncodeStatus(Base with { FieldData = card });
 
     /// <summary>What the tail holds after the two times: the implement's roll zero by turning round (u8, f32, f32) and its
-    /// card's live checks, turn and spot (u8, f32, f32, f32; <c>ImplementRollTurnZeroFrameTests</c>).</summary>
-    private const int AfterTimes = 9 + 13;
+    /// card's live checks, turn and spot (u8, f32, f32, f32; <c>ImplementRollTurnZeroFrameTests</c>), then where its sections
+    /// are placed (u8, f32; <c>ImplementSectionsFrameTests</c>).</summary>
+    private const int AfterTimes = 9 + 13 + 5;
 
     private static int[] Differing(byte[] a, byte[] b)
     {
@@ -164,8 +165,9 @@ public class FieldCardFrameTests
                 "w.Write(fd?.WorkSeconds ?? double.NaN);\n        w.Write(fd?.SectionsOnSeconds ?? double.NaN);"),
             "the two times, one after the other");
         string afterTimes = status[(status.IndexOf("w.Write(fd?.SectionsOnSeconds", StringComparison.Ordinal))..];
-        Assert.That(Regex.Matches(afterTimes, @"w\.Write\(").Count, Is.EqualTo(1 + 3 + 4),
-            "after them only the implement's roll zero by turning round and its card (ImplementRollTurnZeroFrameTests)");
+        Assert.That(Regex.Matches(afterTimes, @"w\.Write\(").Count, Is.EqualTo(1 + 3 + 4 + 2),
+            "after them only the implement's roll zero by turning round and its card (ImplementRollTurnZeroFrameTests) and "
+            + "where its sections are placed (ImplementSectionsFrameTests)");
 
         var config = codec[codec.IndexOf("public static byte[] EncodeConfig(", StringComparison.Ordinal)..];
         config = config[..config.IndexOf("return ms.ToArray();", StringComparison.Ordinal)].TrimEnd();

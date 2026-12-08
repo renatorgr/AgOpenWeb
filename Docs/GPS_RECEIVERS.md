@@ -18,7 +18,7 @@ The app listens on three UDP ports:
 | 9999 | The module port: everything an AiO board sends, and a receiver with its own network port |
 | 2211 | GPS1 (Ace's convention), for a bridge that keeps two receivers apart |
 | 2222 | GPS2 |
-| 9990 | Fork only, when switched on: a GPS on a trailed implement ([below](#a-gps-on-a-trailed-implement-fork-only)); steers only by moving the line a little, when that option is on |
+| 9990 | Fork only, when switched on: a GPS on a trailed implement ([below](#a-gps-on-a-trailed-implement-fork-only)); steers only by moving the line a little, and places the sections where it really is, each when its option is on |
 
 The System Data card (Network IO → GPS → More) names the source as `address · port`.
 
@@ -116,9 +116,9 @@ trailed drill slides downhill, and the model cannot know. A second GPS on the im
 
 **What it does, and does not.** With Network IO › *Implement GPS* on, the app listens on **UDP 9990**, draws the real
 implement beside the model's (a dashed magenta line where it works, its centre line to the pin, a dot for the antenna)
-and writes every fix to a file. It changes nothing else: sections, coverage and turns still use the model. Two things
-more only when asked: the board's WORK input as the work switch, and the tractor's line moved so the implement works
-on the pass (both below).
+and writes every fix to a file. It changes nothing else: sections, coverage and turns still use the model. Three things
+more only when asked: the board's WORK input as the work switch, the tractor's line moved so the implement works on the
+pass, and the sections and the painted area placed where the implement really is (all below).
 
 **The sender.** An AiO board on the implement, on the tractor's network cable, set to *Settings › Module role ›
 Implement* (renatorgr/Boards, firmware README "Implement mode"): one `$PANDA` (F9P / X20P) or `$PAOGI` (UM982, dual F9P)
@@ -202,9 +202,21 @@ so it does when *Implement GPS* is switched off. Another tool that is not traili
 another tool profile, trailed too: each implement starts from its own measures. The pass, the map and the U-turns are not moved: only the line steered. The option can be switched with
 AutoSteer on: the line eases across. Network IO says how far the line is moved now, and the file has two more columns,
 `line_would_cm` (how far it would be moved, with the option off too, so a day's work shows what it would have done) and
-`line_shift_cm` (how far it was moved). The coverage still follows the model. Before using it, check the measures:
+`line_shift_cm` (how far it was moved). The coverage follows the model unless the next option is on. Before using it,
+check the measures:
 with the implement on flat ground and driven straight both ways, Network IO should read about 0 across; a constant
 reading there is a measure to put right (*Antenna right of centre*, *Zero roll*, Tool › Offset), not a slope.
+
+**Sections and painting where it really is.** *Sections and painting where it really is* (Network IO › Implement GPS,
+off by default) switches the sections and paints the area where the implement's own GPS puts it, not where the model
+puts it: the model's working line turned about the drawbar pin by the angle between the real implement and the model.
+It follows the implement's GPS only while both receivers are RTK fixed at the same instant and the implement is within
+15° of the model; without that for 1 s it goes back to the model's place. It moves at most 3° for each metre driven, so
+starting, stopping and every change leave no step in the painted area, and nothing moves while the tractor stands
+(under 0.2 m/s, so a receiver's noise moves nothing).
+The steering, the U-turns, the map's implement and the line are not moved. Network IO says whether the sections follow
+the implement's GPS and how far right or left of the model that puts them (the tool's side offset counted). Check the measures first, as for the line
+above: a wrong *Antenna right of centre* or roll zero moves the painted area by as much.
 
 A day's file begun by a build with other columns is left as it is: the rows go to `ImplementGps_yyyy-MM-dd_2.csv`.
 

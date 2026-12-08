@@ -102,6 +102,14 @@ public record GpsCycleResult
     public LocalPlane? FirstFixLocalPlane { get; init; }
 
     /// <summary>
+    /// The plane this fix's metres are in (the one committed, the first fix's or the re-anchored one; null with none).
+    /// A cycle that started before another field's plane was pushed finishes in the last one's metres, and its result
+    /// reaches the host loop after the push: a reader that keeps positions across fixes leaves out a result of another
+    /// plane than its own (fork only: the implement's GPS, Sourcery on fork #654).
+    /// </summary>
+    public LocalPlane? Plane { get; init; }
+
+    /// <summary>
     /// Non-null on the single cycle where the cycle worker re-anchors the
     /// temporary local plane because the live GPS source has moved beyond
     /// the configured threshold from the existing origin (no field loaded).

@@ -1461,6 +1461,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             Altitude = pos.Altitude,
             Easting = driftedEasting,
             Northing = driftedNorthing,
+            Plane = headingPlane, // the plane those metres are in (fork only)
             Heading = pos.Heading,
             Speed = pos.Speed,
             RollDegrees = _poseStep.Roll,

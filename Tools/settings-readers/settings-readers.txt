@@ -683,6 +683,8 @@ conn.implementGpsAntennaRight
 conn.implementGpsEnabled
   writes   ConnectionConfig.ImplementGpsEnabled
   app      ImplementGpsService.OwnsWorkSwitch
+  app      ImplementGpsService.PublishSectionsView
+  app      ImplementGpsService.SectionsOn
   app      ImplementGpsService.StepLineShift
   app      ImplementGpsService.SyncListener
   save     ConfigurationService
@@ -702,6 +704,13 @@ conn.implementGpsRollZero
   app      ImplementGpsService.RollZeroTurn
   app      ImplementGpsService.StopTurnIfItsSettingsChanged
   app      ImplementGpsService.TellTurnZero
+  save     ConfigurationService
+
+conn.implementGpsSections
+  writes   ConnectionConfig.ImplementGpsSections
+  app      ImplementGpsService.PublishSectionsView
+  app      ImplementGpsService.PublishView
+  app      ImplementGpsService.SectionsOn
   save     ConfigurationService
 
 conn.implementGpsSteer
@@ -1765,6 +1774,8 @@ tool.offset
   app      GuidanceStep.Run
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
+  app      ImplementGpsService (initializer)
+  app      ImplementGpsService.SectionsAcrossM
   app      ImplementWorkSide.Shift
   app      JobRig.From
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
@@ -1805,6 +1816,8 @@ tool.offsetSide
   app      GuidanceStep.Run
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
+  app      ImplementGpsService (initializer)
+  app      ImplementGpsService.SectionsAcrossM
   app      ImplementWorkSide.Shift
   app      JobRig.From
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)

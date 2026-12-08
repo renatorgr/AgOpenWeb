@@ -50,6 +50,9 @@ public class ImplementRollTurnZeroFrameTests
 
     private static byte[] Frame(ImplementGpsDto? g) => WireCodec.EncodeStatus(Base() with { ImplementGps = g });
 
+    // what the frame's tail has after them: where the sections are placed (u8, f32; ImplementSectionsFrameTests)
+    private const int After = 5;
+
     // the live part: every check met, turned 177.6° (2.4° left of turned round), 0.12 m right and 1.5 m back of the first spot
     private static readonly ImplementGpsDto Live = Heard with
     {
@@ -57,11 +60,11 @@ public class ImplementRollTurnZeroFrameTests
     };
 
     [Test]
-    public void Its_step_first_way_and_seconds_left_then_its_card_s_checks_turn_and_spot_end_the_Status_frame()
+    public void Its_step_first_way_and_seconds_left_then_its_card_s_checks_turn_and_spot_are_in_the_Status_frame_s_tail()
     {
         byte[] idle = Frame(Heard), waiting = Frame(Heard with { TurnStep = 2, TurnFirstDeg = 3.31, TurnSecondsLeft = 0 }),
             measuring = Frame(Heard with { TurnStep = 3, TurnFirstDeg = 3.31, TurnSecondsLeft = 6.5 }), live = Frame(Live);
-        int at = idle.Length - 22, card = idle.Length - 13;
+        int at = idle.Length - 22 - After, card = idle.Length - 13 - After;
 
         Assert.Multiple(() =>
         {
@@ -87,7 +90,7 @@ public class ImplementRollTurnZeroFrameTests
     public void With_Implement_GPS_off_they_are_written_as_not_started()
     {
         byte[] off = Frame(null);
-        int at = off.Length - 22, card = off.Length - 13;
+        int at = off.Length - 22 - After, card = off.Length - 13 - After;
         Assert.Multiple(() =>
         {
             Assert.That(off[at], Is.EqualTo(0));
@@ -107,9 +110,9 @@ public class ImplementRollTurnZeroFrameTests
         Assert.Multiple(() =>
         {
             Assert.That(RunTransport(frame), Is.EqualTo("step=3 first=3.31 left=6.5 checks=127 off=-2.40 across=0.12 along=-1.50 roll=3.30|"));
-            Assert.That(RunTransport(frame[..^13]), Is.EqualTo("step=3 first=3.31 left=6.5 checks=0 off=NaN across=NaN along=NaN roll=3.30|"),
+            Assert.That(RunTransport(frame[..^(13 + After)]), Is.EqualTo("step=3 first=3.31 left=6.5 checks=0 off=NaN across=NaN along=NaN roll=3.30|"),
                 "a host from before the card: the step read, no checks and no turn");
-            Assert.That(RunTransport(frame[..^22]), Is.EqualTo("step=0 first=NaN left=0 checks=0 off=NaN across=NaN along=NaN roll=3.30|"),
+            Assert.That(RunTransport(frame[..^(22 + After)]), Is.EqualTo("step=0 first=NaN left=0 checks=0 off=NaN across=NaN along=NaN roll=3.30|"),
                 "a host from before them all: not started, and the rest of the frame read as before");
             Assert.That(RunTransport(Frame(null)), Is.EqualTo("off|"), "Implement GPS off: nothing to put them on");
         });
