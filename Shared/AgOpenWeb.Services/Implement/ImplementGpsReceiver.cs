@@ -36,7 +36,8 @@ public sealed class ImplementGpsReceiver : IDisposable
     /// <summary>More fixes than this in a second are not taken (receivers send 10, at most 20).</summary>
     public const int MaxPerSecond = 50;
 
-    private readonly ConcurrentQueue<(ImplementGpsFix Fix, long ArrivedMs, string? From)> _queue = new();
+    private readonly ConcurrentQueue<(ImplementGpsFix Fix, long ArrivedMs, string? From, long Number)> _queue = new();
+    private long _queued;   // the fixes queued so far: the number of the last one
     private readonly CancellationTokenSource _stop = new();
     private Socket? _socket;
     private long _datagrams, _sentences, _refused, _repeated, _fromOthers, _lost, _otherMs;
@@ -139,7 +140,8 @@ public sealed class ImplementGpsReceiver : IDisposable
                 continue;
             }
             _lastType = fix.IsPaogi ? "PAOGI" : "PANDA";
-            _queue.Enqueue((fix, nowMs, from == null ? null : _sender));   // the sender followed when it came
+            // the sender followed when it came, and its place in the order heard (Take runs on one thread at a time)
+            _queue.Enqueue((fix, nowMs, from == null ? null : _sender, Interlocked.Increment(ref _queued)));
             // the host loop did not take them for 10 s: the oldest go, counted
             while (_queue.Count > MaxQueued && _queue.TryDequeue(out _)) Interlocked.Increment(ref _lost);
         }
@@ -212,11 +214,23 @@ public sealed class ImplementGpsReceiver : IDisposable
 
     /// <summary>The next fix heard, with when and from whom (the address followed when it came; null: not looked at).
     /// The sender of each fix, not <see cref="Sender"/> now: a queue taken late may hold two boards' fixes.</summary>
-    public bool TryTake(out ImplementGpsFix fix, out long arrivedMs, out string? from)
+    public bool TryTake(out ImplementGpsFix fix, out long arrivedMs, out string? from) => TryTake(out fix, out arrivedMs, out from, out _);
+
+    /// <summary>As above, with the fix's number in the order the fixes were queued (from 1; <see cref="Queued"/>).</summary>
+    public bool TryTake(out ImplementGpsFix fix, out long arrivedMs, out string? from, out long number)
     {
-        if (_queue.TryDequeue(out var item)) { fix = item.Fix; arrivedMs = item.ArrivedMs; from = item.From; return true; }
-        fix = default; arrivedMs = 0; from = null; return false;
+        if (_queue.TryDequeue(out var item))
+        {
+            fix = item.Fix; arrivedMs = item.ArrivedMs; from = item.From; number = item.Number;
+            return true;
+        }
+        fix = default; arrivedMs = 0; from = null; number = 0; return false;
     }
+
+    /// <summary>The number of the last fix queued (0: none yet). A fix whose number is higher was queued after this was
+    /// read, whatever time it carries: the roll zero by turning round marks each press with it (Sourcery on fork #651:
+    /// a fix heard in the press's own millisecond and queued before it read as one of the way's).</summary>
+    public long Queued => Interlocked.Read(ref _queued);
 
     /// <summary>Datagrams received.</summary>
     public long Datagrams => Interlocked.Read(ref _datagrams);

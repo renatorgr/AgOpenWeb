@@ -138,6 +138,8 @@ public sealed class ImplementGpsService : IDisposable
     private string? _turnSender, _turnVehicle, _turnTool;
     private double _turnAntennaRight, _turnZeroBefore, _turnAntennaHeight = double.NaN;
     private bool _turnInvert;
+    // the receiver's number of the last fix queued at the press of the way being measured: a fix after it is the way's
+    private long _turnFromNumber;
     // Set once the backend's stop has ended the run, or gone on without it: the calibration history stops next, so a
     // record after it would go to a next backend or to no file, and a stop never keeps a zero. A tick queued behind a
     // host loop held up past the stop's wait (switched off then, the stop's Stop) tells nothing more (Sourcery on fork #651).
@@ -323,6 +325,7 @@ public sealed class ImplementGpsService : IDisposable
             _why = null;
             _lastFixMs = 0; _lastPoseMs = 0;
             _rateFromMs = now; _rateCount = 0; _rateHz = 0;
+            _turnFromNumber = 0;   // its numbers start again from 1, every one heard after any press
             if (open) _logger.LogInformation("[ImplementGps] Listening on UDP {Port}", ImplementGpsReceiver.Port);
             else if (r.Error != _bindError) _logger.LogWarning("[ImplementGps] {Error}", r.Error);   // once, not every 5 s
             _bindError = r.Error;
@@ -554,7 +557,7 @@ public sealed class ImplementGpsService : IDisposable
         var r = _receiver;
         if (r == null) return;
         long now = Environment.TickCount64;
-        while (r.TryTake(out var fix, out long arrived, out string? from))
+        while (r.TryTake(out var fix, out long arrived, out string? from, out long number))
         {
             _tracker.AddImplement(fix, arrived);
             _lastFixMs = arrived;
@@ -572,6 +575,9 @@ public sealed class ImplementGpsService : IDisposable
             // the settings both ways are worked out with, or the zero its end replaces, changed under it: stopped before
             // this fix is taken (and on the 5 Hz look with no fix coming, StatusTick)
             if (StopTurnIfItsSettingsChanged()) continue;
+            // a fix queued before the way's press is not the way's, whatever time it carries, not even one heard in the
+            // press's own millisecond (the queue's order, not the clock: Sourcery on fork #651)
+            if (number <= _turnFromNumber) continue;
             // pinned by the first fix the first way takes: one queued before the press, from a board followed then, is
             // not the way's and pins nothing (Sourcery on fork #651)
             if (_turnZero.Step == RollTurnStep.FirstWay && _turnZero.Measures(arrived)) _turnSender ??= from;
@@ -628,10 +634,9 @@ public sealed class ImplementGpsService : IDisposable
                 if (_receiver.Error is { } error) { Notice?.Invoke($"Implement GPS: {error}. Nothing to measure the roll with."); return; }
                 // a second press, or another screen's, while it is under way: what is measured is kept (Sourcery on fork #651)
                 if (_turnZero.Step != RollTurnStep.Idle) { Notice?.Invoke("Roll zero by turning round is under way: Cancel it to start again."); return; }
-                // the fixes queued before the press are taken first, as heard before it: none of them is the way's, not
-                // even one heard in the press's own millisecond (Sourcery on fork #651)
-                Drain();
-                now = Environment.TickCount64;
+                // the press marks the receiver's queue: a fix queued before it is not the way's, whatever its time
+                // (Drain; Sourcery on fork #651)
+                _turnFromNumber = _receiver.Queued;
                 _turnZero.Begin(now);
                 _turnSender = null;
                 _turnVehicle = _configStore.ActiveVehicleProfileName;
@@ -646,7 +651,9 @@ public sealed class ImplementGpsService : IDisposable
             case "second":
                 // the 30 minutes over before the 5 Hz look saw it: started again, not measured from an old first way
                 if (_turnZero.Look(now) is { } expired) { TellTurnZero(expired); return; }
+                long mark = _receiver?.Queued ?? _turnFromNumber;
                 if (!_turnZero.Second(now)) return;
+                _turnFromNumber = mark;   // as the first way's press
                 _logger.LogInformation("[ImplementGps] Roll zero by turning round: measuring the second way ({S} s)",
                     ImplementRollTurnZero.MeasureMs / 1000);
                 break;
@@ -661,18 +668,23 @@ public sealed class ImplementGpsService : IDisposable
 
     /// <summary>The settings both ways of the roll zero by turning round are worked out with, or the zero its end replaces,
     /// changed under it (the wiring refuses the screens' change; a settings reset does not ask): the two ways would be
-    /// put right with different measures, or the zero set meanwhile lost, so it stops (Sourcery on fork #651). Looked at
-    /// before each fix it takes and on the 5 Hz look, so the settings are not held locked by a run waiting with no fix
-    /// coming. True when it stopped.</summary>
+    /// put right with different measures, or the zero set meanwhile lost, so it stops (Sourcery on fork #651). Another
+    /// tool profile in use (<see cref="ConfigurationStore.ActiveToolProfileName"/>: loaded, renamed or saved under another
+    /// name, as the line shift takes it, <see cref="ForgetShiftOfAnotherTool"/>) stops it too: the two ways may be two
+    /// implements, and its record names the one it started with. Looked at before each fix it takes and on the 5 Hz
+    /// look, so the settings are not held locked by a run waiting with no fix coming. True when it stopped.</summary>
     private bool StopTurnIfItsSettingsChanged()
     {
+        if (_turnZero.Step == RollTurnStep.Idle) return false;
         var conn = _configStore.Connections;
-        if (_turnZero.Step == RollTurnStep.Idle
-            || (conn.ImplementGpsAntennaRight == _turnAntennaRight && conn.ImplementGpsRollInvert == _turnInvert
-                && conn.ImplementGpsRollZero == _turnZeroBefore))
-            return false;
-        if (_turnZero.Cancel() is { } changed)
-            TellTurnZero(changed, "Antenna right of centre, Invert roll or the roll zero was changed");
+        string tool = _configStore.ActiveToolProfileName ?? "";
+        string? why = !string.Equals(tool, _turnTool ?? "", StringComparison.Ordinal)
+                ? $"another tool profile is in use ({(tool.Length > 0 ? tool : "none")}, not {(_turnTool is { Length: > 0 } t ? t : "none")})"
+            : conn.ImplementGpsAntennaRight != _turnAntennaRight || conn.ImplementGpsRollInvert != _turnInvert
+                || conn.ImplementGpsRollZero != _turnZeroBefore ? "Antenna right of centre, Invert roll or the roll zero was changed"
+            : null;
+        if (why == null) return false;
+        if (_turnZero.Cancel() is { } changed) TellTurnZero(changed, why);
         return true;
     }
 
@@ -704,12 +716,11 @@ public sealed class ImplementGpsService : IDisposable
                 bool saved = false;
                 try
                 {
-                    if (_configService != null)
-                    {
-                        _configService.SaveAppSettings();
-                        saved = true;
-                    }
-                    else _logger.LogWarning("[ImplementGps] The roll zero kept was not saved: no settings service");
+                    if (_configService == null)
+                        _logger.LogWarning("[ImplementGps] The roll zero kept was not saved: no settings service");
+                    // the file not taken is told by the save's answer, not by a throw (Sourcery on fork #651)
+                    else if (!(saved = _configService.TrySaveAppSettings()))
+                        _logger.LogWarning("[ImplementGps] The roll zero kept was not saved: the settings file did not take it");
                 }
                 catch (Exception ex)
                 {

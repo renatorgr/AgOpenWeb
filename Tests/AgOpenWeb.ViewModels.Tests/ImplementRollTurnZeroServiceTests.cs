@@ -47,6 +47,7 @@ public class ImplementRollTurnZeroServiceTests
         Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, _dataRoot);
         _config = new ConfigurationStore();
         _configService = Substitute.For<IConfigurationService>();
+        _configService.TrySaveAppSettings().Returns(true);   // the file takes them
         _timers = new List<ManualUiTimer>();
         _service = new ImplementGpsService(_config, new InlineUiDispatcher(), new RecordingTimerFactory(_timers),
             NullLogger<ImplementGpsService>.Instance, _configService);
@@ -120,7 +121,7 @@ public class ImplementRollTurnZeroServiceTests
         Assert.Multiple(() =>
         {
             Assert.That(c.ImplementGpsRollZero, Is.EqualTo(0.8).Within(0.01));
-            _configService.Received(1).SaveAppSettings();
+            _configService.Received(1).TrySaveAppSettings();
             Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
             Assert.That(_service.View.RollZero, Is.EqualTo(0.8).Within(0.01), "the card's button shows it");
             Assert.That(_notices[^1], Does.Contain("Roll zero 0.80° kept (was 0.13°)").And.Contain("tilts 2.5°"));
@@ -153,7 +154,7 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(rec.Get("partialCount"), Is.EqualTo(40), "what the way had taken by then");
             Assert.That(rec.Get("partialRollDeg"), Is.EqualTo(3.3).Within(0.02));
             Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the setting as it was");
-            _configService.DidNotReceive().SaveAppSettings();
+            _configService.DidNotReceive().TrySaveAppSettings();
         });
     }
 
@@ -243,7 +244,7 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
             Assert.That(_notices[^1], Does.Contain("stopped: another implement board is heard (192.168.5.131)"));
             Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13));
-            _configService.DidNotReceive().SaveAppSettings();
+            _configService.DidNotReceive().TrySaveAppSettings();
             Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
             Assert.That(rec.Get("firstWayRollDeg"), Is.EqualTo(3.3).Within(0.01));
         });
@@ -570,14 +571,44 @@ public class ImplementRollTurnZeroServiceTests
     [Test]
     public void A_start_queued_behind_the_stop_s_end_is_refused()
     {
-        // nothing would end or record a run begun after the stop's end (Sourcery on fork #651)
-        Assert.That(_service.EndRollZeroTurn(TimeSpan.FromSeconds(1)), Is.True, "nothing under way");
-        _service.RollZeroTurn("start");
+        // nothing would end or record a run begun after the stop's end (Sourcery on fork #651): a screen's start already
+        // queued on the host loop behind the end the stop posts, the loop held up meanwhile
+        _service.Dispose();   // UDP 9990 for the one on a real host loop
+        using var hostLoop = new HostLoopDispatcher();
+        var loop = new LoopTellingPosts(hostLoop);
+        _service = new ImplementGpsService(_config, loop, hostLoop, NullLogger<ImplementGpsService>.Instance, _configService);
+        _service.Notice += _notices.Add;
+        hostLoop.InvokeAsync(_service.StatusTick).Wait(TimeSpan.FromSeconds(10));
+        Assert.That(_service.View.Listening, Is.True, _service.View.Error);
+
+        using var held = new ManualResetEventSlim();
+        hostLoop.Post(() => held.Wait(TimeSpan.FromSeconds(20)));
+        var end = Task.Run(() => _service.EndRollZeroTurn(TimeSpan.FromSeconds(10)));
+        Assert.That(loop.Posted.Wait(TimeSpan.FromSeconds(10)), Is.True, "the stop's end posted to the host loop");
+        var start = hostLoop.InvokeAsync(() => _service.RollZeroTurn("start"));   // behind it
+        held.Set();
+
         Assert.Multiple(() =>
         {
-            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            Assert.That(end.Wait(TimeSpan.FromSeconds(10)) && end.Result, Is.True, "ended in time");
+            Assert.That(start.Wait(TimeSpan.FromSeconds(10)), Is.True);
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle), "not started");
             Assert.That(_notices[^1], Does.Contain("AgOpenWeb is closing"));
         });
+    }
+
+    // The host loop, telling when something was posted to it (InvokeAsync), so a test can queue its own work behind that.
+    private sealed class LoopTellingPosts(HostLoopDispatcher loop) : IUiDispatcher
+    {
+        public ManualResetEventSlim Posted { get; } = new();
+        public bool CheckAccess() => loop.CheckAccess();
+        public void Post(Action action, UiDispatcherPriority priority = UiDispatcherPriority.Default) => loop.Post(action, priority);
+        public Task InvokeAsync(Action action, UiDispatcherPriority priority = UiDispatcherPriority.Default)
+        {
+            var task = loop.InvokeAsync(action, priority);
+            Posted.Set();
+            return task;
+        }
     }
 
     [Test]
@@ -601,7 +632,7 @@ public class ImplementRollTurnZeroServiceTests
         Assert.Multiple(() =>
         {
             Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the zero as it was");
-            _configService.DidNotReceive().SaveAppSettings();
+            _configService.DidNotReceive().TrySaveAppSettings();
             Assert.That(_notices[^1], Does.Contain("stopped: Implement GPS switched off"));
             Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
             Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
@@ -612,7 +643,7 @@ public class ImplementRollTurnZeroServiceTests
     public void A_zero_kept_that_can_t_be_saved_is_told_and_recorded_all_the_same()
     {
         // the save failing (Sourcery on fork #651): the zero is in force until AgOpenWeb closes, and the operator knows
-        _configService.When(x => x.SaveAppSettings()).Do(_ => throw new IOException("The disk is full"));
+        _configService.TrySaveAppSettings().Returns(_ => throw new IOException("The disk is full"));
         _service.RollZeroTurn("start");
         long base1 = Environment.TickCount64;
         Stand(base1, roll: 3.3, heading: 10);
@@ -738,6 +769,87 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
             Assert.That(_service.RollZeroTurnUnderWay, Is.False, "the screens may change the settings again");
             Assert.That(_notices[^1], Does.Contain("stopped: Antenna right of centre, Invert roll or the roll zero was changed"));
+        });
+    }
+
+    [Test]
+    public void A_zero_kept_the_settings_file_did_not_take_is_told_so()
+    {
+        // the save answers false (the disk or the file refused), with no throw (Sourcery on fork #651)
+        _configService.TrySaveAppSettings().Returns(false);
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        _service.RollZeroTurn("second");
+        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            _configService.Received(1).TrySaveAppSettings();
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.8).Within(0.01), "in force until AgOpenWeb closes");
+            Assert.That(_notices[^1], Does.Contain("Roll zero 0.80° kept").And.Contain("could not be saved"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Set));
+            Assert.That(rec.Summary, Does.Contain("could not be saved"));
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Another_tool_profile_in_use_between_the_ways_stops_it(bool fixesComing)
+    {
+        // the two ways may be two implements (Sourcery on fork #651): stopped, the zero as it was, with a fix coming or
+        // on the 5 Hz look
+        _config.ActiveToolProfileName = "Gaspardo Diretta";
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+
+        _config.ActiveToolProfileName = "Barra pulverizador";
+        if (fixesComing)
+        {
+            _service.RollZeroTurn("second");
+            Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        }
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the zero as it was");
+            _configService.DidNotReceive().TrySaveAppSettings();
+            Assert.That(_notices[^1], Does.Contain("stopped: another tool profile is in use (Barra pulverizador, not Gaspardo Diretta)"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
+            Assert.That(rec.Get("firstWayRollDeg"), Is.EqualTo(3.3).Within(0.01));
+        });
+    }
+
+    [Test]
+    public void A_fix_queued_before_the_second_press_is_not_the_second_way_s()
+    {
+        // each press marks the receiver's queue (Sourcery on fork #651): one queued before the second press, stamped at or
+        // after it, is not the second way's
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        long base2 = Environment.TickCount64 + 1_000;
+        Stand(base2, roll: 9.9, heading: 190, fixes: 5, look: false);
+        _service.RollZeroTurn("second");
+        Stand(base2 + 1_000, roll: -1.7, heading: 190);
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Set), string.Join(" / ", _notices));
+            Assert.That(rec.Get("secondWayCount"), Is.EqualTo(101), "the way's own fixes only");
+            Assert.That(rec.Get("secondWayRollDeg"), Is.EqualTo(-1.7).Within(0.01));
         });
     }
 }

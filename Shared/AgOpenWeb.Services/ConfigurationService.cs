@@ -504,6 +504,12 @@ public class ConfigurationService(
         settingsService.Save();
     }
 
+    public bool TrySaveAppSettings()
+    {
+        ApplyStoreToAppSettings(settingsService.Settings);
+        return settingsService.Save();
+    }
+
     /// <summary>
     /// Reconcile the device-scoped <see cref="AppSettings.IsMetric"/> with
     /// whatever value a vehicle profile just wrote into the store. Called

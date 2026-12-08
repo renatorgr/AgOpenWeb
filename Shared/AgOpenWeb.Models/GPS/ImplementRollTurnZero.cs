@@ -27,7 +27,9 @@ public enum RollTurnEnd
     /// <summary>Both ways measured: the zero is their mean.</summary>
     Kept,
     /// <summary>A measure that cannot be used (<see cref="RollTurnNews.Why"/>): the first way's is measured again from
-    /// the start, the second way's from the turn round, the first way kept.</summary>
+    /// the start, the second way's from the turn round, the first way kept; but a zero over
+    /// <see cref="ImplementRollTurnZero.MaxZeroDeg"/> (<see cref="ImplementRollTurnZero.ZeroTooBig"/>) ends the run, the
+    /// first way dropped: it starts again from the first way (the board's mounting is checked first).</summary>
     Refused,
     /// <summary>The operator stopped it.</summary>
     Cancelled,
@@ -259,8 +261,8 @@ public sealed class ImplementRollTurnZero
             : null;
         var news = new RollTurnNews(why == null ? RollTurnEnd.Kept : RollTurnEnd.Refused, why, first, second, null,
             zero, ground, turn, across, along);
-        // kept, or a zero no setting can hold: done. Not turned round or not the same spot: the first way is kept and
-        // the second is measured again once the implement is put right.
+        // kept, or a zero no setting can hold: done, the first way dropped (RollTurnEnd.Refused says so). Not turned round
+        // or not the same spot: the first way is kept and the second is measured again once the implement is put right.
         Step = why is null or ZeroTooBig ? RollTurnStep.Idle : RollTurnStep.TurnRound;
         if (Step == RollTurnStep.Idle) First = null;
         return news;

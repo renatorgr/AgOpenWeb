@@ -45,7 +45,9 @@ public static class CalibrationOutcomes
 {
     /// <summary>The setting was changed from it.</summary>
     public const string Set = "set";
-    /// <summary>It measured, but the setting was left as it was (the step's reason is the summary).</summary>
+    /// <summary>It ran to an end, but the setting was left as it was (the step's reason is the summary): what it measured
+    /// is in its values, none when it was refused before it measured anything (a run that can't start, a first sample
+    /// refused).</summary>
     public const string NotSet = "not set";
     /// <summary>Values found, waiting for the operator to take them or not.</summary>
     public const string Found = "found";

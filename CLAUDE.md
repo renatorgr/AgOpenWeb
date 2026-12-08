@@ -469,7 +469,7 @@ sine: 0.22° from a 5° slope at 5°, 0.86° at the 20° first allowed), the imp
 antenna less *Antenna right of centre*) within 0.5 m across and 5 m along (an antenna ahead of the wheels moves twice that
 far), the zero within the setting's 20°. A way refused (not RTK fixed, moved, silent 2 s, unsteady, too few) starts the
 first way again or measures the second again with the first kept, as do the wrong heading or spot; the second way not
-measured within 30 minutes starts again. The longitudes are taken across ±180. What belongs to the implement itself (a
+measured within 30 minutes starts again; a zero over the 20° starts again from the first way. The longitudes are taken across ±180. What belongs to the implement itself (a
 tyre softer, its wheels or discs set deeper on one side) turns round with it and stays in the zero, so a zero on the wheels
 and one on the discs may differ (the tester's question; hand test 238 compares them). After Sourcery's review of fork #651
 (8 Dec 2026): a start while it is under way (a second press, another screen) is refused and what is measured kept; with the
@@ -486,10 +486,13 @@ loop: the history's stop hands a later record only to a next backend, and a desk
 had not begun when the stop's 2 s ran out never runs, as its record would be in no file, and one it had begun is waited
 for up to as long again, then the stop goes on, and a start queued behind it is refused; once the stop has ended it or gone
 on without it, nothing more of it is told, kept or recorded, as a tick queued behind a host loop held up would after the
-history stopped); the fixes queued before the press are taken first, so none is the way's, not even one heard in the
-press's own millisecond; its record keeps the antenna height of its start; the settings it goes by changed are looked for on the 5 Hz look
+history stopped); each press marks the receiver's queue (`ImplementGpsReceiver.Queued`, the number of the last fix
+queued) and only a fix queued after it is that way's, whatever time it carries, not even one heard in the press's own
+millisecond; another tool profile in use (loaded, renamed or saved under another name) stops it, as the two ways may be two
+implements; its record keeps the antenna height of its start; the settings it goes by changed are looked for on the 5 Hz look
 too, so a reset with no fix coming does not leave them refused until one comes; Implement GPS switched off stops it before the fixes still queued are
-taken, so they never end it with a zero kept (a stop never keeps one); a zero kept that can't be saved (or with no settings service) is told so and recorded all the same, in
+taken, so they never end it with a zero kept (a stop never keeps one); a zero kept that can't be saved (the save's own answer, `IConfigurationService.TrySaveAppSettings`, or with
+no settings service) is told so and recorded all the same, in
 force until AgOpenWeb closes. The card drawn and
 its buttons pressed are run in node (`renderImplementGps`, the handlers). The zero kept goes into `Connections.ImplementGpsRollZero`, saved
 (`IConfigurationService`, injected), told as a toast (`ImplementGpsService.Notice`, joined to `ShowToast` in the wiring)
