@@ -28,6 +28,7 @@ public class ImuRollTests
     private ConfigurationStore _config = null!;
     private AutoSteerService _steer = null!;
     private List<double> _rolls = null!;
+    private List<bool> _read = null!;
 
     [SetUp]
     public void SetUp()
@@ -35,7 +36,12 @@ public class ImuRollTests
         _udp = Substitute.For<IUdpCommunicationService>();
         var gps = Substitute.For<IGpsService>();
         _rolls = new List<double>();
-        gps.When(g => g.UpdateGpsData(Arg.Any<GpsData>())).Do(ci => _rolls.Add(ci.Arg<GpsData>().ImuRoll));
+        _read = new List<bool>();
+        gps.When(g => g.UpdateGpsData(Arg.Any<GpsData>())).Do(ci =>
+        {
+            _rolls.Add(ci.Arg<GpsData>().ImuRoll);
+            _read.Add(ci.Arg<GpsData>().RollRead);
+        });
         _config = new ConfigurationStore();
         _steer = new AutoSteerService(Substitute.For<ITrackGuidanceService>(), _udp, gps, _config);
         _steer.Start();
@@ -52,6 +58,15 @@ public class ImuRollTests
         byte checksum = 0;
         foreach (char c in body) checksum ^= (byte)c;
         _steer.ProcessGpsDatagram(Encoding.ASCII.GetBytes($"${body}*{checksum:X2}"), GpsSource.ModulePort);
+    }
+
+    // $PAOGI (a dual receiver's heading and roll, decimal degrees) with the roll field as given.
+    private static byte[] Paogi(string rollField)
+    {
+        string body = "PAOGI,123456.00,4806.0000,N,01131.0000,E,4,12,0.9,100.0,0.0,5.5,95.0," + rollField + ",0,0.00";
+        byte checksum = 0;
+        foreach (char c in body) checksum ^= (byte)c;
+        return Encoding.ASCII.GetBytes($"${body}*{checksum:X2}");
     }
 
     private static byte[] Packet(byte pgn, short a, short b)
@@ -122,5 +137,63 @@ public class ImuRollTests
         Thread.Sleep((int)AutoSteerService.ImuRollStaleMs + 100);
         FeedPanda();
         Assert.That(_rolls[^1], Is.Zero);
+    }
+
+    // Fork, after Sourcery's review of fork #656: the roll zero by turning round takes only a fix whose roll was read
+    // (GpsData.RollRead), and takes it back to the roll as sent with the settings in use.
+
+    [Test]
+    public void A_fix_with_no_roll_and_no_imu_ever_heard_carries_no_roll_read()
+    {
+        FeedPanda();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_rolls[^1], Is.Zero);
+            Assert.That(_read[^1], Is.False, "no IMU heard since the start is no roll, not a roll of 0");
+        });
+        SteerModuleRoll(25);
+        FeedPanda();
+        Assert.That(_read[^1], Is.True);
+    }
+
+    [Test]
+    public void The_imu_roll_is_calibrated_with_the_settings_in_use_when_the_fix_is_published()
+    {
+        SteerModuleRoll(25);
+        _config.Ahrs.IsRollInvert = true;   // changed after the IMU's roll came, before the fix
+        _config.Ahrs.RollZero = 0.5;
+        FeedPanda();
+        Assert.That(_rolls[^1], Is.EqualTo(-3.0).Within(1e-9), "-(2.5) - 0.5, not the 2.5 of the settings before");
+    }
+
+    [Test]
+    public void A_paogi_roll_field_that_does_not_read_is_no_roll()
+    {
+        _config.Ahrs.RollZero = 0.5;
+        _steer.ProcessGpsDatagram(Paogi("1.25"), GpsSource.ModulePort);
+        _steer.ProcessGpsDatagram(Paogi("abc"), GpsSource.ModulePort);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_rolls, Is.EqualTo(new[] { 0.75, 0.0 }).Within(1e-9));
+            Assert.That(_read, Is.EqualTo(new[] { true, false }), "it was taken as a roll of 0 less the zero");
+        });
+    }
+
+    [Test]
+    public void The_tools_parser_gives_the_sentence_s_roll_as_the_pipeline_does()
+    {
+        var gps = Substitute.For<IGpsService>();
+        GpsData? fix = null;
+        gps.When(g => g.UpdateGpsData(Arg.Any<GpsData>())).Do(ci => fix = ci.Arg<GpsData>());
+        _config.Ahrs.RollZero = 0.5;
+        var parser = new NmeaParserServiceFast(gps, _config);
+        Assert.That(parser.ParseSpan(Paogi("1.25")), Is.True);
+        Assert.Multiple(() =>
+        {
+            Assert.That(fix!.ImuRoll, Is.EqualTo(0.75).Within(1e-9));
+            Assert.That(fix.RollRead, Is.True);
+        });
+        Assert.That(parser.ParseSpan(Paogi("")), Is.True);
+        Assert.That(fix!.RollRead, Is.False);
     }
 }

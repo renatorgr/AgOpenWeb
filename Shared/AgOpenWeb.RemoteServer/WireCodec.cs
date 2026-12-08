@@ -577,6 +577,20 @@ public static class WireCodec
         bw.Write(w.TestStage);          // i32
         bw.Write((float)w.TestChoice);
         B(w.Closed);
+        // the frame's tail (fork only): the Roll step's zero by turning round, a byte 1 and its fields, written only on
+        // that step (so Closed stays the last byte of every other frame); the page reads it only when the frame has it.
+        // A field added after it writes the byte 0 when there is none.
+        if (w.RollTurn is { } t)
+        {
+            B(true);
+            bw.Write(t.Step);
+            bw.Write((float)t.FirstDeg);
+            bw.Write((float)t.SecondsLeft);
+            bw.Write(t.Checks);
+            bw.Write((float)t.OffRoundDeg);
+            bw.Write((float)t.AcrossM);
+            bw.Write((float)t.AlongM);
+        }
         return ms.ToArray();
     }
 

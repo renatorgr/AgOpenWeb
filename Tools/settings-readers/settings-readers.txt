@@ -973,6 +973,7 @@ gps.dualHeadingOffset
   app      GpsHeadingFusionService (initializer)
   app      GpsHeadingFusionService.FuseHeading
   app      MainViewModel.SteeringGeometry
+  app      TractorRollTurnZeroService.Current
   page     SceneProjector.BuildConfig -> DualHeadingOffset
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -1185,6 +1186,7 @@ roll.isRollInvert
   app      NmeaParserServiceFast.ApplyAhrsRollCalibration
   app      RollCalibrationStepViewModel.OnEntering
   app      RollCalibrationStepViewModel.ZeroRoll
+  app      TractorRollTurnZeroService.Current
   page     SceneProjector.BuildConfig -> IsRollInvert
   page     SceneProjector.ConfigFingerprint
   js       isRollInvert: hud-tools.js, left-nav.js, wizards.js; shown in index.html
@@ -1204,6 +1206,7 @@ roll.rollZero
   app      NmeaParserServiceFast.ApplyAhrsRollCalibration
   app      RollCalibrationStepViewModel.OnEntering
   app      RollCalibrationStepViewModel.ZeroRoll
+  app      TractorRollTurnZeroService.Current
   page     SceneProjector.BuildConfig -> RollZero
   page     SceneProjector.ConfigFingerprint
   js       rollZero: hud-tools.js, network.js, wizards.js; shown in index.html
@@ -1215,6 +1218,7 @@ roll.setZero
   app      NmeaParserServiceFast.ApplyAhrsRollCalibration
   app      RollCalibrationStepViewModel.OnEntering
   app      RollCalibrationStepViewModel.ZeroRoll
+  app      TractorRollTurnZeroService.Current
   page     SceneProjector.BuildConfig -> RollZero
   page     SceneProjector.ConfigFingerprint
   js       rollZero: hud-tools.js, network.js, wizards.js; shown in index.html
@@ -2612,6 +2616,7 @@ vehicle.antennaHeight
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
   app      MainViewModel.SteeringGeometry
   app      PgnBuilder.BuildVehicleGeometryPgn
+  app      TractorRollTurnZeroService.Current
   page     SceneProjector.BuildConfig -> AntennaHeight
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -2627,6 +2632,7 @@ vehicle.antennaOffset
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
   app      MainViewModel.SteeringGeometry
   app      PgnBuilder.BuildVehicleGeometryPgn
+  app      TractorRollTurnZeroService.Current
   page     SceneProjector.BuildConfig -> AntennaOffset
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -2644,6 +2650,7 @@ vehicle.antennaPivot
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
   app      MainViewModel.SteeringGeometry
   app      PgnBuilder.BuildVehicleGeometryPgn
+  app      TractorRollTurnZeroService.Current
   page     SceneProjector.BuildConfig -> AntennaPivot
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -2659,6 +2666,7 @@ vehicle.antennaSide
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
   app      MainViewModel.SteeringGeometry
   app      PgnBuilder.BuildVehicleGeometryPgn
+  app      TractorRollTurnZeroService.Current
   page     SceneProjector.BuildConfig -> AntennaOffset
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot

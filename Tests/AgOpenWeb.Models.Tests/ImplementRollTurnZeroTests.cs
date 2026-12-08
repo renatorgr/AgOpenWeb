@@ -9,7 +9,7 @@ namespace AgOpenWeb.Models.Tests;
 
 /// <summary>
 /// A trailed implement's roll zero with no level ground, measured standing one way and turned round on the same spot
-/// (fork only; <see cref="ImplementRollTurnZero"/>; a tester's seed drill, 8 Dec 2026). The board's mounting error reads
+/// (fork only; <see cref="RollTurnZero"/>; a tester's seed drill, 8 Dec 2026). The board's mounting error reads
 /// the same both ways and the ground's roll with one sign each way: the zero is the mean of the two ways, the ground's
 /// roll half their difference. Fixes at 10 Hz, as the board sends them.
 /// </summary>
@@ -22,10 +22,11 @@ public class ImplementRollTurnZeroTests
     /// <summary>One way: <paramref name="seconds"/> of fixes from <paramref name="fromMs"/>, the wheels' middle at
     /// (<paramref name="e"/>, <paramref name="n"/>) metres, the antenna <paramref name="right"/> right of the centre line
     /// and <paramref name="ahead"/> ahead of the wheels. Returns the first news, or null.</summary>
-    private static RollTurnNews? Way(ImplementRollTurnZero z, long fromMs, double rollDeg, double headingDeg,
+    private static RollTurnNews? Way(RollTurnZero z, long fromMs, double rollDeg, double headingDeg,
         double e = 0, double n = 0, double right = 0, double ahead = 0, double noise = 0.05, int hz = 10,
         double seconds = 10.05, int quality = 4, double speedKmh = 0.03, double antennaRightSetting = double.NaN,
-        bool invert = false, int badAt = -1, Func<int, ImplementGpsFix, ImplementGpsFix>? spoil = null, double lon0 = Lon0)
+        bool invert = false, int badAt = -1, Func<int, ImplementGpsFix, ImplementGpsFix>? spoil = null, double lon0 = Lon0,
+        double aheadSetting = 0)
     {
         double h = headingDeg * Math.PI / 180;
         double ae = e + right * Math.Cos(h) + ahead * Math.Sin(h);
@@ -38,7 +39,8 @@ public class ImplementRollTurnZeroTests
             var fix = new ImplementGpsFix(i, lat, lon, quality, 30, 0.5, 85, 0.8, speedKmh / 1.852, headingDeg, true,
                 rollDeg + noise * Math.Sin(i * 1.7), true);
             if (spoil != null && i == badAt) fix = spoil(i, fix);
-            var news = z.Add(fix, fromMs + i * 1000L / hz, double.IsNaN(antennaRightSetting) ? right : antennaRightSetting, invert);
+            var news = z.Add(fix, fromMs + i * 1000L / hz, double.IsNaN(antennaRightSetting) ? right : antennaRightSetting, invert,
+                aheadSetting);
             if (news != null) return news;
         }
         return null;
@@ -47,9 +49,9 @@ public class ImplementRollTurnZeroTests
     // The drill's board mounted 0.8° off, on ground that tilts 2.5° right side down the first way.
     private const double Mount = 0.8, Ground = 2.5;
 
-    private static (ImplementRollTurnZero Z, RollTurnNews First) FirstWayMeasured(double heading = 10)
+    private static (RollTurnZero Z, RollTurnNews First) FirstWayMeasured(double heading = 10)
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
         var first = Way(z, 0, Ground + Mount, heading);
         Assert.That(first?.End, Is.EqualTo(RollTurnEnd.FirstWayDone));
@@ -103,7 +105,7 @@ public class ImplementRollTurnZeroTests
     [Test]
     public void An_antenna_right_of_centre_and_ahead_of_the_wheels_is_the_same_spot_turned_round()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
         Assert.That(Way(z, 0, Ground + Mount, 95, right: 0.75, ahead: 1.2)?.End, Is.EqualTo(RollTurnEnd.FirstWayDone));
         z.Second(60_000);
@@ -127,7 +129,7 @@ public class ImplementRollTurnZeroTests
         Assert.Multiple(() =>
         {
             Assert.That(refused!.End, Is.EqualTo(RollTurnEnd.Refused));
-            Assert.That(refused.Why, Is.EqualTo(ImplementRollTurnZero.NotSamePlace));
+            Assert.That(refused.Why, Is.EqualTo(RollTurnZero.NotSamePlace));
             Assert.That(refused.ApartAcrossM, Is.EqualTo(0.8).Within(0.01));
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.TurnRound), "put right and measured again");
             Assert.That(z.First, Is.Not.Null);
@@ -146,12 +148,12 @@ public class ImplementRollTurnZeroTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(refused!.Why, Is.EqualTo(ImplementRollTurnZero.NotTurned));
+            Assert.That(refused!.Why, Is.EqualTo(RollTurnZero.NotTurned));
             Assert.That(refused.TurnDeg, Is.EqualTo(5).Within(1e-6));
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.TurnRound));
         });
         z.Second(120_000);
-        Assert.That(Way(z, 120_000, -Ground + Mount, 170)?.Why, Is.EqualTo(ImplementRollTurnZero.NotTurned),
+        Assert.That(Way(z, 120_000, -Ground + Mount, 170)?.Why, Is.EqualTo(RollTurnZero.NotTurned),
             "160°: the ground's slope along the way would leak into the zero (Sourcery on fork #651)");
         z.Second(180_000);
         Assert.That(Way(z, 180_000, -Ground + Mount, 194)?.End, Is.EqualTo(RollTurnEnd.Kept), "184°: within 5° of round");
@@ -160,12 +162,12 @@ public class ImplementRollTurnZeroTests
     [Test]
     public void A_fix_with_no_heading_refuses_the_way_as_the_turn_round_cannot_be_checked()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
         var refused = Way(z, 0, Ground + Mount, 10, badAt: 30, spoil: (_, f) => f with { Heading = double.NaN });
         Assert.Multiple(() =>
         {
-            Assert.That(refused!.Why, Is.EqualTo(ImplementRollTurnZero.NoHeading));
+            Assert.That(refused!.Why, Is.EqualTo(RollTurnZero.NoHeading));
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle), "the first way from the start again");
         });
 
@@ -173,21 +175,21 @@ public class ImplementRollTurnZeroTests
         var (z2, _) = FirstWayMeasured();
         z2.Second(60_000);
         Assert.That(Way(z2, 60_000, -Ground + Mount, 190, badAt: 0, spoil: (_, f) => f with { Heading = double.NaN })?.Why,
-            Is.EqualTo(ImplementRollTurnZero.NoHeading));
+            Is.EqualTo(RollTurnZero.NoHeading));
         Assert.That(z2.Step, Is.EqualTo(RollTurnStep.TurnRound));
 
         // an IMU's heading ($PANDA) drifts: it checks no turn round (Sourcery on fork #651)
-        var z3 = new ImplementRollTurnZero();
+        var z3 = new RollTurnZero();
         z3.Begin(0);
         Assert.That(Way(z3, 0, Ground + Mount, 10, badAt: 0, spoil: (_, f) => f with { HasDualHeading = false, IsPaogi = false })?.Why,
-            Is.EqualTo(ImplementRollTurnZero.NoHeading));
+            Is.EqualTo(RollTurnZero.NoHeading));
     }
 
     [Test]
     public void Turned_round_on_the_180th_meridian_is_the_same_spot()
     {
         // 1e-6° of longitude is 8.5 cm here: a fix of the first way on the other side of ±180, the second way on it too
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
         Assert.That(Way(z, 0, Ground + Mount, 0, lon0: -180 + 1e-6, badAt: 50,
             spoil: (_, f) => f with { Longitude = 180 - 1e-6 })?.End, Is.EqualTo(RollTurnEnd.FirstWayDone));
@@ -204,12 +206,12 @@ public class ImplementRollTurnZeroTests
     [Test]
     public void A_fix_not_RTK_fixed_refuses_the_way_the_first_from_the_start_the_second_from_the_turn()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
         var refused = Way(z, 0, 3.3, 10, badAt: 40, spoil: (_, f) => f with { FixQuality = 5, Roll = 0 });
         Assert.Multiple(() =>
         {
-            Assert.That(refused!.Why, Is.EqualTo(ImplementRollTurnZero.NotRtk));
+            Assert.That(refused!.Why, Is.EqualTo(RollTurnZero.NotRtk));
             Assert.That(refused.Partial!.Value.Count, Is.EqualTo(40), "what it had taken by then");
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle));
         });
@@ -219,7 +221,7 @@ public class ImplementRollTurnZeroTests
         refused = Way(z, 60_000, -1.7, 190, badAt: 10, spoil: (_, f) => f with { FixQuality = 5 });
         Assert.Multiple(() =>
         {
-            Assert.That(refused!.Why, Is.EqualTo(ImplementRollTurnZero.NotRtk));
+            Assert.That(refused!.Why, Is.EqualTo(RollTurnZero.NotRtk));
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.TurnRound), "the first way kept");
             Assert.That(z.First, Is.Not.Null);
         });
@@ -228,16 +230,16 @@ public class ImplementRollTurnZeroTests
     [Test]
     public void The_implement_moving_or_turning_refuses_the_way()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
-        Assert.That(Way(z, 0, 3.3, 10, speedKmh: 0.6)?.Why, Is.EqualTo(ImplementRollTurnZero.Moved), "0.6 km/h");
+        Assert.That(Way(z, 0, 3.3, 10, speedKmh: 0.6)?.Why, Is.EqualTo(RollTurnZero.Moved), "0.6 km/h");
         z.Begin(10_000);
-        Assert.That(Way(z, 10_000, 3.3, 10, speedKmh: -5)?.Why, Is.EqualTo(ImplementRollTurnZero.Moved),
+        Assert.That(Way(z, 10_000, 3.3, 10, speedKmh: -5)?.Why, Is.EqualTo(RollTurnZero.Moved),
             "a speed below 0 is not standing still (Sourcery on fork #651)");
 
         z.Begin(20_000);
         Assert.That(Way(z, 20_000, 3.3, 10, badAt: 50, spoil: (_, f) => f with { Heading = 16 })?.Why,
-            Is.EqualTo(ImplementRollTurnZero.Moved), "6° round");
+            Is.EqualTo(RollTurnZero.Moved), "6° round");
 
         z.Begin(40_000);
         Assert.That(Way(z, 40_000, 3.3, 358, badAt: 50, spoil: (_, f) => f with { Heading = 2 })?.End,
@@ -248,22 +250,22 @@ public class ImplementRollTurnZeroTests
     [Test]
     public void A_roll_that_wanders_is_refused()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
         var refused = Way(z, 0, 3.3, 10, noise: 0.6);
         Assert.Multiple(() =>
         {
-            Assert.That(refused!.Why, Is.EqualTo(ImplementRollTurnZero.Unsteady));
-            Assert.That(refused.Partial!.Value.SdDeg, Is.GreaterThan(ImplementRollTurnZero.MaxSdDeg));
+            Assert.That(refused!.Why, Is.EqualTo(RollTurnZero.Unsteady));
+            Assert.That(refused.Partial!.Value.SdDeg, Is.GreaterThan(RollTurnZero.MaxSdDeg));
         });
     }
 
     [Test]
     public void Too_few_fixes_in_ten_seconds_is_refused()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
-        Assert.That(Way(z, 0, 3.3, 10, hz: 4)?.Why, Is.EqualTo(ImplementRollTurnZero.TooFew), "41 fixes");
+        Assert.That(Way(z, 0, 3.3, 10, hz: 4)?.Why, Is.EqualTo(RollTurnZero.TooFew), "41 fixes");
         z.Begin(20_000);
         Assert.That(Way(z, 20_000, 3.3, 10, hz: 5)?.End, Is.EqualTo(RollTurnEnd.FirstWayDone), "51 fixes");
     }
@@ -271,7 +273,7 @@ public class ImplementRollTurnZeroTests
     [Test]
     public void Fixes_heard_before_the_press_are_not_taken_and_the_seconds_count_down()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(5_000);
         var early = new ImplementGpsFix(1, Lat0, Lon0, 4, 30, 0.5, 85, 0.8, 0, 10, true, 9.9, true);
         Assert.That(z.Add(early, 4_900, 0, false), Is.Null);
@@ -286,16 +288,16 @@ public class ImplementRollTurnZeroTests
     [Test]
     public void A_board_gone_silent_refuses_the_way()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(1_000);
         Assert.That(z.Look(3_000), Is.Null, "2 s with nothing yet");
-        Assert.That(z.Look(3_001)?.Why, Is.EqualTo(ImplementRollTurnZero.Silent));
+        Assert.That(z.Look(3_001)?.Why, Is.EqualTo(RollTurnZero.Silent));
         Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle));
 
         z.Begin(10_000);
         Way(z, 10_000, 3.3, 10, seconds: 3);
         Assert.That(z.Look(14_900), Is.Null);
-        Assert.That(z.Look(15_001)?.Why, Is.EqualTo(ImplementRollTurnZero.Silent));
+        Assert.That(z.Look(15_001)?.Why, Is.EqualTo(RollTurnZero.Silent));
     }
 
     [Test]
@@ -303,13 +305,13 @@ public class ImplementRollTurnZeroTests
     {
         // the host loop held up across the gap, its fixes taken after the board spoke again: the look came too late to
         // see it (Sourcery on fork #651)
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
         Assert.That(Way(z, 0, 3.3, 10, seconds: 3), Is.Null);
         var refused = Way(z, 5_001, 3.3, 10, seconds: 7);
         Assert.Multiple(() =>
         {
-            Assert.That(refused!.Why, Is.EqualTo(ImplementRollTurnZero.Silent));
+            Assert.That(refused!.Why, Is.EqualTo(RollTurnZero.Silent));
             Assert.That(refused.Partial!.Value.Count, Is.EqualTo(31), "the 3 s before the gap");
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle));
         });
@@ -323,18 +325,18 @@ public class ImplementRollTurnZeroTests
     {
         // the host loop held up from the press, the board's first fix taken before the look: as the look would have
         // refused it (Sourcery on fork #651)
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(1_000);
         var late = Way(z, 3_001, 3.3, 10);
         Assert.Multiple(() =>
         {
-            Assert.That(late?.Why, Is.EqualTo(ImplementRollTurnZero.Silent));
+            Assert.That(late?.Why, Is.EqualTo(RollTurnZero.Silent));
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle));
         });
         z.Begin(10_000);
         Assert.That(Way(z, 12_000, 3.3, 10)?.End, Is.EqualTo(RollTurnEnd.FirstWayDone), "2 s after the press is not silent");
         Assert.That(z.Second(30_000), Is.True);
-        Assert.That(Way(z, 32_001, -1.7, 190)?.Why, Is.EqualTo(ImplementRollTurnZero.Silent), "the second way's press too");
+        Assert.That(Way(z, 32_001, -1.7, 190)?.Why, Is.EqualTo(RollTurnZero.Silent), "the second way's press too");
         Assert.That(z.Step, Is.EqualTo(RollTurnStep.TurnRound), "the first way kept");
     }
 
@@ -343,26 +345,26 @@ public class ImplementRollTurnZeroTests
     {
         var (z, _) = FirstWayMeasured();
         long firstEnd = 10_000;
-        Assert.That(z.Look(firstEnd + ImplementRollTurnZero.WaitMs), Is.Null, "a turn round takes time");
-        var expired = z.Look(firstEnd + ImplementRollTurnZero.WaitMs + 1);
+        Assert.That(z.Look(firstEnd + RollTurnZero.WaitMs), Is.Null, "a turn round takes time");
+        var expired = z.Look(firstEnd + RollTurnZero.WaitMs + 1);
         Assert.Multiple(() =>
         {
             Assert.That(expired!.End, Is.EqualTo(RollTurnEnd.Expired));
             Assert.That(expired.First, Is.Not.Null, "what was measured, for the history");
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle));
-            Assert.That(z.Second(firstEnd + ImplementRollTurnZero.WaitMs + 2), Is.False, "the first way is gone");
+            Assert.That(z.Second(firstEnd + RollTurnZero.WaitMs + 2), Is.False, "the first way is gone");
         });
 
         // pressed after the wait, before the look ended it: not measured from the old first way (Sourcery on fork #651)
         var (z2, _) = FirstWayMeasured();
-        Assert.That(z2.Second(firstEnd + ImplementRollTurnZero.WaitMs + 1), Is.False);
+        Assert.That(z2.Second(firstEnd + RollTurnZero.WaitMs + 1), Is.False);
         Assert.That(z2.Step, Is.EqualTo(RollTurnStep.TurnRound), "the look ends it, and says so");
     }
 
     [Test]
     public void Cancel_says_what_was_measured_and_starts_again()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         Assert.That(z.Cancel(), Is.Null, "nothing started");
         Assert.That(z.Second(0), Is.False, "no first way");
 
@@ -383,14 +385,14 @@ public class ImplementRollTurnZeroTests
     [Test]
     public void A_zero_over_twenty_degrees_is_refused()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
         Way(z, 0, 21 + Ground, 10);
         z.Second(60_000);
         var refused = Way(z, 60_000, 21 - Ground, 190);
         Assert.Multiple(() =>
         {
-            Assert.That(refused!.Why, Is.EqualTo(ImplementRollTurnZero.ZeroTooBig));
+            Assert.That(refused!.Why, Is.EqualTo(RollTurnZero.ZeroTooBig));
             Assert.That(refused.ZeroDeg, Is.EqualTo(21).Within(0.01));
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle), "no setting can hold it: done");
         });
@@ -414,7 +416,7 @@ public class ImplementRollTurnZeroTests
     {
         // a tester with no marks on the ground asked how he would know he was within 5° (8 Dec 2026): the card shows
         // the checks as the board sends, before anything is pressed
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         RollTurnChecks Look(ImplementGpsFix fix, bool heard = true)
         {
             var c = z.Checks(fix, heard, 0, out var live);
@@ -433,14 +435,14 @@ public class ImplementRollTurnZeroTests
             // Sourcery on fork #653: green with no roll, and the way refused at the press
             Assert.That(Look(At(0, 0, 10) with { Roll = double.NaN }), Is.EqualTo(Ready & ~RollTurnChecks.RollRead), "no roll in it");
         });
-        var noRoll = new ImplementRollTurnZero();
+        var noRoll = new RollTurnZero();
         noRoll.Begin(0);
-        Assert.That(noRoll.Add(At(0, 0, 10) with { Roll = double.NaN }, 10, 0, false)?.Why, Is.EqualTo(ImplementRollTurnZero.NoRoll),
+        Assert.That(noRoll.Add(At(0, 0, 10) with { Roll = double.NaN }, 10, 0, false)?.Why, Is.EqualTo(RollTurnZero.NoRoll),
             "the card's row red where the way is refused");
 
         // a way being measured refuses a fix turned more than 5° from its first as moved: Still is red for it then, and
         // only then (Sourcery on fork #653)
-        var turning = new ImplementRollTurnZero();
+        var turning = new RollTurnZero();
         turning.Begin(0);
         Assert.That(turning.Add(At(0, 0, 10), 100, 0, false), Is.Null, "the way's first fix");
         Assert.Multiple(() =>
@@ -450,7 +452,7 @@ public class ImplementRollTurnZeroTests
             Assert.That(turning.Checks(At(0, 0, 4.9), true, 0, out _), Is.EqualTo(Ready & ~RollTurnChecks.Still), "past 5° the other way");
             Assert.That(z.Checks(At(0, 0, 15.1), true, 0, out _), Is.EqualTo(Ready), "nothing being measured: any heading");
         });
-        Assert.That(turning.Add(At(0, 0, 15.1), 200, 0, false)?.Why, Is.EqualTo(ImplementRollTurnZero.Moved),
+        Assert.That(turning.Add(At(0, 0, 15.1), 200, 0, false)?.Why, Is.EqualTo(RollTurnZero.Moved),
             "the card's row red where the way is refused");
     }
 
@@ -487,7 +489,7 @@ public class ImplementRollTurnZeroTests
     [Test]
     public void The_card_s_spot_takes_the_antenna_s_place_right_of_centre_out_as_the_end_does()
     {
-        var z = new ImplementRollTurnZero();
+        var z = new RollTurnZero();
         z.Begin(0);
         Assert.That(Way(z, 0, Ground + Mount, 10, right: 0.75)?.End, Is.EqualTo(RollTurnEnd.FirstWayDone));
         // turned round on the same wheel spots: the antenna is 1.5 m from where it was, the centre line where it was
@@ -505,5 +507,92 @@ public class ImplementRollTurnZeroTests
         z.Cancel();
         Assert.That(z.Checks(At(0, 0, 190, right: 0.75), true, 0.75, out var cancelled), Is.EqualTo(Ready));
         Assert.That(cancelled, Is.Null, "nothing to turn round from after Cancel");
+    }
+
+    // ---- The tractor's (TractorRollTurnZeroService, the steer wizard's Roll step): the rear wheels on the same marks,
+    // swapped, so the spot compared is the rear axle's middle, the antenna ahead of it and right of the centre taken out.
+
+    [Test]
+    public void A_tractor_s_rear_axle_is_the_spot_the_antenna_ahead_of_it_and_right_of_centre_taken_out()
+    {
+        // a tractor's antenna 1.5 m ahead of the rear axle and 0.3 m right: turned round about its rear wheels it moves
+        // 3 m along and 0.6 m across, the axle's middle not at all
+        var z = new RollTurnZero(RollTurnZero.TractorMaxApartAlongM);
+        z.Begin(0);
+        Assert.That(Way(z, 0, Ground + Mount, 95, right: 0.3, ahead: 1.5, aheadSetting: 1.5)?.End,
+            Is.EqualTo(RollTurnEnd.FirstWayDone));
+        z.Second(60_000);
+        var kept = Way(z, 60_000, -Ground + Mount, 275, e: 0.1, n: 0.2, right: 0.3, ahead: 1.5, aheadSetting: 1.5);
+
+        double h = 95 * Math.PI / 180;
+        Assert.Multiple(() =>
+        {
+            Assert.That(kept!.End, Is.EqualTo(RollTurnEnd.Kept));
+            Assert.That(kept.ZeroDeg, Is.EqualTo(Mount).Within(0.01));
+            Assert.That(kept.ApartAcrossM, Is.EqualTo(0.1 * Math.Cos(h) - 0.2 * Math.Sin(h)).Within(0.01), "the axle's own move");
+            Assert.That(kept.ApartAlongM, Is.EqualTo(0.1 * Math.Sin(h) + 0.2 * Math.Cos(h)).Within(0.01));
+        });
+    }
+
+    [Test]
+    public void A_tractor_s_rear_axle_more_than_a_metre_along_is_not_the_same_spot_an_implement_s_is()
+    {
+        RollTurnNews Turned(RollTurnZero z)
+        {
+            z.Begin(0);
+            Way(z, 0, Ground + Mount, 0, right: 0.3, ahead: 1.5, aheadSetting: 1.5);
+            z.Second(60_000);
+            return Way(z, 60_000, -Ground + Mount, 180, n: 1.3, right: 0.3, ahead: 1.5, aheadSetting: 1.5)!;
+        }
+        var tractor = Turned(new RollTurnZero(RollTurnZero.TractorMaxApartAlongM));
+        var implement = Turned(new RollTurnZero());
+        Assert.Multiple(() =>
+        {
+            Assert.That(tractor.Why, Is.EqualTo(RollTurnZero.NotSamePlace), "the rear wheels 1.3 m off their marks");
+            Assert.That(tractor.ApartAlongM, Is.EqualTo(1.3).Within(0.01));
+            Assert.That(implement.End, Is.EqualTo(RollTurnEnd.Kept), "an implement's 5 m");
+        });
+    }
+
+    [Test]
+    public void A_tractor_s_card_takes_the_antenna_ahead_out_as_its_end_does_and_holds_it_to_its_metre()
+    {
+        var z = new RollTurnZero(RollTurnZero.TractorMaxApartAlongM);
+        z.Begin(0);
+        Way(z, 0, Ground + Mount, 10, ahead: 1.5, aheadSetting: 1.5);
+        // turned round on the same rear wheel marks: the antenna 3 m from where it was
+        RollTurnFix TurnedAt(double n)
+        {
+            double h = 190 * Math.PI / 180;
+            double ae = 1.5 * Math.Sin(h) + n * Math.Sin(10 * Math.PI / 180), an = 1.5 * Math.Cos(h) + n * Math.Cos(10 * Math.PI / 180);
+            return new RollTurnFix(Lat0 + an / R * 180 / Math.PI, Lon0 + ae / (R * Math.Cos(Lat0 * Math.PI / 180)) * 180 / Math.PI,
+                4, 0.02, 190, true, 1.1);
+        }
+        var c = z.Checks(TurnedAt(0), true, 0, out var live, 1.5);
+        var off = z.Checks(TurnedAt(1.2), true, 0, out var along, 1.5);
+        z.Checks(TurnedAt(0), true, 0, out var antenna);
+        Assert.Multiple(() =>
+        {
+            Assert.That(c.HasFlag(RollTurnChecks.SameSpot), Is.True);
+            Assert.That(live!.Value.AlongM, Is.EqualTo(0).Within(1e-3));
+            Assert.That(live.Value.MaxAlongM, Is.EqualTo(RollTurnZero.TractorMaxApartAlongM));
+            Assert.That(off.HasFlag(RollTurnChecks.SameSpot), Is.False, "1.2 m along: over the metre");
+            Assert.That(along!.Value.AlongM, Is.EqualTo(1.2).Within(1e-3));
+            Assert.That(antenna!.Value.AlongM, Is.EqualTo(-3).Within(1e-3), "with no antenna ahead given, the antenna itself");
+        });
+    }
+
+    [Test]
+    public void An_implement_s_fix_is_the_rule_s_with_its_speed_in_km_h()
+    {
+        RollTurnFix f = new ImplementGpsFix(0, Lat0, Lon0, 4, 30, 0.5, 85, 0.8, 0.25, 12, true, 1.5, true);
+        Assert.Multiple(() =>
+        {
+            Assert.That(f.SpeedKmh, Is.EqualTo(0.25 * 1.852).Within(1e-9));
+            Assert.That(RollTurnZero.IsStill(f), Is.True, "0.46 km/h");
+            Assert.That(f.Roll, Is.EqualTo(1.5));
+            Assert.That(f.Heading, Is.EqualTo(12));
+            Assert.That(RollTurnZero.IsStill(f with { SpeedKmh = double.NaN }), Is.False, "no number");
+        });
     }
 }

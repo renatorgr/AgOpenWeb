@@ -112,6 +112,8 @@ public static partial class RemoteServerWiring
                     // A GPS on a trailed implement, UDP 9990 (fork only): Network IO's numbers, the Tick's implement and
                     // its roll zero by turning round (implGps.rollZeroTurn, told by its own toast).
                     var implementGps = services.GetRequiredService<AgOpenWeb.Services.Implement.ImplementGpsService>();
+                    // the steer wizard's Roll step zeroes the roll by turning round with it (fork only; a rig may have none)
+                    var tractorRollTurn = services.GetService<AgOpenWeb.Services.AutoSteer.TractorRollTurnZeroService>();
                     implementGps.Notice += msg => server.ShowToast(msg);
                     server.CommandHandler = (cmd, arg) =>
                         dispatcher.Post(() =>
@@ -848,6 +850,7 @@ public static partial class RemoteServerWiring
                                 // wizard.action (calibration/actuation) is Tier-2 gated. ---
                                 case "wizard.open":
                                     vm.StartRemoteSteerWizard();
+                                    if (vm.SteerWizardViewModel is { } opened) opened.RollTurn = tractorRollTurn;
                                     wizardActive = true;
                                     return;
                                 case "wizard.cancel": case "wizard.close":

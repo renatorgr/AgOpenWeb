@@ -180,7 +180,7 @@ public class ImplementRollTurnZeroFrameTests
     public void The_card_shows_the_checks_then_the_turn_and_the_spot_as_they_are_made()
     {
         // a tester with no marks on the ground asked how he would know he was within 5° (8 Dec 2026): the bits the host
-        // sends (ImplementRollTurnZero.Checks) as ticks and crosses, the turn in degrees, the bar's pin and the spot
+        // sends (RollTurnZero.Checks) as ticks and crosses, the turn in degrees, the bar's pin and the spot
         string shown = RunNetwork("""
             const mark = id => el(id).classList.contains('rt-ok') ? '✓' : el(id).classList.contains('rt-bad') ? '✗' : '?';
             const row = id => el(id).textContent ? mark(id) + ' ' + el(id).textContent : '';
@@ -273,7 +273,13 @@ public class ImplementRollTurnZeroFrameTests
             var ids = System.Text.RegularExpressions.Regex.Matches(network[from..to], @"'(rt-[a-z0-9-]+)'")
                 .Select(m => m.Groups[1].Value).Distinct()
                 .Where(id => !network[from..to].Contains($"toggle('{id}'", StringComparison.Ordinal)).ToList();   // not its classes
-            Assert.That(ids, Has.Count.GreaterThanOrEqualTo(12), "the drawing's ids found");
+            // and the checks, turn and spot it draws with drawRollTurnBox('rt-', ...), each element asked for by its suffix
+            // (the steer wizard's Roll step draws its own with 'wz-rt-': TractorRollTurnFrameTests)
+            int box = network.IndexOf("function drawRollTurnBox(", StringComparison.Ordinal);
+            int boxEnd = network.IndexOf("\n}\n", box, StringComparison.Ordinal);
+            ids.AddRange(System.Text.RegularExpressions.Regex.Matches(network[box..boxEnd], @"\b(?:el|set|mark|row)\('([a-z0-9]+)'")
+                .Select(m => "rt-" + m.Groups[1].Value).Distinct());
+            Assert.That(ids, Has.Count.GreaterThanOrEqualTo(14), "the drawing's ids found");
             Assert.That(ids.Where(id => !html.Contains($"id=\"{id}\"")), Is.Empty, "ids renderRollTurn asks for that the page lacks");
             // a sub-panel of Network IO with no scrim (the map shows while the implement is turned round), drawn every frame
             Assert.That(nav, Does.Match(@"LN_NAV_PANELS = \[[^\]]*'rollturn'").And.Match(@"NO_SCRIM = new Set\(\[[^\]]*'rollturn'"));

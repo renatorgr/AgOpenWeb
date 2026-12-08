@@ -523,6 +523,8 @@ public static partial class RemoteServerWiring
         string GPs(string n) { var p = s?.GetType().GetProperty(n); return p?.GetValue(s)?.ToString() ?? ""; }
         int GPi(string n) { var p = s?.GetType().GetProperty(n); return p?.GetValue(s) is { } v ? System.Convert.ToInt32(v, System.Globalization.CultureInfo.InvariantCulture) : 0; }
         var sb = w.StatusBar;
+        // the Roll step's zero by turning round (fork only): none on another step, or without the service
+        var turn = (step as AgOpenWeb.ViewModels.Wizards.SteerWizard.RollCalibrationStepViewModel)?.TurnView;
         string phaseResult = GPs("PhaseResult");
         bool testActive = GPb("IsRecording") || GPb("IsMeasuring") || GPb("IsPhaseA1");
         return new AgOpenWeb.RemoteServer.WizardDto(
@@ -535,7 +537,9 @@ public static partial class RemoteServerWiring
             GP("Progress"), testActive,
             GPb("IsRtkFixed"), GPs("FixQualityLabel"), GP("Diameter"),
             GPs("RecordHint"), GPb("CanRecord"),
-            GPi("TestStage"), GP("TestChoice"));
+            GPi("TestStage"), GP("TestChoice"),
+            RollTurn: turn == null ? null : new AgOpenWeb.RemoteServer.WizardRollTurnDto((byte)turn.Step, turn.FirstDeg,
+                turn.SecondsLeft, (byte)turn.Checks, turn.OffRoundDeg, turn.AcrossM, turn.AlongM));
     }
 
     // Vehicle & Tool picker hub (Phase 9). Mirrors LoadVehicleToolDialogViewModel's

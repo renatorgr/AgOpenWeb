@@ -207,6 +207,9 @@ public static class BackendServices
         // ... and the turn it gives a trailed implement's sections and painted area, set by that service and read by the
         // control tick (fork only; Sections and painting where it really is, off by default).
         services.AddSingleton<AgOpenWeb.Services.Implement.ImplementSectionHeading>();
+        // The tractor's roll zero by turning round, in the steer wizard's Roll step (fork only; started and stopped by
+        // WebBackend, the wizard given it as it opens).
+        services.AddSingleton<AgOpenWeb.Services.AutoSteer.TractorRollTurnZeroService>();
         services.AddSingleton<IGpsPipelineService, GpsPipelineService>();
 
         // No native map control in the web build — the browser/CanvasKit client renders the map.

@@ -150,7 +150,7 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
             Assert.That(_notices[^1], Does.Contain("not RTK fixed").And.Contain("Press Zero by turning round again"));
             Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.NotSet));
-            Assert.That(rec.Notes, Does.Contain("Refused: " + ImplementRollTurnZero.NotRtk));
+            Assert.That(rec.Notes, Does.Contain("Refused: " + RollTurnZero.NotRtk));
             Assert.That(rec.Get("partialCount"), Is.EqualTo(40), "what the way had taken by then");
             Assert.That(rec.Get("partialRollDeg"), Is.EqualTo(3.3).Within(0.02));
             Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the setting as it was");
@@ -397,7 +397,7 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(_notices[^1], Does.Contain("not RTK fixed"));
             Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.NotSet));
             Assert.That(rec.Get("partialCount"), Is.EqualTo(0));
-            Assert.That(rec.Notes, Has.Some.EqualTo("Refused: " + ImplementRollTurnZero.NotRtk));
+            Assert.That(rec.Notes, Has.Some.EqualTo("Refused: " + RollTurnZero.NotRtk));
         });
     }
 

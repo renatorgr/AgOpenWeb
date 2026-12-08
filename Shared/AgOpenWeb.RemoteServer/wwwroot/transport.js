@@ -636,13 +636,19 @@ window.RemoteTransport = {
           const recordHint = str(), canRecord = !!u8();
           const testStage = i32(), testChoice = f32();
           const closed = !!u8(); // the host closed the wizard (the screen in control went)
+          // The frame's tail (fork only), read only when the frame has it: the Roll step's zero by turning round (a byte,
+          // then its step, the first way's roll as sent, the seconds to go, the checks' bits, the heading from turned round
+          // and the rear axle from the first spot across and along; null on another step).
+          let rollTurn = null;
+          if (o < dv.byteLength && u8() && o + 22 <= dv.byteLength)
+            rollTurn = { step: u8(), first: f32(), left: f32(), checks: u8(), off: f32(), across: f32(), along: f32() };
           handlers.onWizard && handlers.onWizard({
             stepIndex, totalSteps, stepKind, title, description,
             canBack, canNext, canSkip, isLast, validation,
             statusWas, statusRoll, statusGps, statusSpeed, statusPwm, statusConnected,
             hardwareLevel, liveAngle, liveRoll, liveError,
             testPhase, testResult, testProgress, testActive, rtkFixed, fixLabel, diameter,
-            recordHint, canRecord, testStage, testChoice, closed,
+            recordHint, canRecord, testStage, testChoice, closed, rollTurn,
           });
           break;
         }
