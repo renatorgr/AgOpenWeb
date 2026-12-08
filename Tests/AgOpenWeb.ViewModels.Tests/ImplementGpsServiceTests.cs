@@ -500,7 +500,7 @@ public class ImplementGpsServiceTests
     }
 
     // The board's fix of that tenth of a second, its antenna slipM right of the model's working centre.
-    private void HearTheBoard(LocalPlane plane, int tenths, double slipM, string work = "W1")
+    private void HearTheBoard(LocalPlane plane, int tenths, double slipM, string work = "W1", int? heardAtTenths = null)
     {
         double n = tenths * 0.2;
         var at = plane.ConvertGeoCoordToWgs84(new GeoCoord(n - 5, slipM));
@@ -512,7 +512,33 @@ public class ImplementGpsServiceTests
         byte sum = 0;
         foreach (char ch in body) sum ^= (byte)ch;
         _service.Hear(Encoding.ASCII.GetBytes("$" + body + "*" + sum.ToString("X2", CultureInfo.InvariantCulture) + "\r\n"),
-            _arrivedBase + tenths * 100L);   // 10 a second, as a board sends them (more than 50 are refused)
+            _arrivedBase + (heardAtTenths ?? tenths) * 100L);   // 10 a second, as a board sends them (more than 50 are refused)
+    }
+
+    // Sourcery on fork #655: a fix of the board's that comes after a newer one (a copy by a second link, which the
+    // receiver takes again unless it is the last one heard) is written, but measures no slip: it was counted again in
+    // the step's mean.
+    [Test]
+    public void A_board_fix_drained_after_a_newer_one_measures_no_slip()
+    {
+        ADrillOnAPass(steer: false);
+        var plane = PlaneAtTheAntenna();
+        SetPlane(plane);
+        for (int t = 0; t < 60; t++) Drive(plane, t, slipM: 0);
+        Assume.That(_service.View.LineMeasuring, Is.True);
+        Assume.That(_service.View.LineWouldM, Is.EqualTo(0).Within(1e-6));
+        int rows = (_service.RecentCsv() ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).Length;
+
+        // the fix of 0.2 s ago again, 15 cm aside, heard after the newest
+        HearTheBoard(plane, 57, slipM: -0.15, heardAtTenths: 59);
+        _service.StatusTick();
+        Drive(plane, 60, slipM: 0);
+        Assert.Multiple(() =>
+        {
+            Assert.That((_service.RecentCsv() ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).Length,
+                Is.EqualTo(rows + 2), "written, as the newest fix after it");
+            Assert.That(_service.View.LineWouldM, Is.EqualTo(0).Within(1e-6), "no slip measured from it");
+        });
     }
 
     [Test]

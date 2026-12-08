@@ -212,6 +212,7 @@ public class ImplementGpsSectionsTests
         {
             Assert.That(_service.View.Heard, Is.True);
             Assert.That(_service.View.HasPose, Is.False, "plain GPS: not drawn, at once");
+            Assert.That(_service.View.PoseReady, Is.EqualTo(0), "no pose is ready to be drawn, solid or pale");
             Assert.That(_service.View.Why, Is.EqualTo("not_rtk"), "Network IO says why");
             Assert.That(_service.View.FixQuality, Is.EqualTo(1));
         });

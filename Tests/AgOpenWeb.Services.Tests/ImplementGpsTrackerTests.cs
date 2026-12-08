@@ -257,7 +257,7 @@ public class ImplementGpsTrackerTests
         Assert.Multiple(() =>
         {
             Assert.That(vals[Array.IndexOf(cols, "impl_fix")], Is.EqualTo(quality.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            Assert.That(vals[Array.IndexOf(cols, "antenna_e")], Is.Not.Empty);
+            Assert.That(vals[Array.IndexOf(cols, "antenna_e")], Is.EqualTo("1.500"), "where its receiver says it is");
             Assert.That(vals[Array.IndexOf(cols, "across_cm")], Is.Empty);
             Assert.That(vals[Array.IndexOf(cols, "no_pose")], Is.EqualTo("not_rtk"));
         });

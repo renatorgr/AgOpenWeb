@@ -201,7 +201,8 @@ window.RemoteTransport = {
           op.outOfBounds = !!u8(); // #494 — pivot outside the field: red boundary, orange frame
           op.contourAhead = u8();    // contour: 0 clear, 1 the line turns back, 2 runs over sprayed ground, 3 ends
           op.contourAheadM = f32();  // ... that far ahead along the line (m): take over
-          // The real implement from its own GPS (fork only, UDP 9990): ready 0 none, 1 paired, 2 nearest fix; then
+          // The real implement from its own GPS (fork only, UDP 9990): ready 0 none (no pose without RTK), 1 paired and
+          // RTK fixed, 2 nearest fix or RTK float (drawn pale); then
           // its working centre across / along the model's (m, + right, + ahead), its heading less the model's (deg),
           // the antenna the same way, and the fix's age (s). Always sent.
           let implementPose = null;

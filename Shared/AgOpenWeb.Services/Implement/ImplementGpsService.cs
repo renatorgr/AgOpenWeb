@@ -62,10 +62,10 @@ public sealed record ImplementGpsView(
     double TurnSecondsLeft = 0, RollTurnChecks TurnChecks = RollTurnChecks.None, double TurnOffRoundDeg = double.NaN,
     double TurnApartAcrossM = double.NaN, double TurnApartAlongM = double.NaN, bool SectionsSet = false)
 {
-    /// <summary>How sure the map is of the pose, as the Tick's <c>ImplementPose</c> says it: 1 (drawn solid) from the
-    /// tractor's fix of the same instant with the implement's receiver RTK fixed; 2 (drawn pale) from the nearest
-    /// tractor fix, or on RTK float. With no RTK there is no pose (<see cref="ImplementGpsNoPose.NotRtk"/>).</summary>
-    public int PoseReady => Paired && FixQuality == 4 ? 1 : 2;
+    /// <summary>How sure the map is of the pose, as the Tick's <c>ImplementPose</c> says it: 0 with no pose (none heard,
+    /// or with no RTK: <see cref="ImplementGpsNoPose.NotRtk"/>); 1 (drawn solid) from the tractor's fix of the same
+    /// instant with the implement's receiver RTK fixed; 2 (drawn pale) from the nearest tractor fix, or on RTK float.</summary>
+    public int PoseReady => !HasPose ? 0 : Paired && FixQuality == 4 ? 1 : 2;
 
     public static readonly ImplementGpsView Off = new(false, false, null, null, null, false, 0, 0, 0, double.NaN, false,
         0, double.NaN, double.NaN, double.NaN, false, 0, 0, 0, double.NaN, 0, 0, null, 0, 0, null, 0, 0, 0, false, 0, 0, false);
@@ -1031,7 +1031,11 @@ public sealed class ImplementGpsService : IDisposable
         bool activeLow = _configStore.Tool.IsWorkSwitchActiveLow;
         foreach (var s in _samples)
         {
-            if (s.Tractor.LineKey is { } on && SlipTrusted(s, activeLow))
+            // every fix is written; the newest is shown, with its reason when it has no pose, and measures the slip
+            bool newest = ShowsNewest(s.Fix.TimeCentiseconds);
+            // an older one drained after it is not a slip measure: a copy by a second link of a fix already measured
+            // was counted twice in the step's mean (Sourcery on fork #655)
+            if (newest && s.Tractor.LineKey is { } on && SlipTrusted(s, activeLow))
             {
                 // the slips of one pass only, the newest pass's (the fixes come in the order they were made)
                 if (!Equals(on, _slipPass)) { _slipSum = 0; _slipCount = 0; _slipPass = on; }
@@ -1041,8 +1045,7 @@ public sealed class ImplementGpsService : IDisposable
             string row = ImplementGpsLog.Row(utc, s, fitting, _lineShift.WouldM, _lineShift.ShiftM);
             log?.Add(utc, row);
             _recent.Add(now, row);
-            // every fix is written; the newest is shown, with its reason when it has no pose
-            if (ShowsNewest(s.Fix.TimeCentiseconds))
+            if (newest)
             {
                 _last = s;
                 _why = s.Pose != null ? null : ImplementGpsLog.NoPoseName(s.NoPose);
@@ -1058,7 +1061,9 @@ public sealed class ImplementGpsService : IDisposable
     /// fix shown or after it, or one more than <see cref="NotHeardMs"/> before it (the receiver's clock set back). Not an
     /// older one drained after it: a fix that comes late (a copy by a second link, up to 1.7 s late, is not the same fix
     /// again unless it is the last one heard) drew the implement where it was a moment ago, and one with no RTK hid the
-    /// newer pose (Sourcery on fork #655). It is still written to the day's file. The rule of <see cref="DecidesWhy"/>.</summary>
+    /// newer pose (Sourcery on fork #655). It is still written to the day's file, and measures no slip for the line shift.
+    /// The sections have their own rule (<see cref="ImplementSectionFollower"/>: each instant taken once, none more than a
+    /// second older than the newest measure). The rule of <see cref="DecidesWhy"/>.</summary>
     private bool ShowsNewest(int cs)
     {
         if (cs < 0) return true;
