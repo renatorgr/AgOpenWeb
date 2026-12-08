@@ -1,0 +1,287 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using System;
+
+namespace AgOpenWeb.Models.GPS;
+
+/// <summary>Where the implement's roll zero by turning round is (<see cref="ImplementRollTurnZero"/>).</summary>
+public enum RollTurnStep : byte
+{
+    /// <summary>Nothing measured.</summary>
+    Idle = 0,
+    /// <summary>The roll of the first way being measured.</summary>
+    FirstWay = 1,
+    /// <summary>The first way measured: waiting for the implement turned round on the same spot.</summary>
+    TurnRound = 2,
+    /// <summary>The roll of the second way being measured.</summary>
+    SecondWay = 3,
+}
+
+/// <summary>What a step of <see cref="ImplementRollTurnZero"/> came to.</summary>
+public enum RollTurnEnd
+{
+    /// <summary>The first way measured: turn round and measure the second.</summary>
+    FirstWayDone,
+    /// <summary>Both ways measured: the zero is their mean.</summary>
+    Kept,
+    /// <summary>A measure that cannot be used (<see cref="RollTurnNews.Why"/>): the first way's is measured again from
+    /// the start, the second way's from the turn round, the first way kept.</summary>
+    Refused,
+    /// <summary>The operator stopped it.</summary>
+    Cancelled,
+    /// <summary>The second way was not measured within <see cref="ImplementRollTurnZero.WaitMs"/>.</summary>
+    Expired,
+}
+
+/// <summary>What one way measured: the roll as the board sends it (no invert, no zero), averaged.</summary>
+/// <param name="RollDeg">The mean roll, degrees, as sent.</param>
+/// <param name="SdDeg">Its standard deviation over the measure.</param>
+/// <param name="Count">The fixes taken.</param>
+/// <param name="HeadingDeg">The receiver's own heading (the antennas'), their circular mean; NaN with none.</param>
+/// <param name="Latitude">The antenna's mean place.</param>
+public readonly record struct RollTurnWay(double RollDeg, double SdDeg, int Count, double HeadingDeg, double Latitude,
+    double Longitude);
+
+/// <summary>What happened, for the operator, the log and the calibration history.</summary>
+/// <param name="Why">A refusal's short name (<see cref="ImplementRollTurnZero"/>'s constants); null otherwise.</param>
+/// <param name="First">The first way, when it was measured.</param>
+/// <param name="Second">The second way, when it was measured.</param>
+/// <param name="Partial">What a refused or stopped measure had taken by then.</param>
+/// <param name="ZeroDeg">The zero, in the units the setting keeps (after <i>Invert roll</i>); NaN until both ways.</param>
+/// <param name="GroundDeg">The ground's roll on the spot, as the first way saw it (+ right side down); NaN until both.</param>
+/// <param name="TurnDeg">How far the implement was turned between the two ways (0 to 180); NaN without headings.</param>
+/// <param name="ApartAcrossM">How far the implement's centre line of the second way is from the first's, across the
+/// first way (+ right); NaN without headings.</param>
+/// <param name="ApartAlongM">How far that centre line's point at the antenna moved along the first way (+ ahead): twice the
+/// antenna's distance ahead of the wheels when they stand on the same spots; NaN without headings.</param>
+public sealed record RollTurnNews(RollTurnEnd End, string? Why, RollTurnWay? First, RollTurnWay? Second,
+    RollTurnWay? Partial, double ZeroDeg, double GroundDeg, double TurnDeg, double ApartAcrossM, double ApartAlongM);
+
+/// <summary>
+/// A trailed implement's roll zero with no level ground (fork only; a tester's seed drill, 8 Dec 2026: no level place long
+/// enough for the tractor and the drill). The drill rolls on its own (a horizontal pin at the tractor's arms), so only the
+/// spots its own wheels stand on matter: its roll is measured standing still one way, then with the drill turned round
+/// and its wheels on the same spots. The ground's roll is seen with one sign each way and the board's mounting error
+/// with the same sign both ways, so the mean of the two readings is the mounting error (the zero) and half their
+/// difference is the ground's roll. Each way is the mean of <see cref="MeasureMs"/> of fixes, all RTK fixed and
+/// standing still (the drill's roll on a dual receiver reads 0 without RTK fixed, and wanders by a few hundredths of a
+/// degree between fixes). Pure: the service gives it every fix heard and looks at it on its timer.
+/// </summary>
+public sealed class ImplementRollTurnZero
+{
+    /// <summary>How long each way is measured (by the fixes' arrival).</summary>
+    public const long MeasureMs = 10_000;
+    /// <summary>Fewer fixes than this in a way (the board sending slowly) is no measure.</summary>
+    public const int MinFixes = 50;
+    /// <summary>Faster than this (km/h) at any fix, the implement is not standing still.</summary>
+    public const double MaxSpeedKmh = 0.5;
+    /// <summary>A heading further than this (degrees) from the way's first is the implement turning.</summary>
+    public const double MaxHeadingSpreadDeg = 5.0;
+    /// <summary>A roll wandering more than this (standard deviation, degrees) over a way is no measure.</summary>
+    public const double MaxSdDeg = 0.3;
+    /// <summary>The second way's heading must be within this of the first's turned round (degrees).</summary>
+    public const double TurnToleranceDeg = 20.0;
+    /// <summary>The implement's centre line of the second way further across than this from the first's (metres) is
+    /// not the same spot.</summary>
+    public const double MaxApartAcrossM = 0.5;
+    /// <summary>The antenna's spot further along than this (metres) is not the same spot: an antenna ahead of or behind
+    /// the wheels moves twice that distance when the implement turns round about them.</summary>
+    public const double MaxApartAlongM = 5.0;
+    /// <summary>No fix for this long (ms) while measuring: the board is silent.</summary>
+    public const long SilentMs = 2_000;
+    /// <summary>The second way not measured this long (ms) after the first: started again.</summary>
+    public const long WaitMs = 30 * 60_000;
+    /// <summary>The setting's own limit (degrees, <c>ConnectionConfig.ImplementGpsRollZero</c>).</summary>
+    public const double MaxZeroDeg = 20.0;
+
+    // a refusal's short name: the page and the log put it into words
+    public const string NotRtk = "not_rtk";
+    public const string NoRoll = "no_roll";
+    public const string Moved = "moved";
+    public const string Silent = "silent";
+    public const string TooFew = "too_few";
+    public const string Unsteady = "unsteady";
+    public const string NotTurned = "not_turned";
+    public const string NotSamePlace = "not_same_place";
+    public const string ZeroTooBig = "zero_too_big";
+
+    private const double KnotsToKmh = 1.852;
+    private const double EarthRadiusM = 6_371_000;
+
+    private long _fromMs, _firstAtMs = -1, _lastAtMs, _turnFromMs;
+    private int _count;
+    private double _mean, _m2;               // Welford's running mean and sum of squares
+    private double _sinSum, _cosSum, _headingFirst = double.NaN;
+    private int _headingCount;
+    private double _latSum, _lonSum;
+
+    /// <summary>Where it is.</summary>
+    public RollTurnStep Step { get; private set; }
+
+    /// <summary>The first way, once measured (kept while the second is measured again).</summary>
+    public RollTurnWay? First { get; private set; }
+
+    /// <summary>Starts the first way: the fixes arriving from <paramref name="nowMs"/> on are measured. Starts again
+    /// from wherever it was.</summary>
+    public void Begin(long nowMs)
+    {
+        First = null;
+        StartWay(RollTurnStep.FirstWay, nowMs);
+    }
+
+    /// <summary>Starts the second way (the implement turned round on the same spot); false unless the first way is
+    /// measured and nothing is being measured.</summary>
+    public bool Second(long nowMs)
+    {
+        if (Step != RollTurnStep.TurnRound) return false;
+        StartWay(RollTurnStep.SecondWay, nowMs);
+        return true;
+    }
+
+    /// <summary>Stops it; null when nothing was started.</summary>
+    public RollTurnNews? Cancel()
+    {
+        if (Step == RollTurnStep.Idle) return null;
+        var news = News(RollTurnEnd.Cancelled, null, Measuring ? WaySoFar() : null);
+        Step = RollTurnStep.Idle;
+        First = null;
+        return news;
+    }
+
+    /// <summary>The seconds of the measure still to go (0 when nothing is measured).</summary>
+    public double SecondsLeft => !Measuring ? 0
+        : _firstAtMs < 0 ? MeasureMs / 1000.0
+        : Math.Max(0, MeasureMs - (_lastAtMs - _firstAtMs)) / 1000.0;
+
+    private bool Measuring => Step is RollTurnStep.FirstWay or RollTurnStep.SecondWay;
+
+    private void StartWay(RollTurnStep step, long nowMs)
+    {
+        Step = step;
+        _fromMs = nowMs;
+        _firstAtMs = -1;
+        _lastAtMs = nowMs;
+        _count = 0;
+        _mean = 0; _m2 = 0;
+        _sinSum = 0; _cosSum = 0; _headingFirst = double.NaN; _headingCount = 0;
+        _latSum = 0; _lonSum = 0;
+    }
+
+    /// <summary>A fix heard at <paramref name="arrivedMs"/>. While a way is measured it is taken, or the way refused;
+    /// the way's last fix ends it. <paramref name="antennaRightM"/> and <paramref name="invert"/> are the settings
+    /// (<i>Antenna right of centre</i>, <i>Invert roll</i>), read when both ways are in.</summary>
+    /// <returns>What it came to, when it came to something; null while it goes on or with nothing being measured.</returns>
+    public RollTurnNews? Add(in ImplementGpsFix fix, long arrivedMs, double antennaRightM, bool invert)
+    {
+        if (!Measuring || arrivedMs < _fromMs) return null;
+        if (fix.FixQuality != 4) return Refuse(NotRtk);
+        if (!double.IsFinite(fix.Roll)) return Refuse(NoRoll);
+        if (!(fix.SpeedKnots * KnotsToKmh < MaxSpeedKmh)) return Refuse(Moved);
+        if (double.IsFinite(fix.Heading))
+        {
+            if (double.IsNaN(_headingFirst)) _headingFirst = fix.Heading;
+            else if (Math.Abs(AngleDiff(fix.Heading, _headingFirst)) > MaxHeadingSpreadDeg) return Refuse(Moved);
+            double h = fix.Heading * Math.PI / 180;
+            _sinSum += Math.Sin(h); _cosSum += Math.Cos(h); _headingCount++;
+        }
+        if (_firstAtMs < 0) _firstAtMs = arrivedMs;
+        _lastAtMs = Math.Max(_lastAtMs, arrivedMs);
+        _count++;
+        double d = fix.Roll - _mean;
+        _mean += d / _count;
+        _m2 += d * (fix.Roll - _mean);
+        _latSum += fix.Latitude; _lonSum += fix.Longitude;
+        if (_lastAtMs - _firstAtMs < MeasureMs) return null;
+
+        var way = WaySoFar();
+        if (way.Count < MinFixes) return Refuse(TooFew);
+        if (way.SdDeg > MaxSdDeg) return Refuse(Unsteady);
+        if (Step == RollTurnStep.FirstWay)
+        {
+            First = way;
+            Step = RollTurnStep.TurnRound;
+            _turnFromMs = arrivedMs;
+            return News(RollTurnEnd.FirstWayDone, null, null);
+        }
+        return BothWays(First!.Value, way, antennaRightM, invert);
+    }
+
+    /// <summary>On a timer: a board gone silent while measuring, or a second way never measured.</summary>
+    public RollTurnNews? Look(long nowMs)
+    {
+        if (Measuring && nowMs - Math.Max(_lastAtMs, _fromMs) > SilentMs) return Refuse(Silent);
+        if (Step == RollTurnStep.TurnRound && nowMs - _turnFromMs > WaitMs)
+        {
+            var news = News(RollTurnEnd.Expired, null, null);
+            Step = RollTurnStep.Idle;
+            First = null;
+            return news;
+        }
+        return null;
+    }
+
+    private RollTurnNews BothWays(RollTurnWay first, RollTurnWay second, double antennaRightM, bool invert)
+    {
+        double sign = invert ? -1 : 1;
+        double zero = sign * (first.RollDeg + second.RollDeg) / 2;
+        double ground = sign * (first.RollDeg - second.RollDeg) / 2;
+        double turn = double.NaN, across = double.NaN, along = double.NaN;
+        if (double.IsFinite(first.HeadingDeg) && double.IsFinite(second.HeadingDeg))
+        {
+            turn = Math.Abs(AngleDiff(second.HeadingDeg, first.HeadingDeg));
+            // each way's centre line: the antenna moved left by its place right of the centre, along its way's right
+            double h1 = first.HeadingDeg * Math.PI / 180, h2 = second.HeadingDeg * Math.PI / 180;
+            double latRad = first.Latitude * Math.PI / 180;
+            double dn = (second.Latitude - first.Latitude) * Math.PI / 180 * EarthRadiusM;
+            double de = (second.Longitude - first.Longitude) * Math.PI / 180 * EarthRadiusM * Math.Cos(latRad);
+            double ce = de - antennaRightM * Math.Cos(h2) + antennaRightM * Math.Cos(h1);
+            double cn = dn + antennaRightM * Math.Sin(h2) - antennaRightM * Math.Sin(h1);
+            across = ce * Math.Cos(h1) - cn * Math.Sin(h1);
+            along = ce * Math.Sin(h1) + cn * Math.Cos(h1);
+        }
+        string? why = double.IsFinite(turn) && Math.Abs(turn - 180) > TurnToleranceDeg ? NotTurned
+            : double.IsFinite(across) && (Math.Abs(across) > MaxApartAcrossM || Math.Abs(along) > MaxApartAlongM) ? NotSamePlace
+            : Math.Abs(zero) > MaxZeroDeg ? ZeroTooBig
+            : null;
+        var news = new RollTurnNews(why == null ? RollTurnEnd.Kept : RollTurnEnd.Refused, why, first, second, null,
+            zero, ground, turn, across, along);
+        // kept, or a zero no setting can hold: done. Not turned round or not the same spot: the first way is kept and
+        // the second is measured again once the implement is put right.
+        Step = why is null or ZeroTooBig ? RollTurnStep.Idle : RollTurnStep.TurnRound;
+        if (Step == RollTurnStep.Idle) First = null;
+        return news;
+    }
+
+    private RollTurnNews Refuse(string why)
+    {
+        var news = News(RollTurnEnd.Refused, why, WaySoFar());
+        // the first way from the start again; the second way from the turn round, the first way kept
+        if (Step == RollTurnStep.FirstWay) { Step = RollTurnStep.Idle; First = null; }
+        else Step = RollTurnStep.TurnRound;
+        return news;
+    }
+
+    private RollTurnNews News(RollTurnEnd end, string? why, RollTurnWay? partial) =>
+        new(end, why, First, null, partial, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN);
+
+    private RollTurnWay WaySoFar() => new(
+        _count > 0 ? _mean : double.NaN,
+        _count > 1 ? Math.Sqrt(_m2 / (_count - 1)) : double.NaN,
+        _count,
+        _headingCount > 0 ? Normalize(Math.Atan2(_sinSum, _cosSum) * 180 / Math.PI) : double.NaN,
+        _count > 0 ? _latSum / _count : double.NaN,
+        _count > 0 ? _lonSum / _count : double.NaN);
+
+    // b to a, -180 to 180
+    private static double AngleDiff(double a, double b)
+    {
+        double d = (a - b) % 360;
+        if (d > 180) d -= 360;
+        if (d < -180) d += 360;
+        return d;
+    }
+
+    private static double Normalize(double deg) => ((deg % 360) + 360) % 360;
+}

@@ -1,0 +1,200 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Globalization;
+using System.Text;
+using AgOpenWeb.Models;
+using AgOpenWeb.Models.Calibration;
+using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.GPS;
+using AgOpenWeb.Services;
+using AgOpenWeb.Services.Implement;
+using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Threading;
+using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
+
+namespace AgOpenWeb.ViewModels.Tests;
+
+/// <summary>
+/// Network IO › Implement GPS › <i>Zero by turning round</i> through the service (fork only; a tester's seed drill with no
+/// level ground, 8 Dec 2026): the board's sentences heard on its port, the first way measured, the implement turned
+/// round, the second way, and the zero kept in the setting, saved, told and kept in the calibration history. The rule
+/// itself is <c>ImplementRollTurnZeroTests</c> (Models).
+/// </summary>
+[TestFixture, NonParallelizable] // UDP 9990, the data folder
+public class ImplementRollTurnZeroServiceTests
+{
+    private ConfigurationStore _config = null!;
+    private IConfigurationService _configService = null!;
+    private List<ManualUiTimer> _timers = null!;
+    private ImplementGpsService _service = null!;
+    private List<string> _notices = null!;
+    private string _dataRoot = null!;
+    private string? _dataRootBefore;
+    private int _time;   // the receiver's time of the next sentence, tenths of a second
+
+    [SetUp]
+    public void SetUp()
+    {
+        _dataRootBefore = Environment.GetEnvironmentVariable(AppDataRoot.EnvVar);
+        _dataRoot = Path.Combine(Path.GetTempPath(), "aow-implturn-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_dataRoot);
+        Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, _dataRoot);
+        _config = new ConfigurationStore();
+        _configService = Substitute.For<IConfigurationService>();
+        _timers = new List<ManualUiTimer>();
+        _service = new ImplementGpsService(_config, new InlineUiDispatcher(), new RecordingTimerFactory(_timers),
+            NullLogger<ImplementGpsService>.Instance, _configService);
+        _notices = new List<string>();
+        _service.Notice += _notices.Add;
+        _time = 0;
+        _config.Connections.ImplementGpsEnabled = true;
+        _config.Connections.ImplementGpsRollZero = 0.13;   // the zero left from before
+        _service.StatusTick();
+        Assume.That(_service.View.Listening, Is.True, _service.View.Error);
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        _service.Dispose();
+        Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, _dataRootBefore);
+        try { Directory.Delete(_dataRoot, true); } catch (IOException) { }
+    }
+
+    // The board standing still: 10 s and a tenth of $PAOGI at 10 Hz, heard from fromMs, its roll and heading as given,
+    // the service looking at them every second (its 5 Hz look; the receiver keeps 10 s of fixes for it).
+    // From the fix floatFrom on the receiver is RTK float, and the dual's roll reads 0.
+    private void Stand(long fromMs, double roll, double heading, int floatFrom = int.MaxValue)
+    {
+        for (int i = 0; i <= 100; i++)
+        {
+            int quality = i >= floatFrom ? 5 : 4;
+            double r = i >= floatFrom ? 0 : roll + 0.05 * Math.Sin(i * 1.7);
+            int t = 10 * 36000 + _time++;   // 10:00:00.0 on
+            int h = t / 36000, m = t / 600 % 60;
+            double s = t % 600 / 10.0;
+            string body = string.Create(CultureInfo.InvariantCulture,
+                $"PAOGI,{h:00}{m:00}{s:00.00},4000.0000000,N,00800.0000000,W,{quality},30,0.5,85.1,0.8,0.0,{heading:0.00},{r:0.000},0.0,0,W0");
+            byte sum = 0;
+            foreach (char ch in body) sum ^= (byte)ch;
+            _service.Hear(Encoding.ASCII.GetBytes("$" + body + "*" + sum.ToString("X2", CultureInfo.InvariantCulture) + "\r\n"),
+                fromMs + i * 100L);
+            if (i % 10 == 9) _service.StatusTick();
+        }
+    }
+
+    [Test]
+    public void Both_ways_measured_keep_their_mean_as_the_zero_saved_told_and_in_the_history()
+    {
+        _service.RollZeroTurn("start");
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.FirstWay));
+        Assert.That(_service.View.TurnSecondsLeft, Is.EqualTo(10));
+
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);   // the ground 2.5° right side down, the board 0.8° off
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+            Assert.That(_service.View.TurnFirstDeg, Is.EqualTo(3.3).Within(0.01));
+            Assert.That(_notices, Has.Count.EqualTo(1));
+            Assert.That(_notices[0], Does.Contain("first way 3.3").And.Contain("Turn the implement round"));
+            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null, "kept when it ends");
+        });
+
+        _service.RollZeroTurn("second");
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.SecondWay));
+        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        _service.StatusTick();
+
+        var c = _config.Connections;
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(c.ImplementGpsRollZero, Is.EqualTo(0.8).Within(0.01));
+            _configService.Received(1).SaveAppSettings();
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            Assert.That(_service.View.RollZero, Is.EqualTo(0.8).Within(0.01), "the card's button shows it");
+            Assert.That(_notices[^1], Does.Contain("Roll zero 0.80° kept (was 0.13°)").And.Contain("tilts 2.5°"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Set));
+            Assert.That(rec.Get("zeroDeg"), Is.EqualTo(0.8).Within(0.01));
+            Assert.That(rec.Get("zeroBeforeDeg"), Is.EqualTo(0.13));
+            Assert.That(rec.Get("groundRollDeg"), Is.EqualTo(2.5).Within(0.01));
+            Assert.That(rec.Get("firstWayRollDeg"), Is.EqualTo(3.3).Within(0.01));
+            Assert.That(rec.Get("secondWayRollDeg"), Is.EqualTo(-1.7).Within(0.01));
+            Assert.That(rec.Get("firstWayCount"), Is.EqualTo(101));
+            Assert.That(rec.Get("turnDeg"), Is.EqualTo(180).Within(0.01));
+            Assert.That(rec.Get("apartAcrossM"), Is.EqualTo(0).Within(0.01));
+        });
+    }
+
+    [Test]
+    public void A_way_refused_is_told_and_kept_as_not_set_with_what_it_measured()
+    {
+        _service.RollZeroTurn("start");
+        Stand(Environment.TickCount64, roll: 3.3, heading: 10, floatFrom: 40);
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            Assert.That(_notices[^1], Does.Contain("not RTK fixed").And.Contain("Press Zero by turning round again"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.NotSet));
+            Assert.That(rec.Notes, Does.Contain("Refused: " + ImplementRollTurnZero.NotRtk));
+            Assert.That(rec.Get("partialCount"), Is.EqualTo(40), "what the way had taken by then");
+            Assert.That(rec.Get("partialRollDeg"), Is.EqualTo(3.3).Within(0.02));
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the setting as it was");
+            _configService.DidNotReceive().SaveAppSettings();
+        });
+    }
+
+    [Test]
+    public void Implement_GPS_switched_off_stops_it()
+    {
+        _service.RollZeroTurn("start");
+        Stand(Environment.TickCount64, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+
+        _config.Connections.ImplementGpsEnabled = false;
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View, Is.SameAs(ImplementGpsView.Off));
+            Assert.That(_notices[^1], Does.Contain("stopped: Implement GPS switched off"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
+            Assert.That(rec.Get("firstWayRollDeg"), Is.EqualTo(3.3).Within(0.01), "the way measured, kept");
+        });
+
+        _config.Connections.ImplementGpsEnabled = true;
+        _service.StatusTick();
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle), "switched on again: not started");
+        _service.RollZeroTurn("second");
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle), "no first way to go on from");
+    }
+
+    [Test]
+    public void Cancel_from_the_screen_and_a_start_with_the_port_closed()
+    {
+        _service.RollZeroTurn("start");
+        _service.RollZeroTurn("cancel");
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            Assert.That(_notices[^1], Is.EqualTo("Roll zero by turning round stopped. The zero is as it was."));
+            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null, "nothing measured: nothing kept");
+        });
+
+        _config.Connections.ImplementGpsEnabled = false;
+        _service.StatusTick();
+        _service.RollZeroTurn("start");
+        Assert.That(_notices[^1], Does.Contain("Implement GPS is off"));
+        _service.RollZeroTurn("nonsense");   // an unknown word does nothing
+    }
+}

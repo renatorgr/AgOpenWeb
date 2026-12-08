@@ -48,8 +48,9 @@ public class LineTuneFrameTests
     private static byte[] Frame(bool stanley, bool both) => WireCodec.EncodeStatus(
         Base with { LineTune = new LineTuneDto(2, stanley, 3, "Measuring", "", "0.30 m out", both) });
 
-    /// <summary>What the tail holds after "both ways compared": the job's two times, f64 each.</summary>
-    private const int AfterBoth = 16;
+    /// <summary>What the tail holds after "both ways compared": the job's two times, f64 each, then the implement's
+    /// roll zero by turning round (u8, f32, f32).</summary>
+    private const int AfterBoth = 16 + 9;
 
     /// <summary>The tail's first byte: "both ways compared".</summary>
     private static int BothAt(byte[] frame) => frame.Length - 1 - AfterBoth;

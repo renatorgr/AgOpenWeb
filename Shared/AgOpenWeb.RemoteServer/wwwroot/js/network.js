@@ -1,7 +1,7 @@
 // AgOpenWeb
 // Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
-//
+
 // Network IO, NTRIP profiles and settings.
 
 // ---- Network IO — modules / scan / subnet / host IPs / NTRIP. Reads ride
@@ -119,6 +119,33 @@ document.getElementById('nio-impl-zero').addEventListener('pointerdown', e => {
   // the roll it reads now is "level": as the host uses it (turned round if set), before the zero
   cfgSend('conn.implementGpsRollZero', (g.rollInvert ? -g.rollRaw : g.rollRaw).toFixed(2));
 });
+// The roll zero by turning round (ImplementGpsService.RollZeroTurn): one button for both ways, the step from the host.
+document.getElementById('nio-impl-turn').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  const g = statusBar && statusBar.implementGps;
+  if (!iHoldControl || !g) return;
+  if (g.turnStep === 0) transport.send('implGps.rollZeroTurn|start');
+  else if (g.turnStep === 2) transport.send('implGps.rollZeroTurn|second');
+});
+document.getElementById('nio-impl-turnstop').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (iHoldControl) transport.send('implGps.rollZeroTurn|cancel');
+});
+// The button's words and the hint under it, for each step.
+function implGpsTurnTexts(g) {
+  const num = (v, d) => Number.isFinite(v) ? v.toFixed(d) : '—';
+  const left = Math.ceil(g.turnLeft || 0);
+  switch (g.turnStep) {
+    case 1: return { button: tr('Measuring the first way… {s} s', { s: left }),
+      hint: tr('Keep still. The implement\'s GPS must stay RTK fixed.') };
+    case 2: return { button: tr('Turned round: measure the second way'),
+      hint: tr('First way: roll {r}° as sent. Turn round, put the wheels on the same marks, stand still and press.', { r: num(g.turnFirst, 2) }) };
+    case 3: return { button: tr('Measuring the second way… {s} s', { s: left }),
+      hint: tr('Keep still. First way: roll {r}° as sent.', { r: num(g.turnFirst, 2) }) };
+    default: return { button: tr('Zero by turning round'),
+      hint: tr('No level ground: lift the implement, stand still and mark where its wheels are, then press. Turn round, put its wheels on the same marks, stand still and press again. The roll is averaged 10 s each way (RTK fixed) and the zero is the mean of the two ways.') };
+  }
+}
 function implGpsFixName(q) {
   return q === 4 ? tr('RTK fixed') : q === 5 ? tr('RTK float') : q === 2 ? tr('DGPS') : q === 1 ? tr('GPS, no corrections') : tr('no fix');
 }
@@ -198,6 +225,13 @@ function renderImplementGps(s) {
   const inv = document.getElementById('nio-impl-inv');
   if (document.activeElement !== inv) inv.checked = !!g.rollInvert;
   document.getElementById('nio-impl-zero').textContent = tr('Zero roll (on level ground)') + (Math.abs(g.rollZero) > 0.005 ? ' · ' + num(g.rollZero, 1) + '°' : '');
+  const turn = implGpsTurnTexts(g), turnBtn = document.getElementById('nio-impl-turn');
+  turnBtn.textContent = turn.button;
+  turnBtn.classList.toggle('disabled', !iHoldControl || g.turnStep === 1 || g.turnStep === 3);
+  const turnStop = document.getElementById('nio-impl-turnstop');
+  turnStop.hidden = !g.turnStep;
+  turnStop.classList.toggle('disabled', !iHoldControl);
+  document.getElementById('nio-impl-turnhint').textContent = turn.hint;
   const work = document.getElementById('nio-impl-work');
   if (document.activeElement !== work) work.checked = g.workUse !== 0;
   const ww = document.getElementById('nio-impl-workwarn');

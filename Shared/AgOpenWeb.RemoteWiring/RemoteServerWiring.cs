@@ -109,6 +109,10 @@ public static partial class RemoteServerWiring
                     var forkExtras = services.GetService<AgOpenWeb.Services.Extras.ForkExtrasService>();
                     // The ground left to paint, the job's pace and the area looked at (fork only).
                     var fieldProgress = services.GetRequiredService<AgOpenWeb.Services.Fields.FieldProgressService>();
+                    // A GPS on a trailed implement, UDP 9990 (fork only): Network IO's numbers, the Tick's implement and
+                    // its roll zero by turning round (implGps.rollZeroTurn, told by its own toast).
+                    var implementGps = services.GetRequiredService<AgOpenWeb.Services.Implement.ImplementGpsService>();
+                    implementGps.Notice += msg => server.ShowToast(msg);
                     server.CommandHandler = (cmd, arg) =>
                         dispatcher.Post(() =>
                         {
@@ -418,6 +422,7 @@ public static partial class RemoteServerWiring
                                     return;
                                 }
                                 case "area.clear": fieldProgress.SetAreaSelection(null); return;
+                                case "implGps.rollZeroTurn": implementGps.RollZeroTurn(arg); return;   // start, second, cancel (fork only)
                                 case "boundary.obstacle.fromMapPoints": // arg = "e,n;e,n;…": an obstacle drawn
                                 {                                       // on the map, its corners in order
                                     var bop = new System.Collections.Generic.List<(double, double)>();
@@ -1311,8 +1316,7 @@ public static partial class RemoteServerWiring
                         }
                         return list;
                     };
-                    // A GPS on a trailed implement, UDP 9990 (fork only): Network IO's numbers and the Tick's implement.
-                    var implementGps = services.GetRequiredService<AgOpenWeb.Services.Implement.ImplementGpsService>();
+                    // A GPS on a trailed implement (implementGps, above): Network IO's numbers and the Tick's implement.
                     server.ImplementGpsProvider = () =>
                     {
                         var v = implementGps.View;
@@ -1326,7 +1330,8 @@ public static partial class RemoteServerWiring
                             v.AntennaHeight, v.AntennaRight, v.RollInvert, v.RollZero, v.BehindPin, v.Trailed,
                             v.Lost, v.Repeated, v.OtherSender ?? "", v.FromOthers,
                             (int)v.WorkInput, (int)v.WorkUse,
-                            v.SteerOn, v.LineShiftM, v.LineWouldM, v.LineMeasuring);
+                            v.SteerOn, v.LineShiftM, v.LineWouldM, v.LineMeasuring,
+                            (int)v.TurnStep, v.TurnFirstDeg, v.TurnSecondsLeft);
                     };
                     server.ImplementPoseProvider = () =>
                     {

@@ -351,6 +351,7 @@ window.RemoteTransport = {
               antennaHeight: f32(), antennaRight: f32(), rollInvert: !!u8(), rollZero: f32(), behindPin: f32(), trailed: !!u8(),
               lost: i32(), repeated: i32(), otherSender: str(), fromOthers: i32(),
               workInput: 0, workUse: 0, steerOn: false, lineShift: 0, lineWould: 0, lineMeasuring: false,
+              turnStep: 0, turnFirst: NaN, turnLeft: 0,
             };
             // Each later group is read only when the frame has it: ImplementGps ends the Status frame, so a page newer
             // than its host (the host updated back, a page kept open) finds the frame ending here, where reading on
@@ -374,6 +375,12 @@ window.RemoteTransport = {
           if (o + 16 <= dv.byteLength) {
             const workS = f64(), sectionsOnS = f64();
             if (fieldData) { fieldData.workS = workS; fieldData.sectionsOnS = sectionsOnS; }
+          }
+          // The implement's roll zero by turning round: its step (0 not started, 1 first way, 2 turn round, 3 second
+          // way), the first way's roll as sent and the seconds of the way being measured still to go.
+          if (o + 9 <= dv.byteLength) {
+            const turnStep = u8(), turnFirst = f32(), turnLeft = f32();
+            if (implementGps) { implementGps.turnStep = turnStep; implementGps.turnFirst = turnFirst; implementGps.turnLeft = turnLeft; }
           }
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,

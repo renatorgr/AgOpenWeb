@@ -1097,6 +1097,11 @@ public static class WireCodec
         // NaN with no field open).
         w.Write(fd?.WorkSeconds ?? double.NaN);
         w.Write(fd?.SectionsOnSeconds ?? double.NaN);
+        // u8, f32, f32: the implement's roll zero by turning round (ImplementGpsDto.TurnStep, TurnFirstDeg,
+        // TurnSecondsLeft; 0, NaN, 0 with Implement GPS off).
+        w.Write((byte)(ig?.TurnStep ?? 0));
+        w.Write((float)(ig?.TurnFirstDeg ?? double.NaN));
+        w.Write((float)(ig?.TurnSecondsLeft ?? 0));
         return ms.ToArray();
     }
 

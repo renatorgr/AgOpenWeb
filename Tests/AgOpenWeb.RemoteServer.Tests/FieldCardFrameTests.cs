@@ -55,6 +55,10 @@ public class FieldCardFrameTests
 
     private static byte[] Status(FieldDataDto? card) => WireCodec.EncodeStatus(Base with { FieldData = card });
 
+    /// <summary>What the tail holds after the two times: the implement's roll zero by turning round (u8, f32, f32;
+    /// <c>ImplementRollTurnZeroFrameTests</c>).</summary>
+    private const int AfterTimes = 9;
+
     private static int[] Differing(byte[] a, byte[] b)
     {
         Assert.That(a.Length, Is.EqualTo(b.Length), "the two frames are as long as each other");
@@ -62,14 +66,15 @@ public class FieldCardFrameTests
     }
 
     [Test]
-    public void The_jobs_two_times_are_the_Status_frame_s_last_sixteen_bytes()
+    public void The_jobs_two_times_are_the_Status_frame_s_sixteen_bytes_before_the_implement_s_roll_zero()
     {
         byte[] frame = Status(Card(5_400, 4_980));
+        int end = frame.Length - AfterTimes;
 
         Assert.Multiple(() =>
         {
-            Assert.That(BitConverter.ToDouble(frame, frame.Length - 16), Is.EqualTo(5_400), "the work time");
-            Assert.That(BitConverter.ToDouble(frame, frame.Length - 8), Is.EqualTo(4_980), "the time with a section on");
+            Assert.That(BitConverter.ToDouble(frame, end - 16), Is.EqualTo(5_400), "the work time");
+            Assert.That(BitConverter.ToDouble(frame, end - 8), Is.EqualTo(4_980), "the time with a section on");
         });
     }
 
@@ -78,7 +83,7 @@ public class FieldCardFrameTests
     {
         byte[] early = Status(Card(60, 30)), late = Status(Card(5_400, 4_980));
 
-        int tail = early.Length - 16;
+        int tail = early.Length - AfterTimes - 16;
         Assert.That(Differing(early, late), Is.All.GreaterThanOrEqualTo(tail),
             "the two times change nothing before the tail's last two fields: not the field data block, which a page "
             + "from before them reads to its own end");
@@ -96,11 +101,12 @@ public class FieldCardFrameTests
     public void With_no_field_open_the_tail_s_two_times_are_not_a_number()
     {
         byte[] frame = Status(null);
+        int end = frame.Length - AfterTimes;
 
         Assert.Multiple(() =>
         {
-            Assert.That(BitConverter.ToDouble(frame, frame.Length - 16), Is.NaN);
-            Assert.That(BitConverter.ToDouble(frame, frame.Length - 8), Is.NaN);
+            Assert.That(BitConverter.ToDouble(frame, end - 16), Is.NaN);
+            Assert.That(BitConverter.ToDouble(frame, end - 8), Is.NaN);
         });
     }
 
@@ -154,9 +160,12 @@ public class FieldCardFrameTests
 
         var status = codec[codec.IndexOf("public static byte[] EncodeStatus(", StringComparison.Ordinal)..];
         status = status[..status.IndexOf("return ms.ToArray();", StringComparison.Ordinal)].TrimEnd();
-        Assert.That(status, Does.EndWith(
+        Assert.That(status, Does.Contain(
                 "w.Write(fd?.WorkSeconds ?? double.NaN);\n        w.Write(fd?.SectionsOnSeconds ?? double.NaN);"),
-            "the Status frame ends with the two times");
+            "the two times, one after the other");
+        string afterTimes = status[(status.IndexOf("w.Write(fd?.SectionsOnSeconds", StringComparison.Ordinal))..];
+        Assert.That(Regex.Matches(afterTimes, @"w\.Write\(").Count, Is.EqualTo(1 + 3),
+            "after them only the implement's roll zero by turning round (ImplementRollTurnZeroFrameTests)");
 
         var config = codec[codec.IndexOf("public static byte[] EncodeConfig(", StringComparison.Ordinal)..];
         config = config[..config.IndexOf("return ms.ToArray();", StringComparison.Ordinal)].TrimEnd();

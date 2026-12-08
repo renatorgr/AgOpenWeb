@@ -20,6 +20,8 @@ public static class CalibrationKinds
     public const string TuneSteering = "tuneSteering";
     public const string SmartWas = "smartWas";
     public const string LineTune = "lineTune";
+    /// <summary>A trailed implement's roll zero, measured standing one way and turned round (fork only).</summary>
+    public const string ImplementRollZero = "implementRollZero";
 
     /// <summary>The calibration's name as the operator knows it (the step's or the panel's title).</summary>
     public static string Title(string kind) => kind switch
@@ -33,6 +35,7 @@ public static class CalibrationKinds
         TuneSteering => "Tune the Wheel Response",
         SmartWas => "Smart WAS",
         LineTune => "Tune on Line",
+        ImplementRollZero => "Implement roll zero (turned round)",
         _ => kind,
     };
 }

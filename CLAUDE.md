@@ -322,7 +322,7 @@ the copies and kept working. Fork status frame: the two-link fields come after `
 after them, the implement's GPS (`ImplementGps`, below) after that, and the frame's tail last (one field after another,
 always written, a new one last; the page reads each only when the frame has it: `LineTuneFrameTests`); at a sync keep the
 fork's stop, its detector and this order. The tail so far: "both ways compared" (u8), then the job's work time and its time
-with a section on (f64 each). **The Config frame has a tail too** (5 Dec 2026, after the buttons hidden; so far the field
+with a section on (f64 each), then the implement's roll zero by turning round (u8, f32, f32). **The Config frame has a tail too** (5 Dec 2026, after the buttons hidden; so far the field
 card's background, i32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
@@ -451,6 +451,29 @@ orange bar over the tractor's green one and its value under them, smaller and or
 hidden by their `display` attribute, so `placeCorner` leaves them out while hidden, and is run again when they show or
 hide: a side card open over the gauge was measured without them, Sourcery on fork #648). Drawing only. Tests:
 `ImplementRollGaugeTests` (RemoteServer: the frame, `transport.js` and `renderRoll` run in node).
+
+**The implement's roll zero by turning round** (8 Dec 2026; a tester has no level place long enough for his tractor
+and seed drill, and the drill rolls on its own about a horizontal pin at the tractor's arms, so only the spots its own
+wheels stand on matter): Network IO › Implement GPS › *Zero by turning round* (`implGps.rollZeroTurn|start|second|cancel`,
+routed by `RemoteServerWiring` to `ImplementGpsService.RollZeroTurn`, host loop). The implement lifted and standing still,
+its wheels' spots marked, the first press measures the roll as sent for 10 s; turned round with its wheels on the same
+marks, the second press measures it again. The board's mounting error reads the same both ways and the ground's roll with
+one sign each way, so the zero is the mean of the two (after *Invert roll*) and half their difference is the ground's
+roll. The rule is `ImplementRollTurnZero` (`Models/GPS`, pure; fed every fix heard in `Drain`, looked at on the 5 Hz
+tick): each way 10 s by the fixes' arrival, at least 50 fixes, every one RTK fixed (a dual's roll reads 0 without it),
+under 0.5 km/h and within 5° of the way's first heading, the roll's standard deviation at most 0.3° (0.03 to 0.07° on the
+tester's drill standing RTK fixed); the second way's heading 180 ± 20° from the first's, the implement's centre line (the
+antenna less *Antenna right of centre*) within 0.5 m across and 5 m along (an antenna ahead of the wheels moves twice that
+far), the zero within the setting's 20°. A way refused (not RTK fixed, moved, silent 2 s, unsteady, too few) starts the
+first way again or measures the second again with the first kept, as do the wrong heading or spot; the second way not
+measured within 30 minutes starts again. The zero kept goes into `Connections.ImplementGpsRollZero`, saved
+(`IConfigurationService`, injected), told as a toast (`ImplementGpsService.Notice`, joined to `ShowToast` in the wiring)
+and logged; every end with something measured is a calibration record (`CalibrationKinds.ImplementRollZero`: both ways'
+roll, sd, count and heading, the zero before and after, the ground's roll, the turn, the distances, a way refused so far;
+never the place). The button and its hint follow the step (`implGpsTurnTexts` in `js/network.js`); the step, the first
+way's roll and the seconds to go end the Status frame's tail (u8, f32, f32 after the job's two times; `transport.js` reads
+them only when the frame has them). *Zero roll (on level ground)* stays as it was. Tests: `ImplementRollTurnZeroTests`
+(Models), `ImplementRollTurnZeroServiceTests` (ViewModels), `ImplementRollTurnZeroFrameTests` (RemoteServer).
 
 **The implement board's WORK input** (30 Nov 2026): a trailed drill moves differently in work (wheels off the ground)
 and lifted (on its wheels), so a sensor on the drill is wired to the WORK input of its own board, which sends it with
