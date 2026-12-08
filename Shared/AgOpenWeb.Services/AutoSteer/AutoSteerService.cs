@@ -443,10 +443,14 @@ public class AutoSteerService : IAutoSteerService
         switch (e.PGN)
         {
             case PgnNumbers.AUTOSTEER_DATA: // 253 - Steer Data from module
+                // A reading older than the one kept (handed over late by another receive thread) is not the module
+                // heard now: it neither sends the settings nor puts off sending them after a silence (Sourcery on
+                // fork #652).
+                if (!ProcessSteerData(e.Data, e.ReceivedTicks != 0 ? e.ReceivedTicks : System.Diagnostics.Stopwatch.GetTimestamp()))
+                    break;
                 long now = TickClock();
                 if (now - Interlocked.Exchange(ref _lastSteerDataMs, now) > SteerModuleSilenceMs)
                     EmitSteerConfigPgns(); // the module is new or back: everything, as at start
-                ProcessSteerData(e.Data, e.ReceivedTicks != 0 ? e.ReceivedTicks : System.Diagnostics.Stopwatch.GetTimestamp());
                 break;
 
             case PgnNumbers.HELLO_FROM_MACHINE: // 123 - the machine module answers a hello
@@ -513,10 +517,12 @@ public class AutoSteerService : IAutoSteerService
     /// Contains actual steer angle, switch states, PWM feedback.
     /// </summary>
     /// <param name="receivedTicks">When it came off its socket (<see cref="System.Diagnostics.Stopwatch.GetTimestamp"/>).</param>
-    private void ProcessSteerData(byte[] data, long receivedTicks)
+    /// <returns>False only for a reading that came off its socket before the one kept (dropped whole); a PGN 253 that
+    /// does not read is still the module heard.</returns>
+    private bool ProcessSteerData(byte[] data, long receivedTicks)
     {
         if (!PgnBuilder.TryParseSteerData(data, out var steerData))
-            return;
+            return true;
 
         // Track whether anything UI-relevant changed so we only burn a
         // snapshot allocation + handler dispatch when there's news.
@@ -531,7 +537,7 @@ public class AutoSteerService : IAutoSteerService
             // does anything: the other receive thread handed over a later one first, and the wheel
             // angle, the switches and the IMU go by the later one (Sourcery on fork #652).
             if (receivedTicks < _lastSteerDataTicks)
-                return;
+                return false;
             switchChanged =
                 _lastSteerData.SteerSwitchActive != steerData.SteerSwitchActive ||
                 _lastSteerData.WorkSwitchActive != steerData.WorkSwitchActive ||
@@ -619,6 +625,7 @@ public class AutoSteerService : IAutoSteerService
             // state without waiting for the next GPS packet.
             NotifyStateUpdated();
         }
+        return true;
     }
 
     /// <summary>

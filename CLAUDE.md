@@ -2728,7 +2728,7 @@ arrival: the data and the time it came read as one, `IAutoSteerService.LastSteer
 service's lock, no default in the interface, `ReadModule`; read one after the other, a PGN 253 between the two paired
 one reading's PWM with the next one's time; each socket has a receive loop of its own, so one that came off its socket
 before the one kept is dropped whole, not written into the vehicle state, given to Smart WAS nor judged by the runaway
-detector either, `UdpDataReceivedEventArgs.ReceivedTicks`, its time when it came, not when it was handled; its age is
+detector either, and is not the module heard for the settings sent again after a silence, `UdpDataReceivedEventArgs.ReceivedTicks`, its time when it came, not when it was handled; its age is
 judged by that monotonic stamp, never the time of day, which a clock set back made look just come), only once it came after the
 set point (after
 150 ms for the hold), and a run with under 3 such readings is not checked: the module's last reading read again and
@@ -2738,7 +2738,8 @@ the PWM the balance takes off, or half the extra, within half a PWM, or within t
 Each value is checked whatever the other's verdict and kept or left out by its own (`SidesNotes`): NotTaken or Other, that
 value stays 0 and the other is kept (`PartlyTakenText`); both left out, the result says why (`OldFirmwareText` when
 neither was taken); the gain search runs as before. The record says whether values were found (`sidesFound`) and only
-then whether each was taken (`sidesTaken`; with none found it said taken). A
+then whether each was taken (`sidesTaken`; with none found it said taken); a check stopped part way keeps what it read
+until then (`sideCheckStopped`, `KeepBalanceReadingsSoFar`, `KeepHoldReadingsSoFar`). A
 balance not taken also has the Max Limit judged again by the mean of the two sides, as with no balance
 (`MaxLimitWithoutBalance`, the levels measured and the run's rules, `MaxLimitFrom`): judged by the slower side, the module
 drove the faster one half as fast again as wanted (Sourcery on fork #407). A balance held to 50 says how much faster
@@ -2760,10 +2761,12 @@ history to the new name, the message saying where the AutoSteer file stayed). Te
 `The_extra_minimum_to_move_is_taken_from_halfway...`, `The_pwm_a_run_drove_at...`, `A_module_whose_data_stops_coming...`,
 `A_balance_the_module_does_not_take...`, `A_module_that_takes_the_balance_and_not...` (each keeps the one it takes), `A_module_that_reads_the_left_right_values_the_other_way_round...`,
 `The_notes_say_which_left_right_value_is_left_out...`, `A_sample_reads_the_modules_data_and_the_time_it_came_as_one`,
-`Leaving_the_step_puts_the_operators_values_back_at_once`), `SteerSideBalanceTests` (Models),
+`Leaving_the_step_puts_the_operators_values_back_at_once`, `A_run_stopped_in_the_left_right_check_keeps_what_it_had_read`),
+`SteerSideBalanceTests` (Models),
 `SteerConfigSideBalanceTests`, `SteerSidesConfigFrameTests` (RemoteServer: each pair of values its own Config frame
 fingerprint), `ProfileRenameDeleteTests` (`RenameVehicleProfile_TakesItsAutoSteerSettingsWithIt`),
-`AutoSteerSteerSwitchChainTests` (`A_pgn253_handed_over_after_a_later_one_is_not_kept_as_the_last`); `FakeSteering` and
+`AutoSteerSteerSwitchChainTests` (`A_pgn253_handed_over_after_a_later_one_is_not_kept_as_the_last`),
+`AutoSteerConfigEmitTests` (`A_pgn253_older_than_the_one_kept_neither_sends_the_settings_nor_puts_them_off`); `FakeSteering` and
 `EmulatedSteerModule` (`TakesSides`; `FakeSteering.SidesReversed`, the sides the other way round) follow the firmware's rule.
 
 **What the tests found goes to the log** (`SwitchGatedWizardStep.Log` / `LogLines`, wired by

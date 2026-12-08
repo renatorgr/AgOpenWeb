@@ -1855,6 +1855,57 @@ public class SteerWizardTuneTests
         Assert.That(_store.Calibrations.Records, Has.Count.EqualTo(1), "one record a run");
     }
 
+    [TestCase(true, TestName = "A_run_stopped_in_the_left_right_check_keeps_what_it_had_read(balance)")]
+    [TestCase(false, TestName = "A_run_stopped_in_the_left_right_check_keeps_what_it_had_read(minimum to move)")]
+    public async Task A_run_stopped_in_the_left_right_check_keeps_what_it_had_read(bool balance)
+    {
+        // Sourcery on fork #652: a check stopped part way (Stop, a kickout, the screen gone) kept nothing of the
+        // module's PWM it had read; a check that ends keeps it, and every value a calibration measures is kept.
+        if (balance)
+        {
+            _fake.BreakawayRight = _fake.BreakawayLeft = 40;
+            _fake.RightRateScale = 1.5;
+        }
+        else
+        {
+            _fake.BreakawayRight = 40;
+            _fake.BreakawayLeft = 58;
+        }
+        bool pressed = false;
+        int loops = 0;
+        var step = await RunWithAsync((f, s) =>
+        {
+            if (pressed || !s.PhaseDescription.StartsWith("Left / right", StringComparison.Ordinal) || !f.Steering
+                || f.SidesSent.Count == 0 || (balance ? f.SidesSent[^1].Balance : f.SidesSent[^1].Extra) == 0) return;
+            // The balance: well into its drives; the extra: into its hold, the set point held 0.75° off the wheels.
+            if (!balance && Math.Abs(Math.Abs(f.SetPoint - f.Angle) - TuneSteeringStepViewModel.SideCheckDeg) > 0.25) return;
+            if (++loops < (balance ? 60 : 14)) return;
+            pressed = true;
+            s.StopTestCommand.Execute(null);
+        });
+        Assume.That(pressed, Is.True, step.PhaseResult);
+
+        var r = _store.Calibrations.Latest(CalibrationKinds.TuneSteering)!;
+        Assert.Multiple(() =>
+        {
+            Assert.That(r.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
+            Assert.That(r.Get("sideCheckStopped"), Is.EqualTo(1));
+            if (balance)
+            {
+                Assert.That(r.Get("sideCheckRightReadings")!.Value + r.Get("sideCheckLeftReadings")!.Value, Is.GreaterThan(0), "the module's readings counted");
+                Assert.That(Math.Max(r.Get("sideCheckRightPwm")!.Value, r.Get("sideCheckLeftPwm")!.Value), Is.GreaterThan(0), "a PWM it drove at");
+                Assert.That(r.Notes, Has.Some.Contains("left / right check at PWM").And.Contains("stopped part way"));
+            }
+            else
+            {
+                Assert.That(r.Get("sideCheckSamples"), Is.GreaterThan(0), "the module's readings counted");
+                Assert.That(r.Get("sideCheckMinSeen"), Is.Not.Null);
+                Assert.That(r.Notes, Has.Some.Contains("left / right check, Minimum To Move").And.Contains("stopped part way"));
+            }
+            Assert.That(_store.Calibrations.Records, Has.Count.EqualTo(1), "one record a run");
+        });
+    }
+
     [Test]
     public async Task A_run_stopped_after_its_drives_keeps_how_late_the_steering_answered()
     {
