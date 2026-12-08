@@ -596,6 +596,89 @@ public class ImplementGpsSectionsTests
         Assert.That(FollowerDeg, Is.EqualTo(turn).Within(1e-9), "its own turn kept: no fix came");
     }
 
+    // Sourcery on fork #654 (its ninth review): in use and followed, Network IO told the host loop's turn, which the
+    // control tick eases towards at 3 degrees a metre, not the place the tick switches the sections and paints by.
+    [Test]
+    public void Followed_Network_IO_tells_the_place_the_tick_gives_the_sections()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        double turn = TurnDeg;
+        Assert.That(turn, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        double pin = 9.8 - 2;
+        Tick(pin);
+        Tick(pin + 0.2);   // 20 cm into the turn
+        Assert.That(PlacedDeg, Is.EqualTo(ImplementSectionPlacement.RateDegPerM * 0.2).Within(1e-9));
+
+        var v = _service.SectionsViewAt(Environment.TickCount64);
+        Assert.Multiple(() =>
+        {
+            Assert.That(v is { On: true, Following: true, Why: ImplementSectionsWhy.None }, Is.True,
+                "followed, as the host loop says");
+            Assert.That(v.DiffDeg, Is.EqualTo(PlacedDeg).Within(1e-9), "the tick's turn, not the host loop's");
+            Assert.That(v.AcrossM, Is.EqualTo(-Behind * Math.Sin(PlacedDeg * Math.PI / 180)).Within(1e-9),
+                "how far across the tick puts the working centre");
+            Assert.That(FollowerDeg, Is.EqualTo(turn).Within(1e-9), "the host loop's own view: the turn eased towards");
+        });
+
+        for (int i = 2; i <= 5; i++) Tick(pin + 0.2 * i);
+        var there = _service.SectionsViewAt(Environment.TickCount64);
+        Assert.That(there.DiffDeg, Is.EqualTo(turn).Within(1e-9), "there once the tick is");
+        Assert.That(there.AcrossM, Is.EqualTo(-0.08).Within(0.001));
+        Assert.That(_service.SectionsViewAt(Environment.TickCount64), Is.SameAs(there), "nothing allocated with nothing changed");
+    }
+
+    // Sourcery on fork #654 (its ninth review): the option switched off, or the tool made fixed, with the host loop not
+    // yet looked (its view less than 2 s old), Network IO still said the sections were on and followed.
+    [Test]
+    public void Switched_off_before_the_host_loop_looks_Network_IO_says_so_at_once()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assert.That(_service.SectionsView is { On: true, Following: true });
+
+        _config.Connections.ImplementGpsSections = false;
+        Assert.That(_service.SectionsViewAt(Environment.TickCount64) is { On: false, Following: false }, Is.True,
+            "the option switched off");
+
+        _config.Connections.ImplementGpsSections = true;
+        Assert.That(_service.SectionsViewAt(Environment.TickCount64) is { On: true, Following: true }, Is.True,
+            "on again, as the host loop last said");
+
+        _config.Tool.IsToolTrailing = false;
+        _config.Tool.IsToolRearFixed = true;
+        Assert.That(_service.SectionsViewAt(Environment.TickCount64) is { On: false, Following: false }, Is.True,
+            "the tool made a fixed one");
+    }
+
+    // Sourcery on fork #654 (its ninth review): a fix of the board come late (a second network link), older than one
+    // already looked at, gave its own reason for the newest position, in the same drain or a later one.
+    [Test]
+    public void A_copy_come_late_does_not_give_the_reason_for_the_newest_position()
+    {
+        for (int t = 0; t < 60; t++) Drive(t, slipM: -1.0);   // 18 degrees off the model
+        Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.PastLimit));
+
+        // the board's fixes of 6.0 and 6.1 s not heard on time; at 6.2 s its newest, then the one of 6.1 s late, its
+        // receiver not RTK fixed
+        Drive(60, slipM: double.NaN);
+        Drive(61, slipM: double.NaN);
+        TractorFix(62, 12.4, 2);
+        HearTheBoard(62, 12.4 - 2 - Behind, -1.0, 4);
+        HearTheBoard(61, 12.2 - 2 - Behind, -1.0, 5, _arrivedBase + 6250);
+        _service.StatusTick();
+        TractorFix(63, 12.6, 2);
+        Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.PastLimit), "drained after the newest");
+
+        // in a later drain too: the one of 6.0 s, its receiver not RTK fixed
+        HearTheBoard(60, 12.0 - 2 - Behind, -1.0, 5, _arrivedBase + 6350);
+        _service.StatusTick();
+        TractorFix(64, 12.8, 2);
+        Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.PastLimit), "drained after a step");
+
+        Drive(65, slipM: -1.0, boardQuality: 5);   // the newest not RTK fixed: that one says why
+        TractorFix(66, 13.2, 2);
+        Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.NotRtkFixed));
+    }
+
     private double PlacedDeg => _heading.PlacedRad * 180 / Math.PI;
 
     // One control tick with the pin at north (on x = 0, heading north, 2 m/s), the working centre Behind it.

@@ -186,8 +186,11 @@ public sealed class ImplementGpsService : IDisposable
     private readonly ISectionControlService? _sectionControl;   // its work side's shift, for the place told (fork #654)
     private double _sectionsLastE = double.NaN, _sectionsLastN = double.NaN;
     private bool _sectionsFollowing;              // at the last step: for the log, which says each change
-    // why the newest fix of the implement's looked at was not followed (None: taken), for Network IO and the log
+    // why the newest fix of the implement's looked at was not followed (None: taken), for Network IO and the log, and
+    // that fix's receiver time (ms of the day; -1 none yet): an older one drained after it (a copy come late by a second
+    // link) does not give its reason (Sourcery on fork #654)
     private ImplementSectionsWhy _sectionsWhy = ImplementSectionsWhy.None;
+    private long _sectionsWhyMs = -1;
     // a fix of the implement's looked at since the last step, the newest receiver time among them (ms of the day; -1
     // none) and whether one had no time at all; the newest time heard; and none for 2 s of the tractor receiver's time
     // (the reason "not heard", by the receivers' own time, as the rest of the rule is)
@@ -246,22 +249,26 @@ public sealed class ImplementGpsService : IDisposable
     /// back to the model (Sourcery on fork #654).</summary>
     public ImplementSectionsView SectionsView => _sectionsView;
 
-    /// <summary>The view as it is at <paramref name="nowMs"/>, for the screens (the web server's threads): the one the host
-    /// loop published, or, when it has not published again for <see cref="ImplementSectionHeading.StaleMs"/> (held up),
-    /// what the control tick places now as it eases the sections back to the model's (<see cref="ImplementSectionHeading.PlacedRad"/>):
-    /// not following, and its turn and how far across that puts the working centre (Sourcery on fork #654: the last
-    /// offset the host loop published was shown while the tick moved the sections); likewise whenever the option is not in
-    /// use, as the tick then eases back to the model by itself, with no tractor fix too (Sourcery on fork #654).
-    /// Allocates only then.</summary>
-    /// <remarks>When stale, whether the option is <i>On</i> is read from the settings as they are then, as the host loop
-    /// would publish it (the option or the tool's type changed meanwhile: Sourcery on fork #654).</remarks>
+    /// <summary>The view as it is at <paramref name="nowMs"/>, for the screens (the web server's threads). Its turn and how
+    /// far across that puts the working centre are always the control tick's (<see cref="ImplementSectionHeading.PlacedRad"/>),
+    /// the place the sections are switched and the painted area drawn by, not the host loop's turn the tick eases towards
+    /// at its 3 degrees a metre (Sourcery on fork #654: Network IO told the follower's turn while the tick lagged it). In
+    /// use and published by the host loop in the last <see cref="ImplementSectionHeading.StaleMs"/>, it is the host loop's
+    /// view at that place (<see cref="ImplementSectionsView.AtPlace"/>); otherwise not following
+    /// (<see cref="ImplementSectionsView.AsPlaced"/>): the host loop held up (the last offset it published was shown while
+    /// the tick moved the sections), or the option not in use, as the tick then eases back to the model by itself, with no
+    /// tractor fix too (Sourcery on fork #654). Allocates only when what it says changes.</summary>
+    /// <remarks>Whether the option is in use is read from the settings as they are then, as the host loop would publish
+    /// it: the option or the tool's type changed and the host loop not yet looked, a view still fresh said On and
+    /// following (Sourcery on fork #654).</remarks>
     public ImplementSectionsView SectionsViewAt(long nowMs)
     {
         var v = _sectionsView;
-        // not in use, the tick eases back to the model by itself, with no tractor fix too: told as it places them
-        if (_sectionHeading == null || !v.IsStaleAt(nowMs) && v.On) return v;
+        if (_sectionHeading == null) return v;
+        bool on = SectionsOn();
         double placedDeg = _sectionHeading.PlacedRad * 180.0 / Math.PI;
-        return v.AsPlaced(SectionsOn(), placedDeg, SectionsAcrossM(_configStore.Tool, placedDeg, WorkSideShift));
+        double acrossM = SectionsAcrossM(_configStore.Tool, placedDeg, WorkSideShift);
+        return on && v.On && !v.IsStaleAt(nowMs) ? v.AtPlace(placedDeg, acrossM) : v.AsPlaced(on, placedDeg, acrossM);
     }
 
     /// <summary>The turn the control tick gives the sections: the one registered in the container, the tick's too; null
@@ -774,8 +781,27 @@ public sealed class ImplementGpsService : IDisposable
                     why = Math.Abs(diff) > ImplementSectionPlacement.MaxDiffDeg ? ImplementSectionsWhy.PastLimit
                         : ImplementSectionsWhy.NotRecent;   // no receiver time, or a copy come too late
             }
-            _sectionsWhy = why;   // the newest decides
+            if (DecidesWhy(cs)) _sectionsWhy = why;   // the newest decides
         }
+    }
+
+    /// <summary>The fix of the implement's heard at <paramref name="cs"/> (its receiver's time, centiseconds of the day;
+    /// below 0 none) gives the reason Network IO and the log say: one with no time (heard now), the first, one at the
+    /// time of the fix that gave the last reason or after it, or one more than <see cref="NotHeardMs"/> before it (the
+    /// receiver's clock set back, as the time heard gives way to it). Not an older one drained after it, in the same
+    /// drain or a later one: a copy come late by a second link gave its reason for the newest position (Sourcery on
+    /// fork #654).</summary>
+    private bool DecidesWhy(int cs)
+    {
+        if (cs < 0) return true;
+        long ms = cs * 10L;
+        if (_sectionsWhyMs >= 0)
+        {
+            long since = ImplementSectionPlacement.DayClockSince(ms, _sectionsWhyMs);
+            if (since < 0 && since >= -NotHeardMs) return false;
+        }
+        _sectionsWhyMs = ms;
+        return true;
     }
 
     /// <summary>Once per tractor fix (with the listener off too, so a turn eases back to the model's as the tractor
@@ -896,6 +922,7 @@ public sealed class ImplementGpsService : IDisposable
     private void ForgetSectionsWhy()
     {
         _sectionsWhy = ImplementSectionsWhy.None;
+        _sectionsWhyMs = -1;
         _sectionsSawFix = false;
         _sectionsSawMs = -1;
         _sectionsSawUntimed = false;

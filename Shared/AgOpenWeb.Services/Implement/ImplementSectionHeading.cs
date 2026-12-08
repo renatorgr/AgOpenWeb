@@ -188,7 +188,9 @@ public sealed class ImplementSectionHeading
 /// host loop: one object replaced whole).</summary>
 /// <param name="On"><i>Sections and painting where it really is</i> is on (and Implement GPS).</param>
 /// <param name="Following">Its GPS is followed: a fix of both receivers RTK fixed at the same instant in the last second.</param>
-/// <param name="DiffDeg">The heading the sections are given against the model's, degrees, + clockwise; 0 the model's.</param>
+/// <param name="DiffDeg">The heading the sections are given against the model's, degrees, + clockwise; 0 the model's:
+/// as the host loop publishes it, the turn it hands the control tick; read through
+/// <c>ImplementGpsService.SectionsViewAt</c>, the one the tick places them by.</param>
 /// <param name="AcrossM">Where that puts the working centre against the model's, metres, + right.</param>
 /// <param name="AtMs">When the host loop published it (<see cref="System.Environment.TickCount64"/>).</param>
 /// <param name="Why">With the option on and its GPS not followed, why (<see cref="ImplementSectionsWhy"/>); otherwise
@@ -202,6 +204,15 @@ public sealed record ImplementSectionsView(bool On, bool Following, double DiffD
     /// control tick eases the sections back to the model's place then, and the view is told as the tick places them
     /// (<see cref="AsPlaced"/>; Sourcery on fork #654: Network IO still said they followed the implement's GPS).</summary>
     public bool IsStaleAt(long nowMs) => nowMs - AtMs > ImplementSectionHeading.StaleMs;
+
+    /// <summary>As published, at the turn the control tick places the sections by (<paramref name="placedDeg"/>) and the
+    /// working centre's place across that gives (<paramref name="placedAcrossM"/>): what the sections are switched and
+    /// painted by, not the host loop's turn the tick eases towards (Sourcery on fork #654). Allocates only when that
+    /// changes it.</summary>
+    public ImplementSectionsView AtPlace(double placedDeg, double placedAcrossM) =>
+        DiffDeg.Equals(placedDeg) && AcrossM.Equals(placedAcrossM)
+            ? this
+            : this with { DiffDeg = placedDeg, AcrossM = placedAcrossM };
 
     /// <summary>Not following, at the turn the control tick places the sections by (<paramref name="placedDeg"/>) and the
     /// working centre's place across that gives (<paramref name="placedAcrossM"/>), with the option <paramref name="on"/>
