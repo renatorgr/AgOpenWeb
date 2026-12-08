@@ -484,7 +484,10 @@ following a rename); a way refused at its first fix is kept too; the second way 
 the calibration history stops (`ImplementGpsService.EndRollZeroTurn`, first in `WebBackend.StopServices`, on the host
 loop: the history's stop hands a later record only to a next backend, and a desktop's exit has none; an end the host loop
 had not begun when the stop's 2 s ran out never runs, as its record would be in no file, and one it had begun is waited
-for up to as long again, then the stop goes on, and a start queued behind it is refused); Implement GPS switched off stops it before the fixes still queued are
+for up to as long again, then the stop goes on, and a start queued behind it is refused; once the stop has ended it or gone
+on without it, nothing more of it is told, kept or recorded, as a tick queued behind a host loop held up would after the
+history stopped); the fixes queued before the press are taken first, so none is the way's, not even one heard in the
+press's own millisecond; its record keeps the antenna height of its start; Implement GPS switched off stops it before the fixes still queued are
 taken, so they never end it with a zero kept (a stop never keeps one); a zero kept that can't be saved (or with no settings service) is told so and recorded all the same, in
 force until AgOpenWeb closes. The card drawn and
 its buttons pressed are run in node (`renderImplementGps`, the handlers). The zero kept goes into `Connections.ImplementGpsRollZero`, saved

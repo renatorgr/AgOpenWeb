@@ -512,12 +512,19 @@ public class ImplementRollTurnZeroServiceTests
         held.Set();
         loop.InvokeAsync(() => { }).Wait(TimeSpan.FromSeconds(10));   // the loop free again: the end queued has its turn
 
+        var stepAfterTheStop = _service.View.TurnStep;
+        // the backend's stop goes on (the service stopped, then the history), and a tick queued behind it on the host
+        // loop closes the port: switched off is a stop, but it tells and records nothing after the stop (Sourcery on fork #651)
+        _service.Stop();
+        loop.InvokeAsync(() => _service.StatusTick()).Wait(TimeSpan.FromSeconds(10));
+
         Assert.Multiple(() =>
         {
             Assert.That(ended, Is.False);
+            Assert.That(stepAfterTheStop, Is.EqualTo(RollTurnStep.TurnRound), "left as it was");
+            Assert.That(_service.View.Listening, Is.False, "the tick after the stop ran");
             Assert.That(_notices, Has.Count.EqualTo(told), "nothing told late");
             Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null, "nothing recorded late");
-            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), "left as it was");
         });
     }
 
@@ -668,5 +675,49 @@ public class ImplementRollTurnZeroServiceTests
             });
         }
         finally { other.Dispose(); }
+    }
+
+    [Test]
+    public void A_fix_queued_before_the_press_is_not_the_way_s_even_in_the_press_s_own_millisecond()
+    {
+        // a fix queued before the press, heard (by the receiver's clock) not before it: taken as heard before the press,
+        // as it was (Sourcery on fork #651: one heard in the press's own millisecond was the way's)
+        long base1 = Environment.TickCount64 + 1_000;
+        Stand(base1, roll: 9.9, heading: 10, fixes: 5, look: false);
+        _service.RollZeroTurn("start");
+        Stand(base1 + 1_000, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), string.Join(" / ", _notices));
+        _service.RollZeroTurn("cancel");
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(rec!.Get("firstWayCount"), Is.EqualTo(101), "the way's own fixes only");
+            Assert.That(rec.Get("firstWayRollDeg"), Is.EqualTo(3.3).Within(0.01));
+        });
+    }
+
+    [Test]
+    public void The_record_keeps_the_antenna_height_the_run_started_with()
+    {
+        // only its record reads it (the roll is the antenna's, the spot is on the ground), so it may change under it; the
+        // record says what the run was measured with (Sourcery on fork #651)
+        _config.Connections.ImplementGpsAntennaHeight = 2.5;
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        _config.Connections.ImplementGpsAntennaHeight = 3.1;
+        _service.RollZeroTurn("second");
+        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Set), "a change of height does not stop it");
+            Assert.That(rec.Get("antennaHeightM"), Is.EqualTo(2.5));
+        });
     }
 }
