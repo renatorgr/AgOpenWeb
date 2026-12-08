@@ -54,6 +54,7 @@ public sealed class ImplementSectionHeading
     private volatile Turn? _turn;
     private int _generation;      // the host loop's
     private Turn _none = new(0, 0, 0, null);
+    private Turn _zero = new(0, 0, 0, null);   // the host loop's: the last 0 set, for its tool profile and generation
     private bool _turnedSinceForget;   // the host loop's: a turn not 0 set since the last Forget
 
     // the control tick's own
@@ -70,15 +71,25 @@ public sealed class ImplementSectionHeading
     }
 
     /// <summary>The turn from the model's heading (radians, + clockwise), at <paramref name="nowMs"/>; 0 = the model's.
-    /// For the tool profile in use now. On the host loop; no allocation for 0.</summary>
+    /// For the tool profile in use now. On the host loop; 0 allocates only for another tool profile or generation than
+    /// the last 0's.</summary>
+    /// <remarks>0 is for the tool profile in use too: the tick may still be easing back from the last turn, and with
+    /// another profile in use by then it puts the sections on the model's place at once, as for a turn. A 0 for no
+    /// profile let the last implement's turn be eased out on the next one until the host loop had looked (Sourcery on
+    /// fork #654).</remarks>
     public void Set(double diffRad, long nowMs)
     {
+        string tool = _store?.ActiveToolProfileName ?? "";
         if (double.IsFinite(diffRad) && diffRad != 0)
         {
-            _turn = new Turn(diffRad, nowMs, _generation, _store?.ActiveToolProfileName ?? "");
+            _turn = new Turn(diffRad, nowMs, _generation, tool);
             _turnedSinceForget = true;
+            return;
         }
-        else _turn = _none;
+        var zero = _zero;
+        if (zero.Generation != _generation || !ReferenceEquals(zero.Tool, tool))
+            _zero = zero = new Turn(0, 0, _generation, tool);
+        _turn = zero;
     }
 
     /// <summary>Another implement, another field, or one that is not trailed: the sections back on the model's place at

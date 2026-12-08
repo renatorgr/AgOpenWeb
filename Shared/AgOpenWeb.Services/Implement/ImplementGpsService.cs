@@ -509,13 +509,17 @@ public sealed class ImplementGpsService : IDisposable
     /// <summary>The field's plane (null: none), pushed by the view model whenever it changes (a field opened or
     /// closed, the first fix making one), as the pipeline gets it. The tractor's fixes kept are in the old plane's
     /// metres, so another plane forgets them, and the sections go back to the model's place at once, every measure
-    /// forgotten: they were made in the last field (Sourcery on fork #654).</summary>
+    /// forgotten: they were made in the last field, the board's fixes heard before it too (Sourcery on fork #654).</summary>
     public void SetLocalPlane(LocalPlane? plane)
     {
         OwnerThread.Assert(_dispatcher, "The implement GPS's plane");
         if (ReferenceEquals(plane, _plane)) return;
         _plane = plane;
         _tracker.ClearTractor();
+        // the board's fixes queued or waiting for their tractor fix then were heard in the last field: a drain pairs them
+        // with the next tractor fixes, and the sections would follow them. They are still written; only the sections
+        // leave them out, as for another implement (Sourcery on fork #654).
+        _sectionsFromNumber = _receiver?.Queued ?? _sectionsFromNumber;
         // the next fix is in the new plane's metres: not a way driven from the last one
         _sectionsLastE = double.NaN; _sectionsLastN = double.NaN;
         ForgetSections();

@@ -682,18 +682,18 @@ service places nothing and Network IO never says the sections follow; *On* is to
 too with no tractor fix coming and in a stale view (switched off with the receiver silent, it still said On and
 following); no measure is taken with a tool that is not trailed; and the place told across has the section control's
 shift to the side the implement works in it (`ISectionControlService.WorkSideShift`, injected: a semi-mounted plough's
-sections turn about the pin with it). Shown in Network IO (its tick
+sections turn about the pin with it). After its fifth review (8 Dec 2026): another field also leaves out the board's fixes heard before it (`_sectionsFromNumber`, as for another implement: one waiting for its tractor fix was paired with the new field's next and followed); the host loop's turn back at 0 is set for the tool profile in use too (`ImplementSectionHeading`'s `_zero`: set for none, the tick still easing back eased the last implement's turn out on the next profile loaded); and a board fix more than a second older than the newest measure is not taken (`ImplementSectionFollower.Take`: a copy by a second link, up to 1.7 s late, was taken as the receiver's clock set back and let the GPS go), a clock set back being told by the tractor's own fix (`Step`: one fix not followed). Shown in Network IO (its tick
 box and a line: by its GPS and how far right or left of the model, going back to the model's place, or the model's and
 why; `implGpsSectionsLine` in `js/network.js`), from the Status frame's tail (u8: bit 0 on, bit 1 by its GPS; f32: the
 working centre against the model's, + right; `transport.js` reads them only when the frame has them), and logged when it
 starts and stops following (`[ImplementGps] Sections and painting by the implement's GPS ...`). The day's file is as
 before (its `across_cm` is the slip it follows). Tests: `ImplementSectionPlacementTests` (Models: the rule),
-`ImplementSectionFollowerTests` (Services: followed fix by fix), `ImplementSectionsControlTickTests` (Services: the place
-given to the sections, a stale turn against a fresh one over the same metre, another tool profile, a tool made fixed in place, a stale view, the strip painted on the real services),
+`ImplementSectionFollowerTests` (Services: followed fix by fix, a copy come late, a clock set back), `ImplementSectionsControlTickTests` (Services: the place
+given to the sections, a stale turn against a fresh one over the same metre, another tool profile, a turn back at 0 then another profile, a tool made fixed in place, a stale view, the strip painted on the real services),
 `ImplementGpsSectionsTests` (ViewModels: followed and eased, the option off, a receiver not RTK fixed, not heard, past
 15°, standing, a receiver's noise standing, a jump, another field, switched off, not trailed and another implement, a
 measure taken as it comes into use, a board fix queued before it, the offset in what is told, a tractor fix of the last plane, a fix turned down, switched off and on again, the side the implement works, a fix in no plane,
-switched off with no fix coming, built without the tick's holder), `ImplementSectionsFrameTests`
+switched off with no fix coming, built without the tick's holder, a board fix heard before another field), `ImplementSectionsFrameTests`
 (RemoteServer: the tail, `transport.js` and the card in node).
 
 ### The ground left to paint and the time left

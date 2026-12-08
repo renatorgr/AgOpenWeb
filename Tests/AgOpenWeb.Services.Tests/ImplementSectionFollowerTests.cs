@@ -186,13 +186,36 @@ public class ImplementSectionFollowerTests
         Assert.That(p.Following, Is.False, "1.1 s");
     }
 
+    // Sourcery on fork #654: a copy of a fix by a second link, more than a second late, was taken as the receiver's clock
+    // set back and made the measure that old: the implement's GPS was let go with a measure of the last tenth of a second.
     [Test]
-    public void A_receivers_clock_set_back_is_taken()
+    public void A_copy_more_than_a_second_late_is_not_taken_and_the_implement_is_still_followed()
+    {
+        var p = new ImplementSectionFollower();
+        p.Take(1.0, 10_000);
+        p.Step(0.1, enabled: true, 10_000);
+        p.Take(1.0, 10_100);
+        p.Step(0.1, enabled: true, 10_100);
+        Assert.That(p.Take(5.0, 8_500), Is.False, "a copy 1.6 s late, after the newer fixes");
+        p.Step(0.1, enabled: true, 10_200);
+        Assert.Multiple(() =>
+        {
+            Assert.That(p.Following, Is.True, "the measure of 10.1 s is 0.1 s old");
+            Assert.That(p.MeasuredDeg, Is.EqualTo(1.0), "and the late copy is not in it");
+        });
+    }
+
+    [Test]
+    public void A_receivers_clock_set_back_is_followed_again_from_its_next_fix()
     {
         var p = new ImplementSectionFollower();
         p.Take(1.0, 60_000);
         p.Step(0.1, enabled: true, 60_000);
-        p.Take(1.0, 50_000);   // ten seconds back: not a late fix
+        Assert.That(p.Following, Is.True);
+        Assert.That(p.Take(1.0, 50_000), Is.False, "ten seconds back: told by the tractor's fix, not by this one");
+        p.Step(0.1, enabled: true, 50_000);   // the tractor's own fix ten seconds back: its clock was set back
+        Assert.That(p.Following, Is.False, "one fix");
+        Assert.That(p.Take(1.0, 50_100), Is.True);
         p.Step(0.1, enabled: true, 50_100);
         Assert.That(p.Following, Is.True);
     }

@@ -61,16 +61,19 @@ public sealed class ImplementSectionFollower
     /// <returns>It was taken.</returns>
     /// <remarks>The measure's time is the newest taken: a fix that came late (heard by a second link, its tractor fix
     /// waited for) is in the mean but does not make the measure older than one taken before it (Sourcery on fork #654).
-    /// A time more than <see cref="ImplementSectionPlacement.FreshMs"/> older than the newest is a receiver's clock set
-    /// back, and is taken.</remarks>
+    /// One more than <see cref="ImplementSectionPlacement.FreshMs"/> older than the newest is not taken: it could never
+    /// be followed, and taken as a receiver's clock set back it made the measure that old, and the implement's GPS was let
+    /// go with a measure of the last tenth of a second there (Sourcery on fork #654: a copy by a second link comes up to
+    /// 1.7 s late). A receiver's clock set back is told by the tractor's own fix (<see cref="Step"/>).</remarks>
     public bool Take(double diffDeg, long timeMs)
     {
         if (!double.IsFinite(diffDeg) || Math.Abs(diffDeg) > ImplementSectionPlacement.MaxDiffDeg || timeMs < 0)
             return false;
+        long since = ImplementSectionPlacement.DayClockSince(timeMs, _measuredMs);
+        if (_hasTime && since < -ImplementSectionPlacement.FreshMs) return false;
         _sumDeg += diffDeg;
         _count++;
-        long since = ImplementSectionPlacement.DayClockSince(timeMs, _measuredMs);
-        if (!_hasTime || since >= 0 || since < -ImplementSectionPlacement.FreshMs)
+        if (!_hasTime || since >= 0)
         {
             _measuredMs = timeMs;
             _hasTime = true;
@@ -86,6 +89,9 @@ public sealed class ImplementSectionFollower
     /// <param name="enabled">The option is on (and the implement's GPS).</param>
     /// <param name="timeMs">This tractor fix's time (the receiver's time of day, ms); negative: none, and no measure is
     /// fresh.</param>
+    /// <remarks>A tractor fix more than <see cref="ImplementSectionPlacement.FreshMs"/> before the measure's time is its
+    /// receiver's clock set back: the measure's time is forgotten, so the next measure taken sets it (one fix is not
+    /// followed). A copy come late is never this: <see cref="Take"/> leaves it out.</remarks>
     public void Step(double stepM, bool enabled, long timeMs)
     {
         if (_count > 0)
@@ -97,7 +103,13 @@ public sealed class ImplementSectionFollower
         }
         // the day's end between the measure and this fix taken across
         long age = ImplementSectionPlacement.DayClockSince(timeMs, _measuredMs);
-        Following = enabled && _hasMeasure && timeMs >= 0 && age >= 0 && age <= ImplementSectionPlacement.FreshMs;
+        if (_hasTime && timeMs >= 0 && age < -ImplementSectionPlacement.FreshMs)
+        {
+            _hasTime = false;
+            _measuredMs = 0;
+        }
+        Following = enabled && _hasMeasure && _hasTime && timeMs >= 0 && age >= 0
+            && age <= ImplementSectionPlacement.FreshMs;
         double target = Following ? _measuredDeg : 0;
         double driven = double.IsFinite(stepM) && stepM > 0 ? Math.Min(stepM, ImplementSectionPlacement.RateStepM) : 0;
         double most = ImplementSectionPlacement.RateDegPerM * driven;

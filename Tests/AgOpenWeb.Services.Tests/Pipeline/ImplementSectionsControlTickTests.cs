@@ -162,6 +162,30 @@ public class ImplementSectionsControlTickTests
             Is.EqualTo(rate * 0.02).Within(1e-12));
     }
 
+    // Sourcery on fork #654: the host loop's turn come back to 0 was set for no tool profile, so with the tick still easing
+    // back from the last turn, another profile in use before the host loop had looked had that turn eased out on it.
+    [Test]
+    public void A_turn_come_back_to_0_is_still_the_last_tool_profiles()
+    {
+        var store = new ConfigurationStore { ActiveToolProfileName = "Gaspardo Diretta" };
+        store.Tool.IsToolRearFixed = false;
+        store.Tool.IsToolTrailing = true;
+        var heading = new ImplementSectionHeading(store);
+        double d = 2.0 * Math.PI / 180;
+        long now = Environment.TickCount64;
+        var tool = new Vec3(0, -3, 0);
+        heading.Set(d, now);
+        double n = 0;
+        for (int i = 0; i < 60; i++) heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now);
+        heading.Set(0, now);   // the host loop's turn back at 0, the tick a metre's way behind it
+        Assert.That(heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now).Heading, Is.GreaterThan(0),
+            "eased back as the pin goes on");
+
+        store.ActiveToolProfileName = "Barra pulverizador";
+        Assert.That(heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now), Is.EqualTo((tool, 0.0)),
+            "the model's place at once, with no host loop between");
+    }
+
     // Sourcery on fork #654: the tool profile in use changed in place from a trailed to a fixed tool (Tool › Type) kept the
     // sections turned until the host loop had looked (a tractor fix or its 5 Hz look).
     [Test]

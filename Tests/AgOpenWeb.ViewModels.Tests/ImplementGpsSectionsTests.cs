@@ -40,6 +40,7 @@ public class ImplementGpsSectionsTests
     // the model's working centre 3 m behind the pin: a drill sliding 8 cm left is turned 1.53 degrees clockwise
     private const double Behind = 3.0;
     private static readonly double LeftEightCmDeg = Math.Atan2(0.08, Behind) * 180 / Math.PI;
+    private static readonly Wgs84 FieldOrigin = new(39.0 + 7.2345678 / 60, -(8.0 + 51.6789012 / 60));
 
     [SetUp]
     public void SetUp()
@@ -65,7 +66,7 @@ public class ImplementGpsSectionsTests
         _config.Connections.ImplementGpsEnabled = true;
         _service.StatusTick();
         Assert.That(_service.View.Listening, Is.True, _service.View.Error);
-        _plane = new LocalPlane(new Wgs84(39.0 + 7.2345678 / 60, -(8.0 + 51.6789012 / 60)), new SharedFieldProperties());
+        _plane = new LocalPlane(FieldOrigin, new SharedFieldProperties());
         _service.SetLocalPlane(_plane);
     }
 
@@ -354,6 +355,30 @@ public class ImplementGpsSectionsTests
         Assert.That(_service.SectionsView.Following, Is.False, "the last implement's fix is not this one's measure");
 
         for (int t = 52; t < 102; t++) Drive(t, slipM: -0.08);   // heard after the change: the new implement's own
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.SectionsView.Following, Is.True);
+            Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        });
+    }
+
+    // Sourcery on fork #654: a fix of the board heard before another field's plane was pushed, still waiting for its
+    // tractor fix, was paired with the next one and followed by the sections in the new field.
+    [Test]
+    public void A_board_fix_queued_before_another_field_is_written_and_not_followed()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assert.That(_service.SectionsView.Following, Is.True);
+
+        HearTheBoard(50, 10 - 2 - Behind, -0.08, 4, Environment.TickCount64);   // heard now: it waits for its tractor fix
+        _plane = new LocalPlane(FieldOrigin, new SharedFieldProperties());   // a copy of the field: another plane, the same place
+        _service.SetLocalPlane(_plane);
+        TractorFix(50, 10, 2);   // paired now
+        Assert.That(_service.View.HasPose, Is.True, "solved and written as any");
+        TractorFix(51, 10.2, 2);
+        Assert.That(_service.SectionsView.Following, Is.False, "heard in the last field: not a measure in this one");
+
+        for (int t = 52; t < 102; t++) Drive(t, slipM: -0.08);   // heard in this field
         Assert.Multiple(() =>
         {
             Assert.That(_service.SectionsView.Following, Is.True);
