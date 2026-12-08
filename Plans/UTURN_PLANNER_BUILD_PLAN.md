@@ -1,6 +1,6 @@
 # The U-turn planner: built for production, then wired into the app
 
-**Status:** agreed 2026-12-04; Phase 1 built (steps 1.1 to 1.9); Phase 2 in progress (2.1 to 2.4 built). It follows the spike of
+**Status:** agreed 2026-12-04; Phase 1 built (steps 1.1 to 1.9); Phase 2 in progress (2.1 to 2.5 built, 2.6 the walk built and its findings open). It follows the spike of
 [UTURN_PLANNER_PLAN.md](UTURN_PLANNER_PLAN.md), whose report is the evidence for it.
 
 ## Decided
@@ -526,9 +526,9 @@ one in 119 of the corpus) and is now held by tests (`PlannedTurnTests`, in `Plan
   another end without a turn the operator heard nothing. Each end is told, and an end driven past
   before every candidate was asked (a stretch of 1 m) is told with what was found.
 After these the walks match the plain walk: 3,198 turns to 3,206, 526 moves by hand to 503, every
-field done, one turn judged a breach (a landing 17 degrees off the pass on a curve). The present
-walk's judge now excuses a turn between two short stretches with the planner on, as the plain walk's.
-**Open:** 5 of the 526 moves by hand came with nothing said. One is a gap between two stretches of a
+field done, one turn judged a breach (a landing 17 degrees off the pass on a curve). The pipeline
+walk's judge (2.6) now excuses a turn between two short stretches with the planner on, as the plain walk's.
+**Open** (done in 2.5c): 5 of the 526 moves by hand came with nothing said. One is a gap between two stretches of a
 pass at an obstacle, driven into on AutoSteer with a turn planned 224 m on (the planner knows the
 stretch ends there; the operator should be told); two look like an end told once and then reached
 again after a move by hand. Taken up with 2.5.
@@ -570,9 +570,95 @@ None failed, so nothing was changed: the tests hold it.
 **2.5 The operator's words.** Every reason through `YouTurnEffects.TellOperator`, in `en.json`.
 The data for the warnings work is offered; the warnings are not built here.
 
+Built in three steps, each its own change: (a) Max Turn Length as the operator's setting, (b) every
+reason in `en.json`, (c) the open points of the walks (the moves by hand with nothing said, the
+landing 17 degrees off).
+
+*2.5a, Max Turn Length* (built). A U-turn setting (`GuidanceConfig.MaxTurnLength`, installed at 400 m,
+`TurnSettings.DefaultMaxTurnLength` the same constant): saved with the tool profile beside the other
+U-turn settings (a file without it reads the default), in the Config frame and on the U-turn page as
+"Max Turn Length", shown only when the host runs the planner (the Hello frame's planner bit, the
+`fs-no-planner` class), refused out of 10 m to 10 km with the reason (`VehicleToolLimits`), in the
+bug report's settings. The planner's inputs take it, and a change makes a new planner. A turn longer
+than the setting is refused naming it and the length needed (`PlannedTurnTests`).
+Its test found that the operator was told the nearest candidate's reason ("no turn fits", a stretch
+with no turn at any length) when every other was refused only for Max Turn Length: the setting was
+never named. When no candidate has a turn and one was refused only for its length, the operator is
+now told that, with the shortest length needed, so the setting is raised or the end driven by hand;
+else the nearest candidate's reason, as before.
+
+*2.5b, the operator's words* (built). What the planner tells the operator is made with `OperatorText`
+(`AgOpenWeb.Models`): sentences, each a literal template with named values (a length in metres).
+`Tools/i18n-extract.py` collects the templates from the C# code into `en.json`; the toast carries
+the sentences and values, and the page translates each sentence and shows a length in the operator's
+units (`js/operator-text.js`). Every refusal reason (`TurnRefusal.Text()`) and every message of the
+planner's automatic and manual turns is in `en.json` (`PlannerWordsTests`: both fail with `en.json`
+as before); the page's side runs under node (`OperatorTextPageTests`). The present method's messages
+are not: they go with it (2.7). The data for the warnings work is the planner's place on the stretch
+(`Place`: where the stretch ends ahead and what ends it), already given each fix (2.2).
+
+*2.5c, the open points of the walks* (built). The sample walk through the pipeline (47 cases) was walked
+again with each move by hand marked told or not: 3 came with nothing said (the 2.5a and 2.5b changes took
+two), and the landing 17 degrees off did not come back (no turn breaks a rule). Two faults, each held by a
+test that failed before (`PlannedTurnTests`):
+- AutoSteer engaged past where a stretch ends was never told: no end is asked there. On G13 the tractor was
+  put past pass 70's last half metre, 2 m from the fence; on Tapada in the gap pass 92's first stretch
+  leaves at an obstacle, with the next stretch's turn planned 205 m on (the obstacle driven into on
+  AutoSteer of 2.3b). Past the last stretch, or in a gap that the fence or an obstacle crosses ahead of
+  the tractor, the end behind is now told once, naming what ends it. A gap the pass stays in the field
+  through is not (it is only nearer the fence or an obstacle than the U-turn distance), nor one the tractor
+  is out of the field in, driving in (J5's notch).
+- An end told with no turn stayed told after AutoSteer went off (Quinta Torta: told in the gap before an
+  obstacle, driven round by hand, AutoSteer on again on the same stretch, nothing said at its end). With
+  AutoSteer off an end told is forgotten, so it is asked again and told again if there is still no turn.
+
 **2.6 The pipeline walk.** The spike's walker (the real `GpsPipelineService`, a bicycle model)
 written again as a test tool, and held against the plain walk of 1.1 field by field. A difference
 between the two is a fault of the wiring or of following, by construction. Big runs on spot.
+
+*Built.* `PipelineWalk` (the walk of 2.3b's figures, which walked the present method for Phase 1's
+comparison) walks a field of the corpus through the app's pipeline with the planner switched on;
+`WalkComparison` finds the first step where it parts from the plain walk (`PlainWalk`, each walk now a
+list of steps: a turn or a move by hand, from which stretch onto which). The two have one operator: told
+there is no turn, they take over as the tractor leaves the stretch it was told of (at once when it is on
+none), and the nearest stretch not worked is measured from that stretch's end; the stretches a turn leaves
+and lands on are worked. On the sample, making the walks agree found only faults of the walk tool (an operator who took
+over on the wrong stretch, a stretch turned off within 5 m left unworked), none in the app.
+- *The one difference the walks are built to have*: where a turn is asked from. The plain walk asks from
+  exactly where it landed or was put; the app asks from where the tractor is when it asks, at the end of a
+  turn's lead-out (10 m along the pass it lands on) or a metre into a stretch it was put on. The plain
+  walk's turn, asked again from where the app asked, is refused there: on the sample 7 times "No turn fits"
+  (the plain walk's turn left 2 to 6.5 m after its landing or entry, before the app could be there) and
+  once "No turn was found in the time allowed" (Tapada, a turn round an obstacle found from 0, 5 and 10 m
+  along and not from 1 or 6: the search's budget is on the edge there).
+- *The sample* (47 cases, one in 119): 39 fields take the same steps, 8 are explained, none is open; 3,205
+  turns to the plain walk's 3,206, 506 moves by hand to 503, none with nothing said, no turn breaks a rule.
+- *Once, under load*: G08 parted once in two runs of the sample (the walks side by side on all of runner's
+  cores) and never in seven walks alone. No shared state or wall-clock rule that could change a walk was
+  found. An open difference is now walked again, alone, and one that does not come back is reported apart.
+- *The whole corpus* (5,536 cases, 47 minutes on a 64-thread spot instance, 2026-12-07): every field done;
+  328,791 turns to the plain walk's 329,153, 40,448 moves by hand to 40,151. 4,500 fields take the same steps
+  as the plain walk; 621 part where the app asked from (495 "No turn fits", 121 "No turn was found in the
+  time allowed", 5 "too near the end"); **415 are open**. Each open field was to be walked again alone: the
+  first 28 parted the same way again (the walks are repeatable; the rest were not walked again, hours on one
+  thread: now only the first 20 open fields are, `WALK_AGAIN` for another number). 104 turns break a rule (none on the sample), and 186 moves by hand came with nothing said.
+- *Open, from the corpus* (where each open field first parted from the plain walk; to be taken up one by one,
+  each fault a failing test first):
+  - *Faults, it seems* (about 85): the tractor on AutoSteer drove onto an obstacle (33) or out of the field
+    (44, 24 of them with nothing said), or AutoSteer went off "past end of curve" (9).
+  - *Another way over the field, it seems* (about 270): a turn from the same stretch onto another pass (146),
+    a turn where the plain walk had none and went by hand (101), another stretch of the same pass (5). The
+    guess, not yet looked at: the app and the plain walk count other stretches worked (the app from the
+    coverage map and its driving, the plain walk from its own list), so the planner's candidates come in
+    another order. To be judged by what the field comes to (moves by hand, ground left, turns that break a
+    rule), not by the step.
+  - *Not yet sorted* (about 60): the plain walk turns and the app tells "no turn" (30), or both go by hand
+    from other stretches after the app was refused a turn (43, some counted above).
+  - *The 186 moves with nothing said*: AutoSteer off for "the dual antenna heading is off the direction of
+    travel" (118: the app's rule or the walk's bicycle model, to be found), out of the field on AutoSteer
+    (56), "past end of curve" (7), a turn not done in a kilometre (1).
+  - *The 104 turns that break a rule*: not yet looked at.
+  Phase 2's "the pipeline walk and the plain walk agree, or each difference is explained" is not met.
 
 **2.7 The switch-over.** In its own changes, after the proof below: the switch on by default; then
 the present builder removed (`YouTurnCreationService`, `PassEnds`, `PassSeatWall`, `TurnLanding`,

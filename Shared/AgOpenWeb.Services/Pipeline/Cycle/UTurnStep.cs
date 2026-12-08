@@ -328,6 +328,8 @@ internal sealed class UTurnStep
         }
         // A manual turn asked of the planner and not answered is no longer wanted without AutoSteer or a track.
         if (!autoSteerEngaged || !hasTickableTrack) _youTurnStateMachine.CallOffManual();
+        // An end told with no turn is asked again once AutoSteer is engaged again (2.5c).
+        if (!autoSteerEngaged && _planner != null) _youTurnStateMachine.AutoSteerOff();
 
         // The arrow's side kept when AutoSteer went off, for the end it was for (fork only).
         if (autoSteerEngaged && _arrowKept is { } kept)

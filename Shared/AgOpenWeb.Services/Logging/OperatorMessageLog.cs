@@ -41,12 +41,16 @@ public sealed class OperatorMessageLog
     /// <summary>The clock for the repeat window; tests set it.</summary>
     internal Func<long> NowMs { get; set; } = () => Environment.TickCount64;
 
-    /// <summary>A notification sent to the screens; <paramref name="screenConnected"/> false: none was there to show it.</summary>
+    /// <summary>A notification sent to the screens; <paramref name="screenConnected"/> false: none was there to show it.
+    /// A message with values (<see cref="AgOpenWeb.Models.OperatorText"/>: the planner's, its sentences and values
+    /// joined by control characters for the page to translate) is written as its English words, as the operator reads
+    /// it, not as the escaped wire.</summary>
     public void Toast(string message, bool screenConnected = true) =>
-        Write(NoScreen(screenConnected) + "Toast: " + OneLine(message));
+        Write(NoScreen(screenConnected) + "Toast: " + OneLine(AgOpenWeb.Models.OperatorText.English(message)));
 
     /// <summary>The notification sent only to a screen whose command was dropped because it does not hold control.</summary>
-    public void RefusalToast(string message) => Write("Toast on a screen without control: " + OneLine(message));
+    public void RefusalToast(string message) =>
+        Write("Toast on a screen without control: " + OneLine(AgOpenWeb.Models.OperatorText.English(message)));
 
     /// <summary>A sound played on the operator's screen. The section and hydraulic lift clicks
     /// and AutoSteer's on and off sounds are left out: they come many times a minute and the log

@@ -306,6 +306,7 @@ public class GuidanceConfig : ReactiveObject
     public LineEntryMode LineEntryMode { get; set; } // joining a new line in the headland: Nearest, Ask, PassStart (fork only)
     public double LineEntryStraight { get; set; }    // straight on the pass before the headland line, m
     public double UTurnSmoothing { get; set; }
+    public double MaxTurnLength { get; set; }   // the search planner's longest turn (planner switch)
 
     // Tram Lines
     public bool TramLinesEnabled { get; set; }

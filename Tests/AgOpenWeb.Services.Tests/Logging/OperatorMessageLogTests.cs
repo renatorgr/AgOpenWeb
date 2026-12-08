@@ -219,4 +219,24 @@ public class OperatorMessageLogTests
         noLog.Dialog("Exit", "Close the field?");
         Assert.That(heard, Is.EqualTo(new[] { "Dialog: Exit - Close the field?" }));
     }
+
+    [Test]
+    public void A_planner_toast_with_values_is_written_as_its_English_words()
+    {
+        // The planner's messages (official 2.5b) reach the toast as templates and values joined by control
+        // characters, for the page to translate; the log is read by people, so it has the words the operator saw.
+        var (log, lines, _) = Make();
+        var wire = AgOpenWeb.Models.OperatorText.Say("No U-turn: it needs {length}.",
+                AgOpenWeb.Models.OperatorText.Metres("length", 412))
+            .ThenSay("Take over manually.").Wire;
+
+        log.Toast(wire);
+        log.RefusalToast(wire);
+
+        Assert.That(lines.Lines, Is.EqualTo(new[]
+        {
+            "[Screen] Toast: No U-turn: it needs 412 m. Take over manually.",
+            "[Screen] Toast on a screen without control: No U-turn: it needs 412 m. Take over manually.",
+        }));
+    }
 }
