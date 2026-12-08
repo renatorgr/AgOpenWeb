@@ -3104,8 +3104,9 @@ included the way back onto the line. Now:
   (`StraightHalfM`) and is kept only if the pivot's path from 10 m before it to 10 m after it stays within 5 cm of the
   chord (`StraightToleranceM`), the chord at least 0.9 of the 20 m (reversing folds it). The path is every fix of the
   GPS cycle (`AddPosition`, from `AutoSteerService.ProcessSimulatedPosition`, points 0.25 m apart in a ring of 512);
-  a step over 2 m between two fixes (`PathGapM`: fixes lost, a jump; 72 km/h at 10 Hz) starts it again and drops the
-  samples waiting, as the path between is not seen. Curves, U-turns, the way onto the line, a lateral move and Tune on
+  a step over 2 m between two fixes (`PathGapM`: fixes lost, a jump; 72 km/h at 10 Hz), or more than a second between
+  them (`PathGapS`, the monotonic clock: fixes lost while the tractor turned and came back near the last one), starts it
+  again and drops the samples waiting, as the path between is not seen. Curves, U-turns, the way onto the line, a lateral move and Tune on
   Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*: the readings
   dropped at a gap or by a full queue too).
 - **Apply starts again with no samples** (`TakeForApply`, in place of official's `ApplyOffsetCorrection`: the
@@ -3123,7 +3124,8 @@ included the way back onto the line. Now:
 Threads: `AddSample` on the PGN 253 receive thread (under the AutoSteer service's lock), `AddPosition` on the GPS
 cycle's, the commands on the host loop; all its state under `_dataLock`; a snapshot carries a version that only grows
 (`SmartWasSnapshot.Version`), and the view model leaves one older than the one it shows (each is published outside the
-lock, from three threads: a late one brought back Apply on the samples let go). Sourcery on fork #657. The two numbers end the Status frame's tail
+lock, from three threads: a late one brought back Apply on the samples let go); Start and Stop publish one at once, as
+do a gap and a full queue that leave readings out. Sourcery on fork #657. The two numbers end the Status frame's tail
 (f32, i32). Replayed on the tester's day logs: 5 Dec (zero 3, sowing) gave about 0; 7 Dec's short runs gave 48 samples,
 no Apply; 8 Dec gave -1.45°, back near the zero of 5 Dec. Tests: `SmartWasCalibrationServiceTests`,
 `SmartWasPathFromCycleTests`, `SmartWasApplyTests` (ViewModels), `SmartWasFrameTests` (RemoteServer).

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
+using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.Interfaces;
 
 namespace AgOpenWeb.Services.AutoSteer;
@@ -24,7 +25,7 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// bends, U-turns, the way back onto a line after a nudge, Tune on Line's moves and AutoSteer joining a line are left
 /// out. A reading is judged once the tractor is that far past it (the wheels at its moment make the path after it), so
 /// it waits about 10 m before it counts, and one with no path known before it (just after Start or Apply, a jump of
-/// the position) is left out. Upstream took every reading on a line within 0.5 m: on a slope with short runs, and
+/// the position, a second with no fix) is left out. Upstream took every reading on a line within 0.5 m: on a slope with short runs, and
 /// pressed four more times in 44 s, it moved a tester's zero 1.5° and the tractor then ran 10 cm beside its line on
 /// both ways while sowing.</para>
 /// <para><b>After Apply it starts again</b>: <see cref="TakeForApply"/> hands the calibration over and lets the readings
@@ -73,6 +74,12 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     /// is not seen, so it is not taken for straight, and the readings waiting are left out. Fixes lost for a moment, or
     /// a jump (another field's plane, the simulator moved). At 10 fixes a second a step is 2 m at 72 km/h.</summary>
     public const double PathGapM = 2.0;
+
+    /// <summary>A time between two fixes longer than this is a gap too (fork; Sourcery on fork #657): fixes lost while
+    /// the tractor turned and came back near where the last one was are not a straight chord. The same second without
+    /// a GPS update that takes AutoSteer off (#169); fixes held back and then come in a burst (a Wi-Fi link) are a gap
+    /// as well, which leaves readings out, never takes one in.</summary>
+    public const double PathGapS = 1.0;
     private const int PathCapacity = 512;     // 128 m at least: a reading needs 20 m of it.
     private const int PendingCapacity = 1024; // 10 m at 2 km/h and 10 readings a second is 180.
 
@@ -92,6 +99,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private readonly IAutoSteerService _autoSteerService;
     private readonly ConfigurationStore _configStore;
     private readonly ISectionControlService? _sections;
+    private readonly IClock? _clock;
 
     // A reading kept, with what it was taken in (for the calibration record).
     private readonly record struct Sample(double Angle, double SpeedMps, bool SectionOn);
@@ -111,6 +119,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private int _pathCount;
     // The last position heard (not kept as a point until PathStepM from the last point).
     private double _lastE, _lastN;
+    private long _lastAt;
     private bool _hasLast;
 
     private double _meanAngle;
@@ -131,12 +140,16 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private Setup? _setup;
 
     public SmartWasCalibrationService(IAutoSteerService autoSteerService, ConfigurationStore configStore,
-        ISectionControlService? sections = null)
+        ISectionControlService? sections = null, IClock? clock = null)
     {
         _autoSteerService = autoSteerService;
         _configStore = configStore;
         _sections = sections;
+        _clock = clock;
     }
+
+    // The time between two fixes (a monotonic clock; a test's own when given).
+    private IClock Time => _clock ?? Clock.Current;
 
     public bool IsCollecting => _isCollecting;
 
@@ -144,21 +157,29 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 
     public void Start()
     {
+        SmartWasSnapshot snap;
         lock (_dataLock)
         {
             // The path while it was stopped is not known.
             ForgetPathLocked();
             _isCollecting = true;
+            // Told at once (Sourcery on fork #657): the panel said Stopped until a reading was judged, 10 m on.
+            snap = BuildSnapshotLocked();
         }
+        SnapshotChanged?.Invoke(this, snap);
     }
 
     public void Stop()
     {
+        SmartWasSnapshot snap;
         lock (_dataLock)
         {
             _isCollecting = false;
             ForgetPathLocked();
+            // Told at once, with the readings waiting counted as left out.
+            snap = BuildSnapshotLocked();
         }
+        SnapshotChanged?.Invoke(this, snap);
     }
 
     public void Reset()
@@ -177,19 +198,23 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         if (!_isCollecting) return;
         if (!double.IsFinite(easting) || !double.IsFinite(northing)) return;
 
+        long at = Time.GetTimestamp();
         SmartWasSnapshot snap;
         lock (_dataLock)
         {
             if (!_isCollecting) return;
+            int leftOutBefore = _notStraight;
             // Another steering set-up in use: the readings kept are of the one before.
             bool startedAgain = SetupChangedLocked();
-            if (_hasLast && Math.Sqrt(Sq(easting - _lastE) + Sq(northing - _lastN)) > PathGapM)
+            if (_hasLast && (Math.Sqrt(Sq(easting - _lastE) + Sq(northing - _lastN)) > PathGapM
+                             || Time.ElapsedSeconds(_lastAt, at) > PathGapS))
             {
                 // Fixes lost, another plane, the simulator put elsewhere: the path between is not seen.
                 ForgetPathLocked();
             }
             _lastE = easting;
             _lastN = northing;
+            _lastAt = at;
             _hasLast = true;
             bool judged = false;
             if (_pathCount == 0)
@@ -204,7 +229,8 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
                     judged = JudgePendingLocked();
                 }
             }
-            if (!judged && !startedAgain) return;
+            // Told when a reading was judged, the set-up started again or readings waiting were left out at a gap.
+            if (!judged && !startedAgain && _notStraight == leftOutBefore) return;
             snap = BuildSnapshotLocked();
         }
         SnapshotChanged?.Invoke(this, snap);
@@ -227,19 +253,25 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         // way on inverted sensors.
 
         bool sectionOn = _sections?.IsAnySectionOn ?? false;
+        SmartWasSnapshot snap;
         lock (_dataLock)
         {
             if (!_isCollecting || !_hasLast || _pathCount == 0) return;
             // Waits for the path after it: the distance driven at its moment.
             int newest = Index(_pathCount - 1);
             double d = _pathD[newest] + Math.Sqrt(Sq(_lastE - _pathE[newest]) + Sq(_lastN - _pathN[newest]));
-            if (_pending.Count >= PendingCapacity)
+            bool full = _pending.Count >= PendingCapacity;
+            if (full)
             {
                 _pending.Dequeue();
                 _notStraight++; // left out: never judged
             }
             _pending.Enqueue(new Pending(steerAngleDegrees, speedMps, sectionOn, d));
+            // Only a full queue (no path coming on: the fixes stopped) changes what the panel shows here.
+            if (!full) return;
+            snap = BuildSnapshotLocked();
         }
+        SnapshotChanged?.Invoke(this, snap);
     }
 
     public bool TakeForApply(out SmartWasSnapshot taken)

@@ -18,10 +18,11 @@ namespace AgOpenWeb.Services.Interfaces;
 /// </summary>
 public interface ISmartWasCalibrationService
 {
-    /// <summary>Begin accumulating samples (still gated by IsEngaged + speed + XTE).</summary>
+    /// <summary>Begin accumulating samples (still gated by IsEngaged + speed + XTE). Fork: publishes the snapshot.</summary>
     void Start();
 
-    /// <summary>Pause accumulation. Existing samples and analysis are preserved.</summary>
+    /// <summary>Pause accumulation. Existing samples and analysis are preserved. Fork: the samples still waiting for the
+    /// path after them are left out, and the snapshot is published.</summary>
     void Stop();
 
     /// <summary>Clear the buffer and zero all analysis results.</summary>
@@ -39,7 +40,8 @@ public interface ISmartWasCalibrationService
 
     /// <summary>
     /// The pivot's position in the field's plane (m), once a fix, from the GPS cycle's thread
-    /// (AutoSteerService.ProcessSimulatedPosition): the path the samples are judged straight on. Fork only.
+    /// (AutoSteerService.ProcessSimulatedPosition): the path the samples are judged straight on. A step over 2 m, or more
+    /// than a second, since the last fix is a gap: the samples waiting are left out. Fork only.
     /// </summary>
     void AddPosition(double easting, double northing);
 
@@ -61,6 +63,8 @@ public interface ISmartWasCalibrationService
 
     /// <summary>
     /// Fired on the UDP receive thread after each AnalyzeData() pass.
+    /// Fork: on the GPS cycle's thread when a sample is judged, on the receive thread when a full queue lets one go, and
+    /// on the host loop at Start, Stop, Reset and Apply.
     /// Subscribers MUST marshal to UI thread before mutating INPC
     /// properties (Dispatcher.UIThread.Post). See PR #320 for the
     /// canonical reference on the cross-thread INPC hazard.

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
+using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.AutoSteer;
 using AgOpenWeb.Services.Interfaces;
 using NSubstitute;
@@ -36,7 +37,8 @@ public class SmartWasCalibrationServiceTests
         _xteMeters = IN_BOUND_XTE_M;
 
         _sections = Substitute.For<ISectionControlService>();
-        _service = new SmartWasCalibrationService(_autoSteer, ConfigurationStore.Instance, _sections);
+        _clock = new TestClock();
+        _service = new SmartWasCalibrationService(_autoSteer, ConfigurationStore.Instance, _sections, _clock);
         _service.Start();
         // The path a sample is judged straight on starts 10 m before it.
         _north = 0;
@@ -47,6 +49,8 @@ public class SmartWasCalibrationServiceTests
     private double _speedMps;
     private double _xteMeters;
     private ISectionControlService _sections = null!;
+    // The time between fixes: a tenth of a second a step (10 fixes a second), unless a test says otherwise.
+    private TestClock _clock = null!;
 
     private const double StraightHalf = SmartWasCalibrationService.StraightHalfM;
     private const double Step = 0.2; // a sample every 0.2 m: 10 a second at 7.2 km/h
@@ -59,6 +63,7 @@ public class SmartWasCalibrationServiceTests
         for (double m = 0; m < metres; m += Step)
         {
             _north += Step;
+            _clock.AdvanceSeconds(0.1);
             _service.AddPosition(0, _north);
         }
     }
@@ -69,6 +74,7 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < count; i++)
         {
             _north += Step;
+            _clock.AdvanceSeconds(0.1);
             _service.AddPosition(0, _north);
             _service.AddSample(sampleFn(i), _speedMps, _xteMeters);
         }
@@ -517,19 +523,93 @@ public class SmartWasCalibrationServiceTests
         Assert.That(_service.GetSnapshot().NotStraight, Is.EqualTo(0));
     }
 
-    // More readings waiting than the queue holds (the fixes stopped and the module went on): the oldest go, counted.
+    // More readings waiting than the queue holds (the fixes stopped and the module went on): the oldest go, counted,
+    // and the screens are told then, not at the next reading judged (Sourcery on fork #657).
     [Test]
     public void Readings_a_full_queue_lets_go_are_counted_left_out()
     {
         _north += Step;
         _service.AddPosition(0, _north);
+        var published = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, s) => published.Add(s);
         for (int i = 0; i < 1030; i++)
             _service.AddSample(0.1, _speedMps, _xteMeters);
+        Assert.That(published, Has.Count.EqualTo(6), "told once for each reading let go, none before the queue is full");
+        Assert.That(published[^1].NotStraight, Is.EqualTo(6));
+
+        // Driven on, the readings left in the queue are judged.
         Drive(StraightHalf + 1);
 
         var snap = _service.GetSnapshot();
         Assert.That(snap.NotStraight, Is.EqualTo(6));
         Assert.That(snap.SampleCount, Is.EqualTo(1024));
+    }
+
+    // Fixes lost for more than a second are a gap too, even when the next one comes back near the last (the tractor
+    // turned and came back, or stood): the path between is not seen (Sourcery on fork #657).
+    [Test]
+    public void Fixes_lost_for_more_than_a_second_are_a_gap_even_back_near_the_last_one()
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            _north += Step;
+            _clock.AdvanceSeconds(0.1);
+            _service.AddPosition(0, _north);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        var published = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, s) => published.Add(s);
+        _clock.AdvanceSeconds(SmartWasCalibrationService.PathGapS + 0.1);
+        _north += Step;
+        _service.AddPosition(0, _north);
+        Assert.That(published, Has.Count.EqualTo(1), "the readings left out are told at once");
+        Assert.That(published[0].NotStraight, Is.EqualTo(20));
+
+        Drive(2 * StraightHalf + 1);
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.NotStraight, Is.EqualTo(20));
+    }
+
+    // Fixes a little under a second apart on a straight line still give samples.
+    [Test]
+    public void Fixes_under_a_second_apart_on_a_straight_line_give_samples()
+    {
+        for (int i = 0; i < 40; i++)
+        {
+            _north += 1.0;
+            _clock.AdvanceSeconds(SmartWasCalibrationService.PathGapS - 0.05);
+            _service.AddPosition(0, _north);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        Assert.That(_service.GetSnapshot().SampleCount, Is.GreaterThanOrEqualTo(25));
+        Assert.That(_service.GetSnapshot().NotStraight, Is.EqualTo(0));
+    }
+
+    // Start and Stop are told at once (Sourcery on fork #657): the panel said Stopped after Start until a reading was
+    // judged 10 m on, and kept the count of readings left out from before Stop let the ones waiting go.
+    [Test]
+    public void Start_and_Stop_are_told_at_once_with_the_readings_waiting_left_out()
+    {
+        for (int i = 0; i < 30; i++)
+        {
+            _north += Step;
+            _clock.AdvanceSeconds(0.1);
+            _service.AddPosition(0, _north);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        var published = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, s) => published.Add(s);
+
+        _service.Stop();
+        Assert.That(published, Has.Count.EqualTo(1));
+        Assert.That(published[0].IsCollecting, Is.False);
+        Assert.That(published[0].NotStraight, Is.EqualTo(30), "the readings still waiting are left out");
+
+        _service.Start();
+        Assert.That(published, Has.Count.EqualTo(2));
+        Assert.That(published[1].IsCollecting, Is.True);
+        Assert.That(published[1].Version, Is.GreaterThan(published[0].Version));
     }
 
     // Another steering set-up in use (another vehicle or tool profile, the WAS zero set by hand or by the wizard, the
