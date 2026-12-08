@@ -276,6 +276,13 @@ public interface IAutoSteerService
     DateTime LastSteerDataUtc => DateTime.MinValue;
 
     /// <summary>
+    /// <see cref="LastSteerData"/> and <see cref="LastSteerDataUtc"/> read as one: the PGN 253 and the time it
+    /// came. The steer wizard's left / right check counts each PGN 253 once by its time (fork): the two read
+    /// one after the other could pair one reading's PWM with the next one's time.
+    /// </summary>
+    (SteerModuleData Data, DateTime Utc) LastSteerReading => (LastSteerData, LastSteerDataUtc);
+
+    /// <summary>
     /// Latest sensor data from module (PGN 250).
     /// Contains pressure/current sensor reading.
     /// </summary>

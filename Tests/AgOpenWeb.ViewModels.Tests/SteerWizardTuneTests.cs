@@ -405,10 +405,11 @@ public class SteerWizardTuneTests
             {
                 Assert.That((step.FoundSideBalance, step.FoundSideMinExtra), Is.EqualTo((0, 0)), step.PhaseResult);
                 Assert.That(step.PhaseResult, Does.Contain(TuneSteeringStepViewModel.OldFirmwareText));
-                // The balance first: not taken, the side's minimum is not driven for nothing.
-                Assert.That(balanceFound ? balanceLine : extraLine, Does.Contain(": not taken"));
+                // Each value checked on its own, whatever the other's verdict (Sourcery on fork #652).
                 if (balanceFound)
-                    Assert.That(extraLine, Is.Empty);
+                    Assert.That(balanceLine, Does.Contain(": not taken"));
+                if (extraFound)
+                    Assert.That(extraLine, Does.Contain(": not taken"));
             }
         });
     }
@@ -478,10 +479,11 @@ public class SteerWizardTuneTests
     }
 
     [Test]
-    public async Task A_module_that_takes_the_balance_and_not_a_sides_minimum_to_move_gets_neither()
+    public async Task A_module_that_takes_the_balance_and_not_a_sides_minimum_to_move_keeps_only_the_balance()
     {
         // Each value found is checked on its own (Sourcery on fork #407): with both found, only the
-        // balance was checked, and a side's Minimum To Move the module ignores was kept.
+        // balance was checked, and a side's Minimum To Move the module ignores was kept. Each is kept or
+        // left out by its own check (Sourcery on fork #652): the balance the module takes was lost with it.
         _fake.BreakawayRight = 40;
         _fake.BreakawayLeft = 58;
         _fake.RightRateScale = 1.5;
@@ -493,17 +495,22 @@ public class SteerWizardTuneTests
         Assert.Multiple(() =>
         {
             Assert.That(step.Stage, Is.EqualTo(TuneStage.Result), step.PhaseResult);
-            Assert.That((step.FoundSideBalance, step.FoundSideMinExtra), Is.EqualTo((0, 0)), step.PhaseResult);
-            Assert.That(step.PhaseResult, Does.Contain(TuneSteeringStepViewModel.OldFirmwareText));
+            Assert.That(step.FoundSideBalance, Is.Not.EqualTo(0), step.PhaseResult);
+            Assert.That(step.FoundSideMinExtra, Is.EqualTo(0), step.PhaseResult);
+            Assert.That(step.PhaseResult, Does.Contain("The module did not take the left side's own Minimum To Move, so it stays at 0; Slow the Faster Side is kept."));
+            Assert.That(step.PhaseResult, Does.Not.Contain(TuneSteeringStepViewModel.OldFirmwareText));
             Assert.That(_log.Any(l => l.Contains("left / right check at PWM") && !l.Contains("not taken")), Is.True, "the balance taken");
             Assert.That(_log.Any(l => l.Contains("left / right check, Minimum To Move") && l.Contains("not taken")), Is.True, "the side's minimum not taken");
+            Assert.That(_log.Any(l => l.Contains("Max Limit judged again")), Is.False, "the balance kept, the Max Limit as judged with it");
         });
     }
 
     [Test]
-    public async Task A_module_that_takes_a_sides_minimum_to_move_and_not_the_balance_gets_neither()
+    public async Task A_module_that_takes_a_sides_minimum_to_move_and_not_the_balance_keeps_only_its_minimum()
     {
-        // The other way round (Sourcery on fork #464): the balance is checked on its own too.
+        // The other way round (Sourcery on fork #464): the balance is checked on its own too. The side's
+        // Minimum To Move is checked after a balance not taken, and kept when taken (Sourcery on fork #652):
+        // it was not checked, and left out with the balance.
         _fake.BreakawayRight = 40;
         _fake.BreakawayLeft = 58;
         _fake.RightRateScale = 1.5;
@@ -515,9 +522,13 @@ public class SteerWizardTuneTests
         Assert.Multiple(() =>
         {
             Assert.That(step.Stage, Is.EqualTo(TuneStage.Result), step.PhaseResult);
-            Assert.That((step.FoundSideBalance, step.FoundSideMinExtra), Is.EqualTo((0, 0)), step.PhaseResult);
-            Assert.That(step.PhaseResult, Does.Contain(TuneSteeringStepViewModel.OldFirmwareText));
+            Assert.That(step.FoundSideBalance, Is.EqualTo(0), step.PhaseResult);
+            Assert.That(step.FoundSideMinExtra, Is.Not.EqualTo(0), step.PhaseResult);
+            Assert.That(step.PhaseResult, Does.Contain("The module did not take Slow the Faster Side, so it stays at 0; the left side's own Minimum To Move is kept."));
+            Assert.That(step.PhaseResult, Does.Not.Contain(TuneSteeringStepViewModel.OldFirmwareText));
             Assert.That(_log.Any(l => l.Contains("left / right check at PWM") && l.Contains("not taken")), Is.True, "the balance not taken");
+            Assert.That(_log.Any(l => l.Contains("left / right check, Minimum To Move") && !l.Contains("not taken")), Is.True, "the side's minimum taken");
+            Assert.That(_log.Any(l => l.Contains("Max Limit judged again by the mean of the two sides")), Is.True, "no balance: the Max Limit of both");
         });
     }
 
@@ -540,6 +551,9 @@ public class SteerWizardTuneTests
         Assert.That(sent, Is.Not.Empty);
         Assert.That(sent.First(p => p.Balance != 0).Extra, Is.EqualTo(0), "the balance checked alone: " + string.Join(", ", sent));
         Assert.That(sent.First(p => p.Extra != 0).Balance, Is.EqualTo(0), "the side's minimum checked alone: " + string.Join(", ", sent));
+        var r = _store.Calibrations.Latest(CalibrationKinds.TuneSteering)!;
+        Assert.That((r.Get("sidesFound"), r.Get("sidesTaken")), Is.EqualTo(((double?)1, (double?)1)), "found, and each one taken");
+        Assert.That((r.Get("sideCheckBalanceVerdict"), r.Get("sideCheckMinVerdict")), Is.EqualTo(((double?)0, (double?)0)));
     }
 
     [Test]
@@ -1484,6 +1498,58 @@ public class SteerWizardTuneTests
         Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(45, 45, 4, true).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.NotChecked));
         Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(53, 45, 10, true).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Taken));
         Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(48, 45, 10, true).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.NotTaken));
+        // Driven with much more than the extra adds is not the extra either (Sourcery on fork #652): up to one and
+        // a half times it and the reading's own error above the setting.
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(51, 45, 4, false).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Taken));
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(52, 45, 4, false).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Other));
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(60, 45, 4, false).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Other));
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(60, 45, 4, false).Why, Does.Contain("15 above the setting, where the extra adds 4"));
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(63, 45, 10, true).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Taken));
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(64, 45, 10, true).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Other));
+    }
+
+    [Test]
+    public void The_notes_say_which_left_right_value_is_left_out_and_which_kept()
+    {
+        const TuneSteeringStepViewModel.SideCheck Taken = TuneSteeringStepViewModel.SideCheck.Taken,
+            NotTaken = TuneSteeringStepViewModel.SideCheck.NotTaken, Other = TuneSteeringStepViewModel.SideCheck.Other,
+            NotChecked = TuneSteeringStepViewModel.SideCheck.NotChecked;
+        static List<string> Notes(int balance, TuneSteeringStepViewModel.SideCheck? b, int extra, TuneSteeringStepViewModel.SideCheck? e) =>
+            TuneSteeringStepViewModel.SidesNotes(balance, b is { } bv ? (bv, "why b") : null, extra, e is { } ev ? (ev, "why e") : null);
+
+        Assert.That(Notes(0, null, 0, null), Is.Empty, "nothing found, nothing said");
+        Assert.That(Notes(-11, Taken, 3, Taken), Is.Empty);
+        Assert.That(Notes(-11, NotTaken, 3, NotTaken), Is.EqualTo(new[] { TuneSteeringStepViewModel.OldFirmwareText }));
+        Assert.That(Notes(-11, NotTaken, 0, null), Is.EqualTo(new[] { TuneSteeringStepViewModel.OldFirmwareText }));
+        Assert.That(Notes(-11, Other, 3, NotTaken), Is.EqualTo(new[] { TuneSteeringStepViewModel.OtherFirmwareText }));
+        Assert.That(Notes(0, null, -3, Other), Is.EqualTo(new[] { TuneSteeringStepViewModel.OtherFirmwareText }));
+        Assert.That(Notes(-11, Taken, -3, Other).Single(), Does.StartWith(
+            "The module drove with the left side's own Minimum To Move differently from the firmware it is made for (AiO_WEB of 30 Nov 2026), so it stays at 0; Slow the Faster Side is kept."));
+        Assert.That(Notes(-11, NotChecked, 3, NotTaken), Is.EqualTo(new[]
+        {
+            TuneSteeringStepViewModel.PartlyTakenText("the right side's own Minimum To Move", NotTaken, "Slow the Faster Side"),
+            TuneSteeringStepViewModel.NotCheckedText("why b", "Slow the Faster Side"),
+        }));
+        Assert.That(Notes(-11, NotChecked, 3, NotChecked), Is.EqualTo(new[] { TuneSteeringStepViewModel.NotCheckedText("why b; why e") }));
+        Assert.That(Notes(-11, Taken, 3, NotChecked).Single(), Does.StartWith("The right side's own Minimum To Move could not be checked (why e), so it is kept as found."));
+    }
+
+    [Test]
+    public void A_sample_reads_the_modules_data_and_the_time_it_came_as_one()
+    {
+        // Read one after the other, a PGN 253 coming between the data and its time paired the last reading's PWM
+        // with the next one's stamp, and the check counted that PWM as the next reading (Sourcery on fork #652).
+        // The step reads them as one from the service.
+        var at = new DateTime(2026, 12, 8, 12, 0, 0, DateTimeKind.Utc);
+        var read = new AgOpenWeb.Models.SteerModuleData(1.5, 0, 0, false, false, false, false, 61);
+        _autoSteer.LastSteerReading.Returns((read, at));
+        _autoSteer.LastSteerData.Returns(read with { PwmDisplay = 62 });
+        _autoSteer.LastSteerDataUtc.Returns(at.AddMilliseconds(10));
+        var step = new TuneSteeringStepViewModel(_configService, new InlineUiDispatcher(), _autoSteer);
+
+        var (data, stamp, _) = step.ReadModule();
+
+        Assert.That((data.PwmDisplay, stamp), Is.EqualTo(((byte)61, at.Ticks)));
     }
 
     [Test]
@@ -1674,6 +1740,10 @@ public class SteerWizardTuneTests
             Assert.That(found.Tables["wheelSpeed"].Rows, Is.Not.Empty);
             Assert.That(found.Tables["gains"].Rows.Select(r => r[0]), Does.Contain((double)step.FoundKp));
             Assert.That(found.Notes, Has.Some.StartsWith("first movement right: PWM"));
+            // Both sides alike here: no left / right value found, so none checked or said taken (Sourcery on fork #652).
+            Assert.That((step.FoundSideBalance, step.FoundSideMinExtra), Is.EqualTo((0, 0)));
+            Assert.That(found.Get("sidesFound"), Is.EqualTo(0));
+            Assert.That(found.Get("sidesTaken"), Is.Null);
         });
 
         step.AcceptCommand.Execute(null);

@@ -2718,14 +2718,20 @@ wheels that moved on towards it: with a valve that answers late a short run's sp
 most, and a tester's Maxxum (7 Dec 2026, its firmware taking both) and the emulated module with 60 to 100 ms of dead time
 and lag (four runs of five) were told to update the firmware. After Sourcery's review of fork #652 (8 Dec 2026): each
 check gives a verdict (`SideCheck`): Taken, NotTaken, Other (driven otherwise than AiO_WEB of 30 Nov drives: the faster
-side lowered by more than half as much again as the balance asks, or not above Minimum To Move; `OtherFirmwareText`)
+side lowered by more than half as much again as the balance asks, or not above Minimum To Move; the side driven with
+a Minimum To Move more than one and a half times the extra above the setting; `OtherFirmwareText`)
 or NotChecked (`NotCheckedText`: the values kept as found, never "update the firmware"). A PGN 253 counts once (its
-arrival, `ReadModuleArrival`, else `ISteerModuleService.LastSteerDataUtc`), only once it came after the set point (after
+arrival: the data and the time it came read as one, `IAutoSteerService.LastSteerReading`, written and read under the
+service's lock, `ReadModule`; read one after the other, a PGN 253 between the two paired one reading's PWM with the next
+one's time), only once it came after the set point (after
 150 ms for the hold), and a run with under 3 such readings is not checked: the module's last reading read again and
 again, its data stopped, was judged before. A change the module's PWM display cannot show is not checked either: half
 the PWM the balance takes off, or half the extra, within half a PWM, or within the steps of a Danfoss valve's display
 (`DanfossEnabled`: |display - 128| × 4, the drive within 3 of it: 6 for the balance's two readings, 3 for the extra).
-NotTaken or Other: both stay 0, the result says why (`OldFirmwareText` for NotTaken), and the gain search runs as before; a
+Each value is checked whatever the other's verdict and kept or left out by its own (`SidesNotes`): NotTaken or Other, that
+value stays 0 and the other is kept (`PartlyTakenText`); both left out, the result says why (`OldFirmwareText` when
+neither was taken); the gain search runs as before. The record says whether values were found (`sidesFound`) and only
+then whether each was taken (`sidesTaken`; with none found it said taken). A
 balance not taken also has the Max Limit judged again by the mean of the two sides, as with no balance
 (`MaxLimitWithoutBalance`, the levels measured and the run's rules, `MaxLimitFrom`): judged by the slower side, the module
 drove the faster one half as fast again as wanted (Sourcery on fork #407). A balance held to 50 says how much faster
@@ -2745,7 +2751,8 @@ history to the new name, the message saying where the AutoSteer file stayed). Te
 `SteerWizardTuneTests` (`A_single_rod_cylinder...`, `A_side_that_starts_later...`, `An_older_firmware...`,
 `A_late_valve_is_judged_by_what_the_module_drives`, `The_balance_is_taken_when...`, `The_minimum_to_move_the_module_drove_with...`,
 `The_extra_minimum_to_move_is_taken_from_halfway...`, `The_pwm_a_run_drove_at...`, `A_module_whose_data_stops_coming...`,
-`A_balance_the_module_does_not_take...`, `A_module_that_takes_the_balance_and_not...`,
+`A_balance_the_module_does_not_take...`, `A_module_that_takes_the_balance_and_not...` (each keeps the one it takes),
+`The_notes_say_which_left_right_value_is_left_out...`, `A_sample_reads_the_modules_data_and_the_time_it_came_as_one`,
 `Leaving_the_step_puts_the_operators_values_back_at_once`), `SteerSideBalanceTests` (Models),
 `SteerConfigSideBalanceTests`, `SteerSidesConfigFrameTests` (RemoteServer: each pair of values its own Config frame
 fingerprint), `ProfileRenameDeleteTests` (`RenameVehicleProfile_TakesItsAutoSteerSettingsWithIt`); `FakeSteering` and

@@ -353,12 +353,24 @@ public class AutoSteerService : IAutoSteerService
     private SensorModuleData _lastSensorData;
     private double _sensorPercent;
 
+    // The last PGN 253 and when it came are written together on the receive threads (a listener each)
+    // and read together (LastSteerReading): read one after the other, a PGN 253 coming between the two
+    // paired one reading's PWM with the next one's time (Sourcery on fork #652). The data is a struct of
+    // several fields, so it is read under the lock too.
+    private readonly object _steerDataLock = new();
+
     /// <summary>Latest steer data from module (PGN 253).</summary>
-    public SteerModuleData LastSteerData => _lastSteerData;
+    public SteerModuleData LastSteerData { get { lock (_steerDataLock) return _lastSteerData; } }
 
     private DateTime _lastSteerDataUtc = DateTime.MinValue;
     /// <inheritdoc/>
-    public DateTime LastSteerDataUtc => _lastSteerDataUtc;
+    public DateTime LastSteerDataUtc { get { lock (_steerDataLock) return _lastSteerDataUtc; } }
+
+    /// <inheritdoc/>
+    public (SteerModuleData Data, DateTime Utc) LastSteerReading
+    {
+        get { lock (_steerDataLock) return (_lastSteerData, _lastSteerDataUtc); }
+    }
 
     // Roll from the steer module's IMU (PGN 253) or an external IMU (PGN 211), calibrated
     // (invert, zero), for fixes whose GPS sentence carries no roll: AgOpenGPS ahrs.imuRoll
@@ -500,13 +512,16 @@ public class AutoSteerService : IAutoSteerService
         // motivating case: without firing StateUpdated here, the gate
         // would only re-evaluate on the next GPS packet, leaving the
         // operator waiting for several ticks after flipping the switch.
-        bool switchChanged =
-            _lastSteerData.SteerSwitchActive != steerData.SteerSwitchActive ||
-            _lastSteerData.WorkSwitchActive != steerData.WorkSwitchActive ||
-            _lastSteerData.RemoteButtonPressed != steerData.RemoteButtonPressed;
-
-        _lastSteerData = steerData;
-        _lastSteerDataUtc = DateTime.UtcNow;
+        bool switchChanged;
+        lock (_steerDataLock)
+        {
+            switchChanged =
+                _lastSteerData.SteerSwitchActive != steerData.SteerSwitchActive ||
+                _lastSteerData.WorkSwitchActive != steerData.WorkSwitchActive ||
+                _lastSteerData.RemoteButtonPressed != steerData.RemoteButtonPressed;
+            _lastSteerData = steerData;
+            _lastSteerDataUtc = DateTime.UtcNow;
+        }
 
         // Update vehicle state with actual angle from WAS
         _state.ActualSteerAngle = steerData.ActualSteerAngle;
