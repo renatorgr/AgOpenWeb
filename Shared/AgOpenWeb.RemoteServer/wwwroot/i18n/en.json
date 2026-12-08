@@ -1240,6 +1240,7 @@
   "RST": "RST",
   "RTK": "RTK",
   "RTK fixed": "RTK fixed",
+  "RTK fixed, but no roll in its sentences": "RTK fixed, but no roll in its sentences",
   "RTK float": "RTK float",
   "RTK lost alarm": "RTK lost alarm",
   "Run again": "Run again",

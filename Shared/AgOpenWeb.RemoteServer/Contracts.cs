@@ -388,7 +388,8 @@ public record StatusDto(
 /// <param name="TurnFirstDeg">Its first way's roll as sent; NaN until measured. Sent in the frame's tail.</param>
 /// <param name="TurnSecondsLeft">The seconds of the way being measured still to go. Sent in the frame's tail.</param>
 /// <param name="TurnChecks">The calibration card's live checks of the last fix, bits (<c>RollTurnChecks</c>: 1 heard,
-/// 2 RTK fixed, 4 the antennas' heading, 8 standing still, 16 turned round, 32 on the first way's spot). Frame's tail.</param>
+/// 2 RTK fixed, 4 the antennas' heading, 8 standing still, 16 turned round, 32 on the first way's spot, 64 its roll read).
+/// Frame's tail.</param>
 /// <param name="TurnOffRoundDeg">How far its heading is now from the first way's turned round exactly (+ right); NaN
 /// before the first way. Frame's tail.</param>
 /// <param name="TurnApartAcrossM">Its centre line from the first way's now, across (+ right); NaN before. Frame's tail.</param>

@@ -507,7 +507,7 @@ them only when the frame has them). *Zero roll (on level ground)* stays as it wa
 *Zero by turning round…* opens `#rollturn` (`renderRollTurn` in `js/network.js`, drawn every frame from `renderSettings`; a
 sub-panel of Network IO with no scrim, so the map shows while the implement is turned round; any screen opens it, one that
 only looks sees it), which holds the button for both ways and Cancel. It shows the checks every fix of a way must pass on
-the last fix heard (heard in the last 2 s, RTK fixed, the antennas' heading, standing still) and, once the first way is
+the last fix heard (heard in the last 2 s, RTK fixed with its roll read, the antennas' heading, standing still) and, once the first way is
 measured, the turn in degrees, a bar from 20° left to 20° right of turned round with the 5° taken in green, and the
 implement's centre line from the first way's spot across and along, each red or green by the end's own rule
 (`ImplementRollTurnZero.Checks` and `Live`, the same `RollTurnLive` the end judges by; the static `IsRtkFixed`,

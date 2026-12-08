@@ -900,7 +900,8 @@ public class ImplementRollTurnZeroServiceTests
     {
         // the calibration card shows them as they are made (a tester with no marks on the ground asked how he would know
         // he was within 5°, 8 Dec 2026): on the last fix heard, not the paired one, which waits for the tractor's
-        const RollTurnChecks ready = RollTurnChecks.Heard | RollTurnChecks.RtkFixed | RollTurnChecks.DualHeading | RollTurnChecks.Still;
+        const RollTurnChecks ready = RollTurnChecks.Heard | RollTurnChecks.RtkFixed | RollTurnChecks.RollRead | RollTurnChecks.DualHeading
+            | RollTurnChecks.Still;
         long base1 = Environment.TickCount64;
         Stand(base1, roll: 3.3, heading: 10, fixes: 20);
         _service.StatusTick();

@@ -53,7 +53,7 @@ public class ImplementRollTurnZeroFrameTests
     // the live part: every check met, turned 177.6° (2.4° left of turned round), 0.12 m right and 1.5 m back of the first spot
     private static readonly ImplementGpsDto Live = Heard with
     {
-        TurnStep = 2, TurnFirstDeg = 3.31, TurnChecks = 63, TurnOffRoundDeg = -2.4, TurnApartAcrossM = 0.12, TurnApartAlongM = -1.5,
+        TurnStep = 2, TurnFirstDeg = 3.31, TurnChecks = 127, TurnOffRoundDeg = -2.4, TurnApartAcrossM = 0.12, TurnApartAlongM = -1.5,
     };
 
     [Test]
@@ -76,7 +76,7 @@ public class ImplementRollTurnZeroFrameTests
             // the card's live part, last
             Assert.That(idle[card], Is.EqualTo(0), "no checks given");
             Assert.That(float.IsNaN(BitConverter.ToSingle(idle, card + 1)), Is.True, "no turn before the first way");
-            Assert.That(live[card], Is.EqualTo(63));
+            Assert.That(live[card], Is.EqualTo(127));
             Assert.That(BitConverter.ToSingle(live, card + 1), Is.EqualTo(-2.4f));
             Assert.That(BitConverter.ToSingle(live, card + 5), Is.EqualTo(0.12f));
             Assert.That(BitConverter.ToSingle(live, card + 9), Is.EqualTo(-1.5f));
@@ -106,7 +106,7 @@ public class ImplementRollTurnZeroFrameTests
         byte[] frame = Frame(Live with { TurnStep = 3, TurnSecondsLeft = 6.5 });
         Assert.Multiple(() =>
         {
-            Assert.That(RunTransport(frame), Is.EqualTo("step=3 first=3.31 left=6.5 checks=63 off=-2.40 across=0.12 along=-1.50 roll=3.30|"));
+            Assert.That(RunTransport(frame), Is.EqualTo("step=3 first=3.31 left=6.5 checks=127 off=-2.40 across=0.12 along=-1.50 roll=3.30|"));
             Assert.That(RunTransport(frame[..^13]), Is.EqualTo("step=3 first=3.31 left=6.5 checks=0 off=NaN across=NaN along=NaN roll=3.30|"),
                 "a host from before the card: the step read, no checks and no turn");
             Assert.That(RunTransport(frame[..^22]), Is.EqualTo("step=0 first=NaN left=0 checks=0 off=NaN across=NaN along=NaN roll=3.30|"),
@@ -192,16 +192,18 @@ public class ImplementRollTurnZeroFrameTests
             const g = (step, checks, more) => ({ implementGps: Object.assign({ listening: true, heard: true, turnStep: step, turnLeft: 0,
               turnFirst: NaN, rollZero: 0.13, turnChecks: checks, turnOff: NaN, turnAcross: NaN, turnAlong: NaN }, more) });
             renderRollTurn(g(0, 0)); show('silent');
-            renderRollTurn(g(0, 1 | 4)); show('float, no speed');
-            renderRollTurn(g(0, 1 | 2 | 4 | 8)); show('ready');
-            renderRollTurn(g(2, 1 | 2 | 4 | 8, { turnFirst: 3.314, turnOff: 171.5, turnAcross: 0.3, turnAlong: -6.2 })); show('not yet turned');
-            renderRollTurn(g(2, 1 | 2 | 4 | 8 | 16 | 32, { turnFirst: 3.314, turnOff: -2.44, turnAcross: 0.123, turnAlong: -1.46 })); show('turned round');
-            renderRollTurn(g(2, 1 | 2 | 4 | 8 | 32, { turnFirst: 3.314, turnOff: 7.5, turnAcross: -0.42, turnAlong: 4.9 })); show('too far right');
+            renderRollTurn(g(0, 1 | 4 | 64)); show('float, no speed');
+            renderRollTurn(g(0, 1 | 2 | 4 | 8)); show('no roll');
+            renderRollTurn(g(0, 1 | 2 | 4 | 8 | 64)); show('ready');
+            renderRollTurn(g(2, 1 | 2 | 4 | 8 | 64, { turnFirst: 3.314, turnOff: 171.5, turnAcross: 0.3, turnAlong: -6.2 })); show('not yet turned');
+            renderRollTurn(g(2, 1 | 2 | 4 | 8 | 16 | 32 | 64, { turnFirst: 3.314, turnOff: -2.44, turnAcross: 0.123, turnAlong: -1.46 })); show('turned round');
+            renderRollTurn(g(2, 1 | 2 | 4 | 8 | 32 | 64, { turnFirst: 3.314, turnOff: 7.5, turnAcross: -0.42, turnAlong: 4.9 })); show('too far right');
             """);
         Assert.That(shown.Split('\n', StringSplitOptions.RemoveEmptyEntries), Is.EqualTo(new[]
         {
             "silent: ✗ The implement's GPS is not heard / no turn / No level ground: lift the implement and stand still with the checks above green, then press",
             "float, no speed: ✗ RTK fixed; ✓ The antennas' heading ($PAOGI, a dual receiver); ✗ Standing still / no turn / No level ground: lift the implement and stand still with the checks above green, then press",
+            "no roll: ✗ RTK fixed, but no roll in its sentences; ✓ The antennas' heading ($PAOGI, a dual receiver); ✓ Standing still / no turn / No level ground: lift the implement and stand still with the checks above green, then press",
             "ready: ✓ RTK fixed; ✓ The antennas' heading ($PAOGI, a dual receiver); ✓ Standing still / no turn / No level ground: lift the implement and stand still with the checks above green, then press",
             "not yet turned: ✓ RTK fixed; ✓ The antennas' heading ($PAOGI, a dual receiver); ✓ Standing still / ✗ Turned 8.5° / "
                 + "Pointing 171.5° right of turned round (5° at most) / pin 100.0% red / "

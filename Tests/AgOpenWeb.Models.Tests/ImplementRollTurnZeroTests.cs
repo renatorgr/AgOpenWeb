@@ -406,8 +406,8 @@ public class ImplementRollTurnZeroTests
             quality, 30, 0.5, 85, 0.8, speedKmh / 1.852, headingDeg, dual, 3.3, true);
     }
 
-    private const RollTurnChecks Ready = RollTurnChecks.Heard | RollTurnChecks.RtkFixed | RollTurnChecks.DualHeading
-        | RollTurnChecks.Still;
+    private const RollTurnChecks Ready = RollTurnChecks.Heard | RollTurnChecks.RtkFixed | RollTurnChecks.RollRead
+        | RollTurnChecks.DualHeading | RollTurnChecks.Still;
 
     [Test]
     public void The_card_sees_the_checks_every_fix_of_a_way_must_pass_on_the_last_fix_heard()
@@ -430,7 +430,13 @@ public class ImplementRollTurnZeroTests
             Assert.That(Look(At(0, 0, double.NaN)), Is.EqualTo(Ready & ~RollTurnChecks.DualHeading), "no heading in it");
             Assert.That(Look(At(0, 0, 10, speedKmh: 0.6)), Is.EqualTo(Ready & ~RollTurnChecks.Still), "moving");
             Assert.That(Look(At(0, 0, 10, speedKmh: -1)), Is.EqualTo(Ready & ~RollTurnChecks.Still), "a speed below 0");
+            // Sourcery on fork #653: green with no roll, and the way refused at the press
+            Assert.That(Look(At(0, 0, 10) with { Roll = double.NaN }), Is.EqualTo(Ready & ~RollTurnChecks.RollRead), "no roll in it");
         });
+        var noRoll = new ImplementRollTurnZero();
+        noRoll.Begin(0);
+        Assert.That(noRoll.Add(At(0, 0, 10) with { Roll = double.NaN }, 10, 0, false)?.Why, Is.EqualTo(ImplementRollTurnZero.NoRoll),
+            "the card's row red where the way is refused");
     }
 
     [Test]

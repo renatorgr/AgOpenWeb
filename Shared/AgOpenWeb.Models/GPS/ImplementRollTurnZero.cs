@@ -78,6 +78,9 @@ public enum RollTurnChecks : byte
     TurnedRound = 16,
     /// <summary>On the first way's spot.</summary>
     SameSpot = 32,
+    /// <summary>Its roll read (a number in the sentence): a fix without it is refused as
+    /// <see cref="ImplementRollTurnZero.NoRoll"/>, RTK fixed or not.</summary>
+    RollRead = 64,
 }
 
 /// <summary>Where the implement stands now against its first way, for the card while it is turned round
@@ -328,6 +331,7 @@ public sealed class ImplementRollTurnZero
         if (!heard) return RollTurnChecks.None;
         var c = RollTurnChecks.Heard;
         if (IsRtkFixed(fix)) c |= RollTurnChecks.RtkFixed;
+        if (double.IsFinite(fix.Roll)) c |= RollTurnChecks.RollRead;
         if (HasDualHeading(fix)) c |= RollTurnChecks.DualHeading;
         if (IsStill(fix)) c |= RollTurnChecks.Still;
         live = Live(fix, antennaRightM);

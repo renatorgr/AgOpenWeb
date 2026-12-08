@@ -143,7 +143,7 @@ function implGpsTurnTexts(g) {
 // map shows while the implement is turned round: the checks every fix of a way must pass, then the turn and the spot
 // against the first way as they are made (the Status frame's implementGps.turn*, ImplementRollTurnZero.Checks), one
 // button for both ways and Cancel. The host runs it; the limits are the host's (it sends whether each is met). ----
-const RT_HEARD = 1, RT_RTK = 2, RT_HEADING = 4, RT_STILL = 8, RT_ROUND = 16, RT_SPOT = 32;
+const RT_HEARD = 1, RT_RTK = 2, RT_HEADING = 4, RT_STILL = 8, RT_ROUND = 16, RT_SPOT = 32, RT_ROLL = 64;
 const RT_BAR_DEG = 20;   // the bar's half width: 20° either side of turned round exactly
 const rtPanel = document.getElementById('rollturn');
 function openRollTurn() { lnOpen('rollturn', 'ln-network', () => renderRollTurn(statusBar)); }
@@ -174,7 +174,9 @@ function renderRollTurn(s) {
   const row = (id, bit, text) => { set(id, text); mark(id, c & bit); };
   if (g && !(c & RT_HEARD)) { row('rt-c1', 0, tr('The implement\'s GPS is not heard')); set('rt-c2', ''); set('rt-c3', ''); }
   else {
-    row('rt-c1', RT_RTK, tr('RTK fixed'));
+    // a fix with no roll in it is refused, RTK fixed or not (ImplementRollTurnZero.NoRoll): its row is red then too
+    if ((c & RT_RTK) && !(c & RT_ROLL)) row('rt-c1', 0, tr('RTK fixed, but no roll in its sentences'));
+    else row('rt-c1', RT_RTK, tr('RTK fixed'));
     row('rt-c2', RT_HEADING, tr('The antennas\' heading ($PAOGI, a dual receiver)'));
     row('rt-c3', RT_STILL, tr('Standing still'));
   }
