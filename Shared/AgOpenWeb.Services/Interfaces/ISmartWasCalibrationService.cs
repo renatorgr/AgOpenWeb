@@ -41,7 +41,7 @@ public interface ISmartWasCalibrationService
 
     /// <summary>
     /// The pivot's position in the field's plane (m), once a fix, from the GPS cycle's thread
-    /// (AutoSteerService.ProcessSimulatedPosition): the path the samples are judged straight on. A step over 2 m, or more
+    /// (AutoSteerService.ProcessSimulatedPosition): the path the samples are judged straight on. A step over 1 m, or more
     /// than a second, since the last fix is a gap: the samples waiting are left out. So is a fix not
     /// <paramref name="measuredBy"/> (turned down by the fix checks, moved by the RTK hold: Sourcery on fork #657), and
     /// no sample is taken until a fix that is. Fork only.

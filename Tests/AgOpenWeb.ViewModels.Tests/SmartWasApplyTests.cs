@@ -142,6 +142,43 @@ public class SmartWasApplyTests
         _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>());
     }
 
+    // Counts per degree in use that are no number or infinite (a profile file read in): nothing is taken, so the
+    // calibration is still there once the scale is put right, and nothing is written, sent or saved (Sourcery on fork
+    // #657: NaN or infinity times the offset went into the WAS zero).
+    [TestCase(double.NaN)]
+    [TestCase(double.PositiveInfinity)]
+    public void Apply_with_a_scale_in_use_that_is_no_number_takes_nothing_and_changes_nothing(double cpd)
+    {
+        _store.AutoSteer.CountsPerDegree = cpd;
+        _vm.ApplyCommand.Execute(null);
+
+        _smartWas.DidNotReceive().TakeForApply(out Arg.Any<SmartWasSnapshot>());
+        Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(3));
+        Assert.That(_store.Calibrations.Latest(CalibrationKinds.SmartWas), Is.Null);
+        _udp.DidNotReceive().SendToModules(Arg.Any<byte[]>());
+        _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>());
+    }
+
+    // The set-up handed over with a scale that is no number, infinite, or so large the new zero is past what PGN 252
+    // carries (a signed 16-bit number): the WAS zero is left as it was (Sourcery on fork #657).
+    [TestCase(double.NaN)]
+    [TestCase(double.PositiveInfinity)]
+    [TestCase(1e6)]
+    public void Apply_of_a_set_up_whose_scale_gives_no_usable_zero_changes_nothing(double cpd)
+    {
+        Offer(new SmartWasSnapshot
+        {
+            IsCollecting = true, SampleCount = 600, Median = -1.45, RecommendedOffset = 1.45, Confidence = 80,
+            HasValidCalibration = true, SectionOnShare = 1, MeanSpeedMps = 2.0, CountsPerDegree = cpd,
+        });
+        _vm.ApplyCommand.Execute(null);
+
+        Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(3));
+        Assert.That(_store.Calibrations.Latest(CalibrationKinds.SmartWas), Is.Null);
+        _udp.DidNotReceive().SendToModules(Arg.Any<byte[]>());
+        _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>());
+    }
+
     // On the real service: pressed twice, the calibration is applied once (Sourcery on fork #657).
     [Test]
     public void Apply_pressed_twice_applies_once()

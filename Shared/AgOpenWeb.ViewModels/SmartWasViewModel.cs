@@ -207,20 +207,28 @@ public partial class SmartWasViewModel : ObservableObject
     // Apply: push offset into config + module + persist + start again with no samples
     // ────────────────────────────────────────────────────────────────────
 
+    // Counts per degree a reading can be turned into counts by: a finite number above 0.
+    private static bool UsableScale(double countsPerDegree) =>
+        double.IsFinite(countsPerDegree) && countsPerDegree > 0;
+
     private void Apply()
     {
         var autoSteer = _configService.Store.AutoSteer;
-        if (autoSteer.CountsPerDegree <= 0) return;
+        // A scale that is no number, infinite, 0 or less is no scale (Sourcery on fork #657): refused before the
+        // calibration is taken, so it is still there once the counts per degree are put right.
+        if (!UsableScale(autoSteer.CountsPerDegree)) return;
         // Taken and let go in one step (fork): a second press finds nothing, and one of another set-up is not applied.
         if (!_smartWas.TakeForApply(out var snap)) return;
         // Turned into counts by the set-up the samples were taken in, which the take checked is the one in use, not by
         // a value read before it (Sourcery on fork #657).
         double cpd = snap.CountsPerDegree;
-        if (cpd <= 0) return;
-
-        int offsetCounts = (int)Math.Round(snap.RecommendedOffset * cpd);
+        if (!UsableScale(cpd)) return;
         int before = autoSteer.WasOffset;
-        autoSteer.WasOffset += offsetCounts;
+        // The new zero must be one PGN 252 can carry (a signed 16-bit number); else nothing is changed.
+        double after = before + Math.Round(snap.RecommendedOffset * cpd);
+        if (!double.IsFinite(after) || after < short.MinValue || after > short.MaxValue) return;
+
+        autoSteer.WasOffset = (int)after;
         // What the samples were taken in goes with the record (fork): the angle the wheels need to go straight changes
         // with the implement's load (a seed drill lifted and sowing differed by 1.4° on a tester's tractor, 7-8 Dec 2026).
         string tool = _configService.Store.ActiveToolProfileName ?? "";
