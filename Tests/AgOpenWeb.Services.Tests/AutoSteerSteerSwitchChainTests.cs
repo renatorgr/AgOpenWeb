@@ -158,27 +158,36 @@ public class AutoSteerSteerSwitchChainTests
         // Each socket has a receive loop of its own, so a PGN 253 can be handed over after one that came off
         // another socket later. Kept, the older reading replaced the newer one and was given the later time, and
         // the steer wizard's left / right check counted it as fresh (Sourcery on fork #652).
-        long earlier = System.Diagnostics.Stopwatch.GetTimestamp();
+        long earlier = System.Diagnostics.Stopwatch.GetTimestamp() - System.Diagnostics.Stopwatch.Frequency; // 1 s ago
         long later = earlier + System.Diagnostics.Stopwatch.Frequency / 20; // 50 ms after it
         Receive(BuildPgn253(500, steerSwitch: true, workSwitchActive: false, pwm: 80), later);
-        var (keptData, keptAt) = _service.LastSteerReading;
+        var (keptData, keptAt, keptTicks) = _service.LastSteerReading;
 
         Receive(BuildPgn253(100, steerSwitch: true, workSwitchActive: false, pwm: 40), earlier);
 
-        var (data, at) = _service.LastSteerReading;
+        var (data, at, ticks) = _service.LastSteerReading;
         Assert.Multiple(() =>
         {
             Assert.That(data.PwmDisplay, Is.EqualTo(80), "the one that came last is kept");
             Assert.That(data.ActualSteerAngle, Is.EqualTo(5.0).Within(0.01));
             Assert.That(at, Is.EqualTo(keptAt), "with its own time");
+            Assert.That((keptTicks, ticks), Is.EqualTo((later, later)), "and the stamp it came off its socket with");
             Assert.That(keptData.PwmDisplay, Is.EqualTo(80));
         });
 
         // One that came after it is kept, with the time it came off its socket, not the time it was handled.
-        Receive(BuildPgn253(700, steerSwitch: true, workSwitchActive: false, pwm: 90), later + 1);
-        (data, at) = _service.LastSteerReading;
-        Assert.That(data.PwmDisplay, Is.EqualTo(90));
-        Assert.That(at, Is.EqualTo(keptAt).Within(TimeSpan.FromMilliseconds(20)), "its time is when it came off its socket");
+        // Handled 200 ms after it came: by the time it was handled, its time would be 200 ms later than that.
+        long cameAt = System.Diagnostics.Stopwatch.GetTimestamp() - System.Diagnostics.Stopwatch.Frequency / 5;
+        Receive(BuildPgn253(700, steerSwitch: true, workSwitchActive: false, pwm: 90), cameAt);
+        DateTime handled = DateTime.UtcNow;
+        (data, at, ticks) = _service.LastSteerReading;
+        Assert.Multiple(() =>
+        {
+            Assert.That(data.PwmDisplay, Is.EqualTo(90));
+            Assert.That(ticks, Is.EqualTo(cameAt), "its stamp is the one it came off its socket with");
+            Assert.That(at, Is.EqualTo(handled.AddMilliseconds(-200)).Within(TimeSpan.FromMilliseconds(50)),
+                "its time is when it came off its socket");
+        });
     }
 
     [Test]
@@ -201,6 +210,10 @@ public class AutoSteerSteerSwitchChainTests
             Assert.That(told, Is.EqualTo(0), "the older reading's switches are not told");
             Assert.That(_service.LastSteerData.SteerSwitchActive, Is.True);
             Assert.That(_service.LastSteerData.ActualSteerAngle, Is.EqualTo(5.0).Within(0.01));
+            // Nor written into the vehicle state: its wheel angle and switches are the later one's.
+            var (angle, steerSwitch, workSwitch) = _service.StateFromModule;
+            Assert.That(angle, Is.EqualTo(5.0).Within(0.01), "the vehicle state's wheel angle is the later one's");
+            Assert.That((steerSwitch, workSwitch), Is.EqualTo((true, false)), "and its switches");
         });
 
         // A later one with the switch off is a change from the one kept, and is told.

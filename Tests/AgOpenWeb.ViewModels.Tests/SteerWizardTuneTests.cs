@@ -1598,16 +1598,23 @@ public class SteerWizardTuneTests
         // Read one after the other, a PGN 253 coming between the data and its time paired the last reading's PWM
         // with the next one's stamp, and the check counted that PWM as the next reading (Sourcery on fork #652).
         // The step reads them as one from the service.
-        var at = new DateTime(2026, 12, 8, 12, 0, 0, DateTimeKind.Utc);
+        // Its age is by the monotonic stamp it came off its socket with, not the time of day: here the time of
+        // day says it came an hour from now (a clock set back since), which read as just come (Sourcery on fork #652).
+        var at = DateTime.UtcNow.AddHours(1);
+        long received = System.Diagnostics.Stopwatch.GetTimestamp() - System.Diagnostics.Stopwatch.Frequency / 5; // 200 ms ago
         var read = new AgOpenWeb.Models.SteerModuleData(1.5, 0, 0, false, false, false, false, 61);
-        _autoSteer.LastSteerReading.Returns((read, at));
+        _autoSteer.LastSteerReading.Returns((read, at, received));
         _autoSteer.LastSteerData.Returns(read with { PwmDisplay = 62 });
         _autoSteer.LastSteerDataUtc.Returns(at.AddMilliseconds(10));
         var step = new TuneSteeringStepViewModel(_configService, new InlineUiDispatcher(), _autoSteer);
 
-        var (data, stamp, _) = step.ReadModule();
+        var (data, stamp, ageMs) = step.ReadModule();
 
-        Assert.That((data.PwmDisplay, stamp), Is.EqualTo(((byte)61, at.Ticks)));
+        Assert.Multiple(() =>
+        {
+            Assert.That((data.PwmDisplay, stamp), Is.EqualTo(((byte)61, received)));
+            Assert.That(ageMs, Is.InRange(200.0, 2000.0), "200 ms old, whatever the time of day says");
+        });
     }
 
     [Test]

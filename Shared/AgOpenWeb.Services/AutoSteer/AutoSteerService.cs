@@ -372,9 +372,15 @@ public class AutoSteerService : IAutoSteerService
     public DateTime LastSteerDataUtc { get { lock (_steerDataLock) return _lastSteerDataUtc; } }
 
     /// <inheritdoc/>
-    public (SteerModuleData Data, DateTime Utc) LastSteerReading
+    public (SteerModuleData Data, DateTime Utc, long ReceivedTicks) LastSteerReading
     {
-        get { lock (_steerDataLock) return (_lastSteerData, _lastSteerDataUtc); }
+        get { lock (_steerDataLock) return (_lastSteerData, _lastSteerDataUtc, _lastSteerDataTicks); }
+    }
+
+    /// <summary>What the last PGN 253 kept wrote into the vehicle state, read under its lock (the tests).</summary>
+    internal (double ActualSteerAngle, bool SteerSwitchActive, bool WorkSwitchActive) StateFromModule
+    {
+        get { lock (_steerDataLock) return (_state.ActualSteerAngle, _state.SteerSwitchActive, _state.WorkSwitchActive); }
     }
 
     // Roll from the steer module's IMU (PGN 253) or an external IMU (PGN 211), calibrated
@@ -541,12 +547,15 @@ public class AutoSteerService : IAutoSteerService
             _state.WorkSwitchActive = steerData.WorkSwitchActive;
             if (steerData.HasImuRoll) SetImuRoll(steerData.ImuRoll);
             if (steerData.HasImuHeading) SetImuHeading(steerData.ImuHeading);
-        }
 
-        // Speed and cross-track error are this service's own receive-thread state (set by
-        // ProcessSimulatedPosition and the guidance step), so the gate reads no UI mirror.
-        // An average of the angles: the order two readings come in makes no difference to it.
-        _smartWas?.AddSample(steerData.ActualSteerAngle, _state.Speed, _state.CrossTrackError);
+            // Speed and cross-track error are this service's own receive-thread state (set by
+            // ProcessSimulatedPosition and the guidance step), so the gate reads no UI mirror.
+            // Under the same lock, so Smart WAS gets the readings in the order they came off their
+            // sockets: its window of the last samples drops the oldest, and a reading handed over
+            // late would have stayed in it in the place of a newer one (Sourcery on fork #652). It
+            // adds to a list and tells its view model, which only posts to the host loop.
+            _smartWas?.AddSample(steerData.ActualSteerAngle, _state.Speed, _state.CrossTrackError);
+        }
 
         // A runaway (the wheels turning away from the set point while the motor drives: motor
         // or WAS the wrong way round) takes AutoSteer off at once and says why. Judged only

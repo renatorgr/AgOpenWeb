@@ -2042,10 +2042,13 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
                 ? (data, known.Stamp, known.AgeMs)
                 : (data, long.MinValue + ++_unknownArrivals, 0);
         }
-        var (d, at) = service.LastSteerReading;
-        return at == DateTime.MinValue
+        // Its age by the monotonic clock it was stamped with when it came off its socket: by the time of day, a
+        // clock set back after it came made an old reading look just come, and it was counted after the set
+        // point (Sourcery on fork #652).
+        var (d, at, received) = service.LastSteerReading;
+        return at == DateTime.MinValue || received == long.MinValue
             ? (d, long.MinValue + ++_unknownArrivals, 0)
-            : (d, at.Ticks, Math.Max(0, (DateTime.UtcNow - at).TotalMilliseconds));
+            : (d, received, Math.Max(0, Stopwatch.GetElapsedTime(received).TotalMilliseconds));
     }
 
     /// <summary>

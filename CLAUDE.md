@@ -2727,8 +2727,9 @@ or NotChecked (`NotCheckedText`: the values kept as found, never "update the fir
 arrival: the data and the time it came read as one, `IAutoSteerService.LastSteerReading`, written and read under the
 service's lock, no default in the interface, `ReadModule`; read one after the other, a PGN 253 between the two paired
 one reading's PWM with the next one's time; each socket has a receive loop of its own, so one that came off its socket
-before the one kept is dropped whole, not written into the vehicle state nor judged by the runaway detector either,
-`UdpDataReceivedEventArgs.ReceivedTicks`, its time when it came, not when it was handled), only once it came after the
+before the one kept is dropped whole, not written into the vehicle state, given to Smart WAS nor judged by the runaway
+detector either, `UdpDataReceivedEventArgs.ReceivedTicks`, its time when it came, not when it was handled; its age is
+judged by that monotonic stamp, never the time of day, which a clock set back made look just come), only once it came after the
 set point (after
 150 ms for the hold), and a run with under 3 such readings is not checked: the module's last reading read again and
 again, its data stopped, was judged before. A change the module's PWM display cannot show is not checked either: half
