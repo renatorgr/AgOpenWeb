@@ -36,6 +36,13 @@ public class GpsData
     /// <summary>IMU roll angle in degrees (from $PANDA field 13)</summary>
     public double ImuRoll { get; set; }
 
+    /// <summary>
+    /// <see cref="ImuRoll"/> was read (the sentence's own roll, or a fresh one from the steer module's or an IMU
+    /// module's IMU), so it is calibrated (Invert roll, Roll zero); false when it is the 0 a fix with none carries.
+    /// Fork only: the tractor's roll zero by turning round takes no fix without one.
+    /// </summary>
+    public bool RollRead { get; set; }
+
     /// <summary>IMU pitch angle in degrees (from $PANDA field 14)</summary>
     public double ImuPitch { get; set; }
 

@@ -685,13 +685,29 @@ public record WizardDto(
     // buttons) and the choice it runs with (the wanted wheel speed).
     int TestStage = 0, double TestChoice = 0,
     // The host closed the wizard (the screen in control went): no live state, only this.
-    bool Closed = false)
+    bool Closed = false,
+    // The Roll step's zero by turning round (fork only): null on another step, or with none.
+    WizardRollTurnDto? RollTurn = null)
 {
     /// <summary>The wizard the host closed (MainViewModel.SteerWizardClosedByHost).</summary>
     public static readonly WizardDto ClosedByHost = new(
         0, 0, "", "", "", false, false, false, false, "",
         0, 0, "", 0, 0, false, 0, 0, 0, 0, "", "", 0, false, false, "", 0, "", false, Closed: true);
 }
+
+/// <summary>The steer wizard's Roll step: the tractor's roll zero by turning round (fork only;
+/// <c>TractorRollTurnZeroService.View</c>). The frame's tail, after <see cref="WizardDto.Closed"/>: a byte 1 and these,
+/// written only when there is one.</summary>
+/// <param name="Step">0 not started, 1 the first way measured, 2 waiting for the tractor turned round, 3 the second way.</param>
+/// <param name="FirstDeg">The first way's roll as sent; NaN before.</param>
+/// <param name="SecondsLeft">The seconds of the way being measured still to go.</param>
+/// <param name="Checks">Bits: 1 heard, 2 RTK fixed, 4 the antennas' heading, 8 standing still, 16 turned round, 32 on the
+/// first way's spot, 64 its roll read (<c>RollTurnChecks</c>).</param>
+/// <param name="OffRoundDeg">The heading from the first way's turned round (+ right); NaN before the first way.</param>
+/// <param name="AcrossM">The rear axle's middle from the first way's, across (+ right); NaN before.</param>
+/// <param name="AlongM">The same, along (+ ahead); NaN before.</param>
+public record WizardRollTurnDto(byte Step, double FirstDeg, double SecondsLeft, byte Checks, double OffRoundDeg,
+    double AcrossM, double AlongM);
 
 /// <summary>Vehicle tab: type / hitch / dimensions / antenna (ConfigStore.Vehicle).</summary>
 public record VehicleConfigDto(

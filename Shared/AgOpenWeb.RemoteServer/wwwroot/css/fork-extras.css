@@ -134,3 +134,7 @@ body:not(.fx-off-barButtons) #bb-off { display: none; }
   background: #22c55e; box-shadow: 0 0 0 1px var(--panel); }
 .rt-pin.rt-bad { background: #ef4444; }
 .rt-scale { display: flex; justify-content: space-between; margin: 0 2px 4px; color: var(--text-muted); font: 400 10px system-ui, sans-serif; }
+/* The steer wizard's Roll step: the tractor's roll zero by turning round (wzRollTurn in js/wizards.js), drawn with the
+   implement's card's classes above */
+.wz-rt { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.wz-rt-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

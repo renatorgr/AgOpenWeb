@@ -392,12 +392,14 @@ public class AutoSteerService : IAutoSteerService
     /// <summary>IMU roll or heading older than this is dropped (the module stopped sending it).</summary>
     internal const long ImuRollStaleMs = 1000;
 
-    /// <summary>The roll a fix carries: the sentence's own, else a fresh IMU roll, else 0.</summary>
-    private double FixRoll()
+    /// <summary>The roll a fix carries: the sentence's own, else a fresh IMU roll, else 0 (<paramref name="read"/>
+    /// false: none was read).</summary>
+    private double FixRoll(out bool read)
     {
+        read = true;
         if (_state.RollValid) return _state.Roll;
-        return Environment.TickCount64 - Volatile.Read(ref _imuRollAtMs) <= ImuRollStaleMs
-            ? Volatile.Read(ref _imuRoll) : 0;
+        read = Environment.TickCount64 - Volatile.Read(ref _imuRollAtMs) <= ImuRollStaleMs;
+        return read ? Volatile.Read(ref _imuRoll) : 0;
     }
 
     private void SetImuRoll(double rawRoll)
@@ -1142,7 +1144,8 @@ public class AutoSteerService : IAutoSteerService
             SatellitesInUse = _state.Satellites,
             Hdop = _state.Hdop,
             DifferentialAge = _state.DifferentialAge,
-            ImuRoll = FixRoll(),
+            ImuRoll = FixRoll(out bool rollRead),
+            RollRead = rollRead,
             ImuPitch = _state.Pitch,
             ImuYawRate = _state.YawRate,
             ImuHeading = imuHeading,
@@ -1380,7 +1383,7 @@ public class AutoSteerService : IAutoSteerService
             Satellites = _state.Satellites,
             Hdop = _state.Hdop,
             DifferentialAge = _state.DifferentialAge,
-            Roll = FixRoll(),
+            Roll = FixRoll(out _),
             Pitch = _state.Pitch,
             YawRate = _state.YawRate,
             Easting = _state.Easting,

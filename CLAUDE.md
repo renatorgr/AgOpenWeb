@@ -464,7 +464,7 @@ routed by `RemoteServerWiring.ApplyImplementGpsCommand`, after the switched feat
 its wheels' spots marked, the first press measures the roll as sent for 10 s; turned round with its wheels on the same
 marks, the second press measures it again. The board's mounting error reads the same both ways and the ground's roll with
 one sign each way, so the zero is the mean of the two (after *Invert roll*) and half their difference is the ground's
-roll. The rule is `ImplementRollTurnZero` (`Models/GPS`, pure; fed every fix heard in `Drain`, looked at on the 5 Hz
+roll. The rule is `RollTurnZero` (`Models/GPS`, pure; fed every fix heard in `Drain`, looked at on the 5 Hz
 tick): each way 10 s by the fixes' arrival, at least 50 fixes, none more than 2 s after the one before (the first, after the press), every one RTK
 fixed (a dual's roll reads 0 without it) and with the antennas' heading (a `$PAOGI`; without it the turn and the spot
 can't be checked, and an IMU's drifts), under 0.5 km/h (a speed below 0 is not) and within 5° of the way's first
@@ -514,13 +514,36 @@ only looks sees it), which holds the button for both ways and Cancel. It shows t
 the last fix heard (heard in the last 2 s, RTK fixed with its roll read, the antennas' heading, standing still) and, once the first way is
 measured, the turn in degrees, a bar from 20° left to 20° right of turned round with the 5° taken in green, and the
 implement's centre line from the first way's spot across and along, each red or green by the end's own rule
-(`ImplementRollTurnZero.Checks` and `Live`, the same `RollTurnLive` the end judges by; the static `IsRtkFixed`,
+(`RollTurnZero.Checks` and `Live`, the same `RollTurnLive` the end judges by; the static `IsRtkFixed`,
 `HasDualHeading` and `IsStill` are `Add`'s). The service looks on the last fix the queue gave (`_liveFix`, not the paired
 sample, which waits for the tractor) at each view, with the settings the run started with while it is under way; the
 view's `TurnChecks`, `TurnOffRoundDeg`, `TurnApartAcrossM` and `TurnApartAlongM` end the Status frame's tail (u8, f32, f32,
 f32, after the step; NaN before the first way, 0 and NaN with Implement GPS off). Tests: `ImplementRollTurnZeroTests`
 (Models: the card's checks and turn too), `ImplementRollTurnZeroServiceTests` (ViewModels), `ImplementRollTurnZeroFrameTests`
 (RemoteServer: the frame, `transport.js`, the card drawn and its buttons, in node).
+**The tractor's roll zero by turning round** (8 Dec 2026; the same tester: ground that looks level may not be, and the
+drill's way worked well): the steer wizard's Roll step has *Zero by turning round* beside *Zero Roll*
+(`wizard.action|TurnRoundStart`, `TurnRoundSecond`, `TurnRoundCancel` on `RollCalibrationStepViewModel`), the same rule
+(`RollTurnZero`, which was `ImplementRollTurnZero`; a fix of either is a `RollTurnFix`) on the tractor's own fixes: RTK fixed,
+the antennas' heading (the receiver's, plus *Dual heading offset*), standing still, 10 s each way, then turned round 180 ± 5°.
+The spot compared is the rear axle's middle (the antenna less *Antenna offset* right and *Antenna pivot* ahead), within 0.5 m
+across and **1 m** along (`RollTurnZero.TractorMaxApartAlongM`; the rule's `MaxAlongM`, the implement's 5 m): the rear
+wheels go back on the marks, swapped, since the front axle oscillates. The roll is the one the app uses after *Roll zero*
+and *Invert roll* (`GpsData.ImuRoll`, the sentence's roll or a fresh IMU roll; `GpsData.RollRead` false when there is none,
+refused as no roll), so the zero is taken back out to the roll as sent; the zero kept is the mean of the two ways, put in
+`Ahrs.RollZero` at once and saved by the wizard as its *Zero Roll* is (the step counts it as touched). All of it is
+`TractorRollTurnZeroService` (`Services/AutoSteer`, registered in `BackendServices`, started by `WebBackend.StartServices`
+after Implement GPS and stopped by `StopServices` after the implement's, its end and record on the host loop; its class
+comment states its thread): the fixes from `IGpsService.GpsDataUpdated` (the receive thread) go to the rule under its gate,
+its news is told on the host loop, the step's command delivers what is waiting first, so a zero is never lost; it looks
+only while the Roll step is shown (`Watch`), and leaving the step, another vehicle profile, *Invert roll*, the zero, the
+antenna's place or the dual offset changed under it stop it. The wizard gets the service at `wizard.open`
+(`SteerWizardViewModel.RollTurn`; MainViewModel unchanged). Every end with something measured is a calibration record
+(`CalibrationKinds.RollZeroTurned`, never the place). The Wizard frame ends with it on that step only
+(`WizardRollTurnDto`: a byte 1, step, first way, seconds, checks, off round, across, along; the closed flag is the last
+byte of any other frame), the page draws the box with the implement card's `drawRollTurnBox` (`wzRenderRollTurn` in
+`js/wizards.js`). Tests: `ImplementRollTurnZeroTests` (Models: the tractor's spot), `TractorRollTurnZeroTests` (Services:
+through the step), `TractorRollTurnFrameTests` (RemoteServer: the frame, `transport.js`, the box in node).
 
 **The implement board's WORK input** (30 Nov 2026): a trailed drill moves differently in work (wheels off the ground)
 and lifted (on its wheels), so a sensor on the drill is wired to the WORK input of its own board, which sends it with

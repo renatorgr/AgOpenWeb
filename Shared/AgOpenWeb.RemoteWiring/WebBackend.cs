@@ -162,6 +162,9 @@ public sealed class WebBackend
         // The implement's GPS (fork only): its 5 Hz look at its setting, after the pipeline whose fixes it is put
         // beside and before the view model's own start, as when the view model's status tick did it.
         sp.GetRequiredService<Services.Implement.ImplementGpsService>().Start();
+        // The tractor's roll zero by turning round (fork only): it follows the tractor's GPS, and looks at the fixes only
+        // while the steer wizard's Roll step is shown. A rig without it has none.
+        sp.GetService<Services.AutoSteer.TractorRollTurnZeroService>()?.Start();
         sp.GetService<Services.HandTests.HandTestService>()?.Start(); // reads the hand test pack and results (fork only; a rig without it has none)
         // The fork extras switched off on this computer (fork only): before the web server starts the virtual terminal
         // and greets a browser with the features it runs. A rig without it runs every extra.
@@ -177,8 +180,9 @@ public sealed class WebBackend
 
     /// <summary>
     /// The backend's stop, when its web server stops: the reverse of <see cref="StartServices"/>.
-    /// The view model's background loops end first (the module checks), then a roll zero by turning round under way, so
-    /// its record reaches the calibration history before that stops (fork only), then the fork's two: the implement's GPS
+    /// The view model's background loops end first (the module checks), then a roll zero by turning round under way (the
+    /// implement's, then the tractor's), so its record reaches the calibration history before that stops (fork only), then
+    /// the fork's two: the implement's GPS
     /// (its port and its day's file closed) and the low obstacles' notice; then chart collection, the control loop
     /// (it waits up to 1 s for its last tick), the GPS pipeline, AutoSteer and the battery
     /// reader. The UDP port is closed when the provider is disposed, as before; the control loop
@@ -189,6 +193,7 @@ public sealed class WebBackend
         vm.StopBackgroundLoops();
         // a roll zero by turning round under way ends with its record before the history stops following the store
         sp.GetRequiredService<Services.Implement.ImplementGpsService>().EndRollZeroTurn(TimeSpan.FromSeconds(2));
+        sp.GetService<Services.AutoSteer.TractorRollTurnZeroService>()?.Stop(TimeSpan.FromSeconds(2)); // the tractor's too
         sp.GetService<Services.Calibration.CalibrationHistoryService>()?.Stop();
         sp.GetService<Services.Extras.ForkExtrasService>()?.Stop(); // no longer follows the store's choice (fork only)
         sp.GetRequiredService<Services.Implement.ImplementGpsService>().Stop();

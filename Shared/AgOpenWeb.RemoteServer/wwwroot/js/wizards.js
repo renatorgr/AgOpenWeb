@@ -109,6 +109,49 @@ function wzCircleTest() {
   return '<div class="wz-center wz-circle"><div class="wz-btnrow"><button class="wz-testbtn" data-act="StartRecording" id="wz-recbtn">Record</button></div>' +
     '<div class="wz-hint" data-live="hint"></div><div class="wz-desc wz-phase" data-live="phase"></div><div class="wz-result" data-live="result"></div></div>';
 }
+// The Roll step's zero by turning round (fork only; the host's TractorRollTurnZeroService, the frame's rollTurn): one
+// button for both ways and Cancel, then the checks, the turn and the spot as the implement's card draws them
+// (drawRollTurnBox in js/network.js). Shown only when the frame carries it.
+function wzRollTurn() {
+  return '<div class="wz-rt" id="wz-rt" hidden><div class="wz-row"><div class="lbl">' + esc(tr('No level ground')) + '</div>' +
+    '<div class="wz-rt-btns"><button class="wz-testbtn" id="wz-rt-go" data-act="TurnRoundStart">' + esc(tr('Zero by turning round')) + '</button>' +
+    '<button class="wz-testbtn" id="wz-rt-cancel" data-act="TurnRoundCancel" hidden>' + esc(tr('Cancel')) + '</button></div></div>' +
+    '<div class="rt-step" id="wz-rt-step"></div>' +
+    '<div class="rt-checks" id="wz-rt-checks"><div class="rt-check" id="wz-rt-c1"></div><div class="rt-check" id="wz-rt-c2"></div>' +
+    '<div class="rt-check" id="wz-rt-c3"></div></div>' +
+    '<div class="rt-turnbox" id="wz-rt-turnbox" hidden><div class="rt-turned" id="wz-rt-turned"></div>' +
+    '<div class="rt-bar"><div class="rt-zone"></div><div class="rt-mid"></div><div class="rt-pin" id="wz-rt-pin"></div></div>' +
+    '<div class="rt-scale"><span>' + esc(tr('20° left')) + '</span><span>180°</span><span>' + esc(tr('20° right')) + '</span></div>' +
+    '<div class="sa-hint" id="wz-rt-side"></div><div class="rt-check" id="wz-rt-spot"></div></div>' +
+    '<div class="wz-hint" id="wz-rt-hint"></div></div>';
+}
+// Draws it from the frame's rollTurn (null: not shown). The button names the way to measure; it takes no tap while a way
+// is measured (no data-act then), as the host would refuse it.
+function wzRenderRollTurn(t) {
+  const box = document.getElementById('wz-rt');
+  box.hidden = !t;
+  if (!t) return;
+  const step = t.step || 0, num = (v, d) => Number.isFinite(v) ? v.toFixed(d) : '—', left = Math.ceil(t.left || 0);
+  document.getElementById('wz-rt-step').textContent =
+    [tr('Not started'), tr('Measuring the first way'), tr('First way measured: turn round'), tr('Measuring the second way')][step] || '';
+  const go = document.getElementById('wz-rt-go');
+  go.textContent = step === 1 ? tr('Measuring the first way… {s} s', { s: left })
+    : step === 2 ? tr('Turned round: measure the second way')
+    : step === 3 ? tr('Measuring the second way… {s} s', { s: left })
+    : tr('Zero by turning round');
+  go.dataset.act = step === 2 ? 'TurnRoundSecond' : step === 0 ? 'TurnRoundStart' : '';
+  go.classList.toggle('disabled', !iHoldControl || step === 1 || step === 3);
+  document.getElementById('wz-rt-cancel').hidden = !step;
+  drawRollTurnBox('wz-rt-', {
+    checks: t.checks, off: t.off, across: t.across, along: t.along,
+    notHeard: tr('The tractor\'s GPS is not heard'),
+    spot: (a, l) => tr('Rear axle from the first spot: {a} cm across (50 at most), {l} m along (1 at most)', { a, l }),
+  });
+  document.getElementById('wz-rt-hint').textContent = step === 2
+    ? tr('First way: roll {r}° as sent. Turn round and put the rear wheels on the marks, swapped (each wheel on the other\'s mark), until the turn and the spot are green, stand still and press.', { r: num(t.first, 2) })
+    : step === 1 || step === 3 ? tr('Keep still. The tractor\'s GPS must stay RTK fixed.')
+    : tr('Ground that looks level may not be. Stand still with the checks above green, mark where the rear wheels stand and press. Turn round, put the rear wheels on the marks swapped, stand still and press again. The roll is averaged 10 s each way and the zero is the mean of the two ways, so the ground\'s own roll cancels.');
+}
 function wzLive(lbl, key) { return '<div class="wz-live"><div class="big" data-live="' + key + '">—</div><div class="lbl">' + esc(lbl) + '</div></div>'; }
 function buildWizardContent(w) {
   const cfg = config || {}, veh = cfg.vehicle || {}, ast = cfg.autosteer || {}, roll = cfg.roll || {};
@@ -152,7 +195,7 @@ function buildWizardContent(w) {
         '<div class="wz-rows">' + wzTgl(tr('Invert roll'), null, 'roll.isRollInvert') +
         '<div class="wz-row"><div class="lbl">Zero Roll</div><button class="wz-testbtn" data-act="ZeroRoll">Zero Roll</button></div>' +
         '<div class="wz-row"><div class="lbl">Roll Zero Offset</div><div class="lbl"><span data-live="rollzero">—</span></div></div></div>' +
-        '<div class="wz-desc" data-live="result"></div>';
+        wzRollTurn() + '<div class="wz-desc" data-live="result"></div>';
     case 'was':
       return head + wzLive(tr('Live Steer Angle'), 'angle') +
         '<div class="wz-rows"><div class="wz-row"><div class="lbl">Zero WAS</div><button class="wz-testbtn" data-act="ZeroWas">Zero WAS</button></div>' +
@@ -316,6 +359,7 @@ function renderWizard() {
   const rb = document.getElementById('wz-roll-bar');
   if (rb) { const rv = w.liveRoll || w.statusRoll || 0; rb.setAttribute('transform', 'rotate(' + rv.toFixed(2) + ' 100 40)'); const rd = document.getElementById('wz-roll-deg'); if (rd) rd.textContent = rv.toFixed(1); }
   live('hint', w.recordHint || '');
+  if (document.getElementById('wz-rt')) wzRenderRollTurn(w.rollTurn);
   const rec = document.getElementById('wz-recbtn');
   if (rec) {
     rec.textContent = w.testActive ? tr('Stop') : tr('Record'); rec.dataset.act = w.testActive ? 'StopRecording' : 'StartRecording';

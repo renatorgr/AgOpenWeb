@@ -141,7 +141,7 @@ function implGpsTurnTexts(g) {
 // ---- The implement's roll zero by turning round: its own card (fork only; a tester asked for one, 8 Dec 2026: with no
 // marks on the ground he could not tell he was turned round within 5°). A sub-panel of Network IO with no scrim, so the
 // map shows while the implement is turned round: the checks every fix of a way must pass, then the turn and the spot
-// against the first way as they are made (the Status frame's implementGps.turn*, ImplementRollTurnZero.Checks), one
+// against the first way as they are made (the Status frame's implementGps.turn*, RollTurnZero.Checks), one
 // button for both ways and Cancel. The host runs it; the limits are the host's (it sends whether each is met). ----
 const RT_HEARD = 1, RT_RTK = 2, RT_HEADING = 4, RT_STILL = 8, RT_ROUND = 16, RT_SPOT = 32, RT_ROLL = 64;
 const RT_BAR_DEG = 20;   // the bar's half width: 20° either side of turned round exactly
@@ -161,44 +161,17 @@ document.getElementById('rt-cancel').addEventListener('pointerdown', e => {
   if (iHoldControl) transport.send('implGps.rollZeroTurn|cancel');
 });
 function renderRollTurn(s) {
-  const g = s && s.implementGps, step = g ? g.turnStep || 0 : 0, c = g ? g.turnChecks || 0 : 0;
+  const g = s && s.implementGps, step = g ? g.turnStep || 0 : 0;
   const set = (id, text) => { document.getElementById(id).textContent = text; };
-  const mark = (id, ok) => { const e = document.getElementById(id); e.classList.toggle('rt-ok', !!ok); e.classList.toggle('rt-bad', !ok); };
   const turn = g ? implGpsTurnTexts(g) : null;
   set('rt-step', !g ? tr('Implement GPS is off: switch it on in Network IO.')
     : !g.listening ? tr('Port 9990 not open')
     : [tr('Not started'), tr('Measuring the first way'), tr('First way measured: turn round'), tr('Measuring the second way')][step] || '');
-  // the checks every fix of a way must pass, on the last fix heard
-  const checks = document.getElementById('rt-checks');
-  checks.hidden = !g;
-  const row = (id, bit, text) => { set(id, text); mark(id, c & bit); };
-  if (g && !(c & RT_HEARD)) { row('rt-c1', 0, tr('The implement\'s GPS is not heard')); set('rt-c2', ''); set('rt-c3', ''); }
-  else {
-    // a fix with no roll in it is refused, RTK fixed or not (ImplementRollTurnZero.NoRoll): its row is red then too
-    if ((c & RT_RTK) && !(c & RT_ROLL)) row('rt-c1', 0, tr('RTK fixed, but no roll in its sentences'));
-    else row('rt-c1', RT_RTK, tr('RTK fixed'));
-    row('rt-c2', RT_HEADING, tr('The antennas\' heading ($PAOGI, a dual receiver)'));
-    row('rt-c3', RT_STILL, tr('Standing still'));
-  }
-  // the turn and the spot against the first way, once it is measured
-  const off = g ? g.turnOff : NaN, box = document.getElementById('rt-turnbox');
-  box.hidden = !Number.isFinite(off);
-  if (Number.isFinite(off)) {
-    const turned = 180 - Math.abs(off), deg = Math.abs(off);
-    set('rt-turned', tr('Turned {n}°', { n: turned.toFixed(1) }));
-    mark('rt-turned', c & RT_ROUND);
-    set('rt-side', deg < 0.05 ? tr('Turned round exactly') : off > 0
-      ? tr('Pointing {n}° right of turned round (5° at most)', { n: deg.toFixed(1) })
-      : tr('Pointing {n}° left of turned round (5° at most)', { n: deg.toFixed(1) }));
-    const pos = 50 + Math.max(-RT_BAR_DEG, Math.min(RT_BAR_DEG, off)) / RT_BAR_DEG * 50;
-    const pin = document.getElementById('rt-pin');
-    pin.style.left = pos.toFixed(1) + '%';
-    pin.classList.toggle('rt-bad', !(c & RT_ROUND));
-    set('rt-spot', tr('From the first spot: {a} cm across (50 at most), {l} m along (5 at most)', {
-      a: Number.isFinite(g.turnAcross) ? Math.round(Math.abs(g.turnAcross) * 100) : '—',
-      l: Number.isFinite(g.turnAlong) ? Math.abs(g.turnAlong).toFixed(1) : '—' }));
-    mark('rt-spot', c & RT_SPOT);
-  }
+  drawRollTurnBox('rt-', g && {
+    checks: g.turnChecks || 0, off: g.turnOff, across: g.turnAcross, along: g.turnAlong,
+    notHeard: tr('The implement\'s GPS is not heard'),
+    spot: (a, l) => tr('From the first spot: {a} cm across (50 at most), {l} m along (5 at most)', { a, l }),
+  });
   // one button for both ways; Cancel while it is under way
   const go = document.getElementById('rt-go');
   go.textContent = turn ? turn.button : tr('Zero by turning round');
@@ -208,6 +181,45 @@ function renderRollTurn(s) {
   cancel.classList.toggle('disabled', !iHoldControl);
   set('rt-hint', turn ? turn.hint : '');
   set('rt-zero', g ? tr('Roll zero in use: {z}°', { z: Number.isFinite(g.rollZero) ? g.rollZero.toFixed(2) : '—' }) : '');
+}
+// The checks, the turn and the spot of a roll zero by turning round (RollTurnZero.Checks and Live, the host's limits),
+// drawn into the elements whose ids start with p: the implement's card ('rt-', above) and the steer wizard's Roll step
+// ('wz-rt-', wzRenderRollTurn in js/wizards.js). t: the checks' bits, the heading from turned round (+ right) and the
+// spot compared from the first way's, across and along (NaN before the first way), the words when nothing is heard and
+// those of the spot; null hides the checks.
+function drawRollTurnBox(p, t) {
+  const el = id => document.getElementById(p + id);
+  const set = (id, text) => { el(id).textContent = text; };
+  const mark = (id, ok) => { const e = el(id); e.classList.toggle('rt-ok', !!ok); e.classList.toggle('rt-bad', !ok); };
+  const c = t ? t.checks || 0 : 0;
+  el('checks').hidden = !t;
+  // the checks every fix of a way must pass, on the last fix heard
+  const row = (id, bit, text) => { set(id, text); mark(id, c & bit); };
+  if (t && !(c & RT_HEARD)) { row('c1', 0, t.notHeard); set('c2', ''); set('c3', ''); }
+  else if (t) {
+    // a fix with no roll in it is refused, RTK fixed or not (RollTurnZero.NoRoll): its row is red then too
+    if ((c & RT_RTK) && !(c & RT_ROLL)) row('c1', 0, tr('RTK fixed, but no roll in its sentences'));
+    else row('c1', RT_RTK, tr('RTK fixed'));
+    row('c2', RT_HEADING, tr('The antennas\' heading ($PAOGI, a dual receiver)'));
+    row('c3', RT_STILL, tr('Standing still'));
+  }
+  // the turn and the spot against the first way, once it is measured
+  const off = t ? t.off : NaN;
+  el('turnbox').hidden = !Number.isFinite(off);
+  if (!Number.isFinite(off)) return;
+  const turned = 180 - Math.abs(off), deg = Math.abs(off);
+  set('turned', tr('Turned {n}°', { n: turned.toFixed(1) }));
+  mark('turned', c & RT_ROUND);
+  set('side', deg < 0.05 ? tr('Turned round exactly') : off > 0
+    ? tr('Pointing {n}° right of turned round (5° at most)', { n: deg.toFixed(1) })
+    : tr('Pointing {n}° left of turned round (5° at most)', { n: deg.toFixed(1) }));
+  const pos = 50 + Math.max(-RT_BAR_DEG, Math.min(RT_BAR_DEG, off)) / RT_BAR_DEG * 50;
+  const pin = el('pin');
+  pin.style.left = pos.toFixed(1) + '%';
+  pin.classList.toggle('rt-bad', !(c & RT_ROUND));
+  set('spot', t.spot(Number.isFinite(t.across) ? Math.round(Math.abs(t.across) * 100) : '—',
+    Number.isFinite(t.along) ? Math.abs(t.along).toFixed(1) : '—'));
+  mark('spot', c & RT_SPOT);
 }
 function implGpsFixName(q) {
   return q === 4 ? tr('RTK fixed') : q === 5 ? tr('RTK float') : q === 2 ? tr('DGPS') : q === 1 ? tr('GPS, no corrections') : tr('no fix');

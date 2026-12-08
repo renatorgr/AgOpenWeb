@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 
 using AgOpenWeb.Models.Calibration;
+using AgOpenWeb.Models.GPS;
+using AgOpenWeb.Services.AutoSteer;
 using AgOpenWeb.Services.Interfaces;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -16,7 +18,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace AgOpenWeb.ViewModels.Wizards.SteerWizard;
 
 /// <summary>
-/// Roll/IMU calibration: inversion and zero offset.
+/// Roll/IMU calibration: inversion and zero offset. Fork only: with no level ground the zero is found by turning the
+/// tractor round on the rear wheels' marks (<see cref="RollTurn"/>, <see cref="TractorRollTurnZeroService"/>).
 /// </summary>
 public class RollCalibrationStepViewModel : WizardStepViewModel
 {
@@ -35,7 +38,8 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
         "2. The gauge should move to the RIGHT (positive)\n" +
         "3. If it moves LEFT (negative), enable 'Invert Roll'\n" +
         "4. Park on LEVEL GROUND\n" +
-        "5. Press 'Zero Roll' to calibrate the zero position";
+        "5. Press 'Zero Roll' to calibrate the zero position\n" +
+        "No level ground? 'Zero by turning round' measures it standing one way, then turned round with the rear wheels on the same marks (RTK fixed, a dual receiver)";
 
     public override bool CanSkip => true;
 
@@ -90,6 +94,20 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
 
     public ICommand ZeroRollCommand { get; }
 
+    /// <summary>The tractor's roll zero by turning round (fork only), given by the backend as the wizard opens (before this
+    /// step is shown); null: the step has only Zero Roll.</summary>
+    public TractorRollTurnZeroService? RollTurn { get; set; }
+
+    /// <summary>What the step's turn-round card shows; null without <see cref="RollTurn"/>.</summary>
+    public TractorRollTurnView? TurnView => RollTurn?.View;
+
+    /// <summary>Zero by turning round: the first way measured from now.</summary>
+    public ICommand TurnRoundStartCommand { get; }
+    /// <summary>Turned round with the rear wheels on the same marks: the second way measured from now.</summary>
+    public ICommand TurnRoundSecondCommand { get; }
+    /// <summary>Stops the zero by turning round.</summary>
+    public ICommand TurnRoundCancelCommand { get; }
+
     /// <summary>What the last press of Zero Roll did, or why it did nothing, for the operator.</summary>
     public string TestResult
     {
@@ -120,11 +138,33 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
         _autoSteerService = autoSteerService;
 
         ZeroRollCommand = new RelayCommand(ZeroRoll);
+        TurnRoundStartCommand = new RelayCommand(() => { if (RollTurn != null) TestResult = RollTurn.Begin(); });
+        TurnRoundSecondCommand = new RelayCommand(() => { if (RollTurn?.Second() is { } say) TestResult = say; });
+        TurnRoundCancelCommand = new RelayCommand(() => RollTurn?.Cancel());
+    }
+
+    // What the zero by turning round came to (host loop): a zero kept is this step's zero, as Zero Roll's is (the service
+    // has written it to the live setting already), and saved with the others when the wizard ends.
+    private void OnTurnEnded(TractorRollTurnEnded e)
+    {
+        if (e.News.End == RollTurnEnd.Kept)
+        {
+            RollZero = e.News.ZeroDeg;
+            _zeroPending = true;   // the next Zero Roll waits for the gauge to read the new zero
+            _zeroSentUtc = Clock();
+        }
+        TestResult = e.Say;
     }
 
     private void ZeroRoll()
     {
         var now = Clock();
+        // its end would put its own zero over this one
+        if (RollTurn?.UnderWay == true)
+        {
+            TestResult = "Zero by turning round is under way: Cancel it first.";
+            return;
+        }
         if (!HasLiveData)
         {
             TestResult = "No roll reading yet: the IMU is not reporting.";
@@ -182,12 +222,22 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
 
         if (_autoSteerService != null)
             _autoSteerService.StateUpdated += OnStateUpdated;
+        if (RollTurn != null)
+        {
+            RollTurn.Ended += OnTurnEnded;
+            RollTurn.Watch(true);
+        }
     }
 
     protected override void OnLeaving()
     {
         if (_autoSteerService != null)
             _autoSteerService.StateUpdated -= OnStateUpdated;
+        if (RollTurn != null)
+        {   // stops a run, a zero found before it taken first (into RollZero, written back below)
+            RollTurn.Watch(false);
+            RollTurn.Ended -= OnTurnEnded;
+        }
 
         var ahrs = _configService.Store.Ahrs;
         if (Touched(nameof(IsRollInvert))) ahrs.IsRollInvert = IsRollInvert;
