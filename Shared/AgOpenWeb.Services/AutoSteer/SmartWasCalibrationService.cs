@@ -27,13 +27,23 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// the position) is left out. Upstream took every reading on a line within 0.5 m: on a slope with short runs, and
 /// pressed four more times in 44 s, it moved a tester's zero 1.5° and the tractor then ran 10 cm beside its line on
 /// both ways while sowing.</para>
-/// <para><b>After Apply it starts again</b>: the readings kept are let go (they were taken with the zero before), so
-/// Apply is offered again only with <see cref="MIN_SAMPLES"/> new ones. Upstream shifted the old ones by the offset
-/// applied and offered Apply again at once, and each press took in the tractor's own way back to its line.</para>
+/// <para><b>After Apply it starts again</b>: <see cref="TakeForApply"/> hands the calibration over and lets the readings
+/// go in one step (they were taken with the zero before, and a second Apply finds nothing), so Apply is offered again
+/// only with <see cref="MIN_SAMPLES"/> new ones. Upstream shifted the old ones by the offset applied and offered Apply
+/// again at once, and each press took in the tractor's own way back to its line. The path starts again too, so a
+/// reading in the first <see cref="StraightHalfM"/> after it, which the module may still have measured with the zero
+/// before, is never kept.</para>
+/// <para><b>One steering set-up</b> (Sourcery on fork #657): the readings are of the vehicle and tool profiles, the WAS
+/// offset, counts per degree, Ackermann and Invert WAS they were taken with (<see cref="Setup"/>). Another one in use
+/// (a profile loaded, the WAS zero set by hand or by the wizard) starts again with nothing, at the next fix and at
+/// Apply, so a zero is never worked out from readings of two set-ups nor applied to another one.</para>
 /// <para><b>Threads</b>: <see cref="AddSample"/> on the PGN 253 receive thread (under AutoSteerService's steer data
 /// lock), <see cref="AddPosition"/> on the GPS cycle's thread (AutoSteerService.ProcessSimulatedPosition), the commands
 /// on the host loop; all of the state is under <c>_dataLock</c>. Whether a section is on is read from section control
-/// without its owner's thread (the 100 Hz control tick): a reading a tick late is a share of a statistic.</para>
+/// without its owner's thread (the 100 Hz control tick): a reading a tick late is a share of a statistic. The steering
+/// set-up is read from the configuration store on the GPS cycle's thread and the host loop (single fields, written by
+/// the host loop). A snapshot carries a version that only grows (<see cref="SmartWasSnapshot.Version"/>): one published
+/// after a newer one (each is published outside the lock) is older, and the view model leaves it.</para>
 /// </summary>
 public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 {
@@ -56,9 +66,13 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     // The chord of the 20 m must be at least this share of them: a path that turned back (reversing) is not straight.
     private const double MinChordShare = 0.9;
 
-    // A point of the path every 0.25 m at least; a step over 5 m is a jump (another field's plane, the simulator moved).
+    // A point of the path every 0.25 m at least (a tractor at its tightest turn leaves the chord of 0.25 m by 2 mm).
     private const double PathStepM = 0.25;
-    private const double PathJumpM = 5.0;
+
+    /// <summary>A step between two fixes longer than this is a gap (fork; Sourcery on fork #657): the path between them
+    /// is not seen, so it is not taken for straight, and the readings waiting are left out. Fixes lost for a moment, or
+    /// a jump (another field's plane, the simulator moved). At 10 fixes a second a step is 2 m at 72 km/h.</summary>
+    public const double PathGapM = 2.0;
     private const int PathCapacity = 512;     // 128 m at least: a reading needs 20 m of it.
     private const int PendingCapacity = 1024; // 10 m at 2 km/h and 10 readings a second is 180.
 
@@ -107,6 +121,14 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private bool _hasValidCalibration;
     private bool _isCollecting;
     private int _notStraight;
+    private long _version;
+
+    /// <summary>The steering set-up a reading is of (fork): the readings kept are all of one.</summary>
+    private readonly record struct Setup(string Vehicle, string Tool, int WasOffset, double CountsPerDegree,
+        int Ackermann, bool InvertWas);
+
+    // The set-up the readings kept are of; none until the first fix after a start again.
+    private Setup? _setup;
 
     public SmartWasCalibrationService(IAutoSteerService autoSteerService, ConfigurationStore configStore,
         ISectionControlService? sections = null)
@@ -159,24 +181,30 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         lock (_dataLock)
         {
             if (!_isCollecting) return;
-            if (_hasLast && Math.Sqrt(Sq(easting - _lastE) + Sq(northing - _lastN)) > PathJumpM)
+            // Another steering set-up in use: the readings kept are of the one before.
+            bool startedAgain = SetupChangedLocked();
+            if (_hasLast && Math.Sqrt(Sq(easting - _lastE) + Sq(northing - _lastN)) > PathGapM)
             {
-                // Another plane, the simulator put elsewhere: the readings waiting have no path after them.
+                // Fixes lost, another plane, the simulator put elsewhere: the path between is not seen.
                 ForgetPathLocked();
             }
             _lastE = easting;
             _lastN = northing;
             _hasLast = true;
+            bool judged = false;
             if (_pathCount == 0)
-            {
                 PushPointLocked(easting, northing, 0);
-                return;
+            else
+            {
+                int newest = Index(_pathCount - 1);
+                double step = Math.Sqrt(Sq(easting - _pathE[newest]) + Sq(northing - _pathN[newest]));
+                if (step >= PathStepM)
+                {
+                    PushPointLocked(easting, northing, _pathD[newest] + step);
+                    judged = JudgePendingLocked();
+                }
             }
-            int newest = Index(_pathCount - 1);
-            double step = Math.Sqrt(Sq(easting - _pathE[newest]) + Sq(northing - _pathN[newest]));
-            if (step < PathStepM) return;
-            PushPointLocked(easting, northing, _pathD[newest] + step);
-            if (!JudgePendingLocked()) return;
+            if (!judged && !startedAgain) return;
             snap = BuildSnapshotLocked();
         }
         SnapshotChanged?.Invoke(this, snap);
@@ -206,22 +234,36 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             int newest = Index(_pathCount - 1);
             double d = _pathD[newest] + Math.Sqrt(Sq(_lastE - _pathE[newest]) + Sq(_lastN - _pathN[newest]));
             if (_pending.Count >= PendingCapacity)
+            {
                 _pending.Dequeue();
+                _notStraight++; // left out: never judged
+            }
             _pending.Enqueue(new Pending(steerAngleDegrees, speedMps, sectionOn, d));
         }
     }
 
-    public void StartAgainAfterApply()
+    public bool TakeForApply(out SmartWasSnapshot taken)
     {
         SmartWasSnapshot snap;
+        bool ok;
         lock (_dataLock)
         {
-            // The readings kept were taken with the zero before, and the tractor now comes back to its line: start
-            // with nothing, and offer Apply again only with MIN_SAMPLES readings taken with the new zero.
-            ClearLocked();
+            // Of another set-up (not seen yet at a fix): let go, nothing to apply.
+            bool startedAgain = SetupChangedLocked();
+            ok = !startedAgain && _hasValidCalibration;
+            taken = ok ? BuildSnapshotLocked() : default;
+            if (!ok && !startedAgain)
+                return false;
+            if (ok)
+            {
+                // The readings kept were taken with the zero before, and the tractor now comes back to its line: start
+                // with nothing, and offer Apply again only with MIN_SAMPLES readings taken with the new zero.
+                ClearLocked();
+            }
             snap = BuildSnapshotLocked();
         }
         SnapshotChanged?.Invoke(this, snap);
+        return ok;
     }
 
     public SmartWasSnapshot GetSnapshot()
@@ -235,8 +277,9 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private void ClearLocked()
     {
         _history.Clear();
-        _notStraight = 0;
         ForgetPathLocked();
+        _notStraight = 0;
+        _setup = null;
         _meanAngle = 0;
         _medianAngle = 0;
         _stdDeviation = 0;
@@ -250,7 +293,31 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         _pathStart = 0;
         _pathCount = 0;
         _hasLast = false;
+        // The readings waiting are left out: the path after them is not seen.
+        _notStraight += _pending.Count;
         _pending.Clear();
+    }
+
+    private Setup SetupNow()
+    {
+        var a = _configStore.AutoSteer;
+        return new Setup(_configStore.ActiveVehicleProfileName ?? "", _configStore.ActiveToolProfileName ?? "",
+            a.WasOffset, a.CountsPerDegree, a.Ackermann, a.InvertWas);
+    }
+
+    // True when the readings kept were of another set-up than the one in use: they are let go (start again).
+    private bool SetupChangedLocked()
+    {
+        var now = SetupNow();
+        if (_setup is not { } was)
+        {
+            _setup = now;
+            return false;
+        }
+        if (was == now) return false;
+        ClearLocked();
+        _setup = now;
+        return true;
     }
 
     private static double Sq(double v) => v * v;
@@ -349,6 +416,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         }
         return new SmartWasSnapshot
         {
+            Version = ++_version,
             IsCollecting = _isCollecting,
             SampleCount = count,
             Mean = _meanAngle,

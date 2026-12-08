@@ -11,6 +11,7 @@ autosteer.ackermann
   app      AckermannTestStepViewModel.OnEntering
   app      AckermannTestStepViewModel.StartRecording
   app      PgnBuilder.BuildSteerSettingsPgn
+  app      SmartWasCalibrationService.SetupNow
   app      SteerSettingsLog.AutoSteerSettings
   page     SceneProjector.BuildAutoSteer -> Ackermann
   page     SceneProjector.ConfigFingerprint
@@ -54,6 +55,7 @@ autosteer.countsPerDegree
   app      CpdCircleTestStepViewModel.ProcessGpsUpdate
   app      CpdCircleTestStepViewModel.ReloadFromStore
   app      PgnBuilder.BuildSteerSettingsPgn
+  app      SmartWasCalibrationService.SetupNow
   app      SmartWasViewModel.Apply
   app      SmartWasViewModel.RecommendedOffsetCounts
   app      SteerSettingsLog.AutoSteerSettings
@@ -193,6 +195,7 @@ autosteer.invertWas
   app      AutoSteerService.ProcessSteerData
   app      PgnBuilder.BuildSteerConfigPgn  (via AutoSteerConfig.GetSetting0Byte)
   app      PgnBuilder.BuildSteerSettingsPgn
+  app      SmartWasCalibrationService.SetupNow
   app      SmartWasViewModel.Apply
   app      SteerSettingsLog.AutoSteerSettings
   app      WasCalibrationStepViewModel.OnEntering
@@ -605,6 +608,7 @@ autosteer.wasOffset
   writes   AutoSteerConfig.WasOffset
   app      AutoSteerConfigViewModel.InitializeTab2Commands
   app      PgnBuilder.BuildSteerSettingsPgn
+  app      SmartWasCalibrationService.SetupNow
   app      SmartWasViewModel.Apply
   app      SteerSettingsLog.AutoSteerSettings
   app      WasCalibrationStepViewModel.OnEntering

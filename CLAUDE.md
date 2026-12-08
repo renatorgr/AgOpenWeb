@@ -3104,17 +3104,26 @@ included the way back onto the line. Now:
   (`StraightHalfM`) and is kept only if the pivot's path from 10 m before it to 10 m after it stays within 5 cm of the
   chord (`StraightToleranceM`), the chord at least 0.9 of the 20 m (reversing folds it). The path is every fix of the
   GPS cycle (`AddPosition`, from `AutoSteerService.ProcessSimulatedPosition`, points 0.25 m apart in a ring of 512);
-  a jump over 5 m starts it again and drops the samples waiting. Curves, U-turns, the way onto the line, a lateral move
-  and Tune on Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*).
-- **Apply starts again with no samples** (`StartAgainAfterApply`, in place of official's `ApplyOffsetCorrection`), so
-  Apply is offered again only after 200 samples taken with the new zero.
+  a step over 2 m between two fixes (`PathGapM`: fixes lost, a jump; 72 km/h at 10 Hz) starts it again and drops the
+  samples waiting, as the path between is not seen. Curves, U-turns, the way onto the line, a lateral move and Tune on
+  Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*: the readings
+  dropped at a gap or by a full queue too).
+- **Apply starts again with no samples** (`TakeForApply`, in place of official's `ApplyOffsetCorrection`: the
+  calibration handed over and the samples let go in one step, so a second press finds nothing), so Apply is offered
+  again only after 200 samples taken with the new zero; the path starts again too, so a reading of the first 10 m after
+  it, which the module may have measured with the zero before, is never kept.
+- **One steering set-up**: the samples are of the vehicle and tool profiles, WAS offset, counts per degree, Ackermann and
+  Invert WAS in use when they were taken (`Setup`); another one (a profile loaded, the WAS zero set by hand or by the
+  wizard) starts again with nothing at the next fix, and Apply refuses a calibration of another set-up.
 - **The record keeps what the samples were taken in**: the share with a section on (`sectionOnShare`, from
   `ISectionControlService.IsAnySectionOn` at each sample; the panel's *With a section on*), the mean speed
   (`meanSpeedKmh`), the samples left out (`leftOutNotStraight`) and the tool profile in use (a note): the angle the
   wheels need to go straight changes with the implement's load. The panel says to do it while working, on long straight
   passes.
 Threads: `AddSample` on the PGN 253 receive thread (under the AutoSteer service's lock), `AddPosition` on the GPS
-cycle's, the commands on the host loop; all its state under `_dataLock`. The two numbers end the Status frame's tail
+cycle's, the commands on the host loop; all its state under `_dataLock`; a snapshot carries a version that only grows
+(`SmartWasSnapshot.Version`), and the view model leaves one older than the one it shows (each is published outside the
+lock, from three threads: a late one brought back Apply on the samples let go). Sourcery on fork #657. The two numbers end the Status frame's tail
 (f32, i32). Replayed on the tester's day logs: 5 Dec (zero 3, sowing) gave about 0; 7 Dec's short runs gave 48 samples,
 no Apply; 8 Dec gave -1.45°, back near the zero of 5 Dec. Tests: `SmartWasCalibrationServiceTests`,
 `SmartWasPathFromCycleTests`, `SmartWasApplyTests` (ViewModels), `SmartWasFrameTests` (RemoteServer).

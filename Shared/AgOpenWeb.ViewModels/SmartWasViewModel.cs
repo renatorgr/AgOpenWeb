@@ -185,8 +185,13 @@ public partial class SmartWasViewModel : ObservableObject
             _dispatcher.Post(() => ApplySnapshot(snap));
     }
 
+    // The version of the last snapshot shown (fork): an older one published late is left (Sourcery on fork #657).
+    private long _snapshotVersion;
+
     private void ApplySnapshot(SmartWasSnapshot snap)
     {
+        if (snap.Version < _snapshotVersion) return;
+        _snapshotVersion = snap.Version;
         IsCollecting = snap.IsCollecting;
         SampleCount = snap.SampleCount;
         Mean = snap.Mean;
@@ -204,12 +209,11 @@ public partial class SmartWasViewModel : ObservableObject
 
     private void Apply()
     {
-        var snap = _smartWas.GetSnapshot();
-        if (!snap.HasValidCalibration) return;
-
         var autoSteer = _configService.Store.AutoSteer;
         var cpd = autoSteer.CountsPerDegree;
         if (cpd <= 0) return;
+        // Taken and let go in one step (fork): a second press finds nothing, and one of another set-up is not applied.
+        if (!_smartWas.TakeForApply(out var snap)) return;
 
         int offsetCounts = (int)Math.Round(snap.RecommendedOffset * cpd);
         int before = autoSteer.WasOffset;
@@ -241,9 +245,6 @@ public partial class SmartWasViewModel : ObservableObject
             .Value("leftOutNotStraight", snap.NotStraight)
             .Note(tool.Length > 0 ? "Tool profile: " + tool : ""));
         _configService.Store.MarkChanged();
-
-        // Start again with no samples (fork): the next Apply only with samples taken with the new zero.
-        _smartWas.StartAgainAfterApply();
 
         // Push PGN 252 with the new WasOffset
         var pgn = AgOpenWeb.Services.AutoSteer.PgnBuilder.BuildSteerSettingsPgn(autoSteer);

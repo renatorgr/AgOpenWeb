@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
@@ -218,6 +219,7 @@ public class SmartWasCalibrationServiceTests
     public void InvertWas_DoesNotFlipSampleSign()
     {
         ConfigurationStore.Instance.AutoSteer.InvertWas = true;
+        Drive(StraightHalf + 1); // another set-up starts again: the path before the samples first
         FeedSamples(MIN_SAMPLES, _ => 1.0);
 
         var snap = _service.GetSnapshot();
@@ -227,14 +229,20 @@ public class SmartWasCalibrationServiceTests
     }
 
     // 11. Apply starts again with no samples (fork): the next Apply only with MIN_SAMPLES taken with the new zero.
+    // The calibration is handed over and let go in one step, so a second Apply finds nothing (Sourcery on fork #657).
     [Test]
-    public void StartAgainAfterApply_LetsGoOfTheSamplesAndAsksForNewOnes()
+    public void TakeForApply_HandsOverTheCalibrationOnceAndAsksForNewSamples()
     {
         var samples = DeterministicNormal(600, mean: -0.4, stdDev: 0.15, seed: 3);
         FeedSamples(samples.Length, i => samples[i]);
         Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True);
 
-        _service.StartAgainAfterApply();
+        Assert.That(_service.TakeForApply(out var taken), Is.True);
+        Assert.That(taken.HasValidCalibration, Is.True);
+        Assert.That(taken.SampleCount, Is.EqualTo(600));
+        Assert.That(taken.RecommendedOffset, Is.EqualTo(0.4).Within(0.03));
+        Assert.That(_service.TakeForApply(out var second), Is.False, "a second Apply finds nothing");
+        Assert.That(second.HasValidCalibration, Is.False);
 
         var after = _service.GetSnapshot();
         Assert.That(after.SampleCount, Is.EqualTo(0));
@@ -264,7 +272,7 @@ public class SmartWasCalibrationServiceTests
         FeedSamples(samples.Length, i => samples[i]);
         Assert.That(_service.GetSnapshot().RecommendedOffset, Is.EqualTo(1.2).Within(0.05));
 
-        _service.StartAgainAfterApply();
+        Assert.That(_service.TakeForApply(out _), Is.True);
 
         // 44 s at 7 km/h (85 m): the tractor swings 30 cm out and back across its line, over and over, steering up to
         // 2° (a bend of 83 m radius at the top of each swing). A swing of a few centimetres stays inside the 5 cm
@@ -445,6 +453,173 @@ public class SmartWasCalibrationServiceTests
 
         var snap = _service.GetSnapshot();
         Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.NotStraight, Is.EqualTo(20), "dropped readings are left out, and counted (Sourcery on fork #657)");
+    }
+
+    // After Apply the module may still send a reading or two measured with the zero before (its PGN 252 on the way).
+    // The path starts again at Apply, so no reading of the first 10 m after it is kept (Sourcery on fork #657).
+    [Test]
+    public void No_reading_of_the_first_10_m_after_Apply_is_kept()
+    {
+        var samples = DeterministicNormal(600, mean: -1.2, stdDev: 0.15, seed: 7);
+        FeedSamples(samples.Length, i => samples[i]);
+        Assert.That(_service.TakeForApply(out _), Is.True);
+
+        // Readings of the zero before all the way to 9.8 m on, then judged.
+        for (int i = 0; i < 49; i++)
+        {
+            _north += Step;
+            _service.AddPosition(0, _north);
+            _service.AddSample(-1.2, _speedMps, _xteMeters);
+        }
+        Drive(StraightHalf + 1);
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.NotStraight, Is.EqualTo(49));
+
+        // From there on the readings count.
+        FeedSamples(10, _ => 0.05);
+        Assert.That(_service.GetSnapshot().SampleCount, Is.EqualTo(10));
+    }
+
+    // A gap in the fixes: the path between two fixes more than 2 m apart is not seen, so a bend there could not be
+    // told from a straight; the readings waiting are left out, and counted (Sourcery on fork #657).
+    [Test]
+    public void A_gap_in_the_fixes_drops_the_readings_waiting()
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            _north += Step;
+            _service.AddPosition(0, _north);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        _north += SmartWasCalibrationService.PathGapM + 0.1;
+        _service.AddPosition(0, _north);
+        Drive(2 * StraightHalf + 1);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.NotStraight, Is.EqualTo(20));
+    }
+
+    // Fixes up to 2 m apart (5 a second at 30 km/h) on a straight line still give samples.
+    [Test]
+    public void Fixes_up_to_2_m_apart_on_a_straight_line_give_samples()
+    {
+        double gap = SmartWasCalibrationService.PathGapM - 0.1;
+        for (int i = 0; i < 30; i++)
+        {
+            _north += gap;
+            _service.AddPosition(0, _north);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        Assert.That(_service.GetSnapshot().SampleCount, Is.GreaterThanOrEqualTo(20));
+        Assert.That(_service.GetSnapshot().NotStraight, Is.EqualTo(0));
+    }
+
+    // More readings waiting than the queue holds (the fixes stopped and the module went on): the oldest go, counted.
+    [Test]
+    public void Readings_a_full_queue_lets_go_are_counted_left_out()
+    {
+        _north += Step;
+        _service.AddPosition(0, _north);
+        for (int i = 0; i < 1030; i++)
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        Drive(StraightHalf + 1);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.NotStraight, Is.EqualTo(6));
+        Assert.That(snap.SampleCount, Is.EqualTo(1024));
+    }
+
+    // Another steering set-up in use (another vehicle or tool profile, the WAS zero set by hand or by the wizard, the
+    // counts per degree, Ackermann, Invert WAS): the readings kept are of the one before, and are let go at the next
+    // fix, so a zero is never worked out of two set-ups (Sourcery on fork #657).
+    [TestCase("vehicle")]
+    [TestCase("tool")]
+    [TestCase("wasOffset")]
+    [TestCase("countsPerDegree")]
+    [TestCase("ackermann")]
+    [TestCase("invertWas")]
+    public void Another_steering_setup_starts_again(string change)
+    {
+        var samples = DeterministicNormal(600, mean: -0.4, stdDev: 0.15, seed: 8);
+        FeedSamples(samples.Length, i => samples[i]);
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True);
+
+        Change(change);
+        var published = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, s) => published.Add(s);
+        Drive(Step);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.HasValidCalibration, Is.False);
+        Assert.That(published, Has.Count.GreaterThanOrEqualTo(1), "the screens are told");
+        Assert.That(published[^1].SampleCount, Is.EqualTo(0));
+
+        // And it collects again with the new one.
+        Drive(StraightHalf + 1);
+        FeedSamples(10, _ => 0.05);
+        Assert.That(_service.GetSnapshot().SampleCount, Is.EqualTo(10));
+    }
+
+    // Changed and Apply pressed before the next fix: nothing is applied, and the readings are let go.
+    [TestCase("vehicle")]
+    [TestCase("tool")]
+    [TestCase("wasOffset")]
+    public void Apply_refuses_a_calibration_of_another_setup(string change)
+    {
+        var samples = DeterministicNormal(600, mean: -0.4, stdDev: 0.15, seed: 9);
+        FeedSamples(samples.Length, i => samples[i]);
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True);
+
+        Change(change);
+        Assert.That(_service.TakeForApply(out var taken), Is.False);
+        Assert.That(taken.HasValidCalibration, Is.False);
+        Assert.That(_service.GetSnapshot().SampleCount, Is.EqualTo(0));
+    }
+
+    // Stopped and started again with the same set-up, the readings kept stay.
+    [Test]
+    public void Stopped_and_started_again_in_the_same_setup_keeps_the_readings()
+    {
+        FeedSamples(MIN_SAMPLES, _ => -0.3);
+        _service.Stop();
+        _service.Start();
+        Drive(StraightHalf + 1);
+        Assert.That(_service.GetSnapshot().SampleCount, Is.EqualTo(MIN_SAMPLES));
+    }
+
+    private static void Change(string what)
+    {
+        var store = ConfigurationStore.Instance;
+        switch (what)
+        {
+            case "vehicle": store.ActiveVehicleProfileName = "Puma 180"; break;
+            case "tool": store.ActiveToolProfileName = "Barra pulverizador"; break;
+            case "wasOffset": store.AutoSteer.WasOffset += 50; break;
+            case "countsPerDegree": store.AutoSteer.CountsPerDegree += 10; break;
+            case "ackermann": store.AutoSteer.Ackermann -= 10; break;
+            case "invertWas": store.AutoSteer.InvertWas = !store.AutoSteer.InvertWas; break;
+            default: throw new ArgumentException(what);
+        }
+    }
+
+    // A snapshot published late (each is published outside the lock) is told from a newer one by its version.
+    [Test]
+    public void Snapshot_versions_only_grow()
+    {
+        var versions = new List<long>();
+        _service.SnapshotChanged += (_, s) => versions.Add(s.Version);
+        FeedSamples(MIN_SAMPLES, _ => -0.3);
+        versions.Add(_service.GetSnapshot().Version);
+        _service.TakeForApply(out _);
+        versions.Add(_service.GetSnapshot().Version);
+
+        Assert.That(versions, Has.Count.GreaterThan(3));
+        Assert.That(versions, Is.Ordered.Ascending);
+        Assert.That(versions.Distinct().Count(), Is.EqualTo(versions.Count));
     }
 
     // Reversing along the line: the 20 m around a sample fold back on themselves, the chord is short.

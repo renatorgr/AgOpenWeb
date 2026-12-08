@@ -3,8 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Linq;
 using AgOpenWeb.Models.Calibration;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Services.AutoSteer;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.ViewModels;
 using NSubstitute;
@@ -41,7 +43,7 @@ public class SmartWasApplyTests
         var dispatcher = Substitute.For<IUiDispatcher>();
         dispatcher.CheckAccess().Returns(true);
 
-        _smartWas.GetSnapshot().Returns(new SmartWasSnapshot
+        Offer(new SmartWasSnapshot
         {
             IsCollecting = true,
             SampleCount = 1200,
@@ -58,6 +60,17 @@ public class SmartWasApplyTests
         _vm = new SmartWasViewModel(_smartWas, _config, _udp, Substitute.For<IAutoSteerService>(), dispatcher);
     }
 
+    // The service's snapshot, and what it hands over to apply.
+    private void Offer(SmartWasSnapshot snap)
+    {
+        _smartWas.GetSnapshot().Returns(snap);
+        _smartWas.TakeForApply(out Arg.Any<SmartWasSnapshot>()).Returns(x =>
+        {
+            x[0] = snap;
+            return snap.HasValidCalibration;
+        });
+    }
+
     [Test]
     public void Apply_keeps_what_the_samples_were_taken_in_and_starts_again_with_no_samples()
     {
@@ -65,7 +78,7 @@ public class SmartWasApplyTests
         _vm.ApplyCommand.Execute(null);
 
         Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(3 + (int)Math.Round(1.45 * 138)));
-        _smartWas.Received(1).StartAgainAfterApply();
+        _smartWas.Received(1).TakeForApply(out Arg.Any<SmartWasSnapshot>());
         _udp.Received(1).SendToModules(Arg.Any<byte[]>());
         _config.Received(1).SaveProfiles("Maxxum 135", "Gaspardo Diretta");
 
@@ -85,7 +98,7 @@ public class SmartWasApplyTests
     [Test]
     public void With_no_section_control_the_share_is_left_out_of_the_record()
     {
-        _smartWas.GetSnapshot().Returns(new SmartWasSnapshot
+        Offer(new SmartWasSnapshot
         {
             IsCollecting = true, SampleCount = 300, Median = 0.2, RecommendedOffset = -0.2, Confidence = 60,
             HasValidCalibration = true, NotStraight = 0, SectionOnShare = double.NaN, MeanSpeedMps = 2.0,
@@ -95,5 +108,69 @@ public class SmartWasApplyTests
         var rec = _store.Calibrations.Latest(CalibrationKinds.SmartWas)!;
         Assert.That(rec.Values.ContainsKey("sectionOnShare"), Is.False);
         Assert.That(rec.Summary, Does.StartWith("Applied -0.20° from 300 samples (7.2 km/h, 0 left out"));
+    }
+
+    // Nothing handed over (none valid, or of another set-up): nothing is written, sent or saved.
+    [Test]
+    public void Apply_with_nothing_handed_over_changes_nothing()
+    {
+        _smartWas.TakeForApply(out Arg.Any<SmartWasSnapshot>()).Returns(false);
+        _vm.ApplyCommand.Execute(null);
+
+        Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(3));
+        Assert.That(_store.Calibrations.Latest(CalibrationKinds.SmartWas), Is.Null);
+        _udp.DidNotReceive().SendToModules(Arg.Any<byte[]>());
+        _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>());
+    }
+
+    // On the real service: pressed twice, the calibration is applied once (Sourcery on fork #657).
+    [Test]
+    public void Apply_pressed_twice_applies_once()
+    {
+        var autoSteer = Substitute.For<IAutoSteerService>();
+        autoSteer.IsEngaged.Returns(true);
+        var service = new SmartWasCalibrationService(autoSteer, _store);
+        var dispatcher = Substitute.For<IUiDispatcher>();
+        dispatcher.CheckAccess().Returns(true);
+        var vm = new SmartWasViewModel(service, _config, _udp, autoSteer, dispatcher);
+
+        service.Start();
+        double north = 0;
+        var rng = new Random(11);
+        for (int i = 0; i < 900; i++)
+        {
+            north += 0.2;
+            service.AddPosition(0, north);
+            if (north > 11)
+                service.AddSample(-1.0 + 0.15 * (rng.NextDouble() - 0.5), 1.5, 0.05);
+        }
+        for (int i = 0; i < 60; i++) { north += 0.2; service.AddPosition(0, north); }
+        Assert.That(vm.HasValidCalibration, Is.True);
+
+        vm.ApplyCommand.Execute(null);
+        int once = _store.AutoSteer.WasOffset;
+        Assert.That(once, Is.Not.EqualTo(3));
+        Assert.That(vm.HasValidCalibration, Is.False, "the screen is told at once");
+        vm.ApplyCommand.Execute(null);
+
+        Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(once));
+        Assert.That(_store.Calibrations.Records.Count(r => r.Kind == CalibrationKinds.SmartWas), Is.EqualTo(1));
+    }
+
+    // A snapshot published late, older than the one shown, is left: it would bring back Apply on the samples let go.
+    [Test]
+    public void An_older_snapshot_arriving_after_a_newer_one_is_left()
+    {
+        _smartWas.SnapshotChanged += Raise.Event<EventHandler<SmartWasSnapshot>>(_smartWas,
+            new SmartWasSnapshot { Version = 10, SampleCount = 0, HasValidCalibration = false, IsCollecting = true });
+        _smartWas.SnapshotChanged += Raise.Event<EventHandler<SmartWasSnapshot>>(_smartWas,
+            new SmartWasSnapshot { Version = 9, SampleCount = 800, HasValidCalibration = true, IsCollecting = true });
+
+        Assert.That(_vm.SampleCount, Is.EqualTo(0));
+        Assert.That(_vm.HasValidCalibration, Is.False);
+
+        _smartWas.SnapshotChanged += Raise.Event<EventHandler<SmartWasSnapshot>>(_smartWas,
+            new SmartWasSnapshot { Version = 11, SampleCount = 5, IsCollecting = true });
+        Assert.That(_vm.SampleCount, Is.EqualTo(5));
     }
 }

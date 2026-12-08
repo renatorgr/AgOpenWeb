@@ -44,12 +44,14 @@ public interface ISmartWasCalibrationService
     void AddPosition(double easting, double northing);
 
     /// <summary>
-    /// Start again with no samples after the ViewModel wrote the recommended offset to the vehicle config and pushed
-    /// PGN 252: the samples kept were taken with the zero before, and the tractor now comes back to its line, so
-    /// Apply is offered again only with 200 samples taken with the new zero. Fork; upstream shifted the buffer by the
-    /// offset (ApplyOffsetCorrection) and offered Apply again at once.
+    /// Takes the calibration to apply and starts again with no samples, in one step: true with its snapshot when it is
+    /// valid and of the steering set-up in use (the vehicle and tool profiles, the WAS offset, counts per degree,
+    /// Ackermann, Invert WAS), so a second Apply finds nothing, and Apply is offered again only with 200 samples taken
+    /// with the new zero; false with nothing taken otherwise (one of another set-up is let go). Publishes the snapshot
+    /// left. Fork (Sourcery on fork #657); upstream shifted the buffer by the offset (ApplyOffsetCorrection) and offered
+    /// Apply again at once.
     /// </summary>
-    void StartAgainAfterApply();
+    bool TakeForApply(out SmartWasSnapshot taken);
 
     /// <summary>Atomic snapshot of the current analysis state for UI consumption.</summary>
     SmartWasSnapshot GetSnapshot();
@@ -72,6 +74,10 @@ public interface ISmartWasCalibrationService
 /// </summary>
 public readonly struct SmartWasSnapshot
 {
+    /// <summary>Grows with every snapshot the service makes (fork): one that arrives after a newer one is older (each
+    /// is published outside the service's lock, from three threads) and is left.</summary>
+    public long Version { get; init; }
+
     public bool IsCollecting { get; init; }
     public int SampleCount { get; init; }
     public double Mean { get; init; }
@@ -87,8 +93,8 @@ public readonly struct SmartWasSnapshot
     /// <summary>True when Confidence &gt; 40 and |RecommendedOffset| &lt; 10.</summary>
     public bool HasValidCalibration { get; init; }
 
-    /// <summary>Samples left out since the last Apply or Reset because the tractor's path was not straight
-    /// 10 m before and after them (fork).</summary>
+    /// <summary>Samples left out since the last Apply or Reset because the tractor's path was not seen straight
+    /// 10 m before and after them (fork): a bend, no path known before them, a gap in the fixes.</summary>
     public int NotStraight { get; init; }
 
     /// <summary>The share of the samples kept taken with a section on (0 to 1); NaN with none, or with no section
