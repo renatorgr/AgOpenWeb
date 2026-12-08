@@ -124,15 +124,25 @@ internal static class SteerTuneMath
     }
 
     /// <summary>
-    /// The PWM the module drove at through a run (PGN 253's display, sampled): the upper quartile, so
-    /// the few samples before it had the set point, and the ones as it was let go, do not count. 0 with
-    /// no samples. Used by the left / right check: the balance lowers the faster side's drive.
+    /// The PWM the module drove at through a run (PGN 253's display, one value for each reading the module
+    /// sent): the highest it reported in at least two readings. The run starts with the set point well
+    /// ahead of the wheels, so the module drives at its limit (the balance's share of it on the faster
+    /// side) before the wheels get going, and that limit is the highest PWM of the run; the readings before
+    /// it had the set point, the ones as the wheels caught up (a valve that answers late lets them catch up
+    /// more on the faster side) and the ones as it was let go are lower, and a lone reading higher than the
+    /// rest (a packet from another moment, come late) is left out. 0 when no value is read twice. Used by
+    /// the left / right check: the balance lowers the faster side's drive. The upper quartile was taken
+    /// before (Sourcery on fork #652): it falls under the limit when the wheels catch up with the set point
+    /// for more than a quarter of the run.
     /// </summary>
     internal static int DrivenPwm(IReadOnlyList<int> pwms)
     {
-        if (pwms.Count == 0) return 0;
-        var sorted = pwms.OrderBy(v => v).ToList();
-        return sorted[(int)Math.Floor(0.75 * (sorted.Count - 1))];
+        int best = 0;
+        var seen = new HashSet<int>();
+        foreach (int v in pwms)
+            if (!seen.Add(v) && v > best)
+                best = v;
+        return best;
     }
 
     /// <summary>
