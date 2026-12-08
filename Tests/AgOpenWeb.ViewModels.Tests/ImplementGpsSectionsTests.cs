@@ -288,7 +288,7 @@ public class ImplementGpsSectionsTests
         System.Threading.Thread.Sleep(2100);
         HearTheBoard(16, 16 * 0.2 - 2 - Behind, -0.5, 4, Environment.TickCount64);
         _service.StatusTick();
-        Assert.That(_service.View.Why, Is.Not.Null, "shown, and says why it has no pose (no tractor fix of its time)");
+        Assert.That(_service.View.Why, Is.EqualTo("tractor_fix_missing"), "shown, and says why it has no pose (no tractor fix of its time)");
     }
 
     [Test]

@@ -283,6 +283,20 @@ public class ImplementGpsTrackerTests
         Assert.That(s.NoPose, Is.EqualTo(ImplementGpsNoPose.NotTrailed), "the setting that never changes by itself first");
     }
 
+    // Sourcery on fork #655: with no field plane, or no tractor fix beside it, the row said that and not the receiver's
+    // own state, and the day's file hid that the receiver had no RTK.
+    [TestCase(ImplementGpsNoPose.None, false)]
+    [TestCase(ImplementGpsNoPose.TractorStale, true)]
+    [TestCase(ImplementGpsNoPose.NoTractor, true)]
+    public void No_RTK_is_said_before_what_the_field_or_the_tractor_lack(ImplementGpsNoPose pairing, bool plane)
+    {
+        Func<double, double, (double E, double N)?> toPlane = plane ? Plane : (_, _) => null;
+        var s = ImplementGpsTracker.Solve(Implement(1000) with { FixQuality = 1 }, Tractor(1000), false, 0, Fitting, toPlane, pairing);
+        Assert.That(s.NoPose, Is.EqualTo(ImplementGpsNoPose.NotRtk));
+        var rtk = ImplementGpsTracker.Solve(Implement(1000), Tractor(1000), false, 0, Fitting, toPlane, pairing);
+        Assert.That(rtk.NoPose, Is.EqualTo(plane ? pairing : ImplementGpsNoPose.NoPlane), "on RTK, what they lack is said");
+    }
+
     [Test]
     public void The_same_time_holds_across_midnight()
     {

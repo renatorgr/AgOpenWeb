@@ -539,6 +539,7 @@ public class ImplementGpsServiceTests
                 Is.EqualTo(rows + 2), "written, as the newest fix after it");
             Assert.That(_service.View.LineWouldM, Is.EqualTo(0).Within(1e-6), "no slip measured from it");
         });
+        AnOrdinaryFixAsideIsStillMeasured(plane, 61);
     }
 
     // Sourcery on fork #655: a second fix of the instant already measured (a copy by a second link at another place,
@@ -559,6 +560,7 @@ public class ImplementGpsServiceTests
         _service.StatusTick();
         Drive(plane, 60, slipM: 0);
         Assert.That(_service.View.LineWouldM, Is.EqualTo(0).Within(1e-6), "no slip measured from it");
+        AnOrdinaryFixAsideIsStillMeasured(plane, 61);
     }
 
     // Sourcery on fork #655: a fix more than 2 s older than the newest is not the receiver's clock set back while the
@@ -576,6 +578,15 @@ public class ImplementGpsServiceTests
         _service.StatusTick();
         Drive(plane, 60, slipM: 0);
         Assert.That(_service.View.LineWouldM, Is.EqualTo(0).Within(1e-6), "no slip measured from it");
+        AnOrdinaryFixAsideIsStillMeasured(plane, 61);
+    }
+
+    // The control of the three tests above (Sourcery on fork #655): on the same pass, ordinary fixes 15 cm aside are
+    // measured, so a zero before was the copy left out, not every fix.
+    private void AnOrdinaryFixAsideIsStillMeasured(LocalPlane plane, int from)
+    {
+        for (int t = from; t < from + 20; t++) Drive(plane, t, slipM: -0.15);   // 4 m
+        Assert.That(_service.View.LineWouldM, Is.GreaterThan(0.02), "an ordinary fix 15 cm aside is measured");
     }
 
     [Test]
