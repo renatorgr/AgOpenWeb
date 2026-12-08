@@ -2740,7 +2740,7 @@ Each value is checked whatever the other's verdict and kept or left out by its o
 value stays 0 and the other is kept (`PartlyTakenText`); both left out, the result says why (`OldFirmwareText` when
 neither was taken); the gain search runs as before. The record says whether values were found and what they were
 (`sidesFound`, `sideBalanceMeasured`, `sideMinExtraMeasured`, written as soon as they are found, so a run stopped after
-it says them too) and whether each was taken only where its check could tell (`sideCheckTaken`, `sideCheckMinTaken`, and
+it says them too: the extra with each side's first movement before the Max Limit is measured, the balance after it) and whether each was taken only where its check could tell (`sideCheckTaken`, `sideCheckMinTaken`, and
 `sidesTaken` by `SidesTaken`: false when one was refused, true when every one checked was taken, left out when none was
 found or a check could not tell: not checked is no refusal; each check's verdict is its `sideCheck...Verdict`); a check
 stopped part way keeps what it read until then (`sideCheckStopped`, `KeepBalanceReadingsSoFar`, `KeepHoldReadingsSoFar`). A
@@ -2765,7 +2765,7 @@ history to the new name, the message saying where the AutoSteer file stayed). Te
 `The_extra_minimum_to_move_is_taken_from_halfway...`, `The_pwm_a_run_drove_at...`, `A_module_whose_data_stops_coming...`,
 `A_balance_the_module_does_not_take...`, `A_module_that_takes_the_balance_and_not...` (each keeps the one it takes), `A_module_that_reads_the_left_right_values_the_other_way_round...`,
 `The_notes_say_which_left_right_value_is_left_out...`, `A_sample_reads_the_modules_data_and_the_time_it_came_as_one`,
-`Leaving_the_step_puts_the_operators_values_back_at_once`, `A_run_stopped_in_the_left_right_check_keeps_what_it_had_read`, `A_check_that_could_not_tell_is_not_recorded_as_a_value_refused`),
+`Leaving_the_step_puts_the_operators_values_back_at_once`, `A_run_stopped_in_the_left_right_check_keeps_what_it_had_read`, `A_run_stopped_while_the_Max_Limit_is_measured_keeps_the_sides_extra_minimum_to_move`, `A_check_that_could_not_tell_is_not_recorded_as_a_value_refused`),
 `SteerSideBalanceTests` (Models),
 `SteerConfigSideBalanceTests`, `SteerSidesConfigFrameTests` (RemoteServer: each pair of values its own Config frame
 fingerprint), `ProfileRenameDeleteTests` (`RenameVehicleProfile_TakesItsAutoSteerSettingsWithIt`),

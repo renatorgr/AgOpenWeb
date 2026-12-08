@@ -1011,6 +1011,38 @@ public class SteerWizardTuneTests
     }
 
     [Test]
+    public async Task A_run_stopped_while_the_Max_Limit_is_measured_keeps_the_sides_extra_minimum_to_move()
+    {
+        // Sourcery on fork #652: the side's extra Minimum To Move needs only the two first movements, and was kept
+        // only after the Max Limit had been measured, the first movements at the run's end: a run stopped there lost
+        // all three.
+        _fake.BreakawayRight = 40;
+        _fake.BreakawayLeft = 58;
+        bool pressed = false;
+        int loops = 0;
+        var step = await RunWithAsync((f, s) =>
+        {
+            if (pressed || !s.PhaseDescription.StartsWith("Max Limit", StringComparison.Ordinal) || !f.Steering || ++loops < 40) return;
+            pressed = true;
+            s.StopTestCommand.Execute(null);
+        });
+        Assume.That(pressed, Is.True, "the run reached Max Limit");
+
+        var r = _store.Calibrations.Latest(CalibrationKinds.TuneSteering)!;
+        double? right = r.Get("rightFirstMovementPwm"), left = r.Get("leftFirstMovementPwm");
+        Assert.That((right, left), Is.Not.EqualTo(((double?)null, (double?)null)), "each side's first movement kept");
+        int extra = TuneSteeringStepViewModel.SideExtraFor((int)right!.Value, (int)left!.Value);
+        Assume.That(extra, Is.Not.EqualTo(0), $"the sides start apart: {right} right, {left} left");
+        Assert.Multiple(() =>
+        {
+            Assert.That(r.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
+            Assert.That(r.Get("sideMinExtraMeasured"), Is.EqualTo(extra));
+            Assert.That(r.Get("sidesFound"), Is.EqualTo(1));
+            Assert.That(r.Get("sideBalanceMeasured"), Is.Null, "the balance needs the Max Limit's levels");
+        });
+    }
+
+    [Test]
     public async Task A_start_that_is_refused_is_logged_with_its_reason()
     {
         _fake.SetWheel(12);

@@ -703,20 +703,25 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             _rightPwm = right;
             _leftPwm = left;
             int min = Math.Clamp(lower - Math.Max(2, (int)Math.Round(lower * MinMarginShare)), 1, 200);
+            // Fork: each side its own (PGN 251 bytes 10 and 11). The side's extra Minimum To Move needs only the two
+            // first movements: kept now with them, so a run stopped while the Max Limit is measured still says it
+            // (Sourcery on fork #652). The balance is kept once the levels give it.
+            int extra = SideExtraFor(right, left);
+            int foundExtra = extra;
+            record.Value("rightFirstMovementPwm", right).Value("leftFirstMovementPwm", left)
+                .Value("sidesFound", foundExtra != 0).Value("sideMinExtraMeasured", foundExtra);
 
             var (measuredMax, speed, maxNote) = await MeasureMaxLimitAsync(lower, token);
             var maxNotes = new List<string>();
             int max;
             (max, speed) = HoldMaxLimit(measuredMax, speed, maxNote, min, lower, maxNotes);
 
-            // Fork: each side its own (PGN 251 bytes 10 and 11), when the module shows it takes them.
-            int extra = SideExtraFor(right, left);
+            // Each side its own, used when the module shows it takes them.
             var (balance, ratio) = SteerTuneMath.Balance(_maxSides, right, left, BalanceThreshold);
-            int foundBalance = balance, foundExtra = extra;
-            // Kept as soon as they are found, so a run stopped in the checks or the gain search after them still
-            // says what was found (Sourcery on fork #652).
-            record.Value("sidesFound", foundBalance != 0 || foundExtra != 0)
-                .Value("sideBalanceMeasured", foundBalance).Value("sideMinExtraMeasured", foundExtra);
+            int foundBalance = balance;
+            // Kept as soon as it is found, so a run stopped in the checks or the gain search after it still says
+            // what was found (Sourcery on fork #652).
+            record.Value("sidesFound", foundBalance != 0 || foundExtra != 0).Value("sideBalanceMeasured", foundBalance);
             (SideCheck Verdict, string Why)? balanceCheck = null, extraCheck = null;
             if (balance != 0 || extra != 0)
             {
@@ -764,8 +769,7 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             if (gainNote.Length > 0) notes.Add(gainNote);
             await CentreAsync(token);
 
-            record.Value("rightFirstMovementPwm", right).Value("leftFirstMovementPwm", left)
-                .Value("maxLimitMeasuredPwm", measuredMax)
+            record.Value("maxLimitMeasuredPwm", measuredMax)
                 .Value("checkSettleS", check.SettleSeconds).Value("checkOvershootDeg", check.OvershootDeg)
                 .Value("checkShortDeg", check.ShortDeg).Value("checkBad", check.Bad);
             if (balance != 0 || ratio != 1) record.Value("rightToLeftSpeedRatio", ratio);
