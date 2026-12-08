@@ -47,20 +47,26 @@ public static partial class RemoteServerWiring
         string cmd, string arg, out string? refused)
     {
         refused = null;
-        if (cmd == "implGps.rollZeroTurn")
+        switch (cmd)
         {
-            implementGps.RollZeroTurn(arg);
-            return true;
-        }
-        if (cmd != "config.set" || !implementGps.RollZeroTurnUnderWay) return false;
-        int ci = arg.IndexOf(':');
-        switch (ci > 0 ? arg[..ci] : "")
-        {
-            case "conn.implementGpsRollZero":
-            case "conn.implementGpsAntennaRight":
-            case "conn.implementGpsRollInvert":
-                refused = "Roll zero by turning round is under way: Cancel it to change the implement's roll or antenna settings.";
+            // a `case`, as every command the page sends has one (CodePathContinuityTests.EveryClientCommand_HasAHostHandler)
+            case "implGps.rollZeroTurn":
+                implementGps.RollZeroTurn(arg);
                 return true;
+            case "config.set" when implementGps.RollZeroTurnUnderWay:
+            {
+                int ci = arg.IndexOf(':');
+                switch (ci > 0 ? arg[..ci] : "")
+                {
+                    case "conn.implementGpsRollZero":
+                    case "conn.implementGpsAntennaRight":
+                    case "conn.implementGpsRollInvert":
+                        refused = "Roll zero by turning round is under way: Cancel it to change the implement's roll or antenna settings.";
+                        return true;
+                    default:
+                        return false;
+                }
+            }
             default:
                 return false;
         }
