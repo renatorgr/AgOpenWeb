@@ -108,7 +108,11 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 
     private const double EXPECTED_PCT_1SIGMA = 0.68;
     private const double EXPECTED_PCT_2SIGMA = 0.95;
-    private const double MAX_OFFSET_DEG = 10.0;
+    /// <summary>The largest correction a calibration is valid with (its magnitude is under this): Apply checks before it
+    /// takes the calibration that a correction this large either way still leaves a WAS zero PGN 252 can carry, so one
+    /// it refuses is still there (fork; Sourcery on fork #657).</summary>
+    public const double LargestOffsetDeg = 10.0;
+    private const double MAX_OFFSET_DEG = LargestOffsetDeg;
 
     // Validity gates
     private const double MIN_VALID_CONFIDENCE = 40.0;

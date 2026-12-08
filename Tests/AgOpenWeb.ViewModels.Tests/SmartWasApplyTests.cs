@@ -179,6 +179,22 @@ public class SmartWasApplyTests
         _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>());
     }
 
+    // A WAS zero so near the end of what PGN 252 carries that a valid correction could take it past: refused before
+    // the calibration is taken, so it is still there once the zero is put right (Sourcery on fork #657: taken, then
+    // refused, it was lost and had to be measured again).
+    [TestCase(32700)]
+    [TestCase(-32700)]
+    public void Apply_with_a_zero_a_correction_could_take_past_what_pgn_252_carries_takes_nothing(int wasOffset)
+    {
+        _store.AutoSteer.WasOffset = wasOffset;
+        _vm.ApplyCommand.Execute(null);
+
+        _smartWas.DidNotReceive().TakeForApply(out Arg.Any<SmartWasSnapshot>());
+        Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(wasOffset));
+        Assert.That(_store.Calibrations.Latest(CalibrationKinds.SmartWas), Is.Null);
+        _udp.DidNotReceive().SendToModules(Arg.Any<byte[]>());
+    }
+
     // On the real service: pressed twice, the calibration is applied once (Sourcery on fork #657).
     [Test]
     public void Apply_pressed_twice_applies_once()

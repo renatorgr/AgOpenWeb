@@ -211,22 +211,31 @@ public partial class SmartWasViewModel : ObservableObject
     private static bool UsableScale(double countsPerDegree) =>
         double.IsFinite(countsPerDegree) && countsPerDegree > 0;
 
+    // A WAS zero PGN 252 can carry: a signed 16-bit number.
+    private static bool FitsPgn(double wasOffset) =>
+        double.IsFinite(wasOffset) && wasOffset >= short.MinValue && wasOffset <= short.MaxValue;
+
     private void Apply()
     {
         var autoSteer = _configService.Store.AutoSteer;
         // A scale that is no number, infinite, 0 or less is no scale (Sourcery on fork #657): refused before the
         // calibration is taken, so it is still there once the counts per degree are put right.
-        if (!UsableScale(autoSteer.CountsPerDegree)) return;
+        double cpdInUse = autoSteer.CountsPerDegree;
+        if (!UsableScale(cpdInUse)) return;
+        int before = autoSteer.WasOffset;
+        // The new zero must be one PGN 252 can carry (a signed 16-bit number). Checked before the calibration is taken
+        // with the largest correction a valid one gives, either way, so one refused is still there (Sourcery on fork
+        // #657); the take refuses a set-up whose zero or scale changed since these were read.
+        double reach = SmartWasCalibrationService.LargestOffsetDeg * cpdInUse;
+        if (!FitsPgn(before - reach) || !FitsPgn(before + reach)) return;
         // Taken and let go in one step (fork): a second press finds nothing, and one of another set-up is not applied.
         if (!_smartWas.TakeForApply(out var snap)) return;
         // Turned into counts by the set-up the samples were taken in, which the take checked is the one in use, not by
-        // a value read before it (Sourcery on fork #657).
+        // a value read before it (Sourcery on fork #657). Checked again as a guard: the checks above hold for it.
         double cpd = snap.CountsPerDegree;
         if (!UsableScale(cpd)) return;
-        int before = autoSteer.WasOffset;
-        // The new zero must be one PGN 252 can carry (a signed 16-bit number); else nothing is changed.
         double after = before + Math.Round(snap.RecommendedOffset * cpd);
-        if (!double.IsFinite(after) || after < short.MinValue || after > short.MaxValue) return;
+        if (!FitsPgn(after)) return;
 
         autoSteer.WasOffset = (int)after;
         // What the samples were taken in goes with the record (fork): the angle the wheels need to go straight changes
