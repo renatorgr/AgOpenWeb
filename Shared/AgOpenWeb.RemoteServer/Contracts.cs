@@ -383,6 +383,10 @@ public record StatusDto(
 /// <param name="LineShiftM">How far the tractor's line is moved now for the implement's slip, + right of the way driven.</param>
 /// <param name="LineWouldM">How far it would be moved (worked out with the option off too).</param>
 /// <param name="LineMeasuring">The slip is being measured on this pass.</param>
+/// <param name="TurnStep">The roll zero by turning round: 0 not started, 1 measuring the first way, 2 waiting for the
+/// implement turned round, 3 measuring the second way (<c>RollTurnStep</c>). Sent in the frame's tail.</param>
+/// <param name="TurnFirstDeg">Its first way's roll as sent; NaN until measured. Sent in the frame's tail.</param>
+/// <param name="TurnSecondsLeft">The seconds of the way being measured still to go. Sent in the frame's tail.</param>
 public record ImplementGpsDto(
     bool Listening, string Error, string Sender, string Sentence, bool Heard, double RateHz,
     int FixQuality, int Satellites, double AgeS, bool Paired, double TimeDiffS,
@@ -392,7 +396,8 @@ public record ImplementGpsDto(
     double AntennaHeight, double AntennaRight, bool RollInvert, double RollZero, double BehindPin, bool Trailed,
     long Lost = 0, long Repeated = 0, string OtherSender = "", long FromOthers = 0,
     int WorkInput = 0, int WorkUse = 0,
-    bool SteerOn = false, double LineShiftM = 0, double LineWouldM = 0, bool LineMeasuring = false);
+    bool SteerOn = false, double LineShiftM = 0, double LineWouldM = 0, bool LineMeasuring = false,
+    int TurnStep = 0, double TurnFirstDeg = double.NaN, double TurnSecondsLeft = 0);
 
 /// <summary>Tuning on the line: <c>LineTuneStage</c> (0 Idle, 1 Waiting, 2 Measuring, 3 Result,
 /// 4 Accepted, 5 Stopped, 6 Failed), whether it tunes the Stanley gains (else Steer Response),

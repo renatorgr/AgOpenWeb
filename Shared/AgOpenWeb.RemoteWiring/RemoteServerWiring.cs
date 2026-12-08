@@ -109,6 +109,10 @@ public static partial class RemoteServerWiring
                     var forkExtras = services.GetService<AgOpenWeb.Services.Extras.ForkExtrasService>();
                     // The ground left to paint, the job's pace and the area looked at (fork only).
                     var fieldProgress = services.GetRequiredService<AgOpenWeb.Services.Fields.FieldProgressService>();
+                    // A GPS on a trailed implement, UDP 9990 (fork only): Network IO's numbers, the Tick's implement and
+                    // its roll zero by turning round (implGps.rollZeroTurn, told by its own toast).
+                    var implementGps = services.GetRequiredService<AgOpenWeb.Services.Implement.ImplementGpsService>();
+                    implementGps.Notice += msg => server.ShowToast(msg);
                     server.CommandHandler = (cmd, arg) =>
                         dispatcher.Post(() =>
                         {
@@ -141,6 +145,18 @@ public static partial class RemoteServerWiring
                             if (!AgOpenWeb.Models.FeatureSwitches.Allows(cmd, arg, AgOpenWeb.Models.FeatureSwitches.Enabled)) return;
                             // Nor does an extra switched off on the Fork Extras page (ForkExtras.OwnerOf).
                             if (forkExtras?.Takes(cmd, arg) == false) return;
+                            // the implement GPS's roll zero by turning round, and the settings it goes by refused while
+                            // it is under way (fork only); after the two gates, so a gate given to them holds them
+                            // (Sourcery on fork #651)
+                            if (ApplyImplementGpsCommand(implementGps, cmd, arg, out var implementGpsNote))
+                            {
+                                if (implementGpsNote != null)
+                                {
+                                    vm.ReportFailure(implementGpsNote);
+                                    server.ResendConfig();   // the box shows what is kept
+                                }
+                                return;
+                            }
                             var inv = System.Globalization.CultureInfo.InvariantCulture;
                             // Starting a line or path turns contour off first, like AgOpenGPS's
                             // track / AB+ / draw / record / path Go buttons (#110).
@@ -1311,8 +1327,7 @@ public static partial class RemoteServerWiring
                         }
                         return list;
                     };
-                    // A GPS on a trailed implement, UDP 9990 (fork only): Network IO's numbers and the Tick's implement.
-                    var implementGps = services.GetRequiredService<AgOpenWeb.Services.Implement.ImplementGpsService>();
+                    // A GPS on a trailed implement (implementGps, above): Network IO's numbers and the Tick's implement.
                     server.ImplementGpsProvider = () =>
                     {
                         var v = implementGps.View;
@@ -1326,7 +1341,8 @@ public static partial class RemoteServerWiring
                             v.AntennaHeight, v.AntennaRight, v.RollInvert, v.RollZero, v.BehindPin, v.Trailed,
                             v.Lost, v.Repeated, v.OtherSender ?? "", v.FromOthers,
                             (int)v.WorkInput, (int)v.WorkUse,
-                            v.SteerOn, v.LineShiftM, v.LineWouldM, v.LineMeasuring);
+                            v.SteerOn, v.LineShiftM, v.LineWouldM, v.LineMeasuring,
+                            (int)v.TurnStep, v.TurnFirstDeg, v.TurnSecondsLeft);
                     };
                     server.ImplementPoseProvider = () =>
                     {

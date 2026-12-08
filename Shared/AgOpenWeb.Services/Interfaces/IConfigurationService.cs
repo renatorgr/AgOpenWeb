@@ -182,6 +182,12 @@ public interface IConfigurationService
     /// </summary>
     void SaveAppSettings();
 
+    /// <summary>As <see cref="SaveAppSettings"/>, and says whether the settings file took them (false: the disk or the
+    /// file refused, the reason in <c>save_error.txt</c> beside it). Fork only: a calibration that keeps a value tells
+    /// the operator when it will be lost at the next start (the implement's roll zero by turning round; Sourcery on
+    /// fork #651).</summary>
+    bool TrySaveAppSettings();
+
     /// <summary>
     /// Reconcile <see cref="AppSettings.IsMetric"/> with the value a
     /// vehicle profile just wrote into the store. One-shot migration on

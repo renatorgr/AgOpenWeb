@@ -667,12 +667,15 @@ conn.implementGpsAntennaHeight
   writes   ConnectionConfig.ImplementGpsAntennaHeight
   app      ImplementGpsService.FittingNow
   app      ImplementGpsService.PublishView
+  app      ImplementGpsService.RollZeroTurn
   save     ConfigurationService
 
 conn.implementGpsAntennaRight
   writes   ConnectionConfig.ImplementGpsAntennaRight
   app      ImplementGpsService.FittingNow
   app      ImplementGpsService.PublishView
+  app      ImplementGpsService.RollZeroTurn
+  app      ImplementGpsService.StopTurnIfItsSettingsChanged
   save     ConfigurationService
 
 conn.implementGpsEnabled
@@ -686,12 +689,17 @@ conn.implementGpsRollInvert
   writes   ConnectionConfig.ImplementGpsRollInvert
   app      ImplementGpsService.FittingNow
   app      ImplementGpsService.PublishView
+  app      ImplementGpsService.RollZeroTurn
+  app      ImplementGpsService.StopTurnIfItsSettingsChanged
   save     ConfigurationService
 
 conn.implementGpsRollZero
   writes   ConnectionConfig.ImplementGpsRollZero
   app      ImplementGpsService.FittingNow
   app      ImplementGpsService.PublishView
+  app      ImplementGpsService.RollZeroTurn
+  app      ImplementGpsService.StopTurnIfItsSettingsChanged
+  app      ImplementGpsService.TellTurnZero
   save     ConfigurationService
 
 conn.implementGpsSteer

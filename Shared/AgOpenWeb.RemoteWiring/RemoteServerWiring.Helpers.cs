@@ -36,6 +36,42 @@ public static partial class RemoteServerWiring
             services.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>(), configService, cmd, arg,
             services.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger("Profiles"));
 
+    /// <summary>The implement GPS's own commands, before the wiring's switch (fork only): <c>implGps.rollZeroTurn</c>
+    /// (<c>start</c>, <c>second</c>, <c>cancel</c>) to its service, and a <c>config.set</c> of a setting the roll zero by
+    /// turning round goes by (the zero, <i>Antenna right of centre</i>, <i>Invert roll</i>) refused while it is under way,
+    /// from any screen (the page's own button waits too, but another screen, or a set sent before the run began, does
+    /// not): its end would put its own zero over the one set, or work the two ways out with different measures. True when
+    /// the command was taken here; <paramref name="refused"/> is what the operator is told. A door of its own so a test
+    /// goes through what a screen's command reaches (Sourcery on fork #651). On the host loop.</summary>
+    internal static bool ApplyImplementGpsCommand(AgOpenWeb.Services.Implement.ImplementGpsService implementGps,
+        string cmd, string arg, out string? refused)
+    {
+        refused = null;
+        switch (cmd)
+        {
+            // a `case`, as every command the page sends has one (CodePathContinuityTests.EveryClientCommand_HasAHostHandler)
+            case "implGps.rollZeroTurn":
+                implementGps.RollZeroTurn(arg);
+                return true;
+            case "config.set" when implementGps.RollZeroTurnUnderWay:
+            {
+                int ci = arg.IndexOf(':');
+                switch (ci > 0 ? arg[..ci] : "")
+                {
+                    case "conn.implementGpsRollZero":
+                    case "conn.implementGpsAntennaRight":
+                    case "conn.implementGpsRollInvert":
+                        refused = "Roll zero by turning round is under way: Cancel it to change the implement's roll or antenna settings.";
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            default:
+                return false;
+        }
+    }
+
     // A browser without control is an observer: it sees everything and changes nothing
     // (#397). Only these ids run for it; the hub handles control.*, diag.ping and diag.client itself.
     // Fail-closed: a new id needs control unless it is added here, and only a request

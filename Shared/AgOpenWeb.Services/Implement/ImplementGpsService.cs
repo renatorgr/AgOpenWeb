@@ -4,7 +4,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using AgOpenWeb.Models;
+using AgOpenWeb.Models.Calibration;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Models.State;   // GpsCycleResult
@@ -36,6 +38,9 @@ namespace AgOpenWeb.Services.Implement;
 /// (<see cref="ImplementLineShift.ShiftM"/>).</param>
 /// <param name="LineWouldM">How far it would be moved, with the option off too (<see cref="ImplementLineShift.WouldM"/>).</param>
 /// <param name="LineMeasuring">The implement's slip is being measured on this pass (<see cref="ImplementLineShift.Measuring"/>).</param>
+/// <param name="TurnStep">Where the roll zero by turning round is (<see cref="ImplementRollTurnZero"/>).</param>
+/// <param name="TurnFirstDeg">Its first way's roll as sent, once measured; NaN before.</param>
+/// <param name="TurnSecondsLeft">The seconds of the way being measured still to go; 0 with none.</param>
 public sealed record ImplementGpsView(
     bool Enabled, bool Listening, string? Error, string? Sender, string? Sentence, bool Heard, double RateHz,
     int FixQuality, int Satellites, double AgeS, bool Paired, double TimeDiffS, double ReceiverHeadingDeg,
@@ -45,7 +50,8 @@ public sealed record ImplementGpsView(
     double RollZero, double BehindPin, bool Trailed, long Lost = 0, long Repeated = 0, string? OtherSender = null,
     long FromOthers = 0, ImplementWorkInput WorkInput = ImplementWorkInput.Unknown,
     ImplementWorkUse WorkUse = ImplementWorkUse.Off, bool SteerOn = false, double LineShiftM = 0, double LineWouldM = 0,
-    bool LineMeasuring = false)
+    bool LineMeasuring = false, RollTurnStep TurnStep = RollTurnStep.Idle, double TurnFirstDeg = double.NaN,
+    double TurnSecondsLeft = 0)
 {
     public static readonly ImplementGpsView Off = new(false, false, null, null, null, false, 0, 0, 0, double.NaN, false,
         0, double.NaN, double.NaN, double.NaN, false, 0, 0, 0, double.NaN, 0, 0, null, 0, 0, null, 0, 0, 0, false, 0, 0, false);
@@ -65,6 +71,9 @@ public sealed record ImplementGpsView(
 /// One thing it can do for the model's work, when asked (off by default): the board's WORK input, a sensor that says
 /// the implement is in work or lifted, in the place of the tractor module's work switch
 /// (<see cref="WorkSwitchHigh"/>, <see cref="ImplementWorkSwitch"/>).
+/// It also measures the implement's roll zero with no level ground, standing one way and then turned round on the same
+/// spot (<see cref="RollZeroTurn"/>, <see cref="ImplementRollTurnZero"/>): the zero kept in the setting, saved, told
+/// (<see cref="Notice"/>) and kept in the calibration history.
 ///
 /// <para>A service of its own (it was a part of the view model until the rules of the MainViewModel refactor came to
 /// the fork): registered in <c>BackendServices</c>, started and stopped by <c>WebBackend</c>. The view model keeps three
@@ -74,12 +83,14 @@ public sealed record ImplementGpsView(
 ///
 /// <para><b>Thread.</b> The host loop owns all of its state: its 5 Hz timer fires there, the view model calls
 /// <see cref="SetLocalPlane"/>, <see cref="OnCycle"/> and <see cref="WorkSwitchHigh"/> there, and debug and test builds fail a call from another
-/// thread (<see cref="OwnerThread"/>). Three things cross to other threads. The port is read on
+/// thread (<see cref="OwnerThread"/>); the web command of the roll zero by turning round (<see cref="RollZeroTurn"/>) is
+/// posted there by the wiring. Three things cross to other threads. The port is read on
 /// <see cref="ImplementGpsReceiver"/>'s own task, which only queues the fixes and keeps the WORK input in one atomic
 /// value; the host loop takes them from there. The file is written on <see cref="ImplementGpsLog"/>'s worker, which
 /// the host loop only hands rows to, never waiting for the disk. <see cref="View"/> is one object, replaced whole
 /// (volatile), read by the web server's threads for the Status and Tick frames. <see cref="Stop"/> may come from any
-/// thread: it sets a flag the host loop reads and closes the port and the file, and touches nothing else.</para>
+/// thread: it sets a flag the host loop reads and closes the port and the file, and touches nothing else.
+/// <see cref="EndRollZeroTurn"/> may too: it hands the end to the host loop and waits for it.</para>
 /// </summary>
 public sealed class ImplementGpsService : IDisposable
 {
@@ -90,6 +101,7 @@ public sealed class ImplementGpsService : IDisposable
     private static readonly TimeSpan StatusInterval = TimeSpan.FromMilliseconds(200);
 
     private readonly ConfigurationStore _configStore;
+    private readonly IConfigurationService? _configService;   // saves the roll zero measured by turning round
     private readonly IUiDispatcher _dispatcher;
     private readonly ILogger<ImplementGpsService> _logger;
     private readonly IUiTimer _statusTimer;
@@ -102,6 +114,9 @@ public sealed class ImplementGpsService : IDisposable
     private volatile ImplementGpsReceiver? _receiver;
     private volatile ImplementGpsLog? _log;
     private volatile bool _stopping;
+    // the backend's stop has ended the roll zero by turning round (EndRollZeroTurn, host loop): a start queued behind it
+    // is refused, as nothing would end or record a run begun then (Sourcery on fork #651)
+    private bool _turnClosed;
     private volatile ImplementGpsView _view = ImplementGpsView.Off;
 
     private LocalPlane? _plane;                 // the field's, as the view model last pushed it
@@ -114,6 +129,23 @@ public sealed class ImplementGpsService : IDisposable
     private long _bindTriedMs;
     private string? _bindError;
     private bool _workWasInWork;                // the work switch was "in work" by it at the last look
+    private readonly ImplementRollTurnZero _turnZero = new();   // the roll zero by turning round, fed every fix heard
+    // What the roll zero by turning round is measured with, from its start: the board (the address followed when the
+    // first way took its first fix), the vehicle and tool profiles in use (its calibration record goes to that vehicle),
+    // the settings both ways are worked out with (Antenna right of centre, Invert roll) and the zero its end replaces:
+    // any of them changed, the run stops. The antenna's height only goes into its record, as it was at the start
+    // (Sourcery on fork #651).
+    private string? _turnSender, _turnVehicle, _turnTool;
+    private double _turnAntennaRight, _turnZeroBefore, _turnAntennaHeight = double.NaN;
+    private bool _turnInvert;
+    // the receiver's number of the last fix queued at the press of the way being measured: a fix after it is the way's
+    private long _turnFromNumber;
+    // Set once the backend's stop has ended the run, or gone on without it: the calibration history stops next, so a
+    // record after it would go to a next backend or to no file, and a stop never keeps a zero. A tick queued behind a
+    // host loop held up past the stop's wait (switched off then, the stop's Stop) tells nothing more (Sourcery on fork #651).
+    private volatile bool _turnRecordsClosed;
+    // held while the flag is set and while a record is checked and added: none is added once the stop closed them
+    private readonly object _turnRecordGate = new();
 
     // The line moved for the implement's slip (ImplementLineShift): stepped once per tractor fix, from the slips the
     // fixes drained since the last step measured (their mean), over the distance the tractor drove. The slips summed
@@ -139,21 +171,48 @@ public sealed class ImplementGpsService : IDisposable
         ConfigurationStore configStore,
         IUiDispatcher uiDispatcher,
         IUiTimerFactory uiTimerFactory,
-        ILogger<ImplementGpsService> logger)
+        ILogger<ImplementGpsService> logger,
+        IConfigurationService? configService = null)
     {
         _configStore = configStore;
+        _configService = configService;
         _dispatcher = uiDispatcher;
         _logger = logger;
         _statusTimer = uiTimerFactory.Create();
         _statusTimer.Interval = StatusInterval;
         _statusTimer.Tick += (_, _) => StatusTick();
+        if (_configService != null) _configService.VehicleProfileRenamed += OnVehicleRenamed;
+    }
+
+    // The vehicle profile the roll zero by turning round was started with renamed before it ends: its record goes to the
+    // history under the new name, which the history's own files were moved to (Sourcery on fork #651). On the host
+    // loop, as the picker's commands are.
+    private void OnVehicleRenamed(object? sender, VehicleProfileRename e)
+    {
+        if (_turnVehicle != null && string.Equals(_turnVehicle, e.OldName, StringComparison.OrdinalIgnoreCase))
+            _turnVehicle = e.NewName;
     }
 
     /// <summary>The implement GPS as the screens show it.</summary>
     public ImplementGpsView View => _view;
 
+    /// <summary>The roll zero by turning round is under way (a way measured, or the implement being turned round), on
+    /// the host loop: the wiring refuses the settings it goes by meanwhile (the zero, <i>Antenna right of centre</i>,
+    /// <i>Invert roll</i>), as its end puts its own zero in.</summary>
+    public bool RollZeroTurnUnderWay
+    {
+        get
+        {
+            OwnerThread.Assert(_dispatcher, "The implement GPS's roll zero");
+            return _turnZero.Step != RollTurnStep.Idle;
+        }
+    }
+
     /// <summary>Something the operator must be told (a toast), on the host loop. The view model shows it.</summary>
     public event Action<string>? FailureReported;
+
+    /// <summary>What the roll zero by turning round came to (a toast), on the host loop. The web wiring shows it.</summary>
+    public event Action<string>? Notice;
 
     /// <summary>The line steered on one pass is to be moved this far right of the way driven (metres; 0 none), on the
     /// host loop, after a tractor fix, when it changed: the shift, then the pass it is for (the line, its pass, the way
@@ -173,9 +232,69 @@ public sealed class ImplementGpsService : IDisposable
         _stopping = true;
         _receiver?.Dispose();
         _log?.Dispose();
+        if (_configService != null) _configService.VehicleProfileRenamed -= OnVehicleRenamed;
     }
 
     public void Dispose() => Stop();
+
+    /// <summary>The backend going: a roll zero by turning round under way ends as stopped, with its record of what it
+    /// measured (Renato's rule: a value thrown away is measured again), while the calibration history still follows the
+    /// store; once the history has stopped, a record goes only to a next backend, and a desktop's exit has none (Sourcery on
+    /// fork #651). Called by <c>WebBackend.StopServices</c> before it stops the history, from any thread: the end runs on
+    /// the host loop, waited for up to <paramref name="wait"/>, and nothing is done once the loop is gone. An end the loop
+    /// had not begun when the wait ran out never runs: it would come after the history stopped, its record in no file;
+    /// one it had begun is waited for up to as long again, then the stop goes on (Sourcery on fork #651). True when there
+    /// was nothing to end or it ended.</summary>
+    public bool EndRollZeroTurn(TimeSpan wait)
+    {
+        int claim = 0;   // 1: the end runs, 2: the stop went on without it (whichever comes first)
+        void End()
+        {
+            _turnClosed = true;   // whether this end runs or the stop went on without it: no run starts after it
+            if (Interlocked.CompareExchange(ref claim, 1, 0) != 0) return;
+            if (_turnZero.Cancel() is { } news) TellTurnZero(news, "AgOpenWeb closed");
+            CloseTurnRecords();   // the history stops next
+        }
+        if (_dispatcher.CheckAccess())
+        {
+            End();
+            return true;
+        }
+        try
+        {
+            var end = _dispatcher.InvokeAsync(End);
+            if (end.Wait(wait)) return true;
+            if (Interlocked.CompareExchange(ref claim, 2, 0) == 0)
+            {
+                CloseTurnRecords();
+                _logger.LogWarning("[ImplementGps] The host loop did not end the roll zero by turning round within {S} s of the stop: left as it was, with no record",
+                    wait.TotalSeconds);
+                return false;
+            }
+            // it began just as the wait ran out: waited for up to as long again, so its record is in before the history
+            // stops; bounded, so the backend's stop goes on whatever holds it up (Sourcery on fork #651). An end at the
+            // stop is never a zero kept: it saves nothing, it writes its record.
+            if (end.Wait(wait)) return true;
+            CloseTurnRecords();
+            _logger.LogWarning("[ImplementGps] The end of the roll zero by turning round began at the stop and had not ended {S} s later: the stop goes on, its record may be in no file",
+                wait.TotalSeconds);
+            return false;
+        }
+        catch (AggregateException ex)
+        {   // the loop gone (the end cancelled) or the end failed: the backend's stop goes on
+            CloseTurnRecords();
+            _logger.LogWarning(ex.InnerException, "[ImplementGps] The roll zero by turning round under way was not ended at the stop");
+            return false;
+        }
+    }
+
+    // Nothing more of the roll zero by turning round is recorded: the calibration history stops next. Taken under the
+    // gate a record is added under, so a TellTurnZero held up past the stop's waits (a save, a toast) and going on
+    // after it adds none (Sourcery on fork #651): the flag looked at on its entry only was set while it was held.
+    private void CloseTurnRecords()
+    {
+        lock (_turnRecordGate) _turnRecordsClosed = true;
+    }
 
     /// <summary>As <see cref="Stop"/>, waiting up to <paramref name="wait"/> for the day's file to be written and closed;
     /// true once it is. For tests that read the file next.</summary>
@@ -186,9 +305,10 @@ public sealed class ImplementGpsService : IDisposable
         return _log?.Close(wait) ?? true;
     }
 
-    /// <summary>A datagram given to the listener as if it came in on its port at <paramref name="arrivedMs"/>; nothing
-    /// with the listener off. For tests.</summary>
-    public void Hear(ReadOnlySpan<byte> datagram, long arrivedMs) => _receiver?.Take(datagram, arrivedMs);
+    /// <summary>A datagram given to the listener as if it came in on its port at <paramref name="arrivedMs"/>, from
+    /// <paramref name="from"/> (null: not looked at); nothing with the listener off. For tests.</summary>
+    public void Hear(ReadOnlySpan<byte> datagram, long arrivedMs, System.Net.IPAddress? from = null)
+        => _receiver?.Take(datagram, arrivedMs, from);
 
     /// <summary>Opens or closes UDP 9990 with the setting (looked at 5 times a second, so the setting's order of
     /// loading doesn't matter). A port that could not be opened (another program on it) is tried again every
@@ -215,6 +335,7 @@ public sealed class ImplementGpsService : IDisposable
             _why = null;
             _lastFixMs = 0; _lastPoseMs = 0;
             _rateFromMs = now; _rateCount = 0; _rateHz = 0;
+            _turnFromNumber = 0;   // its numbers start again from 1, every one heard after any press
             if (open) _logger.LogInformation("[ImplementGps] Listening on UDP {Port}", ImplementGpsReceiver.Port);
             else if (r.Error != _bindError) _logger.LogWarning("[ImplementGps] {Error}", r.Error);   // once, not every 5 s
             _bindError = r.Error;
@@ -232,6 +353,9 @@ public sealed class ImplementGpsService : IDisposable
     private void StopListening()
     {
         _receiver?.Dispose();          // no more datagrams; the queue is still there to empty
+        // a roll zero by turning round under way stops first: switched off is a stop, and a stop never keeps a zero, so
+        // the fixes still queued are written but never end it (Sourcery on fork #651)
+        if (_turnZero.Cancel() is { } turnNews) TellTurnZero(turnNews, "Implement GPS switched off");
         Drain(flush: true);
         _receiver = null;
         _bindError = null;
@@ -443,11 +567,32 @@ public sealed class ImplementGpsService : IDisposable
         var r = _receiver;
         if (r == null) return;
         long now = Environment.TickCount64;
-        while (r.TryTake(out var fix, out long arrived))
+        while (r.TryTake(out var fix, out long arrived, out string? from, out long number))
         {
             _tracker.AddImplement(fix, arrived);
             _lastFixMs = arrived;
             _rateCount++;
+            if (_turnZero.Step == RollTurnStep.Idle) continue;
+            // Another board followed since the first way (the first silent for 5 s, the receiver's rule): two boards'
+            // mounting errors are not one zero (Sourcery on fork #651). Each fix by the board it came from: a queue taken
+            // late may hold the last fixes of one board and the first of the next.
+            if (_turnSender != null && from != null && from != _turnSender)
+            {
+                if (_turnZero.Cancel() is { } other)
+                    TellTurnZero(other, $"another implement board is heard ({from})");
+                continue;
+            }
+            // the settings both ways are worked out with, or the zero its end replaces, changed under it: stopped before
+            // this fix is taken (and on the 5 Hz look with no fix coming, StatusTick)
+            if (StopTurnIfItsSettingsChanged()) continue;
+            // a fix queued before the way's press is not the way's, whatever time it carries, not even one heard in the
+            // press's own millisecond (the queue's order, not the clock: Sourcery on fork #651)
+            if (number <= _turnFromNumber) continue;
+            // pinned by the first fix the first way takes: one queued before the press, from a board followed then, is
+            // not the way's and pins nothing (Sourcery on fork #651)
+            if (_turnZero.Step == RollTurnStep.FirstWay && _turnZero.Measures(arrived)) _turnSender ??= from;
+            if (_turnZero.Add(fix, arrived, _turnAntennaRight, _turnInvert) is { } news)
+                TellTurnZero(news);
         }
         _samples.Clear();
         var plane = _plane;
@@ -483,6 +628,190 @@ public sealed class ImplementGpsService : IDisposable
         if (!flush) PublishView(now);
     }
 
+    /// <summary>Network IO › Implement GPS › <i>Zero by turning round</i> (<c>implGps.rollZeroTurn|start</c>,
+    /// <c>|second</c>, <c>|cancel</c>), on the host loop: the first way measured from now, the second way once the
+    /// implement is turned round on the same spot, or stopped. What it comes to is told by <see cref="Notice"/> as the
+    /// fixes come in (<see cref="ImplementRollTurnZero"/>).</summary>
+    public void RollZeroTurn(string what)
+    {
+        OwnerThread.Assert(_dispatcher, "The implement GPS's roll zero");
+        long now = Environment.TickCount64;
+        switch (what)
+        {
+            case "start":
+                if (_turnClosed || _stopping) { Notice?.Invoke("AgOpenWeb is closing: the roll zero by turning round is not started"); return; }
+                if (_receiver == null) { Notice?.Invoke("Implement GPS is off: nothing to measure the roll with"); return; }
+                if (_receiver.Error is { } error) { Notice?.Invoke($"Implement GPS: {error}. Nothing to measure the roll with."); return; }
+                // a second press, or another screen's, while it is under way: what is measured is kept (Sourcery on fork #651)
+                if (_turnZero.Step != RollTurnStep.Idle) { Notice?.Invoke("Roll zero by turning round is under way: Cancel it to start again."); return; }
+                // the press marks the receiver's queue: a fix queued before it is not the way's, whatever its time
+                // (Drain; Sourcery on fork #651)
+                _turnFromNumber = _receiver.Queued;
+                _turnZero.Begin(now);
+                _turnSender = null;
+                _turnVehicle = _configStore.ActiveVehicleProfileName;
+                _turnTool = _configStore.ActiveToolProfileName;
+                _turnAntennaRight = _configStore.Connections.ImplementGpsAntennaRight;
+                _turnInvert = _configStore.Connections.ImplementGpsRollInvert;
+                _turnZeroBefore = _configStore.Connections.ImplementGpsRollZero;
+                _turnAntennaHeight = _configStore.Connections.ImplementGpsAntennaHeight;
+                _logger.LogInformation("[ImplementGps] Roll zero by turning round: measuring the first way ({S} s)",
+                    ImplementRollTurnZero.MeasureMs / 1000);
+                break;
+            case "second":
+                // the 30 minutes over before the 5 Hz look saw it: started again, not measured from an old first way
+                if (_turnZero.Look(now) is { } expired) { TellTurnZero(expired); return; }
+                long mark = _receiver?.Queued ?? _turnFromNumber;
+                if (!_turnZero.Second(now)) return;
+                _turnFromNumber = mark;   // as the first way's press
+                _logger.LogInformation("[ImplementGps] Roll zero by turning round: measuring the second way ({S} s)",
+                    ImplementRollTurnZero.MeasureMs / 1000);
+                break;
+            case "cancel":
+                if (_turnZero.Cancel() is { } news) TellTurnZero(news);
+                break;
+            default:
+                return;
+        }
+        PublishView(now);
+    }
+
+    /// <summary>The settings both ways of the roll zero by turning round are worked out with, or the zero its end replaces,
+    /// changed under it (the wiring refuses the screens' change; a settings reset does not ask): the two ways would be
+    /// put right with different measures, or the zero set meanwhile lost, so it stops (Sourcery on fork #651). Another
+    /// tool profile in use (<see cref="ConfigurationStore.ActiveToolProfileName"/>: loaded, renamed or saved under another
+    /// name, as the line shift takes it, <see cref="ForgetShiftOfAnotherTool"/>) stops it too: the two ways may be two
+    /// implements, and its record names the one it started with. Looked at before each fix it takes and on the 5 Hz
+    /// look, so the settings are not held locked by a run waiting with no fix coming. True when it stopped.</summary>
+    private bool StopTurnIfItsSettingsChanged()
+    {
+        if (_turnZero.Step == RollTurnStep.Idle) return false;
+        var conn = _configStore.Connections;
+        string tool = _configStore.ActiveToolProfileName ?? "";
+        string? why = !string.Equals(tool, _turnTool ?? "", StringComparison.Ordinal)
+                ? $"another tool profile is in use ({(tool.Length > 0 ? tool : "none")}, not {(_turnTool is { Length: > 0 } t ? t : "none")})"
+            : conn.ImplementGpsAntennaRight != _turnAntennaRight || conn.ImplementGpsRollInvert != _turnInvert
+                || conn.ImplementGpsRollZero != _turnZeroBefore ? "Antenna right of centre, Invert roll or the roll zero was changed"
+            : null;
+        if (why == null) return false;
+        if (_turnZero.Cancel() is { } changed) TellTurnZero(changed, why);
+        return true;
+    }
+
+    /// <summary>What the roll zero by turning round came to: the zero kept and saved, the operator told, the log and
+    /// the calibration history given every value measured (Renato's rule: a value thrown away is measured again).</summary>
+    /// <param name="stoppedBy">Why it was stopped, for a <see cref="RollTurnEnd.Cancelled"/> not asked for on a screen.</param>
+    private void TellTurnZero(RollTurnNews n, string? stoppedBy = null)
+    {
+        if (_turnRecordsClosed)
+        {
+            _logger.LogWarning("[ImplementGps] Roll zero by turning round: {End} after AgOpenWeb's stop, not kept, told or recorded", n.End);
+            return;
+        }
+        var c = _configStore.Connections;
+        double before = _turnZeroBefore;   // the zero in force when it started (changed since, it stops: Drain)
+        string F(double v, int d) => double.IsFinite(v) ? v.ToString("F" + d, System.Globalization.CultureInfo.InvariantCulture) : "-";
+        string say, outcome;
+        switch (n.End)
+        {
+            case RollTurnEnd.FirstWayDone:
+                say = $"Roll zero by turning round: first way {F(n.First!.Value.RollDeg, 2)}° as sent. Turn the implement round, its wheels on the same marks, stand still and press again.";
+                _logger.LogInformation("[ImplementGps] {Say} ({N} fixes, sd {Sd}°, heading {H}°)", say, n.First.Value.Count,
+                    F(n.First.Value.SdDeg, 3), F(n.First.Value.HeadingDeg, 1));
+                Notice?.Invoke(say);
+                return;   // the record is made when it ends, with this way in it
+            case RollTurnEnd.Kept:
+                c.ImplementGpsRollZero = n.ZeroDeg;
+                say = $"Roll zero {F(c.ImplementGpsRollZero, 2)}° kept (was {F(before, 2)}°). The ground there tilts {F(n.GroundDeg, 1)}°.";
+                bool saved = false;
+                try
+                {
+                    if (_configService == null)
+                        _logger.LogWarning("[ImplementGps] The roll zero kept was not saved: no settings service");
+                    // the file not taken is told by the save's answer, not by a throw (Sourcery on fork #651)
+                    else if (!(saved = _configService.TrySaveAppSettings()))
+                        _logger.LogWarning("[ImplementGps] The roll zero kept was not saved: the settings file did not take it");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[ImplementGps] The roll zero kept was not saved");
+                }
+                // told and recorded all the same, the zero in force until AgOpenWeb closes (Sourcery on fork #651)
+                if (!saved) say += " It could not be saved (the log says why): it is lost when AgOpenWeb closes.";
+                outcome = CalibrationOutcomes.Set;
+                break;
+            case RollTurnEnd.Refused:
+                bool secondKept = _turnZero.Step == RollTurnStep.TurnRound;
+                say = "Roll zero by turning round: " + TurnWhy(n, F) + (n.Why == ImplementRollTurnZero.ZeroTooBig ? "."
+                    : secondKept ? ". The first way is kept: measure the second way again."
+                    : ". Press Zero by turning round again.");
+                outcome = CalibrationOutcomes.NotSet;
+                break;
+            case RollTurnEnd.Expired:
+                say = "Roll zero by turning round: the second way was not measured within 30 minutes. Start again.";
+                outcome = CalibrationOutcomes.Stopped;
+                break;
+            default:
+                say = "Roll zero by turning round stopped" + (stoppedBy != null ? ": " + stoppedBy : "") + ". The zero is as it was.";
+                outcome = CalibrationOutcomes.Stopped;
+                break;
+        }
+        _logger.LogInformation("[ImplementGps] {Say} First way {R1}° (sd {S1}, {N1} fixes, heading {H1}°), second way {R2}° (sd {S2}, {N2} fixes, heading {H2}°), turned {T}°, {A} m across, {L} m along",
+            say, F(n.First?.RollDeg ?? double.NaN, 2), F(n.First?.SdDeg ?? double.NaN, 3), n.First?.Count ?? 0, F(n.First?.HeadingDeg ?? double.NaN, 1),
+            F(n.Second?.RollDeg ?? double.NaN, 2), F(n.Second?.SdDeg ?? double.NaN, 3), n.Second?.Count ?? 0, F(n.Second?.HeadingDeg ?? double.NaN, 1),
+            F(n.TurnDeg, 1), F(n.ApartAcrossM, 2), F(n.ApartAlongM, 2));
+        Notice?.Invoke(say);
+        // nothing measured and nothing refused (a Cancel at once): nothing to keep; a refusal is kept with what it
+        // refused, its first fix too (not RTK fixed, the board silent: Sourcery on fork #651)
+        if (n.First == null && n.Partial is not { Count: > 0 } && n.End != RollTurnEnd.Refused) return;
+        // filed under the vehicle in use when it started, as the other calibration runs are (CalibrationLog.Add); the zero
+        // itself is the app's (AppSettings, Connections), not a vehicle profile's
+        var rec = new CalibrationRecord(CalibrationKinds.ImplementRollZero, outcome, say)
+        {
+            Vehicle = _turnVehicle ?? _configStore.ActiveVehicleProfileName ?? "",
+        };
+        void Way(string name, RollTurnWay? w)
+        {
+            if (w is not { } v) return;
+            rec.Value(name + "RollDeg", v.RollDeg).Value(name + "SdDeg", v.SdDeg).Value(name + "Count", v.Count)
+                .Value(name + "HeadingDeg", v.HeadingDeg);
+        }
+        Way("firstWay", n.First);
+        Way("secondWay", n.Second);
+        Way("partial", n.Partial);   // a way refused or stopped: what it had taken by then
+        rec.Value("zeroDeg", n.ZeroDeg).Value("groundRollDeg", n.GroundDeg).Value("turnDeg", n.TurnDeg)
+            .Value("apartAcrossM", n.ApartAcrossM).Value("apartAlongM", n.ApartAlongM)
+            .Value("zeroBeforeDeg", before).Value("rollInvert", _turnInvert)
+            .Value("antennaRightM", _turnAntennaRight).Value("antennaHeightM", _turnAntennaHeight)
+            .Note(n.Why is { } why ? "Refused: " + why : "")
+            .Note("Tool profile: " + (_turnTool ?? _configStore.ActiveToolProfileName ?? ""));
+        lock (_turnRecordGate)
+        {
+            if (_turnRecordsClosed)
+            {
+                _logger.LogWarning("[ImplementGps] Roll zero by turning round: {End} not recorded, AgOpenWeb's stop closed the history while it was told", n.End);
+                return;
+            }
+            _configStore.Calibrations.Add(rec);
+        }
+    }
+
+    // a refusal in words (host text, English: Docs/TRANSLATIONS.md)
+    private static string TurnWhy(RollTurnNews n, Func<double, int, string> f) => n.Why switch
+    {
+        ImplementRollTurnZero.NotRtk => "the implement's GPS is not RTK fixed",
+        ImplementRollTurnZero.NoRoll => "the implement's GPS sends no roll",
+        ImplementRollTurnZero.NoHeading => "the implement's GPS sends no dual heading ($PAOGI: the antennas' heading checks the turn round)",
+        ImplementRollTurnZero.Moved => "the implement moved",
+        ImplementRollTurnZero.Silent => "the implement's GPS went silent",
+        ImplementRollTurnZero.TooFew => $"too few positions (fewer than {ImplementRollTurnZero.MinFixes} in {ImplementRollTurnZero.MeasureMs / 1000} s)",
+        ImplementRollTurnZero.Unsteady => $"the roll wandered too much (sd {f(n.Partial?.SdDeg ?? double.NaN, 2)}°, over {f(ImplementRollTurnZero.MaxSdDeg, 1)}°)",
+        ImplementRollTurnZero.NotTurned => $"not turned round ({f(n.TurnDeg, 0)}° between the two ways, not 180 ± {f(ImplementRollTurnZero.TurnToleranceDeg, 0)})",
+        ImplementRollTurnZero.NotSamePlace => $"not on the same spot ({f(n.ApartAcrossM, 2)} m across, {f(n.ApartAlongM, 2)} m along)",
+        ImplementRollTurnZero.ZeroTooBig => $"the zero would be {f(n.ZeroDeg, 1)}°, over {f(ImplementRollTurnZero.MaxZeroDeg, 0)}°: check how the board is mounted",
+        _ => n.Why ?? "",
+    };
+
     /// <summary>The rows of the last <see cref="RecentSpan"/> as the day's file has them, under its header line, for a
     /// bug report (<c>implement_gps_log.csv</c>); null when none were made then (the setting off, nothing heard). A
     /// report carried the tractor's GPS log and not the implement's, so the drill's real place, its angle to the
@@ -517,6 +846,8 @@ public sealed class ImplementGpsService : IDisposable
         if (r == null) return;
         Drain();
         long now = Environment.TickCount64;
+        StopTurnIfItsSettingsChanged();   // with no fix coming (the board silent between the ways), the look sees it
+        if (_turnZero.Look(now) is { } turnNews) TellTurnZero(turnNews);
         if (now - _rateFromMs >= 1000)
         {
             _rateHz = _rateCount * 1000.0 / (now - _rateFromMs);
@@ -562,6 +893,7 @@ public sealed class ImplementGpsService : IDisposable
             fitting.BehindPin, fitting.Trailed,
             r.Lost + _tracker.Lost + (log?.Dropped ?? 0), r.Repeated, r.OtherSenderAt(now), r.FromOthers,
             workInput, ImplementWorkSwitch.Use(c.ImplementGpsWorkSwitch, tool.IsWorkSwitchEnabled, workInput, tool.IsWorkSwitchActiveLow),
-            c.ImplementGpsSteer, _lineShift.ShiftM, _lineShift.WouldM, _lineShift.Measuring);
+            c.ImplementGpsSteer, _lineShift.ShiftM, _lineShift.WouldM, _lineShift.Measuring,
+            _turnZero.Step, _turnZero.First?.RollDeg ?? double.NaN, _turnZero.SecondsLeft);
     }
 }

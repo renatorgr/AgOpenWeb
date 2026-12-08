@@ -140,6 +140,7 @@ If another program already has the port, the app says so and tries again every 5
 | Antenna right of centre (m) | How far right of the implement's centre line it is; left is a minus. A dual's first antenna is on the right |
 | Invert roll | When the roll shown is to the wrong side on a slope |
 | Zero roll | Press on level ground: the roll read then is "level" |
+| Zero by turning round | No level ground: lift the implement, stand still, mark its wheels' spots and press; turn round with its wheels on the same marks (180 ± 5°) and press again. Each way is 10 s of roll, RTK fixed, with the dual's heading ($PAOGI) and standing still, no gap over 2 s; the zero is the mean of the two ways (the board's mounting error reads the same both ways, the ground's roll the other way round), and the message says how much the ground tilts there |
 
 The pin and the working centre are the tool's own (Vehicle › Hitch, Tool › Hitch): only a **trailing** tool is solved.
 

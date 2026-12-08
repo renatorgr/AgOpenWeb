@@ -1075,6 +1075,11 @@
       <div class="nio-btnrow">
         <button id="nio-impl-zero" class="cfg-act rn-gated">Zero roll (on level ground)</button>
       </div>
+      <div class="nio-btnrow">
+        <button id="nio-impl-turn" class="cfg-act rn-gated">Zero by turning round</button>
+        <button id="nio-impl-turnstop" class="cfg-act rn-gated" hidden>Cancel</button>
+      </div>
+      <div class="sa-hint" id="nio-impl-turnhint">No level ground: lift the implement, stand still and mark where its wheels are, then press. Turn round, put its wheels on the same marks, stand still and press again. The roll is averaged 10 s each way (RTK fixed) and the zero is the mean of the two ways.</div>
       <label class="nio-bcrow" title="A sensor on the implement (in work or lifted), wired to the WORK input of the implement's own board, takes the place of the tractor module's work switch.">
         <input type="checkbox" class="nio-chk" id="nio-impl-work" data-key="conn.implementGpsWorkSwitch">
         <span class="nio-mod">Its WORK input is the work switch</span>

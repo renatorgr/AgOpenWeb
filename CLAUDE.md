@@ -322,7 +322,7 @@ the copies and kept working. Fork status frame: the two-link fields come after `
 after them, the implement's GPS (`ImplementGps`, below) after that, and the frame's tail last (one field after another,
 always written, a new one last; the page reads each only when the frame has it: `LineTuneFrameTests`); at a sync keep the
 fork's stop, its detector and this order. The tail so far: "both ways compared" (u8), then the job's work time and its time
-with a section on (f64 each). **The Config frame has a tail too** (5 Dec 2026, after the buttons hidden; so far the field
+with a section on (f64 each), then the implement's roll zero by turning round (u8, f32, f32). **The Config frame has a tail too** (5 Dec 2026, after the buttons hidden; so far the field
 card's background, i32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
@@ -451,6 +451,58 @@ orange bar over the tractor's green one and its value under them, smaller and or
 hidden by their `display` attribute, so `placeCorner` leaves them out while hidden, and is run again when they show or
 hide: a side card open over the gauge was measured without them, Sourcery on fork #648). Drawing only. Tests:
 `ImplementRollGaugeTests` (RemoteServer: the frame, `transport.js` and `renderRoll` run in node).
+
+**The implement's roll zero by turning round** (8 Dec 2026; a tester has no level place long enough for his tractor
+and seed drill, and the drill rolls on its own about a horizontal pin at the tractor's arms, so only the spots its own
+wheels stand on matter): Network IO › Implement GPS › *Zero by turning round* (`implGps.rollZeroTurn|start|second|cancel`,
+routed by `RemoteServerWiring.ApplyImplementGpsCommand`, after the switched features' gates and before the wiring's switch, to `ImplementGpsService.RollZeroTurn`, host loop). The implement lifted and standing still,
+its wheels' spots marked, the first press measures the roll as sent for 10 s; turned round with its wheels on the same
+marks, the second press measures it again. The board's mounting error reads the same both ways and the ground's roll with
+one sign each way, so the zero is the mean of the two (after *Invert roll*) and half their difference is the ground's
+roll. The rule is `ImplementRollTurnZero` (`Models/GPS`, pure; fed every fix heard in `Drain`, looked at on the 5 Hz
+tick): each way 10 s by the fixes' arrival, at least 50 fixes, none more than 2 s after the one before (the first, after the press), every one RTK
+fixed (a dual's roll reads 0 without it) and with the antennas' heading (a `$PAOGI`; without it the turn and the spot
+can't be checked, and an IMU's drifts), under 0.5 km/h (a speed below 0 is not) and within 5° of the way's first
+heading, the roll's standard deviation at most 0.3° (0.03 to 0.07° on the tester's drill standing RTK fixed); the second
+way's heading 180 ± 5° from the first's (off round, the ground's slope along the way leaks into the zero by half the
+sine: 0.22° from a 5° slope at 5°, 0.86° at the 20° first allowed), the implement's centre line (the
+antenna less *Antenna right of centre*) within 0.5 m across and 5 m along (an antenna ahead of the wheels moves twice that
+far), the zero within the setting's 20°. A way refused (not RTK fixed, moved, silent 2 s, unsteady, too few) starts the
+first way again or measures the second again with the first kept, as do the wrong heading or spot; the second way not
+measured within 30 minutes starts again; a zero over the 20° starts again from the first way. The longitudes are taken across ±180. What belongs to the implement itself (a
+tyre softer, its wheels or discs set deeper on one side) turns round with it and stays in the zero, so a zero on the wheels
+and one on the discs may differ (the tester's question; hand test 238 compares them). After Sourcery's review of fork #651
+(8 Dec 2026): a start while it is under way (a second press, another screen) is refused and what is measured kept; with the
+port not open it says so; it is held to the board of the first fix the first way takes (a fix queued before the press, from a
+board followed then, pins nothing; another board followed later, the first silent 5 s, stops it: two boards' mounting errors
+are not one zero; each fix by the board it came from, kept with it in the receiver's queue); *Antenna right of centre* and
+*Invert roll* are taken at its start for both ways, and they or the zero changed under it (a settings reset) stop it, the
+zero then as set; a screen's change
+of those two or of the zero is refused while it is under way (`ApplyImplementGpsCommand`, any screen); its record goes to the vehicle profile in use when it started (`CalibrationRecord.Vehicle`,
+following a rename); a way refused at its first fix is kept too; the second way is not started after the 30 minutes;
+*Zero roll (on level ground)* waits while it is under way; and AgOpenWeb closed between the ways ends it with its record, before
+the calibration history stops (`ImplementGpsService.EndRollZeroTurn`, first in `WebBackend.StopServices`, on the host
+loop: the history's stop hands a later record only to a next backend, and a desktop's exit has none; an end the host loop
+had not begun when the stop's 2 s ran out never runs, as its record would be in no file, and one it had begun is waited
+for up to as long again, then the stop goes on, and a start queued behind it is refused; once the stop has ended it or gone
+on without it, nothing more of it is told, kept or recorded, not even the record of a zero whose telling was held
+up then (`CloseTurnRecords`: the gate each record is added under), as a tick queued behind a host loop held up would after the
+history stopped); each press marks the receiver's queue (`ImplementGpsReceiver.Queued`, the number of the last fix
+queued; each fix numbered and queued in one step) and only a fix queued after it is that way's, whatever time it carries, not even one heard in the press's own
+millisecond; another tool profile in use (loaded, renamed or saved under another name) stops it, as the two ways may be two
+implements; its record keeps the antenna height of its start; the settings it goes by changed are looked for on the 5 Hz look
+too, so a reset with no fix coming does not leave them refused until one comes; Implement GPS switched off stops it before the fixes still queued are
+taken, so they never end it with a zero kept (a stop never keeps one); a zero kept that can't be saved (the save's own answer, `IConfigurationService.TrySaveAppSettings`, or with
+no settings service) is told so and recorded all the same, in
+force until AgOpenWeb closes. The card drawn and
+its buttons pressed are run in node (`renderImplementGps`, the handlers). The zero kept goes into `Connections.ImplementGpsRollZero`, saved
+(`IConfigurationService`, injected), told as a toast (`ImplementGpsService.Notice`, joined to `ShowToast` in the wiring)
+and logged; every end with something measured is a calibration record (`CalibrationKinds.ImplementRollZero`: both ways'
+roll, sd, count and heading, the zero before and after, the ground's roll, the turn, the distances, a way refused so far;
+never the place). The button and its hint follow the step (`implGpsTurnTexts` in `js/network.js`); the step, the first
+way's roll and the seconds to go end the Status frame's tail (u8, f32, f32 after the job's two times; `transport.js` reads
+them only when the frame has them). *Zero roll (on level ground)* stays as it was. Tests: `ImplementRollTurnZeroTests`
+(Models), `ImplementRollTurnZeroServiceTests` (ViewModels), `ImplementRollTurnZeroFrameTests` (RemoteServer).
 
 **The implement board's WORK input** (30 Nov 2026): a trailed drill moves differently in work (wheels off the ground)
 and lifted (on its wheels), so a sensor on the drill is wired to the WORK input of its own board, which sends it with
