@@ -1209,7 +1209,7 @@ tool.length
   app      YouTurnCreationService.CreateTurnPath
   page     SceneProjector.BuildConfig -> Length
   page     SceneProjector.ConfigFingerprint
-  js       length: app-menu.js, card-pane.js, core.js, field-builder.js, fields.js, frame.js, hud-tools.js, map-draw.js, map-input.js, map-layers.js, network.js, osk.js, overlays.js, skia-setup.js, tracks.js, vt.js, web-cards.js; shown in cfg-controls.js, index.html
+  js       length: app-menu.js, card-pane.js, core.js, field-builder.js, fields.js, frame.js, hud-tools.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, skia-setup.js, tracks.js, vt.js, web-cards.js; shown in cfg-controls.js, index.html
   save     ToolProfileJsonService
 
 tool.lookAheadOff
@@ -1795,6 +1795,17 @@ uturn.extension
   report   DebugDumpService.BuildConfigSnapshot
   js       extension: used by no script; shown in index.html
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
+
+uturn.maxTurnLength
+  writes   GuidanceConfig.MaxTurnLength
+  app      PlannerInputsFromApp.Build
+  app      TurnSettings (initializer)
+  app      UTurnPlannerLink.KeyOf
+  page     SceneProjector.BuildConfig -> MaxTurnLength
+  page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot
+  js       maxTurnLength: used by no script; shown in index.html
+  save     ToolProfileJsonService, ToolProfileService
 
 uturn.radius
   writes   GuidanceConfig.UTurnRadius

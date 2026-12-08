@@ -2,6 +2,7 @@
 // Copyright (C) 2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+using AgOpenWeb.Models.Base;
 using AgOpenWeb.Services.YouTurn.Planner;
 
 namespace AgOpenWeb.Services.Tests.Planner;
@@ -112,5 +113,145 @@ public class PlannedTurnTests
             told++;
         }
         Assert.That(told, Is.GreaterThanOrEqualTo(2), "at least two ends without a turn, one after the other");
+    }
+
+    /// <summary>2.5: Max Turn Length is the operator's setting. A turn longer than it is not made, and the operator is
+    /// told the length the turn needs and the setting, so the setting is raised or the end driven by hand.</summary>
+    [Test]
+    public void A_turn_longer_than_the_operators_Max_Turn_Length_is_refused_naming_the_setting()
+    {
+        using var rig = new PlannedTurnRig(Case("Olival|AB 159 deg|6m-r6|soft|normal"), configure: c => c.Guidance.MaxTurnLength = 12);
+        Assert.That(rig.Planner!.Inputs.Settings.MaxTurnLength, Is.EqualTo(12), "the setting is the planner's");
+        var all = rig.Planner.Stretches(-6);
+        var start = all[^1];
+        rig.PutOn(-6, start.Entry(Along.WithTrack) + 5, Along.WithTrack);
+        Assert.That(rig.DriveUntil(r => r.YouTurn?.TurnPath is { Count: > 2 } || r.YouTurnNotice != null, 4000), Is.True);
+        Assert.That(rig.Notices.Select(n => n.Text), Has.Some.Contains("Max Turn Length is 12 m"),
+            () => $"notices: [{string.Join(" | ", rig.Notices.Select(n => n.Text))}]; turn path {rig.Last?.YouTurn?.TurnPath?.Count}, executing {rig.Last?.YouTurn?.IsExecuting}, notice now '{rig.Last?.YouTurnNotice}'");
+        Assert.That(rig.Last!.YouTurn?.TurnPath, Is.Null, "no turn made");
+    }
+
+    /// <summary>2.5c: AutoSteer engaged past where a stretch of the pass ends, the fence or an obstacle ahead (a move by
+    /// hand in the walks: on G13 past pass 70's last half metre, 2 m from the fence; on Tapada in the gap pass 92's
+    /// first stretch leaves at an obstacle, with the next stretch's turn planned 205 m on). No end was asked, so the
+    /// operator heard nothing and drove on. The end behind the tractor is told, once.</summary>
+    [TestCase("G13 tip|Curve wave|3m-r6|soft|alt1", 70, Along.AgainstTrack, false, "boundary")]
+    [TestCase("Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1", 92, Along.WithTrack, true, "obstacle")]
+    public void AutoSteer_engaged_past_the_end_of_a_stretch_is_told(string id, int pass, Along way, bool arrowLeft, string ahead)
+    {
+        using var rig = new PlannedTurnRig(Case(id));
+        var all = rig.Planner!.Stretches(pass);
+        var first = way == Along.WithTrack ? all[0] : all[^1];
+        rig.PutOn(pass, first.Entry(way) + (int)way * 1, way, arrowLeft);
+        Assert.That(rig.Planner.Locate(rig.Position, pass, way).Kind, Is.Not.EqualTo(PlaceKind.OnStretch), "the tractor starts past the stretch");
+        rig.DriveUntil(r => r.YouTurnNotice != null || rig.FenceDistance < 0, 40);
+        Assert.That(rig.Notices.Select(n => n.Text), Has.Some.Contains("past the end").And.Some.Contains(ahead),
+            () => $"notices: [{string.Join(" | ", rig.Notices.Select(n => n.Text))}]");
+        int told = rig.Notices.Count;
+        rig.DriveUntil(_ => false, 20);
+        Assert.That(rig.Notices, Has.Count.EqualTo(told), "told once");
+    }
+
+    /// <summary>2.6, from the corpus walk (G25's tip, 56 moves by hand with nothing said): on a curve a pass far
+    /// from the reference curve runs another way than the curve's nearest point (pass -28 at 187 degrees, the curve
+    /// 164 m away at 161). The tractor was taken as not aligned with the track, so on AutoSteer no end was asked
+    /// and nothing told: it drove out of the field. Each end is asked, or told, on such a pass too.</summary>
+    [TestCase("G25 tip|Curve wave|6m-r6|hard|normal", -28)]
+    [TestCase("G25 tip|Curve wave|6m-r6|hard|normal", -29)]
+    public void A_pass_running_another_way_than_the_reference_curve_is_planned(string id, int pass)
+    {
+        using var rig = new PlannedTurnRig(Case(id));
+        var first = rig.Planner!.Stretches(pass)[0];
+        rig.PutOn(pass, first.Entry(Along.WithTrack) + 1, Along.WithTrack);
+        rig.DriveUntil(r => r.YouTurn?.TurnPath is { Count: > 2 } || r.YouTurnNotice != null || rig.FenceDistance < 0, 400);
+        Assert.That(rig.Last!.YouTurn?.TurnPath is { Count: > 2 } || rig.Notices.Count > 0, Is.True,
+            () => $"neither a turn nor a word before the fence (fence distance {rig.FenceDistance:F1} m)");
+    }
+
+    /// <summary>2.6, from the corpus walk (G33 neck, the one drive-out with nothing said left after the pass's heading):
+    /// AutoSteer engaged on pass -8 (the guidance's pick where the walk put the tractor on pass -7's 3.5 m stretch),
+    /// before pass -8's first stretch, which lies beyond the neck: the pass leaves the field on the way. Taken as driving
+    /// in from the headland, and 20 to 23 degrees off the pass (out of the alignment tolerance), nothing was told. The
+    /// way the tractor goes on AutoSteer is enough: the operator is told the pass leaves the field ahead.</summary>
+    [Test]
+    public void A_pass_leaving_the_field_before_its_first_stretch_is_told()
+    {
+        using var rig = new PlannedTurnRig(Case("G33 neck|Curve wave|3m-r6|soft|snake"));
+        var on = rig.Planner!.Stretches(-7)[0];
+        rig.PutAt(-8, rig.Planner.PointOn(-7, on.Entry(Along.WithTrack) + 1, Along.WithTrack));
+        rig.DriveUntil(r => r.YouTurnNotice != null || rig.FenceDistance < 0, 200);
+        Assert.That(rig.Notices.Select(n => n.Text), Has.Some.Contains("leaves the field ahead"),
+            () => $"fence distance {rig.FenceDistance:F1} m, notices: [{string.Join(" | ", rig.Notices.Select(n => n.Text))}]");
+    }
+
+    /// <summary>2.6, from the corpus walk (Tapada da Casa and 32 more fields: the tractor drove onto an obstacle or out of
+    /// the field on AutoSteer): put a metre into a short stretch, the tractor was past its end before every turn from it
+    /// was asked. The end was settled there with "take over manually at the end of this pass", which was behind the
+    /// tractor, and an obstacle a few metres ahead. Past the end, in a gap the obstacle crosses, the operator is told
+    /// that the tractor is past the end, at the obstacle.</summary>
+    [Test]
+    public void An_end_settled_once_past_it_in_front_of_an_obstacle_says_so()
+    {
+        using var rig = new PlannedTurnRig(Case("Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|soft|skip1"));
+        var on = rig.Planner!.Stretches(92)[0];
+        Assume.That(on.EndAhead(Along.WithTrack).Cause, Is.EqualTo(EndCause.Obstacle));
+        rig.PutAt(92, rig.Planner.PointOn(92, on.Entry(Along.WithTrack) + 0.1, Along.WithTrack));
+        rig.DriveUntil(r => r.YouTurnNotice != null || rig.ObstacleDistance < 0, 200);
+        Assert.That(rig.ObstacleDistance, Is.GreaterThan(0), "told before the obstacle");
+        Assert.That(rig.Notices.Select(n => n.Text), Has.Some.Contains("past the end of this pass, at an obstacle"),
+            () => $"stretch {on.From:F1} to {on.To:F1}, obstacle distance {rig.ObstacleDistance:F1} m, notices: [{string.Join(" | ", rig.Notices.Select(n => n.Text))}]");
+    }
+
+    /// <summary>2.6, from the corpus walk (Quinta Torta, six drive-outs with nothing said): put on pass 60's 12 m
+    /// stretch at the bend, the guidance took pass 61, which has no stretch (it is only in the headland). Nothing was
+    /// asked or told, and the tractor drove out of the field on AutoSteer. A pass with no stretch is told, once.</summary>
+    [Test]
+    public void AutoSteer_on_a_pass_with_no_stretch_is_told()
+    {
+        using var rig = new PlannedTurnRig(Case("Quinta Torta|Curve|3m-r6|hard|normal"));
+        var on = rig.Planner!.Stretches(60)[0];
+        Assume.That(rig.Planner.Stretches(61), Is.Empty);
+        rig.PutAt(61, rig.Planner.PointOn(60, on.Entry(Along.AgainstTrack) - 1, Along.AgainstTrack));
+        rig.DriveUntil(r => r.YouTurnNotice != null || rig.FenceDistance < 0, 200);
+        Assert.That(rig.Notices.Select(n => n.Text), Has.Some.Contains("not in the field"),
+            () => $"fence distance {rig.FenceDistance:F1} m, notices: [{string.Join(" | ", rig.Notices.Select(n => n.Text))}]");
+        int told = rig.Notices.Count;
+        rig.DriveUntil(_ => false, 20);
+        Assert.That(rig.Notices, Has.Count.EqualTo(told), "told once");
+    }
+
+    /// <summary>The pass's heading is the planner's only where the planner has the pass: on AutoSteer forty passes
+    /// out beyond the last pass with ground in the field, where it has no line, the tick goes on (the track's
+    /// heading is taken).</summary>
+    [Test]
+    public void AutoSteer_on_a_pass_the_planner_has_no_line_for_goes_on()
+    {
+        using var rig = new PlannedTurnRig(Case("Baetas|1 Principal AB 8 deg|3m-r6|soft|normal"));
+        int last = rig.Planner!.PassRange!.Value.Highest;
+        var s = rig.Planner.Stretches(last)[0];
+        double mid = (s.From + s.To) / 2;
+        var a = rig.Planner.PointOn(last, mid, Along.WithTrack);
+        var b = rig.Planner.PointOn(last - 1, mid, Along.WithTrack);
+        var far = new Vec3(a.Easting + 40 * (a.Easting - b.Easting), a.Northing + 40 * (a.Northing - b.Northing), a.Heading);
+        rig.PutAt(last + 40, far);
+        rig.DriveUntil(_ => false, 20);
+        Assert.That(rig.CycleErrors, Is.Empty, () => string.Join("\n", rig.CycleErrors.Select(e => e.Message)));
+    }
+
+    /// <summary>2.5c: an end told with no turn, then AutoSteer off (the operator takes over: round an obstacle on
+    /// Quinta Torta in the walks) and on again: the end is asked again, and told again if there is still no turn.
+    /// Before, the end stayed told and the operator heard nothing on the way to it.</summary>
+    [Test]
+    public void An_end_told_is_told_again_after_AutoSteer_is_engaged_again()
+    {
+        using var rig = new PlannedTurnRig(Case("Olival|AB 159 deg|6m-r6|soft|normal"), configure: c => c.Guidance.MaxTurnLength = 12);
+        var start = rig.Planner!.Stretches(-6)[^1];
+        rig.PutOn(-6, start.Entry(Along.WithTrack) + 5, Along.WithTrack);
+        Assert.That(rig.DriveUntil(r => r.YouTurnNotice != null, 4000), Is.True, "told: no turn within Max Turn Length");
+        int told = rig.Notices.Count;
+        rig.PutOn(-6, start.Entry(Along.WithTrack) + 5, Along.WithTrack);
+        Assert.That(rig.DriveUntil(r => r.YouTurnNotice != null, 400), Is.True, "told again");
+        Assert.That(rig.Notices, Has.Count.EqualTo(told + 1));
+        Assert.That(rig.Last!.YouTurn?.TurnPath, Is.Null, "still no turn");
     }
 }

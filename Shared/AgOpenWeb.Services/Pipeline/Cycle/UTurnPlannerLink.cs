@@ -59,6 +59,12 @@ internal sealed class UTurnPlannerLink : IPlannerView
     /// <summary>The planner for this fix's inputs, once made.</summary>
     public ITurnPlanner? Planner => _service.Planner;
 
+    /// <summary>There is a field and a track to plan in (<see cref="TurnPlannerService.Inputs"/>).</summary>
+    public bool HasInputs => _service.Inputs != null;
+
+    /// <summary>Why no planner could be made for this fix's inputs (<see cref="TurnPlannerService.Failure"/>).</summary>
+    public string? Failure => _service.Failure;
+
     /// <summary>Where the tractor is on its pass this fix, and where its stretch ends ahead; null
     /// with no planner yet, no track to steer on, or during a turn.</summary>
     public Place? Here { get; private set; }
@@ -134,7 +140,7 @@ internal sealed class UTurnPlannerLink : IPlannerView
             track, track?.Points, track?.Points.Count ?? 0, track?.IsClosed ?? false, track?.NoPassOffset ?? false, nudge,
             workHeadland, workHeadland?.Count ?? 0,
             c.ActualToolWidth, c.Tool.Overlap, RigGeometry.Stamp(c.Vehicle, c.Tool), c.Tool.Width,
-            g.UTurnRadius, g.UTurnDistanceFromBoundary);
+            g.UTurnRadius, g.UTurnDistanceFromBoundary, g.MaxTurnLength);
     }
 
     // Everything the inputs are built from, compared by reference where the object is replaced when it changes.
@@ -144,5 +150,5 @@ internal sealed class UTurnPlannerLink : IPlannerView
         object? Track, object? TrackPoints, int TrackCount, bool TrackClosed, bool NoPassOffset, double Nudge,
         object? WorkHeadland, int WorkHeadlandCount,
         double ToolWidth, double Overlap, int RigStamp, double StoredToolWidth,
-        double Radius, double FromBoundary);
+        double Radius, double FromBoundary, double MaxTurnLength);
 }
