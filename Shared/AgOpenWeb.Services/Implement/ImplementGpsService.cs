@@ -250,13 +250,16 @@ public sealed class ImplementGpsService : IDisposable
     /// loop published, or, when it has not published again for <see cref="ImplementSectionHeading.StaleMs"/> (held up),
     /// what the control tick places now as it eases the sections back to the model's (<see cref="ImplementSectionHeading.PlacedRad"/>):
     /// not following, and its turn and how far across that puts the working centre (Sourcery on fork #654: the last
-    /// offset the host loop published was shown while the tick moved the sections). Allocates only then.</summary>
+    /// offset the host loop published was shown while the tick moved the sections); likewise whenever the option is not in
+    /// use, as the tick then eases back to the model by itself, with no tractor fix too (Sourcery on fork #654).
+    /// Allocates only then.</summary>
     /// <remarks>When stale, whether the option is <i>On</i> is read from the settings as they are then, as the host loop
     /// would publish it (the option or the tool's type changed meanwhile: Sourcery on fork #654).</remarks>
     public ImplementSectionsView SectionsViewAt(long nowMs)
     {
         var v = _sectionsView;
-        if (!v.IsStaleAt(nowMs) || _sectionHeading == null) return v;
+        // not in use, the tick eases back to the model by itself, with no tractor fix too: told as it places them
+        if (_sectionHeading == null || !v.IsStaleAt(nowMs) && v.On) return v;
         double placedDeg = _sectionHeading.PlacedRad * 180.0 / Math.PI;
         return v.AsPlaced(SectionsOn(), placedDeg, SectionsAcrossM(_configStore.Tool, placedDeg, WorkSideShift));
     }
@@ -541,6 +544,28 @@ public sealed class ImplementGpsService : IDisposable
         ForgetSections();
     }
 
+    // GPS cycles left out in a row for another plane than the field's (OnCycle), counted for the log
+    private int _cyclesLeftOut;
+    // Left out in a row for this many (5 s of fixes at 10 Hz), it is no field changing while a cycle ran: told as a fault
+    public const int CyclesLeftOutWarnAt = 50;
+
+    /// <summary>A GPS cycle of another plane than the field's left out, said in the log (Sourcery on fork #654: nothing
+    /// said it, and a caller that gave no plane would have seen the implement's GPS stop without a word). The first of a
+    /// run and its end are information (a field changed while a cycle ran: one or two cycles); a run of
+    /// <see cref="CyclesLeftOutWarnAt"/> is a warning, as every cycle is then left out: the GPS cycle's result names the
+    /// plane its metres are in (<see cref="GpsCycleResult.Plane"/>, set by the pipeline from the plane it ran in).</summary>
+    private void LeaveCycleOut(GpsCycleResult result)
+    {
+        _cyclesLeftOut++;
+        if (_cyclesLeftOut == 1)
+            _logger.LogInformation("[ImplementGps] A GPS cycle of another plane than the field's left out ({Which})",
+                result.Plane == null ? "it names none" : _plane == null ? "the implement GPS has none yet" : "another field's");
+        else if (_cyclesLeftOut == CyclesLeftOutWarnAt)
+            _logger.LogWarning("[ImplementGps] {Count} GPS cycles in a row left out: they name {Which} than the field's, and "
+                + "nothing of the implement's GPS is paired, solved or followed until one names the field's",
+                _cyclesLeftOut, result.Plane == null ? "no plane" : "another plane");
+    }
+
     /// <summary>Each tractor fix: kept for the implement's fixes of the same instant, then those solved. Nothing with
     /// the listener off.</summary>
     /// <remarks>A fix the fix checks turn down is kept too, when it has a position: the checks turn a fix down when its
@@ -556,7 +581,17 @@ public sealed class ImplementGpsService : IDisposable
         // solved in the new plane, and the sections followed that pose (Sourcery on fork #654). Left out whole: the next
         // fix is the new plane's. A result that names no plane is in no plane's metres (a cycle with none yet), and is
         // left out too once the service has one, and taken only while neither has (Sourcery's next review).
-        if (!ReferenceEquals(result.Plane, _plane)) return;
+        if (!ReferenceEquals(result.Plane, _plane))
+        {
+            LeaveCycleOut(result);
+            return;
+        }
+        if (_cyclesLeftOut > 0)
+        {
+            _logger.LogInformation("[ImplementGps] {Count} GPS cycle(s) of another plane than the field's were left out",
+                _cyclesLeftOut);
+            _cyclesLeftOut = 0;
+        }
         var pass = PassOf(result);
         // Another implement is seen before this fix is kept or anything is drained, as the 5 Hz look does: the tractor's
         // fixes kept for pairing are the last profile's model, and looked at after the drain, its implement fixes were
@@ -810,9 +845,14 @@ public sealed class ImplementGpsService : IDisposable
     /// Implement GPS on and a trailing tool: with a tool that is not trailed the option is not in use, and Network IO
     /// said no fix of both receivers RTK fixed was found (Sourcery on fork #654; the card's pose line says why there is
     /// no pose).</summary>
+    /// <remarks>Not in use (the option or Implement GPS off, a tool not trailed), the tick is handed the model's place, 0,
+    /// and eases back to it itself by its 3 degrees a metre as the pin goes on, with a tractor fix coming or none
+    /// (<see cref="RefreshSectionsView"/>): the last turn handed was kept until it went stale, 2 s, with the option off and
+    /// no tractor fix to step the follower (Sourcery on fork #654). The follower's own turn still eases back fix by fix,
+    /// for a switch back on: the tick eases from where it is to that, never a step.</remarks>
     private void PublishSections(long now)
     {
-        _sectionHeading!.Set(_sections.DiffDeg * Math.PI / 180.0, now);
+        _sectionHeading!.Set(SectionsOn() ? _sections.DiffDeg * Math.PI / 180.0 : 0, now);
         PublishSectionsView(now);
     }
 
@@ -876,12 +916,14 @@ public sealed class ImplementGpsService : IDisposable
 
     // The 5 Hz look: the view published again when what it says of the option is not so any more, with no tractor fix
     // coming to do it (the receiver silent, GPS lost): the option or Implement GPS switched off, the tool's type changed.
+    // Not in use, the tick is handed the model's place at once (PublishSections), so it eases back from this look on.
     private void RefreshSectionsView(long now)
     {
         if (_sectionHeading == null) return;
         var v = _sectionsView;
         bool on = SectionsOn();
-        if (v.On != on || v.Following && !on || v.Why != SectionsWhyNow(on, v.Following)) PublishSectionsView(now);
+        if (!on && _sectionHeading.DiffRadAt(now) != 0) PublishSections(now);
+        else if (v.On != on || v.Following && !on || v.Why != SectionsWhyNow(on, v.Following)) PublishSectionsView(now);
     }
 
     /// <summary>Where the sections' middle goes against the model's when turned about the pin by
