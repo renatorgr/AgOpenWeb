@@ -276,6 +276,17 @@ public interface IAutoSteerService
     DateTime LastSteerDataUtc => DateTime.MinValue;
 
     /// <summary>
+    /// <see cref="LastSteerData"/> and <see cref="LastSteerDataUtc"/> read as one: the PGN 253 and the time it
+    /// came, also as <see cref="System.Diagnostics.Stopwatch.GetTimestamp"/> when it came off its socket
+    /// (<c>ReceivedTicks</c>, <see cref="long.MinValue"/> before the first). The steer wizard's left / right check
+    /// counts each PGN 253 once by its time (fork): the two read one after the other could pair one reading's PWM
+    /// with the next one's time. It judges a reading's age by <c>ReceivedTicks</c>, which never goes back: by the
+    /// time of day, a clock set back made an old reading look just come (Sourcery on fork #652). No default made
+    /// of the two (Sourcery on fork #652): an implementation gives them as one, from what it wrote as one.
+    /// </summary>
+    (SteerModuleData Data, DateTime Utc, long ReceivedTicks) LastSteerReading { get; }
+
+    /// <summary>
     /// Latest sensor data from module (PGN 250).
     /// Contains pressure/current sensor reading.
     /// </summary>

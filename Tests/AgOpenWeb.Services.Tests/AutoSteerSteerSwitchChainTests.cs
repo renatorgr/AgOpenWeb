@@ -151,4 +151,77 @@ public class AutoSteerSteerSwitchChainTests
             "Angle/PWM-only updates must not fire StateUpdated " +
             "(GPS-receive path handles per-cycle notifications)");
     }
+
+    [Test]
+    public void A_pgn253_handed_over_after_a_later_one_is_not_kept_as_the_last()
+    {
+        // Each socket has a receive loop of its own, so a PGN 253 can be handed over after one that came off
+        // another socket later. Kept, the older reading replaced the newer one and was given the later time, and
+        // the steer wizard's left / right check counted it as fresh (Sourcery on fork #652).
+        long earlier = System.Diagnostics.Stopwatch.GetTimestamp() - System.Diagnostics.Stopwatch.Frequency; // 1 s ago
+        long later = earlier + System.Diagnostics.Stopwatch.Frequency / 20; // 50 ms after it
+        Receive(BuildPgn253(500, steerSwitch: true, workSwitchActive: false, pwm: 80), later);
+        var (keptData, keptAt, keptTicks) = _service.LastSteerReading;
+
+        Receive(BuildPgn253(100, steerSwitch: true, workSwitchActive: false, pwm: 40), earlier);
+
+        var (data, at, ticks) = _service.LastSteerReading;
+        Assert.Multiple(() =>
+        {
+            Assert.That(data.PwmDisplay, Is.EqualTo(80), "the one that came last is kept");
+            Assert.That(data.ActualSteerAngle, Is.EqualTo(5.0).Within(0.01));
+            Assert.That(at, Is.EqualTo(keptAt), "with its own time");
+            Assert.That((keptTicks, ticks), Is.EqualTo((later, later)), "and the stamp it came off its socket with");
+            Assert.That(keptData.PwmDisplay, Is.EqualTo(80));
+        });
+
+        // One that came after it is kept, with the time it came off its socket, not the time it was handled.
+        // Handled 200 ms after it came: by the time it was handled, its time would be 200 ms later than that.
+        long cameAt = System.Diagnostics.Stopwatch.GetTimestamp() - System.Diagnostics.Stopwatch.Frequency / 5;
+        Receive(BuildPgn253(700, steerSwitch: true, workSwitchActive: false, pwm: 90), cameAt);
+        DateTime handled = DateTime.UtcNow;
+        (data, at, ticks) = _service.LastSteerReading;
+        Assert.Multiple(() =>
+        {
+            Assert.That(data.PwmDisplay, Is.EqualTo(90));
+            Assert.That(ticks, Is.EqualTo(cameAt), "its stamp is the one it came off its socket with");
+            Assert.That(at, Is.EqualTo(handled.AddMilliseconds(-200)).Within(TimeSpan.FromMilliseconds(50)),
+                "its time is when it came off its socket");
+        });
+    }
+
+    [Test]
+    public void A_pgn253_that_came_before_the_one_kept_changes_nothing()
+    {
+        // Dropped as the last reading but still written into the vehicle state, told to the screens and
+        // judged by the runaway detector, an older reading's switches and wheel angle went over the newer
+        // one's (Sourcery on fork #652). It is dropped whole: here its steer switch differs from the one kept,
+        // which was told to the screens at once.
+        long earlier = System.Diagnostics.Stopwatch.GetTimestamp();
+        long later = earlier + System.Diagnostics.Stopwatch.Frequency / 20; // 50 ms after it
+        Receive(BuildPgn253(500, steerSwitch: true, workSwitchActive: false, pwm: 80), later);
+        int told = 0;
+        _service.StateUpdated += (_, _) => told++;
+
+        Receive(BuildPgn253(100, steerSwitch: false, workSwitchActive: true, pwm: 40), earlier);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(told, Is.EqualTo(0), "the older reading's switches are not told");
+            Assert.That(_service.LastSteerData.SteerSwitchActive, Is.True);
+            Assert.That(_service.LastSteerData.ActualSteerAngle, Is.EqualTo(5.0).Within(0.01));
+            // Nor written into the vehicle state: its wheel angle and switches are the later one's.
+            var (angle, steerSwitch, workSwitch) = _service.StateFromModule;
+            Assert.That(angle, Is.EqualTo(5.0).Within(0.01), "the vehicle state's wheel angle is the later one's");
+            Assert.That((steerSwitch, workSwitch), Is.EqualTo((true, false)), "and its switches");
+        });
+
+        // A later one with the switch off is a change from the one kept, and is told.
+        Receive(BuildPgn253(100, steerSwitch: false, workSwitchActive: false, pwm: 40), later + 1);
+        Assert.That(told, Is.EqualTo(1));
+    }
+
+    private void Receive(byte[] packet, long receivedTicks) =>
+        _udp.DataReceived += Raise.Event<EventHandler<UdpDataReceivedEventArgs>>(
+            _udp, new UdpDataReceivedEventArgs { Data = packet, PGN = 0xFD, ReceivedTicks = receivedTicks });
 }
