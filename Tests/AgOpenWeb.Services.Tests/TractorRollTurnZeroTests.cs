@@ -10,6 +10,7 @@ using AgOpenWeb.Services.AutoSteer;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
 using AgOpenWeb.ViewModels.Wizards.SteerWizard;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
@@ -59,10 +60,10 @@ public class TractorRollTurnZeroTests
         Build(new InlineUiDispatcher());
     }
 
-    private void Build(IUiDispatcher host)
+    private void Build(IUiDispatcher host, ILogger<TractorRollTurnZeroService>? logger = null)
     {
         _service = new TractorRollTurnZeroService(_gps, _store, host, new OneTimerFactory(_timer),
-            NullLogger<TractorRollTurnZeroService>.Instance) { NowMs = () => _now };
+            logger ?? NullLogger<TractorRollTurnZeroService>.Instance) { NowMs = () => _now };
         _service.Start();
         var config = Substitute.For<IConfigurationService>();
         config.Store.Returns(_store);
@@ -97,11 +98,11 @@ public class TractorRollTurnZeroTests
 
     // The tractor standing: fixes at 10 Hz for 10 s and a tenth, heard as the GPS service raises them.
     private void Stand(double sentRoll, double headingDeg, double e = 0, double n = 0, int fixes = 101,
-        Func<int, GpsData, GpsData>? spoil = null)
+        Func<int, GpsData, GpsData>? spoil = null, double noise = 0.04)
     {
         for (int i = 0; i < fixes; i++)
         {
-            var fix = Fix(e, n, headingDeg, sentRoll + 0.04 * Math.Sin(i * 1.7));
+            var fix = Fix(e, n, headingDeg, sentRoll + noise * Math.Sin(i * 1.7));
             if (spoil != null) fix = spoil(i, fix);
             _gps.GpsDataUpdated += Raise.Event<EventHandler<GpsData>>(_gps, fix);
             _now += 100;
@@ -304,6 +305,145 @@ public class TractorRollTurnZeroTests
             Assert.That(_step.TestResult, Does.Contain("closing"));
             Assert.That(_store.Calibrations.Records, Has.Count.EqualTo(records));
         });
+    }
+
+    // After Sourcery's review of fork #656: the run's last fix finds its zero on the receive thread, and the host loop
+    // tells it after.
+
+    // The first way measured and the tractor turned round, the second way's fixes heard, and its zero not told yet.
+    private HeldDispatcher FoundNotTold()
+    {
+        var held = new HeldDispatcher();
+        _step.IsActive = false;
+        _service.Stop(TimeSpan.Zero);
+        Build(held);
+        Press("TurnRoundStart");
+        Stand(Ground + Mount, 95);
+        held.RunAll();
+        Press("TurnRoundSecond");
+        Stand(-Ground + Mount, 275);
+        Assert.That(held.Waiting, Is.GreaterThan(0), "the end found, not told yet");
+        return held;
+    }
+
+    [Test]
+    public void A_zero_found_and_told_after_another_vehicle_profile_was_loaded_is_not_kept()
+    {
+        var held = FoundNotTold();
+        CalibrationRecord? rec = null;   // filed under the Maxxum, not kept in the Puma's history shown
+        _store.Calibrations.Recorded += r => rec = r;
+        _store.ActiveVehicleProfileName = "Puma 180";
+        held.RunAll();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_store.Ahrs.RollZero, Is.EqualTo(-0.4), "the zero as it was: the Puma's is not the Maxxum's");
+            Assert.That(_step.RollZero, Is.EqualTo(-0.4));
+            Assert.That(_step.TestResult, Does.Contain("stopped").And.Contain("another vehicle profile is in use (Puma 180)"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
+            Assert.That(rec.Vehicle, Is.EqualTo("Maxxum 135"));
+            Assert.That(rec.Values["zeroDeg"], Is.EqualTo(Mount).Within(0.02), "what it measured, recorded all the same");
+        });
+    }
+
+    [Test]
+    public void A_zero_found_and_told_after_the_zero_was_changed_is_not_kept()
+    {
+        var held = FoundNotTold();
+        _store.Ahrs.RollZero = 0.7;   // a settings reset, another screen
+        held.RunAll();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_store.Ahrs.RollZero, Is.EqualTo(0.7));
+            Assert.That(_step.TestResult, Does.Contain("Invert roll or the roll zero was changed"));
+        });
+    }
+
+    [Test]
+    public void Zero_Roll_pressed_before_a_zero_found_is_told_tells_it_first_and_takes_no_roll()
+    {
+        FoundNotTold();
+        Assert.That(_service.UnderWay, Is.True, "what it came to waits: still under way for Zero Roll");
+        _step.HasLiveData = true;
+        _step.LiveRoll = 3;
+        Press("ZeroRoll");
+        Assert.Multiple(() =>
+        {
+            Assert.That(_store.Ahrs.RollZero, Is.EqualTo(Mount).Within(0.02), "the zero by turning round, not 3° more");
+            Assert.That(_step.TestResult, Does.Contain("kept"));
+            Assert.That(_service.UnderWay, Is.False);
+        });
+    }
+
+    [Test]
+    public void A_zero_the_same_as_the_one_before_still_counts_as_done()
+    {
+        // numbers a double holds exactly, with no noise: the mean of the two ways is 1.0, the zero already in use
+        _store.Ahrs.RollZero = 1.0;
+        _step.IsActive = false;
+        _step.IsActive = true;
+        Assert.That(_step.RollZero, Is.EqualTo(1.0));
+        Press("TurnRoundStart");
+        Stand(3.5, 95, noise: 0);
+        Press("TurnRoundSecond");
+        Stand(-1.5, 275, noise: 0);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_store.Calibrations.Latest(CalibrationKinds.RollZeroTurned)!.Values["zeroDeg"], Is.EqualTo(1.0));
+            Assert.That(_step.TestResult, Does.Contain("kept"));
+            Assert.That(_step.ZeroDone, Is.True, "the Finish page counts it");
+        });
+    }
+
+    [Test]
+    public void A_stop_whose_end_the_host_loop_never_began_records_nothing_after_it_and_logs_what_was_measured()
+    {
+        var host = new StuckDispatcher();
+        var log = new Lines();
+        _step.IsActive = false;
+        _service.Stop(TimeSpan.Zero);
+        Build(host, log);
+        Press("TurnRoundStart");
+        Stand(Ground + Mount, 95);
+        int records = _store.Calibrations.Records.Count;
+
+        host.Access = false;   // the stop, from another thread, with the host loop held up
+        _service.Stop(TimeSpan.FromMilliseconds(20));
+        host.Access = true;
+        host.RunAll();         // the host loop free again: the end it was handed comes after the stop went on
+        Assert.Multiple(() =>
+        {
+            Assert.That(_store.Calibrations.Records, Has.Count.EqualTo(records), "nothing after the history stopped");
+            Assert.That(_store.Ahrs.RollZero, Is.EqualTo(-0.4));
+            Assert.That(log.All, Has.Some.Contains("not ended within").And.Contains($"first way {(Ground + Mount).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}"));
+        });
+    }
+
+    // A host loop that is not this thread while Access is off; what it is handed waits until run.
+    private sealed class StuckDispatcher : IUiDispatcher
+    {
+        private readonly Queue<Action> _waiting = new();
+        public bool Access { get; set; } = true;
+        public bool CheckAccess() => Access;
+        public void Post(Action action, UiDispatcherPriority priority = UiDispatcherPriority.Default) => _waiting.Enqueue(action);
+        public Task InvokeAsync(Action action, UiDispatcherPriority priority = UiDispatcherPriority.Default)
+        {
+            var done = new TaskCompletionSource();
+            _waiting.Enqueue(() => { action(); done.SetResult(); });
+            return done.Task;
+        }
+        public void RunAll()
+        {
+            while (_waiting.TryDequeue(out var a)) a();
+        }
+    }
+
+    private sealed class Lines : ILogger<TractorRollTurnZeroService>
+    {
+        public List<string> All { get; } = new();
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) => All.Add(formatter(state, exception));
     }
 
     // The host loop's posts held until run, as when it is busy; the commands still run on it (CheckAccess).

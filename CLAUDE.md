@@ -542,8 +542,18 @@ antenna's place or the dual offset changed under it stop it. The wizard gets the
 (`CalibrationKinds.RollZeroTurned`, never the place). The Wizard frame ends with it on that step only
 (`WizardRollTurnDto`: a byte 1, step, first way, seconds, checks, off round, across, along; the closed flag is the last
 byte of any other frame), the page draws the box with the implement card's `drawRollTurnBox` (`wzRenderRollTurn` in
-`js/wizards.js`). Tests: `ImplementRollTurnZeroTests` (Models: the tractor's spot), `TractorRollTurnZeroTests` (Services:
-through the step), `TractorRollTurnFrameTests` (RemoteServer: the frame, `transport.js`, the box in node).
+`js/wizards.js`). After Sourcery's review of fork #656 (8 Dec 2026): a zero found by the last fix (receive thread) and told
+on the host loop after another vehicle profile, *Invert roll*, the zero or the antenna's place changed is not kept (it
+ends as stopped, recorded); until it is told the run is under way, and the step's *Zero Roll* tells what waits first
+(`Deliver`), so it is never put over a zero pressed after it; the zero kept and its record go in together under the gate
+the stop closes, and a stop whose end the host loop had not begun leaves the run with what it measured in the log (one
+begun is waited for again, as the implement's); a zero the same as the one before still counts as done; the IMU's roll is
+kept as sent and calibrated as each fix is published (`AutoSteerService.FixRoll`: calibrated as it came, a fix within a
+second of a settings change carried the old settings' roll); a `$PAOGI` roll field that does not read is no roll (it was a
+roll of 0), and the tools' parser (`NmeaParserServiceFast.ParseSpan`) gives the sentence's roll and `RollRead` too. Tests:
+`ImplementRollTurnZeroTests` (Models: the tractor's spot), `TractorRollTurnZeroTests` (Services: through the step),
+`ImuRollTests` (the roll a fix carries, read or not), `TractorRollTurnFrameTests` (RemoteServer: the frame, `transport.js`,
+the box and the page's `renderWizard` in node).
 
 **The implement board's WORK input** (30 Nov 2026): a trailed drill moves differently in work (wheels off the ground)
 and lifted (on its wheels), so a sensor on the drill is wired to the WORK input of its own board, which sends it with

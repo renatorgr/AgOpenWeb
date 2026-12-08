@@ -383,9 +383,12 @@ public class AutoSteerService : IAutoSteerService
         get { lock (_steerDataLock) return (_state.ActualSteerAngle, _state.SteerSwitchActive, _state.WorkSwitchActive); }
     }
 
-    // Roll from the steer module's IMU (PGN 253) or an external IMU (PGN 211), calibrated
-    // (invert, zero), for fixes whose GPS sentence carries no roll: AgOpenGPS ahrs.imuRoll
-    // (#353). Written on the UDP receive thread, read where a fix is published.
+    // Roll from the steer module's IMU (PGN 253) or an external IMU (PGN 211), for fixes whose
+    // GPS sentence carries no roll: AgOpenGPS ahrs.imuRoll (#353). Written on the UDP receive
+    // thread, read where a fix is published. Kept as sent and calibrated (invert, zero) as each
+    // fix is published, with the settings in use then (fork, Sourcery on fork #656): calibrated
+    // as it came, a fix within a second of Invert roll or Roll zero changed carried the roll of
+    // the settings before, and the roll zero by turning round took it back with the new ones.
     private double _imuRoll;
     private const long NoImuRoll = long.MinValue / 2; // "never", without overflow below (roll and heading)
     private long _imuRollAtMs = NoImuRoll;
@@ -399,12 +402,14 @@ public class AutoSteerService : IAutoSteerService
         read = true;
         if (_state.RollValid) return _state.Roll;
         read = Environment.TickCount64 - Volatile.Read(ref _imuRollAtMs) <= ImuRollStaleMs;
-        return read ? Volatile.Read(ref _imuRoll) : 0;
+        if (!read) return 0;
+        double roll = Volatile.Read(ref _imuRoll);
+        NmeaParserServiceFast.ApplyAhrsRollCalibration(ref roll, _configStore);
+        return roll;
     }
 
     private void SetImuRoll(double rawRoll)
     {
-        NmeaParserServiceFast.ApplyAhrsRollCalibration(ref rawRoll, _configStore);
         Volatile.Write(ref _imuRoll, rawRoll);
         Volatile.Write(ref _imuRollAtMs, Environment.TickCount64);
     }

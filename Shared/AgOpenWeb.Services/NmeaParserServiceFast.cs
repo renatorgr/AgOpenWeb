@@ -142,6 +142,9 @@ public class NmeaParserServiceFast
             Hdop = state.Hdop,
             DifferentialAge = state.DifferentialAge,
             HasDualHeading = state.HasDualHeading,
+            // the sentence's own roll, calibrated, as the pipeline's fix carries it (fork, Sourcery on fork #656)
+            ImuRoll = state.RollValid ? state.Roll : 0,
+            RollRead = state.RollValid,
             SentenceType = state.SentenceType,
             Timestamp = DateTime.UtcNow
         };
@@ -425,9 +428,9 @@ public class NmeaParserServiceFast
         state.ImuHeading = 0;
         state.ImuValid = false;
 
-        if (rollField.Length > 0)
+        // a roll field that does not read is no roll (fork, Sourcery on fork #656): it was taken as a roll of 0
+        if (rollField.Length > 0 && Utf8Parser.TryParse(rollField, out state.Roll, out _))
         {
-            Utf8Parser.TryParse(rollField, out state.Roll, out _);
             ApplyAhrsRollCalibration(ref state.Roll, configStore);
             state.RollValid = true;
         }

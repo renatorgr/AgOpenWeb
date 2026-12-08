@@ -149,7 +149,10 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
     {
         if (e.News.End == RollTurnEnd.Kept)
         {
-            RollZero = e.News.ZeroDeg;
+            // a zero the same as the one before is still this step's zero done (the Finish page's tests run): set to the
+            // same value, the property says nothing and the step did not count it (Sourcery on fork #656)
+            if (RollZero == e.News.ZeroDeg) OnPropertyChanged(nameof(RollZero));
+            else RollZero = e.News.ZeroDeg;
             _zeroPending = true;   // the next Zero Roll waits for the gauge to read the new zero
             _zeroSentUtc = Clock();
         }
@@ -159,6 +162,8 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
     private void ZeroRoll()
     {
         var now = Clock();
+        // a zero by turning round found by its last fix and not yet told is told first, as the operator's last word
+        if (RollTurn?.Deliver() == true) return;
         // its end would put its own zero over this one
         if (RollTurn?.UnderWay == true)
         {

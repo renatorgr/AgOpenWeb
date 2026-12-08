@@ -125,10 +125,22 @@ public sealed class TractorRollTurnZeroService
     /// <summary>What the Roll step shows (any thread).</summary>
     public TractorRollTurnView View => Volatile.Read(ref _view);
 
-    /// <summary>A run is under way (any thread): the step's <i>Zero Roll</i> waits.</summary>
+    /// <summary>A run is under way, or what it came to waits to be told (any thread): the step's <i>Zero Roll</i> waits.
+    /// A run's last fix ends it on the receive thread and its zero is told on the host loop after; until then it is
+    /// under way, or a Zero Roll pressed between the two was put over by the zero told (Sourcery on fork #656).</summary>
     public bool UnderWay
     {
-        get { lock (_gate) return _rule.Step != RollTurnStep.Idle; }
+        get { lock (_gate) return _rule.Step != RollTurnStep.Idle || _news.Count > 0; }
+    }
+
+    /// <summary>Tells what waits now (host loop), as every command does first: the step's <i>Zero Roll</i> calls it before
+    /// it looks at <see cref="UnderWay"/>. True when something was told.</summary>
+    public bool Deliver()
+    {
+        OwnerThread.Assert(_host, "The tractor's roll zero by turning round");
+        bool told = TellWaiting();
+        if (told) PublishView(NowMs());
+        return told;
     }
 
     /// <summary>Follows the tractor's GPS and starts the 5 Hz look (<c>WebBackend.StartServices</c>).</summary>
@@ -142,15 +154,20 @@ public sealed class TractorRollTurnZeroService
 
     /// <summary>The backend going (<c>WebBackend.StopServices</c>, before the calibration history stops, from any thread):
     /// a run under way ends as stopped with its record, on the host loop, waited for up to <paramref name="wait"/>; after
-    /// that nothing more is told or recorded, so no record comes after the history stopped.</summary>
+    /// that nothing more is told or recorded, so no record comes after the history stopped (it would go to a next backend,
+    /// and a desktop's exit has none). An end the host loop had not begun when the wait ran out never runs; one it had
+    /// begun is waited for up to as long again, so its record goes in before the history stops (Sourcery on fork #656, as
+    /// the implement's, <c>ImplementGpsService.EndRollZeroTurn</c>). A run left so keeps the zero as it was; what it had
+    /// measured is in the log.</summary>
     public void Stop(TimeSpan wait)
     {
         if (!_started) return;
         _started = false;
         _gps.GpsDataUpdated -= OnGpsData;
+        int claim = 0;   // 1: the end runs, 2: the stop went on without it (whichever comes first)
         void End()
         {
-            if (Closed) return;
+            if (Interlocked.CompareExchange(ref claim, 1, 0) != 0 || Closed) return;
             CancelRun("AgOpenWeb closed");
             _watching = false;
             _timer.Stop();
@@ -159,15 +176,39 @@ public sealed class TractorRollTurnZeroService
         if (_host.CheckAccess()) { End(); return; }
         try
         {
-            if (_host.InvokeAsync(End).Wait(wait)) return;
-            _logger.LogWarning("[Steer wizard] The roll zero by turning round was not ended within {S} s of the stop: no record",
-                wait.TotalSeconds);
+            var end = _host.InvokeAsync(End);
+            if (end.Wait(wait)) return;
+            if (Interlocked.CompareExchange(ref claim, 2, 0) == 0)
+            {
+                CloseLeft($"was not ended within {wait.TotalSeconds:F0} s of the stop: left with no record");
+                return;
+            }
+            // it began just as the wait ran out: waited for up to as long again; bounded, so the backend's stop goes on
+            if (end.Wait(wait)) return;
+            CloseLeft($"began to end at the stop and had not ended {wait.TotalSeconds:F0} s later: its record may be in no file");
         }
         catch (AggregateException ex)
         {   // the host loop gone: the backend's stop goes on
             _logger.LogWarning(ex.InnerException, "[Steer wizard] The roll zero by turning round was not ended at the stop");
+            CloseLeft("was not ended at the stop");
         }
-        Close();
+    }
+
+    // The stop going on without the end (any thread): nothing more is told or recorded, and what was measured goes to the
+    // log (Renato's rule: a value thrown away is measured again).
+    private void CloseLeft(string what)
+    {
+        RollTurnWay? first;
+        RollTurnStep step;
+        lock (_gate)
+        {
+            _closed = true;
+            first = _rule.First;
+            step = _rule.Step;
+        }
+        _logger.LogWarning("[Steer wizard] The roll zero by turning round {What} ({Step}; first way {R}° as sent, sd {Sd}°, {N} fixes, heading {H}°)",
+            what, step, F(first?.RollDeg ?? double.NaN, 2), F(first?.SdDeg ?? double.NaN, 3), first?.Count ?? 0,
+            F(first?.HeadingDeg ?? double.NaN, 1));
     }
 
     private bool Closed
@@ -313,18 +354,20 @@ public sealed class TractorRollTurnZeroService
     private bool StopIfSettingsChanged()
     {
         if (_run is not { } run) return false;
-        var now = Current();
-        string? why = !string.Equals(now.Vehicle, run.Vehicle, StringComparison.Ordinal)
-                ? $"another vehicle profile is in use ({(now.Vehicle.Length > 0 ? now.Vehicle : "none")})"
-            : now.ZeroBefore != run.ZeroBefore || now.Invert != run.Invert ? "Invert roll or the roll zero was changed"
-            : now.AheadM != run.AheadM || now.RightM != run.RightM || now.DualOffsetDeg != run.DualOffsetDeg
-                ? "the antenna's place or the dual heading offset was changed"
-            : null;
-        if (why == null) return false;
+        if (Changed(run, Current()) is not { } why) return false;
         if (_rule.Cancel() is { } news) _news.Enqueue((news, run, why));
         _run = null;
         return true;
     }
+
+    // What changed from the run's settings to the ones in use, in words; null when nothing did.
+    private static string? Changed(Run run, Run now) =>
+        !string.Equals(now.Vehicle, run.Vehicle, StringComparison.Ordinal)
+            ? $"another vehicle profile is in use ({(now.Vehicle.Length > 0 ? now.Vehicle : "none")})"
+        : now.ZeroBefore != run.ZeroBefore || now.Invert != run.Invert ? "Invert roll or the roll zero was changed"
+        : now.AheadM != run.AheadM || now.RightM != run.RightM || now.DualOffsetDeg != run.DualOffsetDeg
+            ? "the antenna's place or the dual heading offset was changed"
+        : null;
 
     private Run Current()
     {
@@ -355,18 +398,20 @@ public sealed class TractorRollTurnZeroService
         });
     }
 
-    // What waits, told in the order it was found (host loop).
-    private void TellWaiting()
+    // What waits, told in the order it was found (host loop); true when something was.
+    private bool TellWaiting()
     {
         OwnerThread.Assert(_host, "The tractor's roll zero by turning round");
+        bool told = false;
         while (true)
         {
             (RollTurnNews News, Run Run, string? StoppedBy) item;
             lock (_gate)
             {
-                if (_closed || !_news.TryDequeue(out item)) return;
+                if (_closed || !_news.TryDequeue(out item)) return told;
             }
             Tell(item.News, item.Run, item.StoppedBy);
+            told = true;
         }
     }
 
@@ -377,6 +422,13 @@ public sealed class TractorRollTurnZeroService
     // history given every value measured (Renato's rule: a value thrown away is measured again). Host loop.
     private void Tell(RollTurnNews n, Run run, string? stoppedBy)
     {
+        // A zero found by a run's last fix is told here after: a profile loaded, Invert roll or the zero changed between
+        // the two, it was worked out with settings no longer in use, and is not kept (Sourcery on fork #656).
+        if (n.End == RollTurnEnd.Kept && Changed(run, Current()) is { } changed)
+        {
+            n = n with { End = RollTurnEnd.Cancelled };
+            stoppedBy = changed;
+        }
         string say, outcome;
         switch (n.End)
         {
@@ -387,7 +439,6 @@ public sealed class TractorRollTurnZeroService
                 Ended?.Invoke(new TractorRollTurnEnded(n, say));
                 return;   // the record is made when it ends, with this way in it
             case RollTurnEnd.Kept:
-                _store.Ahrs.RollZero = n.ZeroDeg;
                 say = $"Roll zero {F(n.ZeroDeg, 2)}° kept (was {F(run.ZeroBefore, 2)}°). The ground there tilts {F(n.GroundDeg, 1)}°. It is saved when the wizard ends.";
                 outcome = CalibrationOutcomes.Set;
                 break;
@@ -408,18 +459,25 @@ public sealed class TractorRollTurnZeroService
                 outcome = CalibrationOutcomes.Stopped;
                 break;
         }
+        // nothing measured and nothing refused (a Cancel at once): nothing to record; a refusal is kept with what it
+        // refused, its first fix too
+        var rec = n.First != null || n.Partial is { Count: > 0 } || n.End == RollTurnEnd.Refused
+            ? RecordOf(n, run, outcome, say) : null;
+        lock (_gate)
+        {   // the stop closes the history after this: a zero kept goes in with its record, or neither does (Sourcery on
+            // fork #656: the zero was written before the record was looked at, and kept with none)
+            if (_closed) return;
+            if (n.End == RollTurnEnd.Kept) _store.Ahrs.RollZero = n.ZeroDeg;
+            if (rec != null) _store.Calibrations.Add(rec);
+        }
         _logger.LogInformation("[Steer wizard] {Say} First way {R1}° (sd {S1}, {N1} fixes, heading {H1}°), second way {R2}° (sd {S2}, {N2} fixes, heading {H2}°), turned {T}°, {A} m across, {L} m along",
             say, F(n.First?.RollDeg ?? double.NaN, 2), F(n.First?.SdDeg ?? double.NaN, 3), n.First?.Count ?? 0, F(n.First?.HeadingDeg ?? double.NaN, 1),
             F(n.Second?.RollDeg ?? double.NaN, 2), F(n.Second?.SdDeg ?? double.NaN, 3), n.Second?.Count ?? 0, F(n.Second?.HeadingDeg ?? double.NaN, 1),
             F(n.TurnDeg, 1), F(n.ApartAcrossM, 2), F(n.ApartAlongM, 2));
-        // nothing measured and nothing refused (a Cancel at once): nothing to record; a refusal is kept with what it
-        // refused, its first fix too
-        if (n.First != null || n.Partial is { Count: > 0 } || n.End == RollTurnEnd.Refused)
-            Record(n, run, outcome, say);
         Ended?.Invoke(new TractorRollTurnEnded(n, say));
     }
 
-    private void Record(RollTurnNews n, Run run, string outcome, string say)
+    private static CalibrationRecord RecordOf(RollTurnNews n, Run run, string outcome, string say)
     {
         // filed under the vehicle profile it started on (a run stops when another is loaded)
         var rec = new CalibrationRecord(CalibrationKinds.RollZeroTurned, outcome, say) { Vehicle = run.Vehicle };
@@ -438,11 +496,7 @@ public sealed class TractorRollTurnZeroService
             .Value("antennaAheadM", run.AheadM).Value("antennaRightM", run.RightM).Value("antennaHeightM", run.HeightM)
             .Value("dualHeadingOffsetDeg", run.DualOffsetDeg)
             .Note(n.Why is { } why ? "Refused: " + why : "");
-        lock (_gate)
-        {   // the stop closes the history after this: nothing is added once it has gone on
-            if (_closed) return;
-            _store.Calibrations.Add(rec);
-        }
+        return rec;
     }
 
     // a refusal in words (host text, English: Docs/TRANSLATIONS.md)

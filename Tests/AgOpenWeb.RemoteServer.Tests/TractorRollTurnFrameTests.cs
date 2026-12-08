@@ -106,19 +106,63 @@ public class TractorRollTurnFrameTests
     }
 
     [Test]
-    public void The_Roll_step_holds_the_box_and_every_frame_draws_it()
+    public void The_Roll_step_holds_the_box()
     {
         var wizards = File.ReadAllText(Path.Combine(WwwRoot(), "js", "wizards.js"));
         int roll = wizards.IndexOf("case 'roll':", StringComparison.Ordinal);
         int next = wizards.IndexOf("case '", roll + 1, StringComparison.Ordinal);
-        Assert.Multiple(() =>
+        Assert.That(wizards[roll..next], Does.Contain("wzRollTurn()"), "the Roll step's markup");
+    }
+
+    // The page's own renderWizard run in node (Sourcery on fork #656: a text search took a call that never runs): every
+    // frame on the Roll step draws the box, after the loop that greys every data-act button for a screen without
+    // control, so the box's own greying (a way being measured) wins; on another step there is no box and nothing drawn.
+    [Test]
+    public void Every_frame_on_the_Roll_step_draws_the_box_after_the_buttons_are_greyed()
+    {
+        var wizards = File.ReadAllText(Path.Combine(WwwRoot(), "js", "wizards.js"));
+        string drawn = RunBox(Function(wizards, "function renderWizard(", "\n}\n") + """
+
+            // what renderWizard reads besides the box, as plain as the page's own
+            let wizard = null, _wzGone = false, _wzKey = '', _wzStage = '', _wzStageAt = 0, built = '';
+            const asSetText = () => {}, fmtUnit = () => '', cfgGet = () => 0, wzHowTo = () => {}, wzResult = () => {},
+              wzVal = () => 0, UNIT_DEFS = {}, roundDisplay = v => v, toDisplayUnit = v => v;
+            const buildWizardContent = w => w.stepKind === 'roll' ? wzRollTurn() : '<div>' + w.stepKind + '</div>';
+            const wzContent = {
+              set innerHTML(h) { built = h; },
+              querySelectorAll: sel => sel === '[data-act],[data-wzset]' && built.includes('id="wz-rt"')
+                ? [els['wz-rt-go'], els['wz-rt-cancel']] : [],
+            };
+            const chrome = {};
+            for (const id of ['wz-progressbar', 'wz-next', 'wz-back', 'wz-skip'])
+              chrome[id] = { style: {}, textContent: '', classList: { toggle() {} } };
+            const inBox = document.getElementById;
+            document.getElementById = id => chrome[id] ?? (built.includes('id="' + id + '"') ? inBox(id) : null);
+            const frame = (name, t, kind = 'roll') => {
+              wizard = { stepKind: kind, stepIndex: kind === 'roll' ? 3 : 4, totalSteps: 15, rollTurn: t };
+              renderWizard();
+              const go = els['wz-rt-go'];
+              out(name + ': ' + (els['wz-rt'].hidden ? 'hidden' : '[' + text('wz-rt-step') + '] ' + go.textContent
+                + (go.classList.contains('disabled') ? ' disabled' : '')) + '\n');
+            };
+            const ready = { checks: 1 | 2 | 4 | 8 | 64, off: NaN, across: NaN, along: NaN };
+            frame('ready', { step: 0, ...ready });
+            frame('first way', { step: 1, left: 6.2, ...ready });
+            frame('turned', { step: 2, first: 1.234, checks: 127, off: -2.4, across: 0.12, along: -0.5 });
+            iHoldControl = false;
+            frame('looking', { step: 2, first: 1.234, checks: 127, off: -2.4, across: 0.12, along: -0.5 });
+            iHoldControl = true;
+            els['wz-rt'].hidden = true;
+            frame('another step', undefined, 'was');
+            """);
+        Assert.That(drawn.Split('\n', StringSplitOptions.RemoveEmptyEntries), Is.EqualTo(new[]
         {
-            Assert.That(wizards[roll..next], Does.Contain("wzRollTurn()"), "the Roll step's markup");
-            Assert.That(wizards, Does.Contain("if (document.getElementById('wz-rt')) wzRenderRollTurn(w.rollTurn);"));
-            // drawn after the loop that greys every data-act button for a screen without control, so its own greying wins
-            Assert.That(wizards.IndexOf("wzRenderRollTurn(w.rollTurn)", StringComparison.Ordinal),
-                Is.GreaterThan(wizards.IndexOf("querySelectorAll('[data-act],[data-wzset]')) el.classList.toggle('disabled'", StringComparison.Ordinal)));
-        });
+            "ready: [Not started] Zero by turning round",
+            "first way: [Measuring the first way] Measuring the first way… 7 s disabled",
+            "turned: [First way measured: turn round] Turned round: measure the second way",
+            "looking: [First way measured: turn round] Turned round: measure the second way disabled",
+            "another step: hidden",
+        }).AsCollection);
     }
 
     // transport.js in node: a Hello, then the Wizard frame; prints its step kind and the zero by turning round.
