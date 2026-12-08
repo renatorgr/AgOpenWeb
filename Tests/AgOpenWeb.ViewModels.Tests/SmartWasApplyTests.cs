@@ -6,6 +6,7 @@ using System;
 using System.Linq;
 using AgOpenWeb.Models.Calibration;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.AutoSteer;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.ViewModels;
@@ -129,7 +130,10 @@ public class SmartWasApplyTests
     {
         var autoSteer = Substitute.For<IAutoSteerService>();
         autoSteer.IsEngaged.Returns(true);
-        var service = new SmartWasCalibrationService(autoSteer, _store);
+        // A clock of its own, a tenth of a second a fix: on the machine's clock a pause of the test run over a second
+        // between two fixes is a gap, and would leave readings out (Sourcery on fork #657).
+        var clock = new TestClock();
+        var service = new SmartWasCalibrationService(autoSteer, _store, clock: clock);
         var dispatcher = Substitute.For<IUiDispatcher>();
         dispatcher.CheckAccess().Returns(true);
         var vm = new SmartWasViewModel(service, _config, _udp, autoSteer, dispatcher);
@@ -140,11 +144,12 @@ public class SmartWasApplyTests
         for (int i = 0; i < 900; i++)
         {
             north += 0.2;
+            clock.AdvanceSeconds(0.1);
             service.AddPosition(0, north, true);
             if (north > 11)
                 service.AddSample(-1.0 + 0.15 * (rng.NextDouble() - 0.5), 1.5, 0.05);
         }
-        for (int i = 0; i < 60; i++) { north += 0.2; service.AddPosition(0, north, true); }
+        for (int i = 0; i < 60; i++) { north += 0.2; clock.AdvanceSeconds(0.1); service.AddPosition(0, north, true); }
         Assert.That(vm.HasValidCalibration, Is.True);
 
         vm.ApplyCommand.Execute(null);

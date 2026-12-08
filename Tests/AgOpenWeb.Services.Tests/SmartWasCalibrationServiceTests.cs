@@ -870,11 +870,15 @@ public class SmartWasCalibrationServiceTests
         Assert.That(double.IsNaN(snap.SectionOnShare), Is.True);
         Assert.That(double.IsNaN(snap.MeanSpeedMps), Is.True);
 
-        var noSections = new SmartWasCalibrationService(_autoSteer, ConfigurationStore.Instance);
+        // A clock of its own, a tenth of a second a fix: on the machine's clock a pause of the test run over a second
+        // between two fixes is a gap, and would leave readings out (Sourcery on fork #657).
+        var clock = new TestClock();
+        var noSections = new SmartWasCalibrationService(_autoSteer, ConfigurationStore.Instance, clock: clock);
+        void At(double north) { clock.AdvanceSeconds(0.1); noSections.AddPosition(0, north, true); }
         noSections.Start();
-        for (int i = 0; i < 200; i++) noSections.AddPosition(0, i * Step, true);
-        for (int i = 0; i < 100; i++) { noSections.AddPosition(0, 40 + i * Step, true); noSections.AddSample(0.1, 1, 0); }
-        for (int i = 0; i < 100; i++) noSections.AddPosition(0, 60 + i * Step, true);
+        for (int i = 0; i < 200; i++) At(i * Step);
+        for (int i = 0; i < 100; i++) { At(40 + i * Step); noSections.AddSample(0.1, 1, 0); }
+        for (int i = 0; i < 100; i++) At(60 + i * Step);
         Assert.That(noSections.GetSnapshot().SampleCount, Is.EqualTo(100));
         Assert.That(double.IsNaN(noSections.GetSnapshot().SectionOnShare), Is.True, "no section control to ask");
     }
