@@ -1129,6 +1129,10 @@ public static class WireCodec
         w.Write((byte)((ig is { SectionsOn: true } ? 1 : 0) | (ig is { SectionsByGps: true } ? 2 : 0)
             | ((ig?.SectionsWhy ?? 0) & 7) << 2 | (ig is { SectionsSet: true } ? 32 : 0)));
         w.Write((float)(ig?.SectionsAcrossM ?? 0));
+        // f32, i32: Smart WAS, the share of its samples kept taken with a section on (NaN with none) and the samples
+        // left out because the tractor's path was not straight around them.
+        w.Write((float)s.SmartWasSectionOnShare);
+        w.Write(s.SmartWasNotStraight);
         return ms.ToArray();
     }
 

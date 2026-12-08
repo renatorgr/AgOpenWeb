@@ -48,8 +48,12 @@ public class ImplementSectionsFrameTests
 
     private static byte[] Frame(ImplementGpsDto? g) => WireCodec.EncodeStatus(Base() with { ImplementGps = g });
 
+    // what the frame's tail has after them: Smart WAS's share with a section on and samples left out (f32, i32;
+    // SmartWasFrameTests)
+    private const int After = 8;
+
     [Test]
-    public void Where_the_sections_are_placed_is_the_Status_frame_s_last_five_bytes_and_nothing_else()
+    public void Where_the_sections_are_placed_is_five_bytes_of_the_Status_frame_s_tail_and_nothing_else()
     {
         byte[] model = Frame(Heard), following = Frame(Heard with { SectionsOn = true, SectionsByGps = true, SectionsAcrossM = -0.08 }),
             easing = Frame(Heard with { SectionsOn = false, SectionsByGps = false, SectionsAcrossM = 0.031 }),
@@ -57,7 +61,7 @@ public class ImplementSectionsFrameTests
             notRecent = Frame(Heard with { SectionsOn = true, SectionsWhy = 6 }),
             setNotUsed = Frame(Heard with { SectionsSet = true }),
             setFollowing = Frame(Heard with { SectionsSet = true, SectionsOn = true, SectionsByGps = true });
-        int at = model.Length - 5;
+        int at = model.Length - 5 - After;
         Assert.Multiple(() =>
         {
             Assert.That(model.Length, Is.EqualTo(following.Length).And.EqualTo(easing.Length), "always written");
@@ -82,8 +86,8 @@ public class ImplementSectionsFrameTests
     public void With_Implement_GPS_off_they_are_written_as_the_model_s()
     {
         byte[] off = Frame(null);
-        Assert.That(off[^5], Is.EqualTo(0));
-        Assert.That(BitConverter.ToSingle(off, off.Length - 4), Is.EqualTo(0));
+        Assert.That(off[^(5 + After)], Is.EqualTo(0));
+        Assert.That(BitConverter.ToSingle(off, off.Length - 4 - After), Is.EqualTo(0));
     }
 
     [Test]
@@ -97,7 +101,7 @@ public class ImplementSectionsFrameTests
                 Is.EqualTo("on=true gps=false across=0.020 why=5 set=false step=0 roll=3.30|"), "why it is not followed");
             Assert.That(RunTransport(Frame(Heard with { SectionsSet = true })),
                 Is.EqualTo("on=false gps=false across=0.000 why=0 set=true step=0 roll=3.30|"), "ticked, not in use");
-            Assert.That(RunTransport(frame[..^5]), Is.EqualTo("on=false gps=false across=0.000 why=0 set=false step=2 roll=3.30|"),
+            Assert.That(RunTransport(frame[..^(5 + After)]), Is.EqualTo("on=false gps=false across=0.000 why=0 set=false step=2 roll=3.30|"),
                 "a host from before them: the model's place, and the rest of the frame read as before");
             Assert.That(RunTransport(Frame(null)), Is.EqualTo("off|"), "Implement GPS off: nothing to put them on");
         });

@@ -403,6 +403,10 @@ window.RemoteTransport = {
               implementGps.sectionsAcross = sectionsAcross;
             }
           }
+          // Smart WAS: the share of its samples kept taken with a section on (NaN with none) and the samples left out
+          // because the tractor's path was not straight around them.
+          let swSectionOn = NaN, swNotStraight = 0;
+          if (o + 8 <= dv.byteLength) { swSectionOn = f32(); swNotStraight = i32(); }
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -410,7 +414,7 @@ window.RemoteTransport = {
             lat, lon, altitude, hdop,
             simEnabled, simSpeedKph, simSteerAngle, sim10x,
             actualSteerAngle, sensorPercent, setSteerAngle, freeDriveAngle, steerFreeDrive,
-            swCollecting, swSamples, swMean, swMedian, swStdDev, swOffsetDeg, swConfidence, swValid,
+            swCollecting, swSamples, swMean, swMedian, swStdDev, swOffsetDeg, swConfidence, swValid, swSectionOn, swNotStraight,
             gpsIp, moduleSubnet, hostIps, ntripConnected, ntripStatus, ntripBytes, ntripDestination, ntripUnicast, rtcmBroadcast, ntripEnabled, ntripTestStatus,
             simPanelVisible, driftEasting, driftNorthing, unsavedCoveragePrompt,
             devOverlay, gpsToPgnLatencyMs, gpsSentence, dualHeadingMissing, ntripRtcm, systemData,

@@ -4,6 +4,7 @@
 
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Input;
 
 using AgOpenWeb.Models.Calibration;
@@ -184,8 +185,13 @@ public partial class SmartWasViewModel : ObservableObject
             _dispatcher.Post(() => ApplySnapshot(snap));
     }
 
+    // The version of the last snapshot shown (fork): an older one published late is left (Sourcery on fork #657).
+    private long _snapshotVersion;
+
     private void ApplySnapshot(SmartWasSnapshot snap)
     {
+        if (snap.Version < _snapshotVersion) return;
+        _snapshotVersion = snap.Version;
         IsCollecting = snap.IsCollecting;
         SampleCount = snap.SampleCount;
         Mean = snap.Mean;
@@ -198,24 +204,53 @@ public partial class SmartWasViewModel : ObservableObject
     }
 
     // ────────────────────────────────────────────────────────────────────
-    // Apply: push offset into config + module + persist + shift buffer
+    // Apply: push offset into config + module + persist + start again with no samples
     // ────────────────────────────────────────────────────────────────────
+
+    // Counts per degree a reading can be turned into counts by: a finite number above 0.
+    private static bool UsableScale(double countsPerDegree) =>
+        double.IsFinite(countsPerDegree) && countsPerDegree > 0;
+
+    // A WAS zero PGN 252 can carry: a signed 16-bit number.
+    private static bool FitsPgn(double wasOffset) =>
+        double.IsFinite(wasOffset) && wasOffset >= short.MinValue && wasOffset <= short.MaxValue;
 
     private void Apply()
     {
-        var snap = _smartWas.GetSnapshot();
-        if (!snap.HasValidCalibration) return;
-
         var autoSteer = _configService.Store.AutoSteer;
-        var cpd = autoSteer.CountsPerDegree;
-        if (cpd <= 0) return;
-
-        int offsetCounts = (int)Math.Round(snap.RecommendedOffset * cpd);
+        // A scale that is no number, infinite, 0 or less is no scale (Sourcery on fork #657): refused before the
+        // calibration is taken, so it is still there once the counts per degree are put right.
+        double cpdInUse = autoSteer.CountsPerDegree;
+        if (!UsableScale(cpdInUse)) return;
         int before = autoSteer.WasOffset;
-        autoSteer.WasOffset += offsetCounts;
+        // The new zero must be one PGN 252 can carry (a signed 16-bit number). Checked before the calibration is taken
+        // with the largest correction a valid one gives, either way, so one refused is still there (Sourcery on fork
+        // #657); the take refuses a set-up whose zero or scale changed since these were read.
+        double reach = SmartWasCalibrationService.LargestOffsetDeg * cpdInUse;
+        if (!FitsPgn(before - reach) || !FitsPgn(before + reach)) return;
+        // Taken and let go in one step (fork): a second press finds nothing, and one of another set-up is not applied.
+        if (!_smartWas.TakeForApply(out var snap)) return;
+        // Turned into counts by the set-up the samples were taken in, which the take checked is the one in use, not by
+        // a value read before it (Sourcery on fork #657). Checked again as a guard: the checks above hold for it.
+        double cpd = snap.CountsPerDegree;
+        if (!UsableScale(cpd)) return;
+        double after = before + Math.Round(snap.RecommendedOffset * cpd);
+        if (!FitsPgn(after)) return;
+
+        autoSteer.WasOffset = (int)after;
+        // What the samples were taken in goes with the record (fork): the angle the wheels need to go straight changes
+        // with the implement's load (a seed drill lifted and sowing differed by 1.4° on a tester's tractor, 7-8 Dec 2026).
+        string tool = _configService.Store.ActiveToolProfileName ?? "";
+        var inv = CultureInfo.InvariantCulture;
+        string conditions = string.Join(", ", new[]
+        {
+            double.IsFinite(snap.SectionOnShare) ? (snap.SectionOnShare * 100).ToString("F0", inv) + " % with a section on" : "",
+            double.IsFinite(snap.MeanSpeedMps) ? (snap.MeanSpeedMps * 3.6).ToString("F1", inv) + " km/h" : "",
+            snap.NotStraight.ToString(inv) + " left out where the path was not straight",
+        }.Where(t => t.Length > 0));
         _configService.Store.Calibrations.Add(new CalibrationRecord(CalibrationKinds.SmartWas, CalibrationOutcomes.Set,
                 string.Create(CultureInfo.InvariantCulture,
-                    $"Applied {snap.RecommendedOffset:F2}° from {snap.SampleCount} samples: WAS offset {before} -> {autoSteer.WasOffset}."))
+                    $"Applied {snap.RecommendedOffset:F2}° from {snap.SampleCount} samples ({conditions}): WAS offset {before} -> {autoSteer.WasOffset}."))
             .Value("samples", snap.SampleCount)
             .Value("meanDeg", snap.Mean)
             .Value("medianDeg", snap.Median)
@@ -224,11 +259,12 @@ public partial class SmartWasViewModel : ObservableObject
             .Value("confidence", snap.Confidence)
             .Value("countsPerDegree", cpd)
             .Value("wasOffsetBefore", before)
-            .Value("wasOffset", autoSteer.WasOffset));
+            .Value("wasOffset", autoSteer.WasOffset)
+            .Value("sectionOnShare", snap.SectionOnShare)
+            .Value("meanSpeedKmh", snap.MeanSpeedMps * 3.6)
+            .Value("leftOutNotStraight", snap.NotStraight)
+            .Note(tool.Length > 0 ? "Tool profile: " + tool : ""));
         _configService.Store.MarkChanged();
-
-        // Shift the buffer so the next analysis recommends ~0°
-        _smartWas.ApplyOffsetCorrection(snap.RecommendedOffset);
 
         // Push PGN 252 with the new WasOffset
         var pgn = AgOpenWeb.Services.AutoSteer.PgnBuilder.BuildSteerSettingsPgn(autoSteer);
