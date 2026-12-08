@@ -121,6 +121,17 @@ public static partial class RemoteServerWiring
                                 if (handTests is not null) HandTestCommand(handTests, handTestSetup, server, cmd, arg);
                                 return;
                             }
+                            // the implement GPS's roll zero by turning round, and the settings it goes by refused while
+                            // it is under way (fork only)
+                            if (ApplyImplementGpsCommand(implementGps, cmd, arg, out var implementGpsNote))
+                            {
+                                if (implementGpsNote != null)
+                                {
+                                    vm.ReportFailure(implementGpsNote);
+                                    server.ResendConfig();   // the box shows what is kept
+                                }
+                                return;
+                            }
                             switch (cmd)
                             {
                                 // Before the switched features' gate: it is how they are switched back on.
@@ -422,7 +433,6 @@ public static partial class RemoteServerWiring
                                     return;
                                 }
                                 case "area.clear": fieldProgress.SetAreaSelection(null); return;
-                                case "implGps.rollZeroTurn": implementGps.RollZeroTurn(arg); return;   // start, second, cancel (fork only)
                                 case "boundary.obstacle.fromMapPoints": // arg = "e,n;e,n;…": an obstacle drawn
                                 {                                       // on the map, its corners in order
                                     var bop = new System.Collections.Generic.List<(double, double)>();

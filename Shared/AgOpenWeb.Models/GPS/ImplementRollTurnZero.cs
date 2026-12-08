@@ -162,6 +162,10 @@ public sealed class ImplementRollTurnZero
 
     private bool Measuring => Step is RollTurnStep.FirstWay or RollTurnStep.SecondWay;
 
+    /// <summary>A fix heard at <paramref name="arrivedMs"/> is one the way being measured takes (or refuses), not one
+    /// heard before its press: the service pins the board followed to the first way's first such fix.</summary>
+    public bool Measures(long arrivedMs) => Measuring && arrivedMs >= _fromMs;
+
     private void StartWay(RollTurnStep step, long nowMs)
     {
         Step = step;
@@ -176,8 +180,9 @@ public sealed class ImplementRollTurnZero
 
     /// <summary>A fix heard at <paramref name="arrivedMs"/>. While a way is measured it is taken, or the way refused;
     /// the way's last fix ends it. <paramref name="antennaRightM"/> and <paramref name="invert"/> are the settings
-    /// (<i>Antenna right of centre</i>, <i>Invert roll</i>), read when both ways are in and put on both alike: each way
-    /// keeps the antenna's place and the roll as sent. Every fix must have the antennas' heading (a dual receiver's
+    /// (<i>Antenna right of centre</i>, <i>Invert roll</i>) the run started with, put on both ways alike when both are
+    /// in (the service stops the run when they change: Sourcery on fork #651): each way keeps the antenna's place and the
+    /// roll as sent. Every fix must have the antennas' heading (a dual receiver's
     /// <c>$PAOGI</c>; an IMU's on a <c>$PANDA</c> drifts): without it the turn round and the spot can't be checked, and a
     /// zero would be kept unchecked. Fixes more than <see cref="SilentMs"/> apart refuse the way, as the look does when
     /// it comes in time: a host loop held up across the gap did not (Sourcery on fork #651).</summary>

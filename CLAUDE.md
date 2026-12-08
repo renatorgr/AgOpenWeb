@@ -455,7 +455,7 @@ hide: a side card open over the gauge was measured without them, Sourcery on for
 **The implement's roll zero by turning round** (8 Dec 2026; a tester has no level place long enough for his tractor
 and seed drill, and the drill rolls on its own about a horizontal pin at the tractor's arms, so only the spots its own
 wheels stand on matter): Network IO › Implement GPS › *Zero by turning round* (`implGps.rollZeroTurn|start|second|cancel`,
-routed by `RemoteServerWiring` to `ImplementGpsService.RollZeroTurn`, host loop). The implement lifted and standing still,
+routed by `RemoteServerWiring.ApplyImplementGpsCommand`, before the wiring's switch, to `ImplementGpsService.RollZeroTurn`, host loop). The implement lifted and standing still,
 its wheels' spots marked, the first press measures the roll as sent for 10 s; turned round with its wheels on the same
 marks, the second press measures it again. The board's mounting error reads the same both ways and the ground's roll with
 one sign each way, so the zero is the mean of the two (after *Invert roll*) and half their difference is the ground's
@@ -473,13 +473,17 @@ measured within 30 minutes starts again. The longitudes are taken across ±180. 
 tyre softer, its wheels or discs set deeper on one side) turns round with it and stays in the zero, so a zero on the wheels
 and one on the discs may differ (the tester's question; hand test 238 compares them). After Sourcery's review of fork #651
 (8 Dec 2026): a start while it is under way (a second press, another screen) is refused and what is measured kept; with the
-port not open it says so; it is held to the board followed when the first way started (another board followed later, the
-first silent 5 s, stops it: two boards' mounting errors are not one zero; each fix by the board it came from, kept with
-it in the receiver's queue); its record goes to the vehicle profile in use when it started (`CalibrationRecord.Vehicle`,
+port not open it says so; it is held to the board of the first fix the first way takes (a fix queued before the press, from a
+board followed then, pins nothing; another board followed later, the first silent 5 s, stops it: two boards' mounting errors
+are not one zero; each fix by the board it came from, kept with it in the receiver's queue); *Antenna right of centre* and
+*Invert roll* are taken at its start for both ways, and changed under it (a settings reset) they stop it; a screen's change
+of those two or of the zero is refused while it is under way (`ApplyImplementGpsCommand`, any screen); its record goes to the vehicle profile in use when it started (`CalibrationRecord.Vehicle`,
 following a rename); a way refused at its first fix is kept too; the second way is not started after the 30 minutes;
 *Zero roll (on level ground)* waits while it is under way; and AgOpenWeb closed between the ways ends it with its record, before
 the calibration history stops (`ImplementGpsService.EndRollZeroTurn`, first in `WebBackend.StopServices`, on the host
-loop: the history's stop hands a later record only to a next backend, and a desktop's exit has none). The card drawn and
+loop: the history's stop hands a later record only to a next backend, and a desktop's exit has none; an end the host loop
+had not begun when the stop's 2 s ran out never runs, as its record would be in no file); a zero kept that can't be saved is
+told and recorded all the same, in force until AgOpenWeb closes. The card drawn and
 its buttons pressed are run in node (`renderImplementGps`, the handlers). The zero kept goes into `Connections.ImplementGpsRollZero`, saved
 (`IConfigurationService`, injected), told as a toast (`ImplementGpsService.Notice`, joined to `ShowToast` in the wiring)
 and logged; every end with something measured is a calibration record (`CalibrationKinds.ImplementRollZero`: both ways'

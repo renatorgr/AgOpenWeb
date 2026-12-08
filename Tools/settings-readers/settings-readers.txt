@@ -675,7 +675,7 @@ conn.implementGpsAntennaRight
   app      ImplementGpsService.Drain
   app      ImplementGpsService.FittingNow
   app      ImplementGpsService.PublishView
-  app      ImplementGpsService.TellTurnZero
+  app      ImplementGpsService.RollZeroTurn
   save     ConfigurationService
 
 conn.implementGpsEnabled
@@ -690,7 +690,7 @@ conn.implementGpsRollInvert
   app      ImplementGpsService.Drain
   app      ImplementGpsService.FittingNow
   app      ImplementGpsService.PublishView
-  app      ImplementGpsService.TellTurnZero
+  app      ImplementGpsService.RollZeroTurn
   save     ConfigurationService
 
 conn.implementGpsRollZero

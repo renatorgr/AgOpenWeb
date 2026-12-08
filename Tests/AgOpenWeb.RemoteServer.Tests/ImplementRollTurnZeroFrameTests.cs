@@ -148,9 +148,10 @@ public class ImplementRollTurnZeroFrameTests
     }
 
     [Test]
-    public void The_button_starts_then_measures_the_second_way_and_the_host_takes_the_command()
+    public void The_button_starts_then_measures_the_second_way()
     {
-        // the handlers network.js puts on the two buttons, pressed (Sourcery on fork #651: a pattern in the file was tested)
+        // the handlers network.js puts on the two buttons, pressed (Sourcery on fork #651: a pattern in the file was tested);
+        // what the host does with the commands goes through the wiring's door in ImplementRollTurnZeroServiceTests
         string sent = RunNetwork("""
             const press = id => el(id).listeners.pointerdown.forEach(f => f({ stopPropagation() {} }));
             const tell = what => { out(what + ': ' + (sent.join(',') || 'nothing') + '\n'); sent.length = 0; };
@@ -162,7 +163,6 @@ public class ImplementRollTurnZeroFrameTests
             for (const step of [0, 2]) { statusBar = { implementGps: { turnStep: step } }; press('nio-impl-turn'); tell('looking, step ' + step); }
             press('nio-impl-turnstop'); tell('looking, Cancel');
             """);
-        var wiring = File.ReadAllText(Path.Combine(WwwRoot(), "..", "..", "AgOpenWeb.RemoteWiring", "RemoteServerWiring.cs"));
         var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
         Assert.Multiple(() =>
         {
@@ -180,7 +180,6 @@ public class ImplementRollTurnZeroFrameTests
                 "looking, step 2: nothing",
                 "looking, Cancel: nothing",
             }).AsCollection);
-            Assert.That(wiring, Does.Contain("case \"implGps.rollZeroTurn\": implementGps.RollZeroTurn(arg); return;"));
             Assert.That(html, Does.Contain("id=\"nio-impl-turn\"").And.Contain("id=\"nio-impl-turnstop\""));
         });
     }

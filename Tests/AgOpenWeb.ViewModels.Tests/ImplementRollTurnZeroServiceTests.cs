@@ -401,6 +401,138 @@ public class ImplementRollTurnZeroServiceTests
     }
 
     [Test]
+    public void The_wiring_takes_a_screen_s_command_and_refuses_the_settings_it_goes_by_while_it_is_under_way()
+    {
+        // what a screen's implGps.rollZeroTurn and config.set reach, before the wiring's switch (Sourcery on fork #651: the
+        // switch's case was looked for in the file, never run; the page's own button waited, another screen did not)
+        bool Send(string cmd, string arg, out string? note) =>
+            AgOpenWeb.RemoteWiring.RemoteServerWiring.ApplyImplementGpsCommand(_service, cmd, arg, out note);
+
+        Assert.That(Send("config.set", "conn.implementGpsRollZero:1.5", out _), Is.False, "nothing under way: the switch sets it");
+        Assert.That(Send("implGps.rollZeroTurn", "start", out var started), Is.True);
+        Assert.Multiple(() =>
+        {
+            Assert.That(started, Is.Null);
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.FirstWay));
+            foreach (var set in new[] { "conn.implementGpsRollZero:1.5", "conn.implementGpsAntennaRight:0.3", "conn.implementGpsRollInvert:1" })
+            {
+                Assert.That(Send("config.set", set, out var refused), Is.True, set);
+                Assert.That(refused, Does.StartWith("Roll zero by turning round is under way: Cancel it"), set);
+            }
+            Assert.That(Send("config.set", "conn.implementGpsAntennaHeight:2.4", out _), Is.False, "not a setting it goes by");
+            Assert.That(Send("track.select", "0", out _), Is.False);
+        });
+        Assert.That(Send("implGps.rollZeroTurn", "cancel", out _), Is.True);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            Assert.That(_notices[^1], Does.StartWith("Roll zero by turning round stopped"));
+            Assert.That(Send("config.set", "conn.implementGpsRollZero:1.5", out _), Is.False, "ended: the switch sets it again");
+        });
+    }
+
+    [Test]
+    public void Antenna_right_or_invert_changed_under_it_stops_it_with_the_zero_as_it_was()
+    {
+        // a settings reset does not go by the wiring's refusal: the two ways put right with different measures are no
+        // zero (Sourcery on fork #651)
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+
+        _config.Connections.ImplementGpsRollInvert = true;
+        _service.RollZeroTurn("second");
+        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_notices[^1], Does.Contain("stopped: Antenna right of centre or Invert roll was changed"));
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the zero as it was");
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
+            Assert.That(rec.Get("rollInvert"), Is.EqualTo(0), "measured with the setting at its start");
+            Assert.That(rec.Get("firstWayRollDeg"), Is.EqualTo(3.3).Within(0.01));
+        });
+    }
+
+    [Test]
+    public void A_fix_queued_before_the_press_from_the_board_followed_then_pins_nothing()
+    {
+        // the receiver followed another board just before the press, and the old board's last fixes are taken with the
+        // first way's: the way is the new board's (Sourcery on fork #651: it was pinned to the old one and stopped)
+        long base1 = Environment.TickCount64;
+        Stand(base1 - 10_000, roll: 3.3, heading: 10, from: IPAddress.Parse("192.168.5.130"), fixes: 20, look: false);
+        _service.RollZeroTurn("start");
+        Stand(Environment.TickCount64, roll: 3.3, heading: 10, from: IPAddress.Parse("192.168.5.131"));
+        _service.StatusTick();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), string.Join(" / ", _notices));
+            Assert.That(_notices, Has.None.Contains("another implement board"));
+        });
+    }
+
+    [Test]
+    public void An_end_the_host_loop_had_not_begun_when_the_stop_s_wait_ran_out_never_runs()
+    {
+        // it would come after the calibration history stopped, its record in no file (Sourcery on fork #651)
+        _service.Dispose();   // UDP 9990 for the one on a real host loop
+        using var loop = new HostLoopDispatcher();
+        _service = new ImplementGpsService(_config, loop, loop, NullLogger<ImplementGpsService>.Instance, _configService);
+        _service.Notice += _notices.Add;
+        loop.InvokeAsync(() =>
+        {
+            _service.StatusTick();
+            _service.RollZeroTurn("start");
+            Stand(Environment.TickCount64, roll: 3.3, heading: 10);
+            _service.StatusTick();
+        }).Wait(TimeSpan.FromSeconds(10));
+        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), _service.View.Error);
+        int told = _notices.Count;
+
+        using var held = new ManualResetEventSlim();
+        _ = loop.InvokeAsync(() => held.Wait(TimeSpan.FromSeconds(10)));   // the host loop held up
+        bool ended = _service.EndRollZeroTurn(TimeSpan.FromMilliseconds(200));
+        held.Set();
+        loop.InvokeAsync(() => { }).Wait(TimeSpan.FromSeconds(10));   // the loop free again: the end queued has its turn
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ended, Is.False);
+            Assert.That(_notices, Has.Count.EqualTo(told), "nothing told late");
+            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null, "nothing recorded late");
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), "left as it was");
+        });
+    }
+
+    [Test]
+    public void A_zero_kept_that_can_t_be_saved_is_told_and_recorded_all_the_same()
+    {
+        // the save failing (Sourcery on fork #651): the zero is in force until AgOpenWeb closes, and the operator knows
+        _configService.When(x => x.SaveAppSettings()).Do(_ => throw new IOException("The disk is full"));
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        _service.RollZeroTurn("second");
+        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.8).Within(0.01));
+            Assert.That(_notices[^1], Does.Contain("Roll zero 0.80° kept").And.Contain("could not be saved"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Set));
+            Assert.That(rec.Summary, Does.Contain("could not be saved"));
+        });
+    }
+
+    [Test]
     public void A_start_with_the_port_taken_by_another_program_says_so()
     {
         var other = new ImplementGpsService(_config, new InlineUiDispatcher(), new RecordingTimerFactory(new List<ManualUiTimer>()),
