@@ -476,14 +476,16 @@ and one on the discs may differ (the tester's question; hand test 238 compares t
 port not open it says so; it is held to the board of the first fix the first way takes (a fix queued before the press, from a
 board followed then, pins nothing; another board followed later, the first silent 5 s, stops it: two boards' mounting errors
 are not one zero; each fix by the board it came from, kept with it in the receiver's queue); *Antenna right of centre* and
-*Invert roll* are taken at its start for both ways, and changed under it (a settings reset) they stop it; a screen's change
+*Invert roll* are taken at its start for both ways, and they or the zero changed under it (a settings reset) stop it, the
+zero then as set; a screen's change
 of those two or of the zero is refused while it is under way (`ApplyImplementGpsCommand`, any screen); its record goes to the vehicle profile in use when it started (`CalibrationRecord.Vehicle`,
 following a rename); a way refused at its first fix is kept too; the second way is not started after the 30 minutes;
 *Zero roll (on level ground)* waits while it is under way; and AgOpenWeb closed between the ways ends it with its record, before
 the calibration history stops (`ImplementGpsService.EndRollZeroTurn`, first in `WebBackend.StopServices`, on the host
 loop: the history's stop hands a later record only to a next backend, and a desktop's exit has none; an end the host loop
-had not begun when the stop's 2 s ran out never runs, as its record would be in no file); a zero kept that can't be saved is
-told and recorded all the same, in force until AgOpenWeb closes. The card drawn and
+had not begun when the stop's 2 s ran out never runs, as its record would be in no file, and one it had begun is waited
+for to its end); a zero kept that can't be saved (or with no settings service) is told so and recorded all the same, in
+force until AgOpenWeb closes. The card drawn and
 its buttons pressed are run in node (`renderImplementGps`, the handlers). The zero kept goes into `Connections.ImplementGpsRollZero`, saved
 (`IConfigurationService`, injected), told as a toast (`ImplementGpsService.Notice`, joined to `ShowToast` in the wiring)
 and logged; every end with something measured is a calibration record (`CalibrationKinds.ImplementRollZero`: both ways'

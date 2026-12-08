@@ -695,8 +695,10 @@ conn.implementGpsRollInvert
 
 conn.implementGpsRollZero
   writes   ConnectionConfig.ImplementGpsRollZero
+  app      ImplementGpsService.Drain
   app      ImplementGpsService.FittingNow
   app      ImplementGpsService.PublishView
+  app      ImplementGpsService.RollZeroTurn
   app      ImplementGpsService.TellTurnZero
   save     ConfigurationService
 

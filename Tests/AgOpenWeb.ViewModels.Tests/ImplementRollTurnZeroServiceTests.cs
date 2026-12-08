@@ -56,7 +56,7 @@ public class ImplementRollTurnZeroServiceTests
         _config.Connections.ImplementGpsEnabled = true;
         _config.Connections.ImplementGpsRollZero = 0.13;   // the zero left from before
         _service.StatusTick();
-        Assume.That(_service.View.Listening, Is.True, _service.View.Error);
+        Assert.That(_service.View.Listening, Is.True, _service.View.Error);
     }
 
     [TearDown]
@@ -163,7 +163,7 @@ public class ImplementRollTurnZeroServiceTests
         _service.RollZeroTurn("start");
         Stand(Environment.TickCount64, roll: 3.3, heading: 10);
         _service.StatusTick();
-        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
 
         _config.Connections.ImplementGpsEnabled = false;
         _service.StatusTick();
@@ -212,7 +212,7 @@ public class ImplementRollTurnZeroServiceTests
         _service.RollZeroTurn("start");
         Stand(Environment.TickCount64, roll: 3.3, heading: 10);
         _service.StatusTick();
-        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
 
         _service.RollZeroTurn("start");
         Assert.Multiple(() =>
@@ -230,7 +230,7 @@ public class ImplementRollTurnZeroServiceTests
         long base1 = Environment.TickCount64;
         Stand(base1, roll: 3.3, heading: 10, from: IPAddress.Parse("192.168.5.130"));
         _service.StatusTick();
-        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
 
         _service.RollZeroTurn("second");
         // the first board silent 10 s: the receiver follows the one now heard
@@ -292,7 +292,7 @@ public class ImplementRollTurnZeroServiceTests
         _service.RollZeroTurn("start");
         Stand(Environment.TickCount64, roll: 3.3, heading: 10);
         _service.StatusTick();
-        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
 
         AgOpenWeb.RemoteWiring.WebBackend.StopServices(sp, new MainViewModelBuilder().Build());
 
@@ -322,8 +322,8 @@ public class ImplementRollTurnZeroServiceTests
             Stand(Environment.TickCount64, roll: 3.3, heading: 10);
             _service.StatusTick();
         }).Wait(TimeSpan.FromSeconds(10));
-        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), _service.View.Error);
-        Assume.That(loop.CheckAccess(), Is.False);
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), _service.View.Error);
+        Assert.That(loop.CheckAccess(), Is.False);
 
         bool ended = _service.EndRollZeroTurn(TimeSpan.FromSeconds(5));
 
@@ -431,18 +431,26 @@ public class ImplementRollTurnZeroServiceTests
         });
     }
 
-    [Test]
-    public void Antenna_right_or_invert_changed_under_it_stops_it_with_the_zero_as_it_was()
+    [TestCase("conn.implementGpsRollInvert")]
+    [TestCase("conn.implementGpsAntennaRight")]
+    [TestCase("conn.implementGpsRollZero")]
+    public void A_setting_it_goes_by_changed_under_it_stops_it_and_keeps_that_setting(string changed)
     {
         // a settings reset does not go by the wiring's refusal: the two ways put right with different measures are no
-        // zero (Sourcery on fork #651)
+        // zero, and a zero set meanwhile is not put over (Sourcery on fork #651)
         _service.RollZeroTurn("start");
         long base1 = Environment.TickCount64;
         Stand(base1, roll: 3.3, heading: 10);
         _service.StatusTick();
-        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
 
-        _config.Connections.ImplementGpsRollInvert = true;
+        var c = _config.Connections;
+        switch (changed)
+        {
+            case "conn.implementGpsRollInvert": c.ImplementGpsRollInvert = true; break;
+            case "conn.implementGpsAntennaRight": c.ImplementGpsAntennaRight = 0.4; break;
+            default: c.ImplementGpsRollZero = 0.5; break;
+        }
         _service.RollZeroTurn("second");
         Stand(base1 + 20_000, roll: -1.7, heading: 190);
         _service.StatusTick();
@@ -450,10 +458,14 @@ public class ImplementRollTurnZeroServiceTests
         var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
         Assert.Multiple(() =>
         {
-            Assert.That(_notices[^1], Does.Contain("stopped: Antenna right of centre or Invert roll was changed"));
-            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the zero as it was");
+            Assert.That(_notices[^1], Does.Contain("stopped: Antenna right of centre, Invert roll or the roll zero was changed"));
+            Assert.That(c.ImplementGpsRollZero, Is.EqualTo(changed == "conn.implementGpsRollZero" ? 0.5 : 0.13),
+                "the zero as it was, or as it was set meanwhile");
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
             Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
-            Assert.That(rec.Get("rollInvert"), Is.EqualTo(0), "measured with the setting at its start");
+            Assert.That(rec.Get("rollInvert"), Is.EqualTo(0), "measured with the settings at its start");
+            Assert.That(rec.Get("antennaRightM"), Is.EqualTo(0));
+            Assert.That(rec.Get("zeroBeforeDeg"), Is.EqualTo(0.13));
             Assert.That(rec.Get("firstWayRollDeg"), Is.EqualTo(3.3).Within(0.01));
         });
     }
@@ -491,7 +503,7 @@ public class ImplementRollTurnZeroServiceTests
             Stand(Environment.TickCount64, roll: 3.3, heading: 10);
             _service.StatusTick();
         }).Wait(TimeSpan.FromSeconds(10));
-        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), _service.View.Error);
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), _service.View.Error);
         int told = _notices.Count;
 
         using var held = new ManualResetEventSlim();
@@ -533,6 +545,31 @@ public class ImplementRollTurnZeroServiceTests
     }
 
     [Test]
+    public void A_zero_kept_with_no_settings_service_to_save_it_is_told_so()
+    {
+        // a service made without one (Sourcery on fork #651): kept for now, and the operator is not told it is saved
+        _service.Dispose();   // UDP 9990 for the one without
+        _service = new ImplementGpsService(_config, new InlineUiDispatcher(), new RecordingTimerFactory(_timers),
+            NullLogger<ImplementGpsService>.Instance);
+        _service.Notice += _notices.Add;
+        _service.StatusTick();
+        Assert.That(_service.View.Listening, Is.True, _service.View.Error);
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        _service.RollZeroTurn("second");
+        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        _service.StatusTick();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.8).Within(0.01));
+            Assert.That(_notices[^1], Does.Contain("Roll zero 0.80° kept").And.Contain("could not be saved"));
+        });
+    }
+
+    [Test]
     public void A_start_with_the_port_taken_by_another_program_says_so()
     {
         var other = new ImplementGpsService(_config, new InlineUiDispatcher(), new RecordingTimerFactory(new List<ManualUiTimer>()),
@@ -542,7 +579,7 @@ public class ImplementRollTurnZeroServiceTests
         try
         {
             other.StatusTick();   // UDP 9990 is held by this test's own service
-            Assume.That(other.View.Listening, Is.False);
+            Assert.That(other.View.Listening, Is.False);
             other.RollZeroTurn("start");
             Assert.Multiple(() =>
             {

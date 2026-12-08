@@ -129,9 +129,10 @@ public sealed class ImplementGpsService : IDisposable
     private readonly ImplementRollTurnZero _turnZero = new();   // the roll zero by turning round, fed every fix heard
     // What the roll zero by turning round is measured with, from its start: the board (the address followed when the
     // first way took its first fix), the vehicle and tool profiles in use (its calibration record goes to that vehicle),
-    // and the settings both ways are worked out with (Antenna right of centre, Invert roll: changed, the run stops).
+    // the settings both ways are worked out with (Antenna right of centre, Invert roll) and the zero its end replaces:
+    // any of them changed, the run stops.
     private string? _turnSender, _turnVehicle, _turnTool;
-    private double _turnAntennaRight;
+    private double _turnAntennaRight, _turnZeroBefore;
     private bool _turnInvert;
 
     // The line moved for the implement's slip (ImplementLineShift): stepped once per tractor fix, from the slips the
@@ -229,8 +230,8 @@ public sealed class ImplementGpsService : IDisposable
     /// store; once the history has stopped, a record goes only to a next backend, and a desktop's exit has none (Sourcery on
     /// fork #651). Called by <c>WebBackend.StopServices</c> before it stops the history, from any thread: the end runs on
     /// the host loop, waited for up to <paramref name="wait"/>, and nothing is done once the loop is gone. An end the loop
-    /// had not begun when the wait ran out never runs: it would come after the history stopped, its record in no file
-    /// (Sourcery on fork #651). True when there was nothing to end or it ended.</summary>
+    /// had not begun when the wait ran out never runs: it would come after the history stopped, its record in no file;
+    /// one it had begun is waited for to its end (Sourcery on fork #651). True when there was nothing to end or it ended.</summary>
     public bool EndRollZeroTurn(TimeSpan wait)
     {
         int claim = 0;   // 1: the end runs, 2: the stop went on without it (whichever comes first)
@@ -254,7 +255,10 @@ public sealed class ImplementGpsService : IDisposable
                     wait.TotalSeconds);
                 return false;
             }
-            return end.Wait(wait);   // it began just as the wait ran out: its record before the history stops
+            // it began just as the wait ran out: waited for to the end, so its record is in before the history stops
+            // (Sourcery on fork #651). An end at the stop is never a zero kept: it saves nothing, it writes its record.
+            end.Wait();
+            return true;
         }
         catch (AggregateException ex)
         {   // the loop gone (the end cancelled) or the end failed: the backend's stop goes on
@@ -547,12 +551,14 @@ public sealed class ImplementGpsService : IDisposable
                     TellTurnZero(other, $"another implement board is heard ({from})");
                 continue;
             }
-            // the settings both ways are worked out with, changed under it (the wiring refuses the screens' change; a
-            // settings reset does not ask): the two ways would be put right with different measures (Sourcery on fork #651)
-            if (conn.ImplementGpsAntennaRight != _turnAntennaRight || conn.ImplementGpsRollInvert != _turnInvert)
+            // the settings both ways are worked out with, or the zero its end replaces, changed under it (the wiring
+            // refuses the screens' change; a settings reset does not ask): the two ways would be put right with different
+            // measures, or the zero set meanwhile lost (Sourcery on fork #651)
+            if (conn.ImplementGpsAntennaRight != _turnAntennaRight || conn.ImplementGpsRollInvert != _turnInvert
+                || conn.ImplementGpsRollZero != _turnZeroBefore)
             {
                 if (_turnZero.Cancel() is { } changed)
-                    TellTurnZero(changed, "Antenna right of centre or Invert roll was changed");
+                    TellTurnZero(changed, "Antenna right of centre, Invert roll or the roll zero was changed");
                 continue;
             }
             // pinned by the first fix the first way takes: one queued before the press, from a board followed then, is
@@ -616,6 +622,7 @@ public sealed class ImplementGpsService : IDisposable
                 _turnTool = _configStore.ActiveToolProfileName;
                 _turnAntennaRight = _configStore.Connections.ImplementGpsAntennaRight;
                 _turnInvert = _configStore.Connections.ImplementGpsRollInvert;
+                _turnZeroBefore = _configStore.Connections.ImplementGpsRollZero;
                 _logger.LogInformation("[ImplementGps] Roll zero by turning round: measuring the first way ({S} s)",
                     ImplementRollTurnZero.MeasureMs / 1000);
                 break;
@@ -641,7 +648,7 @@ public sealed class ImplementGpsService : IDisposable
     private void TellTurnZero(RollTurnNews n, string? stoppedBy = null)
     {
         var c = _configStore.Connections;
-        double before = c.ImplementGpsRollZero;
+        double before = _turnZeroBefore;   // the zero in force when it started (changed since, it stops: Drain)
         string F(double v, int d) => double.IsFinite(v) ? v.ToString("F" + d, System.Globalization.CultureInfo.InvariantCulture) : "-";
         string say, outcome;
         switch (n.End)
@@ -655,15 +662,22 @@ public sealed class ImplementGpsService : IDisposable
             case RollTurnEnd.Kept:
                 c.ImplementGpsRollZero = n.ZeroDeg;
                 say = $"Roll zero {F(c.ImplementGpsRollZero, 2)}° kept (was {F(before, 2)}°). The ground there tilts {F(n.GroundDeg, 1)}°.";
+                bool saved = false;
                 try
                 {
-                    _configService?.SaveAppSettings();
+                    if (_configService != null)
+                    {
+                        _configService.SaveAppSettings();
+                        saved = true;
+                    }
+                    else _logger.LogWarning("[ImplementGps] The roll zero kept was not saved: no settings service");
                 }
                 catch (Exception ex)
-                {   // told and recorded all the same, the zero in force until AgOpenWeb closes (Sourcery on fork #651)
+                {
                     _logger.LogWarning(ex, "[ImplementGps] The roll zero kept was not saved");
-                    say += " It could not be saved (the log says why): it is lost when AgOpenWeb closes.";
                 }
+                // told and recorded all the same, the zero in force until AgOpenWeb closes (Sourcery on fork #651)
+                if (!saved) say += " It could not be saved (the log says why): it is lost when AgOpenWeb closes.";
                 outcome = CalibrationOutcomes.Set;
                 break;
             case RollTurnEnd.Refused:
