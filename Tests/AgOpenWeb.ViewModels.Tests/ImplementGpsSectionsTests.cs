@@ -11,8 +11,10 @@ using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Models.State;
 using AgOpenWeb.Services;
 using AgOpenWeb.Services.Implement;
+using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
 
 namespace AgOpenWeb.ViewModels.Tests;
 
@@ -28,6 +30,8 @@ public class ImplementGpsSectionsTests
 {
     private ConfigurationStore _config = null!;
     private ImplementGpsService _service = null!;
+    private ImplementSectionHeading _heading = null!;
+    private ISectionControlService _sectionControl = null!;
     private string _dataRoot = null!;
     private string? _dataRootBefore;
     private LocalPlane _plane = null!;
@@ -45,8 +49,11 @@ public class ImplementGpsSectionsTests
         Directory.CreateDirectory(_dataRoot);
         Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, _dataRoot);
         _config = new ConfigurationStore();
+        _heading = new ImplementSectionHeading(_config);   // the one the control tick reads (registered once)
+        _sectionControl = Substitute.For<ISectionControlService>();
         _service = new ImplementGpsService(_config, new InlineUiDispatcher(),
-            new RecordingTimerFactory(new List<ManualUiTimer>()), NullLogger<ImplementGpsService>.Instance);
+            new RecordingTimerFactory(new List<ManualUiTimer>()), NullLogger<ImplementGpsService>.Instance,
+            sectionHeading: _heading, sectionControl: _sectionControl);
         _config.Tool.IsToolTrailing = true;
         _config.Tool.IsToolTBT = false;
         _config.Tool.IsToolRearFixed = false;
@@ -70,7 +77,7 @@ public class ImplementGpsSectionsTests
         try { Directory.Delete(_dataRoot, true); } catch (IOException) { }
     }
 
-    private double TurnDeg => _service.SectionHeading.DiffRadAt(Environment.TickCount64) * 180 / Math.PI;
+    private double TurnDeg => _heading.DiffRadAt(Environment.TickCount64) * 180 / Math.PI;
 
     // One tenth of a second at 7.2 km/h north on x = 0: the tractor's fix, then the board's of the same instant with
     // its antenna on the implement's working centre, slipM right of the model's (NaN: not heard), and both drained.
@@ -85,12 +92,12 @@ public class ImplementGpsSectionsTests
     }
 
     // valid false: a fix the fix checks turned down (not for its corrections' age); plane: the plane the cycle's metres
-    // are in (null: not named)
+    // are in (by definition the field's, as the pipeline names it; noPlane: a cycle that had none)
     private void TractorFix(int tenths, double north, double speed, int quality = 4, bool valid = true,
-        LocalPlane? plane = null) =>
+        LocalPlane? plane = null, bool noPlane = false) =>
         _service.OnCycle(new GpsCycleResult
         {
-            GpsValid = valid, Plane = plane, IsToolPositionReady = true,
+            GpsValid = valid, Plane = noPlane ? null : plane ?? _plane, IsToolPositionReady = true,
             FixTimeCentiseconds = (10 * 3600 + 15 * 60) * 100 + tenths * 10,
             Easting = 0, Northing = north, Heading = 0, Speed = speed, FixQuality = quality,
             HitchEasting = 0, HitchNorthing = north - 2, ToolEasting = 0, ToolNorthing = north - 2 - Behind,
@@ -233,7 +240,8 @@ public class ImplementGpsSectionsTests
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
         Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
 
-        _service.SetLocalPlane(new LocalPlane(new Wgs84(39.2, -8.9), new SharedFieldProperties()));
+        _plane = new LocalPlane(new Wgs84(39.2, -8.9), new SharedFieldProperties());
+        _service.SetLocalPlane(_plane);
         Assert.Multiple(() =>
         {
             Assert.That(TurnDeg, Is.EqualTo(0), "at once");
@@ -365,6 +373,79 @@ public class ImplementGpsSectionsTests
         Assert.That(v.AcrossM, Is.EqualTo(1.0 * (Math.Cos(d) - 1) - Behind * Math.Sin(d)).Within(1e-9));
     }
 
+    // Sourcery on fork #654 (its next review): the section control adds the shift to the side the implement works (a
+    // semi-mounted plough, the mower conditioner's swing) to every section along the heading they are given, so it turns
+    // about the pin with the offset; the line left it out.
+    [Test]
+    public void Where_the_sections_go_is_told_with_the_side_the_implement_works()
+    {
+        _config.Tool.Offset = 1.0;
+        _sectionControl.WorkSideShift.Returns(0.6);   // the plough working to the right
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        var v = _service.SectionsView;
+        double d = v.DiffDeg * Math.PI / 180;
+        Assert.That(v.Following, Is.True);
+        Assert.That(v.AcrossM, Is.EqualTo(1.6 * (Math.Cos(d) - 1) - Behind * Math.Sin(d)).Within(1e-9));
+    }
+
+    // Sourcery on fork #654 (its next review): a cycle that had no plane yet (no field, before the first fix's plane)
+    // finishes after the view model pushed one; its metres are in no plane, and it was taken as a test's own.
+    [Test]
+    public void A_tractor_fix_in_no_plane_is_left_out_once_the_service_has_one()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        _plane = new LocalPlane(new Wgs84(39.2, -8.9), new SharedFieldProperties());
+        _service.SetLocalPlane(_plane);
+
+        HearTheBoard(50, 10 - 2 - Behind, -0.08, 4);
+        TractorFix(50, 10, 2, noPlane: true);
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.HasPose, Is.False, "not paired with a tractor fix in no plane's metres");
+            Assert.That(_service.SectionsView.Following, Is.False);
+            Assert.That(TurnDeg, Is.EqualTo(0));
+        });
+    }
+
+    // Sourcery on fork #654 (its next review): switched off with no tractor fix coming (the receiver silent), Network IO
+    // went on saying the option was on and followed, from the host loop's last view and from a view gone stale.
+    [Test]
+    public void Switched_off_with_no_tractor_fix_Network_IO_says_so_at_the_next_look()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assert.That(_service.SectionsView is { On: true, Following: true });
+
+        _config.Connections.ImplementGpsSections = false;
+        var held = _service.SectionsViewAt(Environment.TickCount64 + ImplementSectionHeading.StaleMs + 100);
+        Assert.That(held is { On: false, Following: false }, Is.True, "the host loop held up: the settings as they are");
+
+        _service.StatusTick();   // the 5 Hz look, no tractor fix
+        Assert.That(_service.SectionsView is { On: false, Following: false }, Is.True);
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01), "the turn eases back as the tractor drives, not at once");
+    }
+
+    // Sourcery on fork #654 (its next review): a service built without the holder the control tick reads made one of
+    // its own, said the sections followed the implement's GPS, and the tick (given none) painted the model.
+    [Test]
+    public void Built_without_the_control_ticks_holder_it_never_says_the_sections_follow()
+    {
+        _service.Dispose();
+        _service = new ImplementGpsService(_config, new InlineUiDispatcher(),
+            new RecordingTimerFactory(new List<ManualUiTimer>()), NullLogger<ImplementGpsService>.Instance);
+        _service.StatusTick();
+        Assert.That(_service.View.Listening, Is.True, _service.View.Error);
+        _service.SetLocalPlane(_plane);
+
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.HasPose, Is.True, "the implement's GPS is still heard and solved");
+            Assert.That(_service.SectionHeading, Is.Null);
+            Assert.That(_service.SectionsView, Is.SameAs(ImplementSectionsView.Off));
+        });
+    }
+
     [Test]
     public void Switched_off_while_followed_the_sections_ease_back_as_the_tractor_drives()
     {
@@ -422,8 +503,8 @@ public class ImplementGpsSectionsTests
     {
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
         long now = Environment.TickCount64;
-        Assert.That(_service.SectionHeading.DiffRadAt(now), Is.Not.EqualTo(0));
-        Assert.That(_service.SectionHeading.DiffRadAt(now + ImplementSectionHeading.StaleMs + 50), Is.EqualTo(0),
+        Assert.That(_heading.DiffRadAt(now), Is.Not.EqualTo(0));
+        Assert.That(_heading.DiffRadAt(now + ImplementSectionHeading.StaleMs + 50), Is.EqualTo(0),
             "the host loop held up, the tractor's GPS silent: the control tick goes back to the model");
     }
 }

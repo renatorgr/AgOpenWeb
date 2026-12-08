@@ -174,9 +174,12 @@ public sealed class ImplementGpsService : IDisposable
 
     // The sections and the painted area placed where the implement really is (ImplementSectionFollower, by the rule of
     // ImplementSectionPlacement): measured from every trusted fix drained, stepped once per tractor fix, handed to the
-    // control tick (ImplementSectionHeading).
+    // control tick (ImplementSectionHeading). With no holder given (a host that registers none: the control tick is
+    // given none either) none of it is done, and Network IO never says they follow the implement's GPS: a holder of the
+    // service's own was one the tick never read (Sourcery on fork #654).
     private readonly ImplementSectionFollower _sections = new();
-    private readonly ImplementSectionHeading _sectionHeading;
+    private readonly ImplementSectionHeading? _sectionHeading;
+    private readonly ISectionControlService? _sectionControl;   // its work side's shift, for the place told (fork #654)
     private double _sectionsLastE = double.NaN, _sectionsLastN = double.NaN;
     private bool _sectionsFollowing;              // at the last step: for the log, which says each change
     private volatile ImplementSectionsView _sectionsView = ImplementSectionsView.Off;
@@ -194,11 +197,13 @@ public sealed class ImplementGpsService : IDisposable
         IUiTimerFactory uiTimerFactory,
         ILogger<ImplementGpsService> logger,
         IConfigurationService? configService = null,
-        ImplementSectionHeading? sectionHeading = null)
+        ImplementSectionHeading? sectionHeading = null,
+        ISectionControlService? sectionControl = null)
     {
         _configStore = configStore;
         _configService = configService;
-        _sectionHeading = sectionHeading ?? new ImplementSectionHeading(configStore);
+        _sectionHeading = sectionHeading;
+        _sectionControl = sectionControl;
         _dispatcher = uiDispatcher;
         _logger = logger;
         _statusTimer = uiTimerFactory.Create();
@@ -231,17 +236,31 @@ public sealed class ImplementGpsService : IDisposable
     /// what the control tick places now as it eases the sections back to the model's (<see cref="ImplementSectionHeading.PlacedRad"/>):
     /// not following, and its turn and how far across that puts the working centre (Sourcery on fork #654: the last
     /// offset the host loop published was shown while the tick moved the sections). Allocates only then.</summary>
+    /// <remarks>When stale, whether the option is <i>On</i> is read from the settings as they are then, as the host loop
+    /// would publish it (the option or the tool's type changed meanwhile: Sourcery on fork #654).</remarks>
     public ImplementSectionsView SectionsViewAt(long nowMs)
     {
         var v = _sectionsView;
-        if (!v.IsStaleAt(nowMs)) return v;
+        if (!v.IsStaleAt(nowMs) || _sectionHeading == null) return v;
         double placedDeg = _sectionHeading.PlacedRad * 180.0 / Math.PI;
-        return v.AsPlaced(placedDeg, SectionsAcrossM(_configStore.Tool, placedDeg));
+        return v.AsPlaced(SectionsOn(), placedDeg, SectionsAcrossM(_configStore.Tool, placedDeg, WorkSideShift));
     }
 
-    /// <summary>The turn the control tick gives the sections (the one registered in the container, or the service's own
-    /// when it was built without one).</summary>
-    public ImplementSectionHeading SectionHeading => _sectionHeading;
+    /// <summary>The turn the control tick gives the sections: the one registered in the container, the tick's too; null
+    /// when the service was built without one, and then the sections are always placed by the model.</summary>
+    public ImplementSectionHeading? SectionHeading => _sectionHeading;
+
+    // The option is in use: it and Implement GPS on, a trailed tool, and a holder the control tick reads.
+    private bool SectionsOn()
+    {
+        var c = _configStore.Connections;
+        return _sectionHeading != null && c.ImplementGpsEnabled && c.ImplementGpsSections
+            && RigGeometry.Mount(_configStore.Tool) == ToolMount.Trailing;
+    }
+
+    // The sections' shift to the side the implement works (a semi-mounted plough, the mower conditioner's swing:
+    // ImplementWorkSide), which the section control adds to every section's place along the heading they are given.
+    private double WorkSideShift => _sectionControl?.WorkSideShift ?? 0;
 
     /// <summary>The roll zero by turning round is under way (a way measured, or the implement being turned round), on
     /// the host loop: the wiring refuses the settings it goes by meanwhile (the zero, <i>Antenna right of centre</i>,
@@ -515,8 +534,9 @@ public sealed class ImplementGpsService : IDisposable
         // A cycle that started before another field's plane was pushed (SetLocalPlane) finishes in the last plane's
         // metres and reaches the host loop after the push: kept, it was paired with the implement's fix of its instant,
         // solved in the new plane, and the sections followed that pose (Sourcery on fork #654). Left out whole: the next
-        // fix is the new plane's. A result that names no plane (a test's own) is taken.
-        if (result.Plane != null && !ReferenceEquals(result.Plane, _plane)) return;
+        // fix is the new plane's. A result that names no plane is in no plane's metres (a cycle with none yet), and is
+        // left out too once the service has one, and taken only while neither has (Sourcery's next review).
+        if (!ReferenceEquals(result.Plane, _plane)) return;
         var pass = PassOf(result);
         // Another implement is seen before this fix is kept or anything is drained, as the 5 Hz look does: the tractor's
         // fixes kept for pairing are the last profile's model, and looked at after the drain, its implement fixes were
@@ -659,8 +679,12 @@ public sealed class ImplementGpsService : IDisposable
 
     // Every fix the last drain solved that can be trusted, its heading against the model's, for the next step: aged by
     // the tractor receiver's time of the fix it was paired with, as the next step is by its own fix's.
+    // Nothing with a tool that is not trailed, whatever the drain solved: such a measure is no measure of the turn
+    // about a pin, and taken, a profile made trailed again in place had it followed (Sourcery on fork #654; the drain
+    // makes no pose for one, so this only states it here).
     private void TakeSectionHeadings()
     {
+        if (!SectionsOn()) return;
         foreach (var s in _samples)
             if (s.Number > _sectionsFromNumber && SectionsTrusted(s))
                 _sections.Take(s.Pose!.Value.HeadingDiffDeg, s.Tractor.TimeCentiseconds * 10L);
@@ -689,10 +713,8 @@ public sealed class ImplementGpsService : IDisposable
                     result.Speed);
             _sectionsLastE = result.Easting; _sectionsLastN = result.Northing;
         }
-        var c = _configStore.Connections;
-        bool enabled = c.ImplementGpsEnabled && c.ImplementGpsSections
-            && RigGeometry.Mount(_configStore.Tool) == ToolMount.Trailing;
-        _sections.Step(step, enabled, result.FixTimeCentiseconds * 10L);
+        if (_sectionHeading == null) return;
+        _sections.Step(step, SectionsOn(), result.FixTimeCentiseconds * 10L);
         PublishSections(now);
     }
 
@@ -704,6 +726,7 @@ public sealed class ImplementGpsService : IDisposable
     /// fixes only with the tractor's fixes after it (<c>ClearTractor</c>).</remarks>
     private void ForgetSections()
     {
+        if (_sectionHeading == null) return;
         bool shown = _sections.DiffDeg != 0 || _sections.Following || !double.IsNaN(_sections.MeasuredDeg);
         _sections.Reset();
         _sectionHeading.Forget();
@@ -716,14 +739,22 @@ public sealed class ImplementGpsService : IDisposable
     /// no pose).</summary>
     private void PublishSections(long now)
     {
+        _sectionHeading!.Set(_sections.DiffDeg * Math.PI / 180.0, now);
+        PublishSectionsView(now);
+    }
+
+    /// <summary>The view alone, as the settings are now: <i>Following</i> only while <i>On</i> (the option switched off,
+    /// or the tool made not trailed, with no tractor fix to step the follower: Network IO still said On and following,
+    /// Sourcery on fork #654). Also from the 5 Hz look (<see cref="RefreshSectionsView"/>), which sets no turn: a turn
+    /// is set again only with a tractor fix, so one not set for 2 s still eases back on the tick.</summary>
+    private void PublishSectionsView(long now)
+    {
         double diffDeg = _sections.DiffDeg;
-        _sectionHeading.Set(diffDeg * Math.PI / 180.0, now);
         var c = _configStore.Connections;
         bool option = c.ImplementGpsEnabled && c.ImplementGpsSections;
-        bool trailing = RigGeometry.Mount(_configStore.Tool) == ToolMount.Trailing;
-        bool on = option && trailing;
-        double across = SectionsAcrossM(_configStore.Tool, diffDeg);
-        bool following = _sections.Following;
+        bool on = SectionsOn();
+        double across = SectionsAcrossM(_configStore.Tool, diffDeg, WorkSideShift);
+        bool following = on && _sections.Following;
         _sectionsView = new ImplementSectionsView(on, following, diffDeg, across, now);
         if (following == _sectionsFollowing) return;
         _sectionsFollowing = following;
@@ -736,16 +767,28 @@ public sealed class ImplementGpsService : IDisposable
                 : option ? "the tool is not a trailed one" : "the option is off");
     }
 
+    // The 5 Hz look: the view published again when what it says of the option is not so any more, with no tractor fix
+    // coming to do it (the receiver silent, GPS lost): the option or Implement GPS switched off, the tool's type changed.
+    private void RefreshSectionsView(long now)
+    {
+        if (_sectionHeading == null) return;
+        var v = _sectionsView;
+        bool on = SectionsOn();
+        if (v.On != on || v.Following && !on) PublishSectionsView(now);
+    }
+
     /// <summary>Where the sections' middle goes against the model's when turned about the pin by
     /// <paramref name="diffDeg"/> (+ clockwise), metres across the model's heading, + right: the working centre
     /// <see cref="RigGeometry.ToolBehindPivot"/> behind the pin and the sections laid <see cref="ToolConfig.Offset"/>
-    /// to its right, the point the control tick turns (Sourcery on fork #654: the offset was left out).</summary>
-    internal static double SectionsAcrossM(ToolConfig tool, double diffDeg)
+    /// to its right, the point the control tick turns (Sourcery on fork #654: the offset was left out), and
+    /// <paramref name="workSideShift"/> more to the side the implement works (<see cref="ISectionControlService.WorkSideShift"/>,
+    /// added by the section control along the heading the sections are given: Sourcery's next review).</summary>
+    internal static double SectionsAcrossM(ToolConfig tool, double diffDeg, double workSideShift = 0)
     {
         double d = diffDeg * Math.PI / 180.0;
         double behind = RigGeometry.ToolBehindPivot(tool);
         // turned clockwise, a point behind the pin swings to the left and one beside it comes back a little
-        return tool.Offset * (Math.Cos(d) - 1) - behind * Math.Sin(d);
+        return (tool.Offset + workSideShift) * (Math.Cos(d) - 1) - behind * Math.Sin(d);
     }
 
     /// <param name="flush">The listener is stopping: nothing waits for a tractor fix still to come.</param>
@@ -1031,6 +1074,7 @@ public sealed class ImplementGpsService : IDisposable
         // when it is again, it starts afresh, and a board not heard yet then is not told as one lost in work
         if (!OwnsWorkSwitch || !_configStore.Tool.IsWorkSwitchEnabled) _workWasInWork = false;
         ForgetShiftOfAnotherTool();
+        RefreshSectionsView(Environment.TickCount64);
         var r = _receiver;
         if (r == null) return;
         Drain();

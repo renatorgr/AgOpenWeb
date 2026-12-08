@@ -176,9 +176,11 @@ public sealed record ImplementSectionsView(bool On, bool Following, double DiffD
     public bool IsStaleAt(long nowMs) => nowMs - AtMs > ImplementSectionHeading.StaleMs;
 
     /// <summary>Not following, at the turn the control tick places the sections by (<paramref name="placedDeg"/>) and the
-    /// working centre's place across that gives (<paramref name="placedAcrossM"/>). Allocates only when that changes it.</summary>
-    public ImplementSectionsView AsPlaced(double placedDeg, double placedAcrossM) =>
-        !Following && DiffDeg.Equals(placedDeg) && AcrossM.Equals(placedAcrossM)
+    /// working centre's place across that gives (<paramref name="placedAcrossM"/>), with the option <paramref name="on"/>
+    /// as the settings are then (Sourcery on fork #654: kept from the last view, it said On with the option switched off).
+    /// Allocates only when that changes it.</summary>
+    public ImplementSectionsView AsPlaced(bool on, double placedDeg, double placedAcrossM) =>
+        On == on && !Following && DiffDeg.Equals(placedDeg) && AcrossM.Equals(placedAcrossM)
             ? this
-            : this with { Following = false, DiffDeg = placedDeg, AcrossM = placedAcrossM };
+            : this with { On = on, Following = false, DiffDeg = placedDeg, AcrossM = placedAcrossM };
 }

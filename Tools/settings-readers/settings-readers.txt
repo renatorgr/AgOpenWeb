@@ -681,9 +681,9 @@ conn.implementGpsAntennaRight
 conn.implementGpsEnabled
   writes   ConnectionConfig.ImplementGpsEnabled
   app      ImplementGpsService.OwnsWorkSwitch
-  app      ImplementGpsService.PublishSections
+  app      ImplementGpsService.PublishSectionsView
+  app      ImplementGpsService.SectionsOn
   app      ImplementGpsService.StepLineShift
-  app      ImplementGpsService.StepSections
   app      ImplementGpsService.SyncListener
   save     ConfigurationService
 
@@ -706,8 +706,8 @@ conn.implementGpsRollZero
 
 conn.implementGpsSections
   writes   ConnectionConfig.ImplementGpsSections
-  app      ImplementGpsService.PublishSections
-  app      ImplementGpsService.StepSections
+  app      ImplementGpsService.PublishSectionsView
+  app      ImplementGpsService.SectionsOn
   save     ConfigurationService
 
 conn.implementGpsSteer

@@ -75,9 +75,17 @@ public class ImplementSectionsControlTickTests
 
         tick.Run(1);   // none set
         heading.Set(0.03, Environment.TickCount64 - ImplementSectionHeading.StaleMs - 100);   // the host loop held up
+        tool.HitchPosition.Returns(new Vec3(0, 4, 0));   // a metre on: enough way for the whole turn, were it used
         tick.Run(2);
 
         sections.Received(2).Update(new Vec3(0, 0, 0), 0.0, 0, 3);
+
+        // Sourcery on fork #654: the same metre with the turn fresh turns the sections, so the stale one is what was
+        // left out above (without the way driven, no turn would have been given either way)
+        heading.Set(0.03, Environment.TickCount64);
+        tool.HitchPosition.Returns(new Vec3(0, 5, 0));
+        tick.Run(3);
+        sections.Received(1).Update(Arg.Any<Vec3>(), Arg.Is<double>(h => Math.Abs(h - 0.03) < 1e-12), Arg.Is(0.0), Arg.Is(3.0));
     }
 
     // Sourcery on fork #654: a turn gone stale (the host loop held up) was dropped at once, and the painted strip jumped
@@ -210,7 +218,7 @@ public class ImplementSectionsControlTickTests
     public void A_view_older_than_the_ticks_stale_time_is_told_as_the_tick_places_the_sections()
     {
         var view = new ImplementSectionsView(true, true, 2.0, -0.1, 10_000);
-        var placed = view.AsPlaced(1.5, -0.08);
+        var placed = view.AsPlaced(true, 1.5, -0.08);
         Assert.Multiple(() =>
         {
             Assert.That(view.IsStaleAt(10_000 + ImplementSectionHeading.StaleMs), Is.False);
@@ -219,7 +227,8 @@ public class ImplementSectionsControlTickTests
             Assert.That(placed.On, Is.True, "still switched on");
             Assert.That(placed.DiffDeg, Is.EqualTo(1.5), "the tick's turn, not the host loop's last");
             Assert.That(placed.AcrossM, Is.EqualTo(-0.08));
-            Assert.That(ImplementSectionsView.Off.AsPlaced(0, 0), Is.SameAs(ImplementSectionsView.Off), "nothing made for it");
+            Assert.That(ImplementSectionsView.Off.AsPlaced(false, 0, 0), Is.SameAs(ImplementSectionsView.Off), "nothing made for it");
+            Assert.That(view.AsPlaced(false, 1.5, -0.08).On, Is.False, "the option switched off meanwhile");
         });
     }
 
