@@ -195,6 +195,44 @@ public class ImplementSectionPlacementTests
         });
     }
 
+    // Sourcery on fork #654: the receivers' noise moves a standing tractor's fix a centimetre or two a fix, and the
+    // painted strip crept; a fix moved by another plane or by hand counted as up to a metre driven.
+    [TestCase(0.02, 0.03, 0.0, TestName = "Standing_still_the_receivers_noise_is_no_way_driven")]
+    [TestCase(0.02, 0.19, 0.0, TestName = "Under_0_2_m_a_second_the_tractor_stands")]
+    [TestCase(0.2, 2.0, 0.2, TestName = "Driving_the_way_between_two_fixes_is_driven")]
+    [TestCase(0.2, -2.0, 0.2, TestName = "Reversing_is_driven_too")]
+    [TestCase(4.9, 2.0, 4.9, TestName = "A_way_of_fixes_lost_is_driven")]
+    [TestCase(5.1, 2.0, 0.0, TestName = "A_jump_of_more_than_5_m_is_no_way_driven")]
+    [TestCase(double.NaN, 2.0, 0.0, TestName = "No_way_is_no_way_driven")]
+    [TestCase(0.2, double.NaN, 0.0, TestName = "No_speed_is_standing")]
+    public void The_way_driven(double stepM, double speedMps, double driven) =>
+        Assert.That(ImplementSectionPlacement.Driven(stepM, speedMps), Is.EqualTo(driven));
+
+    // Sourcery on fork #654: a fix that came late was taken after a newer one and made the measure older, and its GPS
+    // stopped being followed with a measure of the last second there.
+    [Test]
+    public void A_fix_that_came_late_does_not_make_the_measure_older()
+    {
+        var p = new ImplementSectionPlacement();
+        p.Take(1.0, 10_000);
+        p.Take(1.0, 9_400);   // heard late, after the newer one
+        p.Step(0.1, enabled: true, 10_900);
+        Assert.That(p.Following, Is.True, "the newest measure is 0.9 s old");
+        p.Step(0.1, enabled: true, 11_100);
+        Assert.That(p.Following, Is.False, "1.1 s");
+    }
+
+    [Test]
+    public void A_receivers_clock_set_back_is_taken()
+    {
+        var p = new ImplementSectionPlacement();
+        p.Take(1.0, 60_000);
+        p.Step(0.1, enabled: true, 60_000);
+        p.Take(1.0, 50_000);   // ten seconds back: not a late fix
+        p.Step(0.1, enabled: true, 50_100);
+        Assert.That(p.Following, Is.True);
+    }
+
     [Test]
     public void Turned_clockwise_the_working_centre_behind_the_pin_goes_left()
     {

@@ -4,6 +4,7 @@
 
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Models.Pipeline;
 using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.Coverage;
@@ -73,6 +74,51 @@ public class ImplementSectionsControlTickTests
         tick.Run(2);
 
         sections.Received(2).Update(new Vec3(0, 0, 0), 0.0, 0, 3);
+    }
+
+    // Sourcery on fork #654: a turn gone stale (the host loop held up) was dropped at once, and the painted strip jumped
+    // by the slip. It is eased back as the pin goes on, at the rate the host loop eases, and not while standing.
+    [Test]
+    public void A_turn_gone_stale_is_eased_back_as_the_pin_goes_on_not_dropped()
+    {
+        var heading = new ImplementSectionHeading();
+        double d = 2.0 * Math.PI / 180, rate = ImplementSectionPlacement.RateDegPerM * Math.PI / 180;
+        long now = Environment.TickCount64;
+        heading.Set(d, now);
+        var tool = new Vec3(0, -3, 0);
+        Assume.That(heading.Place(new Vec3(0, 0, 0), tool, 0, 2, now).Heading, Is.EqualTo(d).Within(1e-12));
+
+        long stale = now + ImplementSectionHeading.StaleMs + 100;
+        Assert.That(heading.Place(new Vec3(0, 0.02, 0), tool with { Northing = -2.98 }, 0, 2, stale).Heading,
+            Is.EqualTo(d - rate * 0.02).Within(1e-12), "eased by 2 cm's worth, not dropped");
+
+        // standing: the receivers' noise moves the pin, nothing moves
+        double before = heading.Place(new Vec3(0.01, 0.02, 0), tool, 0, 0.03, stale).Heading;
+        Assert.That(heading.Place(new Vec3(-0.01, 0.03, 0), tool, 0, 0.03, stale).Heading, Is.EqualTo(before));
+
+        double n = 0.03;
+        for (int i = 0; i < 100; i++) heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, stale);   // 2 m
+        Assert.That(heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, stale), Is.EqualTo((tool, 0.0)),
+            "back on the model");
+    }
+
+    [Test]
+    public void The_tick_follows_the_host_loops_turn_at_its_rate_and_another_implement_at_once()
+    {
+        var heading = new ImplementSectionHeading();
+        double d = 2.0 * Math.PI / 180, rate = ImplementSectionPlacement.RateDegPerM * Math.PI / 180;
+        long now = Environment.TickCount64;
+        var tool = new Vec3(0, -3, 0);
+        heading.Set(0, now);
+        heading.Place(new Vec3(0, 0, 0), tool, 0, 2, now);
+        heading.Set(d, now);   // the host loop asks for more than one tick's way allows
+        Assert.That(heading.Place(new Vec3(0, 0.02, 0), tool, 0, 2, now).Heading, Is.EqualTo(rate * 0.02).Within(1e-12));
+        double n = 0.02;
+        for (int i = 0; i < 50; i++) heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now);
+        Assume.That(heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now).Heading, Is.EqualTo(d).Within(1e-12));
+
+        heading.Forget();   // another implement, or not trailed
+        Assert.That(heading.Place(new Vec3(0, n, 0), tool, 0, 0, now), Is.EqualTo((tool, 0.0)), "at once, standing too");
     }
 
     // A 6 m trailed implement driven 60 m north, painting with every section on: turned 5 degrees clockwise about the

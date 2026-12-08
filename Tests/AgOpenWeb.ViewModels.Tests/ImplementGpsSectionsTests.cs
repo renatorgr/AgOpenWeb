@@ -74,18 +74,24 @@ public class ImplementGpsSectionsTests
 
     // One tenth of a second at 7.2 km/h north on x = 0: the tractor's fix, then the board's of the same instant with
     // its antenna on the implement's working centre, slipM right of the model's (NaN: not heard), and both drained.
-    private void Drive(int tenths, double slipM, int boardQuality = 4, int tractorQuality = 4, bool moving = true)
+    // Standing, the receivers' noise moves the fix noiseM one way and the other, and the speed read is 0.03 m/s.
+    private void Drive(int tenths, double slipM, int boardQuality = 4, int tractorQuality = 4, bool moving = true,
+        double noiseM = 0)
     {
-        double n = moving ? tenths * 0.2 : 0;   // the pivot
-        _service.OnCycle(new GpsCycleResult
-        {
-            GpsValid = true, IsToolPositionReady = true, FixTimeCentiseconds = (10 * 3600 + 15 * 60) * 100 + tenths * 10,
-            Easting = 0, Northing = n, Heading = 0, Speed = moving ? 2 : 0, FixQuality = tractorQuality,
-            HitchEasting = 0, HitchNorthing = n - 2, ToolEasting = 0, ToolNorthing = n - 2 - Behind, ToolHeadingRadians = 0,
-        });
+        double n = moving ? tenths * 0.2 : tenths % 2 == 0 ? noiseM : -noiseM;   // the pivot
+        TractorFix(tenths, n, moving ? 2 : 0.03, tractorQuality);
         if (!double.IsNaN(slipM)) HearTheBoard(tenths, n - 2 - Behind, slipM, boardQuality);
         _service.StatusTick();
     }
+
+    private void TractorFix(int tenths, double north, double speed, int quality = 4) =>
+        _service.OnCycle(new GpsCycleResult
+        {
+            GpsValid = true, IsToolPositionReady = true, FixTimeCentiseconds = (10 * 3600 + 15 * 60) * 100 + tenths * 10,
+            Easting = 0, Northing = north, Heading = 0, Speed = speed, FixQuality = quality,
+            HitchEasting = 0, HitchNorthing = north - 2, ToolEasting = 0, ToolNorthing = north - 2 - Behind,
+            ToolHeadingRadians = 0,
+        });
 
     private void HearTheBoard(int tenths, double north, double east, int quality)
     {
@@ -186,6 +192,63 @@ public class ImplementGpsSectionsTests
             Assert.That(_service.SectionsView.Following, Is.True, "measured");
             Assert.That(TurnDeg, Is.EqualTo(0), "but not moved: the tractor stands");
         });
+    }
+
+    // Sourcery on fork #654: the way between two fixes was counted standing too, and the noise moved the sections.
+    [Test]
+    public void Standing_still_the_receivers_noise_does_not_move_the_sections()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08, moving: false, noiseM: 0.02);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.SectionsView.Following, Is.True, "measured");
+            Assert.That(TurnDeg, Is.EqualTo(0), "4 cm from one fix to the next, 50 times: not a way driven");
+        });
+    }
+
+    // Sourcery on fork #654: another plane, or the fix moved by hand, counted as a metre driven.
+    [Test]
+    public void Another_plane_or_a_jump_of_the_fix_is_no_way_driven()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assume.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        _config.Connections.ImplementGpsSections = false;   // eases back to the model as the tractor drives
+
+        TractorFix(50, 109.8, 2);   // 100 m on in a tenth of a second
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01), "a jump");
+        _service.SetLocalPlane(new LocalPlane(new Wgs84(39.2, -8.9), new SharedFieldProperties()));
+        TractorFix(51, 106.8, 2);   // 3 m back, in the new plane's metres
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01), "the first fix in another plane");
+        TractorFix(52, 107.0, 2);
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg - ImplementSectionPlacement.RateDegPerM * 0.2).Within(0.01),
+            "then 20 cm driven");
+    }
+
+    // Sourcery on fork #654: the measures a cycle's drain took beside the tractor fixes kept before another tool profile
+    // came into use, not yet stepped, were left there when nothing had been measured before, and became the new
+    // implement's at the next step.
+    [Test]
+    public void A_measure_taken_as_another_implement_comes_into_use_is_not_its_measure()
+    {
+        HearTheBoard(0, -2 - Behind, -0.08, 4);   // the board's fix first, its tractor fix still to come
+        _config.ActiveToolProfileName = "Another drill";
+        TractorFix(0, 0, 2);   // paired and taken in this cycle's drain, then the change is seen
+        _service.StatusTick();
+        Assume.That(_service.View.HasPose, Is.True, "the board's fix was paired");
+        TractorFix(1, 0.2, 2);
+        Assert.That(_service.SectionsView.Following, Is.False, "nothing measured on the implement now in use");
+    }
+
+    // Sourcery on fork #654: the line in Network IO left the tool's offset out.
+    [Test]
+    public void Where_the_sections_go_is_told_with_the_tools_offset()
+    {
+        _config.Tool.Offset = 1.0;   // the sections laid 1 m right of the working centre
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        var v = _service.SectionsView;
+        double d = v.DiffDeg * Math.PI / 180;
+        Assume.That(v.Following, Is.True);
+        Assert.That(v.AcrossM, Is.EqualTo(1.0 * (Math.Cos(d) - 1) - Behind * Math.Sin(d)).Within(1e-9));
     }
 
     [Test]

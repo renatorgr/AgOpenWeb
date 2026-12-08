@@ -212,9 +212,10 @@ off by default) switches the sections and paints the area where the implement's 
 puts it: the model's working line turned about the drawbar pin by the angle between the real implement and the model.
 It follows the implement's GPS only while both receivers are RTK fixed at the same instant and the implement is within
 15° of the model; without that for 1 s it goes back to the model's place. It moves at most 3° for each metre driven, so
-starting, stopping and every change leave no step in the painted area, and nothing moves while the tractor stands.
+starting, stopping and every change leave no step in the painted area, and nothing moves while the tractor stands
+(under 0.2 m/s, so a receiver's noise moves nothing).
 The steering, the U-turns, the map's implement and the line are not moved. Network IO says whether the sections follow
-the implement's GPS and how far right or left of the model that puts them. Check the measures first, as for the line
+the implement's GPS and how far right or left of the model that puts them (the tool's side offset counted). Check the measures first, as for the line
 above: a wrong *Antenna right of centre* or roll zero moves the painted area by as much.
 
 A day's file begun by a build with other columns is left as it is: the rows go to `ImplementGps_yyyy-MM-dd_2.csv`.

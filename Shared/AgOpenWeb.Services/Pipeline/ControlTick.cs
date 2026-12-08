@@ -142,7 +142,7 @@ public sealed class ControlTick
             // model's, for the guidance, the guards, the map and the implement GPS's own measure against it.
             if (_implementHeading != null)
                 (toolPosition, toolHeading) = _implementHeading.Place(_toolPositionService.HitchPosition,
-                    toolPosition, toolHeading, Environment.TickCount64);
+                    toolPosition, toolHeading, p.SpeedMps, Environment.TickCount64);
             _sectionControlService.Update(
                 toolPosition,
                 toolHeading,

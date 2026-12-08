@@ -453,6 +453,8 @@ public sealed class ImplementGpsService : IDisposable
         if (ReferenceEquals(plane, _plane)) return;
         _plane = plane;
         _tracker.ClearTractor();
+        // the next fix is in the new plane's metres: not a way driven from the last one (Sourcery on fork #654)
+        _sectionsLastE = double.NaN; _sectionsLastN = double.NaN;
     }
 
     /// <summary>Each tractor fix: kept for the implement's fixes of the same instant, then those solved. Nothing with
@@ -603,13 +605,19 @@ public sealed class ImplementGpsService : IDisposable
     /// drives): the heading the sections are given moves towards the one measured, or back to the model's, and is handed
     /// to the control tick (<see cref="ImplementSectionHeading"/>, set again with each fix: one not set for 2 s is not
     /// used).</summary>
+    /// <remarks>The way driven is the tractor's between two fixes, as <see cref="ImplementSectionPlacement.Driven"/>
+    /// counts it: nothing while it stands (the receivers' noise moved the fix, and the painted strip crept), and nothing
+    /// for a jump (another field's plane, the fix moved by hand), which also starts the way afresh from the new place
+    /// (Sourcery on fork #654).</remarks>
     private void StepSections(GpsCycleResult result)
     {
         long now = Environment.TickCount64;
         double step = 0;
         if (double.IsFinite(_sectionsLastE) && double.IsFinite(result.Easting) && double.IsFinite(result.Northing))
-            step = Math.Sqrt((result.Easting - _sectionsLastE) * (result.Easting - _sectionsLastE)
-                + (result.Northing - _sectionsLastN) * (result.Northing - _sectionsLastN));
+            step = ImplementSectionPlacement.Driven(
+                Math.Sqrt((result.Easting - _sectionsLastE) * (result.Easting - _sectionsLastE)
+                    + (result.Northing - _sectionsLastN) * (result.Northing - _sectionsLastN)),
+                result.Speed);
         _sectionsLastE = result.Easting; _sectionsLastN = result.Northing;
         var c = _configStore.Connections;
         bool enabled = c.ImplementGpsEnabled && c.ImplementGpsSections
@@ -620,11 +628,16 @@ public sealed class ImplementGpsService : IDisposable
 
     /// <summary>Another implement, or one that is not trailed: the sections back to the model's at once, every measure
     /// forgotten (they were the other implement's; a tool that is not trailed is not turned about a pin).</summary>
+    /// <remarks>Every time, the measures taken by this cycle's drain and not yet stepped too: they were solved beside
+    /// the tractor's fixes kept before the change, the other implement's model in them; left there, the first step
+    /// after the change made them the new implement's measure (Sourcery on fork #654). Later drains pair the waiting
+    /// fixes only with the tractor's fixes after it (<c>ClearTractor</c>).</remarks>
     private void ForgetSections()
     {
-        if (_sections.DiffDeg == 0 && !_sections.Following && double.IsNaN(_sections.MeasuredDeg)) return;
+        bool shown = _sections.DiffDeg != 0 || _sections.Following || !double.IsNaN(_sections.MeasuredDeg);
         _sections.Reset();
-        PublishSections(Environment.TickCount64);
+        _sectionHeading.Forget();
+        if (shown) PublishSections(Environment.TickCount64);
     }
 
     private void PublishSections(long now)
@@ -632,9 +645,7 @@ public sealed class ImplementGpsService : IDisposable
         double diffDeg = _sections.DiffDeg;
         _sectionHeading.Set(diffDeg * Math.PI / 180.0, now);
         bool on = _configStore.Connections.ImplementGpsEnabled && _configStore.Connections.ImplementGpsSections;
-        double behind = RigGeometry.ToolBehindPivot(_configStore.Tool);
-        // a heading turned clockwise swings the working centre, behind the pin, to the left
-        double across = -behind * Math.Sin(diffDeg * Math.PI / 180.0);
+        double across = SectionsAcrossM(_configStore.Tool, diffDeg);
         bool following = _sections.Following;
         _sectionsView = new ImplementSectionsView(on, following, diffDeg, across);
         if (following == _sectionsFollowing) return;
@@ -645,6 +656,18 @@ public sealed class ImplementGpsService : IDisposable
         else
             _logger.LogInformation("[ImplementGps] Sections and painting back to the model ({Why})",
                 on ? "no fix of both receivers RTK fixed at the same instant, within 15 deg of the model, for 1 s" : "the option is off");
+    }
+
+    /// <summary>Where the sections' middle goes against the model's when turned about the pin by
+    /// <paramref name="diffDeg"/> (+ clockwise), metres across the model's heading, + right: the working centre
+    /// <see cref="RigGeometry.ToolBehindPivot"/> behind the pin and the sections laid <see cref="ToolConfig.Offset"/>
+    /// to its right, the point the control tick turns (Sourcery on fork #654: the offset was left out).</summary>
+    internal static double SectionsAcrossM(ToolConfig tool, double diffDeg)
+    {
+        double d = diffDeg * Math.PI / 180.0;
+        double behind = RigGeometry.ToolBehindPivot(tool);
+        // turned clockwise, a point behind the pin swings to the left and one beside it comes back a little
+        return tool.Offset * (Math.Cos(d) - 1) - behind * Math.Sin(d);
     }
 
     /// <param name="flush">The listener is stopping: nothing waits for a tractor fix still to come.</param>

@@ -633,7 +633,16 @@ steps it once per tractor fix (`StepSections`, after `StepLineShift` in `OnCycle
 fixes each drain trusted (`TakeSectionHeadings`, after the drain's loop) and hands the turn to `ImplementSectionHeading`
 (`Services/Implement`, registered in `BackendServices`, taken by the service and by `ControlTick` as an optional last
 parameter: one object replaced whole, volatile, no allocation on the tick); a turn not set again for 2 s (`StaleMs`: the
-host loop held up) is none. A scenario rig that registers no holder runs the model as before. Shown in Network IO (its tick
+host loop held up) is none, and the tick eases back to the model as the pin goes on. A scenario rig that registers no
+holder runs the model as before. After Sourcery's review of fork #654 (8 Dec 2026): the tick follows the host loop's turn at
+the same 3° a metre the pin moves, and only another implement (`Forget`, a generation) puts it in place at once
+(`ImplementSectionHeading.Place`: a turn gone stale dropped the sections back to the model in one tick, a step in the
+painted area); standing is the tractor under 0.2 m/s (`ImplementSectionPlacement.Driven`, `MovingMps`: a receiver's
+noise added up to metres driven while parked), and a step over 5 m or another plane is no way driven (`JumpM`); the
+measure's time is the newest taken, a time more than a second older being a clock set (a fix that came late made it
+older and the following stopped); another implement forgets the measures taken and not yet stepped whatever was shown
+(they were the last implement's); and how far right or left of the model is told with the tool's offset in it
+(`ImplementGpsService.SectionsAcrossM`). Shown in Network IO (its tick
 box and a line: by its GPS and how far right or left of the model, going back to the model's place, or the model's and
 why; `implGpsSectionsLine` in `js/network.js`), from the Status frame's tail (u8: bit 0 on, bit 1 by its GPS; f32: the
 working centre against the model's, + right; `transport.js` reads them only when the frame has them), and logged when it
@@ -641,7 +650,8 @@ starts and stops following (`[ImplementGps] Sections and painting by the impleme
 before (its `across_cm` is the slip it follows). Tests: `ImplementSectionPlacementTests` (Models),
 `ImplementSectionsControlTickTests` (Services: the place given to the sections, a stale turn, the strip painted on the
 real services), `ImplementGpsSectionsTests` (ViewModels: followed and eased, the option off, a receiver not RTK fixed,
-not heard, past 15°, standing, switched off, not trailed and another implement), `ImplementSectionsFrameTests`
+not heard, past 15°, standing, a receiver's noise standing, a jump, switched off, not trailed and another implement,
+a measure taken as it comes into use, the offset in what is told), `ImplementSectionsFrameTests`
 (RemoteServer: the tail, `transport.js` and the card in node).
 
 ### The ground left to paint and the time left
