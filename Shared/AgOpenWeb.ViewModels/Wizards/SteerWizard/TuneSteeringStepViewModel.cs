@@ -713,6 +713,10 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             int extra = SideExtraFor(right, left);
             var (balance, ratio) = SteerTuneMath.Balance(_maxSides, right, left, BalanceThreshold);
             int foundBalance = balance, foundExtra = extra;
+            // Kept as soon as they are found, so a run stopped in the checks or the gain search after them still
+            // says what was found (Sourcery on fork #652).
+            record.Value("sidesFound", foundBalance != 0 || foundExtra != 0)
+                .Value("sideBalanceMeasured", foundBalance).Value("sideMinExtraMeasured", foundExtra);
             (SideCheck Verdict, string Why)? balanceCheck = null, extraCheck = null;
             if (balance != 0 || extra != 0)
             {
@@ -765,13 +769,12 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
                 .Value("checkSettleS", check.SettleSeconds).Value("checkOvershootDeg", check.OvershootDeg)
                 .Value("checkShortDeg", check.ShortDeg).Value("checkBad", check.Bad);
             if (balance != 0 || ratio != 1) record.Value("rightToLeftSpeedRatio", ratio);
-            // Taken only when values were found and the module took each one: with none found nothing
-            // was checked (Sourcery on fork #652). Each check's own verdict is its sideCheck...Verdict.
-            bool sidesFound = foundBalance != 0 || foundExtra != 0;
-            record.Value("sidesFound", sidesFound);
-            if (sidesFound)
-                record.Value("sidesTaken", balanceCheck is null or { Verdict: SideCheck.Taken }
-                    && extraCheck is null or { Verdict: SideCheck.Taken });
+            // Taken when values were found and the module took each one, not taken when it did not take one of
+            // them or drove it otherwise; with none found, or a check that could not tell (and none refused), it
+            // is not written: unknown is not a refusal (Sourcery on fork #652). Each check's own verdict is its
+            // sideCheck...Verdict.
+            if (SidesTaken(balanceCheck, extraCheck) is { } sidesTaken)
+                record.Value("sidesTaken", sidesTaken);
             MinRightPwm = right;
             MinLeftPwm = left;
             FoundMinPwm = min;
@@ -1489,16 +1492,19 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             .Value("sideCheckRightReadings", first > 0 ? p1.Count : p2.Count).Value("sideCheckLeftReadings", first > 0 ? p2.Count : p1.Count)
             .Value("sideCheckRightDegS", right).Value("sideCheckLeftDegS", left)
             .Value("sideCheckRightWithoutDegS", wasRight).Value("sideCheckLeftWithoutDegS", wasLeft)
-            .Value("sideCheckTaken", judged.Verdict == SideCheck.Taken).Value("sideCheckBalanceVerdict", (int)judged.Verdict);
+            .Value("sideCheckBalanceVerdict", (int)judged.Verdict);
+        // Taken or not only when the check could tell: not checked is no refusal (Sourcery on fork #652).
+        if (judged.Verdict != SideCheck.NotChecked)
+            _record?.Value("sideCheckTaken", judged.Verdict == SideCheck.Taken);
         string fasterSide = fasterRight ? "right" : "left", slowerSide = fasterRight ? "left" : "right";
         _measured.Add(string.Create(Inv,
-            $"left / right check at PWM {max}, balance {SteerTuneMath.Side(balance)}: the module drove the {fasterSide} side at PWM {fast} and the {slowerSide} at {slow} ({with} with it, {max} without it){Verdict(judged)}; the wheels {right:F1} deg/s right, {left:F1} left (without it {wasRight:F1} and {wasLeft:F1})"));
+            $"left / right check at PWM {max}, balance {SteerTuneMath.Side(balance)}: the module drove the {fasterSide} side at PWM {PwmRead(fast)} and the {slowerSide} at {PwmRead(slow)} ({with} with it, {max} without it){Verdict(judged)}; the wheels {right:F1} deg/s right, {left:F1} left (without it {wasRight:F1} and {wasLeft:F1})"));
         return judged;
     }
 
     /// <summary>
     /// The balance check's readings when the run was stopped part way through it (<see cref="BalanceCheckAsync"/>):
-    /// the PWM the module drove each side at as far as read (0 with none read twice), how many readings, and the
+    /// the PWM the module drove each side at as far as read (-1 with none read twice), how many readings, and the
     /// first drive's speed when it ended, in the run's record (<c>sideCheckStopped</c>) and its measurements.
     /// </summary>
     private void KeepBalanceReadingsSoFar(int first, List<int> p1, List<int> p2, double s1, int balance, int max)
@@ -1515,9 +1521,25 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             $"left / right check at PWM {max}, balance {SteerTuneMath.Side(balance)}, stopped part way: the module drove the right side at PWM {DrivenSoFar(pwmRight, rightPwms.Count)} and the left at {DrivenSoFar(pwmLeft, leftPwms.Count)}"));
     }
 
+    /// <summary>
+    /// Whether the module took the left / right values found, from each one's check (null: the value was 0, so
+    /// not checked): false when it did not take one or drove it otherwise, true when it took every one checked,
+    /// null when none was found or a check could not tell and none was refused (unknown, not a refusal).
+    /// </summary>
+    internal static bool? SidesTaken((SideCheck Verdict, string Why)? balance, (SideCheck Verdict, string Why)? extra)
+    {
+        var verdicts = new[] { balance, extra }.Where(c => c is not null).Select(c => c!.Value.Verdict).ToList();
+        if (verdicts.Count == 0) return null;
+        if (verdicts.Any(v => v is SideCheck.NotTaken or SideCheck.Other)) return false;
+        return verdicts.All(v => v == SideCheck.Taken) ? true : null;
+    }
+
     /// <summary>A side's PWM in a check stopped part way: the PWM and how many readings it is from.</summary>
     private static string DrivenSoFar(int pwm, int readings) =>
-        readings == 0 ? "(not read)" : string.Create(Inv, $"{(pwm > 0 ? pwm.ToString(Inv) : "(no reading twice)")} ({readings} readings)");
+        readings == 0 ? "(not read)" : string.Create(Inv, $"{PwmRead(pwm)} ({readings} readings)");
+
+    /// <summary>A PWM from <see cref="SteerTuneMath.DrivenPwm"/> in words: -1 is no value read twice.</summary>
+    private static string PwmRead(int pwm) => pwm >= 0 ? pwm.ToString(Inv) : "(no reading twice)";
 
     /// <summary>
     /// What the result says about the left / right values found, from each one's check: none when every value
@@ -1575,8 +1597,12 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     /// </summary>
     internal static (SideCheck Verdict, string Why) JudgeBalance(int fastPwm, int slowPwm, int min, int balance, bool danfoss)
     {
-        if (balance == 0 || fastPwm <= 0 || slowPwm <= min + 1)
+        if (balance == 0 || fastPwm < 0 || slowPwm <= min + 1)
             return (SideCheck.NotChecked, "the module reported no drive above Minimum To Move");
+        // The faster side read at 0 (twice) with the slower side driven: the module did not drive it, which no
+        // balance does, however small (Sourcery on fork #652). Not "not checked": that keeps the balance found.
+        if (fastPwm == 0)
+            return (SideCheck.Other, string.Create(Inv, $"the faster side was not driven (PWM 0), the slower side at PWM {slowPwm}"));
         double drop = (slowPwm - min) * Math.Abs(balance) / 100.0;
         // How far the lowering read can be from the lowering driven: the rounding, and both readings' own.
         double off = 0.5 + (danfoss ? 2 * DanfossReadOffPwm : 0);
@@ -1688,7 +1714,9 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
                 judged = (SideCheck.Other, string.Create(Inv,
                     $"the module added it to the {otherSide} side, a Minimum To Move {otherSeen - min} above the setting there"));
         }
-        _record?.Value("sideCheckMinTaken", judged.Verdict == SideCheck.Taken).Value("sideCheckMinVerdict", (int)judged.Verdict);
+        _record?.Value("sideCheckMinVerdict", (int)judged.Verdict);
+        if (judged.Verdict != SideCheck.NotChecked)
+            _record?.Value("sideCheckMinTaken", judged.Verdict == SideCheck.Taken);
         return judged;
 
         static string Read(int? v) => v is { } n ? n.ToString(Inv) : "(not read)";

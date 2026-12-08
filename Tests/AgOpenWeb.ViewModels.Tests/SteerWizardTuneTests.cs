@@ -454,6 +454,16 @@ public class SteerWizardTuneTests
             Assert.That(step.PhaseResult, Does.Not.Contain(TuneSteeringStepViewModel.OldFirmwareText));
             Assert.That(step.FoundSideMinExtra, Is.Not.EqualTo(0), "the value found is kept");
         });
+        // The record says it could not be checked, not that the value was refused (Sourcery on fork #652).
+        var r = _store.Calibrations.Latest(CalibrationKinds.TuneSteering)!;
+        Assert.Multiple(() =>
+        {
+            Assert.That(r.Get("sidesFound"), Is.EqualTo(1));
+            Assert.That(r.Get("sideMinExtraMeasured"), Is.EqualTo(step.FoundSideMinExtra));
+            Assert.That(r.Get("sideCheckMinVerdict"), Is.EqualTo((int)TuneSteeringStepViewModel.SideCheck.NotChecked));
+            Assert.That(r.Get("sideCheckMinTaken"), Is.Null, "unknown is not a refusal");
+            Assert.That(r.Get("sidesTaken"), Is.Null);
+        });
     }
 
     [Test]
@@ -1496,8 +1506,9 @@ public class SteerWizardTuneTests
         // moment), and let go. Its median (66) and its upper quartile (70) are both under the limit.
         var run = new List<int> { 0, 12, 84, 84, 84, 70, 66, 66, 66, 66, 66, 66, 89, 66, 66, 30, 0 };
         Assert.That(SteerTuneMath.DrivenPwm(run), Is.EqualTo(84));
-        Assert.That(SteerTuneMath.DrivenPwm(new List<int> { 50, 60, 70 }), Is.EqualTo(0), "no value read twice: nothing read");
-        Assert.That(SteerTuneMath.DrivenPwm(new List<int>()), Is.EqualTo(0));
+        Assert.That(SteerTuneMath.DrivenPwm(new List<int> { 50, 60, 70 }), Is.EqualTo(-1), "no value read twice: nothing read");
+        Assert.That(SteerTuneMath.DrivenPwm(new List<int>()), Is.EqualTo(-1));
+        Assert.That(SteerTuneMath.DrivenPwm(new List<int> { 0, 12, 0, 30 }), Is.EqualTo(0), "0 read twice: the side was not driven");
     }
 
     [Test]
@@ -1526,7 +1537,12 @@ public class SteerWizardTuneTests
         Assert.That(Judge(70, 70, 46, -11), Is.EqualTo(NotTaken));
         Assert.That(Judge(67, 70, 46, -11), Is.EqualTo(Taken));
         Assert.That(Judge(0, 0, 46, -11), Is.EqualTo(NotChecked), "nothing read shows nothing");
-        Assert.That(Judge(0, 89, 46, -11), Is.EqualTo(NotChecked), "the faster side not read");
+        Assert.That(Judge(-1, 89, 46, -11), Is.EqualTo(NotChecked), "the faster side not read twice");
+        // The faster side read at 0 with the slower side driven: not driven, which no balance does (Sourcery on
+        // fork #652): the balance found is left out, not kept as one the readings could not tell about.
+        Assert.That(Judge(0, 89, 46, -11), Is.EqualTo(Other), "the faster side read at 0");
+        Assert.That(TuneSteeringStepViewModel.JudgeBalance(0, 89, 46, -11, false).Why, Does.Contain("not driven (PWM 0)"));
+        Assert.That(Judge(0, 51, 46, -11), Is.EqualTo(Other), "however small the balance's lowering");
         // A Max Limit just above Minimum To Move: balance left 11 lowers the faster side by 0.5 PWM, which the
         // firmware rounds away. What the module drives can't show it either way.
         Assert.That(Judge(51, 51, 46, -11), Is.EqualTo(NotChecked));
@@ -1536,6 +1552,28 @@ public class SteerWizardTuneTests
         Assert.That(Judge(162, 176, 46, -11, danfoss: true), Is.EqualTo(Taken), "130 above Minimum To Move: 14.3 lower");
         Assert.That(Judge(176, 176, 46, -11, danfoss: true), Is.EqualTo(NotTaken));
         Assert.That(TuneSteeringStepViewModel.JudgeBalance(84, 88, 46, -11, true).Why, Does.Contain("Danfoss"));
+    }
+
+    [Test]
+    public void A_check_that_could_not_tell_is_not_recorded_as_a_value_refused()
+    {
+        // Sourcery on fork #652: a check not made (too few readings, a change the display can't show) keeps the value
+        // found, so the history must not say it was refused: sidesTaken is left out then, unless another was refused.
+        static (TuneSteeringStepViewModel.SideCheck, string)? V(TuneSteeringStepViewModel.SideCheck v) => (v, "");
+        const TuneSteeringStepViewModel.SideCheck Taken = TuneSteeringStepViewModel.SideCheck.Taken,
+            NotTaken = TuneSteeringStepViewModel.SideCheck.NotTaken, Other = TuneSteeringStepViewModel.SideCheck.Other,
+            NotChecked = TuneSteeringStepViewModel.SideCheck.NotChecked;
+        Assert.Multiple(() =>
+        {
+            Assert.That(TuneSteeringStepViewModel.SidesTaken(null, null), Is.Null, "nothing found, nothing checked");
+            Assert.That(TuneSteeringStepViewModel.SidesTaken(V(Taken), null), Is.True);
+            Assert.That(TuneSteeringStepViewModel.SidesTaken(V(Taken), V(Taken)), Is.True);
+            Assert.That(TuneSteeringStepViewModel.SidesTaken(V(NotChecked), null), Is.Null, "unknown is not a refusal");
+            Assert.That(TuneSteeringStepViewModel.SidesTaken(V(Taken), V(NotChecked)), Is.Null);
+            Assert.That(TuneSteeringStepViewModel.SidesTaken(null, V(NotTaken)), Is.False);
+            Assert.That(TuneSteeringStepViewModel.SidesTaken(V(NotChecked), V(Other)), Is.False, "one refused is a refusal");
+            Assert.That(TuneSteeringStepViewModel.SidesTaken(V(Taken), V(NotTaken)), Is.False);
+        });
     }
 
     [Test]
@@ -1873,10 +1911,12 @@ public class SteerWizardTuneTests
         }
         bool pressed = false;
         int loops = 0;
+        var reported = new HashSet<int>(); // every PWM the module reported in the check
         var step = await RunWithAsync((f, s) =>
         {
             if (pressed || !s.PhaseDescription.StartsWith("Left / right", StringComparison.Ordinal) || !f.Steering
                 || f.SidesSent.Count == 0 || (balance ? f.SidesSent[^1].Balance : f.SidesSent[^1].Extra) == 0) return;
+            reported.Add(Math.Abs(f.Pwm)); // PGN 253 shows the size of the drive
             // The balance: well into its drives; the extra: into its hold, the set point held 0.75° off the wheels.
             if (!balance && Math.Abs(Math.Abs(f.SetPoint - f.Angle) - TuneSteeringStepViewModel.SideCheckDeg) > 0.25) return;
             if (++loops < (balance ? 60 : 14)) return;
@@ -1893,13 +1933,23 @@ public class SteerWizardTuneTests
             if (balance)
             {
                 Assert.That(r.Get("sideCheckRightReadings")!.Value + r.Get("sideCheckLeftReadings")!.Value, Is.GreaterThan(0), "the module's readings counted");
-                Assert.That(Math.Max(r.Get("sideCheckRightPwm")!.Value, r.Get("sideCheckLeftPwm")!.Value), Is.GreaterThan(0), "a PWM it drove at");
+                // What the module drove at, as it reported it: each side a PWM it reported (or -1, none read twice yet),
+                // one of them read, never above the Max Limit checked at (Sourcery on fork #652: not a placeholder).
+                double pr = r.Get("sideCheckRightPwm")!.Value, pl = r.Get("sideCheckLeftPwm")!.Value;
+                Assert.That(Math.Max(pr, pl), Is.GreaterThan(0), "a PWM it drove at");
+                foreach (double p in new[] { pr, pl })
+                    Assert.That(p == -1 || (reported.Contains((int)p) && p <= r.Get("sideCheckPwm")), Is.True,
+                        $"{p} is a PWM the module reported ({string.Join(", ", reported.Order())}), at most {r.Get("sideCheckPwm")}");
                 Assert.That(r.Notes, Has.Some.Contains("left / right check at PWM").And.Contains("stopped part way"));
             }
             else
             {
                 Assert.That(r.Get("sideCheckSamples"), Is.GreaterThan(0), "the module's readings counted");
-                Assert.That(r.Get("sideCheckMinSeen"), Is.Not.Null);
+                // The module takes the extra here, so the Minimum To Move it drove that side with is the setting and
+                // the extra: worked out from its readings, not the -1 of none (Sourcery on fork #652).
+                Assert.That(r.Get("sideCheckMinSeen"),
+                    Is.EqualTo(r.Get("sideCheckMinWithout")!.Value + Math.Abs(r.Get("sideCheckMinExtra")!.Value)),
+                    string.Join(" | ", r.Notes));
                 Assert.That(r.Notes, Has.Some.Contains("left / right check, Minimum To Move").And.Contains("stopped part way"));
             }
             Assert.That(_store.Calibrations.Records, Has.Count.EqualTo(1), "one record a run");

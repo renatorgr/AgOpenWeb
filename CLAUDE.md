@@ -2722,7 +2722,8 @@ side lowered by more than half as much again as the balance asks, or not above M
 a Minimum To Move more than one and a half times the extra above the setting; the other way round: the slower side
 lowered, the extra taken off its side, or, not taken on its side, found on the other side by a second hold there
 (`SideCheckOtherSideDeg`, 2°: that side moves at less than the extra adds, so the wheels go towards the set point while
-it is read); `OtherFirmwareText`)
+it is read); the faster side read at PWM 0 twice with the slower side driven (`DrivenPwm` is -1 when no value is read
+twice, so a side not read is told from a side not driven); `OtherFirmwareText`)
 or NotChecked (`NotCheckedText`: the values kept as found, never "update the firmware"). A PGN 253 counts once (its
 arrival: the data and the time it came read as one, `IAutoSteerService.LastSteerReading`, written and read under the
 service's lock, no default in the interface, `ReadModule`; read one after the other, a PGN 253 between the two paired
@@ -2737,9 +2738,12 @@ the PWM the balance takes off, or half the extra, within half a PWM, or within t
 (`DanfossEnabled`: |display - 128| × 4, the drive within 3 of it: 6 for the balance's two readings, 3 for the extra).
 Each value is checked whatever the other's verdict and kept or left out by its own (`SidesNotes`): NotTaken or Other, that
 value stays 0 and the other is kept (`PartlyTakenText`); both left out, the result says why (`OldFirmwareText` when
-neither was taken); the gain search runs as before. The record says whether values were found (`sidesFound`) and only
-then whether each was taken (`sidesTaken`; with none found it said taken); a check stopped part way keeps what it read
-until then (`sideCheckStopped`, `KeepBalanceReadingsSoFar`, `KeepHoldReadingsSoFar`). A
+neither was taken); the gain search runs as before. The record says whether values were found and what they were
+(`sidesFound`, `sideBalanceMeasured`, `sideMinExtraMeasured`, written as soon as they are found, so a run stopped after
+it says them too) and whether each was taken only where its check could tell (`sideCheckTaken`, `sideCheckMinTaken`, and
+`sidesTaken` by `SidesTaken`: false when one was refused, true when every one checked was taken, left out when none was
+found or a check could not tell: not checked is no refusal; each check's verdict is its `sideCheck...Verdict`); a check
+stopped part way keeps what it read until then (`sideCheckStopped`, `KeepBalanceReadingsSoFar`, `KeepHoldReadingsSoFar`). A
 balance not taken also has the Max Limit judged again by the mean of the two sides, as with no balance
 (`MaxLimitWithoutBalance`, the levels measured and the run's rules, `MaxLimitFrom`): judged by the slower side, the module
 drove the faster one half as fast again as wanted (Sourcery on fork #407). A balance held to 50 says how much faster
@@ -2761,7 +2765,7 @@ history to the new name, the message saying where the AutoSteer file stayed). Te
 `The_extra_minimum_to_move_is_taken_from_halfway...`, `The_pwm_a_run_drove_at...`, `A_module_whose_data_stops_coming...`,
 `A_balance_the_module_does_not_take...`, `A_module_that_takes_the_balance_and_not...` (each keeps the one it takes), `A_module_that_reads_the_left_right_values_the_other_way_round...`,
 `The_notes_say_which_left_right_value_is_left_out...`, `A_sample_reads_the_modules_data_and_the_time_it_came_as_one`,
-`Leaving_the_step_puts_the_operators_values_back_at_once`, `A_run_stopped_in_the_left_right_check_keeps_what_it_had_read`),
+`Leaving_the_step_puts_the_operators_values_back_at_once`, `A_run_stopped_in_the_left_right_check_keeps_what_it_had_read`, `A_check_that_could_not_tell_is_not_recorded_as_a_value_refused`),
 `SteerSideBalanceTests` (Models),
 `SteerConfigSideBalanceTests`, `SteerSidesConfigFrameTests` (RemoteServer: each pair of values its own Config frame
 fingerprint), `ProfileRenameDeleteTests` (`RenameVehicleProfile_TakesItsAutoSteerSettingsWithIt`),
