@@ -2486,7 +2486,7 @@ guard keeps running on the S. Tests: `SideStepTests`, `SideStepPipelineTests`. F
 U-turn tab › *Dead end: no U-turn fits* (`GuidanceConfig.DeadEndWay`, `DeadEndWayMode`: Off, Ask, Drive without asking;
 `uturn.deadEndWay`, saved with the tool profile as `youTurn.deadEndWay`, the Config frame's byte after the trailed
 implement's; **Ask by definition**; fork only). Where no U-turn is made at the end of the pass ahead
-(`YouTurnStateMachine.NoTurnAtThisEnd`: every shape refused, the snake's passes with no room, a landing too short) the
+(`YouTurnStateMachine.NoTurnMadeAtThisEnd`: every shape refused, the snake's passes with no room, a landing too short) the
 operator turned by hand: AutoSteer went off a metre into the headland. Now, from `HeadlandWaySearchFrom` (80 m) before
 the crop's end on the pass, a forward-only way is looked for (`HeadlandWayStep` in `Services/Pipeline/Cycle`, run by
 `GpsPipelineService.UpdateHeadlandWay` after the U-turn step): on along the pass past the crop's end, through the

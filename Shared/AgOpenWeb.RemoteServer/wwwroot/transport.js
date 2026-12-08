@@ -542,7 +542,7 @@ window.RemoteTransport = {
             passesOverLow: !!u8(), // the implement passes over low obstacles, a ditch (fork only)
             trailingMaxAngle: f64(), // a trailed implement's largest angle to the tractor, degrees; 0 none (fork only)
           };
-          const uturn = { style: i32(), extension: f64(), smoothing: i32(), radius: f64(), distanceFromBoundary: f64(),
+          const uturn = { style: i32(), extension: f64(), smoothing: i32(), radius: f64(), distanceFromBoundary: f64(), maxTurnLength: f64(),
             goAroundRadius: f64(), goAroundMargin: f64(), crossGap: f64(), entryMode: i32(), entryStraight: f64(),
             frontTool: u8(),     // U-turns planned for a front implement's centre: 0 the tractor, 1 the implement (fork only)
             trailedTool: u8(),   // U-turns for a trailed implement: 0 the tractor, 1 the exit swung wide, 2 the whole turn sized for it (fork only)

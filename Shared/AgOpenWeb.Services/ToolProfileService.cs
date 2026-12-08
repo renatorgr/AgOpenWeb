@@ -166,6 +166,7 @@ public class ToolProfileService : IToolProfileService
         store.Guidance.UTurnSmoothing = dg.UTurnSmoothing;
         store.Guidance.GoAroundRadius = dg.GoAroundRadius;
         store.Guidance.GoAroundMargin = dg.GoAroundMargin;
+        store.Guidance.MaxTurnLength = dg.MaxTurnLength;
         store.Tram.TramWidth = new TramConfig().TramWidth;
         store.Guidance.TramPasses = dg.TramPasses;
         store.Guidance.TramDisplay = dg.TramDisplay;

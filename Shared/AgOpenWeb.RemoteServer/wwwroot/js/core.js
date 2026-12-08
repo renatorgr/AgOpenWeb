@@ -497,7 +497,7 @@ const transport = RemoteTransport.create({
   onHandTests(s) { HandTests.set(s); }, // fork only: js/hand-tests.js
   onSound(id) { Sounds.play(id); },
   onPrompt(p) { hostPrompt = p; renderHostPrompt(); },
-  onToast(msg) { showToast(msg); },
+  onToast(msg) { showToast(operatorText(msg)); }, // sentences with values: js/operator-text.js
   onHardwareMessage(text, seconds, warning) { showHardwareMessage(text, seconds, warning); },
   onDrivePick(fields) { showDrivePick(fields); },
   onVt(m, t) { Vt.message(m, t); },

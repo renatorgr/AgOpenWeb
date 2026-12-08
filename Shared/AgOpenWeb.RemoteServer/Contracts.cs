@@ -599,6 +599,7 @@ public record ToolConfigDto(
     double TrailingMaxAngle = 0);
 
 /// <summary>U-Turn tab (ConfigStore.Guidance). Style: 0 Omega, 1 Sagitta.</summary>
+/// <param name="MaxTurnLength">The longest U-turn the search planner makes, m (official 2.5a).</param>
 /// <param name="GoAroundRadius">The tightest a pass bends round a Go around obstacle, m.</param>
 /// <param name="GoAroundMargin">Room kept between the implement and a Go around obstacle, m.</param>
 /// <param name="CrossGap">The longest headland gap a pass is driven across instead of turned at, m; 0 = off.</param>
@@ -610,7 +611,7 @@ public record ToolConfigDto(
 /// <param name="DeadEndWay">At a dead end, the way through the headland to a pass still to do: 0 off, 1 ask, 2 drive without asking (fork only).</param>
 /// <param name="Teardrop">The teardrop U-turn where an obstacle stops the pass, when it leaves less to do (fork only).</param>
 /// <param name="NearCrop">U-turns at the field's edge moved towards the crop, with the sections off in the headland (fork only).</param>
-public record UturnConfigDto(int Style, double Extension, int Smoothing, double Radius, double DistanceFromBoundary,
+public record UturnConfigDto(int Style, double Extension, int Smoothing, double Radius, double DistanceFromBoundary, double MaxTurnLength,
     double GoAroundRadius, double GoAroundMargin, double CrossGap, int EntryMode = 0, double EntryStraight = 3.0,
     bool ForFrontTool = false, bool ForTrailedTool = false, bool TrailedOpen = false, int DeadEndWay = 1, bool Teardrop = false,
     bool NearCrop = false);

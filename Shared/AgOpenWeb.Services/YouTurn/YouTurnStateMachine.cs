@@ -1066,10 +1066,11 @@ public sealed partial class YouTurnStateMachine
         _creation.PlanLineEntry(pivot, passFor, headlandLine, boundary, onLineWithin);
 
     /// <summary>
-    /// No U-turn was made at the end of the pass ahead, the last time one was tried (fork only): the
+    /// No U-turn was made at the end of the pass ahead, the last time one was tried (fork only; not
+    /// <c>NoTurnAtThisEnd</c>, the planner's message in YouTurnStateMachine.Planned.cs): the
     /// way through the headland is looked for then (<see cref="YouTurnCreationService.PrepareHeadlandWay"/>).
     /// </summary>
-    public bool NoTurnAtThisEnd => _failedEnd != null;
+    public bool NoTurnMadeAtThisEnd => _failedEnd != null;
 
     /// <summary>The search for a way through the headland at a dead end (fork only):
     /// <see cref="YouTurnCreationService.PrepareHeadlandWay"/>.</summary>

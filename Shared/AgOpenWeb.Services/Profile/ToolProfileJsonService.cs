@@ -201,6 +201,7 @@ public static class ToolProfileJsonService
                 Smoothing = store.Guidance.UTurnSmoothing,
                 GoAroundRadius = store.Guidance.GoAroundRadius,
                 GoAroundMargin = store.Guidance.GoAroundMargin,
+                MaxTurnLength = store.Guidance.MaxTurnLength,
             },
             Tram = new TramDto
             {
@@ -350,6 +351,7 @@ public static class ToolProfileJsonService
         store.Guidance.UTurnSmoothing = dto.YouTurn?.Smoothing ?? dg.UTurnSmoothing;
         store.Guidance.GoAroundRadius = GuidanceConfig.InRange(dto.YouTurn?.GoAroundRadius ?? dg.GoAroundRadius, dg.GoAroundRadius, GuidanceConfig.MinGoAroundRadius, GuidanceConfig.MaxGoAroundRadius);
         store.Guidance.GoAroundMargin = GuidanceConfig.InRange(dto.YouTurn?.GoAroundMargin ?? dg.GoAroundMargin, dg.GoAroundMargin, GuidanceConfig.MinGoAroundMargin, GuidanceConfig.MaxGoAroundMargin);
+        store.Guidance.MaxTurnLength = VehicleToolLimits.Hold("uturn.maxTurnLength", dto.YouTurn?.MaxTurnLength ?? dg.MaxTurnLength, dg.MaxTurnLength);
 
         store.Tram.TramWidth = dto.Tram?.Width ?? new TramConfig().TramWidth;
         store.Guidance.TramPasses = dto.Tram?.Passes ?? dg.TramPasses;
@@ -457,6 +459,7 @@ public static class ToolProfileJsonService
         public bool? NearCrop { get; set; }
         public int? Style { get; set; }
         public int? Smoothing { get; set; }
+        public double? MaxTurnLength { get; set; }
     }
 
     internal class TramDto
