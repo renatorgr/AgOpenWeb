@@ -3107,9 +3107,9 @@ included the way back onto the line. Now:
   a step over 2 m between two fixes (`PathGapM`: fixes lost, a jump; 72 km/h at 10 Hz), or more than a second between
   them (`PathGapS`, the monotonic clock: fixes lost while the tractor turned and came back near the last one), starts it
   again and drops the samples waiting, as the path between is not seen. So does a fix the cycle's fix checks turned down
-  (quality, HDOP, the corrections' age: the cycle goes on and steers with it) or one the RTK hold moves (more than
-  5 mm), and no sample is taken until a fix that is neither (`ProcessSimulatedPosition`'s `measuredBy`, Sourcery on fork
-  #657). Curves, U-turns, the way onto the line, a lateral move and Tune on
+  (quality, HDOP, the corrections' age: the cycle goes on and steers with it), one the RTK hold moves (more than
+  5 mm) or the first after the Offset Fix changed (every place moved by its step, `_pathDriftE`), and no sample is taken
+  until a fix that is none of them (`ProcessSimulatedPosition`'s `measuredBy`, Sourcery on fork #657). Curves, U-turns, the way onto the line, a lateral move and Tune on
   Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*: the readings
   dropped at a gap or by a full queue too, and those that came with no path seen, told at the next fix; Apply's record
   counts the readings still waiting, which it lets go).
@@ -3119,7 +3119,8 @@ included the way back onto the line. Now:
   it, which the module may have measured with the zero before, is never kept.
 - **One steering set-up**: the samples are of the vehicle and tool profiles, WAS offset, counts per degree, Ackermann and
   Invert WAS in use when they were taken (`Setup`); another one (a profile loaded, the WAS zero set by hand or by the
-  wizard) starts again with nothing at the next fix, and Apply refuses a calibration of another set-up.
+  wizard) starts again with nothing at the next fix, and Apply refuses a calibration of another set-up; the one it
+  takes is turned into counts by its own set-up's counts per degree (`SmartWasSnapshot.CountsPerDegree`).
 - **The record keeps what the samples were taken in**: the share with a section on (`sectionOnShare`, from
   `ISectionControlService.IsAnySectionOn` at each sample; the panel's *With a section on*), the mean speed
   (`meanSpeedKmh`), the samples left out (`leftOutNotStraight`) and the tool profile in use (a note): the angle the

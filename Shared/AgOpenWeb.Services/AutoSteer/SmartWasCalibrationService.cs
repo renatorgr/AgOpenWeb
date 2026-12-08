@@ -498,6 +498,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             NotStraight = _notStraight,
             SectionOnShare = count > 0 && _sections != null ? (double)sectionOn / count : double.NaN,
             MeanSpeedMps = count > 0 ? speed / count : double.NaN,
+            CountsPerDegree = _setup?.CountsPerDegree ?? 0,
         };
     }
 

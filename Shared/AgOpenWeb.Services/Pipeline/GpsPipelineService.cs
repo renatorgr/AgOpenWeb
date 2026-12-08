@@ -1422,7 +1422,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             toolInHeadland);
 
         // ── Step 13: the PGNs ────────────────────────────────────────────
-        SendPgns(data, pos, headingPlane, driftedEasting, driftedNorthing, headingRad, hasActiveField);
+        SendPgns(data, pos, headingPlane, driftedEasting, driftedNorthing, headingRad, hasActiveField, driftE, driftN);
 
         // ── Step 14: the headland distance, then the RTK alarm ───────────
         _headlandStep.Proximity(headlandLine, _toolPositionService.ToolPivotPosition, headlandOn,
@@ -1751,15 +1751,24 @@ public sealed class GpsPipelineService : IGpsPipelineService
     /// <summary>An RTK hold under this is no move of the place (fork): the implement's GPS sections go by the same.</summary>
     private const double HeldNotMovedM = 0.005;
 
+    // The Offset Fix the last cycle placed the pivot with (fork, Smart WAS; the cycle's thread): a change moves every
+    // place by its step, which is not the tractor driving.
+    private double _pathDriftE, _pathDriftN;
+
     /// <summary>Step 13, the fix's PGNs: AutoSteer's (254), the GPS data (214), the corrected position (100) and the loopback copies.</summary>
     private void SendPgns(GpsData data, Position pos, LocalPlane? headingPlane,
-        double driftedEasting, double driftedNorthing, double headingRad, bool hasActiveField)
+        double driftedEasting, double driftedNorthing, double headingRad, bool hasActiveField,
+        double driftE, double driftN)
     {
         // ── (9) AutoSteer pipeline (PGN/latency) ────────────────────────
         // Whether the place can be measured by (fork, Smart WAS: Sourcery on fork #657): a fix the fix checks turned down
         // (quality, HDOP, its corrections' age; the cycle goes on with it) or one the RTK hold moves is not where the
-        // receiver puts the tractor, so nothing is judged straight on it.
-        bool measuredBy = data.IsValid && Math.Abs(_poseStep.RtkHold.OffsetM) <= HeldNotMovedM;
+        // receiver puts the tractor, so nothing is judged straight on it; nor is the first fix after the Offset Fix
+        // changed, which moved the place by its step, under the 2 m a gap is otherwise taken from.
+        bool driftSame = driftE == _pathDriftE && driftN == _pathDriftN;
+        _pathDriftE = driftE;
+        _pathDriftN = driftN;
+        bool measuredBy = data.IsValid && Math.Abs(_poseStep.RtkHold.OffsetM) <= HeldNotMovedM && driftSame;
         _autoSteerService.ProcessSimulatedPosition(
             pos.Latitude, pos.Longitude, pos.Altitude,
             pos.Heading, pos.Speed, data.FixQuality,

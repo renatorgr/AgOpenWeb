@@ -152,6 +152,9 @@ public class SmartWasPathFromCycleTests
             });
         }
 
+        // The Offset Fix, as its panel sets it.
+        public void Drift(double east, double north) => _pipeline.SetDriftCompensation(east, north);
+
         public bool[] MeasuredBy() => SmartWas.ReceivedCalls()
             .Where(c => c.GetMethodInfo().Name == nameof(ISmartWasCalibrationService.AddPosition))
             .Select(c => (bool)c.GetArguments()[2]!)
@@ -197,5 +200,27 @@ public class SmartWasPathFromCycleTests
         cycle.Fix(5, eastMetres: 0.5);
 
         Assert.That(cycle.MeasuredBy(), Is.EqualTo(new[] { true, true, true, false, false }));
+    }
+
+    // Sourcery on fork #657: a change of the Offset Fix moves every place by its step, under the 2 m a gap is taken
+    // from; it is not the tractor driving, so the path is not judged across it.
+    [Test]
+    public void A_change_of_the_offset_fix_is_no_place_to_measure_by()
+    {
+        using var cycle = new Cycle();
+        cycle.Config.Connections.MinFixQuality = 1;
+        cycle.Config.Connections.RtkHold = false;
+
+        cycle.Fix(4);
+        cycle.Fix(4);
+        cycle.Drift(0.05, 0);   // moved 5 cm east
+        cycle.Fix(4);
+        cycle.Fix(4);
+        cycle.Drift(0.05, 0);   // set again to what it is: nothing moved
+        cycle.Fix(4);
+        cycle.Drift(0.05, -0.02);
+        cycle.Fix(4);
+
+        Assert.That(cycle.MeasuredBy(), Is.EqualTo(new[] { true, true, false, true, true, false }));
     }
 }

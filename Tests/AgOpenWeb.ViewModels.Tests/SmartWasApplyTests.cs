@@ -57,6 +57,7 @@ public class SmartWasApplyTests
             NotStraight = 340,
             SectionOnShare = 0.92,
             MeanSpeedMps = 6.7 / 3.6,
+            CountsPerDegree = 138,
         });
         _vm = new SmartWasViewModel(_smartWas, _config, _udp, Substitute.For<IAutoSteerService>(), dispatcher);
     }
@@ -103,12 +104,29 @@ public class SmartWasApplyTests
         {
             IsCollecting = true, SampleCount = 300, Median = 0.2, RecommendedOffset = -0.2, Confidence = 60,
             HasValidCalibration = true, NotStraight = 0, SectionOnShare = double.NaN, MeanSpeedMps = 2.0,
+            CountsPerDegree = 138,
         });
         _vm.ApplyCommand.Execute(null);
 
         var rec = _store.Calibrations.Latest(CalibrationKinds.SmartWas)!;
         Assert.That(rec.Values.ContainsKey("sectionOnShare"), Is.False);
         Assert.That(rec.Summary, Does.StartWith("Applied -0.20° from 300 samples (7.2 km/h, 0 left out"));
+    }
+
+    // The offset is turned into counts by the set-up the samples were taken in, which the take checked, never by a
+    // value read before the take (Sourcery on fork #657).
+    [Test]
+    public void Apply_turns_the_offset_into_counts_by_the_set_up_handed_over()
+    {
+        Offer(new SmartWasSnapshot
+        {
+            IsCollecting = true, SampleCount = 600, Median = -1.45, RecommendedOffset = 1.45, Confidence = 80,
+            HasValidCalibration = true, SectionOnShare = 1, MeanSpeedMps = 2.0, CountsPerDegree = 100,
+        });
+        _vm.ApplyCommand.Execute(null);
+
+        Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(3 + 145));
+        Assert.That(_store.Calibrations.Latest(CalibrationKinds.SmartWas)!.Values["countsPerDegree"], Is.EqualTo(100));
     }
 
     // Nothing handed over (none valid, or of another set-up): nothing is written, sent or saved.

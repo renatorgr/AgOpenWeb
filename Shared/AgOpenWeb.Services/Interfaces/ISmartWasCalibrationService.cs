@@ -113,4 +113,9 @@ public readonly struct SmartWasSnapshot
 
     /// <summary>The mean speed of the samples kept, m/s; NaN with none (fork).</summary>
     public double MeanSpeedMps { get; init; }
+
+    /// <summary>The counts per degree of the steering set-up the samples were taken in, 0 with none (fork). What
+    /// <see cref="ISmartWasCalibrationService.TakeForApply"/> hands over is turned into WAS counts by it: the set-up was
+    /// checked to be the one in use in the same step (Sourcery on fork #657).</summary>
+    public double CountsPerDegree { get; init; }
 }

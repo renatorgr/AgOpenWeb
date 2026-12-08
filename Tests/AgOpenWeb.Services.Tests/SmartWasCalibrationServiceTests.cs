@@ -247,6 +247,8 @@ public class SmartWasCalibrationServiceTests
         Assert.That(taken.HasValidCalibration, Is.True);
         Assert.That(taken.SampleCount, Is.EqualTo(600));
         Assert.That(taken.RecommendedOffset, Is.EqualTo(0.4).Within(0.03));
+        Assert.That(taken.CountsPerDegree, Is.EqualTo(ConfigurationStore.Instance.AutoSteer.CountsPerDegree),
+            "handed over with the scale of the set-up it was checked against");
         Assert.That(_service.TakeForApply(out var second), Is.False, "a second Apply finds nothing");
         Assert.That(second.HasValidCalibration, Is.False);
 

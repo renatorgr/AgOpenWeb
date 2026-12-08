@@ -210,10 +210,13 @@ public partial class SmartWasViewModel : ObservableObject
     private void Apply()
     {
         var autoSteer = _configService.Store.AutoSteer;
-        var cpd = autoSteer.CountsPerDegree;
-        if (cpd <= 0) return;
+        if (autoSteer.CountsPerDegree <= 0) return;
         // Taken and let go in one step (fork): a second press finds nothing, and one of another set-up is not applied.
         if (!_smartWas.TakeForApply(out var snap)) return;
+        // Turned into counts by the set-up the samples were taken in, which the take checked is the one in use, not by
+        // a value read before it (Sourcery on fork #657).
+        double cpd = snap.CountsPerDegree;
+        if (cpd <= 0) return;
 
         int offsetCounts = (int)Math.Round(snap.RecommendedOffset * cpd);
         int before = autoSteer.WasOffset;
