@@ -43,7 +43,9 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// the receiver puts the tractor, so each is a gap in the path, as a fix lost is.</para>
 /// <para><b>Threads</b>: <see cref="AddSample"/> on the PGN 253 receive thread (under AutoSteerService's steer data
 /// lock), <see cref="AddPosition"/> on the GPS cycle's thread (AutoSteerService.ProcessSimulatedPosition), the commands
-/// on the host loop; all of the state is under <c>_dataLock</c>. Whether a section is on is read from section control
+/// on the host loop; all of the state is under <c>_dataLock</c>. Whether it collects is written under it too, and also
+/// read without it (a volatile field) as a quick look on the two receive threads, looked at again under the lock before
+/// anything is changed (Sourcery on fork #657). Whether a section is on is read from section control
 /// without its owner's thread (the 100 Hz control tick): a reading a tick late is a share of a statistic. The steering
 /// set-up is read from the configuration store on the GPS cycle's thread and the host loop (single fields, written by
 /// the host loop). A snapshot carries a version that only grows (<see cref="SmartWasSnapshot.Version"/>): one published
@@ -131,8 +133,10 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private double _recommendedOffset;
     private double _confidenceLevel;
     private bool _hasValidCalibration;
-    private bool _isCollecting;
+    private volatile bool _isCollecting;
     private int _notStraight;
+    // The readings left out as the last snapshot published told them: more left out since are told at the next fix.
+    private int _notStraightTold;
     private long _version;
 
     /// <summary>The steering set-up a reading is of (fork): the readings kept are all of one.</summary>
@@ -163,6 +167,9 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         SmartWasSnapshot snap;
         lock (_dataLock)
         {
+            // Already collecting: nothing changes (Sourcery on fork #657: a second Start let the readings waiting go and
+            // the path with them).
+            if (_isCollecting) return;
             // The path while it was stopped is not known.
             ForgetPathLocked();
             _isCollecting = true;
@@ -207,10 +214,10 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             lock (_dataLock)
             {
                 if (!_isCollecting) return;
-                int before = _notStraight;
                 ForgetPathLocked();
-                // Told, as at any gap, when readings waiting were left out.
-                if (_notStraight == before) return;
+                // Told, as at any gap, when readings were left out since the panel was last told: the ones waiting, and
+                // those that came while no path was seen.
+                if (_notStraight == _notStraightTold) return;
                 snap = BuildSnapshotLocked();
             }
             SnapshotChanged?.Invoke(this, snap);
@@ -221,7 +228,6 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         lock (_dataLock)
         {
             if (!_isCollecting) return;
-            int leftOutBefore = _notStraight;
             // Another steering set-up in use: the readings kept are of the one before.
             bool startedAgain = SetupChangedLocked();
             if (_hasLast && (Math.Sqrt(Sq(easting - _lastE) + Sq(northing - _lastN)) > PathGapM
@@ -247,8 +253,9 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
                     judged = JudgePendingLocked();
                 }
             }
-            // Told when a reading was judged, the set-up started again or readings waiting were left out at a gap.
-            if (!judged && !startedAgain && _notStraight == leftOutBefore) return;
+            // Told when a reading was judged, the set-up started again or readings were left out since the panel was
+            // last told (the ones waiting at a gap, those that came while no path was seen).
+            if (!judged && !startedAgain && _notStraight == _notStraightTold) return;
             snap = BuildSnapshotLocked();
         }
         SnapshotChanged?.Invoke(this, snap);
@@ -274,7 +281,14 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         SmartWasSnapshot snap;
         lock (_dataLock)
         {
-            if (!_isCollecting || !_hasLast || _pathCount == 0) return;
+            if (!_isCollecting) return;
+            if (!_hasLast || _pathCount == 0)
+            {
+                // No path seen to place it on (just started, a gap, a fix it may not measure by): left out, and told at
+                // the next fix (Sourcery on fork #657: it was not counted). Not told here, on each reading.
+                _notStraight++;
+                return;
+            }
             // Waits for the path after it: the distance driven at its moment.
             int newest = Index(_pathCount - 1);
             double d = _pathD[newest] + Math.Sqrt(Sq(_lastE - _pathE[newest]) + Sq(_lastN - _pathN[newest]));
@@ -296,16 +310,20 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     {
         SmartWasSnapshot snap;
         bool ok;
+        taken = default;
         lock (_dataLock)
         {
             // Of another set-up (not seen yet at a fix): let go, nothing to apply.
             bool startedAgain = SetupChangedLocked();
             ok = !startedAgain && _hasValidCalibration;
-            taken = ok ? BuildSnapshotLocked() : default;
             if (!ok && !startedAgain)
                 return false;
             if (ok)
             {
+                // The readings still waiting for the path after them are let go with the rest: left out, and counted in
+                // what is handed over, which the calibration record says (Sourcery on fork #657).
+                ForgetPathLocked();
+                taken = BuildSnapshotLocked(published: false);
                 // The readings kept were taken with the zero before, and the tractor now comes back to its line: start
                 // with nothing, and offer Apply again only with MIN_SAMPLES readings taken with the new zero.
                 ClearLocked();
@@ -320,7 +338,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     {
         lock (_dataLock)
         {
-            return BuildSnapshotLocked();
+            return BuildSnapshotLocked(published: false);
         }
     }
 
@@ -454,8 +472,10 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         return lo;
     }
 
-    private SmartWasSnapshot BuildSnapshotLocked()
+    // published: the snapshot goes to SnapshotChanged, so the readings left out it counts are told.
+    private SmartWasSnapshot BuildSnapshotLocked(bool published = true)
     {
+        if (published) _notStraightTold = _notStraight;
         int count = _history.Count;
         int sectionOn = 0;
         double speed = 0;

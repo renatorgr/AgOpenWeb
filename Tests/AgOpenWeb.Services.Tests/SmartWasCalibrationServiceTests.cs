@@ -600,7 +600,10 @@ public class SmartWasCalibrationServiceTests
             _service.AddPosition(0, _north, false);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
-        Assert.That(published, Has.Count.EqualTo(1), "nothing more to tell: no reading is taken on such fixes");
+        // No reading is taken on such fixes: each one is left out, and told at the next fix, not on each reading.
+        Assert.That(published, Has.Count.EqualTo(100));
+        Assert.That(published[^1].NotStraight, Is.EqualTo(119));
+        Assert.That(published[^1].SampleCount, Is.EqualTo(0));
 
         // Back on fixes it may measure by: the path starts there, so the readings of its first 10 m are not kept...
         for (int i = 0; i < 20; i++)
@@ -613,7 +616,8 @@ public class SmartWasCalibrationServiceTests
         Drive(StraightHalf + 1);
         var snap = _service.GetSnapshot();
         Assert.That(snap.SampleCount, Is.EqualTo(0));
-        Assert.That(snap.NotStraight, Is.EqualTo(40), "the 20 left out at the gap and the 20 of the path's first 10 m");
+        Assert.That(snap.NotStraight, Is.EqualTo(140),
+            "the 20 left out at the gap, the 100 that came with no path seen and the 20 of the path's first 10 m");
 
         // ...and the ones after them are.
         FeedSamples(50, _ => 0.1);
@@ -633,6 +637,80 @@ public class SmartWasCalibrationServiceTests
         }
         Assert.That(_service.GetSnapshot().SampleCount, Is.GreaterThanOrEqualTo(25));
         Assert.That(_service.GetSnapshot().NotStraight, Is.EqualTo(0));
+    }
+
+    // A reading that comes with no path seen to place it on (just started, after a gap, on fixes it may not measure by) is
+    // left out and counted, and told at the next fix (Sourcery on fork #657: it went uncounted).
+    [Test]
+    public void Readings_with_no_path_seen_are_counted_left_out_and_told_at_the_next_fix()
+    {
+        _service.Stop();
+        _service.Start();
+        var published = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, s) => published.Add(s);
+
+        for (int i = 0; i < 5; i++)
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        Assert.That(published, Is.Empty, "not told on each reading");
+        Assert.That(_service.GetSnapshot().NotStraight, Is.EqualTo(5));
+
+        _north += Step;
+        _clock.AdvanceSeconds(0.1);
+        _service.AddPosition(0, _north, true);
+        Assert.That(published, Has.Count.EqualTo(1), "told at the next fix");
+        Assert.That(published[0].NotStraight, Is.EqualTo(5));
+
+        // Nothing more left out: nothing more told at the fixes after it.
+        _north += Step;
+        _clock.AdvanceSeconds(0.1);
+        _service.AddPosition(0, _north, true);
+        Assert.That(published, Has.Count.EqualTo(1));
+    }
+
+    // A second Start while it collects changes nothing (Sourcery on fork #657): it let the readings waiting go, and the
+    // path with them.
+    [Test]
+    public void A_second_Start_while_collecting_keeps_the_readings_waiting_and_the_path()
+    {
+        for (int i = 0; i < 30; i++)
+        {
+            _north += Step;
+            _clock.AdvanceSeconds(0.1);
+            _service.AddPosition(0, _north, true);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        var published = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, s) => published.Add(s);
+
+        _service.Start();
+        Assert.That(published, Is.Empty, "nothing changed");
+        Assert.That(_service.IsCollecting, Is.True);
+
+        Drive(StraightHalf + 1);
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(30));
+        Assert.That(snap.NotStraight, Is.EqualTo(0));
+    }
+
+    // Apply lets go the readings still waiting for the path after them: what it hands over counts them left out, so the
+    // calibration record says them (Sourcery on fork #657).
+    [Test]
+    public void What_Apply_hands_over_counts_the_readings_waiting_it_lets_go()
+    {
+        var samples = DeterministicNormal(600, mean: -0.4, stdDev: 0.15, seed: 3);
+        FeedSamples(samples.Length, i => samples[i]);
+        Assert.That(_service.GetSnapshot().NotStraight, Is.EqualTo(0));
+        for (int i = 0; i < 30; i++)
+        {
+            _north += Step;
+            _clock.AdvanceSeconds(0.1);
+            _service.AddPosition(0, _north, true);
+            _service.AddSample(-0.4, _speedMps, _xteMeters);
+        }
+
+        Assert.That(_service.TakeForApply(out var taken), Is.True);
+        Assert.That(taken.SampleCount, Is.EqualTo(600));
+        Assert.That(taken.NotStraight, Is.EqualTo(30));
     }
 
     // Start and Stop are told at once (Sourcery on fork #657): the panel said Stopped after Start until a reading was

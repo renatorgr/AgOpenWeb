@@ -3111,7 +3111,8 @@ included the way back onto the line. Now:
   5 mm), and no sample is taken until a fix that is neither (`ProcessSimulatedPosition`'s `measuredBy`, Sourcery on fork
   #657). Curves, U-turns, the way onto the line, a lateral move and Tune on
   Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*: the readings
-  dropped at a gap or by a full queue too).
+  dropped at a gap or by a full queue too, and those that came with no path seen, told at the next fix; Apply's record
+  counts the readings still waiting, which it lets go).
 - **Apply starts again with no samples** (`TakeForApply`, in place of official's `ApplyOffsetCorrection`: the
   calibration handed over and the samples let go in one step, so a second press finds nothing), so Apply is offered
   again only after 200 samples taken with the new zero; the path starts again too, so a reading of the first 10 m after
@@ -3125,7 +3126,8 @@ included the way back onto the line. Now:
   wheels need to go straight changes with the implement's load. The panel says to do it while working, on long straight
   passes.
 Threads: `AddSample` on the PGN 253 receive thread (under the AutoSteer service's lock), `AddPosition` on the GPS
-cycle's, the commands on the host loop; all its state under `_dataLock`; a snapshot carries a version that only grows
+cycle's, the commands on the host loop; all its state under `_dataLock` (whether it collects also read without it, a
+volatile field, as a quick look made again under the lock); a second Start while it collects changes nothing; a snapshot carries a version that only grows
 (`SmartWasSnapshot.Version`), and the view model leaves one older than the one it shows (each is published outside the
 lock, from three threads: a late one brought back Apply on the samples let go); Start and Stop publish one at once, as
 do a gap and a full queue that leave readings out. Sourcery on fork #657. The two numbers end the Status frame's tail

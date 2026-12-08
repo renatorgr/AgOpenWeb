@@ -18,7 +18,8 @@ namespace AgOpenWeb.Services.Interfaces;
 /// </summary>
 public interface ISmartWasCalibrationService
 {
-    /// <summary>Begin accumulating samples (still gated by IsEngaged + speed + XTE). Fork: publishes the snapshot.</summary>
+    /// <summary>Begin accumulating samples (still gated by IsEngaged + speed + XTE). Fork: publishes the snapshot; while
+    /// it already collects, changes nothing (Sourcery on fork #657).</summary>
     void Start();
 
     /// <summary>Pause accumulation. Existing samples and analysis are preserved. Fork: the samples still waiting for the
@@ -100,7 +101,9 @@ public readonly struct SmartWasSnapshot
     public bool HasValidCalibration { get; init; }
 
     /// <summary>Samples left out since the last Apply or Reset because the tractor's path was not seen straight
-    /// 10 m before and after them (fork): a bend, no path known before them, a gap in the fixes.</summary>
+    /// 10 m before and after them (fork): a bend, no path known before them, a gap in the fixes, no path seen when they
+    /// came (a fix it may not measure by). In what <see cref="ISmartWasCalibrationService.TakeForApply"/> hands over,
+    /// the samples still waiting for the path after them, which Apply lets go, are counted too.</summary>
     public int NotStraight { get; init; }
 
     /// <summary>The share of the samples kept taken with a section on (0 to 1); NaN with none, or with no section
