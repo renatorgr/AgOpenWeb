@@ -187,12 +187,13 @@ public sealed class ImplementRollTurnZero
     /// roll as sent. Every fix must have the antennas' heading (a dual receiver's
     /// <c>$PAOGI</c>; an IMU's on a <c>$PANDA</c> drifts): without it the turn round and the spot can't be checked, and a
     /// zero would be kept unchecked. Fixes more than <see cref="SilentMs"/> apart refuse the way, as the look does when
-    /// it comes in time: a host loop held up across the gap did not (Sourcery on fork #651).</summary>
+    /// it comes in time: a host loop held up across the gap did not (Sourcery on fork #651); so does a first fix more
+    /// than that after the press, as the look would have (the same rule, <c>Math.Max(_lastAtMs, _fromMs)</c>).</summary>
     /// <returns>What it came to, when it came to something; null while it goes on or with nothing being measured.</returns>
     public RollTurnNews? Add(in ImplementGpsFix fix, long arrivedMs, double antennaRightM, bool invert)
     {
         if (!Measuring || arrivedMs < _fromMs) return null;
-        if (_firstAtMs >= 0 && arrivedMs - _lastAtMs > SilentMs) return Refuse(Silent);
+        if (arrivedMs - Math.Max(_lastAtMs, _fromMs) > SilentMs) return Refuse(Silent);
         if (fix.FixQuality != 4) return Refuse(NotRtk);
         if (!double.IsFinite(fix.Roll)) return Refuse(NoRoll);
         if (!fix.HasDualHeading || !double.IsFinite(fix.Heading)) return Refuse(NoHeading);

@@ -113,7 +113,7 @@ public class ImplementRollTurnZeroServiceTests
 
         _service.RollZeroTurn("second");
         Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.SecondWay));
-        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        Stand(Environment.TickCount64, roll: -1.7, heading: 190);
         _service.StatusTick();
 
         var c = _config.Connections;
@@ -234,7 +234,7 @@ public class ImplementRollTurnZeroServiceTests
         Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
 
         _service.RollZeroTurn("second");
-        // the first board silent 10 s: the receiver follows the one now heard
+        // the first board silent 10 s: the receiver follows the one now heard (stopped by its first fix, whenever heard)
         Stand(base1 + 20_000, roll: -1.7, heading: 190, from: IPAddress.Parse("192.168.5.131"));
         _service.StatusTick();
 
@@ -263,7 +263,7 @@ public class ImplementRollTurnZeroServiceTests
 
         _config.ActiveVehicleProfileName = "Puma 180";   // another vehicle loaded between the ways
         _service.RollZeroTurn("second");
-        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        Stand(Environment.TickCount64, roll: -1.7, heading: 190);
         _service.StatusTick();
 
         Assert.Multiple(() =>
@@ -377,7 +377,7 @@ public class ImplementRollTurnZeroServiceTests
         // the history's files go to the new name with the rename: the record goes there too (Sourcery on fork #651)
         _configService.VehicleProfileRenamed += Raise.Event<EventHandler<VehicleProfileRename>>(new object(), new VehicleProfileRename("Maxxum 135", "Maxxum 135 duals"));
         _service.RollZeroTurn("second");
-        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        Stand(Environment.TickCount64, roll: -1.7, heading: 190);
         _service.StatusTick();
 
         Assert.That(recorded.Select(r => r.Vehicle), Is.EqualTo(new[] { "Maxxum 135 duals" }));
@@ -453,7 +453,7 @@ public class ImplementRollTurnZeroServiceTests
             default: c.ImplementGpsRollZero = 0.5; break;
         }
         _service.RollZeroTurn("second");
-        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        Stand(Environment.TickCount64, roll: -1.7, heading: 190);
         _service.StatusTick();
 
         var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
@@ -621,8 +621,9 @@ public class ImplementRollTurnZeroServiceTests
         Stand(base1, roll: 3.3, heading: 10);
         _service.StatusTick();
         _service.RollZeroTurn("second");
-        Stand(base1 + 20_000, roll: -1.7, heading: 190, fixes: 91);                       // looked at to its 90th fix
-        Stand(base1 + 29_100, roll: -1.7, heading: 190, fixes: 10, look: false);         // the rest of it still queued
+        long base2 = Environment.TickCount64;   // the second way's fixes heard from its press on
+        Stand(base2, roll: -1.7, heading: 190, fixes: 91);                                // looked at to its 90th fix
+        Stand(base2 + 9_100, roll: -1.7, heading: 190, fixes: 10, look: false);          // the rest of it still queued
         Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.SecondWay));
 
         _config.Connections.ImplementGpsEnabled = false;
@@ -649,7 +650,7 @@ public class ImplementRollTurnZeroServiceTests
         Stand(base1, roll: 3.3, heading: 10);
         _service.StatusTick();
         _service.RollZeroTurn("second");
-        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        Stand(Environment.TickCount64, roll: -1.7, heading: 190);
         _service.StatusTick();
 
         var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
@@ -677,7 +678,7 @@ public class ImplementRollTurnZeroServiceTests
         Stand(base1, roll: 3.3, heading: 10);
         _service.StatusTick();
         _service.RollZeroTurn("second");
-        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        Stand(Environment.TickCount64, roll: -1.7, heading: 190);
         _service.StatusTick();
 
         Assert.Multiple(() =>
@@ -741,7 +742,7 @@ public class ImplementRollTurnZeroServiceTests
         _service.StatusTick();
         _config.Connections.ImplementGpsAntennaHeight = 3.1;
         _service.RollZeroTurn("second");
-        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        Stand(Environment.TickCount64, roll: -1.7, heading: 190);
         _service.StatusTick();
 
         var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
@@ -782,7 +783,7 @@ public class ImplementRollTurnZeroServiceTests
         Stand(base1, roll: 3.3, heading: 10);
         _service.StatusTick();
         _service.RollZeroTurn("second");
-        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        Stand(Environment.TickCount64, roll: -1.7, heading: 190);
         _service.StatusTick();
 
         var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
@@ -813,7 +814,7 @@ public class ImplementRollTurnZeroServiceTests
         if (fixesComing)
         {
             _service.RollZeroTurn("second");
-            Stand(base1 + 20_000, roll: -1.7, heading: 190);
+            Stand(Environment.TickCount64, roll: -1.7, heading: 190);
         }
         _service.StatusTick();
 

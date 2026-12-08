@@ -319,6 +319,26 @@ public class ImplementRollTurnZeroTests
     }
 
     [Test]
+    public void A_first_fix_later_than_the_silence_after_the_press_refuses_the_way_without_the_look()
+    {
+        // the host loop held up from the press, the board's first fix taken before the look: as the look would have
+        // refused it (Sourcery on fork #651)
+        var z = new ImplementRollTurnZero();
+        z.Begin(1_000);
+        var late = Way(z, 3_001, 3.3, 10);
+        Assert.Multiple(() =>
+        {
+            Assert.That(late?.Why, Is.EqualTo(ImplementRollTurnZero.Silent));
+            Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle));
+        });
+        z.Begin(10_000);
+        Assert.That(Way(z, 12_000, 3.3, 10)?.End, Is.EqualTo(RollTurnEnd.FirstWayDone), "2 s after the press is not silent");
+        Assert.That(z.Second(30_000), Is.True);
+        Assert.That(Way(z, 32_001, -1.7, 190)?.Why, Is.EqualTo(ImplementRollTurnZero.Silent), "the second way's press too");
+        Assert.That(z.Step, Is.EqualTo(RollTurnStep.TurnRound), "the first way kept");
+    }
+
+    [Test]
     public void The_second_way_not_measured_within_half_an_hour_starts_again()
     {
         var (z, _) = FirstWayMeasured();

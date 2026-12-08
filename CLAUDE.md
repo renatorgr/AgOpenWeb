@@ -460,7 +460,7 @@ its wheels' spots marked, the first press measures the roll as sent for 10 s; tu
 marks, the second press measures it again. The board's mounting error reads the same both ways and the ground's roll with
 one sign each way, so the zero is the mean of the two (after *Invert roll*) and half their difference is the ground's
 roll. The rule is `ImplementRollTurnZero` (`Models/GPS`, pure; fed every fix heard in `Drain`, looked at on the 5 Hz
-tick): each way 10 s by the fixes' arrival, at least 50 fixes, none more than 2 s after the one before, every one RTK
+tick): each way 10 s by the fixes' arrival, at least 50 fixes, none more than 2 s after the one before (the first, after the press), every one RTK
 fixed (a dual's roll reads 0 without it) and with the antennas' heading (a `$PAOGI`; without it the turn and the spot
 can't be checked, and an IMU's drifts), under 0.5 km/h (a speed below 0 is not) and within 5° of the way's first
 heading, the roll's standard deviation at most 0.3° (0.03 to 0.07° on the tester's drill standing RTK fixed); the second
