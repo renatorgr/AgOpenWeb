@@ -36,7 +36,7 @@ public sealed class ImplementGpsReceiver : IDisposable
     /// <summary>More fixes than this in a second are not taken (receivers send 10, at most 20).</summary>
     public const int MaxPerSecond = 50;
 
-    private readonly ConcurrentQueue<(ImplementGpsFix Fix, long ArrivedMs)> _queue = new();
+    private readonly ConcurrentQueue<(ImplementGpsFix Fix, long ArrivedMs, string? From)> _queue = new();
     private readonly CancellationTokenSource _stop = new();
     private Socket? _socket;
     private long _datagrams, _sentences, _refused, _repeated, _fromOthers, _lost, _otherMs;
@@ -139,7 +139,7 @@ public sealed class ImplementGpsReceiver : IDisposable
                 continue;
             }
             _lastType = fix.IsPaogi ? "PAOGI" : "PANDA";
-            _queue.Enqueue((fix, nowMs));
+            _queue.Enqueue((fix, nowMs, from == null ? null : _sender));   // the sender followed when it came
             // the host loop did not take them for 10 s: the oldest go, counted
             while (_queue.Count > MaxQueued && _queue.TryDequeue(out _)) Interlocked.Increment(ref _lost);
         }
@@ -208,10 +208,14 @@ public sealed class ImplementGpsReceiver : IDisposable
     }
 
     /// <summary>The next fix heard, with when (<see cref="Environment.TickCount64"/>).</summary>
-    public bool TryTake(out ImplementGpsFix fix, out long arrivedMs)
+    public bool TryTake(out ImplementGpsFix fix, out long arrivedMs) => TryTake(out fix, out arrivedMs, out _);
+
+    /// <summary>The next fix heard, with when and from whom (the address followed when it came; null: not looked at).
+    /// The sender of each fix, not <see cref="Sender"/> now: a queue taken late may hold two boards' fixes.</summary>
+    public bool TryTake(out ImplementGpsFix fix, out long arrivedMs, out string? from)
     {
-        if (_queue.TryDequeue(out var item)) { fix = item.Fix; arrivedMs = item.ArrivedMs; return true; }
-        fix = default; arrivedMs = 0; return false;
+        if (_queue.TryDequeue(out var item)) { fix = item.Fix; arrivedMs = item.ArrivedMs; from = item.From; return true; }
+        fix = default; arrivedMs = 0; from = null; return false;
     }
 
     /// <summary>Datagrams received.</summary>

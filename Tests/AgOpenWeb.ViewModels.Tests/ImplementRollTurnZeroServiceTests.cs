@@ -10,9 +10,11 @@ using AgOpenWeb.Models.Calibration;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Services;
+using AgOpenWeb.Services.Calibration;
 using AgOpenWeb.Services.Implement;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
@@ -65,12 +67,14 @@ public class ImplementRollTurnZeroServiceTests
         try { Directory.Delete(_dataRoot, true); } catch (IOException) { }
     }
 
-    // The board standing still: 10 s and a tenth of $PAOGI at 10 Hz, heard from fromMs, its roll and heading as given,
-    // the service looking at them every second (its 5 Hz look; the receiver keeps 10 s of fixes for it).
-    // From the fix floatFrom on the receiver is RTK float, and the dual's roll reads 0. From from (null: not looked at).
-    private void Stand(long fromMs, double roll, double heading, int floatFrom = int.MaxValue, IPAddress? from = null)
+    // The board standing still: 10 s and a tenth of $PAOGI at 10 Hz (or the first fixes of it), heard from fromMs, its
+    // roll and heading as given, the service looking at them every second (its 5 Hz look; the receiver keeps 10 s of
+    // fixes for it), or not at all (look false: a host loop held up). From the fix floatFrom on the receiver is RTK
+    // float, and the dual's roll reads 0. From from (null: not looked at).
+    private void Stand(long fromMs, double roll, double heading, int floatFrom = int.MaxValue, IPAddress? from = null,
+        int fixes = 101, bool look = true)
     {
-        for (int i = 0; i <= 100; i++)
+        for (int i = 0; i < fixes; i++)
         {
             int quality = i >= floatFrom ? 5 : 4;
             double r = i >= floatFrom ? 0 : roll + 0.05 * Math.Sin(i * 1.7);
@@ -83,7 +87,7 @@ public class ImplementRollTurnZeroServiceTests
             foreach (char ch in body) sum ^= (byte)ch;
             _service.Hear(Encoding.ASCII.GetBytes("$" + body + "*" + sum.ToString("X2", CultureInfo.InvariantCulture) + "\r\n"),
                 fromMs + i * 100L, from);
-            if (i % 10 == 9) _service.StatusTick();
+            if (look && i % 10 == 9) _service.StatusTick();
         }
     }
 
@@ -268,6 +272,131 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null, "not in the Puma's history");
             Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.8).Within(0.01),
                 "the zero is the app's setting (AppSettings), not a vehicle profile's");
+        });
+    }
+
+    [Test]
+    public void AgOpenWeb_closed_between_the_ways_keeps_what_the_first_way_measured_in_the_history_file()
+    {
+        // the backend's stop as a head makes it: the calibration history stops first of the services, so the record of a
+        // roll zero under way is made before it does (Sourcery on fork #651: it was never made)
+        string folder = Path.Combine(_dataRoot, CalibrationHistoryService.FolderName);
+        var history = new CalibrationHistoryService(_config, new InlineUiDispatcher(), folder: folder);
+        _config.ActiveVehicleProfileName = "Maxxum 135";
+        history.Start();
+        var sp = new ServiceCollection()
+            .AddSingleton(_service).AddSingleton(history)
+            .AddSingleton(Substitute.For<IChartDataService>()).AddSingleton(Substitute.For<IGpsPipelineService>())
+            .AddSingleton(Substitute.For<IAutoSteerService>()).AddSingleton(Substitute.For<IBatteryService>())
+            .BuildServiceProvider();
+        _service.RollZeroTurn("start");
+        Stand(Environment.TickCount64, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+
+        AgOpenWeb.RemoteWiring.WebBackend.StopServices(sp, new MainViewModelBuilder().Build());
+
+        string file = CalibrationHistoryService.FileFor(folder, "Maxxum 135");
+        Assert.Multiple(() =>
+        {
+            Assert.That(_notices[^1], Does.Contain("stopped: AgOpenWeb closed"));
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the zero as it was");
+            Assert.That(File.Exists(file), Is.True, "written by the history before it stopped");
+            Assert.That(File.ReadAllText(file), Does.Contain(CalibrationKinds.ImplementRollZero).And.Contain("firstWayRollDeg")
+                .And.Contain(CalibrationOutcomes.Stopped));
+        });
+    }
+
+    [Test]
+    public void The_end_at_the_stop_runs_on_the_host_loop_from_another_thread()
+    {
+        // WebBackend.StopServices runs where the web server's stop ends, not on the host loop
+        _service.Dispose();   // UDP 9990 for the one on a real host loop
+        using var loop = new HostLoopDispatcher();
+        _service = new ImplementGpsService(_config, loop, loop, NullLogger<ImplementGpsService>.Instance, _configService);
+        _service.Notice += _notices.Add;
+        loop.InvokeAsync(() =>
+        {
+            _service.StatusTick();
+            _service.RollZeroTurn("start");
+            Stand(Environment.TickCount64, roll: 3.3, heading: 10);
+            _service.StatusTick();
+        }).Wait(TimeSpan.FromSeconds(10));
+        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), _service.View.Error);
+        Assume.That(loop.CheckAccess(), Is.False);
+
+        bool ended = _service.EndRollZeroTurn(TimeSpan.FromSeconds(5));
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(ended, Is.True);
+            Assert.That(_notices[^1], Does.Contain("stopped: AgOpenWeb closed"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
+            Assert.That(rec.Get("firstWayRollDeg"), Is.EqualTo(3.3).Within(0.01));
+        });
+        int told = _notices.Count;
+        Assert.That(_service.EndRollZeroTurn(TimeSpan.FromSeconds(5)), Is.True, "nothing under way: nothing to end");
+        Assert.That(_notices, Has.Count.EqualTo(told), "and nothing told");
+        loop.Dispose();
+        Assert.That(_service.EndRollZeroTurn(TimeSpan.FromSeconds(5)), Is.False, "the loop gone: nothing done, nothing thrown");
+    }
+
+    [Test]
+    public void Two_boards_in_one_queue_taken_late_are_not_one_way()
+    {
+        // the host loop held up while the first board went silent and another was followed: each fix by the board it
+        // came from, not by the one followed when the queue is taken (Sourcery on fork #651)
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10, from: IPAddress.Parse("192.168.5.130"), fixes: 30, look: false);
+        Stand(base1 + 9_000, roll: -1.7, heading: 10, from: IPAddress.Parse("192.168.5.131"), fixes: 30, look: false);
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_notices[^1], Does.Contain("stopped: another implement board is heard (192.168.5.131)"));
+            Assert.That(rec!.Get("partialCount"), Is.EqualTo(30), "the first board's fixes only");
+            Assert.That(rec.Get("partialRollDeg"), Is.EqualTo(3.3).Within(0.05));
+        });
+    }
+
+    [Test]
+    public void The_record_follows_the_vehicle_profile_renamed_before_it_ends()
+    {
+        var recorded = new List<CalibrationRecord>();
+        _config.Calibrations.Recorded += recorded.Add;
+        _config.ActiveVehicleProfileName = "Maxxum 135";
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+
+        // the history's files go to the new name with the rename: the record goes there too (Sourcery on fork #651)
+        _configService.VehicleProfileRenamed += Raise.Event<EventHandler<VehicleProfileRename>>(new object(), new VehicleProfileRename("Maxxum 135", "Maxxum 135 duals"));
+        _service.RollZeroTurn("second");
+        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        _service.StatusTick();
+
+        Assert.That(recorded.Select(r => r.Vehicle), Is.EqualTo(new[] { "Maxxum 135 duals" }));
+    }
+
+    [Test]
+    public void A_way_refused_at_its_first_fix_is_in_the_history_too()
+    {
+        // not RTK fixed from the first fix: nothing measured, and the refusal is kept (Sourcery on fork #651)
+        _service.RollZeroTurn("start");
+        Stand(Environment.TickCount64, roll: 3.3, heading: 10, floatFrom: 0);
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_notices[^1], Does.Contain("not RTK fixed"));
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.NotSet));
+            Assert.That(rec.Get("partialCount"), Is.EqualTo(0));
+            Assert.That(rec.Notes, Has.Some.EqualTo("Refused: " + ImplementRollTurnZero.NotRtk));
         });
     }
 

@@ -175,6 +175,12 @@ public class ImplementRollTurnZeroTests
         Assert.That(Way(z2, 60_000, -Ground + Mount, 190, badAt: 0, spoil: (_, f) => f with { Heading = double.NaN })?.Why,
             Is.EqualTo(ImplementRollTurnZero.NoHeading));
         Assert.That(z2.Step, Is.EqualTo(RollTurnStep.TurnRound));
+
+        // an IMU's heading ($PANDA) drifts: it checks no turn round (Sourcery on fork #651)
+        var z3 = new ImplementRollTurnZero();
+        z3.Begin(0);
+        Assert.That(Way(z3, 0, Ground + Mount, 10, badAt: 0, spoil: (_, f) => f with { HasDualHeading = false, IsPaogi = false })?.Why,
+            Is.EqualTo(ImplementRollTurnZero.NoHeading));
     }
 
     [Test]
@@ -290,6 +296,26 @@ public class ImplementRollTurnZeroTests
     }
 
     [Test]
+    public void Fixes_further_apart_than_the_silence_refuse_the_way_without_the_look()
+    {
+        // the host loop held up across the gap, its fixes taken after the board spoke again: the look came too late to
+        // see it (Sourcery on fork #651)
+        var z = new ImplementRollTurnZero();
+        z.Begin(0);
+        Assert.That(Way(z, 0, 3.3, 10, seconds: 3), Is.Null);
+        var refused = Way(z, 5_001, 3.3, 10, seconds: 7);
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused!.Why, Is.EqualTo(ImplementRollTurnZero.Silent));
+            Assert.That(refused.Partial!.Value.Count, Is.EqualTo(31), "the 3 s before the gap");
+            Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle));
+        });
+        z.Begin(20_000);
+        Way(z, 20_000, 3.3, 10, seconds: 3);
+        Assert.That(Way(z, 25_000, 3.3, 10, seconds: 7)?.End, Is.EqualTo(RollTurnEnd.FirstWayDone), "2 s apart is not silent");
+    }
+
+    [Test]
     public void The_second_way_not_measured_within_half_an_hour_starts_again()
     {
         var (z, _) = FirstWayMeasured();
@@ -303,6 +329,11 @@ public class ImplementRollTurnZeroTests
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle));
             Assert.That(z.Second(firstEnd + ImplementRollTurnZero.WaitMs + 2), Is.False, "the first way is gone");
         });
+
+        // pressed after the wait, before the look ended it: not measured from the old first way (Sourcery on fork #651)
+        var (z2, _) = FirstWayMeasured();
+        Assert.That(z2.Second(firstEnd + ImplementRollTurnZero.WaitMs + 1), Is.False);
+        Assert.That(z2.Step, Is.EqualTo(RollTurnStep.TurnRound), "the look ends it, and says so");
     }
 
     [Test]

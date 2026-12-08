@@ -88,7 +88,8 @@ public sealed record ImplementGpsView(
 /// value; the host loop takes them from there. The file is written on <see cref="ImplementGpsLog"/>'s worker, which
 /// the host loop only hands rows to, never waiting for the disk. <see cref="View"/> is one object, replaced whole
 /// (volatile), read by the web server's threads for the Status and Tick frames. <see cref="Stop"/> may come from any
-/// thread: it sets a flag the host loop reads and closes the port and the file, and touches nothing else.</para>
+/// thread: it sets a flag the host loop reads and closes the port and the file, and touches nothing else.
+/// <see cref="EndRollZeroTurn"/> may too: it hands the end to the host loop and waits for it.</para>
 /// </summary>
 public sealed class ImplementGpsService : IDisposable
 {
@@ -163,6 +164,16 @@ public sealed class ImplementGpsService : IDisposable
         _statusTimer = uiTimerFactory.Create();
         _statusTimer.Interval = StatusInterval;
         _statusTimer.Tick += (_, _) => StatusTick();
+        if (_configService != null) _configService.VehicleProfileRenamed += OnVehicleRenamed;
+    }
+
+    // The vehicle profile the roll zero by turning round was started with renamed before it ends: its record goes to the
+    // history under the new name, which the history's own files were moved to (Sourcery on fork #651). On the host
+    // loop, as the picker's commands are.
+    private void OnVehicleRenamed(object? sender, VehicleProfileRename e)
+    {
+        if (_turnVehicle != null && string.Equals(_turnVehicle, e.OldName, StringComparison.OrdinalIgnoreCase))
+            _turnVehicle = e.NewName;
     }
 
     /// <summary>The implement GPS as the screens show it.</summary>
@@ -192,9 +203,38 @@ public sealed class ImplementGpsService : IDisposable
         _stopping = true;
         _receiver?.Dispose();
         _log?.Dispose();
+        if (_configService != null) _configService.VehicleProfileRenamed -= OnVehicleRenamed;
     }
 
     public void Dispose() => Stop();
+
+    /// <summary>The backend going: a roll zero by turning round under way ends as stopped, with its record of what it
+    /// measured (Renato's rule: a value thrown away is measured again), while the calibration history still follows the
+    /// store; once the history has stopped, a record goes only to a next backend, and a desktop's exit has none (Sourcery on
+    /// fork #651). Called by <c>WebBackend.StopServices</c> before it stops the history, from any thread: the end runs on
+    /// the host loop, waited for up to <paramref name="wait"/>, and nothing is done once the loop is gone. True when there
+    /// was nothing to end or it ended.</summary>
+    public bool EndRollZeroTurn(TimeSpan wait)
+    {
+        void End()
+        {
+            if (_turnZero.Cancel() is { } news) TellTurnZero(news, "AgOpenWeb closed");
+        }
+        if (_dispatcher.CheckAccess())
+        {
+            End();
+            return true;
+        }
+        try
+        {
+            return _dispatcher.InvokeAsync(End).Wait(wait);
+        }
+        catch (AggregateException ex)
+        {   // the loop gone (the end cancelled) or the end failed: the backend's stop goes on
+            _logger.LogWarning(ex.InnerException, "[ImplementGps] The roll zero by turning round under way was not ended at the stop");
+            return false;
+        }
+    }
 
     /// <summary>As <see cref="Stop"/>, waiting up to <paramref name="wait"/> for the day's file to be written and closed;
     /// true once it is. For tests that read the file next.</summary>
@@ -465,21 +505,22 @@ public sealed class ImplementGpsService : IDisposable
         if (r == null) return;
         long now = Environment.TickCount64;
         var conn = _configStore.Connections;
-        while (r.TryTake(out var fix, out long arrived))
+        while (r.TryTake(out var fix, out long arrived, out string? from))
         {
             _tracker.AddImplement(fix, arrived);
             _lastFixMs = arrived;
             _rateCount++;
             if (_turnZero.Step == RollTurnStep.Idle) continue;
             // Another board followed since the first way (the first silent for 5 s, the receiver's rule): two boards'
-            // mounting errors are not one zero (Sourcery on fork #651).
-            if (_turnSender != null && r.Sender != null && r.Sender != _turnSender)
+            // mounting errors are not one zero (Sourcery on fork #651). Each fix by the board it came from: a queue taken
+            // late may hold the last fixes of one board and the first of the next.
+            if (_turnSender != null && from != null && from != _turnSender)
             {
                 if (_turnZero.Cancel() is { } other)
-                    TellTurnZero(other, $"another implement board is heard ({r.Sender})");
+                    TellTurnZero(other, $"another implement board is heard ({from})");
                 continue;
             }
-            if (_turnZero.Step == RollTurnStep.FirstWay) _turnSender ??= r.Sender;
+            if (_turnZero.Step == RollTurnStep.FirstWay) _turnSender ??= from;
             if (_turnZero.Add(fix, arrived, conn.ImplementGpsAntennaRight, conn.ImplementGpsRollInvert) is { } news)
                 TellTurnZero(news);
         }
@@ -540,6 +581,8 @@ public sealed class ImplementGpsService : IDisposable
                     ImplementRollTurnZero.MeasureMs / 1000);
                 break;
             case "second":
+                // the 30 minutes over before the 5 Hz look saw it: started again, not measured from an old first way
+                if (_turnZero.Look(now) is { } expired) { TellTurnZero(expired); return; }
                 if (!_turnZero.Second(now)) return;
                 _logger.LogInformation("[ImplementGps] Roll zero by turning round: measuring the second way ({S} s)",
                     ImplementRollTurnZero.MeasureMs / 1000);
@@ -597,7 +640,9 @@ public sealed class ImplementGpsService : IDisposable
             F(n.Second?.RollDeg ?? double.NaN, 2), F(n.Second?.SdDeg ?? double.NaN, 3), n.Second?.Count ?? 0, F(n.Second?.HeadingDeg ?? double.NaN, 1),
             F(n.TurnDeg, 1), F(n.ApartAcrossM, 2), F(n.ApartAlongM, 2));
         Notice?.Invoke(say);
-        if (n.First == null && n.Partial is not { Count: > 0 }) return;   // nothing measured: nothing to keep
+        // nothing measured and nothing refused (a Cancel at once): nothing to keep; a refusal is kept with what it
+        // refused, its first fix too (not RTK fixed, the board silent: Sourcery on fork #651)
+        if (n.First == null && n.Partial is not { Count: > 0 } && n.End != RollTurnEnd.Refused) return;
         // filed under the vehicle in use when it started, as the other calibration runs are (CalibrationLog.Add); the zero
         // itself is the app's (AppSettings, Connections), not a vehicle profile's
         var rec = new CalibrationRecord(CalibrationKinds.ImplementRollZero, outcome, say)
@@ -627,7 +672,7 @@ public sealed class ImplementGpsService : IDisposable
     {
         ImplementRollTurnZero.NotRtk => "the implement's GPS is not RTK fixed",
         ImplementRollTurnZero.NoRoll => "the implement's GPS sends no roll",
-        ImplementRollTurnZero.NoHeading => "the implement's GPS sends no heading (its dual heading checks the turn round)",
+        ImplementRollTurnZero.NoHeading => "the implement's GPS sends no dual heading ($PAOGI: the antennas' heading checks the turn round)",
         ImplementRollTurnZero.Moved => "the implement moved",
         ImplementRollTurnZero.Silent => "the implement's GPS went silent",
         ImplementRollTurnZero.TooFew => $"too few positions (fewer than {ImplementRollTurnZero.MinFixes} in {ImplementRollTurnZero.MeasureMs / 1000} s)",

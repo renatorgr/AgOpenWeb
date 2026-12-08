@@ -115,7 +115,8 @@ for (const [el, key] of [[nioImplH, 'conn.implementGpsAntennaHeight'], [nioImplR
 document.getElementById('nio-impl-zero').addEventListener('pointerdown', e => {
   e.stopPropagation();
   const g = statusBar && statusBar.implementGps;
-  if (!iHoldControl || !g || !Number.isFinite(g.rollRaw)) return;
+  // not while the zero by turning round is under way: its end would put its own zero over this one
+  if (!iHoldControl || !g || g.turnStep || !Number.isFinite(g.rollRaw)) return;
   // the roll it reads now is "level": as the host uses it (turned round if set), before the zero
   cfgSend('conn.implementGpsRollZero', (g.rollInvert ? -g.rollRaw : g.rollRaw).toFixed(2));
 });
@@ -224,7 +225,9 @@ function renderImplementGps(s) {
   if (document.activeElement !== nioImplR) nioImplR.value = num(g.antennaRight, 2);
   const inv = document.getElementById('nio-impl-inv');
   if (document.activeElement !== inv) inv.checked = !!g.rollInvert;
-  document.getElementById('nio-impl-zero').textContent = tr('Zero roll (on level ground)') + (Math.abs(g.rollZero) > 0.005 ? ' · ' + num(g.rollZero, 1) + '°' : '');
+  const levelZero = document.getElementById('nio-impl-zero');
+  levelZero.textContent = tr('Zero roll (on level ground)') + (Math.abs(g.rollZero) > 0.005 ? ' · ' + num(g.rollZero, 1) + '°' : '');
+  levelZero.classList.toggle('disabled', !iHoldControl || !!g.turnStep);
   const turn = implGpsTurnTexts(g), turnBtn = document.getElementById('nio-impl-turn');
   turnBtn.textContent = turn.button;
   turnBtn.classList.toggle('disabled', !iHoldControl || g.turnStep === 1 || g.turnStep === 3);

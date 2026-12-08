@@ -139,7 +139,8 @@ public sealed class ImplementRollTurnZero
     /// measured and nothing is being measured.</summary>
     public bool Second(long nowMs)
     {
-        if (Step != RollTurnStep.TurnRound) return false;
+        // not from a first way older than the wait, which the look has not ended yet (Sourcery on fork #651)
+        if (Step != RollTurnStep.TurnRound || nowMs - _turnFromMs > WaitMs) return false;
         StartWay(RollTurnStep.SecondWay, nowMs);
         return true;
     }
@@ -176,15 +177,18 @@ public sealed class ImplementRollTurnZero
     /// <summary>A fix heard at <paramref name="arrivedMs"/>. While a way is measured it is taken, or the way refused;
     /// the way's last fix ends it. <paramref name="antennaRightM"/> and <paramref name="invert"/> are the settings
     /// (<i>Antenna right of centre</i>, <i>Invert roll</i>), read when both ways are in and put on both alike: each way
-    /// keeps the antenna's place and the roll as sent. Every fix must have a heading (a dual receiver's): without it the
-    /// turn round and the spot can't be checked, and a zero would be kept unchecked (Sourcery on fork #651).</summary>
+    /// keeps the antenna's place and the roll as sent. Every fix must have the antennas' heading (a dual receiver's
+    /// <c>$PAOGI</c>; an IMU's on a <c>$PANDA</c> drifts): without it the turn round and the spot can't be checked, and a
+    /// zero would be kept unchecked. Fixes more than <see cref="SilentMs"/> apart refuse the way, as the look does when
+    /// it comes in time: a host loop held up across the gap did not (Sourcery on fork #651).</summary>
     /// <returns>What it came to, when it came to something; null while it goes on or with nothing being measured.</returns>
     public RollTurnNews? Add(in ImplementGpsFix fix, long arrivedMs, double antennaRightM, bool invert)
     {
         if (!Measuring || arrivedMs < _fromMs) return null;
+        if (_firstAtMs >= 0 && arrivedMs - _lastAtMs > SilentMs) return Refuse(Silent);
         if (fix.FixQuality != 4) return Refuse(NotRtk);
         if (!double.IsFinite(fix.Roll)) return Refuse(NoRoll);
-        if (!double.IsFinite(fix.Heading)) return Refuse(NoHeading);
+        if (!fix.HasDualHeading || !double.IsFinite(fix.Heading)) return Refuse(NoHeading);
         if (!(fix.SpeedKnots * KnotsToKmh < MaxSpeedKmh)) return Refuse(Moved);
         if (double.IsNaN(_headingFirst)) _headingFirst = fix.Heading;
         else if (Math.Abs(AngleDiff(fix.Heading, _headingFirst)) > MaxHeadingSpreadDeg) return Refuse(Moved);
