@@ -6,6 +6,7 @@ using System;
 using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.Tool;
 
 namespace AgOpenWeb.Services.Implement;
 
@@ -57,6 +58,7 @@ public sealed class ImplementSectionHeading
 
     // the control tick's own
     private double _placedRad;
+    private long _placedBits;   // _placedRad as the tick last placed, for the screens (written whole, read on any thread)
     private int _placedGeneration = -1;
     private double _lastPinE = double.NaN, _lastPinN = double.NaN;
 
@@ -91,6 +93,10 @@ public sealed class ImplementSectionHeading
         _turn = _none;
     }
 
+    /// <summary>The turn the control tick placed the sections by at its last tick (radians, + clockwise; 0 the model's):
+    /// what the screens show once the host loop's view is stale. Any thread; no allocation.</summary>
+    public double PlacedRad => BitConverter.Int64BitsToDouble(System.Threading.Volatile.Read(ref _placedBits));
+
     /// <summary>The turn the host loop asks for at <paramref name="nowMs"/> (radians, + clockwise); 0 with none, or with
     /// one older than <see cref="StaleMs"/>. Any thread; no allocation.</summary>
     public double DiffRadAt(long nowMs) => Asked(_turn, nowMs);
@@ -119,10 +125,11 @@ public sealed class ImplementSectionHeading
         var t = _turn;
         double target;
         int generation;
-        // a turn set for another tool profile than the one in use: the model's place at once (string.Equals looks at the
-        // reference first, so the usual case is one compare)
-        if (t?.Tool is { } tool && _store != null
-            && !string.Equals(tool, _store.ActiveToolProfileName ?? "", StringComparison.Ordinal))
+        // a turn set for another tool profile than the one in use, or a tool in use that is not trailed (the profile's own
+        // type changed in place, before the host loop has seen it: Sourcery on fork #654): the model's place at once
+        // (string.Equals looks at the reference first, so the usual case is one compare)
+        if (_store != null && (RigGeometry.Mount(_store.Tool) != ToolMount.Trailing
+            || t?.Tool is { } tool && !string.Equals(tool, _store.ActiveToolProfileName ?? "", StringComparison.Ordinal)))
         {
             target = 0;
             generation = OtherToolGeneration;
@@ -144,6 +151,7 @@ public sealed class ImplementSectionHeading
             ImplementSectionPlacement.RateStepM);
         _placedRad += Math.Clamp(target - _placedRad, -most, most);
         if (Math.Abs(_placedRad) < 1e-12) _placedRad = 0;
+        System.Threading.Volatile.Write(ref _placedBits, BitConverter.DoubleToInt64Bits(_placedRad));
         if (_placedRad == 0) return (toolPosition, toolHeading);
         var (e, n, h) = ImplementSectionPlacement.TurnAboutPin(pin.Easting, pin.Northing,
             toolPosition.Easting, toolPosition.Northing, toolHeading, _placedRad);
@@ -162,10 +170,15 @@ public sealed record ImplementSectionsView(bool On, bool Following, double DiffD
 {
     public static readonly ImplementSectionsView Off = new(false, false, 0, 0, 0);
 
-    /// <summary>As it is at <paramref name="nowMs"/>: one the host loop has not published again for
-    /// <see cref="ImplementSectionHeading.StaleMs"/> (held up) is not following any more, as the control tick then eases
-    /// the sections back to the model's place (Sourcery on fork #654: Network IO still said they followed the implement's
-    /// GPS). Allocates only then.</summary>
-    public ImplementSectionsView At(long nowMs) =>
-        Following && nowMs - AtMs > ImplementSectionHeading.StaleMs ? this with { Following = false } : this;
+    /// <summary>The host loop has not published it again for <see cref="ImplementSectionHeading.StaleMs"/> (held up): the
+    /// control tick eases the sections back to the model's place then, and the view is told as the tick places them
+    /// (<see cref="AsPlaced"/>; Sourcery on fork #654: Network IO still said they followed the implement's GPS).</summary>
+    public bool IsStaleAt(long nowMs) => nowMs - AtMs > ImplementSectionHeading.StaleMs;
+
+    /// <summary>Not following, at the turn the control tick places the sections by (<paramref name="placedDeg"/>) and the
+    /// working centre's place across that gives (<paramref name="placedAcrossM"/>). Allocates only when that changes it.</summary>
+    public ImplementSectionsView AsPlaced(double placedDeg, double placedAcrossM) =>
+        !Following && DiffDeg.Equals(placedDeg) && AcrossM.Equals(placedAcrossM)
+            ? this
+            : this with { Following = false, DiffDeg = placedDeg, AcrossM = placedAcrossM };
 }

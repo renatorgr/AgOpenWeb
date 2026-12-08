@@ -133,6 +133,8 @@ public class ImplementSectionsControlTickTests
     public void A_turn_of_another_tool_profile_is_not_given_to_the_sections_whatever_the_host_loop_has_seen()
     {
         var store = new ConfigurationStore { ActiveToolProfileName = "Gaspardo Diretta" };
+        store.Tool.IsToolRearFixed = false;
+        store.Tool.IsToolTrailing = true;
         var heading = new ImplementSectionHeading(store);
         double d = 2.0 * Math.PI / 180, rate = ImplementSectionPlacement.RateDegPerM * Math.PI / 180;
         long now = Environment.TickCount64;
@@ -148,6 +150,39 @@ public class ImplementSectionsControlTickTests
 
         // the host loop's next turn is the new implement's own: followed from the model at the rate, not put in place
         heading.Set(d, now);
+        Assert.That(heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now).Heading,
+            Is.EqualTo(rate * 0.02).Within(1e-12));
+    }
+
+    // Sourcery on fork #654: the tool profile in use changed in place from a trailed to a fixed tool (Tool › Type) kept the
+    // sections turned until the host loop had looked (a tractor fix or its 5 Hz look).
+    [Test]
+    public void A_tool_changed_in_place_to_a_fixed_one_has_its_sections_on_the_model_at_the_next_tick()
+    {
+        var store = new ConfigurationStore { ActiveToolProfileName = "Gaspardo Diretta" };
+        store.Tool.IsToolRearFixed = false;
+        store.Tool.IsToolTrailing = true;
+        var heading = new ImplementSectionHeading(store);
+        double d = 2.0 * Math.PI / 180, rate = ImplementSectionPlacement.RateDegPerM * Math.PI / 180;
+        long now = Environment.TickCount64;
+        var tool = new Vec3(0, -3, 0);
+        heading.Set(d, now);
+        double n = 0;
+        for (int i = 0; i < 50; i++) heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now);
+        Assert.That(heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now).Heading, Is.EqualTo(d).Within(1e-12));
+
+        store.Tool.IsToolTrailing = false;
+        store.Tool.IsToolRearFixed = true;
+        Assert.Multiple(() =>
+        {
+            Assert.That(heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now), Is.EqualTo((tool, 0.0)),
+                "the model's place at once, the same profile, with no host loop between");
+            Assert.That(heading.PlacedRad, Is.EqualTo(0), "and told so");
+        });
+
+        // trailed again, the turn the host loop still asks for is eased in from the model's place, not put back at once
+        store.Tool.IsToolRearFixed = false;
+        store.Tool.IsToolTrailing = true;
         Assert.That(heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now).Heading,
             Is.EqualTo(rate * 0.02).Within(1e-12));
     }
@@ -170,18 +205,36 @@ public class ImplementSectionsControlTickTests
     }
 
     // Sourcery on fork #654: with the host loop held up, Network IO went on saying the sections followed the implement's
-    // GPS while the tick had eased back to the model.
+    // GPS while the tick had eased back to the model, and then went on showing the last offset the host loop published.
     [Test]
-    public void A_view_older_than_the_ticks_stale_time_is_told_as_not_following()
+    public void A_view_older_than_the_ticks_stale_time_is_told_as_the_tick_places_the_sections()
     {
         var view = new ImplementSectionsView(true, true, 2.0, -0.1, 10_000);
+        var placed = view.AsPlaced(1.5, -0.08);
         Assert.Multiple(() =>
         {
-            Assert.That(view.At(10_000 + ImplementSectionHeading.StaleMs).Following, Is.True);
-            Assert.That(view.At(10_001 + ImplementSectionHeading.StaleMs).Following, Is.False);
-            Assert.That(view.At(10_001 + ImplementSectionHeading.StaleMs).On, Is.True, "still switched on");
-            Assert.That(ImplementSectionsView.Off.At(long.MaxValue), Is.EqualTo(ImplementSectionsView.Off));
+            Assert.That(view.IsStaleAt(10_000 + ImplementSectionHeading.StaleMs), Is.False);
+            Assert.That(view.IsStaleAt(10_001 + ImplementSectionHeading.StaleMs), Is.True);
+            Assert.That(placed.Following, Is.False);
+            Assert.That(placed.On, Is.True, "still switched on");
+            Assert.That(placed.DiffDeg, Is.EqualTo(1.5), "the tick's turn, not the host loop's last");
+            Assert.That(placed.AcrossM, Is.EqualTo(-0.08));
+            Assert.That(ImplementSectionsView.Off.AsPlaced(0, 0), Is.SameAs(ImplementSectionsView.Off), "nothing made for it");
         });
+    }
+
+    [Test]
+    public void The_turn_the_tick_places_by_is_told_as_it_eases()
+    {
+        var heading = new ImplementSectionHeading();
+        double rate = ImplementSectionPlacement.RateDegPerM * Math.PI / 180;
+        long now = Environment.TickCount64;
+        var tool = new Vec3(0, -3, 0);
+        heading.Set(0.03, now);
+        heading.Place(new Vec3(0, 0, 0), tool, 0, 2, now);
+        Assert.That(heading.PlacedRad, Is.EqualTo(0), "the model's place to start");
+        heading.Place(new Vec3(0, 0.02, 0), tool, 0, 2, now);
+        Assert.That(heading.PlacedRad, Is.EqualTo(rate * 0.02).Within(1e-12));
     }
 
     // A 6 m trailed implement driven 60 m north, painting with every section on: turned 5 degrees clockwise about the

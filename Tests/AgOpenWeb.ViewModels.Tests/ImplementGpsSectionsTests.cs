@@ -84,10 +84,14 @@ public class ImplementGpsSectionsTests
         _service.StatusTick();
     }
 
-    private void TractorFix(int tenths, double north, double speed, int quality = 4) =>
+    // valid false: a fix the fix checks turned down (not for its corrections' age); plane: the plane the cycle's metres
+    // are in (null: not named)
+    private void TractorFix(int tenths, double north, double speed, int quality = 4, bool valid = true,
+        LocalPlane? plane = null) =>
         _service.OnCycle(new GpsCycleResult
         {
-            GpsValid = true, IsToolPositionReady = true, FixTimeCentiseconds = (10 * 3600 + 15 * 60) * 100 + tenths * 10,
+            GpsValid = valid, Plane = plane, IsToolPositionReady = true,
+            FixTimeCentiseconds = (10 * 3600 + 15 * 60) * 100 + tenths * 10,
             Easting = 0, Northing = north, Heading = 0, Speed = speed, FixQuality = quality,
             HitchEasting = 0, HitchNorthing = north - 2, ToolEasting = 0, ToolNorthing = north - 2 - Behind,
             ToolHeadingRadians = 0,
@@ -241,6 +245,71 @@ public class ImplementGpsSectionsTests
         {
             Assert.That(TurnDeg, Is.EqualTo(0), "nothing measured in this field yet");
             Assert.That(_service.SectionsView.Following, Is.False);
+        });
+    }
+
+    // Sourcery on fork #654: a GPS cycle that started before another field's plane was pushed finishes in the last
+    // plane's metres and reaches the service after the push; kept, it was paired with the board's fix of its instant,
+    // solved in the new plane, and the sections followed that pose.
+    [Test]
+    public void A_tractor_fix_of_the_last_fields_plane_is_left_out()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        var last = _plane;
+        _plane = new LocalPlane(new Wgs84(39.2, -8.9), new SharedFieldProperties());
+        _service.SetLocalPlane(_plane);
+
+        HearTheBoard(50, 10 - 2 - Behind, -0.08, 4);
+        TractorFix(50, 10, 2, plane: last);   // finished in the last field's plane, after the push
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.HasPose, Is.False, "not paired with a tractor fix in the last field's metres");
+            Assert.That(_service.SectionsView.Following, Is.False);
+        });
+
+        HearTheBoard(51, 10.2 - 2 - Behind, -0.08, 4);
+        TractorFix(51, 10.2, 2, plane: _plane);   // the plane in use
+        _service.StatusTick();
+        Assert.That(_service.View.HasPose, Is.True, "a fix of the plane in use is taken");
+    }
+
+    // Sourcery on fork #654: a fix the fix checks turned down still measured the way driven, and eased the sections.
+    [Test]
+    public void A_fix_the_checks_turn_down_drives_nothing()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);   // the last fix at 9.8 m
+        _config.Connections.ImplementGpsSections = false;   // eases back to the model as the tractor drives
+        double before = TurnDeg;
+        Assert.That(before, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+
+        TractorFix(50, 10.0, 2, valid: false);
+        Assert.That(TurnDeg, Is.EqualTo(before).Within(1e-9), "not a way driven");
+        TractorFix(51, 10.2, 2);
+        Assert.That(TurnDeg, Is.EqualTo(before - ImplementSectionPlacement.RateDegPerM * 0.4).Within(1e-9),
+            "the way from the last fix taken");
+    }
+
+    // Sourcery on fork #654: switched off and on again within the second, a measure of the last session was still fresh
+    // by its receiver's time and was followed again before a fix of this one.
+    [Test]
+    public void Switched_off_and_on_again_the_last_sessions_measure_is_not_followed()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assert.That(_service.SectionsView.Following, Is.True);
+
+        _config.Connections.ImplementGpsEnabled = false;
+        _service.StatusTick();
+        Assert.That(_service.SectionsView.Following, Is.False, "switched off");
+        _config.Connections.ImplementGpsEnabled = true;
+        _service.StatusTick();
+        Assert.That(_service.View.Listening, Is.True, _service.View.Error);
+
+        TractorFix(50, 10.0, 2);   // a tenth of a second after the last measure, and no fix of the board yet
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.SectionsView.Following, Is.False, "nothing measured in this session yet");
+            Assert.That(TurnDeg, Is.LessThan(LeftEightCmDeg), "easing back to the model, not followed again");
         });
     }
 

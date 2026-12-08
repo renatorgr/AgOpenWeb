@@ -16,7 +16,8 @@ namespace AgOpenWeb.Services.Implement;
 ///
 /// <para><b>Thread.</b> Owned by <see cref="ImplementGpsService"/> on the host loop: it takes the measures each drain
 /// trusted (<see cref="Take"/>), steps it once per tractor fix (<see cref="Step"/>) and forgets it for another implement
-/// (<see cref="Reset"/>), all there; nothing else reads it. The control tick is handed the result through
+/// (<see cref="Reset"/>) or forgets its measures for another session of it (<see cref="ForgetMeasures"/>), all there;
+/// nothing else reads it. The control tick is handed the result through
 /// <see cref="ImplementSectionHeading"/>, one object replaced whole.</para>
 ///
 /// <para><b>When its GPS is followed.</b> Only a measure the caller trusts is taken (both receivers RTK fixed, the same
@@ -108,13 +109,21 @@ public sealed class ImplementSectionFollower
     /// trailed (its sections are not turned about a pin), whose measures were not this one's.</summary>
     public void Reset()
     {
+        ForgetMeasures();
+        DiffDeg = 0;
+    }
+
+    /// <summary>Every measure forgotten, the heading used kept: from there it eases back to the model's as the tractor
+    /// drives, and to a measure taken from now on. The implement's GPS switched off or on again: a measure of the last
+    /// session is not followed in this one, however fresh its time (Sourcery on fork #654).</summary>
+    public void ForgetMeasures()
+    {
         _sumDeg = 0;
         _count = 0;
         _measuredDeg = 0;
         _hasMeasure = false;
         _measuredMs = 0;
         _hasTime = false;
-        DiffDeg = 0;
         Following = false;
     }
 }

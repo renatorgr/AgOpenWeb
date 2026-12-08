@@ -1332,7 +1332,7 @@ public static partial class RemoteServerWiring
                     {
                         var v = implementGps.View;
                         if (!v.Enabled) return null;
-                        var sv = implementGps.SectionsView.At(System.Environment.TickCount64);
+                        var sv = implementGps.SectionsViewAt(System.Environment.TickCount64);
                         return new AgOpenWeb.RemoteServer.ImplementGpsDto(
                             v.Listening, v.Error ?? "", v.Sender ?? "", v.Sentence ?? "", v.Heard, v.RateHz,
                             v.FixQuality, v.Satellites, v.AgeS, v.Paired, v.TimeDiffS,
