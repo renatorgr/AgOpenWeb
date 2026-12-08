@@ -38,6 +38,8 @@ public sealed class ImplementGpsReceiver : IDisposable
 
     private readonly ConcurrentQueue<(ImplementGpsFix Fix, long ArrivedMs, string? From, long Number)> _queue = new();
     private long _queued;   // the fixes queued so far: the number of the last one
+    // held while a fix is numbered and queued, and while Queued is read: a mark never counts a fix not queued yet
+    private readonly object _queueGate = new();
     private readonly CancellationTokenSource _stop = new();
     private Socket? _socket;
     private long _datagrams, _sentences, _refused, _repeated, _fromOthers, _lost, _otherMs;
@@ -140,8 +142,9 @@ public sealed class ImplementGpsReceiver : IDisposable
                 continue;
             }
             _lastType = fix.IsPaogi ? "PAOGI" : "PANDA";
-            // the sender followed when it came, and its place in the order heard (Take runs on one thread at a time)
-            _queue.Enqueue((fix, nowMs, from == null ? null : _sender, Interlocked.Increment(ref _queued)));
+            // the sender followed when it came, and its place in the order queued: numbered and queued in one step, so
+            // a press's mark (Queued) counts only fixes already in the queue (Sourcery on fork #651)
+            lock (_queueGate) _queue.Enqueue((fix, nowMs, from == null ? null : _sender, ++_queued));
             // the host loop did not take them for 10 s: the oldest go, counted
             while (_queue.Count > MaxQueued && _queue.TryDequeue(out _)) Interlocked.Increment(ref _lost);
         }
@@ -230,7 +233,10 @@ public sealed class ImplementGpsReceiver : IDisposable
     /// <summary>The number of the last fix queued (0: none yet). A fix whose number is higher was queued after this was
     /// read, whatever time it carries: the roll zero by turning round marks each press with it (Sourcery on fork #651:
     /// a fix heard in the press's own millisecond and queued before it read as one of the way's).</summary>
-    public long Queued => Interlocked.Read(ref _queued);
+    public long Queued
+    {
+        get { lock (_queueGate) return _queued; }
+    }
 
     /// <summary>Datagrams received.</summary>
     public long Datagrams => Interlocked.Read(ref _datagrams);

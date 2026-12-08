@@ -144,6 +144,8 @@ public sealed class ImplementGpsService : IDisposable
     // record after it would go to a next backend or to no file, and a stop never keeps a zero. A tick queued behind a
     // host loop held up past the stop's wait (switched off then, the stop's Stop) tells nothing more (Sourcery on fork #651).
     private volatile bool _turnRecordsClosed;
+    // held while the flag is set and while a record is checked and added: none is added once the stop closed them
+    private readonly object _turnRecordGate = new();
 
     // The line moved for the implement's slip (ImplementLineShift): stepped once per tractor fix, from the slips the
     // fixes drained since the last step measured (their mean), over the distance the tractor drove. The slips summed
@@ -251,7 +253,7 @@ public sealed class ImplementGpsService : IDisposable
             _turnClosed = true;   // whether this end runs or the stop went on without it: no run starts after it
             if (Interlocked.CompareExchange(ref claim, 1, 0) != 0) return;
             if (_turnZero.Cancel() is { } news) TellTurnZero(news, "AgOpenWeb closed");
-            _turnRecordsClosed = true;   // the history stops next
+            CloseTurnRecords();   // the history stops next
         }
         if (_dispatcher.CheckAccess())
         {
@@ -264,7 +266,7 @@ public sealed class ImplementGpsService : IDisposable
             if (end.Wait(wait)) return true;
             if (Interlocked.CompareExchange(ref claim, 2, 0) == 0)
             {
-                _turnRecordsClosed = true;
+                CloseTurnRecords();
                 _logger.LogWarning("[ImplementGps] The host loop did not end the roll zero by turning round within {S} s of the stop: left as it was, with no record",
                     wait.TotalSeconds);
                 return false;
@@ -273,17 +275,25 @@ public sealed class ImplementGpsService : IDisposable
             // stops; bounded, so the backend's stop goes on whatever holds it up (Sourcery on fork #651). An end at the
             // stop is never a zero kept: it saves nothing, it writes its record.
             if (end.Wait(wait)) return true;
-            _turnRecordsClosed = true;
+            CloseTurnRecords();
             _logger.LogWarning("[ImplementGps] The end of the roll zero by turning round began at the stop and had not ended {S} s later: the stop goes on, its record may be in no file",
                 wait.TotalSeconds);
             return false;
         }
         catch (AggregateException ex)
         {   // the loop gone (the end cancelled) or the end failed: the backend's stop goes on
-            _turnRecordsClosed = true;
+            CloseTurnRecords();
             _logger.LogWarning(ex.InnerException, "[ImplementGps] The roll zero by turning round under way was not ended at the stop");
             return false;
         }
+    }
+
+    // Nothing more of the roll zero by turning round is recorded: the calibration history stops next. Taken under the
+    // gate a record is added under, so a TellTurnZero held up past the stop's waits (a save, a toast) and going on
+    // after it adds none (Sourcery on fork #651): the flag looked at on its entry only was set while it was held.
+    private void CloseTurnRecords()
+    {
+        lock (_turnRecordGate) _turnRecordsClosed = true;
     }
 
     /// <summary>As <see cref="Stop"/>, waiting up to <paramref name="wait"/> for the day's file to be written and closed;
@@ -775,7 +785,15 @@ public sealed class ImplementGpsService : IDisposable
             .Value("antennaRightM", _turnAntennaRight).Value("antennaHeightM", _turnAntennaHeight)
             .Note(n.Why is { } why ? "Refused: " + why : "")
             .Note("Tool profile: " + (_turnTool ?? _configStore.ActiveToolProfileName ?? ""));
-        _configStore.Calibrations.Add(rec);
+        lock (_turnRecordGate)
+        {
+            if (_turnRecordsClosed)
+            {
+                _logger.LogWarning("[ImplementGps] Roll zero by turning round: {End} not recorded, AgOpenWeb's stop closed the history while it was told", n.End);
+                return;
+            }
+            _configStore.Calibrations.Add(rec);
+        }
     }
 
     // a refusal in words (host text, English: Docs/TRANSLATIONS.md)

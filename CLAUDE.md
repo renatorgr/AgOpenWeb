@@ -485,9 +485,10 @@ the calibration history stops (`ImplementGpsService.EndRollZeroTurn`, first in `
 loop: the history's stop hands a later record only to a next backend, and a desktop's exit has none; an end the host loop
 had not begun when the stop's 2 s ran out never runs, as its record would be in no file, and one it had begun is waited
 for up to as long again, then the stop goes on, and a start queued behind it is refused; once the stop has ended it or gone
-on without it, nothing more of it is told, kept or recorded, as a tick queued behind a host loop held up would after the
+on without it, nothing more of it is told, kept or recorded, not even the record of a zero whose telling was held
+up then (`CloseTurnRecords`: the gate each record is added under), as a tick queued behind a host loop held up would after the
 history stopped); each press marks the receiver's queue (`ImplementGpsReceiver.Queued`, the number of the last fix
-queued) and only a fix queued after it is that way's, whatever time it carries, not even one heard in the press's own
+queued; each fix numbered and queued in one step) and only a fix queued after it is that way's, whatever time it carries, not even one heard in the press's own
 millisecond; another tool profile in use (loaded, renamed or saved under another name) stops it, as the two ways may be two
 implements; its record keeps the antenna height of its start; the settings it goes by changed are looked for on the 5 Hz look
 too, so a reset with no fix coming does not leave them refused until one comes; Implement GPS switched off stops it before the fixes still queued are

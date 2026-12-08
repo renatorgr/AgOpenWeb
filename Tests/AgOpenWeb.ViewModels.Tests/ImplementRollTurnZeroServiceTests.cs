@@ -562,9 +562,9 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(ended, Is.False, "not ended in time");
             Assert.That(watch.Elapsed, Is.LessThan(TimeSpan.FromSeconds(5)), "the stop went on: twice the wait, not the 10 s held");
             Assert.That(_notices[^1], Does.Contain("stopped: AgOpenWeb closed"));
-            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero)!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped),
-                "a stop, never a zero kept");
-            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13));
+            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null,
+                "the stop went on and closed the history: its record is not added after it (Sourcery on fork #651)");
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "a stop, never a zero kept");
         });
     }
 
@@ -851,6 +851,41 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Set), string.Join(" / ", _notices));
             Assert.That(rec.Get("secondWayCount"), Is.EqualTo(101), "the way's own fixes only");
             Assert.That(rec.Get("secondWayRollDeg"), Is.EqualTo(-1.7).Within(0.01));
+        });
+    }
+
+    [Test]
+    public void A_record_held_up_past_the_stop_s_waits_is_not_added_after_the_history_closed()
+    {
+        // the zero kept and its save held up on the host loop while the stop's waits ran out: once the stop closed the
+        // history, the record that save was going to add is not added (Sourcery on fork #651)
+        _service.Dispose();   // UDP 9990 for the one on a real host loop
+        using var loop = new HostLoopDispatcher();
+        using var saving = new ManualResetEventSlim();
+        using var letSave = new ManualResetEventSlim();
+        _configService.TrySaveAppSettings().Returns(_ => { saving.Set(); letSave.Wait(TimeSpan.FromSeconds(20)); return true; });
+        _service = new ImplementGpsService(_config, loop, loop, NullLogger<ImplementGpsService>.Instance, _configService);
+        _service.Notice += _notices.Add;
+        var run = loop.InvokeAsync(() =>
+        {
+            _service.StatusTick();
+            _service.RollZeroTurn("start");
+            Stand(Environment.TickCount64, roll: 3.3, heading: 10);
+            _service.StatusTick();
+            _service.RollZeroTurn("second");
+            Stand(Environment.TickCount64, roll: -1.7, heading: 190);
+            _service.StatusTick();   // kept, and held in its save
+        });
+        Assert.That(saving.Wait(TimeSpan.FromSeconds(10)), Is.True, "the zero kept is being saved: " + string.Join(" / ", _notices));
+
+        bool ended = _service.EndRollZeroTurn(TimeSpan.FromMilliseconds(200));
+        letSave.Set();
+        Assert.That(run.Wait(TimeSpan.FromSeconds(10)), Is.True);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ended, Is.False, "the stop went on without the end");
+            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null, "nothing added after the history closed");
         });
     }
 }
