@@ -46,6 +46,9 @@ namespace AgOpenWeb.Services.Implement;
 /// NaN before the first way is measured.</param>
 /// <param name="TurnApartAcrossM">Its centre line from the first way's now, across (+ right); NaN before.</param>
 /// <param name="TurnApartAlongM">And along (+ ahead); NaN before.</param>
+/// <param name="SectionsSet"><i>Sections and painting where it really is</i> is ticked, as saved, whether in use or not
+/// (in use only with a trailed tool: <see cref="ImplementSectionsView.On"/>); the box shows this (Sourcery on fork #654:
+/// it showed the option in use, so with a fixed tool a ticked option read unticked).</param>
 public sealed record ImplementGpsView(
     bool Enabled, bool Listening, string? Error, string? Sender, string? Sentence, bool Heard, double RateHz,
     int FixQuality, int Satellites, double AgeS, bool Paired, double TimeDiffS, double ReceiverHeadingDeg,
@@ -57,7 +60,7 @@ public sealed record ImplementGpsView(
     ImplementWorkUse WorkUse = ImplementWorkUse.Off, bool SteerOn = false, double LineShiftM = 0, double LineWouldM = 0,
     bool LineMeasuring = false, RollTurnStep TurnStep = RollTurnStep.Idle, double TurnFirstDeg = double.NaN,
     double TurnSecondsLeft = 0, RollTurnChecks TurnChecks = RollTurnChecks.None, double TurnOffRoundDeg = double.NaN,
-    double TurnApartAcrossM = double.NaN, double TurnApartAlongM = double.NaN)
+    double TurnApartAcrossM = double.NaN, double TurnApartAlongM = double.NaN, bool SectionsSet = false)
 {
     public static readonly ImplementGpsView Off = new(false, false, null, null, null, false, 0, 0, 0, double.NaN, false,
         0, double.NaN, double.NaN, double.NaN, false, 0, 0, 0, double.NaN, 0, 0, null, 0, 0, null, 0, 0, 0, false, 0, 0, false);
@@ -171,6 +174,7 @@ public sealed class ImplementGpsService : IDisposable
     private double _pushedShift;
     private LinePass? _pushedPass;               // the pass the shift pushed is for (null with no shift)
     private string? _shiftTool;                  // the tool profile the shift and its measures are of (null: not looked at yet)
+    private bool _shiftToolTrailed = true;       // the tool was trailed at that look (ForgetShiftOfAnotherTool)
 
     // The sections and the painted area placed where the implement really is (ImplementSectionFollower, by the rule of
     // ImplementSectionPlacement): measured from every trusted fix drained, stepped once per tractor fix, handed to the
@@ -184,9 +188,12 @@ public sealed class ImplementGpsService : IDisposable
     private bool _sectionsFollowing;              // at the last step: for the log, which says each change
     // why the newest fix of the implement's looked at was not followed (None: taken), for Network IO and the log
     private ImplementSectionsWhy _sectionsWhy = ImplementSectionsWhy.None;
-    // a fix of the implement's looked at in this drain; the tractor receiver's time of the last step that had one; and
-    // none for 2 s of that time (the reason "not heard", by the receivers' own time, as the rest of the rule is)
+    // a fix of the implement's looked at since the last step, the newest receiver time among them (ms of the day; -1
+    // none) and whether one had no time at all; the newest time heard; and none for 2 s of the tractor receiver's time
+    // (the reason "not heard", by the receivers' own time, as the rest of the rule is)
     private bool _sectionsSawFix;
+    private long _sectionsSawMs = -1;
+    private bool _sectionsSawUntimed;
     private long _sectionsSeenMs;
     private bool _sectionsSeen;
     private bool _sectionsNotHeard = true;
@@ -665,7 +672,14 @@ public sealed class ImplementGpsService : IDisposable
         string tool = _configStore.ActiveToolProfileName ?? "";
         bool another = _shiftTool != null && !string.Equals(tool, _shiftTool, StringComparison.Ordinal);
         _shiftTool = tool;
-        if (!another && RigGeometry.Mount(_configStore.Tool) == ToolMount.Trailing) return false;
+        bool trailed = RigGeometry.Mount(_configStore.Tool) == ToolMount.Trailing;
+        bool trailedAgain = trailed && !_shiftToolTrailed;
+        _shiftToolTrailed = trailed;
+        // The implement's fixes queued while the tool was not trailed (or as it became trailed again, before this look)
+        // are not the sections' measures: their tractor fixes are of the time it was not, and a fix waiting for its
+        // tractor fix then was paired after the change and followed (Sourcery on fork #654). Still written.
+        if (!trailed || trailedAgain) _sectionsFromNumber = _receiver?.Queued ?? _sectionsFromNumber;
+        if (!another && trailed) return false;
         if (_lineShift.ShiftM != 0 || _lineShift.WouldM != 0 || _lineShift.MeasuredM != 0) _lineShift.Reset();
         _slipSum = 0; _slipCount = 0; _slipPass = null;
         if (another)
@@ -710,6 +724,13 @@ public sealed class ImplementGpsService : IDisposable
         {
             if (s.Number <= _sectionsFromNumber) continue;
             _sectionsSawFix = true;
+            // when it was heard: the implement's receiver's own time, else its tractor fix's (Sourcery on fork #654: the
+            // step took the cycle's own time, so a fix drained long after it came, the host loop held up, read as heard
+            // just now)
+            int cs = s.Fix.TimeCentiseconds >= 0 ? s.Fix.TimeCentiseconds : s.Tractor.TimeCentiseconds;
+            if (cs < 0) _sectionsSawUntimed = true;
+            else if (_sectionsSawMs < 0 || ImplementSectionPlacement.DayClockSince(cs * 10L, _sectionsSawMs) > 0)
+                _sectionsSawMs = cs * 10L;
             var why = SectionsRefusal(s);
             if (why == ImplementSectionsWhy.None)
             {
@@ -747,10 +768,24 @@ public sealed class ImplementGpsService : IDisposable
         }
         if (_sectionHeading == null) return;
         long timeMs = result.FixTimeCentiseconds * 10L;
-        if (_sectionsSawFix && timeMs >= 0) { _sectionsSeenMs = timeMs; _sectionsSeen = true; }
-        _sectionsSawFix = false;
+        if (_sectionsSawFix && timeMs >= 0)
+        {
+            // the newest time heard: a fix with none is heard now; one older than the time kept (a copy come late) does
+            // not take it back; a time kept ahead of the tractor's by more than the 2 s (a receiver's clock set back)
+            // gives way to any
+            long saw = _sectionsSawUntimed || _sectionsSawMs < 0 ? timeMs : _sectionsSawMs;
+            if (!_sectionsSeen || ImplementSectionPlacement.DayClockSince(saw, _sectionsSeenMs) > 0
+                || ImplementSectionPlacement.DayClockSince(timeMs, _sectionsSeenMs) < -NotHeardMs)
+            {
+                _sectionsSeenMs = saw;
+                _sectionsSeen = true;
+            }
+        }
+        _sectionsSawFix = false; _sectionsSawUntimed = false; _sectionsSawMs = -1;
         long sinceSeen = ImplementSectionPlacement.DayClockSince(timeMs, _sectionsSeenMs);
-        _sectionsNotHeard = !_sectionsSeen || timeMs < 0 || sinceSeen < 0 || sinceSeen > NotHeardMs;
+        // a fix of the implement a little ahead of the tractor's (its own fix drained before the tractor's of its time)
+        // is heard as one just behind it
+        _sectionsNotHeard = !_sectionsSeen || timeMs < 0 || Math.Abs(sinceSeen) > NotHeardMs;
         _sections.Step(step, SectionsOn(), timeMs);
         PublishSections(now);
     }
@@ -822,6 +857,8 @@ public sealed class ImplementGpsService : IDisposable
     {
         _sectionsWhy = ImplementSectionsWhy.None;
         _sectionsSawFix = false;
+        _sectionsSawMs = -1;
+        _sectionsSawUntimed = false;
         _sectionsSeen = false;
         _sectionsNotHeard = true;
     }
@@ -1201,6 +1238,7 @@ public sealed class ImplementGpsService : IDisposable
             workInput, ImplementWorkSwitch.Use(c.ImplementGpsWorkSwitch, tool.IsWorkSwitchEnabled, workInput, tool.IsWorkSwitchActiveLow),
             c.ImplementGpsSteer, _lineShift.ShiftM, _lineShift.WouldM, _lineShift.Measuring,
             _turnZero.Step, _turnZero.First?.RollDeg ?? double.NaN, _turnZero.SecondsLeft,
-            checks, live?.OffRoundDeg ?? double.NaN, live?.AcrossM ?? double.NaN, live?.AlongM ?? double.NaN);
+            checks, live?.OffRoundDeg ?? double.NaN, live?.AcrossM ?? double.NaN, live?.AlongM ?? double.NaN,
+            c.ImplementGpsSections);
     }
 }

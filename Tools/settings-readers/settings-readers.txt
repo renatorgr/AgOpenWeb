@@ -707,6 +707,7 @@ conn.implementGpsRollZero
 conn.implementGpsSections
   writes   ConnectionConfig.ImplementGpsSections
   app      ImplementGpsService.PublishSectionsView
+  app      ImplementGpsService.PublishView
   app      ImplementGpsService.SectionsOn
   save     ConfigurationService
 

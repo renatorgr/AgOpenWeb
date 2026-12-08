@@ -219,6 +219,35 @@ public class ImplementSectionsControlTickTests
             Is.EqualTo(rate * 0.02).Within(1e-12));
     }
 
+    // Sourcery on fork #654: the pin's last place was kept across a Forget, so another field's pin a few metres from the
+    // last field's was taken for metres driven, and the new field's turn was eased in by them.
+    [Test]
+    public void No_way_is_measured_across_another_field_or_implement()
+    {
+        var heading = new ImplementSectionHeading();
+        long now = Environment.TickCount64;
+        var tool = new Vec3(0, -3, 0);
+        double d = 2.0 * Math.PI / 180, rate = ImplementSectionPlacement.RateDegPerM * Math.PI / 180;
+        heading.Set(d, now);
+        double n = 0;
+        for (int i = 0; i < 60; i++) heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now);
+        Assert.That(heading.Place(new Vec3(0, n += 0.02, 0), tool, 0, 2, now).Heading, Is.EqualTo(d).Within(1e-12));
+
+        heading.Forget();   // another field: its plane's metres are not the last field's
+        heading.Set(d, now);   // and a turn set in it before the tick has seen the Forget
+        Assert.That(heading.Place(new Vec3(3, n, 0), tool, 0, 2, now), Is.EqualTo((tool, 0.0)),
+            "3 m from the last field's pin at 2 m/s: no way driven, nothing eased in");
+        Assert.That(heading.Place(new Vec3(3, n + 0.02, 0), tool, 0, 2, now).Heading,
+            Is.EqualTo(rate * 0.02).Within(1e-12), "then from here as the pin goes on");
+
+        heading.Forget();
+        heading.Place(new Vec3(6, n, 0), tool, 0, 2, now);   // on the model's place
+        heading.Forget();   // no turn set since the last one: the generation stays, and the way starts again all the same
+        heading.Set(d, now);
+        heading.Place(new Vec3(9, n, 0), tool, 0, 2, now);
+        Assert.That(heading.PlacedRad, Is.EqualTo(0), "a field 3 m away again: no way driven");
+    }
+
     [Test]
     public void Forgotten_at_every_fix_then_a_turn_is_eased_in_from_the_model()
     {

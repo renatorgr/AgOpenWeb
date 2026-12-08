@@ -1345,7 +1345,7 @@ public static partial class RemoteServerWiring
                             v.SteerOn, v.LineShiftM, v.LineWouldM, v.LineMeasuring,
                             (int)v.TurnStep, v.TurnFirstDeg, v.TurnSecondsLeft,
                             (int)v.TurnChecks, v.TurnOffRoundDeg, v.TurnApartAcrossM, v.TurnApartAlongM,
-                            sv.On, sv.Following, sv.AcrossM, (int)sv.Why);
+                            sv.On, sv.Following, sv.AcrossM, (int)sv.Why, v.SectionsSet);
                     };
                     server.ImplementPoseProvider = () =>
                     {

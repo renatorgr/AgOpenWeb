@@ -306,7 +306,9 @@ function renderImplementGps(s) {
   if (document.activeElement !== steer) steer.checked = !!g.steerOn;
   document.getElementById('nio-impl-shift').textContent = implGpsShiftLine(g);
   const sections = document.getElementById('nio-impl-sections');
-  if (document.activeElement !== sections) sections.checked = !!g.sectionsOn;
+  // the option as ticked (and saved), not whether it is in use: with a fixed tool it is kept and not used, and the box
+  // must still show it, and untick it
+  if (document.activeElement !== sections) sections.checked = !!g.sectionsSet;
   document.getElementById('nio-impl-sections-line').textContent = implGpsSectionsLine(g);
 }
 // Where the sections and the painted area are placed: by the implement's own GPS, going back to the model's place, or the
@@ -316,6 +318,8 @@ function implGpsSectionsLine(g) {
   const side = cm === 0 ? tr('on the model') : g.sectionsAcross > 0 ? tr('{n} cm right of the model', { n: cm })
     : tr('{n} cm left of the model', { n: cm });
   if (g.sectionsByGps) return tr('Sections and painting by its GPS: {side}', { side });
+  // ticked and kept, and not used: only a trailed implement turns about the pin
+  if (g.sectionsSet && !g.sectionsOn && !g.trailed && cm === 0) return tr('Not used: the tool is not a trailed one');
   const why = g.sectionsOn ? implGpsSectionsWhy(g.sectionsWhy) : '';
   if (cm > 0) return why ? tr('Sections going back to the model\'s place: {side}; {why}', { side, why })
     : tr('Sections going back to the model\'s place: {side}', { side });

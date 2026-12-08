@@ -369,6 +369,70 @@ public class ImplementGpsSectionsTests
         });
     }
 
+    // Sourcery on fork #654: a fix of the board queued while the tool was not trailed, still waiting for its tractor fix
+    // as the tool became trailed again, was paired after the change and followed: only another implement moved the mark.
+    [Test]
+    public void A_board_fix_queued_while_the_tool_was_not_trailed_is_written_and_not_followed()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assert.That(_service.SectionsView.Following, Is.True);
+
+        _config.Tool.IsToolTrailing = false;
+        _config.Tool.IsToolRearFixed = true;
+        _service.StatusTick();   // not trailed: seen
+        HearTheBoard(50, 10 - 2 - Behind, -0.08, 4, Environment.TickCount64);   // heard now: it waits for its tractor fix
+        _config.Tool.IsToolRearFixed = false;
+        _config.Tool.IsToolTrailing = true;   // trailed again before the host loop has looked
+        TractorFix(50, 10, 2);   // paired now, the change seen first
+        Assert.That(_service.View.HasPose, Is.True, "solved and written as any");
+        TractorFix(51, 10.2, 2);
+        Assert.That(_service.SectionsView.Following, Is.False, "queued while the tool was not trailed: not its measure");
+
+        for (int t = 52; t < 102; t++) Drive(t, slipM: -0.08);   // heard while trailed
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.SectionsView.Following, Is.True);
+            Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        });
+    }
+
+    // Sourcery on fork #654: a fix of the board drained long after it came (the host loop held up) was told as heard at
+    // the tractor fix of the step that took it, so Network IO said "no fix of both at the same instant" for 2 s more.
+    [Test]
+    public void A_fix_drained_long_after_its_time_is_not_told_as_heard_now()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        for (int t = 50; t < 80; t++) Drive(t, slipM: double.NaN);   // 3 s with no position of the board's
+        Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.NotHeard));
+        HearTheBoard(55, 11 - 2 - Behind, -0.08, 4);   // its position of 2.5 s ago, only now
+        TractorFix(80, 16, 2);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.SectionsView.Following, Is.False);
+            Assert.That(_service.SectionsView.Why, Is.EqualTo(ImplementSectionsWhy.NotHeard),
+                "the newest position is 2.5 s old by its own time");
+        });
+        for (int t = 81; t < 95; t++) Drive(t, slipM: -0.08);   // heard again
+        Assert.That(_service.SectionsView.Following, Is.True);
+    }
+
+    // Sourcery on fork #654: Network IO's box showed the option in use, so ticked with a fixed tool it read unticked.
+    [Test]
+    public void The_option_ticked_is_told_with_a_tool_that_is_not_trailed_too()
+    {
+        _config.Tool.IsToolTrailing = false;
+        _config.Tool.IsToolRearFixed = true;
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.SectionsSet, Is.True, "ticked: its box shows it");
+            Assert.That(_service.SectionsView.On, Is.False, "and it is not in use");
+        });
+        _config.Connections.ImplementGpsSections = false;
+        _service.StatusTick();
+        Assert.That(_service.View.SectionsSet, Is.False);
+    }
+
     // Sourcery on fork #654: a fix of the board heard before another field's plane was pushed, still waiting for its
     // tractor fix, was paired with the next one and followed by the sections in the new field.
     [Test]
