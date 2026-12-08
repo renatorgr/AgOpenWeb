@@ -322,7 +322,8 @@ the copies and kept working. Fork status frame: the two-link fields come after `
 after them, the implement's GPS (`ImplementGps`, below) after that, and the frame's tail last (one field after another,
 always written, a new one last; the page reads each only when the frame has it: `LineTuneFrameTests`); at a sync keep the
 fork's stop, its detector and this order. The tail so far: "both ways compared" (u8), then the job's work time and its time
-with a section on (f64 each), then the implement's roll zero by turning round (u8, f32, f32). **The Config frame has a tail too** (5 Dec 2026, after the buttons hidden; so far the field
+with a section on (f64 each), then the implement's roll zero by turning round (u8, f32, f32) and its card's live checks, turn
+and spot (u8, f32, f32, f32). **The Config frame has a tail too** (5 Dec 2026, after the buttons hidden; so far the field
 card's background, i32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
@@ -495,14 +496,27 @@ too, so a reset with no fix coming does not leave them refused until one comes; 
 taken, so they never end it with a zero kept (a stop never keeps one); a zero kept that can't be saved (the save's own answer, `IConfigurationService.TrySaveAppSettings`, or with
 no settings service) is told so and recorded all the same, in
 force until AgOpenWeb closes. The card drawn and
-its buttons pressed are run in node (`renderImplementGps`, the handlers). The zero kept goes into `Connections.ImplementGpsRollZero`, saved
+its buttons pressed are run in node (`renderRollTurn`, `renderImplementGps`, the handlers). The zero kept goes into `Connections.ImplementGpsRollZero`, saved
 (`IConfigurationService`, injected), told as a toast (`ImplementGpsService.Notice`, joined to `ShowToast` in the wiring)
 and logged; every end with something measured is a calibration record (`CalibrationKinds.ImplementRollZero`: both ways'
 roll, sd, count and heading, the zero before and after, the ground's roll, the turn, the distances, a way refused so far;
 never the place). The button and its hint follow the step (`implGpsTurnTexts` in `js/network.js`); the step, the first
 way's roll and the seconds to go end the Status frame's tail (u8, f32, f32 after the job's two times; `transport.js` reads
-them only when the frame has them). *Zero roll (on level ground)* stays as it was. Tests: `ImplementRollTurnZeroTests`
-(Models), `ImplementRollTurnZeroServiceTests` (ViewModels), `ImplementRollTurnZeroFrameTests` (RemoteServer).
+them only when the frame has them). *Zero roll (on level ground)* stays as it was.
+**Its own card** (the same tester, 8 Dec 2026: with no marks on the ground, how does he know he is within 5°?): Network IO's
+*Zero by turning round…* opens `#rollturn` (`renderRollTurn` in `js/network.js`, drawn every frame from `renderSettings`; a
+sub-panel of Network IO with no scrim, so the map shows while the implement is turned round; any screen opens it, one that
+only looks sees it), which holds the button for both ways and Cancel. It shows the checks every fix of a way must pass on
+the last fix heard (heard in the last 2 s, RTK fixed, the antennas' heading, standing still) and, once the first way is
+measured, the turn in degrees, a bar from 20° left to 20° right of turned round with the 5° taken in green, and the
+implement's centre line from the first way's spot across and along, each red or green by the end's own rule
+(`ImplementRollTurnZero.Checks` and `Live`, the same `RollTurnLive` the end judges by; the static `IsRtkFixed`,
+`HasDualHeading` and `IsStill` are `Add`'s). The service looks on the last fix the queue gave (`_liveFix`, not the paired
+sample, which waits for the tractor) at each view, with the settings the run started with while it is under way; the
+view's `TurnChecks`, `TurnOffRoundDeg`, `TurnApartAcrossM` and `TurnApartAlongM` end the Status frame's tail (u8, f32, f32,
+f32, after the step; NaN before the first way, 0 and NaN with Implement GPS off). Tests: `ImplementRollTurnZeroTests`
+(Models: the card's checks and turn too), `ImplementRollTurnZeroServiceTests` (ViewModels), `ImplementRollTurnZeroFrameTests`
+(RemoteServer: the frame, `transport.js`, the card drawn and its buttons, in node).
 
 **The implement board's WORK input** (30 Nov 2026): a trailed drill moves differently in work (wheels off the ground)
 and lifted (on its wheels), so a sensor on the drill is wired to the WORK input of its own board, which sends it with

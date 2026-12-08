@@ -15,12 +15,13 @@ using NUnit.Framework;
 namespace AgOpenWeb.RemoteServer.Tests;
 
 /// <summary>
-/// Network IO › Implement GPS › <i>Zero by turning round</i> on the screen (fork only; a tester's seed drill with no level
-/// ground, 8 Dec 2026). Where it is (its step, the first way's roll, the seconds to go) ends the Status frame's tail, as
-/// a field added to a frame goes last and is read only when the frame has it (the rule of fork #380,
+/// The implement's roll zero by turning round on the screen (fork only; a tester's seed drill with no level ground,
+/// 8 Dec 2026). Where it is (its step, the first way's roll, the seconds to go), then its card's live checks, turn and spot
+/// (the same tester: with no marks on the ground, how does he know he is within 5°?) end the Status frame's tail, as a
+/// field added to a frame goes last and is read only when the frame has it (the rule of fork #380,
 /// <c>FieldCardFrameTests</c>): the ImplementGps block is not grown. <c>transport.js</c>, the card's words
-/// (<c>implGpsTurnTexts</c> in <c>js/network.js</c>), the card drawn (<c>renderImplementGps</c>) and its two buttons
-/// pressed are run in node.
+/// (<c>implGpsTurnTexts</c> in <c>js/network.js</c>), the card drawn (<c>renderRollTurn</c>, and Network IO's line,
+/// <c>renderImplementGps</c>) and its buttons pressed are run in node.
 /// </summary>
 [TestFixture]
 public class ImplementRollTurnZeroFrameTests
@@ -49,16 +50,22 @@ public class ImplementRollTurnZeroFrameTests
 
     private static byte[] Frame(ImplementGpsDto? g) => WireCodec.EncodeStatus(Base() with { ImplementGps = g });
 
+    // the live part: every check met, turned 177.6° (2.4° left of turned round), 0.12 m right and 1.5 m back of the first spot
+    private static readonly ImplementGpsDto Live = Heard with
+    {
+        TurnStep = 2, TurnFirstDeg = 3.31, TurnChecks = 63, TurnOffRoundDeg = -2.4, TurnApartAcrossM = 0.12, TurnApartAlongM = -1.5,
+    };
+
     [Test]
-    public void Its_step_first_way_and_seconds_left_are_the_Status_frame_s_last_nine_bytes_and_nothing_else()
+    public void Its_step_first_way_and_seconds_left_then_its_card_s_checks_turn_and_spot_end_the_Status_frame()
     {
         byte[] idle = Frame(Heard), waiting = Frame(Heard with { TurnStep = 2, TurnFirstDeg = 3.31, TurnSecondsLeft = 0 }),
-            measuring = Frame(Heard with { TurnStep = 3, TurnFirstDeg = 3.31, TurnSecondsLeft = 6.5 });
-        int at = idle.Length - 9;
+            measuring = Frame(Heard with { TurnStep = 3, TurnFirstDeg = 3.31, TurnSecondsLeft = 6.5 }), live = Frame(Live);
+        int at = idle.Length - 22, card = idle.Length - 13;
 
         Assert.Multiple(() =>
         {
-            Assert.That(idle.Length, Is.EqualTo(waiting.Length).And.EqualTo(measuring.Length), "always written");
+            Assert.That(idle.Length, Is.EqualTo(waiting.Length).And.EqualTo(measuring.Length).And.EqualTo(live.Length), "always written");
             Assert.That(idle[..at], Is.EqualTo(measuring[..at]), "every byte before them as before");
             Assert.That(idle[at], Is.EqualTo(0));
             Assert.That(float.IsNaN(BitConverter.ToSingle(idle, at + 1)), Is.True, "no first way yet");
@@ -66,6 +73,13 @@ public class ImplementRollTurnZeroFrameTests
             Assert.That(BitConverter.ToSingle(waiting, at + 1), Is.EqualTo(3.31f));
             Assert.That(measuring[at], Is.EqualTo(3));
             Assert.That(BitConverter.ToSingle(measuring, at + 5), Is.EqualTo(6.5f));
+            // the card's live part, last
+            Assert.That(idle[card], Is.EqualTo(0), "no checks given");
+            Assert.That(float.IsNaN(BitConverter.ToSingle(idle, card + 1)), Is.True, "no turn before the first way");
+            Assert.That(live[card], Is.EqualTo(63));
+            Assert.That(BitConverter.ToSingle(live, card + 1), Is.EqualTo(-2.4f));
+            Assert.That(BitConverter.ToSingle(live, card + 5), Is.EqualTo(0.12f));
+            Assert.That(BitConverter.ToSingle(live, card + 9), Is.EqualTo(-1.5f));
         });
     }
 
@@ -73,24 +87,30 @@ public class ImplementRollTurnZeroFrameTests
     public void With_Implement_GPS_off_they_are_written_as_not_started()
     {
         byte[] off = Frame(null);
-        int at = off.Length - 9;
+        int at = off.Length - 22, card = off.Length - 13;
         Assert.Multiple(() =>
         {
             Assert.That(off[at], Is.EqualTo(0));
             Assert.That(float.IsNaN(BitConverter.ToSingle(off, at + 1)), Is.True);
             Assert.That(BitConverter.ToSingle(off, at + 5), Is.EqualTo(0));
+            Assert.That(off[card], Is.EqualTo(0));
+            Assert.That(float.IsNaN(BitConverter.ToSingle(off, card + 1)), Is.True);
+            Assert.That(float.IsNaN(BitConverter.ToSingle(off, card + 5)), Is.True);
+            Assert.That(float.IsNaN(BitConverter.ToSingle(off, card + 9)), Is.True);
         });
     }
 
     [Test]
     public void The_page_reads_them_when_the_frame_has_them_and_goes_on_without_them_from_an_older_host()
     {
-        byte[] frame = Frame(Heard with { TurnStep = 3, TurnFirstDeg = 3.31, TurnSecondsLeft = 6.5 });
+        byte[] frame = Frame(Live with { TurnStep = 3, TurnSecondsLeft = 6.5 });
         Assert.Multiple(() =>
         {
-            Assert.That(RunTransport(frame), Is.EqualTo("step=3 first=3.31 left=6.5 roll=3.30|"));
-            Assert.That(RunTransport(frame[..^9]), Is.EqualTo("step=0 first=NaN left=0 roll=3.30|"),
-                "a host from before them: not started, and the rest of the frame read as before");
+            Assert.That(RunTransport(frame), Is.EqualTo("step=3 first=3.31 left=6.5 checks=63 off=-2.40 across=0.12 along=-1.50 roll=3.30|"));
+            Assert.That(RunTransport(frame[..^13]), Is.EqualTo("step=3 first=3.31 left=6.5 checks=0 off=NaN across=NaN along=NaN roll=3.30|"),
+                "a host from before the card: the step read, no checks and no turn");
+            Assert.That(RunTransport(frame[..^22]), Is.EqualTo("step=0 first=NaN left=0 checks=0 off=NaN across=NaN along=NaN roll=3.30|"),
+                "a host from before them all: not started, and the rest of the frame read as before");
             Assert.That(RunTransport(Frame(null)), Is.EqualTo("off|"), "Implement GPS off: nothing to put them on");
         });
     }
@@ -119,55 +139,110 @@ public class ImplementRollTurnZeroFrameTests
     [Test]
     public void The_card_shows_each_step_on_its_buttons_and_hint()
     {
-        // renderImplementGps itself (Sourcery on fork #651: the words were tested, not what the card does with them)
+        // renderRollTurn and Network IO's line, renderImplementGps, themselves (Sourcery on fork #651: the words were tested,
+        // not what the card does with them)
         string shown = RunNetwork("""
             const show = () => {
-              const b = el('nio-impl-turn'), c = el('nio-impl-turnstop'), level = el('nio-impl-zero');
-              out(b.textContent + ' / ' + (b.classList.contains('disabled') ? 'disabled' : 'enabled')
+              const b = el('rt-go'), c = el('rt-cancel'), level = el('nio-impl-zero');
+              out(el('rt-step').textContent + ' / ' + b.textContent + ' / ' + (b.classList.contains('disabled') ? 'disabled' : 'enabled')
                 + ' / Cancel ' + (c.hidden ? 'hidden' : 'shown' + (c.classList.contains('disabled') ? ', disabled' : ''))
                 + ' / level ' + (level.classList.contains('disabled') ? 'disabled' : 'enabled')
-                + ' / ' + el('nio-impl-turnhint').textContent + '|');
+                + ' / ' + el('rt-hint').textContent + ' / Network IO: ' + el('nio-impl-turnhint').textContent + '|');
             };
             const g = step => ({ implementGps: { listening: true, heard: false, turnStep: step, turnLeft: 7.2, turnFirst: 3.314,
               rollZero: 0.13, lineWould: 0 } });
-            for (const step of [0, 1, 2, 3]) { renderImplementGps(g(step)); show(); }
+            for (const step of [0, 1, 2, 3]) { const s = g(step); renderImplementGps(s); renderRollTurn(s); show(); }
             iHoldControl = false;   // a screen that only looks
-            renderImplementGps(g(2)); show();
+            { const s = g(2); renderImplementGps(s); renderRollTurn(s); show(); }
+            iHoldControl = true;
+            renderRollTurn({ implementGps: null }); show();   // Implement GPS off
             """);
         var lines = shown.Split('|', StringSplitOptions.RemoveEmptyEntries);
         Assert.Multiple(() =>
         {
-            Assert.That(lines, Has.Length.EqualTo(5));
-            Assert.That(lines[0], Does.StartWith("Zero by turning round / enabled / Cancel hidden / level enabled / No level ground"));
+            Assert.That(lines, Has.Length.EqualTo(6));
+            Assert.That(lines[0], Does.StartWith("Not started / Zero by turning round / enabled / Cancel hidden / level enabled / No level ground"));
+            Assert.That(lines[0], Does.Contain("/ Network IO: No level ground: the card measures the roll"));
             // the level-ground zero waits while it is under way: its end puts its own zero over it (Sourcery on fork #651)
-            Assert.That(lines[1], Does.StartWith("Measuring the first way… 8 s / disabled / Cancel shown / level disabled / Keep still"));
-            Assert.That(lines[2], Does.StartWith("Turned round: measure the second way / enabled / Cancel shown / level disabled / First way: roll 3.31° as sent."));
-            Assert.That(lines[3], Does.StartWith("Measuring the second way… 8 s / disabled / Cancel shown / level disabled / Keep still. First way: roll 3.31°"));
-            Assert.That(lines[4], Does.StartWith("Turned round: measure the second way / disabled / Cancel shown, disabled / level disabled /"));
+            Assert.That(lines[1], Does.StartWith("Measuring the first way / Measuring the first way… 8 s / disabled / Cancel shown / level disabled / Keep still"));
+            Assert.That(lines[1], Does.EndWith("/ Network IO: Measuring the first way… 8 s"), "Network IO says where it is");
+            Assert.That(lines[2], Does.StartWith("First way measured: turn round / Turned round: measure the second way / enabled / Cancel shown / level disabled / First way: roll 3.31° as sent."));
+            Assert.That(lines[3], Does.StartWith("Measuring the second way / Measuring the second way… 8 s / disabled / Cancel shown / level disabled / Keep still. First way: roll 3.31°"));
+            Assert.That(lines[4], Does.StartWith("First way measured: turn round / Turned round: measure the second way / disabled / Cancel shown, disabled / level disabled /"));
+            Assert.That(lines[5], Does.StartWith("Implement GPS is off: switch it on in Network IO. / Zero by turning round / disabled / Cancel hidden"));
         });
+    }
+
+    [Test]
+    public void The_card_shows_the_checks_then_the_turn_and_the_spot_as_they_are_made()
+    {
+        // a tester with no marks on the ground asked how he would know he was within 5° (8 Dec 2026): the bits the host
+        // sends (ImplementRollTurnZero.Checks) as ticks and crosses, the turn in degrees, the bar's pin and the spot
+        string shown = RunNetwork("""
+            const mark = id => el(id).classList.contains('rt-ok') ? '✓' : el(id).classList.contains('rt-bad') ? '✗' : '?';
+            const row = id => el(id).textContent ? mark(id) + ' ' + el(id).textContent : '';
+            const show = what => {
+              const box = el('rt-turnbox');
+              out(what + ': ' + [row('rt-c1'), row('rt-c2'), row('rt-c3')].filter(x => x).join('; ')
+                + (box.hidden ? ' / no turn' : ' / ' + mark('rt-turned') + ' ' + el('rt-turned').textContent
+                  + ' / ' + el('rt-side').textContent + ' / pin ' + el('rt-pin').style.left
+                  + (el('rt-pin').classList.contains('rt-bad') ? ' red' : ' green') + ' / ' + row('rt-spot'))
+                + ' / ' + el('rt-hint').textContent.split('. ')[0] + '\n');
+            };
+            const g = (step, checks, more) => ({ implementGps: Object.assign({ listening: true, heard: true, turnStep: step, turnLeft: 0,
+              turnFirst: NaN, rollZero: 0.13, turnChecks: checks, turnOff: NaN, turnAcross: NaN, turnAlong: NaN }, more) });
+            renderRollTurn(g(0, 0)); show('silent');
+            renderRollTurn(g(0, 1 | 4)); show('float, no speed');
+            renderRollTurn(g(0, 1 | 2 | 4 | 8)); show('ready');
+            renderRollTurn(g(2, 1 | 2 | 4 | 8, { turnFirst: 3.314, turnOff: 171.5, turnAcross: 0.3, turnAlong: -6.2 })); show('not yet turned');
+            renderRollTurn(g(2, 1 | 2 | 4 | 8 | 16 | 32, { turnFirst: 3.314, turnOff: -2.44, turnAcross: 0.123, turnAlong: -1.46 })); show('turned round');
+            renderRollTurn(g(2, 1 | 2 | 4 | 8 | 32, { turnFirst: 3.314, turnOff: 7.5, turnAcross: -0.42, turnAlong: 4.9 })); show('too far right');
+            """);
+        Assert.That(shown.Split('\n', StringSplitOptions.RemoveEmptyEntries), Is.EqualTo(new[]
+        {
+            "silent: ✗ The implement's GPS is not heard / no turn / No level ground: lift the implement and stand still with the checks above green, then press",
+            "float, no speed: ✗ RTK fixed; ✓ The antennas' heading ($PAOGI, a dual receiver); ✗ Standing still / no turn / No level ground: lift the implement and stand still with the checks above green, then press",
+            "ready: ✓ RTK fixed; ✓ The antennas' heading ($PAOGI, a dual receiver); ✓ Standing still / no turn / No level ground: lift the implement and stand still with the checks above green, then press",
+            "not yet turned: ✓ RTK fixed; ✓ The antennas' heading ($PAOGI, a dual receiver); ✓ Standing still / ✗ Turned 8.5° / "
+                + "Pointing 171.5° right of turned round (5° at most) / pin 100.0% red / "
+                + "✗ From the first spot: 30 cm across (50 at most), 6.2 m along (5 at most) / First way: roll 3.31° as sent",
+            "turned round: ✓ RTK fixed; ✓ The antennas' heading ($PAOGI, a dual receiver); ✓ Standing still / ✓ Turned 177.6° / "
+                + "Pointing 2.4° left of turned round (5° at most) / pin 43.9% green / "
+                + "✓ From the first spot: 12 cm across (50 at most), 1.5 m along (5 at most) / First way: roll 3.31° as sent",
+            "too far right: ✓ RTK fixed; ✓ The antennas' heading ($PAOGI, a dual receiver); ✓ Standing still / ✗ Turned 172.5° / "
+                + "Pointing 7.5° right of turned round (5° at most) / pin 68.8% red / "
+                + "✓ From the first spot: 42 cm across (50 at most), 4.9 m along (5 at most) / First way: roll 3.31° as sent",
+        }).AsCollection);
     }
 
     [Test]
     public void The_button_starts_then_measures_the_second_way()
     {
-        // the handlers network.js puts on the two buttons, pressed (Sourcery on fork #651: a pattern in the file was tested);
-        // what the host does with the commands goes through the wiring's door in ImplementRollTurnZeroServiceTests
+        // the handlers network.js puts on the card's buttons, pressed (Sourcery on fork #651: a pattern in the file was
+        // tested); what the host does with the commands goes through the wiring's door in ImplementRollTurnZeroServiceTests
         string sent = RunNetwork("""
             const press = id => el(id).listeners.pointerdown.forEach(f => f({ stopPropagation() {} }));
             const tell = what => { out(what + ': ' + (sent.join(',') || 'nothing') + '\n'); sent.length = 0; };
-            for (const step of [0, 1, 2, 3]) { statusBar = { implementGps: { turnStep: step } }; press('nio-impl-turn'); tell('step ' + step); }
-            press('nio-impl-turnstop'); tell('Cancel');
+            statusBar = { implementGps: { turnStep: 0 } };
+            press('nio-impl-turn'); tell('Network IO');
+            for (const step of [0, 1, 2, 3]) { statusBar = { implementGps: { turnStep: step } }; press('rt-go'); tell('step ' + step); }
+            press('rt-cancel'); tell('Cancel');
             for (const step of [2, 0]) { statusBar = { implementGps: { turnStep: step, rollRaw: 1.234 } }; press('nio-impl-zero'); tell('level, step ' + step); }
-            statusBar = { implementGps: null }; press('nio-impl-turn'); tell('Implement GPS off');
+            statusBar = { implementGps: null }; press('rt-go'); tell('Implement GPS off');
+            press('rt-back'); tell('Back'); press('rt-x'); tell('Close');
             iHoldControl = false;
-            for (const step of [0, 2]) { statusBar = { implementGps: { turnStep: step } }; press('nio-impl-turn'); tell('looking, step ' + step); }
-            press('nio-impl-turnstop'); tell('looking, Cancel');
+            for (const step of [0, 2]) { statusBar = { implementGps: { turnStep: step } }; press('rt-go'); tell('looking, step ' + step); }
+            press('rt-cancel'); tell('looking, Cancel');
+            press('nio-impl-turn'); tell('looking, Network IO');
             """);
         var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+        var nav = File.ReadAllText(Path.Combine(WwwRoot(), "js", "left-nav.js"));
+        var frame = File.ReadAllText(Path.Combine(WwwRoot(), "js", "wizards.js"));
         Assert.Multiple(() =>
         {
             Assert.That(sent.Split('\n', StringSplitOptions.RemoveEmptyEntries), Is.EqualTo(new[]
             {
+                "Network IO: open rollturn",                      // Network IO's button opens the card
                 "step 0: implGps.rollZeroTurn|start",
                 "step 1: nothing",                                // measuring the first way
                 "step 2: implGps.rollZeroTurn|second",            // turned round
@@ -176,11 +251,18 @@ public class ImplementRollTurnZeroFrameTests
                 "level, step 2: nothing",                         // the zero on level ground waits while it is under way
                 "level, step 0: config.set|conn.implementGpsRollZero:1.23",
                 "Implement GPS off: nothing",
+                "Back: open networkio",
+                "Close: close all",
                 "looking, step 0: nothing",                       // a screen without control sends nothing
                 "looking, step 2: nothing",
                 "looking, Cancel: nothing",
+                "looking, Network IO: open rollturn",             // but sees the card
             }).AsCollection);
-            Assert.That(html, Does.Contain("id=\"nio-impl-turn\"").And.Contain("id=\"nio-impl-turnstop\""));
+            Assert.That(html, Does.Contain("id=\"rollturn\"").And.Contain("id=\"rt-go\"").And.Contain("id=\"rt-cancel\"")
+                .And.Contain("id=\"nio-impl-turn\"").And.Not.Contain("nio-impl-turnstop"));
+            // a sub-panel of Network IO with no scrim (the map shows while the implement is turned round), drawn every frame
+            Assert.That(nav, Does.Match(@"LN_NAV_PANELS = \[[^\]]*'rollturn'").And.Match(@"NO_SCRIM = new Set\(\[[^\]]*'rollturn'"));
+            Assert.That(frame, Does.Contain("if (rtPanel.classList.contains('open')) renderRollTurn(statusBar);"));
         });
     }
 
@@ -210,8 +292,9 @@ public class ImplementRollTurnZeroFrameTests
             const out = v => process.stdout.write(String(v));
             const deliver = (s, b64) => { const b = Buffer.from(b64, 'base64'); s.onmessage({ data: b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }); };
             window.RemoteTransport.create({
-              onStatusBar: s => { const g = s.implementGps; out(g ? 'step=' + g.turnStep + ' first=' + (Number.isNaN(g.turnFirst) ? 'NaN' : g.turnFirst.toFixed(2))
-                + ' left=' + g.turnLeft + ' roll=' + g.rollRaw.toFixed(2) + '|' : 'off|'); },
+              onStatusBar: s => { const g = s.implementGps, f = v => Number.isNaN(v) ? 'NaN' : v.toFixed(2);
+                out(g ? 'step=' + g.turnStep + ' first=' + f(g.turnFirst) + ' left=' + g.turnLeft + ' checks=' + g.turnChecks
+                  + ' off=' + f(g.turnOff) + ' across=' + f(g.turnAcross) + ' along=' + f(g.turnAlong) + ' roll=' + g.rollRaw.toFixed(2) + '|' : 'off|'); },
             }).start();
             sockets[0].readyState = 1; sockets[0].onopen();
             deliver(sockets[0], '{{hello}}');
@@ -265,6 +348,9 @@ public class ImplementRollTurnZeroFrameTests
             const sent = [];
             const transport = { send: m => sent.push(m) };
             const cfgSend = (key, v) => sent.push('config.set|' + key + ':' + v);
+            // the card drawn as it opens; Network IO's own drawing is not these tests'
+            const lnOpen = (id, nav, onOpen) => { sent.push('open ' + id); if (id === 'rollturn') onOpen(); };
+            const lnCloseAll = () => sent.push('close all');
             let iHoldControl = true, statusBar = null;
 
             """);

@@ -351,7 +351,7 @@ window.RemoteTransport = {
               antennaHeight: f32(), antennaRight: f32(), rollInvert: !!u8(), rollZero: f32(), behindPin: f32(), trailed: !!u8(),
               lost: i32(), repeated: i32(), otherSender: str(), fromOthers: i32(),
               workInput: 0, workUse: 0, steerOn: false, lineShift: 0, lineWould: 0, lineMeasuring: false,
-              turnStep: 0, turnFirst: NaN, turnLeft: 0,
+              turnStep: 0, turnFirst: NaN, turnLeft: 0, turnChecks: 0, turnOff: NaN, turnAcross: NaN, turnAlong: NaN,
             };
             // Each later group is read only when the frame has it: ImplementGps ends the Status frame, so a page newer
             // than its host (the host updated back, a page kept open) finds the frame ending here, where reading on
@@ -381,6 +381,13 @@ window.RemoteTransport = {
           if (o + 9 <= dv.byteLength) {
             const turnStep = u8(), turnFirst = f32(), turnLeft = f32();
             if (implementGps) { implementGps.turnStep = turnStep; implementGps.turnFirst = turnFirst; implementGps.turnLeft = turnLeft; }
+          }
+          // Its card's live checks (bits: 1 heard, 2 RTK fixed, 4 the antennas' heading, 8 standing still, 16 turned
+          // round, 32 on the first way's spot), how far its heading is from the first way's turned round (+ right) and its
+          // centre line from the first way's, across and along (NaN before the first way is measured).
+          if (o + 13 <= dv.byteLength) {
+            const turnChecks = u8(), turnOff = f32(), turnAcross = f32(), turnAlong = f32();
+            if (implementGps) Object.assign(implementGps, { turnChecks, turnOff, turnAcross, turnAlong });
           }
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,

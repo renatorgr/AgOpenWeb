@@ -395,4 +395,94 @@ public class ImplementRollTurnZeroTests
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle), "no setting can hold it: done");
         });
     }
+
+    // One fix for the card's live look: the wheels' middle at (e, n) metres, the antenna right of the centre line.
+    private static ImplementGpsFix At(double e, double n, double headingDeg, double right = 0, int quality = 4,
+        double speedKmh = 0.03, bool dual = true)
+    {
+        double h = headingDeg * Math.PI / 180;
+        double ae = e + right * Math.Cos(h), an = n - right * Math.Sin(h);
+        return new ImplementGpsFix(0, Lat0 + an / R * 180 / Math.PI, Lon0 + ae / (R * Math.Cos(Lat0 * Math.PI / 180)) * 180 / Math.PI,
+            quality, 30, 0.5, 85, 0.8, speedKmh / 1.852, headingDeg, dual, 3.3, true);
+    }
+
+    private const RollTurnChecks Ready = RollTurnChecks.Heard | RollTurnChecks.RtkFixed | RollTurnChecks.DualHeading
+        | RollTurnChecks.Still;
+
+    [Test]
+    public void The_card_sees_the_checks_every_fix_of_a_way_must_pass_on_the_last_fix_heard()
+    {
+        // a tester with no marks on the ground asked how he would know he was within 5° (8 Dec 2026): the card shows
+        // the checks as the board sends, before anything is pressed
+        var z = new ImplementRollTurnZero();
+        RollTurnChecks Look(ImplementGpsFix fix, bool heard = true)
+        {
+            var c = z.Checks(fix, heard, 0, out var live);
+            Assert.That(live, Is.Null, "no turn before the first way is measured");
+            return c;
+        }
+        Assert.Multiple(() =>
+        {
+            Assert.That(Look(At(0, 0, 10), heard: false), Is.EqualTo(RollTurnChecks.None), "the board silent 2 s");
+            Assert.That(Look(At(0, 0, 10)), Is.EqualTo(Ready));
+            Assert.That(Look(At(0, 0, 10, quality: 5)), Is.EqualTo(Ready & ~RollTurnChecks.RtkFixed), "RTK float");
+            Assert.That(Look(At(0, 0, 10, dual: false)), Is.EqualTo(Ready & ~RollTurnChecks.DualHeading), "a $PANDA");
+            Assert.That(Look(At(0, 0, double.NaN)), Is.EqualTo(Ready & ~RollTurnChecks.DualHeading), "no heading in it");
+            Assert.That(Look(At(0, 0, 10, speedKmh: 0.6)), Is.EqualTo(Ready & ~RollTurnChecks.Still), "moving");
+            Assert.That(Look(At(0, 0, 10, speedKmh: -1)), Is.EqualTo(Ready & ~RollTurnChecks.Still), "a speed below 0");
+        });
+    }
+
+    [Test]
+    public void Once_the_first_way_is_measured_the_card_sees_the_turn_and_the_spot_by_the_end_s_own_rule()
+    {
+        var (z, _) = FirstWayMeasured();   // heading 10, the wheels at (0, 0)
+        double h = 10 * Math.PI / 180;
+        RollTurnLive Look(ImplementGpsFix fix, RollTurnChecks expected)
+        {
+            var c = z.Checks(fix, true, 0, out var live);
+            Assert.That(c, Is.EqualTo(expected));
+            Assert.That(live, Is.Not.Null);
+            return live!.Value;
+        }
+        Assert.Multiple(() =>
+        {
+            var turned = Look(At(0, 0, 187.5), Ready | RollTurnChecks.TurnedRound | RollTurnChecks.SameSpot);
+            Assert.That(turned.TurnDeg, Is.EqualTo(177.5).Within(1e-6));
+            Assert.That(turned.OffRoundDeg, Is.EqualTo(-2.5).Within(1e-6), "2.5° left of turned round");
+            Assert.That(turned.AcrossM, Is.EqualTo(0).Within(1e-3));
+            Assert.That(turned.AlongM, Is.EqualTo(0).Within(1e-3));
+
+            var right = Look(At(0, 0, 196), Ready | RollTurnChecks.SameSpot);
+            Assert.That(right.OffRoundDeg, Is.EqualTo(6).Within(1e-6), "6° right: more than the 5° taken");
+
+            var aside = Look(At(0.6 * Math.Cos(h), -0.6 * Math.Sin(h), 190), Ready | RollTurnChecks.TurnedRound);
+            Assert.That(aside.AcrossM, Is.EqualTo(0.6).Within(1e-3), "60 cm right of the first way: more than 50");
+            var ahead = Look(At(4 * Math.Sin(h), 4 * Math.Cos(h), 190), Ready | RollTurnChecks.TurnedRound | RollTurnChecks.SameSpot);
+            Assert.That(ahead.AlongM, Is.EqualTo(4).Within(1e-3), "4 m along: within 5");
+        });
+    }
+
+    [Test]
+    public void The_card_s_spot_takes_the_antenna_s_place_right_of_centre_out_as_the_end_does()
+    {
+        var z = new ImplementRollTurnZero();
+        z.Begin(0);
+        Assert.That(Way(z, 0, Ground + Mount, 10, right: 0.75)?.End, Is.EqualTo(RollTurnEnd.FirstWayDone));
+        // turned round on the same wheel spots: the antenna is 1.5 m from where it was, the centre line where it was
+        z.Checks(At(0, 0, 190, right: 0.75), true, 0.75, out var live);
+        z.Checks(At(0, 0, 190, right: 0.75), true, 0, out var unset);
+        Assert.Multiple(() =>
+        {
+            Assert.That(live!.Value.AcrossM, Is.EqualTo(0).Within(1e-3));
+            Assert.That(live.Value.SameSpot, Is.True);
+            Assert.That(unset!.Value.AcrossM, Is.EqualTo(-1.5).Within(1e-3), "with no antenna setting the antenna itself");
+        });
+        Assert.That(z.Second(60_000), Is.True);
+        z.Checks(At(0, 0, 190, right: 0.75), true, 0.75, out var measuring);
+        Assert.That(measuring, Is.Not.Null, "seen while the second way is measured too");
+        z.Cancel();
+        Assert.That(z.Checks(At(0, 0, 190, right: 0.75), true, 0.75, out var cancelled), Is.EqualTo(Ready));
+        Assert.That(cancelled, Is.Null, "nothing to turn round from after Cancel");
+    }
 }
