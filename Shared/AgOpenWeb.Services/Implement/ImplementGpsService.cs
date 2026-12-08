@@ -554,7 +554,6 @@ public sealed class ImplementGpsService : IDisposable
         var r = _receiver;
         if (r == null) return;
         long now = Environment.TickCount64;
-        var conn = _configStore.Connections;
         while (r.TryTake(out var fix, out long arrived, out string? from))
         {
             _tracker.AddImplement(fix, arrived);
@@ -570,16 +569,9 @@ public sealed class ImplementGpsService : IDisposable
                     TellTurnZero(other, $"another implement board is heard ({from})");
                 continue;
             }
-            // the settings both ways are worked out with, or the zero its end replaces, changed under it (the wiring
-            // refuses the screens' change; a settings reset does not ask): the two ways would be put right with different
-            // measures, or the zero set meanwhile lost (Sourcery on fork #651)
-            if (conn.ImplementGpsAntennaRight != _turnAntennaRight || conn.ImplementGpsRollInvert != _turnInvert
-                || conn.ImplementGpsRollZero != _turnZeroBefore)
-            {
-                if (_turnZero.Cancel() is { } changed)
-                    TellTurnZero(changed, "Antenna right of centre, Invert roll or the roll zero was changed");
-                continue;
-            }
+            // the settings both ways are worked out with, or the zero its end replaces, changed under it: stopped before
+            // this fix is taken (and on the 5 Hz look with no fix coming, StatusTick)
+            if (StopTurnIfItsSettingsChanged()) continue;
             // pinned by the first fix the first way takes: one queued before the press, from a board followed then, is
             // not the way's and pins nothing (Sourcery on fork #651)
             if (_turnZero.Step == RollTurnStep.FirstWay && _turnZero.Measures(arrived)) _turnSender ??= from;
@@ -665,6 +657,23 @@ public sealed class ImplementGpsService : IDisposable
                 return;
         }
         PublishView(now);
+    }
+
+    /// <summary>The settings both ways of the roll zero by turning round are worked out with, or the zero its end replaces,
+    /// changed under it (the wiring refuses the screens' change; a settings reset does not ask): the two ways would be
+    /// put right with different measures, or the zero set meanwhile lost, so it stops (Sourcery on fork #651). Looked at
+    /// before each fix it takes and on the 5 Hz look, so the settings are not held locked by a run waiting with no fix
+    /// coming. True when it stopped.</summary>
+    private bool StopTurnIfItsSettingsChanged()
+    {
+        var conn = _configStore.Connections;
+        if (_turnZero.Step == RollTurnStep.Idle
+            || (conn.ImplementGpsAntennaRight == _turnAntennaRight && conn.ImplementGpsRollInvert == _turnInvert
+                && conn.ImplementGpsRollZero == _turnZeroBefore))
+            return false;
+        if (_turnZero.Cancel() is { } changed)
+            TellTurnZero(changed, "Antenna right of centre, Invert roll or the roll zero was changed");
+        return true;
     }
 
     /// <summary>What the roll zero by turning round came to: the zero kept and saved, the operator told, the log and
@@ -808,6 +817,7 @@ public sealed class ImplementGpsService : IDisposable
         if (r == null) return;
         Drain();
         long now = Environment.TickCount64;
+        StopTurnIfItsSettingsChanged();   // with no fix coming (the board silent between the ways), the look sees it
         if (_turnZero.Look(now) is { } turnNews) TellTurnZero(turnNews);
         if (now - _rateFromMs >= 1000)
         {

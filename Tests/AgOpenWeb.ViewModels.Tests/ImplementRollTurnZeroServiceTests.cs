@@ -720,4 +720,24 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(rec.Get("antennaHeightM"), Is.EqualTo(2.5));
         });
     }
+
+    [Test]
+    public void A_setting_it_goes_by_changed_while_no_fix_comes_stops_it_on_the_look()
+    {
+        // the board silent between the ways: a settings reset is seen on the 5 Hz look, so the wiring does not keep
+        // refusing the screens' change until a fix comes or the 30 minutes run out (Sourcery on fork #651)
+        _service.RollZeroTurn("start");
+        Stand(Environment.TickCount64, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+
+        _config.Connections.ImplementGpsRollInvert = true;
+        _service.StatusTick();   // no fix queued
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            Assert.That(_service.RollZeroTurnUnderWay, Is.False, "the screens may change the settings again");
+            Assert.That(_notices[^1], Does.Contain("stopped: Antenna right of centre, Invert roll or the roll zero was changed"));
+        });
+    }
 }
