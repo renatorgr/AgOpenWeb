@@ -215,6 +215,10 @@ public class ImplementGpsSectionsTests
             Assert.That(_service.View.PoseReady, Is.EqualTo(0), "no pose is ready to be drawn, solid or pale");
             Assert.That(_service.View.Why, Is.EqualTo("not_rtk"), "Network IO says why");
             Assert.That(_service.View.FixQuality, Is.EqualTo(1));
+            // and the service wrote it, with its quality and why it made no pose (Sourcery on fork #655)
+            Assert.That(LastRow("impl_fix"), Is.EqualTo("1"));
+            Assert.That(LastRow("no_pose"), Is.EqualTo("not_rtk"));
+            Assert.That(LastRow("across_cm"), Is.Empty);
         });
 
         for (int t = 12; t < 15; t++) DriveNow(t, -0.02, 4);
@@ -255,6 +259,37 @@ public class ImplementGpsSectionsTests
     }
 
     private int Rows() => (_service.RecentCsv() ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).Length;
+
+    private string LastRow(string column)
+    {
+        var lines = (_service.RecentCsv() ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        string[] cols = lines[0].TrimEnd('\r').Split(','), vals = lines[^1].TrimEnd('\r').Split(',');
+        return vals[Array.IndexOf(cols, column)];
+    }
+
+    // Sourcery on fork #655: a fix more than 2 s older than the one shown is a copy come very late while the one shown is
+    // fresh, not the receiver's clock set back; once nothing newer has come for 2 s (a clock set back, another board
+    // followed after the first went silent), the next one is shown whatever its time.
+    [Test]
+    public void A_fix_far_older_than_the_one_shown_is_shown_only_once_that_one_is_2_s_old()
+    {
+        for (int t = 40; t <= 60; t++) DriveNow(t, -0.02, 4);
+        double across = _service.View.AcrossM;
+        Assume.That(_service.View.HasPose, Is.True);
+
+        HearTheBoard(15, 15 * 0.2 - 2 - Behind, -0.5, 4, Environment.TickCount64);   // 4.5 s older
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.Why, Is.Null, "not shown: no reason of its own");
+            Assert.That(_service.View.AcrossM, Is.EqualTo(across).Within(1e-9), "the newest still shown");
+        });
+
+        System.Threading.Thread.Sleep(2100);
+        HearTheBoard(16, 16 * 0.2 - 2 - Behind, -0.5, 4, Environment.TickCount64);
+        _service.StatusTick();
+        Assert.That(_service.View.Why, Is.Not.Null, "shown, and says why it has no pose (no tractor fix of its time)");
+    }
 
     [Test]
     public void An_implement_not_heard_gives_the_sections_back_to_the_model()

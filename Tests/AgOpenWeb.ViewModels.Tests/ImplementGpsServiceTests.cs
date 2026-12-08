@@ -541,6 +541,43 @@ public class ImplementGpsServiceTests
         });
     }
 
+    // Sourcery on fork #655: a second fix of the instant already measured (a copy by a second link at another place,
+    // which the receiver takes as it is not the same fix again; a receiver that writes its time to the whole second) is
+    // shown, but measures no slip: it was counted again in the step's mean.
+    [Test]
+    public void A_second_board_fix_of_the_same_instant_measures_no_slip()
+    {
+        ADrillOnAPass(steer: false);
+        var plane = PlaneAtTheAntenna();
+        SetPlane(plane);
+        for (int t = 0; t < 60; t++) Drive(plane, t, slipM: 0);
+        Assume.That(_service.View.LineMeasuring, Is.True);
+        Assume.That(_service.View.LineWouldM, Is.EqualTo(0).Within(1e-6));
+
+        // the newest fix's instant again, 15 cm aside
+        HearTheBoard(plane, 59, slipM: -0.15);
+        _service.StatusTick();
+        Drive(plane, 60, slipM: 0);
+        Assert.That(_service.View.LineWouldM, Is.EqualTo(0).Within(1e-6), "no slip measured from it");
+    }
+
+    // Sourcery on fork #655: a fix more than 2 s older than the newest is not the receiver's clock set back while the
+    // newest is fresh: a copy come very late, which measures no slip either.
+    [Test]
+    public void A_board_fix_far_older_than_the_newest_measures_no_slip()
+    {
+        ADrillOnAPass(steer: false);
+        var plane = PlaneAtTheAntenna();
+        SetPlane(plane);
+        for (int t = 0; t < 60; t++) Drive(plane, t, slipM: 0);
+        Assume.That(_service.View.LineWouldM, Is.EqualTo(0).Within(1e-6));
+
+        HearTheBoard(plane, 30, slipM: -0.15, heardAtTenths: 59);   // 3 s older
+        _service.StatusTick();
+        Drive(plane, 60, slipM: 0);
+        Assert.That(_service.View.LineWouldM, Is.EqualTo(0).Within(1e-6), "no slip measured from it");
+    }
+
     [Test]
     public void A_drill_sliding_left_moves_the_tractors_line_right_with_the_option_on()
     {
