@@ -536,11 +536,14 @@ public class ImplementRollTurnZeroServiceTests
         _service.Dispose();   // UDP 9990 for the one on a real host loop
         using var loop = new HostLoopDispatcher();
         using var held = new ManualResetEventSlim();
+        using var begun = new ManualResetEventSlim();
         _service = new ImplementGpsService(_config, loop, loop, NullLogger<ImplementGpsService>.Instance, _configService);
         _service.Notice += msg =>
         {
             _notices.Add(msg);
-            if (msg.Contains("AgOpenWeb closed", StringComparison.Ordinal)) held.Wait(TimeSpan.FromSeconds(10));
+            if (!msg.Contains("AgOpenWeb closed", StringComparison.Ordinal)) return;
+            begun.Set();
+            held.Wait(TimeSpan.FromSeconds(20));
         };
         loop.InvokeAsync(() =>
         {
@@ -551,16 +554,19 @@ public class ImplementRollTurnZeroServiceTests
         }).Wait(TimeSpan.FromSeconds(10));
         Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), _service.View.Error);
 
+        // a second for the idle host loop to begin the end (a busy test machine too: Sourcery on fork #651), then held
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        bool ended = _service.EndRollZeroTurn(TimeSpan.FromMilliseconds(200));
+        bool ended = _service.EndRollZeroTurn(TimeSpan.FromSeconds(1));
         watch.Stop();
+        bool wasBegun = begun.IsSet;
         held.Set();
         loop.InvokeAsync(() => { }).Wait(TimeSpan.FromSeconds(10));   // the end goes on to its end on the host loop
 
         Assert.Multiple(() =>
         {
+            Assert.That(wasBegun, Is.True, "the end had begun on the host loop: this test is about one held up there");
             Assert.That(ended, Is.False, "not ended in time");
-            Assert.That(watch.Elapsed, Is.LessThan(TimeSpan.FromSeconds(5)), "the stop went on: twice the wait, not the 10 s held");
+            Assert.That(watch.Elapsed, Is.LessThan(TimeSpan.FromSeconds(10)), "the stop went on: twice the wait, not the 20 s held");
             Assert.That(_notices[^1], Does.Contain("stopped: AgOpenWeb closed"));
             Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null,
                 "the stop went on and closed the history: its record is not added after it (Sourcery on fork #651)");
