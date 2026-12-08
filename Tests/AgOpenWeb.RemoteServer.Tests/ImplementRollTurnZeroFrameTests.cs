@@ -262,6 +262,16 @@ public class ImplementRollTurnZeroFrameTests
             }).AsCollection);
             Assert.That(html, Does.Contain("id=\"rollturn\"").And.Contain("id=\"rt-go\"").And.Contain("id=\"rt-cancel\"")
                 .And.Contain("id=\"nio-impl-turn\"").And.Not.Contain("nio-impl-turnstop"));
+            // RunNetwork's page makes any element asked for, so every id the card's drawing asks for is looked for in the
+            // page itself: one left out of index.html throws there in a browser (Sourcery on fork #653)
+            var network = File.ReadAllText(Path.Combine(WwwRoot(), "js", "network.js"));
+            int from = network.IndexOf("function renderRollTurn(", StringComparison.Ordinal);
+            int to = network.IndexOf("\n}\n", from, StringComparison.Ordinal);
+            var ids = System.Text.RegularExpressions.Regex.Matches(network[from..to], @"'(rt-[a-z0-9-]+)'")
+                .Select(m => m.Groups[1].Value).Distinct()
+                .Where(id => !network[from..to].Contains($"toggle('{id}'", StringComparison.Ordinal)).ToList();   // not its classes
+            Assert.That(ids, Has.Count.GreaterThanOrEqualTo(12), "the drawing's ids found");
+            Assert.That(ids.Where(id => !html.Contains($"id=\"{id}\"")), Is.Empty, "ids renderRollTurn asks for that the page lacks");
             // a sub-panel of Network IO with no scrim (the map shows while the implement is turned round), drawn every frame
             Assert.That(nav, Does.Match(@"LN_NAV_PANELS = \[[^\]]*'rollturn'").And.Match(@"NO_SCRIM = new Set\(\[[^\]]*'rollturn'"));
             Assert.That(frame, Does.Contain("if (rtPanel.classList.contains('open')) renderRollTurn(statusBar);"));

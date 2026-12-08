@@ -72,7 +72,9 @@ public enum RollTurnChecks : byte
     RtkFixed = 2,
     /// <summary>With the antennas' heading.</summary>
     DualHeading = 4,
-    /// <summary>Standing still.</summary>
+    /// <summary>Standing still: under <see cref="ImplementRollTurnZero.MaxSpeedKmh"/> and, while a way is measured, within
+    /// <see cref="ImplementRollTurnZero.MaxHeadingSpreadDeg"/> of its first fix's heading (both refuse it as
+    /// <see cref="ImplementRollTurnZero.Moved"/>).</summary>
     Still = 8,
     /// <summary>Turned round from the first way within the tolerance.</summary>
     TurnedRound = 16,
@@ -333,12 +335,18 @@ public sealed class ImplementRollTurnZero
         if (IsRtkFixed(fix)) c |= RollTurnChecks.RtkFixed;
         if (double.IsFinite(fix.Roll)) c |= RollTurnChecks.RollRead;
         if (HasDualHeading(fix)) c |= RollTurnChecks.DualHeading;
-        if (IsStill(fix)) c |= RollTurnChecks.Still;
+        if (IsStill(fix) && !TurnedSinceTheWaysFirstFix(fix)) c |= RollTurnChecks.Still;
         live = Live(fix, antennaRightM);
         if (live is { TurnedRound: true }) c |= RollTurnChecks.TurnedRound;
         if (live is { SameSpot: true }) c |= RollTurnChecks.SameSpot;
         return c;
     }
+
+    // A way being measured refuses a fix more than MaxHeadingSpreadDeg from its first fix's heading as moved (Add): the
+    // card's Still is red then too (Sourcery on fork #653).
+    private bool TurnedSinceTheWaysFirstFix(in ImplementGpsFix fix) =>
+        Measuring && !double.IsNaN(_headingFirst) && HasDualHeading(fix)
+        && Math.Abs(AngleDiff(fix.Heading, _headingFirst)) > MaxHeadingSpreadDeg;
 
     // How far a place and heading are from the first way's: the turn (0 to 180) and the implement's centre line (the
     // antenna moved left by its place right of the centre, along each way's right) across and along the first way.

@@ -437,6 +437,21 @@ public class ImplementRollTurnZeroTests
         noRoll.Begin(0);
         Assert.That(noRoll.Add(At(0, 0, 10) with { Roll = double.NaN }, 10, 0, false)?.Why, Is.EqualTo(ImplementRollTurnZero.NoRoll),
             "the card's row red where the way is refused");
+
+        // a way being measured refuses a fix turned more than 5° from its first as moved: Still is red for it then, and
+        // only then (Sourcery on fork #653)
+        var turning = new ImplementRollTurnZero();
+        turning.Begin(0);
+        Assert.That(turning.Add(At(0, 0, 10), 100, 0, false), Is.Null, "the way's first fix");
+        Assert.Multiple(() =>
+        {
+            Assert.That(turning.Checks(At(0, 0, 14.9), true, 0, out _), Is.EqualTo(Ready), "within 5° of it");
+            Assert.That(turning.Checks(At(0, 0, 15.1), true, 0, out _), Is.EqualTo(Ready & ~RollTurnChecks.Still), "past 5°");
+            Assert.That(turning.Checks(At(0, 0, 4.9), true, 0, out _), Is.EqualTo(Ready & ~RollTurnChecks.Still), "past 5° the other way");
+            Assert.That(z.Checks(At(0, 0, 15.1), true, 0, out _), Is.EqualTo(Ready), "nothing being measured: any heading");
+        });
+        Assert.That(turning.Add(At(0, 0, 15.1), 200, 0, false)?.Why, Is.EqualTo(ImplementRollTurnZero.Moved),
+            "the card's row red where the way is refused");
     }
 
     [Test]
