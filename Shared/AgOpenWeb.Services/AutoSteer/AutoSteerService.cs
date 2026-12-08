@@ -356,8 +356,12 @@ public class AutoSteerService : IAutoSteerService
     // The last PGN 253 and when it came are written together on the receive threads (a listener each)
     // and read together (LastSteerReading): read one after the other, a PGN 253 coming between the two
     // paired one reading's PWM with the next one's time (Sourcery on fork #652). The data is a struct of
-    // several fields, so it is read under the lock too.
+    // several fields, so it is read under the lock too. Two receive threads can also hand over their
+    // PGN 253 in the other order than they came off the sockets: one that came before the one kept is
+    // not kept (_lastSteerDataTicks, when it came off its socket), and the time kept is when it came, not
+    // when it was handled, so an older reading never looks newer (Sourcery on fork #652).
     private readonly object _steerDataLock = new();
+    private long _lastSteerDataTicks = long.MinValue;
 
     /// <summary>Latest steer data from module (PGN 253).</summary>
     public SteerModuleData LastSteerData { get { lock (_steerDataLock) return _lastSteerData; } }
@@ -435,7 +439,7 @@ public class AutoSteerService : IAutoSteerService
                 long now = TickClock();
                 if (now - Interlocked.Exchange(ref _lastSteerDataMs, now) > SteerModuleSilenceMs)
                     EmitSteerConfigPgns(); // the module is new or back: everything, as at start
-                ProcessSteerData(e.Data);
+                ProcessSteerData(e.Data, e.ReceivedTicks != 0 ? e.ReceivedTicks : System.Diagnostics.Stopwatch.GetTimestamp());
                 break;
 
             case PgnNumbers.HELLO_FROM_MACHINE: // 123 - the machine module answers a hello
@@ -501,7 +505,8 @@ public class AutoSteerService : IAutoSteerService
     /// Process PGN 253 - Steer Data from module.
     /// Contains actual steer angle, switch states, PWM feedback.
     /// </summary>
-    private void ProcessSteerData(byte[] data)
+    /// <param name="receivedTicks">When it came off its socket (<see cref="System.Diagnostics.Stopwatch.GetTimestamp"/>).</param>
+    private void ProcessSteerData(byte[] data, long receivedTicks)
     {
         if (!PgnBuilder.TryParseSteerData(data, out var steerData))
             return;
@@ -519,8 +524,14 @@ public class AutoSteerService : IAutoSteerService
                 _lastSteerData.SteerSwitchActive != steerData.SteerSwitchActive ||
                 _lastSteerData.WorkSwitchActive != steerData.WorkSwitchActive ||
                 _lastSteerData.RemoteButtonPressed != steerData.RemoteButtonPressed;
-            _lastSteerData = steerData;
-            _lastSteerDataUtc = DateTime.UtcNow;
+            // Kept only when it came after the one kept: the other receive thread may have handed
+            // over a later one first.
+            if (receivedTicks >= _lastSteerDataTicks)
+            {
+                _lastSteerData = steerData;
+                _lastSteerDataUtc = DateTime.UtcNow - System.Diagnostics.Stopwatch.GetElapsedTime(receivedTicks);
+                _lastSteerDataTicks = receivedTicks;
+            }
         }
 
         // Update vehicle state with actual angle from WAS

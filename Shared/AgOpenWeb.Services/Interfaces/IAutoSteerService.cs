@@ -278,9 +278,10 @@ public interface IAutoSteerService
     /// <summary>
     /// <see cref="LastSteerData"/> and <see cref="LastSteerDataUtc"/> read as one: the PGN 253 and the time it
     /// came. The steer wizard's left / right check counts each PGN 253 once by its time (fork): the two read
-    /// one after the other could pair one reading's PWM with the next one's time.
+    /// one after the other could pair one reading's PWM with the next one's time. No default made of the two
+    /// (Sourcery on fork #652): an implementation gives them as one, from what it wrote as one.
     /// </summary>
-    (SteerModuleData Data, DateTime Utc) LastSteerReading => (LastSteerData, LastSteerDataUtc);
+    (SteerModuleData Data, DateTime Utc) LastSteerReading { get; }
 
     /// <summary>
     /// Latest sensor data from module (PGN 250).

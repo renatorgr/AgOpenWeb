@@ -627,6 +627,9 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                 bytesReceived = l.Socket.EndReceiveFrom(ar, ref l.Remote);
             }
 
+            // When it came off the socket, before anything else is done with it (the order of two
+            // datagrams on two sockets, each with a receive loop of its own).
+            long received = System.Diagnostics.Stopwatch.GetTimestamp();
             if (bytesReceived > 0 && !IsFromModuleOnTwoLinks(l, link, bytesReceived))
             {
                 // ZERO-COPY PATH: GPS text (a line, or the rest of a line a bridge cut)
@@ -639,7 +642,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                 {
                     if (bytesReceived > 3 && datagram[0] == PgnMessage.HEADER1 && datagram[1] == PgnMessage.HEADER2
                         && datagram[3] == PgnNumbers.SWITCH_CONTROL)
-                        ProcessReceivedData(datagram.ToArray(), (IPEndPoint)l.Remote);
+                        ProcessReceivedData(datagram.ToArray(), (IPEndPoint)l.Remote, received);
                 }
                 else
                 {
@@ -650,7 +653,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                     byte[] data = new byte[bytesReceived];
                     Array.Copy(l.Buffer, data, bytesReceived);
 
-                    ProcessReceivedData(data, (IPEndPoint)l.Remote);
+                    ProcessReceivedData(data, (IPEndPoint)l.Remote, received);
                 }
             }
         }
@@ -680,7 +683,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
             BeginReceive(l);
     }
 
-    private void ProcessReceivedData(byte[] data, IPEndPoint remoteEndPoint)
+    private void ProcessReceivedData(byte[] data, IPEndPoint remoteEndPoint, long receivedTicks)
     {
         // PERF-05 #6 (UDP RX). Cycle = one inbound packet processed.
         // Captures DataReceived subscriber cost (NMEA parse, GpsData alloc,
@@ -707,7 +710,8 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                     Data = data,
                     RemoteEndPoint = remoteEndPoint,
                     PGN = pgn,
-                    Timestamp = DateTime.Now
+                    Timestamp = DateTime.Now,
+                    ReceivedTicks = receivedTicks
                 });
             }
             else if (data.Length > 0 && (data[0] == (byte)'$' || data[0] == (byte)'#' || data[0] == (byte)'%'))
@@ -724,7 +728,8 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                     Data = data,
                     RemoteEndPoint = remoteEndPoint,
                     PGN = 0, // Special PGN for NMEA text
-                    Timestamp = DateTime.Now
+                    Timestamp = DateTime.Now,
+                    ReceivedTicks = receivedTicks
                 });
             }
         }

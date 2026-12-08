@@ -175,6 +175,13 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     internal const double SideCheckDeg = 0.75;
     internal const int SideCheckKp = 2;
     internal const int SideCheckMs = 600;
+    /// <summary>
+    /// An extra Minimum To Move not taken on its side is looked for on the other side (a firmware that reads the
+    /// sides the other way round): the set point this far off the wheels there. That side moves at less than the
+    /// extra adds, so the wheels go towards the set point; from this far off, the readings still have gain × error
+    /// of 1 or more (<see cref="SteerTuneMath.MinToMoveSeen"/>) while they get there.
+    /// </summary>
+    internal const double SideCheckOtherSideDeg = 2.0;
     /// <summary>The extra Minimum To Move check reads the module from this long after the set point is sent.</summary>
     internal const int SideCheckSettleMs = 150;
     /// <summary>
@@ -1526,7 +1533,9 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     /// start) does not count as the balance. Not checked when the lowering is too small for the readings to
     /// show it: the firmware rounds the faster side's PWM to a whole number (half a PWM either way), and a
     /// Danfoss valve's display is the drive to within <see cref="DanfossReadOffPwm"/> on each side; nor with
-    /// no drive above Minimum To Move read.
+    /// no drive above Minimum To Move read. The slower side lowered instead, by half as much or more, is a
+    /// firmware that reads the sides the other way round (<see cref="SideCheck.Other"/>, not that the firmware
+    /// does not know the balance; Sourcery on fork #652).
     /// </summary>
     internal static (SideCheck Verdict, string Why) JudgeBalance(int fastPwm, int slowPwm, int min, int balance, bool danfoss)
     {
@@ -1539,6 +1548,8 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             return (SideCheck.NotChecked, string.Create(Inv,
                 $"the balance lowers the faster side by about {drop:F1} PWM, too little for the module's PWM display to show{(danfoss ? " (a Danfoss valve's is in steps of 4)" : "")}"));
         double seen = slowPwm - fastPwm;
+        if (seen <= -drop / 2)
+            return (SideCheck.Other, string.Create(Inv, $"the slower side was driven {-seen:F0} PWM lower, where the balance lowers the faster side by {drop:F1}"));
         if (seen < drop / 2)
             return (SideCheck.NotTaken, "");
         if (fastPwm <= min || seen > drop * 1.5)
@@ -1553,7 +1564,9 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     /// another way: <see cref="SideCheck.Other"/>, as for the balance; Sourcery on fork #652). The reading is within
     /// half a PWM of it (the whole part of gain × error, the firmware's and the one worked out here), a Danfoss
     /// valve's within <see cref="DanfossReadOffPwm"/> more: an extra not twice that is not checked, and the most
-    /// taken is that much higher (Sourcery on fork #652).
+    /// taken is that much higher (Sourcery on fork #652). Half the extra or more under the setting is a firmware
+    /// that takes it off that side (<see cref="SideCheck.Other"/>; Sourcery on fork #652); one that adds it to the
+    /// other side reads as not taken here, and <see cref="SideMinCheckAsync"/> looks there.
     /// </summary>
     internal static (SideCheck Verdict, string Why) JudgeMinExtra(int? minSeen, int min, int extra, bool danfoss)
     {
@@ -1565,6 +1578,8 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             return (SideCheck.NotChecked, string.Create(Inv,
                 $"{more} PWM more is too little for the module's PWM display to show{(danfoss ? " (a Danfoss valve's is in steps of 4)" : "")}"));
         int seenMore = seen - min;
+        if (seenMore <= -more / 2.0)
+            return (SideCheck.Other, string.Create(Inv, $"that side was driven with a Minimum To Move {-seenMore} under the setting, where the extra adds {more}"));
         if (seenMore < more / 2.0)
             return (SideCheck.NotTaken, "");
         if (seenMore > more * 1.5 + off)
@@ -1583,17 +1598,54 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     /// not to. Now the PWM asked is under what moves that side, so the wheels stay still, and at gain 2 an
     /// error read a little off changes the reading by nothing. Each reading the module sent counts once,
     /// from <see cref="SideCheckSettleMs"/> after the set point was sent: a module whose data stopped
-    /// coming gives no more (Sourcery on fork #652).
+    /// coming gives no more (Sourcery on fork #652). Not taken there, the same is looked for on the other
+    /// side, the set point <see cref="SideCheckOtherSideDeg"/> off the wheels: a firmware that adds the extra to
+    /// the other side drives as if it did not know it on this one, and was said to (Sourcery on fork #652).
     /// </summary>
     private async Task<(SideCheck Verdict, string Why)> SideMinCheckAsync(int min, int extra, CancellationToken token)
     {
         int dir = extra > 0 ? +1 : -1;
+        bool danfoss = Config.DanfossEnabled;
         await ApplyAsync(SideCheckKp, PwmCap, min, token, 0, extra);
+        var (minSeen, samples) = await HoldSideAsync(dir, SideCheckDeg, danfoss, token);
+        int with = min + Math.Abs(extra);
+        var judged = JudgeMinExtra(minSeen, min, extra, danfoss);
+        _record?.Value("sideCheckMinExtra", extra).Value("sideCheckMinSeen", minSeen ?? -1)
+            .Value("sideCheckMinWithout", min).Value("sideCheckSamples", samples);
+        _measured.Add(string.Create(Inv,
+            $"left / right check, Minimum To Move {SteerTuneMath.Side(extra)} more: the module drove that side with a Minimum To Move of {Read(minSeen)} ({min} without it, {with} with it){Verdict(judged)}"));
+        if (judged.Verdict == SideCheck.NotTaken)
+        {
+            var (otherSeen, otherSamples) = await HoldSideAsync(-dir, SideCheckOtherSideDeg, danfoss, token);
+            // The extra on the other side: driven there as it is driven on its own side when taken, or more.
+            var there = JudgeMinExtra(otherSeen, min, extra, danfoss);
+            bool onTheOtherSide = there.Verdict is SideCheck.Taken || (there.Verdict == SideCheck.Other && otherSeen > min);
+            string otherSide = dir > 0 ? "left" : "right";
+            _record?.Value("sideCheckMinOtherSideSeen", otherSeen ?? -1).Value("sideCheckMinOtherSideSamples", otherSamples);
+            _measured.Add(string.Create(Inv,
+                $"left / right check, the same looked for on the {otherSide} side: the module drove it with a Minimum To Move of {Read(otherSeen)} ({min} without it){(onTheOtherSide ? ": the extra is there" : "")}"));
+            if (onTheOtherSide)
+                judged = (SideCheck.Other, string.Create(Inv,
+                    $"the module added it to the {otherSide} side, a Minimum To Move {otherSeen - min} above the setting there"));
+        }
+        _record?.Value("sideCheckMinTaken", judged.Verdict == SideCheck.Taken).Value("sideCheckMinVerdict", (int)judged.Verdict);
+        return judged;
+
+        static string Read(int? v) => v is { } n ? n.ToString(Inv) : "(not read)";
+    }
+
+    /// <summary>
+    /// One hold of the extra Minimum To Move check: the set point <paramref name="deg"/> off the wheels to the side
+    /// <paramref name="dir"/> (+ right), the module's PWM read beside the wheel angle it reports, each reading once
+    /// from <see cref="SideCheckSettleMs"/> on; the Minimum To Move the module drove with
+    /// (<see cref="SteerTuneMath.MinToMoveSeen"/>, null with too few readings) and how many readings.
+    /// </summary>
+    private async Task<(int? MinSeen, int Samples)> HoldSideAsync(int dir, double deg, bool danfoss, CancellationToken token)
+    {
         await ArmAsync(token);
         double start = await RestAsync(token);
-        double target = start + dir * SideCheckDeg;
+        double target = start + dir * deg;
         var seen = new List<(double ErrDeg, int Pwm)>();
-        bool danfoss = Config.DanfossEnabled;
         long lastStamp = 0;
         double t0 = NowMs();
         while (NowMs() - t0 < SideCheckMs)
@@ -1611,15 +1663,7 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         }
         await RestAsync(token);
         Disarm();
-        int with = min + Math.Abs(extra);
-        int? minSeen = SteerTuneMath.MinToMoveSeen(seen, SideCheckKp, 2 * SideCheckDeg);
-        var judged = JudgeMinExtra(minSeen, min, extra, danfoss);
-        _record?.Value("sideCheckMinExtra", extra).Value("sideCheckMinSeen", minSeen ?? -1)
-            .Value("sideCheckMinWithout", min).Value("sideCheckSamples", seen.Count)
-            .Value("sideCheckMinTaken", judged.Verdict == SideCheck.Taken).Value("sideCheckMinVerdict", (int)judged.Verdict);
-        _measured.Add(string.Create(Inv,
-            $"left / right check, Minimum To Move {SteerTuneMath.Side(extra)} more: the module drove that side with a Minimum To Move of {(minSeen is { } v ? v.ToString(Inv) : "(not read)")} ({min} without it, {with} with it){Verdict(judged)}"));
-        return judged;
+        return (SteerTuneMath.MinToMoveSeen(seen, SideCheckKp, 2 * deg), seen.Count);
     }
 
     // ============================================================ part 3: Proportional Gain

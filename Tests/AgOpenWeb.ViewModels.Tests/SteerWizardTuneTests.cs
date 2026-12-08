@@ -533,6 +533,52 @@ public class SteerWizardTuneTests
     }
 
     [Test]
+    public async Task A_module_that_reads_the_left_right_values_the_other_way_round_is_not_said_to_lack_them()
+    {
+        // A firmware that lowers the slower side and adds the extra to the other side drove as if it did not know
+        // the values, on the side they are for, and the result said to update the firmware (Sourcery on fork #652).
+        // Both are still left out (steered on, they would make the sides further apart), as driven otherwise.
+        _fake.BreakawayRight = 40;
+        _fake.BreakawayLeft = 58;
+        _fake.RightRateScale = 1.5;
+        _fake.SidesReversed = true;
+        var step = CreateStep();
+
+        await RunAsync(step);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.Stage, Is.EqualTo(TuneStage.Result), step.PhaseResult);
+            Assert.That((step.FoundSideBalance, step.FoundSideMinExtra), Is.EqualTo((0, 0)), step.PhaseResult);
+            Assert.That(step.PhaseResult, Does.Contain(TuneSteeringStepViewModel.OtherFirmwareText));
+            Assert.That(step.PhaseResult, Does.Not.Contain(TuneSteeringStepViewModel.OldFirmwareText));
+            Assert.That(_log.Any(l => l.Contains("left / right check at PWM") && l.Contains("the slower side was driven")), Is.True, "the balance on the other side");
+            Assert.That(_log.Any(l => l.Contains("the same looked for on the right side") && l.Contains("the extra is there")), Is.True,
+                "the side's minimum found on the other side: " + string.Join(" | ", _log.Where(l => l.Contains("left / right check"))));
+            var r = _store.Calibrations.Latest(CalibrationKinds.TuneSteering)!;
+            Assert.That((r.Get("sideCheckBalanceVerdict"), r.Get("sideCheckMinVerdict")), Is.EqualTo(((double?)2, (double?)2)));
+        });
+    }
+
+    [Test]
+    public async Task An_older_firmware_is_looked_at_on_the_other_side_too_and_still_said_not_to_know_them()
+    {
+        // The look on the other side finds nothing there either: the firmware does not know the values.
+        _fake.BreakawayRight = 40;
+        _fake.BreakawayLeft = 58;
+        _fake.RightRateScale = 1.5;
+        _fake.TakesSides = false;
+        var step = CreateStep();
+
+        await RunAsync(step);
+
+        Assert.That(step.Stage, Is.EqualTo(TuneStage.Result), step.PhaseResult);
+        Assert.That(step.PhaseResult, Does.Contain(TuneSteeringStepViewModel.OldFirmwareText));
+        Assert.That(_log.Any(l => l.Contains("the same looked for on the right side") && !l.Contains("the extra is there") && !l.Contains("(not read)")), Is.True,
+            "read on the other side, and not there: " + string.Join(" | ", _log.Where(l => l.Contains("left / right check"))));
+    }
+
+    [Test]
     public async Task The_balance_and_a_sides_minimum_to_move_are_each_checked_with_the_other_at_0()
     {
         // With both found, the balance was driven with the side's Minimum To Move on too, so a module
@@ -1471,6 +1517,11 @@ public class SteerWizardTuneTests
         Assert.That(Judge(81, 89, 46, -11), Is.EqualTo(Other), "8 lower where the balance lowers it by 4.7");
         Assert.That(Judge(46, 89, 46, -11), Is.EqualTo(Other), "the faster side not driven above Minimum To Move");
         Assert.That(Judge(30, 89, 46, -11), Is.EqualTo(Other));
+        // The slower side lowered instead: a firmware that reads the sides the other way round, not one that does
+        // not know the balance (Sourcery on fork #652).
+        Assert.That(Judge(89, 84, 46, -11), Is.EqualTo(Other), "the other side 5 lower, where the balance lowers this one by 4.2");
+        Assert.That(TuneSteeringStepViewModel.JudgeBalance(89, 84, 46, -11, false).Why, Does.Contain("the slower side was driven 5 PWM lower"));
+        Assert.That(Judge(90, 89, 46, -11), Is.EqualTo(NotTaken), "1 the other way is within what the readings read off");
         // A soft start in the module lowers both sides alike: judged against the slower side, not the Max Limit.
         Assert.That(Judge(70, 70, 46, -11), Is.EqualTo(NotTaken));
         Assert.That(Judge(67, 70, 46, -11), Is.EqualTo(Taken));
@@ -1506,6 +1557,13 @@ public class SteerWizardTuneTests
         Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(60, 45, 4, false).Why, Does.Contain("15 above the setting, where the extra adds 4"));
         Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(63, 45, 10, true).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Taken));
         Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(64, 45, 10, true).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Other));
+        // Taken off that side, half the extra or more under the setting: a firmware that reads the sides the other
+        // way round (Sourcery on fork #652), not an older one.
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(41, 45, 4, false).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Other));
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(41, 45, 4, false).Why, Does.Contain("4 under the setting, where the extra adds 4"));
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(44, 45, 4, false).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.NotTaken));
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(40, 45, 10, true).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.Other));
+        Assert.That(TuneSteeringStepViewModel.JudgeMinExtra(41, 45, 10, true).Verdict, Is.EqualTo(TuneSteeringStepViewModel.SideCheck.NotTaken));
     }
 
     [Test]

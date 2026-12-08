@@ -151,4 +151,37 @@ public class AutoSteerSteerSwitchChainTests
             "Angle/PWM-only updates must not fire StateUpdated " +
             "(GPS-receive path handles per-cycle notifications)");
     }
+
+    [Test]
+    public void A_pgn253_handed_over_after_a_later_one_is_not_kept_as_the_last()
+    {
+        // Each socket has a receive loop of its own, so a PGN 253 can be handed over after one that came off
+        // another socket later. Kept, the older reading replaced the newer one and was given the later time, and
+        // the steer wizard's left / right check counted it as fresh (Sourcery on fork #652).
+        long earlier = System.Diagnostics.Stopwatch.GetTimestamp();
+        long later = earlier + System.Diagnostics.Stopwatch.Frequency / 20; // 50 ms after it
+        Receive(BuildPgn253(500, steerSwitch: true, workSwitchActive: false, pwm: 80), later);
+        var (keptData, keptAt) = _service.LastSteerReading;
+
+        Receive(BuildPgn253(100, steerSwitch: true, workSwitchActive: false, pwm: 40), earlier);
+
+        var (data, at) = _service.LastSteerReading;
+        Assert.Multiple(() =>
+        {
+            Assert.That(data.PwmDisplay, Is.EqualTo(80), "the one that came last is kept");
+            Assert.That(data.ActualSteerAngle, Is.EqualTo(5.0).Within(0.01));
+            Assert.That(at, Is.EqualTo(keptAt), "with its own time");
+            Assert.That(keptData.PwmDisplay, Is.EqualTo(80));
+        });
+
+        // One that came after it is kept, with the time it came off its socket, not the time it was handled.
+        Receive(BuildPgn253(700, steerSwitch: true, workSwitchActive: false, pwm: 90), later + 1);
+        (data, at) = _service.LastSteerReading;
+        Assert.That(data.PwmDisplay, Is.EqualTo(90));
+        Assert.That(at, Is.EqualTo(keptAt).Within(TimeSpan.FromMilliseconds(20)), "its time is when it came off its socket");
+    }
+
+    private void Receive(byte[] packet, long receivedTicks) =>
+        _udp.DataReceived += Raise.Event<EventHandler<UdpDataReceivedEventArgs>>(
+            _udp, new UdpDataReceivedEventArgs { Data = packet, PGN = 0xFD, ReceivedTicks = receivedTicks });
 }
