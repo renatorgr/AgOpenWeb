@@ -3106,7 +3106,10 @@ included the way back onto the line. Now:
   GPS cycle (`AddPosition`, from `AutoSteerService.ProcessSimulatedPosition`, points 0.25 m apart in a ring of 512);
   a step over 2 m between two fixes (`PathGapM`: fixes lost, a jump; 72 km/h at 10 Hz), or more than a second between
   them (`PathGapS`, the monotonic clock: fixes lost while the tractor turned and came back near the last one), starts it
-  again and drops the samples waiting, as the path between is not seen. Curves, U-turns, the way onto the line, a lateral move and Tune on
+  again and drops the samples waiting, as the path between is not seen. So does a fix the cycle's fix checks turned down
+  (quality, HDOP, the corrections' age: the cycle goes on and steers with it) or one the RTK hold moves (more than
+  5 mm), and no sample is taken until a fix that is neither (`ProcessSimulatedPosition`'s `measuredBy`, Sourcery on fork
+  #657). Curves, U-turns, the way onto the line, a lateral move and Tune on
   Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*: the readings
   dropped at a gap or by a full queue too).
 - **Apply starts again with no samples** (`TakeForApply`, in place of official's `ApplyOffsetCorrection`: the

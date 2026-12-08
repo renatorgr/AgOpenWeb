@@ -140,11 +140,11 @@ public class SmartWasApplyTests
         for (int i = 0; i < 900; i++)
         {
             north += 0.2;
-            service.AddPosition(0, north);
+            service.AddPosition(0, north, true);
             if (north > 11)
                 service.AddSample(-1.0 + 0.15 * (rng.NextDouble() - 0.5), 1.5, 0.05);
         }
-        for (int i = 0; i < 60; i++) { north += 0.2; service.AddPosition(0, north); }
+        for (int i = 0; i < 60; i++) { north += 0.2; service.AddPosition(0, north, true); }
         Assert.That(vm.HasValidCalibration, Is.True);
 
         vm.ApplyCommand.Execute(null);

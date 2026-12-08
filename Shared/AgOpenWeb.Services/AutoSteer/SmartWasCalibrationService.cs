@@ -38,6 +38,9 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// offset, counts per degree, Ackermann and Invert WAS they were taken with (<see cref="Setup"/>). Another one in use
 /// (a profile loaded, the WAS zero set by hand or by the wizard) starts again with nothing, at the next fix and at
 /// Apply, so a zero is never worked out from readings of two set-ups nor applied to another one.</para>
+/// <para><b>Only fixes it may measure by</b> (Sourcery on fork #657): the GPS cycle goes on with a fix its fix checks
+/// turned down (quality, HDOP, the corrections' age) and with one the RTK hold moves, and steers by them; neither is where
+/// the receiver puts the tractor, so each is a gap in the path, as a fix lost is.</para>
 /// <para><b>Threads</b>: <see cref="AddSample"/> on the PGN 253 receive thread (under AutoSteerService's steer data
 /// lock), <see cref="AddPosition"/> on the GPS cycle's thread (AutoSteerService.ProcessSimulatedPosition), the commands
 /// on the host loop; all of the state is under <c>_dataLock</c>. Whether a section is on is read from section control
@@ -193,13 +196,28 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         SnapshotChanged?.Invoke(this, snap);
     }
 
-    public void AddPosition(double easting, double northing)
+    public void AddPosition(double easting, double northing, bool measuredBy)
     {
         if (!_isCollecting) return;
-        if (!double.IsFinite(easting) || !double.IsFinite(northing)) return;
+        SmartWasSnapshot snap;
+        if (!measuredBy || !double.IsFinite(easting) || !double.IsFinite(northing))
+        {
+            // Not where the receiver puts the tractor (Sourcery on fork #657): the path through it is not seen, the
+            // readings waiting are left out, and none is taken (AddSample wants a path) until a fix that is.
+            lock (_dataLock)
+            {
+                if (!_isCollecting) return;
+                int before = _notStraight;
+                ForgetPathLocked();
+                // Told, as at any gap, when readings waiting were left out.
+                if (_notStraight == before) return;
+                snap = BuildSnapshotLocked();
+            }
+            SnapshotChanged?.Invoke(this, snap);
+            return;
+        }
 
         long at = Time.GetTimestamp();
-        SmartWasSnapshot snap;
         lock (_dataLock)
         {
             if (!_isCollecting) return;

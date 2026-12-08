@@ -1748,16 +1748,23 @@ public sealed class GpsPipelineService : IGpsPipelineService
 
     }
 
+    /// <summary>An RTK hold under this is no move of the place (fork): the implement's GPS sections go by the same.</summary>
+    private const double HeldNotMovedM = 0.005;
+
     /// <summary>Step 13, the fix's PGNs: AutoSteer's (254), the GPS data (214), the corrected position (100) and the loopback copies.</summary>
     private void SendPgns(GpsData data, Position pos, LocalPlane? headingPlane,
         double driftedEasting, double driftedNorthing, double headingRad, bool hasActiveField)
     {
         // ── (9) AutoSteer pipeline (PGN/latency) ────────────────────────
+        // Whether the place can be measured by (fork, Smart WAS: Sourcery on fork #657): a fix the fix checks turned down
+        // (quality, HDOP, its corrections' age; the cycle goes on with it) or one the RTK hold moves is not where the
+        // receiver puts the tractor, so nothing is judged straight on it.
+        bool measuredBy = data.IsValid && Math.Abs(_poseStep.RtkHold.OffsetM) <= HeldNotMovedM;
         _autoSteerService.ProcessSimulatedPosition(
             pos.Latitude, pos.Longitude, pos.Altitude,
             pos.Heading, pos.Speed, data.FixQuality,
             data.SatellitesInUse, data.Hdop,
-            driftedEasting, driftedNorthing);
+            driftedEasting, driftedNorthing, measuredBy);
 
         // ── (9b) PGN 100 corrected position, PGN 214 GPS data ───────────
         // AgOpenGPS sends pn.fix: the antenna with antenna offset, roll and drift applied

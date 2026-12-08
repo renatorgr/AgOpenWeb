@@ -64,7 +64,7 @@ public class SmartWasCalibrationServiceTests
         {
             _north += Step;
             _clock.AdvanceSeconds(0.1);
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
         }
     }
 
@@ -75,7 +75,7 @@ public class SmartWasCalibrationServiceTests
         {
             _north += Step;
             _clock.AdvanceSeconds(0.1);
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(sampleFn(i), _speedMps, _xteMeters);
         }
         Drive(StraightHalf + 1);
@@ -288,7 +288,7 @@ public class SmartWasCalibrationServiceTests
         {
             _north += Step;
             east = 0.3 * Math.Sin(_north / 5.0);
-            _service.AddPosition(east, _north);
+            _service.AddPosition(east, _north, true);
             _service.AddSample(0.25 + 1.8 * Math.Sin(_north / 5.0), _speedMps, east);
         }
         var snap = _service.GetSnapshot();
@@ -340,7 +340,7 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < 5; i++)
         {
             _north += Step;
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
         Assert.That(eventCount, Is.EqualTo(0), "a sample waits for the path after it");
@@ -367,7 +367,7 @@ public class SmartWasCalibrationServiceTests
         int bend = 0;
         for (double a = 0; a <= Math.PI / 2; a += Step / r, bend++)
         {
-            _service.AddPosition(cx - r * Math.Cos(a), cy + r * Math.Sin(a));
+            _service.AddPosition(cx - r * Math.Cos(a), cy + r * Math.Sin(a), true);
             _service.AddSample(1.5, _speedMps, _xteMeters);
         }
         // Then east on a straight line.
@@ -375,10 +375,10 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < 300; i++)
         {
             e += Step;
-            _service.AddPosition(e, n);
+            _service.AddPosition(e, n, true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
-        for (int i = 0; i < 60; i++) { e += Step; _service.AddPosition(e, n); }
+        for (int i = 0; i < 60; i++) { e += Step; _service.AddPosition(e, n, true); }
 
         var snap = _service.GetSnapshot();
         Assert.That(snap.Median, Is.EqualTo(0.1).Within(1e-9), "no sample of the bend is kept");
@@ -395,12 +395,12 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < 400; i++)
         {
             double a = (i + 1) * Step / r;
-            _service.AddPosition(-r + r * Math.Cos(a), _north + r * Math.Sin(a));
+            _service.AddPosition(-r + r * Math.Cos(a), _north + r * Math.Sin(a), true);
             _service.AddSample(0.07, _speedMps, _xteMeters);
         }
         double a0 = 400 * Step / r;
         for (int i = 1; i <= 60; i++)
-            _service.AddPosition(-r + r * Math.Cos(a0 + i * Step / r), _north + r * Math.Sin(a0 + i * Step / r));
+            _service.AddPosition(-r + r * Math.Cos(a0 + i * Step / r), _north + r * Math.Sin(a0 + i * Step / r), true);
 
         var snap = _service.GetSnapshot();
         Assert.That(snap.NotStraight, Is.EqualTo(0));
@@ -416,14 +416,14 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < 5; i++)
         {
             _north += Step;
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(4.0, _speedMps, _xteMeters);
         }
         // ...then the bend those wheels make: 4° on 2.7 m is a radius of 39 m.
         const double r = 39;
         double cy = _north;
         for (double a = Step / r; a < 0.6; a += Step / r)
-            _service.AddPosition(r - r * Math.Cos(a), cy + r * Math.Sin(a));
+            _service.AddPosition(r - r * Math.Cos(a), cy + r * Math.Sin(a), true);
 
         var snap = _service.GetSnapshot();
         Assert.That(snap.SampleCount, Is.EqualTo(0));
@@ -451,7 +451,7 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < 20; i++)
         {
             _north += Step;
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
         _north += 500;
@@ -475,7 +475,7 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < 49; i++)
         {
             _north += Step;
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(-1.2, _speedMps, _xteMeters);
         }
         Drive(StraightHalf + 1);
@@ -496,11 +496,11 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < 20; i++)
         {
             _north += Step;
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
         _north += SmartWasCalibrationService.PathGapM + 0.1;
-        _service.AddPosition(0, _north);
+        _service.AddPosition(0, _north, true);
         Drive(2 * StraightHalf + 1);
 
         var snap = _service.GetSnapshot();
@@ -516,7 +516,7 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < 30; i++)
         {
             _north += gap;
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
         Assert.That(_service.GetSnapshot().SampleCount, Is.GreaterThanOrEqualTo(20));
@@ -529,7 +529,7 @@ public class SmartWasCalibrationServiceTests
     public void Readings_a_full_queue_lets_go_are_counted_left_out()
     {
         _north += Step;
-        _service.AddPosition(0, _north);
+        _service.AddPosition(0, _north, true);
         var published = new List<SmartWasSnapshot>();
         _service.SnapshotChanged += (_, s) => published.Add(s);
         for (int i = 0; i < 1030; i++)
@@ -554,14 +554,14 @@ public class SmartWasCalibrationServiceTests
         {
             _north += Step;
             _clock.AdvanceSeconds(0.1);
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
         var published = new List<SmartWasSnapshot>();
         _service.SnapshotChanged += (_, s) => published.Add(s);
         _clock.AdvanceSeconds(SmartWasCalibrationService.PathGapS + 0.1);
         _north += Step;
-        _service.AddPosition(0, _north);
+        _service.AddPosition(0, _north, true);
         Assert.That(published, Has.Count.EqualTo(1), "the readings left out are told at once");
         Assert.That(published[0].NotStraight, Is.EqualTo(20));
 
@@ -569,6 +569,55 @@ public class SmartWasCalibrationServiceTests
         var snap = _service.GetSnapshot();
         Assert.That(snap.SampleCount, Is.EqualTo(0));
         Assert.That(snap.NotStraight, Is.EqualTo(20));
+    }
+
+    // A fix it may not measure by (Sourcery on fork #657: turned down by the fix checks, or moved by the RTK hold; the GPS
+    // cycle goes on with it and steers by it) is a gap: the readings waiting are left out, none is taken while such fixes
+    // come, however straight the places they give, and the path is seen again from the next fix it may measure by.
+    [Test]
+    public void A_fix_it_may_not_measure_by_is_a_gap_and_no_reading_is_taken_until_one_it_may()
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            _north += Step;
+            _clock.AdvanceSeconds(0.1);
+            _service.AddPosition(0, _north, true);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        var published = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, s) => published.Add(s);
+
+        _north += Step;
+        _clock.AdvanceSeconds(0.1);
+        _service.AddPosition(0, _north, false);
+        Assert.That(published, Has.Count.EqualTo(1), "the readings left out are told at once");
+        Assert.That(published[0].NotStraight, Is.EqualTo(20));
+
+        for (int i = 0; i < 100; i++)
+        {
+            _north += Step;
+            _clock.AdvanceSeconds(0.1);
+            _service.AddPosition(0, _north, false);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        Assert.That(published, Has.Count.EqualTo(1), "nothing more to tell: no reading is taken on such fixes");
+
+        // Back on fixes it may measure by: the path starts there, so the readings of its first 10 m are not kept...
+        for (int i = 0; i < 20; i++)
+        {
+            _north += Step;
+            _clock.AdvanceSeconds(0.1);
+            _service.AddPosition(0, _north, true);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        Drive(StraightHalf + 1);
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.NotStraight, Is.EqualTo(40), "the 20 left out at the gap and the 20 of the path's first 10 m");
+
+        // ...and the ones after them are.
+        FeedSamples(50, _ => 0.1);
+        Assert.That(_service.GetSnapshot().SampleCount, Is.EqualTo(50));
     }
 
     // Fixes a little under a second apart on a straight line still give samples.
@@ -579,7 +628,7 @@ public class SmartWasCalibrationServiceTests
         {
             _north += 1.0;
             _clock.AdvanceSeconds(SmartWasCalibrationService.PathGapS - 0.05);
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
         Assert.That(_service.GetSnapshot().SampleCount, Is.GreaterThanOrEqualTo(25));
@@ -595,7 +644,7 @@ public class SmartWasCalibrationServiceTests
         {
             _north += Step;
             _clock.AdvanceSeconds(0.1);
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
         var published = new List<SmartWasSnapshot>();
@@ -709,10 +758,10 @@ public class SmartWasCalibrationServiceTests
         for (int i = 0; i < 5; i++)
         {
             _north += Step;
-            _service.AddPosition(0, _north);
+            _service.AddPosition(0, _north, true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
-        for (int i = 0; i < 80; i++) { _north -= Step; _service.AddPosition(0, _north); }
+        for (int i = 0; i < 80; i++) { _north -= Step; _service.AddPosition(0, _north, true); }
 
         var snap = _service.GetSnapshot();
         Assert.That(snap.SampleCount, Is.EqualTo(0));
@@ -745,9 +794,9 @@ public class SmartWasCalibrationServiceTests
 
         var noSections = new SmartWasCalibrationService(_autoSteer, ConfigurationStore.Instance);
         noSections.Start();
-        for (int i = 0; i < 200; i++) noSections.AddPosition(0, i * Step);
-        for (int i = 0; i < 100; i++) { noSections.AddPosition(0, 40 + i * Step); noSections.AddSample(0.1, 1, 0); }
-        for (int i = 0; i < 100; i++) noSections.AddPosition(0, 60 + i * Step);
+        for (int i = 0; i < 200; i++) noSections.AddPosition(0, i * Step, true);
+        for (int i = 0; i < 100; i++) { noSections.AddPosition(0, 40 + i * Step, true); noSections.AddSample(0.1, 1, 0); }
+        for (int i = 0; i < 100; i++) noSections.AddPosition(0, 60 + i * Step, true);
         Assert.That(noSections.GetSnapshot().SampleCount, Is.EqualTo(100));
         Assert.That(double.IsNaN(noSections.GetSnapshot().SectionOnShare), Is.True, "no section control to ask");
     }
