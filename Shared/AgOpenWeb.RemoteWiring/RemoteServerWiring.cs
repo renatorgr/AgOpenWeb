@@ -1332,6 +1332,7 @@ public static partial class RemoteServerWiring
                     {
                         var v = implementGps.View;
                         if (!v.Enabled) return null;
+                        var sv = implementGps.SectionsView;
                         return new AgOpenWeb.RemoteServer.ImplementGpsDto(
                             v.Listening, v.Error ?? "", v.Sender ?? "", v.Sentence ?? "", v.Heard, v.RateHz,
                             v.FixQuality, v.Satellites, v.AgeS, v.Paired, v.TimeDiffS,
@@ -1342,7 +1343,8 @@ public static partial class RemoteServerWiring
                             v.Lost, v.Repeated, v.OtherSender ?? "", v.FromOthers,
                             (int)v.WorkInput, (int)v.WorkUse,
                             v.SteerOn, v.LineShiftM, v.LineWouldM, v.LineMeasuring,
-                            (int)v.TurnStep, v.TurnFirstDeg, v.TurnSecondsLeft);
+                            (int)v.TurnStep, v.TurnFirstDeg, v.TurnSecondsLeft,
+                            sv.On, sv.Following, sv.AcrossM);
                     };
                     server.ImplementPoseProvider = () =>
                     {

@@ -204,6 +204,9 @@ public static class BackendServices
         // A GPS on a trailed implement, UDP 9990 (fork only; started and stopped by WebBackend, the port only opened
         // with its setting on).
         services.AddSingleton<AgOpenWeb.Services.Implement.ImplementGpsService>();
+        // ... and the turn it gives a trailed implement's sections and painted area, set by that service and read by the
+        // control tick (fork only; Sections and painting where it really is, off by default).
+        services.AddSingleton<AgOpenWeb.Services.Implement.ImplementSectionHeading>();
         services.AddSingleton<IGpsPipelineService, GpsPipelineService>();
 
         // No native map control in the web build — the browser/CanvasKit client renders the map.

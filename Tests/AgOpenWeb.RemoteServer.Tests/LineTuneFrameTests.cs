@@ -49,8 +49,8 @@ public class LineTuneFrameTests
         Base with { LineTune = new LineTuneDto(2, stanley, 3, "Measuring", "", "0.30 m out", both) });
 
     /// <summary>What the tail holds after "both ways compared": the job's two times, f64 each, then the implement's
-    /// roll zero by turning round (u8, f32, f32).</summary>
-    private const int AfterBoth = 16 + 9;
+    /// roll zero by turning round (u8, f32, f32), then where its sections are placed (u8, f32).</summary>
+    private const int AfterBoth = 16 + 9 + 5;
 
     /// <summary>The tail's first byte: "both ways compared".</summary>
     private static int BothAt(byte[] frame) => frame.Length - 1 - AfterBoth;

@@ -247,6 +247,20 @@ function renderImplementGps(s) {
   const steer = document.getElementById('nio-impl-steer');
   if (document.activeElement !== steer) steer.checked = !!g.steerOn;
   document.getElementById('nio-impl-shift').textContent = implGpsShiftLine(g);
+  const sections = document.getElementById('nio-impl-sections');
+  if (document.activeElement !== sections) sections.checked = !!g.sectionsOn;
+  document.getElementById('nio-impl-sections-line').textContent = implGpsSectionsLine(g);
+}
+// Where the sections and the painted area are placed: by the implement's own GPS, going back to the model's place, or the
+// model's (with the option on, why)
+function implGpsSectionsLine(g) {
+  const cm = Math.round(Math.abs(g.sectionsAcross || 0) * 100);
+  const side = cm === 0 ? tr('on the model') : g.sectionsAcross > 0 ? tr('{n} cm right of the model', { n: cm })
+    : tr('{n} cm left of the model', { n: cm });
+  if (g.sectionsByGps) return tr('Sections and painting by its GPS: {side}', { side });
+  if (cm > 0) return tr('Sections going back to the model\'s place: {side}', { side });
+  return g.sectionsOn ? tr('Sections and painting by the model: no fix of both receivers RTK fixed at the same instant, within 15° of it')
+    : '';
 }
 // The tractor's line moved for the implement's slip (+ right of the way driven): what it is now, or with the option
 // off what it would be

@@ -387,6 +387,11 @@ public record StatusDto(
 /// implement turned round, 3 measuring the second way (<c>RollTurnStep</c>). Sent in the frame's tail.</param>
 /// <param name="TurnFirstDeg">Its first way's roll as sent; NaN until measured. Sent in the frame's tail.</param>
 /// <param name="TurnSecondsLeft">The seconds of the way being measured still to go. Sent in the frame's tail.</param>
+/// <param name="SectionsOn"><i>Sections and painting where it really is</i> is on. Sent in the frame's tail.</param>
+/// <param name="SectionsByGps">The sections are placed by its GPS now (else the model's place, or going back to it).
+/// Sent in the frame's tail.</param>
+/// <param name="SectionsAcrossM">Where the sections' working centre is against the model's, metres, + right; 0 the
+/// model's. Sent in the frame's tail.</param>
 public record ImplementGpsDto(
     bool Listening, string Error, string Sender, string Sentence, bool Heard, double RateHz,
     int FixQuality, int Satellites, double AgeS, bool Paired, double TimeDiffS,
@@ -397,7 +402,8 @@ public record ImplementGpsDto(
     long Lost = 0, long Repeated = 0, string OtherSender = "", long FromOthers = 0,
     int WorkInput = 0, int WorkUse = 0,
     bool SteerOn = false, double LineShiftM = 0, double LineWouldM = 0, bool LineMeasuring = false,
-    int TurnStep = 0, double TurnFirstDeg = double.NaN, double TurnSecondsLeft = 0);
+    int TurnStep = 0, double TurnFirstDeg = double.NaN, double TurnSecondsLeft = 0,
+    bool SectionsOn = false, bool SectionsByGps = false, double SectionsAcrossM = 0);
 
 /// <summary>Tuning on the line: <c>LineTuneStage</c> (0 Idle, 1 Waiting, 2 Measuring, 3 Result,
 /// 4 Accepted, 5 Stopped, 6 Failed), whether it tunes the Stanley gains (else Steer Response),

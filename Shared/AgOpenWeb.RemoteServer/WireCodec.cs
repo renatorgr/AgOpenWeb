@@ -1102,6 +1102,10 @@ public static class WireCodec
         w.Write((byte)(ig?.TurnStep ?? 0));
         w.Write((float)(ig?.TurnFirstDeg ?? double.NaN));
         w.Write((float)(ig?.TurnSecondsLeft ?? 0));
+        // u8, f32: where a trailed implement's sections are placed (ImplementGpsDto.SectionsOn bit 0, SectionsByGps bit 1;
+        // SectionsAcrossM, + right of the model's; 0, 0 with Implement GPS off).
+        w.Write((byte)((ig is { SectionsOn: true } ? 1 : 0) | (ig is { SectionsByGps: true } ? 2 : 0)));
+        w.Write((float)(ig?.SectionsAcrossM ?? 0));
         return ms.ToArray();
     }
 

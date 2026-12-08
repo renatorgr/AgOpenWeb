@@ -1,0 +1,220 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Diagnostics;
+using System.Text;
+using AgOpenWeb.Models;
+using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.State;
+using AgOpenWeb.Services;
+using AgOpenWeb.Services.Interfaces;
+using NSubstitute;
+using NUnit.Framework;
+
+namespace AgOpenWeb.RemoteServer.Tests;
+
+/// <summary>
+/// Network IO › Implement GPS › <i>Sections and painting where it really is</i> on the screen (fork only): whether it is
+/// on, whether the sections are placed by the implement's GPS now, and where that puts them against the model end the
+/// Status frame's tail (u8, f32), read by <c>transport.js</c> only when the frame has them (the rule of fork #380,
+/// <c>FieldCardFrameTests</c>); the card's line (<c>implGpsSectionsLine</c> in <c>js/network.js</c>) and its tick box,
+/// drawn by <c>renderImplementGps</c>, are run in node.
+/// </summary>
+[TestFixture]
+public class ImplementSectionsFrameTests
+{
+    private static StatusDto Base()
+    {
+        var settings = Substitute.For<ISettingsService>();
+        settings.Settings.Returns(new AppSettings { FieldsDirectory = "" });
+        var autoSteer = Substitute.For<IAutoSteerService>();
+        autoSteer.LastSteerData.Returns(new SteerModuleData(0, 0, 0, false, false, false, false, 0));
+        var persist = Substitute.For<IPersistentStateService>();
+        persist.State.Returns(new PersistentAppState());
+        var udp = Substitute.For<IUdpCommunicationService>();
+        udp.GetLocalIpAddresses().Returns(new[] { "192.168.5.10" });
+        return new SceneProjector(new ApplicationState(), Substitute.For<ISectionControlService>(),
+            Substitute.For<IToolPositionService>(), new ConfigurationStore(), Substitute.For<ICoverageMapService>(),
+            Substitute.For<IJobService>(), Substitute.For<IConfigurationService>(), autoSteer,
+            Substitute.For<ISmartWasCalibrationService>(), udp,
+            Substitute.For<INtripProfileService>(), Substitute.For<IFieldService>(), settings,
+            Substitute.For<IVehicleProfileService>(), persist).BuildStatus();
+    }
+
+    private static readonly ImplementGpsDto Heard = new(true, "", "192.168.5.130", "PAOGI", true, 10, 4, 30, 0.8, true, 0,
+        10, 3.3, 3.17, false, 0, 0, 0, double.NaN, "", 0, "ImplementGps/ImplementGps_2026-12-08.csv", 400,
+        2.5, 0.75, false, 0.13, 3, true);
+
+    private static byte[] Frame(ImplementGpsDto? g) => WireCodec.EncodeStatus(Base() with { ImplementGps = g });
+
+    [Test]
+    public void Where_the_sections_are_placed_is_the_Status_frame_s_last_five_bytes_and_nothing_else()
+    {
+        byte[] model = Frame(Heard), following = Frame(Heard with { SectionsOn = true, SectionsByGps = true, SectionsAcrossM = -0.08 }),
+            easing = Frame(Heard with { SectionsOn = false, SectionsByGps = false, SectionsAcrossM = 0.031 });
+        int at = model.Length - 5;
+        Assert.Multiple(() =>
+        {
+            Assert.That(model.Length, Is.EqualTo(following.Length).And.EqualTo(easing.Length), "always written");
+            Assert.That(model[..at], Is.EqualTo(following[..at]), "every byte before them as before");
+            Assert.That(model[at], Is.EqualTo(0));
+            Assert.That(BitConverter.ToSingle(model, at + 1), Is.EqualTo(0));
+            Assert.That(following[at], Is.EqualTo(3), "on, and by its GPS");
+            Assert.That(BitConverter.ToSingle(following, at + 1), Is.EqualTo(-0.08f));
+            Assert.That(easing[at], Is.EqualTo(0));
+            Assert.That(BitConverter.ToSingle(easing, at + 1), Is.EqualTo(0.031f));
+        });
+    }
+
+    [Test]
+    public void With_Implement_GPS_off_they_are_written_as_the_model_s()
+    {
+        byte[] off = Frame(null);
+        Assert.That(off[^5], Is.EqualTo(0));
+        Assert.That(BitConverter.ToSingle(off, off.Length - 4), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void The_page_reads_them_when_the_frame_has_them_and_goes_on_without_them_from_an_older_host()
+    {
+        byte[] frame = Frame(Heard with { SectionsOn = true, SectionsByGps = true, SectionsAcrossM = -0.08, TurnStep = 2 });
+        Assert.Multiple(() =>
+        {
+            Assert.That(RunTransport(frame), Is.EqualTo("on=true gps=true across=-0.080 step=2 roll=3.30|"));
+            Assert.That(RunTransport(frame[..^5]), Is.EqualTo("on=false gps=false across=0.000 step=2 roll=3.30|"),
+                "a host from before them: the model's place, and the rest of the frame read as before");
+            Assert.That(RunTransport(Frame(null)), Is.EqualTo("off|"), "Implement GPS off: nothing to put them on");
+        });
+    }
+
+    [Test]
+    public void The_card_ticks_the_option_and_says_where_the_sections_are()
+    {
+        string shown = RunNetwork("""
+            const show = g => {
+              renderImplementGps({ implementGps: Object.assign({ listening: true, heard: true, rollZero: 0, lineWould: 0 }, g) });
+              out((el('nio-impl-sections').checked ? 'on' : 'off') + ' / ' + el('nio-impl-sections-line').textContent + '|');
+            };
+            show({ sectionsOn: false, sectionsByGps: false, sectionsAcross: 0 });
+            show({ sectionsOn: true, sectionsByGps: true, sectionsAcross: -0.08 });
+            show({ sectionsOn: true, sectionsByGps: true, sectionsAcross: 0.031 });
+            show({ sectionsOn: true, sectionsByGps: true, sectionsAcross: 0.002 });
+            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: -0.05 });
+            show({ sectionsOn: true, sectionsByGps: false, sectionsAcross: 0 });
+            show({ sectionsOn: false, sectionsByGps: false, sectionsAcross: 0.04 });
+            """);
+        Assert.That(shown.Split('|', StringSplitOptions.RemoveEmptyEntries), Is.EqualTo(new[]
+        {
+            "off / ",
+            "on / Sections and painting by its GPS: 8 cm left of the model",
+            "on / Sections and painting by its GPS: 3 cm right of the model",
+            "on / Sections and painting by its GPS: on the model",
+            "on / Sections going back to the model's place: 5 cm left of the model",
+            "on / Sections and painting by the model: no fix of both receivers RTK fixed at the same instant, within 15° of it",
+            "off / Sections going back to the model's place: 4 cm right of the model",
+        }).AsCollection);
+    }
+
+    [Test]
+    public void The_tick_box_is_the_option_s_setting()
+    {
+        var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+        Assert.That(html, Does.Contain("id=\"nio-impl-sections\" data-key=\"conn.implementGpsSections\""));
+    }
+
+    // transport.js in node: a Hello, then the Status frame; prints where the implement's sections are placed and its raw roll.
+    private static string RunTransport(byte[] status)
+    {
+        string hello = Convert.ToBase64String(WireCodec.EncodeHello("c1", SwitchedFeature.WebCards));
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "transport.js"));
+        var script = new StringBuilder("""
+            const sockets = [];
+            globalThis.window = { addEventListener() {} };
+            globalThis.document = { hidden: false, addEventListener() {} };
+            globalThis.location = { protocol: 'http:', host: 'host', reload() {} };
+            globalThis.setInterval = () => 0;
+            globalThis.setTimeout = () => 0;
+            class FakeSocket {
+              constructor() { this.readyState = 0; sockets.push(this); }
+              send() {}
+              close() {}
+            }
+            FakeSocket.CONNECTING = 0; FakeSocket.OPEN = 1;
+            globalThis.WebSocket = FakeSocket;
+
+            """);
+        script.AppendLine(js);
+        script.AppendLine($$"""
+            const out = v => process.stdout.write(String(v));
+            const deliver = (s, b64) => { const b = Buffer.from(b64, 'base64'); s.onmessage({ data: b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }); };
+            window.RemoteTransport.create({
+              onStatusBar: s => { const g = s.implementGps; out(g ? 'on=' + g.sectionsOn + ' gps=' + g.sectionsByGps
+                + ' across=' + g.sectionsAcross.toFixed(3) + ' step=' + g.turnStep + ' roll=' + g.rollRaw.toFixed(2) + '|' : 'off|'); },
+            }).start();
+            sockets[0].readyState = 1; sockets[0].onopen();
+            deliver(sockets[0], '{{hello}}');
+            deliver(sockets[0], '{{Convert.ToBase64String(status)}}');
+            """);
+        return Node(script.ToString());
+    }
+
+    // The whole js/network.js in node on a stub page: every element asked for by its id is made the first time (its
+    // listeners kept, to be pressed), the screen holds control, sent commands are kept in sent; then body.
+    private static string RunNetwork(string body)
+    {
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "network.js"));
+        var script = new StringBuilder("""
+            const els = {};
+            const el = id => els[id] ??= { id, textContent: '', value: '', checked: false, hidden: false, style: {}, dataset: {},
+              classList: { s: new Set(), toggle(c, on) { (on ?? !this.s.has(c)) ? this.s.add(c) : this.s.delete(c); },
+                add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); } },
+              listeners: {}, addEventListener(t, f) { (this.listeners[t] ??= []).push(f); },
+              querySelector(q) { return el(id + ' ' + q); }, querySelectorAll() { return []; }, appendChild() {}, replaceChildren() {},
+              setAttribute() {}, removeAttribute() {}, getAttribute() { return null; }, closest() { return null; }, focus() {}, blur() {} };
+            globalThis.document = { getElementById: el, querySelector: q => el(q), querySelectorAll: () => [], addEventListener() {},
+              createElement: t => el('new ' + t + Math.random()), activeElement: null, body: el('body') };
+            globalThis.window = globalThis;
+            globalThis.setInterval = () => 0;
+            globalThis.setTimeout = () => 0;
+            const tr = (s, v) => v ? s.replace(/\{(\w+)\}/g, (_, k) => String(v[k])) : s;
+            const out = v => process.stdout.write(String(v));
+            const sent = [];
+            const transport = { send: m => sent.push(m) };
+            const cfgSend = (key, v) => sent.push('config.set|' + key + ':' + v);
+            let iHoldControl = true, statusBar = null;
+
+            """);
+        script.AppendLine(js);
+        script.AppendLine(body);
+        return Node(script.ToString());
+    }
+
+    private static string Node(string script)
+    {
+        var path = Path.Combine(Path.GetTempPath(), "aow-implsect-" + Guid.NewGuid().ToString("N") + ".js");
+        File.WriteAllText(path, script);
+        try
+        {
+            var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, RedirectStandardError = true };
+            start.ArgumentList.Add(path);
+            Process p;
+            try { p = Process.Start(start)!; }
+            catch (System.ComponentModel.Win32Exception) { Assert.Ignore("node is not installed"); throw; }
+            var stdout = p.StandardOutput.ReadToEndAsync();
+            var stderr = p.StandardError.ReadToEnd();
+            Assert.That(p.WaitForExit(30_000), Is.True, "node did not finish");
+            Assert.That(p.ExitCode, Is.Zero, stderr);
+            return stdout.Result;
+        }
+        finally { File.Delete(path); }
+    }
+
+    private static string WwwRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AgOpenWeb.sln"))) dir = dir.Parent;
+        Assert.That(dir, Is.Not.Null, "Could not locate repo root (AgOpenWeb.sln) from test base dir.");
+        return Path.Combine(dir!.FullName, "Shared", "AgOpenWeb.RemoteServer", "wwwroot");
+    }
+}

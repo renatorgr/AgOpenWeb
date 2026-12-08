@@ -49,12 +49,15 @@ public class ImplementRollTurnZeroFrameTests
 
     private static byte[] Frame(ImplementGpsDto? g) => WireCodec.EncodeStatus(Base() with { ImplementGps = g });
 
+    // what the frame's tail has after them: where the sections are placed (u8, f32; ImplementSectionsFrameTests)
+    private const int After = 5;
+
     [Test]
-    public void Its_step_first_way_and_seconds_left_are_the_Status_frame_s_last_nine_bytes_and_nothing_else()
+    public void Its_step_first_way_and_seconds_left_are_nine_bytes_of_the_Status_frame_s_tail_and_nothing_else()
     {
         byte[] idle = Frame(Heard), waiting = Frame(Heard with { TurnStep = 2, TurnFirstDeg = 3.31, TurnSecondsLeft = 0 }),
             measuring = Frame(Heard with { TurnStep = 3, TurnFirstDeg = 3.31, TurnSecondsLeft = 6.5 });
-        int at = idle.Length - 9;
+        int at = idle.Length - 9 - After;
 
         Assert.Multiple(() =>
         {
@@ -73,7 +76,7 @@ public class ImplementRollTurnZeroFrameTests
     public void With_Implement_GPS_off_they_are_written_as_not_started()
     {
         byte[] off = Frame(null);
-        int at = off.Length - 9;
+        int at = off.Length - 9 - After;
         Assert.Multiple(() =>
         {
             Assert.That(off[at], Is.EqualTo(0));
@@ -89,7 +92,7 @@ public class ImplementRollTurnZeroFrameTests
         Assert.Multiple(() =>
         {
             Assert.That(RunTransport(frame), Is.EqualTo("step=3 first=3.31 left=6.5 roll=3.30|"));
-            Assert.That(RunTransport(frame[..^9]), Is.EqualTo("step=0 first=NaN left=0 roll=3.30|"),
+            Assert.That(RunTransport(frame[..^(9 + After)]), Is.EqualTo("step=0 first=NaN left=0 roll=3.30|"),
                 "a host from before them: not started, and the rest of the frame read as before");
             Assert.That(RunTransport(Frame(null)), Is.EqualTo("off|"), "Implement GPS off: nothing to put them on");
         });

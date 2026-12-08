@@ -160,6 +160,14 @@ public sealed class ImplementGpsService : IDisposable
     private LinePass? _pushedPass;               // the pass the shift pushed is for (null with no shift)
     private string? _shiftTool;                  // the tool profile the shift and its measures are of (null: not looked at yet)
 
+    // The sections and the painted area placed where the implement really is (ImplementSectionPlacement): measured from
+    // every trusted fix drained, stepped once per tractor fix, handed to the control tick (ImplementSectionHeading).
+    private readonly ImplementSectionPlacement _sections = new();
+    private readonly ImplementSectionHeading _sectionHeading;
+    private double _sectionsLastE = double.NaN, _sectionsLastN = double.NaN;
+    private bool _sectionsFollowing;              // at the last step: for the log, which says each change
+    private volatile ImplementSectionsView _sectionsView = ImplementSectionsView.Off;
+
     /// <summary>A trusted slip needs the implement nearly behind the model's (degrees off its heading): further, the
     /// rig is turning and the model's own lag in the turn is in the measure.</summary>
     public const double SlipMaxHeadingDiffDeg = 5.0;
@@ -172,10 +180,12 @@ public sealed class ImplementGpsService : IDisposable
         IUiDispatcher uiDispatcher,
         IUiTimerFactory uiTimerFactory,
         ILogger<ImplementGpsService> logger,
-        IConfigurationService? configService = null)
+        IConfigurationService? configService = null,
+        ImplementSectionHeading? sectionHeading = null)
     {
         _configStore = configStore;
         _configService = configService;
+        _sectionHeading = sectionHeading ?? new ImplementSectionHeading();
         _dispatcher = uiDispatcher;
         _logger = logger;
         _statusTimer = uiTimerFactory.Create();
@@ -195,6 +205,14 @@ public sealed class ImplementGpsService : IDisposable
 
     /// <summary>The implement GPS as the screens show it.</summary>
     public ImplementGpsView View => _view;
+
+    /// <summary>Where the sections and the painted area are placed, as the screens show it (<i>Sections and painting
+    /// where it really is</i>): one object replaced whole by the host loop, read by the web server's threads.</summary>
+    public ImplementSectionsView SectionsView => _sectionsView;
+
+    /// <summary>The turn the control tick gives the sections (the one registered in the container, or the service's own
+    /// when it was built without one).</summary>
+    public ImplementSectionHeading SectionHeading => _sectionHeading;
 
     /// <summary>The roll zero by turning round is under way (a way measured, or the implement being turned round), on
     /// the host loop: the wiring refuses the settings it goes by meanwhile (the zero, <i>Antenna right of centre</i>,
@@ -457,6 +475,7 @@ public sealed class ImplementGpsService : IDisposable
             // step of all the way driven meanwhile, with the old measures still in the window, and a slip heard with it
             // moved the line by up to 10 cm in that one fix (Sourcery on fork #524).
             StepLineShift(result, pass);
+            StepSections(result);
             return;
         }
         // A fix the checks took, or one they turned down only for its corrections' age: the app steers by it, and left
@@ -487,6 +506,7 @@ public sealed class ImplementGpsService : IDisposable
         }
         Drain();
         StepLineShift(result, pass);
+        StepSections(result);
     }
 
     /// <summary>What the tractor is on, for <see cref="ImplementLineShift.Step"/>: the same for the whole of one pass driven
@@ -558,7 +578,73 @@ public sealed class ImplementGpsService : IDisposable
         _slipSum = 0; _slipCount = 0; _slipPass = null;
         if (another) _tracker.ClearTractor();
         PushLineShift();
+        ForgetSections();
         return true;
+    }
+
+    /// <summary>A fix the sections may be placed by (<i>Sections and painting where it really is</i>): a pose, the two
+    /// fixes of the same instant, both receivers RTK fixed, the tractor's fix taken by the fix checks (not one kept for its
+    /// corrections' age alone) and not held off its receiver (Hold the line when RTK is lost: the pin would be where the
+    /// tractor is held, the implement's antenna where its receiver is). Moving or not, in work or not, in a turn or not:
+    /// what is not a slope's slip is left out by <see cref="ImplementSectionPlacement.MaxDiffDeg"/>.</summary>
+    internal static bool SectionsTrusted(in ImplementGpsSample s) =>
+        s.Pose is not null && s.Paired && s.Fix.FixQuality == 4 && s.Tractor.FixQuality == 4 && !s.Tractor.OldCorrections
+        && Math.Abs(s.Tractor.RtkHoldM) <= 0.005;
+
+    // Every fix the last drain solved that can be trusted, its heading against the model's, for the next step: aged by
+    // the tractor receiver's time of the fix it was paired with, as the next step is by its own fix's.
+    private void TakeSectionHeadings()
+    {
+        foreach (var s in _samples)
+            if (SectionsTrusted(s)) _sections.Take(s.Pose!.Value.HeadingDiffDeg, s.Tractor.TimeCentiseconds * 10L);
+    }
+
+    /// <summary>Once per tractor fix (with the listener off too, so a turn eases back to the model's as the tractor
+    /// drives): the heading the sections are given moves towards the one measured, or back to the model's, and is handed
+    /// to the control tick (<see cref="ImplementSectionHeading"/>, set again with each fix: one not set for 2 s is not
+    /// used).</summary>
+    private void StepSections(GpsCycleResult result)
+    {
+        long now = Environment.TickCount64;
+        double step = 0;
+        if (double.IsFinite(_sectionsLastE) && double.IsFinite(result.Easting) && double.IsFinite(result.Northing))
+            step = Math.Sqrt((result.Easting - _sectionsLastE) * (result.Easting - _sectionsLastE)
+                + (result.Northing - _sectionsLastN) * (result.Northing - _sectionsLastN));
+        _sectionsLastE = result.Easting; _sectionsLastN = result.Northing;
+        var c = _configStore.Connections;
+        bool enabled = c.ImplementGpsEnabled && c.ImplementGpsSections
+            && RigGeometry.Mount(_configStore.Tool) == ToolMount.Trailing;
+        _sections.Step(step, enabled, result.FixTimeCentiseconds * 10L);
+        PublishSections(now);
+    }
+
+    /// <summary>Another implement, or one that is not trailed: the sections back to the model's at once, every measure
+    /// forgotten (they were the other implement's; a tool that is not trailed is not turned about a pin).</summary>
+    private void ForgetSections()
+    {
+        if (_sections.DiffDeg == 0 && !_sections.Following && double.IsNaN(_sections.MeasuredDeg)) return;
+        _sections.Reset();
+        PublishSections(Environment.TickCount64);
+    }
+
+    private void PublishSections(long now)
+    {
+        double diffDeg = _sections.DiffDeg;
+        _sectionHeading.Set(diffDeg * Math.PI / 180.0, now);
+        bool on = _configStore.Connections.ImplementGpsEnabled && _configStore.Connections.ImplementGpsSections;
+        double behind = RigGeometry.ToolBehindPivot(_configStore.Tool);
+        // a heading turned clockwise swings the working centre, behind the pin, to the left
+        double across = -behind * Math.Sin(diffDeg * Math.PI / 180.0);
+        bool following = _sections.Following;
+        _sectionsView = new ImplementSectionsView(on, following, diffDeg, across);
+        if (following == _sectionsFollowing) return;
+        _sectionsFollowing = following;
+        if (following)
+            _logger.LogInformation("[ImplementGps] Sections and painting by the implement's GPS (measured {Diff:0.0} deg off the model)",
+                _sections.MeasuredDeg);
+        else
+            _logger.LogInformation("[ImplementGps] Sections and painting back to the model ({Why})",
+                on ? "no fix of both receivers RTK fixed at the same instant, within 15 deg of the model, for 1 s" : "the option is off");
     }
 
     /// <param name="flush">The listener is stopping: nothing waits for a tractor fix still to come.</param>
@@ -623,6 +709,7 @@ public sealed class ImplementGpsService : IDisposable
             _last = s;
             if (s.Pose != null) _lastPoseMs = now;
         }
+        TakeSectionHeadings();
         var last = _samples[^1];
         _why = last.Pose != null ? null : ImplementGpsLog.NoPoseName(last.NoPose);
         if (!flush) PublishView(now);
