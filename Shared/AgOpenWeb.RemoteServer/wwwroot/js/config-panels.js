@@ -288,6 +288,11 @@ function populateSmartWas() {
   asSetText('sw-mean', (statusBar.swMean || 0).toFixed(2) + '°');
   asSetText('sw-median', (statusBar.swMedian || 0).toFixed(2) + '°');
   asSetText('sw-stddev', (statusBar.swStdDev || 0).toFixed(2) + '°');
+  // What the samples were taken in (fork): the share with a section on (– with none, or a host from before it) and
+  // the samples left out because the tractor's path was not straight around them.
+  const on = statusBar.swSectionOn;
+  asSetText('sw-sectionon', Number.isFinite(on) ? Math.round(on * 100) + '%' : '–');
+  asSetText('sw-notstraight', String(statusBar.swNotStraight || 0));
   const cpd = (config && config.autosteer && config.autosteer.countsPerDegree) || 0;
   const counts = Math.round((statusBar.swOffsetDeg || 0) * cpd);
   asSetText('sw-offset', tr('{deg}° ({n} counts)', { deg: (statusBar.swOffsetDeg || 0).toFixed(2), n: counts }));

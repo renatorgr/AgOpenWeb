@@ -4,6 +4,7 @@
 
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Input;
 
 using AgOpenWeb.Models.Calibration;
@@ -198,7 +199,7 @@ public partial class SmartWasViewModel : ObservableObject
     }
 
     // ────────────────────────────────────────────────────────────────────
-    // Apply: push offset into config + module + persist + shift buffer
+    // Apply: push offset into config + module + persist + start again with no samples
     // ────────────────────────────────────────────────────────────────────
 
     private void Apply()
@@ -213,9 +214,19 @@ public partial class SmartWasViewModel : ObservableObject
         int offsetCounts = (int)Math.Round(snap.RecommendedOffset * cpd);
         int before = autoSteer.WasOffset;
         autoSteer.WasOffset += offsetCounts;
+        // What the samples were taken in goes with the record (fork): the angle the wheels need to go straight changes
+        // with the implement's load (a seed drill lifted and sowing differed by 1.4° on a tester's tractor, 7-8 Dec 2026).
+        string tool = _configService.Store.ActiveToolProfileName ?? "";
+        var inv = CultureInfo.InvariantCulture;
+        string conditions = string.Join(", ", new[]
+        {
+            double.IsFinite(snap.SectionOnShare) ? (snap.SectionOnShare * 100).ToString("F0", inv) + " % with a section on" : "",
+            double.IsFinite(snap.MeanSpeedMps) ? (snap.MeanSpeedMps * 3.6).ToString("F1", inv) + " km/h" : "",
+            snap.NotStraight.ToString(inv) + " left out where the path was not straight",
+        }.Where(t => t.Length > 0));
         _configService.Store.Calibrations.Add(new CalibrationRecord(CalibrationKinds.SmartWas, CalibrationOutcomes.Set,
                 string.Create(CultureInfo.InvariantCulture,
-                    $"Applied {snap.RecommendedOffset:F2}° from {snap.SampleCount} samples: WAS offset {before} -> {autoSteer.WasOffset}."))
+                    $"Applied {snap.RecommendedOffset:F2}° from {snap.SampleCount} samples ({conditions}): WAS offset {before} -> {autoSteer.WasOffset}."))
             .Value("samples", snap.SampleCount)
             .Value("meanDeg", snap.Mean)
             .Value("medianDeg", snap.Median)
@@ -224,11 +235,15 @@ public partial class SmartWasViewModel : ObservableObject
             .Value("confidence", snap.Confidence)
             .Value("countsPerDegree", cpd)
             .Value("wasOffsetBefore", before)
-            .Value("wasOffset", autoSteer.WasOffset));
+            .Value("wasOffset", autoSteer.WasOffset)
+            .Value("sectionOnShare", snap.SectionOnShare)
+            .Value("meanSpeedKmh", snap.MeanSpeedMps * 3.6)
+            .Value("leftOutNotStraight", snap.NotStraight)
+            .Note(tool.Length > 0 ? "Tool profile: " + tool : ""));
         _configService.Store.MarkChanged();
 
-        // Shift the buffer so the next analysis recommends ~0°
-        _smartWas.ApplyOffsetCorrection(snap.RecommendedOffset);
+        // Start again with no samples (fork): the next Apply only with samples taken with the new zero.
+        _smartWas.StartAgainAfterApply();
 
         // Push PGN 252 with the new WasOffset
         var pgn = AgOpenWeb.Services.AutoSteer.PgnBuilder.BuildSteerSettingsPgn(autoSteer);

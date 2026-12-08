@@ -1068,6 +1068,10 @@ public class AutoSteerService : IAutoSteerService
         _state.GpsValid = true;
         _state.MarkParseEnd(); // Mark parse complete (even though we skipped parsing)
 
+        // Smart WAS keeps the pivot's path to judge its samples straight on (fork): the two numbers of one fix,
+        // from this thread, never read back from the state the receive thread would see half written.
+        _smartWas?.AddPosition(easting, northing);
+
         // Calculate guidance if we have an active track
         if (_currentTrack != null && _currentTrack.Points.Count >= 2)
         {

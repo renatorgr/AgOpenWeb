@@ -34,18 +34,44 @@ public class SmartWasCalibrationServiceTests
         _speedMps = IN_BOUND_SPEED_MPS;
         _xteMeters = IN_BOUND_XTE_M;
 
-        _service = new SmartWasCalibrationService(_autoSteer, ConfigurationStore.Instance);
+        _sections = Substitute.For<ISectionControlService>();
+        _service = new SmartWasCalibrationService(_autoSteer, ConfigurationStore.Instance, _sections);
         _service.Start();
+        // The path a sample is judged straight on starts 10 m before it.
+        _north = 0;
+        Drive(StraightHalf + 1);
     }
 
     // The speed and cross-track error AutoSteerService would pass with each sample.
     private double _speedMps;
     private double _xteMeters;
+    private ISectionControlService _sections = null!;
 
+    private const double StraightHalf = SmartWasCalibrationService.StraightHalfM;
+    private const double Step = 0.2; // a sample every 0.2 m: 10 a second at 7.2 km/h
+
+    // The pivot, driving north on a straight line (x = 0).
+    private double _north;
+
+    private void Drive(double metres)
+    {
+        for (double m = 0; m < metres; m += Step)
+        {
+            _north += Step;
+            _service.AddPosition(0, _north);
+        }
+    }
+
+    // A sample a step, on the straight line, then far enough on for every one to be judged.
     private void FeedSamples(int count, Func<int, double> sampleFn)
     {
         for (int i = 0; i < count; i++)
+        {
+            _north += Step;
+            _service.AddPosition(0, _north);
             _service.AddSample(sampleFn(i), _speedMps, _xteMeters);
+        }
+        Drive(StraightHalf + 1);
     }
 
     private static double[] DeterministicNormal(int n, double mean, double stdDev, int seed)
@@ -200,20 +226,61 @@ public class SmartWasCalibrationServiceTests
             "Reported +1° → offset -= 1° × cpd, same as without Invert WAS");
     }
 
-    // 11. ApplyOffsetCorrection shifts buffer
+    // 11. Apply starts again with no samples (fork): the next Apply only with MIN_SAMPLES taken with the new zero.
     [Test]
-    public void ApplyOffsetCorrection_ShiftsBufferAndRecomputes()
+    public void StartAgainAfterApply_LetsGoOfTheSamplesAndAsksForNewOnes()
     {
-        FeedSamples(MIN_SAMPLES, _ => -0.4);
-        var beforeApply = _service.GetSnapshot();
-        Assert.That(beforeApply.Median, Is.EqualTo(-0.4).Within(1e-9));
-        Assert.That(beforeApply.RecommendedOffset, Is.EqualTo(0.4).Within(1e-9));
+        var samples = DeterministicNormal(600, mean: -0.4, stdDev: 0.15, seed: 3);
+        FeedSamples(samples.Length, i => samples[i]);
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True);
 
-        _service.ApplyOffsetCorrection(0.4);
+        _service.StartAgainAfterApply();
 
-        var afterApply = _service.GetSnapshot();
-        Assert.That(afterApply.Median, Is.EqualTo(0.0).Within(1e-9));
-        Assert.That(afterApply.RecommendedOffset, Is.EqualTo(0.0).Within(1e-9));
+        var after = _service.GetSnapshot();
+        Assert.That(after.SampleCount, Is.EqualTo(0));
+        Assert.That(after.HasValidCalibration, Is.False, "Apply is not offered again with the samples taken before it");
+        Assert.That(after.RecommendedOffset, Is.EqualTo(0));
+        Assert.That(_service.IsCollecting, Is.True, "it goes on collecting");
+
+        // The samples right after it have no path known before them.
+        FeedSamples(MIN_SAMPLES - 1, _ => 0.05);
+        var some = _service.GetSnapshot();
+        Assert.That(some.HasValidCalibration, Is.False);
+        Assert.That(some.NotStraight, Is.GreaterThan(0), "the first 10 m after Apply are left out");
+
+        var fresh = DeterministicNormal(600, mean: 0.05, stdDev: 0.15, seed: 4);
+        FeedSamples(fresh.Length, i => fresh[i]);
+        var again = _service.GetSnapshot();
+        Assert.That(again.HasValidCalibration, Is.True);
+        Assert.That(again.RecommendedOffset, Is.EqualTo(-0.05).Within(0.03));
+    }
+
+    // The 7 Dec story: pressed again and again while the tractor comes back to its line after the first press. The
+    // way back is a bend: it gives no sample, so nothing is offered to apply again.
+    [Test]
+    public void The_way_back_to_the_line_after_Apply_gives_nothing_to_apply_again()
+    {
+        var samples = DeterministicNormal(600, mean: -1.2, stdDev: 0.15, seed: 5);
+        FeedSamples(samples.Length, i => samples[i]);
+        Assert.That(_service.GetSnapshot().RecommendedOffset, Is.EqualTo(1.2).Within(0.05));
+
+        _service.StartAgainAfterApply();
+
+        // 44 s at 7 km/h (85 m): the tractor swings 30 cm out and back across its line, over and over, steering up to
+        // 2° (a bend of 83 m radius at the top of each swing). A swing of a few centimetres stays inside the 5 cm
+        // and is kept: its angles are as much one way as the other.
+        double east = 0;
+        for (int i = 0; i < 430; i++)
+        {
+            _north += Step;
+            east = 0.3 * Math.Sin(_north / 5.0);
+            _service.AddPosition(east, _north);
+            _service.AddSample(0.25 + 1.8 * Math.Sin(_north / 5.0), _speedMps, east);
+        }
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.HasValidCalibration, Is.False);
+        Assert.That(snap.NotStraight, Is.GreaterThan(300));
     }
 
     // 12. Reset clears buffer + analysis
@@ -249,14 +316,184 @@ public class SmartWasCalibrationServiceTests
         Assert.That(_service.IsCollecting, Is.False);
     }
 
-    // SnapshotChanged is wired correctly
+    // SnapshotChanged is wired correctly: it fires as samples are judged (fork: 10 m after them).
     [Test]
-    public void SnapshotChanged_FiresOnSampleAdd()
+    public void SnapshotChanged_FiresAsSamplesAreJudged()
     {
         int eventCount = 0;
         _service.SnapshotChanged += (_, _) => eventCount++;
 
-        FeedSamples(5, _ => 0.1);
-        Assert.That(eventCount, Is.EqualTo(5));
+        for (int i = 0; i < 5; i++)
+        {
+            _north += Step;
+            _service.AddPosition(0, _north);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        Assert.That(eventCount, Is.EqualTo(0), "a sample waits for the path after it");
+
+        Drive(StraightHalf + 1);
+        Assert.That(eventCount, Is.GreaterThan(0));
+        Assert.That(_service.GetSnapshot().SampleCount, Is.EqualTo(5));
+    }
+
+    // ── Only where the tractor drives straight (fork) ──────────────────────────────────
+
+    // A bend of 100 m radius (the wheels 1.5° over on a 2.7 m wheelbase): its samples are left out, the straight
+    // ones on each side of it are kept.
+    [Test]
+    public void A_bend_is_left_out_and_the_straight_stretches_kept()
+    {
+        FeedSamples(300, _ => 0.1);
+        int straightBefore = _service.GetSnapshot().SampleCount;
+        Assert.That(straightBefore, Is.EqualTo(300));
+
+        // A quarter of a circle of radius 100 m, to the east, the samples at 1.5°.
+        const double r = 100;
+        double cx = r, cy = _north;
+        int bend = 0;
+        for (double a = 0; a <= Math.PI / 2; a += Step / r, bend++)
+        {
+            _service.AddPosition(cx - r * Math.Cos(a), cy + r * Math.Sin(a));
+            _service.AddSample(1.5, _speedMps, _xteMeters);
+        }
+        // Then east on a straight line.
+        double e = cx, n = cy + r;
+        for (int i = 0; i < 300; i++)
+        {
+            e += Step;
+            _service.AddPosition(e, n);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        for (int i = 0; i < 60; i++) { e += Step; _service.AddPosition(e, n); }
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.Median, Is.EqualTo(0.1).Within(1e-9), "no sample of the bend is kept");
+        Assert.That(snap.NotStraight, Is.GreaterThanOrEqualTo(bend), "every sample of the bend is left out");
+        // The straight ones within 10 m of the bend are left out too: the path around them bends.
+        Assert.That(snap.SampleCount, Is.LessThan(600).And.GreaterThan(600 - 2 * (int)(StraightHalf / Step) - 2));
+    }
+
+    // A gentle bend that still counts as straight: 5 cm off the chord of 20 m is a radius of 1 km.
+    [Test]
+    public void A_bend_of_two_kilometres_counts_as_straight()
+    {
+        const double r = 2000;
+        for (int i = 0; i < 400; i++)
+        {
+            double a = (i + 1) * Step / r;
+            _service.AddPosition(-r + r * Math.Cos(a), _north + r * Math.Sin(a));
+            _service.AddSample(0.07, _speedMps, _xteMeters);
+        }
+        double a0 = 400 * Step / r;
+        for (int i = 1; i <= 60; i++)
+            _service.AddPosition(-r + r * Math.Cos(a0 + i * Step / r), _north + r * Math.Sin(a0 + i * Step / r));
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.NotStraight, Is.EqualTo(0));
+        Assert.That(snap.SampleCount, Is.EqualTo(400));
+    }
+
+    // AutoSteer joining a line: the wheels turn first and the path bends after them. A sample taken as the wheels
+    // turn, on a path still straight behind it, waits for the path after it and is left out.
+    [Test]
+    public void A_sample_is_judged_by_the_path_after_it_too()
+    {
+        // Straight with the wheels already turned (the first metre of a bend looks straight behind the tractor)...
+        for (int i = 0; i < 5; i++)
+        {
+            _north += Step;
+            _service.AddPosition(0, _north);
+            _service.AddSample(4.0, _speedMps, _xteMeters);
+        }
+        // ...then the bend those wheels make: 4° on 2.7 m is a radius of 39 m.
+        const double r = 39;
+        double cy = _north;
+        for (double a = Step / r; a < 0.6; a += Step / r)
+            _service.AddPosition(r - r * Math.Cos(a), cy + r * Math.Sin(a));
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.NotStraight, Is.EqualTo(5));
+    }
+
+    // Just after Start the path before a sample is not known: it is left out.
+    [Test]
+    public void A_sample_with_no_path_known_before_it_is_left_out()
+    {
+        _service.Stop();
+        _service.Start();
+        FeedSamples(20, _ => 0.1);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.NotStraight, Is.EqualTo(20));
+    }
+
+    // A jump of the position (another field's plane, the simulator put elsewhere): the samples waiting have no path
+    // after them and are dropped; the path starts again.
+    [Test]
+    public void A_jump_of_the_position_drops_the_samples_waiting()
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            _north += Step;
+            _service.AddPosition(0, _north);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        _north += 500;
+        Drive(2 * StraightHalf + 1);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+    }
+
+    // Reversing along the line: the 20 m around a sample fold back on themselves, the chord is short.
+    [Test]
+    public void A_path_that_turns_back_is_not_straight()
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            _north += Step;
+            _service.AddPosition(0, _north);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        for (int i = 0; i < 80; i++) { _north -= Step; _service.AddPosition(0, _north); }
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.NotStraight, Is.EqualTo(5));
+    }
+
+    // What the samples were taken in: the share with a section on and the mean speed (for the calibration record).
+    [Test]
+    public void The_share_with_a_section_on_and_the_mean_speed_are_of_the_samples_kept()
+    {
+        _sections.IsAnySectionOn.Returns(true);
+        _speedMps = 2.0;
+        FeedSamples(150, _ => 0.1);
+        _sections.IsAnySectionOn.Returns(false);
+        _speedMps = 1.0;
+        FeedSamples(50, _ => 0.1);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(200));
+        Assert.That(snap.SectionOnShare, Is.EqualTo(0.75).Within(1e-9));
+        Assert.That(snap.MeanSpeedMps, Is.EqualTo(1.75).Within(1e-9));
+    }
+
+    [Test]
+    public void With_no_samples_the_share_and_the_speed_are_not_known()
+    {
+        var snap = _service.GetSnapshot();
+        Assert.That(double.IsNaN(snap.SectionOnShare), Is.True);
+        Assert.That(double.IsNaN(snap.MeanSpeedMps), Is.True);
+
+        var noSections = new SmartWasCalibrationService(_autoSteer, ConfigurationStore.Instance);
+        noSections.Start();
+        for (int i = 0; i < 200; i++) noSections.AddPosition(0, i * Step);
+        for (int i = 0; i < 100; i++) { noSections.AddPosition(0, 40 + i * Step); noSections.AddSample(0.1, 1, 0); }
+        for (int i = 0; i < 100; i++) noSections.AddPosition(0, 60 + i * Step);
+        Assert.That(noSections.GetSnapshot().SampleCount, Is.EqualTo(100));
+        Assert.That(double.IsNaN(noSections.GetSnapshot().SectionOnShare), Is.True, "no section control to ask");
     }
 }

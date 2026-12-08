@@ -32,17 +32,24 @@ public interface ISmartWasCalibrationService
     /// error (m) the caller holds for the same moment. Called from
     /// AutoSteerService.ProcessSteerData on the UDP receive thread. Internally gated:
     /// rejects unless IsCollecting and the sample passes the speed/XTE/angle/engaged
-    /// thresholds.
+    /// thresholds. Fork: a sample that passes waits until the tractor has driven 10 m on, and is kept only when the
+    /// tractor's path (<see cref="AddPosition"/>) was straight 10 m before it and after it.
     /// </summary>
     void AddSample(double steerAngleDegrees, double speedMps, double crossTrackErrorMeters);
 
     /// <summary>
-    /// Shift the existing buffer by the given offset to prevent
-    /// double-correction on a follow-up Apply. Called by the
-    /// ViewModel after writing the recommended offset to the
-    /// vehicle config and pushing PGN 252.
+    /// The pivot's position in the field's plane (m), once a fix, from the GPS cycle's thread
+    /// (AutoSteerService.ProcessSimulatedPosition): the path the samples are judged straight on. Fork only.
     /// </summary>
-    void ApplyOffsetCorrection(double offsetDegrees);
+    void AddPosition(double easting, double northing);
+
+    /// <summary>
+    /// Start again with no samples after the ViewModel wrote the recommended offset to the vehicle config and pushed
+    /// PGN 252: the samples kept were taken with the zero before, and the tractor now comes back to its line, so
+    /// Apply is offered again only with 200 samples taken with the new zero. Fork; upstream shifted the buffer by the
+    /// offset (ApplyOffsetCorrection) and offered Apply again at once.
+    /// </summary>
+    void StartAgainAfterApply();
 
     /// <summary>Atomic snapshot of the current analysis state for UI consumption.</summary>
     SmartWasSnapshot GetSnapshot();
@@ -79,4 +86,16 @@ public readonly struct SmartWasSnapshot
 
     /// <summary>True when Confidence &gt; 40 and |RecommendedOffset| &lt; 10.</summary>
     public bool HasValidCalibration { get; init; }
+
+    /// <summary>Samples left out since the last Apply or Reset because the tractor's path was not straight
+    /// 10 m before and after them (fork).</summary>
+    public int NotStraight { get; init; }
+
+    /// <summary>The share of the samples kept taken with a section on (0 to 1); NaN with none, or with no section
+    /// control to ask (fork). Kept in the calibration record: the angle the wheels need to go straight changes with
+    /// the implement's load.</summary>
+    public double SectionOnShare { get; init; }
+
+    /// <summary>The mean speed of the samples kept, m/s; NaN with none (fork).</summary>
+    public double MeanSpeedMps { get; init; }
 }

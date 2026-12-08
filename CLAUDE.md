@@ -3093,6 +3093,32 @@ comparison, as with one way. Tests: `LineTuneBothModesTests` (the wait between t
 straight on the first way's last value), `LineTuneViewModelTests`, `LineTuneFrameTests` (RemoteServer), `LineEntryPipelineTests`
 (`A_tuning_run_that_swaps_its_gains_part_way_through_a_cycle_...`).
 
+## Smart WAS: only where the tractor drives straight
+The AutoSteer page's Smart WAS (`SmartWasCalibrationService`, `SmartWasViewModel`) learns the wheel angle sensor's zero
+from the angle the wheels hold with AutoSteer on the line. Fork only (official develop has the same code without these
+rules). On a tester's Maxxum (7 Dec 2026) it was applied four times in 17 s on short runs on a slope with the seed drill
+lifted (WAS offset 3 -> 210, 1.5°), and sowing the next day the tractor ran 9 to 10 cm left of its line both ways,
+steering +1.4°: each Apply shifted the samples it had by the offset and offered Apply again at once, and the samples
+included the way back onto the line. Now:
+- **A sample counts only where the tractor drives straight**: it waits until 10 m have been driven past it
+  (`StraightHalfM`) and is kept only if the pivot's path from 10 m before it to 10 m after it stays within 5 cm of the
+  chord (`StraightToleranceM`), the chord at least 0.9 of the 20 m (reversing folds it). The path is every fix of the
+  GPS cycle (`AddPosition`, from `AutoSteerService.ProcessSimulatedPosition`, points 0.25 m apart in a ring of 512);
+  a jump over 5 m starts it again and drops the samples waiting. Curves, U-turns, the way onto the line, a lateral move
+  and Tune on Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*).
+- **Apply starts again with no samples** (`StartAgainAfterApply`, in place of official's `ApplyOffsetCorrection`), so
+  Apply is offered again only after 200 samples taken with the new zero.
+- **The record keeps what the samples were taken in**: the share with a section on (`sectionOnShare`, from
+  `ISectionControlService.IsAnySectionOn` at each sample; the panel's *With a section on*), the mean speed
+  (`meanSpeedKmh`), the samples left out (`leftOutNotStraight`) and the tool profile in use (a note): the angle the
+  wheels need to go straight changes with the implement's load. The panel says to do it while working, on long straight
+  passes.
+Threads: `AddSample` on the PGN 253 receive thread (under the AutoSteer service's lock), `AddPosition` on the GPS
+cycle's, the commands on the host loop; all its state under `_dataLock`. The two numbers end the Status frame's tail
+(f32, i32). Replayed on the tester's day logs: 5 Dec (zero 3, sowing) gave about 0; 7 Dec's short runs gave 48 samples,
+no Apply; 8 Dec gave -1.45°, back near the zero of 5 Dec. Tests: `SmartWasCalibrationServiceTests`,
+`SmartWasPathFromCycleTests`, `SmartWasApplyTests` (ViewModels), `SmartWasFrameTests` (RemoteServer).
+
 ## Every value a calibration measures is kept
 Renato's rule (30 Nov 2026; fork only): a calibration keeps every value it measures, with the date, on the vehicle
 profile, even one nothing reads yet, whether the setting was changed from it or not. A value thrown away has to be
