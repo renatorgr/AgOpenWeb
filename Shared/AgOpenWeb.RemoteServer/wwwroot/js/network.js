@@ -230,6 +230,7 @@ function implGpsWhy(code) {
     case 'no_plane': return tr('No field plane yet (the tractor\'s GPS sets it)');
     case 'not_trailing': return tr('The tool is not a trailing one: Tool › Type › Trailing');
     case 'antenna_on_pin': return tr('The antenna is too near the pin: check the tractor\'s hitch and the antenna');
+    case 'not_rtk': return tr('The implement\'s receiver has no RTK (its corrections are not arriving): not drawn, its place is metres out');
     default: return code || '';
   }
 }

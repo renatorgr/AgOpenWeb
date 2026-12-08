@@ -162,6 +162,7 @@ public class ImplementGpsSectionsTests
 
     [TestCase(5, 4, TestName = "The_implements_receiver_not_RTK_fixed_gives_the_sections_back_to_the_model")]
     [TestCase(4, 5, TestName = "The_tractors_receiver_not_RTK_fixed_gives_the_sections_back_to_the_model")]
+    [TestCase(1, 4, TestName = "The_implements_receiver_on_plain_GPS_gives_the_sections_back_to_the_model_and_says_so")]
     public void A_receiver_not_RTK_fixed_gives_the_sections_back_to_the_model(int boardQuality, int tractorQuality)
     {
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
@@ -176,6 +177,47 @@ public class ImplementGpsSectionsTests
         Assert.That(TurnDeg, Is.GreaterThan(0), "eased back, not dropped");
         for (int t = 62; t < 70; t++) Drive(t, slipM: -0.08, boardQuality, tractorQuality);
         Assert.That(TurnDeg, Is.EqualTo(0), "back on the model");
+    }
+
+    // Couto da Ribeira, 8 Dec 2026: the NTRIP link down after a restart, the board on plain GPS (quality 1) for six
+    // minutes, and the map drew the drill 1.5 m beside the model and turned 36°.
+    [Test]
+    public void The_implement_is_drawn_only_with_RTK_and_pale_on_RTK_float()
+    {
+        // heard now (the other tests stamp the board's fixes long ago, so Network IO reads it as silent)
+        void DriveNow(int tenths, double slipM, int boardQuality)
+        {
+            double n = tenths * 0.2;
+            TractorFix(tenths, n, 2);
+            HearTheBoard(tenths, n - 2 - Behind, slipM, boardQuality, Environment.TickCount64);
+            _service.StatusTick();
+        }
+
+        for (int t = 0; t < 10; t++) DriveNow(t, -0.02, 4);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.HasPose, Is.True);
+            Assert.That(_service.View.PoseReady, Is.EqualTo(1), "RTK fixed and paired: solid");
+        });
+
+        DriveNow(10, -0.02, 5);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.HasPose, Is.True, "RTK float is still drawn");
+            Assert.That(_service.View.PoseReady, Is.EqualTo(2), "pale");
+        });
+
+        DriveNow(11, -1.5, 1);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.Heard, Is.True);
+            Assert.That(_service.View.HasPose, Is.False, "plain GPS: not drawn, at once");
+            Assert.That(_service.View.Why, Is.EqualTo("not_rtk"), "Network IO says why");
+            Assert.That(_service.View.FixQuality, Is.EqualTo(1));
+        });
+
+        for (int t = 12; t < 15; t++) DriveNow(t, -0.02, 4);
+        Assert.That(_service.View.HasPose, Is.True, "drawn again as soon as RTK is back");
     }
 
     [Test]

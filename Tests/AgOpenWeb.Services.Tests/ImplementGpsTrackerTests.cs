@@ -239,6 +239,50 @@ public class ImplementGpsTrackerTests
         Assert.That(vals[Array.IndexOf(cols, "no_pose")], Is.EqualTo("no_fix"));
     }
 
+    // A receiver that lost its corrections (the NTRIP link down after a restart) sends quality 1: its place is metres out,
+    // and drawn by it a tester's drill was 1.5 m beside the model and turned 36° (Couto da Ribeira, 8 Dec 2026).
+    [TestCase(1)]
+    [TestCase(2)]
+    public void A_receiver_with_no_RTK_gives_no_pose_and_its_fix_is_still_written(int quality)
+    {
+        var noRtk = Implement(1000, slideE: 1.5) with { FixQuality = quality };
+        var s = ImplementGpsTracker.Solve(noRtk, Tractor(1000), true, 0, Fitting, Plane);
+        Assert.Multiple(() =>
+        {
+            Assert.That(s.Pose, Is.Null);
+            Assert.That(s.NoPose, Is.EqualTo(ImplementGpsNoPose.NotRtk));
+            Assert.That(s.AntennaE, Is.EqualTo(1.5).Within(1e-9), "where its receiver says it is, for the file");
+        });
+        string[] cols = ImplementGpsLog.Header.Split(','), vals = ImplementGpsLog.Row(DateTime.UtcNow, s, Fitting).Split(',');
+        Assert.Multiple(() =>
+        {
+            Assert.That(vals[Array.IndexOf(cols, "impl_fix")], Is.EqualTo(quality.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(vals[Array.IndexOf(cols, "antenna_e")], Is.Not.Empty);
+            Assert.That(vals[Array.IndexOf(cols, "across_cm")], Is.Empty);
+            Assert.That(vals[Array.IndexOf(cols, "no_pose")], Is.EqualTo("not_rtk"));
+        });
+    }
+
+    [TestCase(4)]
+    [TestCase(5)]
+    public void A_receiver_on_RTK_fixed_or_float_gives_a_pose(int quality)
+    {
+        var s = ImplementGpsTracker.Solve(Implement(1000) with { FixQuality = quality }, Tractor(1000), true, 0, Fitting, Plane);
+        Assert.Multiple(() =>
+        {
+            Assert.That(s.Pose, Is.Not.Null);
+            Assert.That(s.NoPose, Is.EqualTo(ImplementGpsNoPose.None));
+        });
+    }
+
+    [Test]
+    public void A_tool_that_is_not_trailed_is_said_before_the_RTK()
+    {
+        var s = ImplementGpsTracker.Solve(Implement(1000) with { FixQuality = 1 }, Tractor(1000), true, 0,
+            Fitting with { Trailed = false }, Plane);
+        Assert.That(s.NoPose, Is.EqualTo(ImplementGpsNoPose.NotTrailed), "the setting that never changes by itself first");
+    }
+
     [Test]
     public void The_same_time_holds_across_midnight()
     {

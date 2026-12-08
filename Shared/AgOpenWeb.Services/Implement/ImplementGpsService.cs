@@ -62,6 +62,11 @@ public sealed record ImplementGpsView(
     double TurnSecondsLeft = 0, RollTurnChecks TurnChecks = RollTurnChecks.None, double TurnOffRoundDeg = double.NaN,
     double TurnApartAcrossM = double.NaN, double TurnApartAlongM = double.NaN, bool SectionsSet = false)
 {
+    /// <summary>How sure the map is of the pose, as the Tick's <c>ImplementPose</c> says it: 1 (drawn solid) from the
+    /// tractor's fix of the same instant with the implement's receiver RTK fixed; 2 (drawn pale) from the nearest
+    /// tractor fix, or on RTK float. With no RTK there is no pose (<see cref="ImplementGpsNoPose.NotRtk"/>).</summary>
+    public int PoseReady => Paired && FixQuality == 4 ? 1 : 2;
+
     public static readonly ImplementGpsView Off = new(false, false, null, null, null, false, 0, 0, 0, double.NaN, false,
         0, double.NaN, double.NaN, double.NaN, false, 0, 0, 0, double.NaN, 0, 0, null, 0, 0, null, 0, 0, 0, false, 0, 0, false);
 }
@@ -752,8 +757,9 @@ public sealed class ImplementGpsService : IDisposable
     /// first of its tests that fails, for Network IO and the log (Sourcery on fork #654: one sentence was given for
     /// every cause).</summary>
     internal static ImplementSectionsWhy SectionsRefusal(in ImplementGpsSample s) =>
-        s.Pose is null ? ImplementSectionsWhy.NoPose
-        : s.Fix.FixQuality != 4 || s.Tractor.FixQuality != 4 ? ImplementSectionsWhy.NotRtkFixed
+        // a fix with no RTK has no pose either: said as what it is
+        s.Pose is null && s.NoPose != ImplementGpsNoPose.NotRtk ? ImplementSectionsWhy.NoPose
+        : s.Pose is null || s.Fix.FixQuality != 4 || s.Tractor.FixQuality != 4 ? ImplementSectionsWhy.NotRtkFixed
         : s.Tractor.OldCorrections || Math.Abs(s.Tractor.RtkHoldM) > 0.005 ? ImplementSectionsWhy.TractorFixNotUsed
         : !s.Paired ? ImplementSectionsWhy.NotRecent
         : ImplementSectionsWhy.None;

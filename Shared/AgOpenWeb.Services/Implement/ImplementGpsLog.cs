@@ -281,6 +281,7 @@ public sealed class ImplementGpsLog : IDisposable
         ImplementGpsNoPose.NoPlane => "no_plane",
         ImplementGpsNoPose.NotTrailed => "not_trailing",
         ImplementGpsNoPose.AntennaOnPin => "antenna_on_pin",
+        ImplementGpsNoPose.NotRtk => "not_rtk",
         _ => "",
     };
 

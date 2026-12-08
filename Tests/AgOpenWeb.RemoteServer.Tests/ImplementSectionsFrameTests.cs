@@ -148,6 +148,20 @@ public class ImplementSectionsFrameTests
         }).AsCollection);
     }
 
+    // Couto da Ribeira, 8 Dec 2026: the implement's receiver on plain GPS after an NTRIP drop was drawn 1.5 m aside. The
+    // host now sends no pose and "not_rtk"; the card says why in words, with the dot yellow (heard, not drawn).
+    [Test]
+    public void The_card_says_an_implement_with_no_RTK_is_not_drawn()
+    {
+        string shown = RunNetwork("""
+            renderImplementGps({ implementGps: { listening: true, heard: true, hasPose: false, why: 'not_rtk', fixQuality: 1,
+              sender: '192.168.5.126', sentence: 'PAOGI', rateHz: 10, sats: 30, age: 240, rollZero: 0, lineWould: 0 } });
+            out(el('nio-impl-why').hidden + ' / ' + el('nio-impl-why').textContent + ' / ' + el('nio-impl-dot').style.background);
+            """);
+        Assert.That(shown, Is.EqualTo("false / The implement's receiver has no RTK (its corrections are not arriving): not drawn,"
+            + " its place is metres out / #eab308"));
+    }
+
     // Sourcery on fork #654: the test read the box's data-key in index.html only, so a handler that stopped sending it
     // passed. Network IO's tick boxes as index.html has them (each with its data-key, in the panel network.js looks in),
     // then the box ticked and unticked as a finger does.

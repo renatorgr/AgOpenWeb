@@ -416,7 +416,7 @@ each is put beside the **tractor's fix of the same receiver time** (`ImplementGp
 kept, an implement fix waits up to 0.5 s for its own, else the nearest one, marked unpaired;
 `GpsCycleResult.FixTimeCentiseconds`, and `DriftEasting/Northing` so the Offset Fix moves it as the tractor; the RTK
 hold is **not** added, it takes out the tractor receiver's own step; a tractor fix the fix checks turn down only for its corrections, older than Max differential age, is taken too, as the app steers by it: on a tester's field with poor mobile signal the file lost the tractor for a minute at each NTRIP drop, ten times in 34 minutes, 3 Dec 2026; its quality is in the file's `tractor_fix`, and `tractor_checks` says `old_corrections`; no slip is taken beside it, `SlipTrusted`; one turned down for its fix quality or its HDOP is not taken: Sourcery on fork #467, any fix above quality 0 was). **Every fix heard is written; a pose is only
-made when it can be trusted**: none with the implement's receiver at fix 0, beside a tractor fix more than 0.3 s off
+made when it can be trusted**: none without RTK on the implement's receiver (fix 4, or 5 drawn pale: `ImplementGpsTracker.HasRtk`, `not_rtk`; plain GPS after an NTRIP drop drew a tester's drill 1.5 m aside and turned 36°, Couto da Ribeira, 8 Dec 2026), beside a tractor fix more than 0.3 s off
 (the tractor's GPS silent: it would be drawn where it is not), with no tractor fix, no plane, or a tool that is not
 trailing (`ImplementGpsNoPose`, the file's `no_pose`, sent to the page as that short name and put into words there).
 It is then solved (`ImplementGpsGeometry.Solve`): a
@@ -429,7 +429,7 @@ heard and written with no pose. **It changes nothing the model does**: turns sti
 and coverage unless its own option says otherwise (*Sections and painting where it really is*, below); it steers only by
 moving the line, with its own option (*The line moved so the implement stays on it*, below). It is drawn beside the model (the Tick ends with `ImplementPose`, relative to the model's implement
 so it moves with it: `implementGpsSk` in `js/map-layers.js`, a dashed magenta line where it really works, its centre
-line to the pin and the antenna; paler when not paired, gone when 2 s old), shown in Network IO (the Status frame's
+line to the pin and the antenna; paler when not paired or on RTK float, `ImplementGpsView.PoseReady`, gone when 2 s old), shown in Network IO (the Status frame's
 `ImplementGps`, after `DataQuality` and before the frame's tail; `renderImplementGps` in `js/network.js`) and written, one row per fix, to
 `<data folder>/ImplementGps/ImplementGps_yyyy-MM-dd.csv` (`ImplementGpsLog`: on a worker of its own, numbers with a
 point; the columns in `ImplementGpsLog.Header`, raw and solved, so it can be solved again with other measures; a row
