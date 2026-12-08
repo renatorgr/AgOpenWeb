@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
+using System.Net;
 using System.Text;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Calibration;
@@ -66,8 +67,8 @@ public class ImplementRollTurnZeroServiceTests
 
     // The board standing still: 10 s and a tenth of $PAOGI at 10 Hz, heard from fromMs, its roll and heading as given,
     // the service looking at them every second (its 5 Hz look; the receiver keeps 10 s of fixes for it).
-    // From the fix floatFrom on the receiver is RTK float, and the dual's roll reads 0.
-    private void Stand(long fromMs, double roll, double heading, int floatFrom = int.MaxValue)
+    // From the fix floatFrom on the receiver is RTK float, and the dual's roll reads 0. From from (null: not looked at).
+    private void Stand(long fromMs, double roll, double heading, int floatFrom = int.MaxValue, IPAddress? from = null)
     {
         for (int i = 0; i <= 100; i++)
         {
@@ -81,7 +82,7 @@ public class ImplementRollTurnZeroServiceTests
             byte sum = 0;
             foreach (char ch in body) sum ^= (byte)ch;
             _service.Hear(Encoding.ASCII.GetBytes("$" + body + "*" + sum.ToString("X2", CultureInfo.InvariantCulture) + "\r\n"),
-                fromMs + i * 100L);
+                fromMs + i * 100L, from);
             if (i % 10 == 9) _service.StatusTick();
         }
     }
@@ -196,5 +197,98 @@ public class ImplementRollTurnZeroServiceTests
         _service.RollZeroTurn("start");
         Assert.That(_notices[^1], Does.Contain("Implement GPS is off"));
         _service.RollZeroTurn("nonsense");   // an unknown word does nothing
+    }
+
+    // Sourcery on fork #651 (8 Dec 2026): a second press or another screen's start, another board heard between the
+    // ways, another vehicle loaded meanwhile, the port taken by another program.
+
+    [Test]
+    public void A_start_while_it_is_under_way_keeps_what_is_measured()
+    {
+        _service.RollZeroTurn("start");
+        Stand(Environment.TickCount64, roll: 3.3, heading: 10);
+        _service.StatusTick();
+        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+
+        _service.RollZeroTurn("start");
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound), "the first way kept");
+            Assert.That(_service.View.TurnFirstDeg, Is.EqualTo(3.3).Within(0.01));
+            Assert.That(_notices[^1], Is.EqualTo("Roll zero by turning round is under way: Cancel it to start again."));
+        });
+    }
+
+    [Test]
+    public void Another_board_heard_between_the_ways_stops_it_with_the_zero_as_it_was()
+    {
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10, from: IPAddress.Parse("192.168.5.130"));
+        _service.StatusTick();
+        Assume.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+
+        _service.RollZeroTurn("second");
+        // the first board silent 10 s: the receiver follows the one now heard
+        Stand(base1 + 20_000, roll: -1.7, heading: 190, from: IPAddress.Parse("192.168.5.131"));
+        _service.StatusTick();
+
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            Assert.That(_notices[^1], Does.Contain("stopped: another implement board is heard (192.168.5.131)"));
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13));
+            _configService.DidNotReceive().SaveAppSettings();
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
+            Assert.That(rec.Get("firstWayRollDeg"), Is.EqualTo(3.3).Within(0.01));
+        });
+    }
+
+    [Test]
+    public void The_record_goes_to_the_vehicle_in_use_when_it_started()
+    {
+        var recorded = new List<CalibrationRecord>();
+        _config.Calibrations.Recorded += recorded.Add;
+        _config.ActiveVehicleProfileName = "Maxxum 135";
+        _service.RollZeroTurn("start");
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10);
+        _service.StatusTick();
+
+        _config.ActiveVehicleProfileName = "Puma 180";   // another vehicle loaded between the ways
+        _service.RollZeroTurn("second");
+        Stand(base1 + 20_000, roll: -1.7, heading: 190);
+        _service.StatusTick();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(recorded, Has.Count.EqualTo(1));
+            Assert.That(recorded[0].Vehicle, Is.EqualTo("Maxxum 135"));
+            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null, "not in the Puma's history");
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.8).Within(0.01),
+                "the zero is the app's setting (AppSettings), not a vehicle profile's");
+        });
+    }
+
+    [Test]
+    public void A_start_with_the_port_taken_by_another_program_says_so()
+    {
+        var other = new ImplementGpsService(_config, new InlineUiDispatcher(), new RecordingTimerFactory(new List<ManualUiTimer>()),
+            NullLogger<ImplementGpsService>.Instance, _configService);
+        var said = new List<string>();
+        other.Notice += said.Add;
+        try
+        {
+            other.StatusTick();   // UDP 9990 is held by this test's own service
+            Assume.That(other.View.Listening, Is.False);
+            other.RollZeroTurn("start");
+            Assert.Multiple(() =>
+            {
+                Assert.That(said[^1], Does.Contain("could not be opened").And.EndWith("Nothing to measure the roll with."));
+                Assert.That(other.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            });
+        }
+        finally { other.Dispose(); }
     }
 }

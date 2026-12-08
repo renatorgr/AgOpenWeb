@@ -125,6 +125,9 @@ public sealed class ImplementGpsService : IDisposable
     private string? _bindError;
     private bool _workWasInWork;                // the work switch was "in work" by it at the last look
     private readonly ImplementRollTurnZero _turnZero = new();   // the roll zero by turning round, fed every fix heard
+    // What the roll zero by turning round is measured with, from its start: the board (the address followed when the
+    // first way took its first fix), the vehicle and tool profiles in use (its calibration record goes to that vehicle).
+    private string? _turnSender, _turnVehicle, _turnTool;
 
     // The line moved for the implement's slip (ImplementLineShift): stepped once per tractor fix, from the slips the
     // fixes drained since the last step measured (their mean), over the distance the tractor drove. The slips summed
@@ -202,9 +205,10 @@ public sealed class ImplementGpsService : IDisposable
         return _log?.Close(wait) ?? true;
     }
 
-    /// <summary>A datagram given to the listener as if it came in on its port at <paramref name="arrivedMs"/>; nothing
-    /// with the listener off. For tests.</summary>
-    public void Hear(ReadOnlySpan<byte> datagram, long arrivedMs) => _receiver?.Take(datagram, arrivedMs);
+    /// <summary>A datagram given to the listener as if it came in on its port at <paramref name="arrivedMs"/>, from
+    /// <paramref name="from"/> (null: not looked at); nothing with the listener off. For tests.</summary>
+    public void Hear(ReadOnlySpan<byte> datagram, long arrivedMs, System.Net.IPAddress? from = null)
+        => _receiver?.Take(datagram, arrivedMs, from);
 
     /// <summary>Opens or closes UDP 9990 with the setting (looked at 5 times a second, so the setting's order of
     /// loading doesn't matter). A port that could not be opened (another program on it) is tried again every
@@ -466,8 +470,17 @@ public sealed class ImplementGpsService : IDisposable
             _tracker.AddImplement(fix, arrived);
             _lastFixMs = arrived;
             _rateCount++;
-            if (_turnZero.Step != RollTurnStep.Idle
-                && _turnZero.Add(fix, arrived, conn.ImplementGpsAntennaRight, conn.ImplementGpsRollInvert) is { } news)
+            if (_turnZero.Step == RollTurnStep.Idle) continue;
+            // Another board followed since the first way (the first silent for 5 s, the receiver's rule): two boards'
+            // mounting errors are not one zero (Sourcery on fork #651).
+            if (_turnSender != null && r.Sender != null && r.Sender != _turnSender)
+            {
+                if (_turnZero.Cancel() is { } other)
+                    TellTurnZero(other, $"another implement board is heard ({r.Sender})");
+                continue;
+            }
+            if (_turnZero.Step == RollTurnStep.FirstWay) _turnSender ??= r.Sender;
+            if (_turnZero.Add(fix, arrived, conn.ImplementGpsAntennaRight, conn.ImplementGpsRollInvert) is { } news)
                 TellTurnZero(news);
         }
         _samples.Clear();
@@ -516,7 +529,13 @@ public sealed class ImplementGpsService : IDisposable
         {
             case "start":
                 if (_receiver == null) { Notice?.Invoke("Implement GPS is off: nothing to measure the roll with"); return; }
+                if (_receiver.Error is { } error) { Notice?.Invoke($"Implement GPS: {error}. Nothing to measure the roll with."); return; }
+                // a second press, or another screen's, while it is under way: what is measured is kept (Sourcery on fork #651)
+                if (_turnZero.Step != RollTurnStep.Idle) { Notice?.Invoke("Roll zero by turning round is under way: Cancel it to start again."); return; }
                 _turnZero.Begin(now);
+                _turnSender = null;
+                _turnVehicle = _configStore.ActiveVehicleProfileName;
+                _turnTool = _configStore.ActiveToolProfileName;
                 _logger.LogInformation("[ImplementGps] Roll zero by turning round: measuring the first way ({S} s)",
                     ImplementRollTurnZero.MeasureMs / 1000);
                 break;
@@ -579,7 +598,12 @@ public sealed class ImplementGpsService : IDisposable
             F(n.TurnDeg, 1), F(n.ApartAcrossM, 2), F(n.ApartAlongM, 2));
         Notice?.Invoke(say);
         if (n.First == null && n.Partial is not { Count: > 0 }) return;   // nothing measured: nothing to keep
-        var rec = new CalibrationRecord(CalibrationKinds.ImplementRollZero, outcome, say);
+        // filed under the vehicle in use when it started, as the other calibration runs are (CalibrationLog.Add); the zero
+        // itself is the app's (AppSettings, Connections), not a vehicle profile's
+        var rec = new CalibrationRecord(CalibrationKinds.ImplementRollZero, outcome, say)
+        {
+            Vehicle = _turnVehicle ?? _configStore.ActiveVehicleProfileName ?? "",
+        };
         void Way(string name, RollTurnWay? w)
         {
             if (w is not { } v) return;
@@ -594,7 +618,7 @@ public sealed class ImplementGpsService : IDisposable
             .Value("zeroBeforeDeg", before).Value("rollInvert", c.ImplementGpsRollInvert)
             .Value("antennaRightM", c.ImplementGpsAntennaRight).Value("antennaHeightM", c.ImplementGpsAntennaHeight)
             .Note(n.Why is { } why ? "Refused: " + why : "")
-            .Note("Tool profile: " + (_configStore.ActiveToolProfileName ?? ""));
+            .Note("Tool profile: " + (_turnTool ?? _configStore.ActiveToolProfileName ?? ""));
         _configStore.Calibrations.Add(rec);
     }
 
@@ -603,11 +627,12 @@ public sealed class ImplementGpsService : IDisposable
     {
         ImplementRollTurnZero.NotRtk => "the implement's GPS is not RTK fixed",
         ImplementRollTurnZero.NoRoll => "the implement's GPS sends no roll",
+        ImplementRollTurnZero.NoHeading => "the implement's GPS sends no heading (its dual heading checks the turn round)",
         ImplementRollTurnZero.Moved => "the implement moved",
         ImplementRollTurnZero.Silent => "the implement's GPS went silent",
         ImplementRollTurnZero.TooFew => $"too few positions (fewer than {ImplementRollTurnZero.MinFixes} in {ImplementRollTurnZero.MeasureMs / 1000} s)",
         ImplementRollTurnZero.Unsteady => $"the roll wandered too much (sd {f(n.Partial?.SdDeg ?? double.NaN, 2)}°, over {f(ImplementRollTurnZero.MaxSdDeg, 1)}°)",
-        ImplementRollTurnZero.NotTurned => $"not turned round ({f(n.TurnDeg, 0)}° between the two ways, not 180)",
+        ImplementRollTurnZero.NotTurned => $"not turned round ({f(n.TurnDeg, 0)}° between the two ways, not 180 ± {f(ImplementRollTurnZero.TurnToleranceDeg, 0)})",
         ImplementRollTurnZero.NotSamePlace => $"not on the same spot ({f(n.ApartAcrossM, 2)} m across, {f(n.ApartAlongM, 2)} m along)",
         ImplementRollTurnZero.ZeroTooBig => $"the zero would be {f(n.ZeroDeg, 1)}°, over {f(ImplementRollTurnZero.MaxZeroDeg, 0)}°: check how the board is mounted",
         _ => n.Why ?? "",

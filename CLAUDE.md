@@ -460,13 +460,21 @@ its wheels' spots marked, the first press measures the roll as sent for 10 s; tu
 marks, the second press measures it again. The board's mounting error reads the same both ways and the ground's roll with
 one sign each way, so the zero is the mean of the two (after *Invert roll*) and half their difference is the ground's
 roll. The rule is `ImplementRollTurnZero` (`Models/GPS`, pure; fed every fix heard in `Drain`, looked at on the 5 Hz
-tick): each way 10 s by the fixes' arrival, at least 50 fixes, every one RTK fixed (a dual's roll reads 0 without it),
-under 0.5 km/h and within 5° of the way's first heading, the roll's standard deviation at most 0.3° (0.03 to 0.07° on the
-tester's drill standing RTK fixed); the second way's heading 180 ± 20° from the first's, the implement's centre line (the
+tick): each way 10 s by the fixes' arrival, at least 50 fixes, every one RTK fixed (a dual's roll reads 0 without it)
+and with a heading (without one the turn and the spot can't be checked), under 0.5 km/h and within 5° of the way's first
+heading, the roll's standard deviation at most 0.3° (0.03 to 0.07° on the tester's drill standing RTK fixed); the second
+way's heading 180 ± 5° from the first's (off round, the ground's slope along the way leaks into the zero by half the
+sine: 0.22° from a 5° slope at 5°, 0.86° at the 20° first allowed), the implement's centre line (the
 antenna less *Antenna right of centre*) within 0.5 m across and 5 m along (an antenna ahead of the wheels moves twice that
 far), the zero within the setting's 20°. A way refused (not RTK fixed, moved, silent 2 s, unsteady, too few) starts the
 first way again or measures the second again with the first kept, as do the wrong heading or spot; the second way not
-measured within 30 minutes starts again. The zero kept goes into `Connections.ImplementGpsRollZero`, saved
+measured within 30 minutes starts again. The longitudes are taken across ±180. What belongs to the implement itself (a
+tyre softer, its wheels or discs set deeper on one side) turns round with it and stays in the zero, so a zero on the wheels
+and one on the discs may differ (the tester's question; hand test 238 compares them). After Sourcery's review of fork #651
+(8 Dec 2026): a start while it is under way (a second press, another screen) is refused and what is measured kept; with the
+port not open it says so; it is held to the board followed when the first way started (another board followed later, the
+first silent 5 s, stops it: two boards' mounting errors are not one zero); and its record goes to the vehicle profile in
+use when it started (`CalibrationRecord.Vehicle`). The zero kept goes into `Connections.ImplementGpsRollZero`, saved
 (`IConfigurationService`, injected), told as a toast (`ImplementGpsService.Notice`, joined to `ShowToast` in the wiring)
 and logged; every end with something measured is a calibration record (`CalibrationKinds.ImplementRollZero`: both ways'
 roll, sd, count and heading, the zero before and after, the ground's roll, the turn, the distances, a way refused so far;

@@ -25,13 +25,13 @@ public class ImplementRollTurnZeroTests
     private static RollTurnNews? Way(ImplementRollTurnZero z, long fromMs, double rollDeg, double headingDeg,
         double e = 0, double n = 0, double right = 0, double ahead = 0, double noise = 0.05, int hz = 10,
         double seconds = 10.05, int quality = 4, double speedKmh = 0.03, double antennaRightSetting = double.NaN,
-        bool invert = false, int badAt = -1, Func<int, ImplementGpsFix, ImplementGpsFix>? spoil = null)
+        bool invert = false, int badAt = -1, Func<int, ImplementGpsFix, ImplementGpsFix>? spoil = null, double lon0 = Lon0)
     {
         double h = headingDeg * Math.PI / 180;
         double ae = e + right * Math.Cos(h) + ahead * Math.Sin(h);
         double an = n - right * Math.Sin(h) + ahead * Math.Cos(h);
         double lat = Lat0 + an / R * 180 / Math.PI;
-        double lon = Lon0 + ae / (R * Math.Cos(Lat0 * Math.PI / 180)) * 180 / Math.PI;
+        double lon = lon0 + ae / (R * Math.Cos(Lat0 * Math.PI / 180)) * 180 / Math.PI;
         int count = (int)(seconds * hz) + 1;
         for (int i = 0; i < count; i++)
         {
@@ -151,7 +151,48 @@ public class ImplementRollTurnZeroTests
             Assert.That(z.Step, Is.EqualTo(RollTurnStep.TurnRound));
         });
         z.Second(120_000);
-        Assert.That(Way(z, 120_000, -Ground + Mount, 170)?.End, Is.EqualTo(RollTurnEnd.Kept), "160°: within 20° of round");
+        Assert.That(Way(z, 120_000, -Ground + Mount, 170)?.Why, Is.EqualTo(ImplementRollTurnZero.NotTurned),
+            "160°: the ground's slope along the way would leak into the zero (Sourcery on fork #651)");
+        z.Second(180_000);
+        Assert.That(Way(z, 180_000, -Ground + Mount, 194)?.End, Is.EqualTo(RollTurnEnd.Kept), "184°: within 5° of round");
+    }
+
+    [Test]
+    public void A_fix_with_no_heading_refuses_the_way_as_the_turn_round_cannot_be_checked()
+    {
+        var z = new ImplementRollTurnZero();
+        z.Begin(0);
+        var refused = Way(z, 0, Ground + Mount, 10, badAt: 30, spoil: (_, f) => f with { Heading = double.NaN });
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused!.Why, Is.EqualTo(ImplementRollTurnZero.NoHeading));
+            Assert.That(z.Step, Is.EqualTo(RollTurnStep.Idle), "the first way from the start again");
+        });
+
+        // a second way with no heading at all was kept unchecked (Sourcery on fork #651): measured again, the first kept
+        var (z2, _) = FirstWayMeasured();
+        z2.Second(60_000);
+        Assert.That(Way(z2, 60_000, -Ground + Mount, 190, badAt: 0, spoil: (_, f) => f with { Heading = double.NaN })?.Why,
+            Is.EqualTo(ImplementRollTurnZero.NoHeading));
+        Assert.That(z2.Step, Is.EqualTo(RollTurnStep.TurnRound));
+    }
+
+    [Test]
+    public void Turned_round_on_the_180th_meridian_is_the_same_spot()
+    {
+        // 1e-6° of longitude is 8.5 cm here: a fix of the first way on the other side of ±180, the second way on it too
+        var z = new ImplementRollTurnZero();
+        z.Begin(0);
+        Assert.That(Way(z, 0, Ground + Mount, 0, lon0: -180 + 1e-6, badAt: 50,
+            spoil: (_, f) => f with { Longitude = 180 - 1e-6 })?.End, Is.EqualTo(RollTurnEnd.FirstWayDone));
+        Assert.That(Math.Abs(z.First!.Value.Longitude), Is.EqualTo(180).Within(1e-5), "the way's mean on the meridian, not near 0");
+        z.Second(60_000);
+        var kept = Way(z, 60_000, -Ground + Mount, 180, lon0: 180 - 1e-6);
+        Assert.Multiple(() =>
+        {
+            Assert.That(kept!.End, Is.EqualTo(RollTurnEnd.Kept), kept.Why);
+            Assert.That(kept.ApartAcrossM, Is.EqualTo(-0.17).Within(0.01), "17 cm west, not 360° of longitude");
+        });
     }
 
     [Test]

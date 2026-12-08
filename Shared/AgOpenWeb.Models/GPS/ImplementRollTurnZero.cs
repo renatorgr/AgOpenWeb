@@ -51,11 +51,11 @@ public readonly record struct RollTurnWay(double RollDeg, double SdDeg, int Coun
 /// <param name="Partial">What a refused or stopped measure had taken by then.</param>
 /// <param name="ZeroDeg">The zero, in the units the setting keeps (after <i>Invert roll</i>); NaN until both ways.</param>
 /// <param name="GroundDeg">The ground's roll on the spot, as the first way saw it (+ right side down); NaN until both.</param>
-/// <param name="TurnDeg">How far the implement was turned between the two ways (0 to 180); NaN without headings.</param>
+/// <param name="TurnDeg">How far the implement was turned between the two ways (0 to 180); NaN until both ways are in.</param>
 /// <param name="ApartAcrossM">How far the implement's centre line of the second way is from the first's, across the
-/// first way (+ right); NaN without headings.</param>
+/// first way (+ right); NaN until both ways are in.</param>
 /// <param name="ApartAlongM">How far that centre line's point at the antenna moved along the first way (+ ahead): twice the
-/// antenna's distance ahead of the wheels when they stand on the same spots; NaN without headings.</param>
+/// antenna's distance ahead of the wheels when they stand on the same spots; NaN until both ways are in.</param>
 public sealed record RollTurnNews(RollTurnEnd End, string? Why, RollTurnWay? First, RollTurnWay? Second,
     RollTurnWay? Partial, double ZeroDeg, double GroundDeg, double TurnDeg, double ApartAcrossM, double ApartAlongM);
 
@@ -81,8 +81,11 @@ public sealed class ImplementRollTurnZero
     public const double MaxHeadingSpreadDeg = 5.0;
     /// <summary>A roll wandering more than this (standard deviation, degrees) over a way is no measure.</summary>
     public const double MaxSdDeg = 0.3;
-    /// <summary>The second way's heading must be within this of the first's turned round (degrees).</summary>
-    public const double TurnToleranceDeg = 20.0;
+    /// <summary>The second way's heading must be within this of the first's turned round (degrees). Off round by an angle,
+    /// the ground's slope along the way leaks into the zero by half its sine: at 5° a slope of 5° along it leaves 0.22°;
+    /// at the 20° allowed first, 0.86° (Sourcery on fork #651). The wheels on their two marks, 2 m apart, give the turn
+    /// within a few degrees.</summary>
+    public const double TurnToleranceDeg = 5.0;
     /// <summary>The implement's centre line of the second way further across than this from the first's (metres) is
     /// not the same spot.</summary>
     public const double MaxApartAcrossM = 0.5;
@@ -99,6 +102,7 @@ public sealed class ImplementRollTurnZero
     // a refusal's short name: the page and the log put it into words
     public const string NotRtk = "not_rtk";
     public const string NoRoll = "no_roll";
+    public const string NoHeading = "no_heading";
     public const string Moved = "moved";
     public const string Silent = "silent";
     public const string TooFew = "too_few";
@@ -115,7 +119,7 @@ public sealed class ImplementRollTurnZero
     private double _mean, _m2;               // Welford's running mean and sum of squares
     private double _sinSum, _cosSum, _headingFirst = double.NaN;
     private int _headingCount;
-    private double _latSum, _lonSum;
+    private double _latSum, _lonSum, _lon0;   // the longitudes from the way's first, across ±180
 
     /// <summary>Where it is.</summary>
     public RollTurnStep Step { get; private set; }
@@ -171,28 +175,29 @@ public sealed class ImplementRollTurnZero
 
     /// <summary>A fix heard at <paramref name="arrivedMs"/>. While a way is measured it is taken, or the way refused;
     /// the way's last fix ends it. <paramref name="antennaRightM"/> and <paramref name="invert"/> are the settings
-    /// (<i>Antenna right of centre</i>, <i>Invert roll</i>), read when both ways are in.</summary>
+    /// (<i>Antenna right of centre</i>, <i>Invert roll</i>), read when both ways are in and put on both alike: each way
+    /// keeps the antenna's place and the roll as sent. Every fix must have a heading (a dual receiver's): without it the
+    /// turn round and the spot can't be checked, and a zero would be kept unchecked (Sourcery on fork #651).</summary>
     /// <returns>What it came to, when it came to something; null while it goes on or with nothing being measured.</returns>
     public RollTurnNews? Add(in ImplementGpsFix fix, long arrivedMs, double antennaRightM, bool invert)
     {
         if (!Measuring || arrivedMs < _fromMs) return null;
         if (fix.FixQuality != 4) return Refuse(NotRtk);
         if (!double.IsFinite(fix.Roll)) return Refuse(NoRoll);
+        if (!double.IsFinite(fix.Heading)) return Refuse(NoHeading);
         if (!(fix.SpeedKnots * KnotsToKmh < MaxSpeedKmh)) return Refuse(Moved);
-        if (double.IsFinite(fix.Heading))
-        {
-            if (double.IsNaN(_headingFirst)) _headingFirst = fix.Heading;
-            else if (Math.Abs(AngleDiff(fix.Heading, _headingFirst)) > MaxHeadingSpreadDeg) return Refuse(Moved);
-            double h = fix.Heading * Math.PI / 180;
-            _sinSum += Math.Sin(h); _cosSum += Math.Cos(h); _headingCount++;
-        }
+        if (double.IsNaN(_headingFirst)) _headingFirst = fix.Heading;
+        else if (Math.Abs(AngleDiff(fix.Heading, _headingFirst)) > MaxHeadingSpreadDeg) return Refuse(Moved);
+        double h = fix.Heading * Math.PI / 180;
+        _sinSum += Math.Sin(h); _cosSum += Math.Cos(h); _headingCount++;
         if (_firstAtMs < 0) _firstAtMs = arrivedMs;
         _lastAtMs = Math.Max(_lastAtMs, arrivedMs);
+        if (_count == 0) _lon0 = fix.Longitude;
         _count++;
         double d = fix.Roll - _mean;
         _mean += d / _count;
         _m2 += d * (fix.Roll - _mean);
-        _latSum += fix.Latitude; _lonSum += fix.Longitude;
+        _latSum += fix.Latitude; _lonSum += WrapLongitude(fix.Longitude - _lon0);
         if (_lastAtMs - _firstAtMs < MeasureMs) return null;
 
         var way = WaySoFar();
@@ -227,23 +232,20 @@ public sealed class ImplementRollTurnZero
         double sign = invert ? -1 : 1;
         double zero = sign * (first.RollDeg + second.RollDeg) / 2;
         double ground = sign * (first.RollDeg - second.RollDeg) / 2;
-        double turn = double.NaN, across = double.NaN, along = double.NaN;
-        if (double.IsFinite(first.HeadingDeg) && double.IsFinite(second.HeadingDeg))
-        {
-            turn = Math.Abs(AngleDiff(second.HeadingDeg, first.HeadingDeg));
-            // each way's centre line: the antenna moved left by its place right of the centre, along its way's right
-            double h1 = first.HeadingDeg * Math.PI / 180, h2 = second.HeadingDeg * Math.PI / 180;
-            double latRad = first.Latitude * Math.PI / 180;
-            double dn = (second.Latitude - first.Latitude) * Math.PI / 180 * EarthRadiusM;
-            double de = (second.Longitude - first.Longitude) * Math.PI / 180 * EarthRadiusM * Math.Cos(latRad);
-            double ce = de - antennaRightM * Math.Cos(h2) + antennaRightM * Math.Cos(h1);
-            double cn = dn + antennaRightM * Math.Sin(h2) - antennaRightM * Math.Sin(h1);
-            across = ce * Math.Cos(h1) - cn * Math.Sin(h1);
-            along = ce * Math.Sin(h1) + cn * Math.Cos(h1);
-        }
-        string? why = double.IsFinite(turn) && Math.Abs(turn - 180) > TurnToleranceDeg ? NotTurned
-            : double.IsFinite(across) && (Math.Abs(across) > MaxApartAcrossM || Math.Abs(along) > MaxApartAlongM) ? NotSamePlace
-            : Math.Abs(zero) > MaxZeroDeg ? ZeroTooBig
+        // every fix had a heading (Add), so each way has one; a number that is none is refused, never kept unchecked
+        double turn = Math.Abs(AngleDiff(second.HeadingDeg, first.HeadingDeg));
+        // each way's centre line: the antenna moved left by its place right of the centre, along its way's right
+        double h1 = first.HeadingDeg * Math.PI / 180, h2 = second.HeadingDeg * Math.PI / 180;
+        double latRad = first.Latitude * Math.PI / 180;
+        double dn = (second.Latitude - first.Latitude) * Math.PI / 180 * EarthRadiusM;
+        double de = WrapLongitude(second.Longitude - first.Longitude) * Math.PI / 180 * EarthRadiusM * Math.Cos(latRad);
+        double ce = de - antennaRightM * Math.Cos(h2) + antennaRightM * Math.Cos(h1);
+        double cn = dn + antennaRightM * Math.Sin(h2) - antennaRightM * Math.Sin(h1);
+        double across = ce * Math.Cos(h1) - cn * Math.Sin(h1);
+        double along = ce * Math.Sin(h1) + cn * Math.Cos(h1);
+        string? why = !(Math.Abs(turn - 180) <= TurnToleranceDeg) ? NotTurned
+            : !(Math.Abs(across) <= MaxApartAcrossM && Math.Abs(along) <= MaxApartAlongM) ? NotSamePlace
+            : !(Math.Abs(zero) <= MaxZeroDeg) ? ZeroTooBig
             : null;
         var news = new RollTurnNews(why == null ? RollTurnEnd.Kept : RollTurnEnd.Refused, why, first, second, null,
             zero, ground, turn, across, along);
@@ -272,7 +274,7 @@ public sealed class ImplementRollTurnZero
         _count,
         _headingCount > 0 ? Normalize(Math.Atan2(_sinSum, _cosSum) * 180 / Math.PI) : double.NaN,
         _count > 0 ? _latSum / _count : double.NaN,
-        _count > 0 ? _lonSum / _count : double.NaN);
+        _count > 0 ? WrapLongitude(_lon0 + _lonSum / _count) : double.NaN);
 
     // b to a, -180 to 180
     private static double AngleDiff(double a, double b)
@@ -284,4 +286,7 @@ public sealed class ImplementRollTurnZero
     }
 
     private static double Normalize(double deg) => ((deg % 360) + 360) % 360;
+
+    // -180 to 180: a longitude, or the shortest difference between two (across ±180, Sourcery on fork #651)
+    private static double WrapLongitude(double deg) => Normalize(deg + 180) - 180;
 }
