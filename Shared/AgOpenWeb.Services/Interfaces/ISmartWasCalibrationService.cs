@@ -65,14 +65,18 @@ public interface ISmartWasCalibrationService
     bool IsCollecting { get; }
 
     /// <summary>
-    /// Fired on three threads (fork; Sourcery on fork #657), each time with the whole state as it is then:
+    /// Fired on three threads, and on the one that changes the steering set-up (fork; Sourcery on fork #657), each time
+    /// with the whole state as it is then:
     /// <list type="bullet">
     /// <item>the GPS cycle's thread (<see cref="AddPosition"/>): when readings are judged at a fix (the analysis is
-    /// made again there), when readings are left out at a gap in the path (a step over 2 m, a second with no fix, a fix
+    /// made again there), when readings are left out at a gap in the path (a step over 1 m, a second with no fix, a fix
     /// it may not measure by) or came while no path was seen, and when another steering set-up starts it again;</item>
     /// <item>the PGN 253 receive thread (<see cref="AddSample"/>): when a full queue lets a reading go, and when another
     /// steering set-up starts it again;</item>
-    /// <item>the host loop: at Start, Stop, Reset and Apply (<see cref="TakeForApply"/>).</item>
+    /// <item>the host loop: at Start, Stop, Reset and Apply (<see cref="TakeForApply"/>);</item>
+    /// <item>the thread that changes the steering set-up (a profile loaded or another file under its name, the WAS
+    /// offset, counts per degree, Ackermann, Invert WAS; the host loop): the readings and the calibration of the one
+    /// before let go at once.</item>
     /// </list>
     /// Upstream fired it on the UDP receive thread after each analysis. Each subscriber is told on its own, and one that
     /// throws is written to the log and does not reach the thread that published. Snapshots can arrive out of order

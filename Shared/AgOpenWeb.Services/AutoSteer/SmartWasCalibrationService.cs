@@ -37,20 +37,21 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// again at once, and each press took in the tractor's own way back to its line. The path starts again too, so a
 /// reading in the first <see cref="StraightHalfM"/> after it, which the module may still have measured with the zero
 /// before, is never kept.</para>
-/// <para><b>One steering set-up</b> (Sourcery on fork #657): the readings are of the vehicle and tool profiles, the WAS
-/// offset, counts per degree, Ackermann and Invert WAS they were taken with (<see cref="Setup"/>). Another one in use
-/// (a profile loaded, the WAS zero set by hand or by the wizard) starts again with nothing, at the next reading, the
-/// next fix and at Apply, so a zero is never worked out from readings of two set-ups nor applied to another one. Every
-/// change of one of them is counted as it is made (the store's and the AutoSteer settings' PropertyChanged,
-/// <c>_setupChanges</c>), so one changed and put back between two looks starts again too: the readings taken while it
-/// was changed are let go with the rest.</para>
+/// <para><b>One steering set-up</b> (Sourcery on fork #657): the readings are of the vehicle and tool profiles (their
+/// names and files), the WAS offset, counts per degree, Ackermann and Invert WAS they were taken with
+/// (<see cref="Setup"/>). Another one in use (a profile loaded, another file under the same name, the WAS zero set by
+/// hand or by the wizard) starts again with nothing at once, on the thread that made the change (the store's and the
+/// AutoSteer settings' PropertyChanged, <see cref="SetupChanged"/>), and again at the next reading, the next fix and at
+/// Apply, so a zero is never worked out from readings of two set-ups nor applied to another one. Every change of one of
+/// them is counted as it is made (<c>_setupChanges</c>), so one changed and put back between two looks starts again
+/// too: the readings taken while it was changed are let go with the rest.</para>
 /// <para><b>Only fixes it may measure by</b> (Sourcery on fork #657): the GPS cycle goes on with a fix its fix checks
 /// turned down (quality, HDOP, the corrections' age) and with one the RTK hold moves, and steers by them; neither is where
 /// the receiver puts the tractor, so each is a gap in the path, as a fix lost is.</para>
 /// <para><b>Threads</b>: <see cref="AddSample"/> on the PGN 253 receive thread (under AutoSteerService's steer data
 /// lock), <see cref="AddPosition"/> on the GPS cycle's thread (AutoSteerService.ProcessSimulatedPosition), the commands
-/// on the host loop; all of the state is under <c>_dataLock</c>, but for the count of set-up changes, added to
-/// (Interlocked) on whatever thread makes the change. Whether it collects is written under it too, and also
+/// on the host loop, a change of the steering set-up on the thread that makes it (the host loop); all of the state is
+/// under <c>_dataLock</c>, but for the count of set-up changes, added to (Interlocked) before the lock is taken. Whether it collects is written under it too, and also
 /// read without it (a volatile field) as a quick look on the two receive threads, looked at again under the lock before
 /// anything is changed (Sourcery on fork #657). Whether a section is on is read from section control
 /// without its owner's thread (the 100 Hz control tick): a reading a tick late is a share of a statistic. The steering
@@ -58,7 +59,7 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// the host loop). A snapshot carries a version that only grows (<see cref="SmartWasSnapshot.Version"/>): one published
 /// after a newer one (each is published outside the lock) is older, and the view model leaves it. Each subscriber is
 /// told on its own, and one that throws is written to the log and never reaches the thread that published
-/// (<see cref="Publish"/>): the GPS cycle and the PGN 253 receive thread publish too.</para>
+/// (<see cref="Publish"/>): the GPS cycle, the PGN 253 receive thread and a setting's change publish too.</para>
 /// </summary>
 public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 {
@@ -86,8 +87,10 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 
     /// <summary>A step between two fixes longer than this is a gap (fork; Sourcery on fork #657): the path between them
     /// is not seen, so it is not taken for straight, and the readings waiting are left out. Fixes lost for a moment, or
-    /// a jump (another field's plane, the simulator moved). At 10 fixes a second a step is 2 m at 72 km/h.</summary>
-    public const double PathGapM = 2.0;
+    /// a jump (another field's plane, the simulator moved). At 10 fixes a second a step is 1 m at 36 km/h. Between two
+    /// fixes no further apart, a tractor at its tightest turn (5 m) that left their chord and came back onto it with the
+    /// same heading was at most k L² / 16 off it, 1.25 cm (with 2 m it was 5 cm, the whole tolerance).</summary>
+    public const double PathGapM = 1.0;
 
     /// <summary>A time between two fixes longer than this is a gap too (fork; Sourcery on fork #657): fixes lost while
     /// the tractor turned and came back near where the last one was are not a straight chord. The same second without
@@ -150,9 +153,10 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private long _version;
 
     /// <summary>The steering set-up a reading is of (fork): the readings kept are all of one. <c>Changes</c> is the count
-    /// of changes made to it when it was read, so one changed and put back is another set-up too.</summary>
-    private readonly record struct Setup(long Changes, string Vehicle, string Tool, int WasOffset,
-        double CountsPerDegree, int Ackermann, bool InvertWas);
+    /// of changes made to it when it was read, so one changed and put back is another set-up too. The profiles' files
+    /// with their names: another file loaded under the same name is another set-up.</summary>
+    private readonly record struct Setup(long Changes, string Vehicle, string VehicleFile, string Tool, string ToolFile,
+        int WasOffset, double CountsPerDegree, int Ackermann, bool InvertWas);
 
     // The set-up the readings kept are of; none until the first reading or fix after a start again.
     private Setup? _setup;
@@ -179,8 +183,10 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     {
         if (string.IsNullOrEmpty(e.PropertyName)
             || e.PropertyName == nameof(ConfigurationStore.ActiveVehicleProfileName)
-            || e.PropertyName == nameof(ConfigurationStore.ActiveToolProfileName))
-            Interlocked.Increment(ref _setupChanges);
+            || e.PropertyName == nameof(ConfigurationStore.ActiveVehicleProfilePath)
+            || e.PropertyName == nameof(ConfigurationStore.ActiveToolProfileName)
+            || e.PropertyName == nameof(ConfigurationStore.ActiveToolProfilePath))
+            SetupChanged();
     }
 
     private void OnAutoSteerChanged(object? sender, PropertyChangedEventArgs e)
@@ -190,7 +196,25 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             || e.PropertyName == nameof(AutoSteerConfig.CountsPerDegree)
             || e.PropertyName == nameof(AutoSteerConfig.Ackermann)
             || e.PropertyName == nameof(AutoSteerConfig.InvertWas))
-            Interlocked.Increment(ref _setupChanges);
+            SetupChanged();
+    }
+
+    /// <summary>A change of the steering set-up, on the thread that made it (fork; Sourcery on fork #657): counted, and the
+    /// readings and the calibration of the set-up before are let go at once and the screens told, so Apply is not offered
+    /// for them while no fix the cycle measures by or no reading that passes its gates comes (the receiver silent, the
+    /// tractor standing). The look at each reading, fix and Apply stays: it sees a change made between this look and the
+    /// count.</summary>
+    private void SetupChanged()
+    {
+        Interlocked.Increment(ref _setupChanges);
+        SmartWasSnapshot snap;
+        lock (_dataLock)
+        {
+            // Nothing kept of any set-up (just started, or started again): the next reading or fix takes the one in use.
+            if (_setup is null || !SetupChangedLocked()) return;
+            snap = BuildSnapshotLocked();
+        }
+        Publish(snap);
     }
 
     /// <summary>Tells each subscriber on its own (fork; Sourcery on fork #657): one that throws is written to the log and
@@ -445,7 +469,8 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         // The count first: a change made while the values are read counts after them, and the next look starts again.
         long changes = Interlocked.Read(ref _setupChanges);
         var a = _configStore.AutoSteer;
-        return new Setup(changes, _configStore.ActiveVehicleProfileName ?? "", _configStore.ActiveToolProfileName ?? "",
+        return new Setup(changes, _configStore.ActiveVehicleProfileName ?? "", _configStore.ActiveVehicleProfilePath ?? "",
+            _configStore.ActiveToolProfileName ?? "", _configStore.ActiveToolProfilePath ?? "",
             a.WasOffset, a.CountsPerDegree, a.Ackermann, a.InvertWas);
     }
 

@@ -3104,7 +3104,8 @@ included the way back onto the line. Now:
   (`StraightHalfM`) and is kept only if the pivot's path from 10 m before it to 10 m after it stays within 5 cm of the
   chord (`StraightToleranceM`), the chord at least 0.9 of the 20 m (reversing folds it). The path is every fix of the
   GPS cycle (`AddPosition`, from `AutoSteerService.ProcessSimulatedPosition`, points 0.25 m apart in a ring of 512);
-  a step over 2 m between two fixes (`PathGapM`: fixes lost, a jump; 72 km/h at 10 Hz), or more than a second between
+  a step over 1 m between two fixes (`PathGapM`: fixes lost, a jump; 36 km/h at 10 Hz; between two fixes 1 m apart a
+  tractor at its tightest that left their chord and came back on it was at most 1.25 cm off it, at 2 m the whole 5 cm), or more than a second between
   them (`PathGapS`, the monotonic clock: fixes lost while the tractor turned and came back near the last one), starts it
   again and drops the samples waiting, as the path between is not seen. So does a fix the cycle's fix checks turned down
   (quality, HDOP, the corrections' age: the cycle goes on and steers with it), one the RTK hold moves (more than
@@ -3117,12 +3118,14 @@ included the way back onto the line. Now:
   calibration handed over and the samples let go in one step, so a second press finds nothing), so Apply is offered
   again only after 200 samples taken with the new zero; the path starts again too, so a reading of the first 10 m after
   it, which the module may have measured with the zero before, is never kept.
-- **One steering set-up**: the samples are of the vehicle and tool profiles, WAS offset, counts per degree, Ackermann and
-  Invert WAS in use when they were taken (`Setup`); another one (a profile loaded, the WAS zero set by hand or by the
-  wizard) starts again with nothing at the next reading or fix, and Apply refuses a calibration of another set-up; the one it
-  takes is turned into counts by its own set-up's counts per degree (`SmartWasSnapshot.CountsPerDegree`). Every change
-  is counted as it is made (the store's and the AutoSteer settings' PropertyChanged, `_setupChanges`), so one changed
-  and put back between two looks starts again too, with the readings taken meanwhile.
+- **One steering set-up**: the samples are of the vehicle and tool profiles (their names and files), WAS offset, counts
+  per degree, Ackermann and Invert WAS in use when they were taken (`Setup`); another one (a profile loaded, another file
+  under the same name, the WAS zero set by hand or by the wizard) starts again with nothing at once, on the thread that
+  made the change (the store's and the AutoSteer settings' PropertyChanged, `SetupChanged`: with no fix or reading coming,
+  Apply was still offered), and Apply refuses a calibration of another set-up; the one it takes is turned into counts by
+  its own set-up's counts per degree (`SmartWasSnapshot.CountsPerDegree`). Every change is counted as it is made
+  (`_setupChanges`, in the stamp each reading, fix and Apply compares), so one changed and put back between two looks
+  starts again too, with the readings taken meanwhile.
 - **The record keeps what the samples were taken in**: the share with a section on (`sectionOnShare`, from
   `ISectionControlService.IsAnySectionOn` at each sample; the panel's *With a section on*), the mean speed
   (`meanSpeedKmh`), the samples left out (`leftOutNotStraight`) and the tool profile in use (a note): the angle the

@@ -511,12 +511,12 @@ public class SmartWasCalibrationServiceTests
         Assert.That(snap.NotStraight, Is.EqualTo(20));
     }
 
-    // Fixes up to 2 m apart (5 a second at 30 km/h) on a straight line still give samples.
+    // Fixes up to 1 m apart (10 a second at 36 km/h, 5 a second at 18 km/h) on a straight line still give samples.
     [Test]
-    public void Fixes_up_to_2_m_apart_on_a_straight_line_give_samples()
+    public void Fixes_up_to_the_gap_apart_on_a_straight_line_give_samples()
     {
         double gap = SmartWasCalibrationService.PathGapM - 0.1;
-        for (int i = 0; i < 30; i++)
+        for (int i = 0; i < (int)(60 / gap); i++)
         {
             _north += gap;
             _service.AddPosition(0, _north, true);
@@ -524,6 +524,23 @@ public class SmartWasCalibrationServiceTests
         }
         Assert.That(_service.GetSnapshot().SampleCount, Is.GreaterThanOrEqualTo(20));
         Assert.That(_service.GetSnapshot().NotStraight, Is.EqualTo(0));
+    }
+
+    // Fixes 1.5 m apart are a gap (Sourcery on fork #657): between two fixes the path is not seen, and a tractor at its
+    // tightest turn that left their chord and came back onto it could have been k L² / 16 off it, 2.8 cm at 1.5 m and the
+    // whole 5 cm tolerance at 2 m. Up to 1 m it is 1.25 cm.
+    [Test]
+    public void Fixes_1_5_m_apart_are_a_gap()
+    {
+        for (int i = 0; i < 40; i++)
+        {
+            _north += 1.5;
+            _service.AddPosition(0, _north, true);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.NotStraight, Is.GreaterThanOrEqualTo(39));
     }
 
     // More readings waiting than the queue holds (the fixes stopped and the module went on): the oldest go, counted,
@@ -751,15 +768,17 @@ public class SmartWasCalibrationServiceTests
     [TestCase("countsPerDegree")]
     [TestCase("ackermann")]
     [TestCase("invertWas")]
+    [TestCase("vehicleFile")]
+    [TestCase("toolFile")]
     public void Another_steering_setup_starts_again(string change)
     {
         var samples = DeterministicNormal(600, mean: -0.4, stdDev: 0.15, seed: 8);
         FeedSamples(samples.Length, i => samples[i]);
         Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True);
 
-        Change(change);
         var published = new List<SmartWasSnapshot>();
         _service.SnapshotChanged += (_, s) => published.Add(s);
+        Change(change);
         Drive(Step);
 
         var snap = _service.GetSnapshot();
@@ -810,6 +829,9 @@ public class SmartWasCalibrationServiceTests
         {
             case "vehicle": { var was = store.ActiveVehicleProfileName; store.ActiveVehicleProfileName = "Puma 180"; return () => store.ActiveVehicleProfileName = was; }
             case "tool": { var was = store.ActiveToolProfileName; store.ActiveToolProfileName = "Barra pulverizador"; return () => store.ActiveToolProfileName = was; }
+            // Another file loaded under the same name (Sourcery on fork #657).
+            case "vehicleFile": { var was = store.ActiveVehicleProfilePath; store.ActiveVehicleProfilePath = "/other/folder/Maxxum 135.json"; return () => store.ActiveVehicleProfilePath = was; }
+            case "toolFile": { var was = store.ActiveToolProfilePath; store.ActiveToolProfilePath = "/other/folder/Gaspardo Diretta.json"; return () => store.ActiveToolProfilePath = was; }
             case "wasOffset": { var was = a.WasOffset; a.WasOffset += 50; return () => a.WasOffset = was; }
             case "countsPerDegree": { var was = a.CountsPerDegree; a.CountsPerDegree += 10; return () => a.CountsPerDegree = was; }
             case "ackermann": { var was = a.Ackermann; a.Ackermann -= 10; return () => a.Ackermann = was; }
@@ -821,13 +843,15 @@ public class SmartWasCalibrationServiceTests
     // A set-up changed and put back between two fixes (a profile loaded and the one before loaded again, the WAS zero
     // moved and back): the readings taken while it was changed are of another set-up, and every reading kept is let go
     // with them (Sourcery on fork #657: compared at the fix alone, the two looked the same and they were kept). A
-    // reading is a look too: the screens are told at the first one after the change.
+    // change itself is a look too: the screens are told then.
     [TestCase("vehicle")]
     [TestCase("tool")]
     [TestCase("wasOffset")]
     [TestCase("countsPerDegree")]
     [TestCase("ackermann")]
     [TestCase("invertWas")]
+    [TestCase("vehicleFile")]
+    [TestCase("toolFile")]
     public void A_setup_changed_and_put_back_between_two_fixes_starts_again(string change)
     {
         var samples = DeterministicNormal(600, mean: -0.4, stdDev: 0.15, seed: 12);
@@ -838,7 +862,7 @@ public class SmartWasCalibrationServiceTests
         _service.SnapshotChanged += (_, s) => published.Add(s);
         var putBack = Change(change);
         for (int i = 0; i < 3; i++) _service.AddSample(1.2, _speedMps, _xteMeters); // taken with the set-up changed
-        Assert.That(published, Has.Count.EqualTo(1), "told at the first reading after the change");
+        Assert.That(published, Has.Count.EqualTo(1), "told at the change");
         Assert.That(published[0].SampleCount, Is.EqualTo(0));
         putBack();
         Drive(Step);
@@ -853,6 +877,41 @@ public class SmartWasCalibrationServiceTests
         Change(change)();
         Assert.That(_service.TakeForApply(out var taken), Is.False);
         Assert.That(taken.HasValidCalibration, Is.False);
+    }
+
+    // The set-up changed with no fix the cycle measures by and no reading that passes its gates after it (the receiver
+    // silent or its fixes turned down, the tractor standing, AutoSteer off): the readings and the calibration of the
+    // set-up before are let go at the change and the screens told, so Apply is not offered for them meanwhile (Sourcery
+    // on fork #657: they waited for a fix or a reading). Stopped, the calibration kept is let go too.
+    [TestCase("vehicle", true)]
+    [TestCase("tool", true)]
+    [TestCase("wasOffset", true)]
+    [TestCase("countsPerDegree", true)]
+    [TestCase("ackermann", true)]
+    [TestCase("invertWas", true)]
+    [TestCase("vehicleFile", true)]
+    [TestCase("toolFile", true)]
+    [TestCase("wasOffset", false)]
+    public void A_setup_change_lets_the_calibration_of_the_one_before_go_at_once(string change, bool collecting)
+    {
+        var samples = DeterministicNormal(600, mean: -0.4, stdDev: 0.15, seed: 14);
+        FeedSamples(samples.Length, i => samples[i]);
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True);
+        if (!collecting) _service.Stop();
+
+        var published = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, s) => published.Add(s);
+        Change(change);
+        _service.AddPosition(0, _north + Step, false); // a fix the cycle does not measure by
+        _autoSteer.IsEngaged.Returns(false);
+        _service.AddSample(0.1, _speedMps, _xteMeters);   // a reading that does not pass its gates
+
+        Assert.That(published, Has.Count.GreaterThanOrEqualTo(1), "the screens are told");
+        Assert.That(published[0].HasValidCalibration, Is.False);
+        Assert.That(published[0].SampleCount, Is.EqualTo(0));
+        Assert.That(published[^1].HasValidCalibration, Is.False);
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.False);
+        Assert.That(_service.TakeForApply(out _), Is.False);
     }
 
     // A subscriber that throws (a screen's view model whose dispatcher refuses the post as the app closes) never reaches
