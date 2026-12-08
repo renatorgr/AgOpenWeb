@@ -194,7 +194,8 @@ public sealed class ImplementRollTurnZero
         if (fix.FixQuality != 4) return Refuse(NotRtk);
         if (!double.IsFinite(fix.Roll)) return Refuse(NoRoll);
         if (!fix.HasDualHeading || !double.IsFinite(fix.Heading)) return Refuse(NoHeading);
-        if (!(fix.SpeedKnots * KnotsToKmh < MaxSpeedKmh)) return Refuse(Moved);
+        // a speed is never below 0: one that is (or is no number) is not read as standing still (Sourcery on fork #651)
+        if (!(fix.SpeedKnots >= 0 && fix.SpeedKnots * KnotsToKmh < MaxSpeedKmh)) return Refuse(Moved);
         if (double.IsNaN(_headingFirst)) _headingFirst = fix.Heading;
         else if (Math.Abs(AngleDiff(fix.Heading, _headingFirst)) > MaxHeadingSpreadDeg) return Refuse(Moved);
         double h = fix.Heading * Math.PI / 180;

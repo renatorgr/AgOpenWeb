@@ -462,7 +462,7 @@ one sign each way, so the zero is the mean of the two (after *Invert roll*) and 
 roll. The rule is `ImplementRollTurnZero` (`Models/GPS`, pure; fed every fix heard in `Drain`, looked at on the 5 Hz
 tick): each way 10 s by the fixes' arrival, at least 50 fixes, none more than 2 s after the one before, every one RTK
 fixed (a dual's roll reads 0 without it) and with the antennas' heading (a `$PAOGI`; without it the turn and the spot
-can't be checked, and an IMU's drifts), under 0.5 km/h and within 5° of the way's first
+can't be checked, and an IMU's drifts), under 0.5 km/h (a speed below 0 is not) and within 5° of the way's first
 heading, the roll's standard deviation at most 0.3° (0.03 to 0.07° on the tester's drill standing RTK fixed); the second
 way's heading 180 ± 5° from the first's (off round, the ground's slope along the way leaks into the zero by half the
 sine: 0.22° from a 5° slope at 5°, 0.86° at the 20° first allowed), the implement's centre line (the
@@ -484,7 +484,7 @@ following a rename); a way refused at its first fix is kept too; the second way 
 the calibration history stops (`ImplementGpsService.EndRollZeroTurn`, first in `WebBackend.StopServices`, on the host
 loop: the history's stop hands a later record only to a next backend, and a desktop's exit has none; an end the host loop
 had not begun when the stop's 2 s ran out never runs, as its record would be in no file, and one it had begun is waited
-for up to as long again, then the stop goes on); Implement GPS switched off stops it before the fixes still queued are
+for up to as long again, then the stop goes on, and a start queued behind it is refused); Implement GPS switched off stops it before the fixes still queued are
 taken, so they never end it with a zero kept (a stop never keeps one); a zero kept that can't be saved (or with no settings service) is told so and recorded all the same, in
 force until AgOpenWeb closes. The card drawn and
 its buttons pressed are run in node (`renderImplementGps`, the handlers). The zero kept goes into `Connections.ImplementGpsRollZero`, saved

@@ -114,6 +114,9 @@ public sealed class ImplementGpsService : IDisposable
     private volatile ImplementGpsReceiver? _receiver;
     private volatile ImplementGpsLog? _log;
     private volatile bool _stopping;
+    // the backend's stop has ended the roll zero by turning round (EndRollZeroTurn, host loop): a start queued behind it
+    // is refused, as nothing would end or record a run begun then (Sourcery on fork #651)
+    private bool _turnClosed;
     private volatile ImplementGpsView _view = ImplementGpsView.Off;
 
     private LocalPlane? _plane;                 // the field's, as the view model last pushed it
@@ -238,6 +241,7 @@ public sealed class ImplementGpsService : IDisposable
         int claim = 0;   // 1: the end runs, 2: the stop went on without it (whichever comes first)
         void End()
         {
+            _turnClosed = true;   // whether this end runs or the stop went on without it: no run starts after it
             if (Interlocked.CompareExchange(ref claim, 1, 0) != 0) return;
             if (_turnZero.Cancel() is { } news) TellTurnZero(news, "AgOpenWeb closed");
         }
@@ -618,6 +622,7 @@ public sealed class ImplementGpsService : IDisposable
         switch (what)
         {
             case "start":
+                if (_turnClosed || _stopping) { Notice?.Invoke("AgOpenWeb is closing: the roll zero by turning round is not started"); return; }
                 if (_receiver == null) { Notice?.Invoke("Implement GPS is off: nothing to measure the roll with"); return; }
                 if (_receiver.Error is { } error) { Notice?.Invoke($"Implement GPS: {error}. Nothing to measure the roll with."); return; }
                 // a second press, or another screen's, while it is under way: what is measured is kept (Sourcery on fork #651)

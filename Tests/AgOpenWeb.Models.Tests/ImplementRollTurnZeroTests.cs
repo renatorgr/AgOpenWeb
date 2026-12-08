@@ -231,6 +231,9 @@ public class ImplementRollTurnZeroTests
         var z = new ImplementRollTurnZero();
         z.Begin(0);
         Assert.That(Way(z, 0, 3.3, 10, speedKmh: 0.6)?.Why, Is.EqualTo(ImplementRollTurnZero.Moved), "0.6 km/h");
+        z.Begin(10_000);
+        Assert.That(Way(z, 10_000, 3.3, 10, speedKmh: -5)?.Why, Is.EqualTo(ImplementRollTurnZero.Moved),
+            "a speed below 0 is not standing still (Sourcery on fork #651)");
 
         z.Begin(20_000);
         Assert.That(Way(z, 20_000, 3.3, 10, badAt: 50, spoil: (_, f) => f with { Heading = 16 })?.Why,

@@ -561,6 +561,19 @@ public class ImplementRollTurnZeroServiceTests
     }
 
     [Test]
+    public void A_start_queued_behind_the_stop_s_end_is_refused()
+    {
+        // nothing would end or record a run begun after the stop's end (Sourcery on fork #651)
+        Assert.That(_service.EndRollZeroTurn(TimeSpan.FromSeconds(1)), Is.True, "nothing under way");
+        _service.RollZeroTurn("start");
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
+            Assert.That(_notices[^1], Does.Contain("AgOpenWeb is closing"));
+        });
+    }
+
+    [Test]
     public void Implement_GPS_switched_off_with_a_whole_second_way_still_queued_keeps_no_zero()
     {
         // switched off is a stop, and a stop never keeps a zero: the run stops before the fixes still queued are
