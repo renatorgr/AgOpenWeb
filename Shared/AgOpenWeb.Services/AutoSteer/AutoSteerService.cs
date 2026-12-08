@@ -358,8 +358,9 @@ public class AutoSteerService : IAutoSteerService
     // paired one reading's PWM with the next one's time (Sourcery on fork #652). The data is a struct of
     // several fields, so it is read under the lock too. Two receive threads can also hand over their
     // PGN 253 in the other order than they came off the sockets: one that came before the one kept is
-    // not kept (_lastSteerDataTicks, when it came off its socket), and the time kept is when it came, not
-    // when it was handled, so an older reading never looks newer (Sourcery on fork #652).
+    // dropped whole (_lastSteerDataTicks, when it came off its socket: not kept, not written into the
+    // vehicle state, not judged by the runaway detector), and the time kept is when it came, not when it
+    // was handled, so an older reading never looks newer (Sourcery on fork #652).
     private readonly object _steerDataLock = new();
     private long _lastSteerDataTicks = long.MinValue;
 
@@ -520,29 +521,31 @@ public class AutoSteerService : IAutoSteerService
         bool switchChanged;
         lock (_steerDataLock)
         {
+            // A reading that came off its socket before the one kept is dropped whole, before it
+            // does anything: the other receive thread handed over a later one first, and the wheel
+            // angle, the switches and the IMU go by the later one (Sourcery on fork #652).
+            if (receivedTicks < _lastSteerDataTicks)
+                return;
             switchChanged =
                 _lastSteerData.SteerSwitchActive != steerData.SteerSwitchActive ||
                 _lastSteerData.WorkSwitchActive != steerData.WorkSwitchActive ||
                 _lastSteerData.RemoteButtonPressed != steerData.RemoteButtonPressed;
-            // Kept only when it came after the one kept: the other receive thread may have handed
-            // over a later one first.
-            if (receivedTicks >= _lastSteerDataTicks)
-            {
-                _lastSteerData = steerData;
-                _lastSteerDataUtc = DateTime.UtcNow - System.Diagnostics.Stopwatch.GetElapsedTime(receivedTicks);
-                _lastSteerDataTicks = receivedTicks;
-            }
-        }
+            _lastSteerData = steerData;
+            _lastSteerDataUtc = DateTime.UtcNow - System.Diagnostics.Stopwatch.GetElapsedTime(receivedTicks);
+            _lastSteerDataTicks = receivedTicks;
 
-        // Update vehicle state with actual angle from WAS
-        _state.ActualSteerAngle = steerData.ActualSteerAngle;
-        _state.SteerSwitchActive = steerData.SteerSwitchActive;
-        _state.WorkSwitchActive = steerData.WorkSwitchActive;
-        if (steerData.HasImuRoll) SetImuRoll(steerData.ImuRoll);
-        if (steerData.HasImuHeading) SetImuHeading(steerData.ImuHeading);
+            // Update vehicle state with actual angle from WAS. In the same step as the reading
+            // kept, so a reading that passed the test above is never written over a later one.
+            _state.ActualSteerAngle = steerData.ActualSteerAngle;
+            _state.SteerSwitchActive = steerData.SteerSwitchActive;
+            _state.WorkSwitchActive = steerData.WorkSwitchActive;
+            if (steerData.HasImuRoll) SetImuRoll(steerData.ImuRoll);
+            if (steerData.HasImuHeading) SetImuHeading(steerData.ImuHeading);
+        }
 
         // Speed and cross-track error are this service's own receive-thread state (set by
         // ProcessSimulatedPosition and the guidance step), so the gate reads no UI mirror.
+        // An average of the angles: the order two readings come in makes no difference to it.
         _smartWas?.AddSample(steerData.ActualSteerAngle, _state.Speed, _state.CrossTrackError);
 
         // A runaway (the wheels turning away from the set point while the motor drives: motor
@@ -569,22 +572,29 @@ public class AutoSteerService : IAutoSteerService
                 _runawayInvertWas = steerSetup.InvertWas;
                 _runawayVehicle = vehicle;
             }
-            bool steering = _isEngaged && !_state.IsSteerPaused;
-            if (steering && steerData.PwmDisplay > 0)
+            // The readings in the order they came off their sockets: one the other receive thread
+            // got here after a later one with is not judged (the detector's times and gaps go one
+            // way; Sourcery on fork #652).
+            if (receivedTicks >= _runawayTicks)
             {
-                if (_runaway.Add(RunawayClockS(),
-                        steerData.ActualSteerAngle, _state.SteerAngle, steerData.PwmDisplay))
+                _runawayTicks = receivedTicks;
+                bool steering = _isEngaged && !_state.IsSteerPaused;
+                if (steering && steerData.PwmDisplay > 0)
                 {
-                    found = new RunawayFound(_runaway.LastActualDeg, _runaway.LastSetPointDeg,
-                        _runaway.LastTrace, _runaway.HadSteeredWell,
-                        _runaway.HadSteeredWellSeconds, _runaway.HadGapsClosed);
-                    Disengage();
+                    if (_runaway.Add(RunawayClockS(),
+                            steerData.ActualSteerAngle, _state.SteerAngle, steerData.PwmDisplay))
+                    {
+                        found = new RunawayFound(_runaway.LastActualDeg, _runaway.LastSetPointDeg,
+                            _runaway.LastTrace, _runaway.HadSteeredWell,
+                            _runaway.HadSteeredWellSeconds, _runaway.HadGapsClosed);
+                        Disengage();
+                    }
                 }
+                // The motor at rest with AutoSteer on: nothing to judge, but the wheels may have
+                // just reached the set point (a gap closed). Off or paused: not the steering's doing.
+                else if (steering) _runaway.AddAtRest(RunawayClockS(), steerData.ActualSteerAngle, _state.SteerAngle);
+                else _runaway.NotSteering();
             }
-            // The motor at rest with AutoSteer on: nothing to judge, but the wheels may have
-            // just reached the set point (a gap closed). Off or paused: not the steering's doing.
-            else if (steering) _runaway.AddAtRest(RunawayClockS(), steerData.ActualSteerAngle, _state.SteerAngle);
-            else _runaway.NotSteering();
         }
         if (found is { } runaway) TellRunaway(runaway);
 
@@ -648,6 +658,8 @@ public class AutoSteerService : IAutoSteerService
     // The runaway detector, the directions and the vehicle profile it last saw: the PGN 253
     // receive threads', one at a time under _runawayLock (Sourcery on fork #487).
     private readonly object _runawayLock = new();
+    // When the last reading the detector judged came off its socket (Stopwatch ticks).
+    private long _runawayTicks = long.MinValue;
     private readonly SteerRunawayDetector _runaway = new();
     private bool _runawayInvertMotor, _runawayInvertWas;
     private string? _runawayVehicle;

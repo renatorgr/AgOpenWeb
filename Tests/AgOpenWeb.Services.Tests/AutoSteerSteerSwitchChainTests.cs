@@ -181,6 +181,33 @@ public class AutoSteerSteerSwitchChainTests
         Assert.That(at, Is.EqualTo(keptAt).Within(TimeSpan.FromMilliseconds(20)), "its time is when it came off its socket");
     }
 
+    [Test]
+    public void A_pgn253_that_came_before_the_one_kept_changes_nothing()
+    {
+        // Dropped as the last reading but still written into the vehicle state, told to the screens and
+        // judged by the runaway detector, an older reading's switches and wheel angle went over the newer
+        // one's (Sourcery on fork #652). It is dropped whole: here its steer switch differs from the one kept,
+        // which was told to the screens at once.
+        long earlier = System.Diagnostics.Stopwatch.GetTimestamp();
+        long later = earlier + System.Diagnostics.Stopwatch.Frequency / 20; // 50 ms after it
+        Receive(BuildPgn253(500, steerSwitch: true, workSwitchActive: false, pwm: 80), later);
+        int told = 0;
+        _service.StateUpdated += (_, _) => told++;
+
+        Receive(BuildPgn253(100, steerSwitch: false, workSwitchActive: true, pwm: 40), earlier);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(told, Is.EqualTo(0), "the older reading's switches are not told");
+            Assert.That(_service.LastSteerData.SteerSwitchActive, Is.True);
+            Assert.That(_service.LastSteerData.ActualSteerAngle, Is.EqualTo(5.0).Within(0.01));
+        });
+
+        // A later one with the switch off is a change from the one kept, and is told.
+        Receive(BuildPgn253(100, steerSwitch: false, workSwitchActive: false, pwm: 40), later + 1);
+        Assert.That(told, Is.EqualTo(1));
+    }
+
     private void Receive(byte[] packet, long receivedTicks) =>
         _udp.DataReceived += Raise.Event<EventHandler<UdpDataReceivedEventArgs>>(
             _udp, new UdpDataReceivedEventArgs { Data = packet, PGN = 0xFD, ReceivedTicks = receivedTicks });
