@@ -5,6 +5,7 @@
 using System;
 using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Models.Base;
+using AgOpenWeb.Models.Configuration;
 
 namespace AgOpenWeb.Services.Implement;
 
@@ -12,7 +13,7 @@ namespace AgOpenWeb.Services.Implement;
 /// How far a trailed implement's sections and painted area are turned about the pin from the model's, as
 /// <see cref="ImplementGpsService"/> last set it (fork only; Network IO › Implement GPS › <i>Sections and painting where
 /// it really is</i>, off by default): the heading its own GPS measures against the model's
-/// (<see cref="ImplementSectionPlacement"/>). <c>ControlTick</c> turns the model's working centre and heading by it before
+/// (<see cref="ImplementSectionFollower"/>). <c>ControlTick</c> turns the model's working centre and heading by it before
 /// the sections are switched and the coverage is painted; nothing else reads it, so the guidance, the U-turns, the
 /// guards and the map's implement stay the model's.
 ///
@@ -26,7 +27,14 @@ namespace AgOpenWeb.Services.Implement;
 /// <see cref="ImplementSectionPlacement.Driven"/>), a fix behind at most. A turn not set again for <see cref="StaleMs"/>
 /// (the host loop held up, the tractor's GPS silent) is eased back to the model's the same way as the pin goes on: put
 /// back at once, the painted strip jumped by the slip (Sourcery on fork #654). Only another implement, or one that is
-/// not trailed (<see cref="Forget"/>), goes back at once: its turn was not this implement's.</para>
+/// not trailed (<see cref="Forget"/>), goes back at once: its turn was not this implement's. A turn of the next one is
+/// eased in from the model's place, never put in place at once.</para>
+///
+/// <para><b>One tool profile's turn.</b> Each turn is set with the tool profile in use then
+/// (<see cref="ConfigurationStore.ActiveToolProfileName"/>), and the tick places by it only while that profile is still
+/// the one in use: from the moment another is loaded, renamed or saved under another name, the sections are on the model's
+/// place, before the host loop has seen it (the next tractor fix, or its 5 Hz look, up to a fifth of a second; Sourcery on
+/// fork #654). The name is one reference read whole; the tick compares it and allocates nothing.</para>
 /// </summary>
 public sealed class ImplementSectionHeading
 {
@@ -36,28 +44,50 @@ public sealed class ImplementSectionHeading
 
     private const double RateRadPerM = ImplementSectionPlacement.RateDegPerM * Math.PI / 180.0;
 
-    private sealed record Turn(double DiffRad, long SetMs, int Generation);
+    // Tool: the tool profile in use when it was set; null for none, which is the model's place for any profile
+    private sealed record Turn(double DiffRad, long SetMs, int Generation, string? Tool);
 
+    private const int OtherToolGeneration = int.MinValue;
+
+    private readonly ConfigurationStore? _store;
     private volatile Turn? _turn;
     private int _generation;      // the host loop's
-    private Turn _none = new(0, 0, 0);
+    private Turn _none = new(0, 0, 0, null);
+    private bool _turnedSinceForget;   // the host loop's: a turn not 0 set since the last Forget
 
     // the control tick's own
     private double _placedRad;
     private int _placedGeneration = -1;
     private double _lastPinE = double.NaN, _lastPinN = double.NaN;
 
-    /// <summary>The turn from the model's heading (radians, + clockwise), at <paramref name="nowMs"/>; 0 = the model's.
-    /// On the host loop; no allocation for 0.</summary>
-    public void Set(double diffRad, long nowMs) =>
-        _turn = double.IsFinite(diffRad) && diffRad != 0 ? new Turn(diffRad, nowMs, _generation) : _none;
+    /// <param name="store">The configuration, for the tool profile in use (none: a turn is placed whatever the profile,
+    /// a test's own).</param>
+    public ImplementSectionHeading(ConfigurationStore? store = null)
+    {
+        _store = store;
+    }
 
-    /// <summary>Another implement, or one that is not trailed: the sections back on the model's place at once, not
-    /// eased. On the host loop.</summary>
+    /// <summary>The turn from the model's heading (radians, + clockwise), at <paramref name="nowMs"/>; 0 = the model's.
+    /// For the tool profile in use now. On the host loop; no allocation for 0.</summary>
+    public void Set(double diffRad, long nowMs)
+    {
+        if (double.IsFinite(diffRad) && diffRad != 0)
+        {
+            _turn = new Turn(diffRad, nowMs, _generation, _store?.ActiveToolProfileName ?? "");
+            _turnedSinceForget = true;
+        }
+        else _turn = _none;
+    }
+
+    /// <summary>Another implement, another field, or one that is not trailed: the sections back on the model's place at
+    /// once, not eased. On the host loop. Nothing to do when no turn has been set since the last (the tick is on the
+    /// model's place then).</summary>
     public void Forget()
     {
+        if (!_turnedSinceForget && _turn != null) { _turn = _none; return; }
+        _turnedSinceForget = false;
         _generation++;
-        _none = new Turn(0, 0, _generation);
+        _none = new Turn(0, 0, _generation, null);
         _turn = _none;
     }
 
@@ -87,20 +117,33 @@ public sealed class ImplementSectionHeading
         _lastPinE = pin.Easting;
         _lastPinN = pin.Northing;
         var t = _turn;
-        double target = Asked(t, nowMs);
-        int generation = t?.Generation ?? -1;
-        if (generation != _placedGeneration)
+        double target;
+        int generation;
+        // a turn set for another tool profile than the one in use: the model's place at once (string.Equals looks at the
+        // reference first, so the usual case is one compare)
+        if (t?.Tool is { } tool && _store != null
+            && !string.Equals(tool, _store.ActiveToolProfileName ?? "", StringComparison.Ordinal))
         {
-            _placedGeneration = generation;
-            _placedRad = target;
+            target = 0;
+            generation = OtherToolGeneration;
         }
         else
         {
-            double most = RateRadPerM * Math.Min(ImplementSectionPlacement.Driven(moved, speedMps),
-                ImplementSectionPlacement.RateStepM);
-            _placedRad += Math.Clamp(target - _placedRad, -most, most);
-            if (Math.Abs(_placedRad) < 1e-12) _placedRad = 0;
+            target = Asked(t, nowMs);
+            generation = t?.Generation ?? -1;
         }
+        // Another implement (a generation, or a turn of another tool profile): the model's place at once, and from there
+        // the turn asked for is eased in as any. Put at that turn at once, a turn the host loop set before the tick saw
+        // its Forget, or the first turn of the profile loaded, was a step in the painted area.
+        if (generation != _placedGeneration)
+        {
+            _placedGeneration = generation;
+            _placedRad = 0;
+        }
+        double most = RateRadPerM * Math.Min(ImplementSectionPlacement.Driven(moved, speedMps),
+            ImplementSectionPlacement.RateStepM);
+        _placedRad += Math.Clamp(target - _placedRad, -most, most);
+        if (Math.Abs(_placedRad) < 1e-12) _placedRad = 0;
         if (_placedRad == 0) return (toolPosition, toolHeading);
         var (e, n, h) = ImplementSectionPlacement.TurnAboutPin(pin.Easting, pin.Northing,
             toolPosition.Easting, toolPosition.Northing, toolHeading, _placedRad);
@@ -114,7 +157,15 @@ public sealed class ImplementSectionHeading
 /// <param name="Following">Its GPS is followed: a fix of both receivers RTK fixed at the same instant in the last second.</param>
 /// <param name="DiffDeg">The heading the sections are given against the model's, degrees, + clockwise; 0 the model's.</param>
 /// <param name="AcrossM">Where that puts the working centre against the model's, metres, + right.</param>
-public sealed record ImplementSectionsView(bool On, bool Following, double DiffDeg, double AcrossM)
+/// <param name="AtMs">When the host loop published it (<see cref="System.Environment.TickCount64"/>).</param>
+public sealed record ImplementSectionsView(bool On, bool Following, double DiffDeg, double AcrossM, long AtMs)
 {
-    public static readonly ImplementSectionsView Off = new(false, false, 0, 0);
+    public static readonly ImplementSectionsView Off = new(false, false, 0, 0, 0);
+
+    /// <summary>As it is at <paramref name="nowMs"/>: one the host loop has not published again for
+    /// <see cref="ImplementSectionHeading.StaleMs"/> (held up) is not following any more, as the control tick then eases
+    /// the sections back to the model's place (Sourcery on fork #654: Network IO still said they followed the implement's
+    /// GPS). Allocates only then.</summary>
+    public ImplementSectionsView At(long nowMs) =>
+        Following && nowMs - AtMs > ImplementSectionHeading.StaleMs ? this with { Following = false } : this;
 }

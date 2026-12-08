@@ -57,7 +57,7 @@ public class ImplementGpsSectionsTests
         _config.Connections.ImplementGpsSections = true;
         _config.Connections.ImplementGpsEnabled = true;
         _service.StatusTick();
-        Assume.That(_service.View.Listening, Is.True, _service.View.Error);
+        Assert.That(_service.View.Listening, Is.True, _service.View.Error);
         _plane = new LocalPlane(new Wgs84(39.0 + 7.2345678 / 60, -(8.0 + 51.6789012 / 60)), new SharedFieldProperties());
         _service.SetLocalPlane(_plane);
     }
@@ -93,7 +93,7 @@ public class ImplementGpsSectionsTests
             ToolHeadingRadians = 0,
         });
 
-    private void HearTheBoard(int tenths, double north, double east, int quality)
+    private void HearTheBoard(int tenths, double north, double east, int quality, long? arrivedMs = null)
     {
         var at = _plane.ConvertGeoCoordToWgs84(new GeoCoord(north, east));
         double secs = 15 * 60 + tenths / 10.0;
@@ -104,7 +104,7 @@ public class ImplementGpsSectionsTests
         byte sum = 0;
         foreach (char ch in body) sum ^= (byte)ch;
         _service.Hear(Encoding.ASCII.GetBytes("$" + body + "*" + sum.ToString("X2", CultureInfo.InvariantCulture) + "\r\n"),
-            _arrivedBase + tenths * 100L);
+            arrivedMs ?? _arrivedBase + tenths * 100L);
     }
 
     [Test]
@@ -147,7 +147,7 @@ public class ImplementGpsSectionsTests
     public void A_receiver_not_RTK_fixed_gives_the_sections_back_to_the_model(int boardQuality, int tractorQuality)
     {
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
-        Assume.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
 
         // a second with no fix trusted: still followed, then eased back as the tractor drives (no jump)
         for (int t = 50; t < 59; t++) Drive(t, slipM: -0.08, boardQuality, tractorQuality);
@@ -206,22 +206,42 @@ public class ImplementGpsSectionsTests
         });
     }
 
-    // Sourcery on fork #654: another plane, or the fix moved by hand, counted as a metre driven.
+    // Sourcery on fork #654: the fix moved by hand, or fixes lost, counted as a metre driven.
     [Test]
-    public void Another_plane_or_a_jump_of_the_fix_is_no_way_driven()
+    public void A_jump_of_the_fix_is_no_way_driven()
     {
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
-        Assume.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
         _config.Connections.ImplementGpsSections = false;   // eases back to the model as the tractor drives
 
         TractorFix(50, 109.8, 2);   // 100 m on in a tenth of a second
         Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01), "a jump");
-        _service.SetLocalPlane(new LocalPlane(new Wgs84(39.2, -8.9), new SharedFieldProperties()));
-        TractorFix(51, 106.8, 2);   // 3 m back, in the new plane's metres
-        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01), "the first fix in another plane");
-        TractorFix(52, 107.0, 2);
+        TractorFix(51, 110.0, 2);
         Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg - ImplementSectionPlacement.RateDegPerM * 0.2).Within(0.01),
             "then 20 cm driven");
+    }
+
+    // Sourcery on fork #654: another field kept the last field's measure, fresh for up to a second, and its turn: made
+    // against the last field's north, it was handed to the control tick in the new one.
+    [Test]
+    public void Another_field_puts_the_sections_on_the_model_at_once_with_every_measure_forgotten()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+
+        _service.SetLocalPlane(new LocalPlane(new Wgs84(39.2, -8.9), new SharedFieldProperties()));
+        Assert.Multiple(() =>
+        {
+            Assert.That(TurnDeg, Is.EqualTo(0), "at once");
+            Assert.That(_service.SectionsView.Following, Is.False);
+        });
+        TractorFix(50, 106.8, 2);
+        TractorFix(51, 107.0, 2);
+        Assert.Multiple(() =>
+        {
+            Assert.That(TurnDeg, Is.EqualTo(0), "nothing measured in this field yet");
+            Assert.That(_service.SectionsView.Following, Is.False);
+        });
     }
 
     // Sourcery on fork #654: the measures a cycle's drain took beside the tractor fixes kept before another tool profile
@@ -234,9 +254,34 @@ public class ImplementGpsSectionsTests
         _config.ActiveToolProfileName = "Another drill";
         TractorFix(0, 0, 2);   // paired and taken in this cycle's drain, then the change is seen
         _service.StatusTick();
-        Assume.That(_service.View.HasPose, Is.True, "the board's fix was paired");
+        Assert.That(_service.View.HasPose, Is.True, "the board's fix was paired");
         TractorFix(1, 0.2, 2);
         Assert.That(_service.SectionsView.Following, Is.False, "nothing measured on the implement now in use");
+    }
+
+    // Sourcery on fork #654: a fix of the board queued before another implement came into use, still waiting for its
+    // tractor fix when the change was seen, was paired with the next one and followed by the new implement's sections.
+    [Test]
+    public void A_board_fix_queued_before_another_implement_is_written_and_not_followed()
+    {
+        for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
+        Assert.That(_service.SectionsView.Following, Is.True);
+
+        HearTheBoard(50, 10 - 2 - Behind, -0.08, 4, Environment.TickCount64);   // heard now: it waits for its tractor fix
+        _config.ActiveToolProfileName = "Another drill";
+        _service.StatusTick();   // the change seen; the board's fix waits for its tractor fix
+        Assert.That(TurnDeg, Is.EqualTo(0));
+        TractorFix(50, 10, 2);   // paired now
+        Assert.That(_service.View.HasPose, Is.True, "solved and written as any");
+        TractorFix(51, 10.2, 2);
+        Assert.That(_service.SectionsView.Following, Is.False, "the last implement's fix is not this one's measure");
+
+        for (int t = 52; t < 102; t++) Drive(t, slipM: -0.08);   // heard after the change: the new implement's own
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.SectionsView.Following, Is.True);
+            Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        });
     }
 
     // Sourcery on fork #654: the line in Network IO left the tool's offset out.
@@ -247,7 +292,7 @@ public class ImplementGpsSectionsTests
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
         var v = _service.SectionsView;
         double d = v.DiffDeg * Math.PI / 180;
-        Assume.That(v.Following, Is.True);
+        Assert.That(v.Following, Is.True);
         Assert.That(v.AcrossM, Is.EqualTo(1.0 * (Math.Cos(d) - 1) - Behind * Math.Sin(d)).Within(1e-9));
     }
 
@@ -255,7 +300,7 @@ public class ImplementGpsSectionsTests
     public void Switched_off_while_followed_the_sections_ease_back_as_the_tractor_drives()
     {
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
-        Assume.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
 
         _config.Connections.ImplementGpsSections = false;
         _service.StatusTick();
@@ -268,10 +313,10 @@ public class ImplementGpsSectionsTests
         // the implement's GPS switched off altogether: the listener stops, a turn still eases back with the tractor's fixes
         _config.Connections.ImplementGpsSections = true;
         for (int t = 60; t < 110; t++) Drive(t, slipM: -0.08);
-        Assume.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
         _config.Connections.ImplementGpsEnabled = false;
         _service.StatusTick();
-        Assume.That(_service.View.Listening, Is.False);
+        Assert.That(_service.View.Listening, Is.False);
         for (int t = 110; t < 120; t++) Drive(t, slipM: double.NaN);
         Assert.That(TurnDeg, Is.EqualTo(0));
     }
@@ -280,7 +325,7 @@ public class ImplementGpsSectionsTests
     public void A_tool_that_is_not_trailed_or_another_implement_is_the_model_at_once()
     {
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
-        Assume.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
 
         _config.Tool.IsToolTrailing = false;
         _config.Tool.IsToolRearFixed = true;
@@ -289,12 +334,14 @@ public class ImplementGpsSectionsTests
         {
             Assert.That(TurnDeg, Is.EqualTo(0), "a fixed tool is not turned about a pin");
             Assert.That(_service.SectionsView.Following, Is.False);
+            // Sourcery on fork #654: Network IO said the option was on and looking for fixes RTK fixed
+            Assert.That(_service.SectionsView.On, Is.False, "the option is not in use with a tool that is not trailed");
         });
 
         _config.Tool.IsToolRearFixed = false;
         _config.Tool.IsToolTrailing = true;
         for (int t = 50; t < 100; t++) Drive(t, slipM: -0.08);
-        Assume.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
+        Assert.That(TurnDeg, Is.EqualTo(LeftEightCmDeg).Within(0.01));
 
         _config.ActiveToolProfileName = "Another drill";
         _service.StatusTick();
@@ -306,7 +353,7 @@ public class ImplementGpsSectionsTests
     {
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
         long now = Environment.TickCount64;
-        Assume.That(_service.SectionHeading.DiffRadAt(now), Is.Not.EqualTo(0));
+        Assert.That(_service.SectionHeading.DiffRadAt(now), Is.Not.EqualTo(0));
         Assert.That(_service.SectionHeading.DiffRadAt(now + ImplementSectionHeading.StaleMs + 50), Is.EqualTo(0),
             "the host loop held up, the tractor's GPS silent: the control tick goes back to the model");
     }

@@ -628,7 +628,9 @@ the day's end taken across); else the model. **No step in the painted area**: th
 or back to the model's, by at most 3° a metre driven (`RateDegPerM`: 13 cm a metre at a working centre 2.5 m behind the
 pin), at most a metre's worth in one fix (`RateStepM`), nothing while standing; switching the option or Implement GPS
 off eases back as the tractor drives, as the line shift does. A tool that is not trailed, or another tool profile in use
-(`ForgetShiftOfAnotherTool`), goes back to the model at once with every measure forgotten. **Threads**: the host loop
+(`ForgetShiftOfAnotherTool`), goes back to the model at once with every measure forgotten. The rule is
+`ImplementSectionPlacement` (pure); following it fix by fix is `ImplementSectionFollower` (`Services/Implement`, the
+service's own: state is a service's, CONTRIBUTING.md). **Threads**: the host loop
 steps it once per tractor fix (`StepSections`, after `StepLineShift` in `OnCycle`, with the listener off too) from the
 fixes each drain trusted (`TakeSectionHeadings`, after the drain's loop) and hands the turn to `ImplementSectionHeading`
 (`Services/Implement`, registered in `BackendServices`, taken by the service and by `ControlTick` as an optional last
@@ -642,16 +644,27 @@ noise added up to metres driven while parked), and a step over 5 m or another pl
 measure's time is the newest taken, a time more than a second older being a clock set (a fix that came late made it
 older and the following stopped); another implement forgets the measures taken and not yet stepped whatever was shown
 (they were the last implement's); and how far right or left of the model is told with the tool's offset in it
-(`ImplementGpsService.SectionsAcrossM`). Shown in Network IO (its tick
+(`ImplementGpsService.SectionsAcrossM`). After its second review (8 Dec 2026): each turn is set with the tool profile in
+use, and the tick places by it only while that profile is still in use (`ImplementSectionHeading`'s `Turn.Tool`, compared
+on the tick: a profile loaded put the sections back on the model only once the host loop had looked, up to a fifth of a
+second), and a new implement's turn is eased in from the model's place, never put in place at once; another implement is
+seen at each tractor fix before the fix is kept or anything drained (`OnCycle`), and a board fix queued before it is
+written but not measured (`ImplementGpsSample.Number`, the receiver's queue number, against `_sectionsFromNumber`: one
+waiting for its tractor fix was paired with the next and followed); another field puts the sections on the model at once
+with every measure forgotten (`SetLocalPlane`: a turn measured against the last field's north was handed to the tick);
+*On* is told only with a trailed tool (a fixed one read as looking for fixes RTK fixed); and Network IO reads the view at
+the time it is sent (`ImplementSectionsView.At`: with the host loop held up it said "by its GPS" while the tick had eased
+back). Shown in Network IO (its tick
 box and a line: by its GPS and how far right or left of the model, going back to the model's place, or the model's and
 why; `implGpsSectionsLine` in `js/network.js`), from the Status frame's tail (u8: bit 0 on, bit 1 by its GPS; f32: the
 working centre against the model's, + right; `transport.js` reads them only when the frame has them), and logged when it
 starts and stops following (`[ImplementGps] Sections and painting by the implement's GPS ...`). The day's file is as
-before (its `across_cm` is the slip it follows). Tests: `ImplementSectionPlacementTests` (Models),
-`ImplementSectionsControlTickTests` (Services: the place given to the sections, a stale turn, the strip painted on the
-real services), `ImplementGpsSectionsTests` (ViewModels: followed and eased, the option off, a receiver not RTK fixed,
-not heard, past 15°, standing, a receiver's noise standing, a jump, switched off, not trailed and another implement,
-a measure taken as it comes into use, the offset in what is told), `ImplementSectionsFrameTests`
+before (its `across_cm` is the slip it follows). Tests: `ImplementSectionPlacementTests` (Models: the rule),
+`ImplementSectionFollowerTests` (Services: followed fix by fix), `ImplementSectionsControlTickTests` (Services: the place
+given to the sections, a stale turn, another tool profile, a stale view, the strip painted on the real services),
+`ImplementGpsSectionsTests` (ViewModels: followed and eased, the option off, a receiver not RTK fixed, not heard, past
+15°, standing, a receiver's noise standing, a jump, another field, switched off, not trailed and another implement, a
+measure taken as it comes into use, a board fix queued before it, the offset in what is told), `ImplementSectionsFrameTests`
 (RemoteServer: the tail, `transport.js` and the card in node).
 
 ### The ground left to paint and the time left

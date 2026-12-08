@@ -70,10 +70,12 @@ public readonly record struct ImplementGpsFitting(
 /// <param name="Paired">The tractor's fix of the same receiver time was found; otherwise the nearest one.</param>
 /// <param name="TimeDiffCentiseconds">Implement time less tractor time; 0 when either has none.</param>
 /// <param name="Pose">Null when there is none: <paramref name="NoPose"/> says why.</param>
+/// <param name="Number">The fix's number in the order the receiver queued it (<c>ImplementGpsReceiver.Queued</c>), as
+/// given to <see cref="ImplementGpsTracker.AddImplement"/>; 0 when none was given.</param>
 public readonly record struct ImplementGpsSample(
     ImplementGpsFix Fix, TractorEpoch Tractor, bool Paired, int TimeDiffCentiseconds,
     double AntennaE, double AntennaN, double RollUsed, ImplementGpsPose? Pose,
-    ImplementGpsNoPose NoPose = ImplementGpsNoPose.None);
+    ImplementGpsNoPose NoPose = ImplementGpsNoPose.None, long Number = 0);
 
 /// <summary>
 /// Puts each fix from the implement's GPS beside the tractor's fix of the same instant (fork only). Both receivers send
@@ -96,7 +98,7 @@ public sealed class ImplementGpsTracker
 
     private readonly TractorEpoch[] _ring = new TractorEpoch[RingSize];
     private int _count, _next;
-    private readonly List<(ImplementGpsFix Fix, long ArrivedMs)> _pending = new();
+    private readonly List<(ImplementGpsFix Fix, long ArrivedMs, long Number)> _pending = new();
     private long _newestArrivedMs;
 
     /// <summary>Fixes that came out with no tractor fix at all to put them beside.</summary>
@@ -112,9 +114,10 @@ public sealed class ImplementGpsTracker
         _newestArrivedMs = nowMs;
     }
 
-    public void AddImplement(in ImplementGpsFix fix, long arrivedMs)
+    /// <param name="number">The fix's number in the receiver's queue, carried to its sample (<see cref="ImplementGpsSample.Number"/>).</param>
+    public void AddImplement(in ImplementGpsFix fix, long arrivedMs, long number = 0)
     {
-        _pending.Add((fix, arrivedMs));
+        _pending.Add((fix, arrivedMs, number));
         if (_pending.Count > MaxPending) { _pending.RemoveAt(0); Lost++; }
     }
 
@@ -151,14 +154,14 @@ public sealed class ImplementGpsTracker
         int i = 0;
         while (i < _pending.Count)
         {
-            var (fix, arrived) = _pending[i];
+            var (fix, arrived, number) = _pending[i];
             bool waitedOut = nowMs - arrived > HoldMs;
             if (_count == 0)
             {
                 // no tractor fix at all: written as it came, with nothing beside it
                 if (waitedOut)
                 {
-                    output.Add(Solve(fix, TractorEpoch.None, false, 0, fitting, toPlane, ImplementGpsNoPose.NoTractor));
+                    output.Add(Solve(fix, TractorEpoch.None, false, 0, fitting, toPlane, ImplementGpsNoPose.NoTractor) with { Number = number });
                     _pending.RemoveAt(i);
                     WithoutTractor++;
                 }
@@ -171,7 +174,7 @@ public sealed class ImplementGpsTracker
                 // no time on one side (the simulator): the tractor's latest fix, unpaired, while it is a fresh one
                 bool silent = nowMs - _newestArrivedMs > StaleMs;
                 output.Add(Solve(fix, newest, false, 0, fitting, toPlane,
-                    silent ? ImplementGpsNoPose.TractorStale : ImplementGpsNoPose.None));
+                    silent ? ImplementGpsNoPose.TractorStale : ImplementGpsNoPose.None) with { Number = number });
                 _pending.RemoveAt(i);
                 continue;
             }
@@ -186,7 +189,8 @@ public sealed class ImplementGpsTracker
             bool tractorPast = DiffCs(newest.TimeCentiseconds, fix.TimeCentiseconds) > SameInstantCs;
             if (best >= 0 && bestAbs <= SameInstantCs)
             {
-                output.Add(Solve(fix, _ring[best], true, DiffCs(fix.TimeCentiseconds, _ring[best].TimeCentiseconds), fitting, toPlane));
+                output.Add(Solve(fix, _ring[best], true, DiffCs(fix.TimeCentiseconds, _ring[best].TimeCentiseconds), fitting, toPlane)
+                    with { Number = number });
                 _pending.RemoveAt(i);
             }
             else if (waitedOut || tractorPast)
@@ -194,7 +198,7 @@ public sealed class ImplementGpsTracker
                 var e = best >= 0 ? _ring[best] : newest;
                 int d = DiffCs(fix.TimeCentiseconds, e.TimeCentiseconds);
                 output.Add(Solve(fix, e, false, d, fitting, toPlane,
-                    Math.Abs(d) > NearCs ? ImplementGpsNoPose.TractorStale : ImplementGpsNoPose.None));
+                    Math.Abs(d) > NearCs ? ImplementGpsNoPose.TractorStale : ImplementGpsNoPose.None) with { Number = number });
                 _pending.RemoveAt(i);
             }
             else i++;   // its tractor fix is still to come
