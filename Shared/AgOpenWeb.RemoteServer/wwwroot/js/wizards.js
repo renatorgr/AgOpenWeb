@@ -356,6 +356,7 @@ function renderSettings() {
   // Network IO panel: module/NTRIP readouts ride the Status frame → refresh each frame.
   if (nioPanel.classList.contains('open')) renderNetworkIo();
   if (ntsPanel.classList.contains('open')) renderNtripSettings();
+  if (rtPanel.classList.contains('open')) renderRollTurn(statusBar);
   if (sdPanel.classList.contains('open')) renderSystemData();
   // The profile list marks the one in use: redrawn only when that changes, not on every frame.
   const useKey = ntripProfiles ? ntripProfiles.profiles.map(ntripProfileInUse).join() : '';

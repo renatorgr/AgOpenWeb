@@ -120,18 +120,9 @@ document.getElementById('nio-impl-zero').addEventListener('pointerdown', e => {
   // the roll it reads now is "level": as the host uses it (turned round if set), before the zero
   cfgSend('conn.implementGpsRollZero', (g.rollInvert ? -g.rollRaw : g.rollRaw).toFixed(2));
 });
-// The roll zero by turning round (ImplementGpsService.RollZeroTurn): one button for both ways, the step from the host.
-document.getElementById('nio-impl-turn').addEventListener('pointerdown', e => {
-  e.stopPropagation();
-  const g = statusBar && statusBar.implementGps;
-  if (!iHoldControl || !g) return;
-  if (g.turnStep === 0) transport.send('implGps.rollZeroTurn|start');
-  else if (g.turnStep === 2) transport.send('implGps.rollZeroTurn|second');
-});
-document.getElementById('nio-impl-turnstop').addEventListener('pointerdown', e => {
-  e.stopPropagation();
-  if (iHoldControl) transport.send('implGps.rollZeroTurn|cancel');
-});
+// The roll zero by turning round (ImplementGpsService.RollZeroTurn) has its own card (#rollturn, below): this button
+// opens it, any screen (one that only looks sees the checks and the turn too).
+document.getElementById('nio-impl-turn').addEventListener('pointerdown', e => { e.stopPropagation(); openRollTurn(); });
 // The button's words and the hint under it, for each step.
 function implGpsTurnTexts(g) {
   const num = (v, d) => Number.isFinite(v) ? v.toFixed(d) : '—';
@@ -140,12 +131,83 @@ function implGpsTurnTexts(g) {
     case 1: return { button: tr('Measuring the first way… {s} s', { s: left }),
       hint: tr('Keep still. The implement\'s GPS must stay RTK fixed.') };
     case 2: return { button: tr('Turned round: measure the second way'),
-      hint: tr('First way: roll {r}° as sent. Turn round, put the wheels on the same marks, stand still and press.', { r: num(g.turnFirst, 2) }) };
+      hint: tr('First way: roll {r}° as sent. Turn round on the same spot until the turn and the spot are green, stand still and press.', { r: num(g.turnFirst, 2) }) };
     case 3: return { button: tr('Measuring the second way… {s} s', { s: left }),
       hint: tr('Keep still. First way: roll {r}° as sent.', { r: num(g.turnFirst, 2) }) };
     default: return { button: tr('Zero by turning round'),
-      hint: tr('No level ground: lift the implement, stand still and mark where its wheels are, then press. Turn round, put its wheels on the same marks, stand still and press again. The roll is averaged 10 s each way (RTK fixed) and the zero is the mean of the two ways.') };
+      hint: tr('No level ground: lift the implement and stand still with the checks above green, then press. Turn it round on the same spot, stand still and press again. The roll is averaged 10 s each way and the zero is the mean of the two ways, so the ground\'s own roll cancels.') };
   }
+}
+// ---- The implement's roll zero by turning round: its own card (fork only; a tester asked for one, 8 Dec 2026: with no
+// marks on the ground he could not tell he was turned round within 5°). A sub-panel of Network IO with no scrim, so the
+// map shows while the implement is turned round: the checks every fix of a way must pass, then the turn and the spot
+// against the first way as they are made (the Status frame's implementGps.turn*, ImplementRollTurnZero.Checks), one
+// button for both ways and Cancel. The host runs it; the limits are the host's (it sends whether each is met). ----
+const RT_HEARD = 1, RT_RTK = 2, RT_HEADING = 4, RT_STILL = 8, RT_ROUND = 16, RT_SPOT = 32, RT_ROLL = 64;
+const RT_BAR_DEG = 20;   // the bar's half width: 20° either side of turned round exactly
+const rtPanel = document.getElementById('rollturn');
+function openRollTurn() { lnOpen('rollturn', 'ln-network', () => renderRollTurn(statusBar)); }
+document.getElementById('rt-back').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('networkio', 'ln-network', renderNetworkIo); });
+document.getElementById('rt-x').addEventListener('pointerdown', e => { e.stopPropagation(); lnCloseAll(); });
+document.getElementById('rt-go').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  const g = statusBar && statusBar.implementGps;
+  if (!iHoldControl || !g) return;
+  if (g.turnStep === 0) transport.send('implGps.rollZeroTurn|start');
+  else if (g.turnStep === 2) transport.send('implGps.rollZeroTurn|second');
+});
+document.getElementById('rt-cancel').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (iHoldControl) transport.send('implGps.rollZeroTurn|cancel');
+});
+function renderRollTurn(s) {
+  const g = s && s.implementGps, step = g ? g.turnStep || 0 : 0, c = g ? g.turnChecks || 0 : 0;
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  const mark = (id, ok) => { const e = document.getElementById(id); e.classList.toggle('rt-ok', !!ok); e.classList.toggle('rt-bad', !ok); };
+  const turn = g ? implGpsTurnTexts(g) : null;
+  set('rt-step', !g ? tr('Implement GPS is off: switch it on in Network IO.')
+    : !g.listening ? tr('Port 9990 not open')
+    : [tr('Not started'), tr('Measuring the first way'), tr('First way measured: turn round'), tr('Measuring the second way')][step] || '');
+  // the checks every fix of a way must pass, on the last fix heard
+  const checks = document.getElementById('rt-checks');
+  checks.hidden = !g;
+  const row = (id, bit, text) => { set(id, text); mark(id, c & bit); };
+  if (g && !(c & RT_HEARD)) { row('rt-c1', 0, tr('The implement\'s GPS is not heard')); set('rt-c2', ''); set('rt-c3', ''); }
+  else {
+    // a fix with no roll in it is refused, RTK fixed or not (ImplementRollTurnZero.NoRoll): its row is red then too
+    if ((c & RT_RTK) && !(c & RT_ROLL)) row('rt-c1', 0, tr('RTK fixed, but no roll in its sentences'));
+    else row('rt-c1', RT_RTK, tr('RTK fixed'));
+    row('rt-c2', RT_HEADING, tr('The antennas\' heading ($PAOGI, a dual receiver)'));
+    row('rt-c3', RT_STILL, tr('Standing still'));
+  }
+  // the turn and the spot against the first way, once it is measured
+  const off = g ? g.turnOff : NaN, box = document.getElementById('rt-turnbox');
+  box.hidden = !Number.isFinite(off);
+  if (Number.isFinite(off)) {
+    const turned = 180 - Math.abs(off), deg = Math.abs(off);
+    set('rt-turned', tr('Turned {n}°', { n: turned.toFixed(1) }));
+    mark('rt-turned', c & RT_ROUND);
+    set('rt-side', deg < 0.05 ? tr('Turned round exactly') : off > 0
+      ? tr('Pointing {n}° right of turned round (5° at most)', { n: deg.toFixed(1) })
+      : tr('Pointing {n}° left of turned round (5° at most)', { n: deg.toFixed(1) }));
+    const pos = 50 + Math.max(-RT_BAR_DEG, Math.min(RT_BAR_DEG, off)) / RT_BAR_DEG * 50;
+    const pin = document.getElementById('rt-pin');
+    pin.style.left = pos.toFixed(1) + '%';
+    pin.classList.toggle('rt-bad', !(c & RT_ROUND));
+    set('rt-spot', tr('From the first spot: {a} cm across (50 at most), {l} m along (5 at most)', {
+      a: Number.isFinite(g.turnAcross) ? Math.round(Math.abs(g.turnAcross) * 100) : '—',
+      l: Number.isFinite(g.turnAlong) ? Math.abs(g.turnAlong).toFixed(1) : '—' }));
+    mark('rt-spot', c & RT_SPOT);
+  }
+  // one button for both ways; Cancel while it is under way
+  const go = document.getElementById('rt-go');
+  go.textContent = turn ? turn.button : tr('Zero by turning round');
+  go.classList.toggle('disabled', !iHoldControl || !g || step === 1 || step === 3);
+  const cancel = document.getElementById('rt-cancel');
+  cancel.hidden = !step;
+  cancel.classList.toggle('disabled', !iHoldControl);
+  set('rt-hint', turn ? turn.hint : '');
+  set('rt-zero', g ? tr('Roll zero in use: {z}°', { z: Number.isFinite(g.rollZero) ? g.rollZero.toFixed(2) : '—' }) : '');
 }
 function implGpsFixName(q) {
   return q === 4 ? tr('RTK fixed') : q === 5 ? tr('RTK float') : q === 2 ? tr('DGPS') : q === 1 ? tr('GPS, no corrections') : tr('no fix');
@@ -228,13 +290,9 @@ function renderImplementGps(s) {
   const levelZero = document.getElementById('nio-impl-zero');
   levelZero.textContent = tr('Zero roll (on level ground)') + (Math.abs(g.rollZero) > 0.005 ? ' · ' + num(g.rollZero, 1) + '°' : '');
   levelZero.classList.toggle('disabled', !iHoldControl || !!g.turnStep);
-  const turn = implGpsTurnTexts(g), turnBtn = document.getElementById('nio-impl-turn');
-  turnBtn.textContent = turn.button;
-  turnBtn.classList.toggle('disabled', !iHoldControl || g.turnStep === 1 || g.turnStep === 3);
-  const turnStop = document.getElementById('nio-impl-turnstop');
-  turnStop.hidden = !g.turnStep;
-  turnStop.classList.toggle('disabled', !iHoldControl);
-  document.getElementById('nio-impl-turnhint').textContent = turn.hint;
+  // the card's button: where it is, while it is under way
+  document.getElementById('nio-impl-turnhint').textContent = g.turnStep ? implGpsTurnTexts(g).button
+    : tr('No level ground: the card measures the roll one way and turned round on the same spot, and shows the turn as you make it.');
   const work = document.getElementById('nio-impl-work');
   if (document.activeElement !== work) work.checked = g.workUse !== 0;
   const ww = document.getElementById('nio-impl-workwarn');

@@ -111,3 +111,26 @@ body.fx-off-cameraPad [data-fx="cameraPad"] { display: none !important; }
 .bb-name { flex: 1; font-size: 13px; font-weight: 700; color: var(--text-2); }
 .bb-off { color: #f59e0b; }
 body:not(.fx-off-barButtons) #bb-off { display: none; }
+
+/* The implement's roll zero by turning round (#rollturn, renderRollTurn in js/network.js; fork only): the checks with a
+   mark, the turn in big figures, a bar from 20° left to 20° right of turned round with the 5° either side that is taken
+   in green, and the pin where the implement points now. */
+.rt-panel { width: 360px; overflow-y: auto; box-sizing: border-box; }
+.rt-step { margin-top: 8px; color: var(--text); font: 700 13px system-ui, sans-serif; }
+.rt-checks { margin-top: 4px; }
+.rt-check { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; font: 500 12px system-ui, sans-serif; color: var(--text); }
+.rt-check:empty { display: none; }
+.rt-check::before { width: 14px; flex: none; text-align: center; font-weight: 700; }
+.rt-check.rt-ok::before { content: '✓'; color: #22c55e; }
+.rt-check.rt-bad::before { content: '✗'; color: #ef4444; }
+.rt-turnbox { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.rt-turned { font: 700 24px system-ui, sans-serif; text-align: center; }
+.rt-turned.rt-ok { color: #22c55e; }
+.rt-turned.rt-bad { color: #ef4444; }
+.rt-bar { position: relative; height: 18px; margin: 8px 6px 2px; border-radius: 4px; background: var(--border); }
+.rt-zone { position: absolute; left: 37.5%; width: 25%; top: 0; bottom: 0; background: rgba(34,197,94,0.35); }
+.rt-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text-muted); }
+.rt-pin { position: absolute; left: 50%; top: -4px; width: 6px; height: 26px; margin-left: -3px; border-radius: 3px;
+  background: #22c55e; box-shadow: 0 0 0 1px var(--panel); }
+.rt-pin.rt-bad { background: #ef4444; }
+.rt-scale { display: flex; justify-content: space-between; margin: 0 2px 4px; color: var(--text-muted); font: 400 10px system-ui, sans-serif; }
