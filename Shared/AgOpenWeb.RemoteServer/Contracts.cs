@@ -219,7 +219,8 @@ public record TickDto(
 
 /// <summary>Where a trailed implement really is, from a GPS on it (fork only, <c>ImplementGpsService</c>), against
 /// the model's working centre and heading: the client draws it from the model's implement as drawn, so it moves with it.</summary>
-/// <param name="Ready">1 from the tractor's fix of the same instant, 2 from the nearest one (the times did not match).</param>
+/// <param name="Ready">1 from the tractor's fix of the same instant with the implement's receiver RTK fixed; 2, drawn pale,
+/// from the nearest one (the times did not match) or with the implement's receiver on RTK float.</param>
 /// <param name="AcrossM">Its working centre, + right of the model's (m).</param>
 /// <param name="AlongM">... + ahead of it.</param>
 /// <param name="HeadingDiffDeg">Its heading less the model's.</param>

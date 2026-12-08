@@ -62,6 +62,11 @@ public sealed record ImplementGpsView(
     double TurnSecondsLeft = 0, RollTurnChecks TurnChecks = RollTurnChecks.None, double TurnOffRoundDeg = double.NaN,
     double TurnApartAcrossM = double.NaN, double TurnApartAlongM = double.NaN, bool SectionsSet = false)
 {
+    /// <summary>How sure the map is of the pose, as the Tick's <c>ImplementPose</c> says it: 0 with no pose (none heard,
+    /// or with no RTK: <see cref="ImplementGpsNoPose.NotRtk"/>); 1 (drawn solid) from the tractor's fix of the same
+    /// instant with the implement's receiver RTK fixed; 2 (drawn pale) from the nearest tractor fix, or on RTK float.</summary>
+    public int PoseReady => !HasPose ? 0 : Paired && FixQuality == 4 ? 1 : 2;
+
     public static readonly ImplementGpsView Off = new(false, false, null, null, null, false, 0, 0, 0, double.NaN, false,
         0, double.NaN, double.NaN, double.NaN, false, 0, 0, 0, double.NaN, 0, 0, null, 0, 0, null, 0, 0, 0, false, 0, 0, false);
 }
@@ -129,7 +134,8 @@ public sealed class ImplementGpsService : IDisposable
     private volatile ImplementGpsView _view = ImplementGpsView.Off;
 
     private LocalPlane? _plane;                 // the field's, as the view model last pushed it
-    private ImplementGpsSample? _last;
+    private ImplementGpsSample? _last;          // the sample shown: the newest by its receiver's time (ReceiverTimeOrder)
+    private readonly ReceiverTimeOrder _shown = new();   // the receiver time of the fix shown, and when it was taken
     private long _lastFixMs, _lastPoseMs;
     private int _rateCount;
     private long _rateFromMs;
@@ -190,7 +196,7 @@ public sealed class ImplementGpsService : IDisposable
     // that fix's receiver time (ms of the day; -1 none yet): an older one drained after it (a copy come late by a second
     // link) does not give its reason (Sourcery on fork #654)
     private ImplementSectionsWhy _sectionsWhy = ImplementSectionsWhy.None;
-    private long _sectionsWhyMs = -1;
+    private readonly ReceiverTimeOrder _sectionsWhyOrder = new();
     // a fix of the implement's looked at since the last step, the newest receiver time among them (ms of the day; -1
     // none) and whether one had no time at all; the newest time heard; and none for 2 s of the tractor receiver's time
     // (the reason "not heard", by the receivers' own time, as the rest of the rule is)
@@ -428,6 +434,7 @@ public sealed class ImplementGpsService : IDisposable
             _tracker.Clear();
             _last = null;
             _why = null;
+            _shown.Clear();
             _lastFixMs = 0; _lastPoseMs = 0; _liveFixMs = 0;
             _rateFromMs = now; _rateCount = 0; _rateHz = 0;
             _turnFromNumber = 0;   // its numbers start again from 1, every one heard after any press
@@ -461,6 +468,7 @@ public sealed class ImplementGpsService : IDisposable
         _tracker.Clear();
         _last = null;
         _why = null;
+        _shown.Clear();
         _lastFixMs = 0; _lastPoseMs = 0; _liveFixMs = 0;
         // The line is not put back at once: with AutoSteer on that would move the line steered by up to 20 cm in one
         // fix. With nothing more measured and the option off it eases back to its pass at 2 cm a metre as the tractor
@@ -752,8 +760,9 @@ public sealed class ImplementGpsService : IDisposable
     /// first of its tests that fails, for Network IO and the log (Sourcery on fork #654: one sentence was given for
     /// every cause).</summary>
     internal static ImplementSectionsWhy SectionsRefusal(in ImplementGpsSample s) =>
-        s.Pose is null ? ImplementSectionsWhy.NoPose
-        : s.Fix.FixQuality != 4 || s.Tractor.FixQuality != 4 ? ImplementSectionsWhy.NotRtkFixed
+        // a fix with no RTK has no pose either: said as what it is
+        s.Pose is null && s.NoPose != ImplementGpsNoPose.NotRtk ? ImplementSectionsWhy.NoPose
+        : s.Pose is null || s.Fix.FixQuality != 4 || s.Tractor.FixQuality != 4 ? ImplementSectionsWhy.NotRtkFixed
         : s.Tractor.OldCorrections || Math.Abs(s.Tractor.RtkHoldM) > 0.005 ? ImplementSectionsWhy.TractorFixNotUsed
         : !s.Paired ? ImplementSectionsWhy.NotRecent
         : ImplementSectionsWhy.None;
@@ -763,7 +772,7 @@ public sealed class ImplementGpsService : IDisposable
     // Nothing with a tool that is not trailed, whatever the drain solved: such a measure is no measure of the turn
     // about a pin, and taken, a profile made trailed again in place had it followed (Sourcery on fork #654; the drain
     // makes no pose for one, so this only states it here).
-    private void TakeSectionHeadings()
+    private void TakeSectionHeadings(long now)
     {
         if (!SectionsOn()) return;
         foreach (var s in _samples)
@@ -785,28 +794,15 @@ public sealed class ImplementGpsService : IDisposable
                     why = Math.Abs(diff) > ImplementSectionPlacement.MaxDiffDeg ? ImplementSectionsWhy.PastLimit
                         : ImplementSectionsWhy.NotRecent;   // no receiver time, or a copy come too late
             }
-            if (DecidesWhy(cs)) _sectionsWhy = why;   // the newest decides
+            if (DecidesWhy(cs, now)) _sectionsWhy = why;   // the newest decides
         }
     }
 
     /// <summary>The fix of the implement's heard at <paramref name="cs"/> (its receiver's time, centiseconds of the day;
-    /// below 0 none) gives the reason Network IO and the log say: one with no time (heard now), the first, one at the
-    /// time of the fix that gave the last reason or after it, or one more than <see cref="NotHeardMs"/> before it (the
-    /// receiver's clock set back, as the time heard gives way to it). Not an older one drained after it, in the same
-    /// drain or a later one: a copy come late by a second link gave its reason for the newest position (Sourcery on
-    /// fork #654).</summary>
-    private bool DecidesWhy(int cs)
-    {
-        if (cs < 0) return true;
-        long ms = cs * 10L;
-        if (_sectionsWhyMs >= 0)
-        {
-            long since = ImplementSectionPlacement.DayClockSince(ms, _sectionsWhyMs);
-            if (since < 0 && since >= -NotHeardMs) return false;
-        }
-        _sectionsWhyMs = ms;
-        return true;
-    }
+    /// below 0 none) gives the reason Network IO and the log say: by <see cref="ReceiverTimeOrder"/>, one that is not older
+    /// than the fix that gave the last reason. Not an older one drained after it, in the same drain or a later one: a copy
+    /// come late by a second link gave its reason for the newest position (Sourcery on fork #654).</summary>
+    private bool DecidesWhy(int cs, long now) => _sectionsWhyOrder.Take(cs, now) != FixOrder.Older;
 
     /// <summary>Once per tractor fix (with the listener off too, so a turn eases back to the model's as the tractor
     /// drives): the heading the sections are given moves towards the one measured, or back to the model's, and is handed
@@ -927,7 +923,7 @@ public sealed class ImplementGpsService : IDisposable
     private void ForgetSectionsWhy()
     {
         _sectionsWhy = ImplementSectionsWhy.None;
-        _sectionsWhyMs = -1;
+        _sectionsWhyOrder.Clear();
         _sectionsSawFix = false;
         _sectionsSawMs = -1;
         _sectionsSawUntimed = false;
@@ -1022,7 +1018,13 @@ public sealed class ImplementGpsService : IDisposable
         bool activeLow = _configStore.Tool.IsWorkSwitchActiveLow;
         foreach (var s in _samples)
         {
-            if (s.Tractor.LineKey is { } on && SlipTrusted(s, activeLow))
+            // every fix is written; the newest is shown, with its reason when it has no pose, and measures the slip
+            var order = _shown.Take(s.Fix.TimeCentiseconds, now);
+            bool newest = order != FixOrder.Older;
+            // only a new instant is a slip measure: an older one drained after it, or a second of the same instant (a copy
+            // by a second link, a receiver that writes its time to the whole second), was counted again in the step's
+            // mean (Sourcery on fork #655)
+            if (order == FixOrder.Newer && s.Tractor.LineKey is { } on && SlipTrusted(s, activeLow))
             {
                 // the slips of one pass only, the newest pass's (the fixes come in the order they were made)
                 if (!Equals(on, _slipPass)) { _slipSum = 0; _slipCount = 0; _slipPass = on; }
@@ -1032,13 +1034,66 @@ public sealed class ImplementGpsService : IDisposable
             string row = ImplementGpsLog.Row(utc, s, fitting, _lineShift.WouldM, _lineShift.ShiftM);
             log?.Add(utc, row);
             _recent.Add(now, row);
-            _last = s;
-            if (s.Pose != null) _lastPoseMs = now;
+            if (newest)
+            {
+                _last = s;
+                _why = s.Pose != null ? null : ImplementGpsLog.NoPoseName(s.NoPose);
+                if (s.Pose != null) _lastPoseMs = now;
+            }
         }
-        TakeSectionHeadings();
-        var last = _samples[^1];
-        _why = last.Pose != null ? null : ImplementGpsLog.NoPoseName(last.NoPose);
+        TakeSectionHeadings(now);
         if (!flush) PublishView(now);
+    }
+
+    /// <summary>Where a fix of the implement's stands among those drained before it, by its receiver's time.</summary>
+    private enum FixOrder
+    {
+        /// <summary>Older than the newest taken: a fix that came late. Written, never shown.</summary>
+        Older,
+        /// <summary>Of the newest taken's instant: shown, but no new measure (a copy by a second link, a receiver that
+        /// writes its time to the whole second).</summary>
+        SameInstant,
+        /// <summary>Newer, the first, or the first since nothing newer was taken for <see cref="NotHeardMs"/>.</summary>
+        Newer,
+        /// <summary>With no receiver time: shown as heard now; nothing is measured from it (it pairs with no tractor
+        /// fix of its instant), and it moves no order.</summary>
+        Untimed,
+    }
+
+    /// <summary>The newest receiver time taken among the implement's fixes as they are drained (host loop), and when it
+    /// was taken (the monotonic clock). The fix shown on the map and in Network IO, its reason and the slip are the newest
+    /// one's. Not an older one drained after it: a fix that comes late (a copy by a second link, up to 1.7 s late, is not
+    /// the same fix again unless it is the last one heard) drew the implement where it was a moment ago, and one with no
+    /// RTK hid the newer pose. An older one is older however far back it is while the newest was taken within the last
+    /// <see cref="NotHeardMs"/>: taken as the receiver's clock set back when 2 s older, a copy come later than that drew
+    /// the implement where it was and was measured as a slip (Sourcery on fork #655). Once nothing newer has been taken
+    /// for that long (the receiver's clock set back, another board followed after the first went silent 5 s, the host
+    /// loop held up), the next one is taken whatever its time. The day's end is taken across. A fix with no time leaves
+    /// the order as it is, so a copy that comes late after it is still older. The sections have their own rule
+    /// (<see cref="ImplementSectionFollower"/>: each instant taken once, none more than a second older than the newest
+    /// measure).</summary>
+    private sealed class ReceiverTimeOrder
+    {
+        private long _ms = -1, _takenMs;
+
+        public void Clear() => _ms = -1;
+
+        /// <param name="cs">The fix's receiver time, centiseconds of the day; below 0 none.</param>
+        /// <param name="now">The monotonic clock (<see cref="Environment.TickCount64"/>).</param>
+        public FixOrder Take(int cs, long now)
+        {
+            if (cs < 0) return FixOrder.Untimed;
+            long ms = cs * 10L;
+            if (_ms >= 0 && now - _takenMs <= NotHeardMs)
+            {
+                long since = ImplementSectionPlacement.DayClockSince(ms, _ms);
+                if (since < 0) return FixOrder.Older;
+                if (since == 0) return FixOrder.SameInstant;
+            }
+            _ms = ms;
+            _takenMs = now;
+            return FixOrder.Newer;
+        }
     }
 
     /// <summary>Network IO › Implement GPS › <i>Zero by turning round</i> (<c>implGps.rollZeroTurn|start</c>,

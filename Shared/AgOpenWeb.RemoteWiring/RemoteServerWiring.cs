@@ -1352,7 +1352,7 @@ public static partial class RemoteServerWiring
                         var v = implementGps.View;
                         if (!v.Enabled || !v.HasPose || v.SampleMs == 0) return null;
                         double age = (System.Environment.TickCount64 - v.SampleMs) / 1000.0;
-                        return new AgOpenWeb.RemoteServer.ImplementPoseDto(v.Paired ? 1 : 2, v.AcrossM, v.AlongM,
+                        return new AgOpenWeb.RemoteServer.ImplementPoseDto(v.PoseReady, v.AcrossM, v.AlongM,
                             v.HeadingDiffDeg, v.AntennaAcrossM, v.AntennaAlongM, age);
                     };
                     // the drill's roll on the roll gauge while its GPS is heard (a fix in the last 2 s), pose or not

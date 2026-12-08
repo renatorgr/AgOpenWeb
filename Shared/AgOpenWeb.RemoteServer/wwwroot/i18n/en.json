@@ -1528,6 +1528,7 @@
   "The implement drawn as a picture in its colour, the painted area with the texture of the work, the vehicle in its maker's colour, dual and rolling wheels, and brake lights. The green path of a U-turn and of the way onto a pass is drawn where a front or a trailed implement goes. A reversible plough and a centre-pivot mower paint the side where they work each pass.": "The implement drawn as a picture in its colour, the painted area with the texture of the work, the vehicle in its maker's colour, dual and rolling wheels, and brake lights. The green path of a U-turn and of the way onto a pass is drawn where a front or a trailed implement goes. A reversible plough and a centre-pivot mower paint the side where they work each pass.",
   "The implement's GPS is not heard": "The implement's GPS is not heard",
   "The implement's receiver has no fix": "The implement's receiver has no fix",
+  "The implement's receiver has no RTK (its corrections are not arriving): not drawn, its place is metres out": "The implement's receiver has no RTK (its corrections are not arriving): not drawn, its place is metres out",
   "The implement's screens were refused.": "The implement's screens were refused.",
   "The line is joined as anywhere else: a front implement can swing over the fence as the tractor straightens onto the line.": "The line is joined as anywhere else: a front implement can swing over the fence as the tractor straightens onto the line.",
   "The main service answers again.": "The main service answers again.",

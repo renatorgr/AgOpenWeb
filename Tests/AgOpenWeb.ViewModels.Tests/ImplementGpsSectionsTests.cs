@@ -162,6 +162,7 @@ public class ImplementGpsSectionsTests
 
     [TestCase(5, 4, TestName = "The_implements_receiver_not_RTK_fixed_gives_the_sections_back_to_the_model")]
     [TestCase(4, 5, TestName = "The_tractors_receiver_not_RTK_fixed_gives_the_sections_back_to_the_model")]
+    [TestCase(1, 4, TestName = "The_implements_receiver_on_plain_GPS_gives_the_sections_back_to_the_model_and_says_so")]
     public void A_receiver_not_RTK_fixed_gives_the_sections_back_to_the_model(int boardQuality, int tractorQuality)
     {
         for (int t = 0; t < 50; t++) Drive(t, slipM: -0.08);
@@ -176,6 +177,118 @@ public class ImplementGpsSectionsTests
         Assert.That(TurnDeg, Is.GreaterThan(0), "eased back, not dropped");
         for (int t = 62; t < 70; t++) Drive(t, slipM: -0.08, boardQuality, tractorQuality);
         Assert.That(TurnDeg, Is.EqualTo(0), "back on the model");
+    }
+
+    // Couto da Ribeira, 8 Dec 2026: the NTRIP link down after a restart, the board on plain GPS (quality 1) for six
+    // minutes, and the map drew the drill 1.5 m beside the model and turned 36°.
+    // heard now (the other tests stamp the board's fixes long ago, so Network IO reads it as silent)
+    private void DriveNow(int tenths, double slipM, int boardQuality)
+    {
+        double n = tenths * 0.2;
+        TractorFix(tenths, n, 2);
+        HearTheBoard(tenths, n - 2 - Behind, slipM, boardQuality, Environment.TickCount64);
+        _service.StatusTick();
+    }
+
+    [Test]
+    public void The_implement_is_drawn_only_with_RTK_and_pale_on_RTK_float()
+    {
+        for (int t = 0; t < 10; t++) DriveNow(t, -0.02, 4);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.HasPose, Is.True);
+            Assert.That(_service.View.PoseReady, Is.EqualTo(1), "RTK fixed and paired: solid");
+        });
+
+        DriveNow(10, -0.02, 5);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.HasPose, Is.True, "RTK float is still drawn");
+            Assert.That(_service.View.PoseReady, Is.EqualTo(2), "pale");
+        });
+
+        DriveNow(11, -1.5, 1);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.Heard, Is.True);
+            Assert.That(_service.View.HasPose, Is.False, "plain GPS: not drawn, at once");
+            Assert.That(_service.View.PoseReady, Is.EqualTo(0), "no pose is ready to be drawn, solid or pale");
+            Assert.That(_service.View.Why, Is.EqualTo("not_rtk"), "Network IO says why");
+            Assert.That(_service.View.FixQuality, Is.EqualTo(1));
+            // and the service wrote it, with its quality and why it made no pose (Sourcery on fork #655)
+            Assert.That(LastRow("impl_fix"), Is.EqualTo("1"));
+            Assert.That(LastRow("no_pose"), Is.EqualTo("not_rtk"));
+            Assert.That(LastRow("across_cm"), Is.Empty);
+        });
+
+        for (int t = 12; t < 15; t++) DriveNow(t, -0.02, 4);
+        Assert.That(_service.View.HasPose, Is.True, "drawn again as soon as RTK is back");
+    }
+
+    // Sourcery on fork #655: a fix that comes after a newer one (a copy by a second link, up to 1.7 s late, which the
+    // receiver takes again unless it is the last one heard) is written to the day's file, but the newest is what is shown.
+    [Test]
+    public void A_fix_that_comes_after_a_newer_one_is_written_but_not_shown()
+    {
+        for (int t = 0; t <= 10; t++) DriveNow(t, -0.02, 4);
+        double across = _service.View.AcrossM;
+        int rows = Rows();
+
+        // an older fix of the board's, with no RTK, drained after the newest
+        HearTheBoard(9, 9 * 0.2 - 2 - Behind, -1.5, 1, Environment.TickCount64);
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Rows(), Is.EqualTo(rows + 1), "written");
+            Assert.That(_service.View.HasPose, Is.True, "the newer pose still drawn");
+            Assert.That(_service.View.Why, Is.Null, "and no reason of the older fix's");
+            Assert.That(_service.View.AcrossM, Is.EqualTo(across).Within(1e-9));
+        });
+
+        // an older fix with RTK, 1.5 m aside: not drawn either, where the implement was a moment ago
+        HearTheBoard(8, 8 * 0.2 - 2 - Behind, -1.5, 4, Environment.TickCount64);
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Rows(), Is.EqualTo(rows + 2), "written");
+            Assert.That(_service.View.AcrossM, Is.EqualTo(across).Within(1e-9), "the newest is shown");
+        });
+
+        DriveNow(11, -0.02, 1);
+        Assert.That(_service.View.Why, Is.EqualTo("not_rtk"), "a newer fix with no RTK is shown, and says why");
+    }
+
+    private int Rows() => (_service.RecentCsv() ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).Length;
+
+    private string LastRow(string column)
+    {
+        var lines = (_service.RecentCsv() ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        string[] cols = lines[0].TrimEnd('\r').Split(','), vals = lines[^1].TrimEnd('\r').Split(',');
+        return vals[Array.IndexOf(cols, column)];
+    }
+
+    // Sourcery on fork #655: a fix more than 2 s older than the one shown is a copy come very late while the one shown is
+    // fresh, not the receiver's clock set back; once nothing newer has come for 2 s (a clock set back, another board
+    // followed after the first went silent), the next one is shown whatever its time.
+    [Test]
+    public void A_fix_far_older_than_the_one_shown_is_shown_only_once_that_one_is_2_s_old()
+    {
+        for (int t = 40; t <= 60; t++) DriveNow(t, -0.02, 4);
+        double across = _service.View.AcrossM;
+        Assume.That(_service.View.HasPose, Is.True);
+
+        HearTheBoard(15, 15 * 0.2 - 2 - Behind, -0.5, 4, Environment.TickCount64);   // 4.5 s older
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.Why, Is.Null, "not shown: no reason of its own");
+            Assert.That(_service.View.AcrossM, Is.EqualTo(across).Within(1e-9), "the newest still shown");
+        });
+
+        System.Threading.Thread.Sleep(2100);
+        HearTheBoard(16, 16 * 0.2 - 2 - Behind, -0.5, 4, Environment.TickCount64);
+        _service.StatusTick();
+        Assert.That(_service.View.Why, Is.EqualTo("tractor_fix_missing"), "shown, and says why it has no pose (no tractor fix of its time)");
     }
 
     [Test]

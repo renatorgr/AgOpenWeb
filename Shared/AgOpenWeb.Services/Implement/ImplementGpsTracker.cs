@@ -54,6 +54,10 @@ public enum ImplementGpsNoPose
     NotTrailed,
     /// <summary>The antenna is on the pin: no direction.</summary>
     AntennaOnPin,
+    /// <summary>The implement's receiver has a fix but no RTK (plain GPS or DGPS): its place is metres out, so the
+    /// implement is not drawn there. A receiver that lost its corrections (an NTRIP link down) sends quality 1, and the
+    /// map drew a tester's drill 1.5 m beside the model and turned 36° (Couto da Ribeira, 8 Dec 2026).</summary>
+    NotRtk,
 }
 
 /// <summary>How the implement's GPS is fitted: the implement's own measures (Network IO) and the model's.</summary>
@@ -205,8 +209,16 @@ public sealed class ImplementGpsTracker
         }
     }
 
+    /// <summary>A fix quality whose place is good enough to draw the implement by: RTK fixed (4) or RTK float (5).</summary>
+    public static bool HasRtk(int fixQuality) => fixQuality == 4 || fixQuality == 5;
+
     /// <summary>The implement's pose from one fix and the tractor's of that instant, or why it has none
     /// (<paramref name="noPose"/>: a reason the pairing already knows). Public for tests.</summary>
+    /// <remarks>One reason is given, the first of: the receiver with no fix (<see cref="ImplementGpsNoPose.NoFix"/>), the
+    /// tool (<see cref="ImplementGpsNoPose.NotTrailed"/>: a setting that never changes by itself), the receiver with no RTK
+    /// (<see cref="ImplementGpsNoPose.NotRtk"/>), the tractor (the pairing's reason) or the field
+    /// (<see cref="ImplementGpsNoPose.NoPlane"/>), the geometry (<see cref="ImplementGpsNoPose.AntennaOnPin"/>). The
+    /// file's row keeps the fix quality and the tractor's fix beside it whatever the reason (Sourcery on fork #655).</remarks>
     public static ImplementGpsSample Solve(in ImplementGpsFix fix, in TractorEpoch t, bool paired, int diffCs,
         ImplementGpsFitting fitting, Func<double, double, (double E, double N)?> toPlane,
         ImplementGpsNoPose noPose = ImplementGpsNoPose.None)
@@ -216,16 +228,23 @@ public sealed class ImplementGpsTracker
         if (fix.FixQuality <= 0)
             return new ImplementGpsSample(fix, t, paired, diffCs, double.NaN, double.NaN, rollUsed, null, ImplementGpsNoPose.NoFix);
         var p = toPlane(fix.Latitude, fix.Longitude);
-        if (p is not { } plane)
-            return new ImplementGpsSample(fix, t, paired, diffCs, double.NaN, double.NaN, rollUsed, null,
-                noPose != ImplementGpsNoPose.None ? noPose : ImplementGpsNoPose.NoPlane);
         // the Offset Fix moves the whole map, so the implement too. The RTK hold is NOT added: it takes out the step
         // the tractor's own receiver made, and the implement's receiver made none of it.
-        double ae = plane.E + t.DriftE, an = plane.N + t.DriftN;
-        if (noPose != ImplementGpsNoPose.None)
-            return new ImplementGpsSample(fix, t, paired, diffCs, ae, an, rollUsed, null, noPose);
+        double ae = double.NaN, an = double.NaN;
+        if (p is { } plane) { ae = plane.E + t.DriftE; an = plane.N + t.DriftN; }
+        // the setting that never changes by itself first
         if (!fitting.Trailed)
             return new ImplementGpsSample(fix, t, paired, diffCs, ae, an, rollUsed, null, ImplementGpsNoPose.NotTrailed);
+        // only RTK places the antenna within centimetres: fixed (4) or float (5, drawn pale by the page). Plain GPS and DGPS
+        // are metres out, and the pose turns about the pin, so a metre aside is tens of degrees (the file keeps the raw
+        // fix). Said before what the field and the tractor lack: a reason of theirs hid it (Sourcery on fork #655)
+        if (!HasRtk(fix.FixQuality))
+            return new ImplementGpsSample(fix, t, paired, diffCs, ae, an, rollUsed, null, ImplementGpsNoPose.NotRtk);
+        if (p is null)
+            return new ImplementGpsSample(fix, t, paired, diffCs, ae, an, rollUsed, null,
+                noPose != ImplementGpsNoPose.None ? noPose : ImplementGpsNoPose.NoPlane);
+        if (noPose != ImplementGpsNoPose.None)
+            return new ImplementGpsSample(fix, t, paired, diffCs, ae, an, rollUsed, null, noPose);
         var pose = ImplementGpsGeometry.Solve(ae, an, rollUsed, fix.Heading, t.PinE, t.PinN, fitting.BehindPin,
             fitting.AntennaHeight, fitting.AntennaRight, t.ModelWorkE, t.ModelWorkN, t.ModelHeadingRad);
         return new ImplementGpsSample(fix, t, paired, diffCs, ae, an, rollUsed, pose,

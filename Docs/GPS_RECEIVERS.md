@@ -158,8 +158,9 @@ what the implement's GPS sent (`impl_*`: time, fix, position, roll as sent and a
 tractor (`pin_*`, `pivot_*`, heading, speed, roll, steer angle, `xte_cm`, AutoSteer, the pass), whether the two fixes
 were of the same instant (`paired`, `time_diff_s`), the measures used, so it can be worked out again with others, the
 tractor's own fix (`tractor_fix`, and `tractor_rtk_hold_m`: how far its position was held when RTK was lost) and, on a
-row with nothing worked out, why (`no_pose`: `no_fix`, `no_tractor_fix`, `tractor_fix_missing`, `no_plane`,
-`not_trailing`, `antenna_on_pin`). Every position heard gets a row; one that could not be written is counted, and
+row with nothing worked out, why (`no_pose`: `no_fix`, `not_rtk`, `no_tractor_fix`, `tractor_fix_missing`, `no_plane`,
+`not_trailing`, `antenna_on_pin`). The implement is worked out and drawn only with its receiver on RTK (fixed, or float
+drawn pale): plain GPS or DGPS is metres out, and its row says `not_rtk`. Every position heard gets a row; one that could not be written is counted, and
 Network IO shows the count. It grows by about 10 MB an hour while the implement's GPS sends, and the app never deletes
 these files: turn the setting off when the measuring is done, and delete the old ones by hand. A day's file stops at
 512 MB (two days without a stop), and Network IO says so.
