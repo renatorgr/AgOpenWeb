@@ -1076,10 +1076,9 @@
         <button id="nio-impl-zero" class="cfg-act rn-gated">Zero roll (on level ground)</button>
       </div>
       <div class="nio-btnrow">
-        <button id="nio-impl-turn" class="cfg-act rn-gated">Zero by turning round</button>
-        <button id="nio-impl-turnstop" class="cfg-act rn-gated" hidden>Cancel</button>
+        <button id="nio-impl-turn" class="cfg-act">Zero by turning round…</button>
       </div>
-      <div class="sa-hint" id="nio-impl-turnhint">No level ground: lift the implement, stand still and mark where its wheels are, then press. Turn round, put its wheels on the same marks, stand still and press again. The roll is averaged 10 s each way (RTK fixed) and the zero is the mean of the two ways.</div>
+      <div class="sa-hint" id="nio-impl-turnhint">No level ground: the card measures the roll one way and turned round on the same spot, and shows the turn as you make it.</div>
       <label class="nio-bcrow" title="A sensor on the implement (in work or lifted), wired to the WORK input of the implement's own board, takes the place of the tractor module's work switch.">
         <input type="checkbox" class="nio-chk" id="nio-impl-work" data-key="conn.implementGpsWorkSwitch">
         <span class="nio-mod">Its WORK input is the work switch</span>
@@ -1093,6 +1092,33 @@
       <div class="sa-hint">The slip is averaged over the last 10 m driven, only in work (its WORK input), with both receivers RTK fixed, on a pass. The line moves at most 2 cm a metre and goes back to its pass at each U-turn. Check the antenna's measures and Zero roll first.</div>
       <div class="sa-hint" id="nio-impl-shift"></div>
     </div>
+  </div>
+  <!-- The implement's roll zero by turning round (fork only): a sub-panel of Network IO, opened from Implement GPS, with no
+       scrim so the map shows while the implement is turned round. The checks every fix of a way must pass, then the turn
+       and the spot against the first way as they are made (renderRollTurn in js/network.js). Back reopens Network IO. -->
+  <div id="rollturn" class="ln-panel rt-panel">
+    <div class="ln-hdr"><button class="ln-x" id="rt-back" title="Back">←</button><span class="ln-hdr-title">Implement Roll Zero</span><button class="ln-x" id="rt-x" title="Close">✕</button></div>
+    <div class="rt-step" id="rt-step"></div>
+    <div class="rt-checks" id="rt-checks">
+      <div class="rt-check" id="rt-c1"></div>
+      <div class="rt-check" id="rt-c2"></div>
+      <div class="rt-check" id="rt-c3"></div>
+    </div>
+    <div class="rt-turnbox" id="rt-turnbox" hidden>
+      <div class="rt-turned" id="rt-turned"></div>
+      <div class="rt-bar" title="Turned round exactly in the middle; the green zone is 5° either side, the ends 20°">
+        <div class="rt-zone"></div><div class="rt-mid"></div><div class="rt-pin" id="rt-pin"></div>
+      </div>
+      <div class="rt-scale"><span>20° left</span><span>180°</span><span>20° right</span></div>
+      <div class="sa-hint" id="rt-side"></div>
+      <div class="rt-check" id="rt-spot"></div>
+    </div>
+    <div class="nio-btnrow">
+      <button id="rt-go" class="cfg-act rn-gated">Zero by turning round</button>
+      <button id="rt-cancel" class="cfg-act rn-gated" hidden>Cancel</button>
+    </div>
+    <div class="sa-hint" id="rt-hint"></div>
+    <div class="sa-hint" id="rt-zero"></div>
   </div>
   <!-- NTRIP Settings — chain sub-panel of Network IO, opened from its NTRIP line: the connection in
        detail (headline and advice, the checks, the RTCM messages), the mode, the options and the

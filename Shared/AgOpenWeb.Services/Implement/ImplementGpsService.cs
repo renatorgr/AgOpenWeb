@@ -41,6 +41,11 @@ namespace AgOpenWeb.Services.Implement;
 /// <param name="TurnStep">Where the roll zero by turning round is (<see cref="ImplementRollTurnZero"/>).</param>
 /// <param name="TurnFirstDeg">Its first way's roll as sent, once measured; NaN before.</param>
 /// <param name="TurnSecondsLeft">The seconds of the way being measured still to go; 0 with none.</param>
+/// <param name="TurnChecks">The calibration card's live checks of the last fix (<see cref="ImplementRollTurnZero.Checks"/>).</param>
+/// <param name="TurnOffRoundDeg">How far the implement's heading is now from the first way's turned round exactly (+ right);
+/// NaN before the first way is measured.</param>
+/// <param name="TurnApartAcrossM">Its centre line from the first way's now, across (+ right); NaN before.</param>
+/// <param name="TurnApartAlongM">And along (+ ahead); NaN before.</param>
 public sealed record ImplementGpsView(
     bool Enabled, bool Listening, string? Error, string? Sender, string? Sentence, bool Heard, double RateHz,
     int FixQuality, int Satellites, double AgeS, bool Paired, double TimeDiffS, double ReceiverHeadingDeg,
@@ -51,7 +56,8 @@ public sealed record ImplementGpsView(
     long FromOthers = 0, ImplementWorkInput WorkInput = ImplementWorkInput.Unknown,
     ImplementWorkUse WorkUse = ImplementWorkUse.Off, bool SteerOn = false, double LineShiftM = 0, double LineWouldM = 0,
     bool LineMeasuring = false, RollTurnStep TurnStep = RollTurnStep.Idle, double TurnFirstDeg = double.NaN,
-    double TurnSecondsLeft = 0)
+    double TurnSecondsLeft = 0, RollTurnChecks TurnChecks = RollTurnChecks.None, double TurnOffRoundDeg = double.NaN,
+    double TurnApartAcrossM = double.NaN, double TurnApartAlongM = double.NaN)
 {
     public static readonly ImplementGpsView Off = new(false, false, null, null, null, false, 0, 0, 0, double.NaN, false,
         0, double.NaN, double.NaN, double.NaN, false, 0, 0, 0, double.NaN, 0, 0, null, 0, 0, null, 0, 0, 0, false, 0, 0, false);
@@ -130,6 +136,9 @@ public sealed class ImplementGpsService : IDisposable
     private string? _bindError;
     private bool _workWasInWork;                // the work switch was "in work" by it at the last look
     private readonly ImplementRollTurnZero _turnZero = new();   // the roll zero by turning round, fed every fix heard
+    // the last fix heard and when (the calibration card's live checks: not the paired sample, which waits for the tractor)
+    private ImplementGpsFix _liveFix;
+    private long _liveFixMs;
     // What the roll zero by turning round is measured with, from its start: the board (the address followed when the
     // first way took its first fix), the vehicle and tool profiles in use (its calibration record goes to that vehicle),
     // the settings both ways are worked out with (Antenna right of centre, Invert roll) and the zero its end replaces:
@@ -333,7 +342,7 @@ public sealed class ImplementGpsService : IDisposable
             _tracker.Clear();
             _last = null;
             _why = null;
-            _lastFixMs = 0; _lastPoseMs = 0;
+            _lastFixMs = 0; _lastPoseMs = 0; _liveFixMs = 0;
             _rateFromMs = now; _rateCount = 0; _rateHz = 0;
             _turnFromNumber = 0;   // its numbers start again from 1, every one heard after any press
             if (open) _logger.LogInformation("[ImplementGps] Listening on UDP {Port}", ImplementGpsReceiver.Port);
@@ -363,7 +372,7 @@ public sealed class ImplementGpsService : IDisposable
         _tracker.Clear();
         _last = null;
         _why = null;
-        _lastFixMs = 0; _lastPoseMs = 0;
+        _lastFixMs = 0; _lastPoseMs = 0; _liveFixMs = 0;
         // The line is not put back at once: with AutoSteer on that would move the line steered by up to 20 cm in one
         // fix. With nothing more measured and the option off it eases back to its pass at 2 cm a metre as the tractor
         // drives (OnCycle steps it on until it is there), as switching the option off does.
@@ -571,6 +580,7 @@ public sealed class ImplementGpsService : IDisposable
         {
             _tracker.AddImplement(fix, arrived);
             _lastFixMs = arrived;
+            _liveFix = fix; _liveFixMs = arrived;
             _rateCount++;
             if (_turnZero.Step == RollTurnStep.Idle) continue;
             // Another board followed since the first way (the first silent for 5 s, the receiver's rule): two boards'
@@ -715,7 +725,7 @@ public sealed class ImplementGpsService : IDisposable
         switch (n.End)
         {
             case RollTurnEnd.FirstWayDone:
-                say = $"Roll zero by turning round: first way {F(n.First!.Value.RollDeg, 2)}° as sent. Turn the implement round, its wheels on the same marks, stand still and press again.";
+                say = $"Roll zero by turning round: first way {F(n.First!.Value.RollDeg, 2)}° as sent. Turn the implement round on the same spot (the card shows the turn and the spot), stand still and press again.";
                 _logger.LogInformation("[ImplementGps] {Say} ({N} fixes, sd {Sd}°, heading {H}°)", say, n.First.Value.Count,
                     F(n.First.Value.SdDeg, 3), F(n.First.Value.HeadingDeg, 1));
                 Notice?.Invoke(say);
@@ -881,6 +891,9 @@ public sealed class ImplementGpsService : IDisposable
         string? error = r.Error ?? log?.Error;
         var tool = _configStore.Tool;
         var workInput = WorkInputNow(now);
+        // the card's live checks: by the settings the run started with while it is under way, else those in force
+        double turnRight = _turnZero.Step == RollTurnStep.Idle ? c.ImplementGpsAntennaRight : _turnAntennaRight;
+        var checks = _turnZero.Checks(_liveFix, _liveFixMs != 0 && now - _liveFixMs < 2000, turnRight, out var live);
         _view = new ImplementGpsView(
             true, r.Error == null, error, r.Sender, r.LastType, heard, heard ? _rateHz : 0,
             fix.FixQuality, fix.Satellites, fix.Age, s?.Paired ?? false,
@@ -894,6 +907,7 @@ public sealed class ImplementGpsService : IDisposable
             r.Lost + _tracker.Lost + (log?.Dropped ?? 0), r.Repeated, r.OtherSenderAt(now), r.FromOthers,
             workInput, ImplementWorkSwitch.Use(c.ImplementGpsWorkSwitch, tool.IsWorkSwitchEnabled, workInput, tool.IsWorkSwitchActiveLow),
             c.ImplementGpsSteer, _lineShift.ShiftM, _lineShift.WouldM, _lineShift.Measuring,
-            _turnZero.Step, _turnZero.First?.RollDeg ?? double.NaN, _turnZero.SecondsLeft);
+            _turnZero.Step, _turnZero.First?.RollDeg ?? double.NaN, _turnZero.SecondsLeft,
+            checks, live?.OffRoundDeg ?? double.NaN, live?.AcrossM ?? double.NaN, live?.AlongM ?? double.NaN);
     }
 }

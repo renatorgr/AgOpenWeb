@@ -387,6 +387,13 @@ public record StatusDto(
 /// implement turned round, 3 measuring the second way (<c>RollTurnStep</c>). Sent in the frame's tail.</param>
 /// <param name="TurnFirstDeg">Its first way's roll as sent; NaN until measured. Sent in the frame's tail.</param>
 /// <param name="TurnSecondsLeft">The seconds of the way being measured still to go. Sent in the frame's tail.</param>
+/// <param name="TurnChecks">The calibration card's live checks of the last fix, bits (<c>RollTurnChecks</c>: 1 heard,
+/// 2 RTK fixed, 4 the antennas' heading, 8 standing still, 16 turned round, 32 on the first way's spot, 64 its roll read).
+/// Frame's tail.</param>
+/// <param name="TurnOffRoundDeg">How far its heading is now from the first way's turned round exactly (+ right); NaN
+/// before the first way. Frame's tail.</param>
+/// <param name="TurnApartAcrossM">Its centre line from the first way's now, across (+ right); NaN before. Frame's tail.</param>
+/// <param name="TurnApartAlongM">And along (+ ahead); NaN before. Frame's tail.</param>
 public record ImplementGpsDto(
     bool Listening, string Error, string Sender, string Sentence, bool Heard, double RateHz,
     int FixQuality, int Satellites, double AgeS, bool Paired, double TimeDiffS,
@@ -397,7 +404,9 @@ public record ImplementGpsDto(
     long Lost = 0, long Repeated = 0, string OtherSender = "", long FromOthers = 0,
     int WorkInput = 0, int WorkUse = 0,
     bool SteerOn = false, double LineShiftM = 0, double LineWouldM = 0, bool LineMeasuring = false,
-    int TurnStep = 0, double TurnFirstDeg = double.NaN, double TurnSecondsLeft = 0);
+    int TurnStep = 0, double TurnFirstDeg = double.NaN, double TurnSecondsLeft = 0,
+    int TurnChecks = 0, double TurnOffRoundDeg = double.NaN, double TurnApartAcrossM = double.NaN,
+    double TurnApartAlongM = double.NaN);
 
 /// <summary>Tuning on the line: <c>LineTuneStage</c> (0 Idle, 1 Waiting, 2 Measuring, 3 Result,
 /// 4 Accepted, 5 Stopped, 6 Failed), whether it tunes the Stanley gains (else Steer Response),

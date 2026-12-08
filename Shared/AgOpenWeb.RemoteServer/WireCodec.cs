@@ -1102,6 +1102,13 @@ public static class WireCodec
         w.Write((byte)(ig?.TurnStep ?? 0));
         w.Write((float)(ig?.TurnFirstDeg ?? double.NaN));
         w.Write((float)(ig?.TurnSecondsLeft ?? 0));
+        // u8, f32, f32, f32: its card's live checks (ImplementGpsDto.TurnChecks) and, once the first way is measured,
+        // how far the implement's heading is from the first way's turned round (+ right) and its centre line from the
+        // first way's across and along (0, NaN, NaN, NaN with Implement GPS off).
+        w.Write((byte)(ig?.TurnChecks ?? 0));
+        w.Write((float)(ig?.TurnOffRoundDeg ?? double.NaN));
+        w.Write((float)(ig?.TurnApartAcrossM ?? double.NaN));
+        w.Write((float)(ig?.TurnApartAlongM ?? double.NaN));
         return ms.ToArray();
     }
 

@@ -894,4 +894,51 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null, "nothing added after the history closed");
         });
     }
+
+    [Test]
+    public void The_view_carries_the_card_s_checks_and_once_turned_round_the_turn_and_the_spot()
+    {
+        // the calibration card shows them as they are made (a tester with no marks on the ground asked how he would know
+        // he was within 5°, 8 Dec 2026): on the last fix heard, not the paired one, which waits for the tractor's
+        const RollTurnChecks ready = RollTurnChecks.Heard | RollTurnChecks.RtkFixed | RollTurnChecks.RollRead | RollTurnChecks.DualHeading
+            | RollTurnChecks.Still;
+        long base1 = Environment.TickCount64;
+        Stand(base1, roll: 3.3, heading: 10, fixes: 20);
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.TurnChecks, Is.EqualTo(ready), "before anything is pressed");
+            Assert.That(_service.View.TurnOffRoundDeg, Is.NaN, "no first way to turn round from");
+        });
+
+        _service.RollZeroTurn("start");
+        Stand(base1 + 2_000, roll: 3.3, heading: 10);   // its first fix within 2 s of the press
+        _service.StatusTick();
+        Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.TurnRound));
+
+        Stand(base1 + 20_000, roll: -1.7, heading: 187, fixes: 5);
+        _service.StatusTick();
+        var turned = _service.View;
+        Stand(base1 + 21_000, roll: -1.7, heading: 197, fixes: 5);
+        _service.StatusTick();
+        var tooFar = _service.View;
+        Stand(base1 + 22_000, roll: 0, heading: 190, floatFrom: 0, fixes: 5);
+        _service.StatusTick();
+        var floating = _service.View;
+        _config.Connections.ImplementGpsEnabled = false;
+        _service.StatusTick();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(turned.TurnChecks, Is.EqualTo(ready | RollTurnChecks.TurnedRound | RollTurnChecks.SameSpot));
+            Assert.That(turned.TurnOffRoundDeg, Is.EqualTo(-3).Within(0.01), "3° left of turned round");
+            Assert.That(turned.TurnApartAcrossM, Is.EqualTo(0).Within(0.01));
+            Assert.That(turned.TurnApartAlongM, Is.EqualTo(0).Within(0.01));
+            Assert.That(tooFar.TurnChecks, Is.EqualTo(ready | RollTurnChecks.SameSpot));
+            Assert.That(tooFar.TurnOffRoundDeg, Is.EqualTo(7).Within(0.01));
+            Assert.That(floating.TurnChecks, Is.EqualTo(ready & ~RollTurnChecks.RtkFixed | RollTurnChecks.TurnedRound | RollTurnChecks.SameSpot));
+            Assert.That(_service.View.TurnChecks, Is.EqualTo(RollTurnChecks.None), "Implement GPS off");
+            Assert.That(_service.View.TurnOffRoundDeg, Is.NaN);
+        });
+    }
 }

@@ -1342,7 +1342,8 @@ public static partial class RemoteServerWiring
                             v.Lost, v.Repeated, v.OtherSender ?? "", v.FromOthers,
                             (int)v.WorkInput, (int)v.WorkUse,
                             v.SteerOn, v.LineShiftM, v.LineWouldM, v.LineMeasuring,
-                            (int)v.TurnStep, v.TurnFirstDeg, v.TurnSecondsLeft);
+                            (int)v.TurnStep, v.TurnFirstDeg, v.TurnSecondsLeft,
+                            (int)v.TurnChecks, v.TurnOffRoundDeg, v.TurnApartAcrossM, v.TurnApartAlongM);
                     };
                     server.ImplementPoseProvider = () =>
                     {

@@ -61,6 +61,47 @@ public readonly record struct RollTurnWay(double RollDeg, double SdDeg, int Coun
 public sealed record RollTurnNews(RollTurnEnd End, string? Why, RollTurnWay? First, RollTurnWay? Second,
     RollTurnWay? Partial, double ZeroDeg, double GroundDeg, double TurnDeg, double ApartAcrossM, double ApartAlongM);
 
+/// <summary>What the card shows live of the implement's last fix (<see cref="ImplementRollTurnZero.Checks"/>).</summary>
+[Flags]
+public enum RollTurnChecks : byte
+{
+    None = 0,
+    /// <summary>A fix in the last 2 s.</summary>
+    Heard = 1,
+    /// <summary>RTK fixed.</summary>
+    RtkFixed = 2,
+    /// <summary>With the antennas' heading.</summary>
+    DualHeading = 4,
+    /// <summary>Standing still: under <see cref="ImplementRollTurnZero.MaxSpeedKmh"/> and, while a way is measured, within
+    /// <see cref="ImplementRollTurnZero.MaxHeadingSpreadDeg"/> of its first fix's heading (both refuse it as
+    /// <see cref="ImplementRollTurnZero.Moved"/>).</summary>
+    Still = 8,
+    /// <summary>Turned round from the first way within the tolerance.</summary>
+    TurnedRound = 16,
+    /// <summary>On the first way's spot.</summary>
+    SameSpot = 32,
+    /// <summary>Its roll read (a number in the sentence): a fix without it is refused as
+    /// <see cref="ImplementRollTurnZero.NoRoll"/>, RTK fixed or not.</summary>
+    RollRead = 64,
+}
+
+/// <summary>Where the implement stands now against its first way, for the card while it is turned round
+/// (<see cref="ImplementRollTurnZero.Live"/>): the same sums the end makes with the second way's means.</summary>
+/// <param name="TurnDeg">How far it is turned from the first way's heading (0 to 180).</param>
+/// <param name="OffRoundDeg">How far its heading is from the first way's turned round exactly (-180 to 180, + clockwise:
+/// pointing right of it): what the card's bar shows.</param>
+/// <param name="AcrossM">Its centre line from the first way's, across the first way (+ right).</param>
+/// <param name="AlongM">The centre line's point at the antenna from the first way's, along it (+ ahead).</param>
+public readonly record struct RollTurnLive(double TurnDeg, double OffRoundDeg, double AcrossM, double AlongM)
+{
+    /// <summary>Turned round within <see cref="ImplementRollTurnZero.TurnToleranceDeg"/>.</summary>
+    public bool TurnedRound => Math.Abs(TurnDeg - 180) <= ImplementRollTurnZero.TurnToleranceDeg;
+    /// <summary>On the first way's spot: within <see cref="ImplementRollTurnZero.MaxApartAcrossM"/> across and
+    /// <see cref="ImplementRollTurnZero.MaxApartAlongM"/> along.</summary>
+    public bool SameSpot => Math.Abs(AcrossM) <= ImplementRollTurnZero.MaxApartAcrossM
+        && Math.Abs(AlongM) <= ImplementRollTurnZero.MaxApartAlongM;
+}
+
 /// <summary>
 /// A trailed implement's roll zero with no level ground (fork only; a tester's seed drill, 8 Dec 2026: no level place long
 /// enough for the tractor and the drill). The drill rolls on its own (a horizontal pin at the tractor's arms), so only the
@@ -115,6 +156,17 @@ public sealed class ImplementRollTurnZero
 
     private const double KnotsToKmh = 1.852;
     private const double EarthRadiusM = 6_371_000;
+
+    // What every fix of a way must be, as the card shows it live before and while it measures (Add refuses a way on the
+    // first fix that is not).
+    /// <summary>RTK fixed: a dual receiver's roll reads 0 without it.</summary>
+    public static bool IsRtkFixed(in ImplementGpsFix fix) => fix.FixQuality == 4;
+    /// <summary>With the antennas' heading (a dual receiver's <c>$PAOGI</c>): without it the turn and the spot can't be
+    /// checked.</summary>
+    public static bool HasDualHeading(in ImplementGpsFix fix) => fix.HasDualHeading && double.IsFinite(fix.Heading);
+    /// <summary>Standing still: under <see cref="MaxSpeedKmh"/>; a speed below 0, or no number, is not (Sourcery on
+    /// fork #651).</summary>
+    public static bool IsStill(in ImplementGpsFix fix) => fix.SpeedKnots >= 0 && fix.SpeedKnots * KnotsToKmh < MaxSpeedKmh;
 
     private long _fromMs, _firstAtMs = -1, _lastAtMs, _turnFromMs;
     private int _count;
@@ -194,11 +246,10 @@ public sealed class ImplementRollTurnZero
     {
         if (!Measuring || arrivedMs < _fromMs) return null;
         if (arrivedMs - Math.Max(_lastAtMs, _fromMs) > SilentMs) return Refuse(Silent);
-        if (fix.FixQuality != 4) return Refuse(NotRtk);
+        if (!IsRtkFixed(fix)) return Refuse(NotRtk);
         if (!double.IsFinite(fix.Roll)) return Refuse(NoRoll);
-        if (!fix.HasDualHeading || !double.IsFinite(fix.Heading)) return Refuse(NoHeading);
-        // a speed is never below 0: one that is (or is no number) is not read as standing still (Sourcery on fork #651)
-        if (!(fix.SpeedKnots >= 0 && fix.SpeedKnots * KnotsToKmh < MaxSpeedKmh)) return Refuse(Moved);
+        if (!HasDualHeading(fix)) return Refuse(NoHeading);
+        if (!IsStill(fix)) return Refuse(Moved);
         if (double.IsNaN(_headingFirst)) _headingFirst = fix.Heading;
         else if (Math.Abs(AngleDiff(fix.Heading, _headingFirst)) > MaxHeadingSpreadDeg) return Refuse(Moved);
         double h = fix.Heading * Math.PI / 180;
@@ -246,18 +297,10 @@ public sealed class ImplementRollTurnZero
         double zero = sign * (first.RollDeg + second.RollDeg) / 2;
         double ground = sign * (first.RollDeg - second.RollDeg) / 2;
         // every fix had a heading (Add), so each way has one; a number that is none is refused, never kept unchecked
-        double turn = Math.Abs(AngleDiff(second.HeadingDeg, first.HeadingDeg));
-        // each way's centre line: the antenna moved left by its place right of the centre, along its way's right
-        double h1 = first.HeadingDeg * Math.PI / 180, h2 = second.HeadingDeg * Math.PI / 180;
-        double latRad = first.Latitude * Math.PI / 180;
-        double dn = (second.Latitude - first.Latitude) * Math.PI / 180 * EarthRadiusM;
-        double de = WrapLongitude(second.Longitude - first.Longitude) * Math.PI / 180 * EarthRadiusM * Math.Cos(latRad);
-        double ce = de - antennaRightM * Math.Cos(h2) + antennaRightM * Math.Cos(h1);
-        double cn = dn + antennaRightM * Math.Sin(h2) - antennaRightM * Math.Sin(h1);
-        double across = ce * Math.Cos(h1) - cn * Math.Sin(h1);
-        double along = ce * Math.Sin(h1) + cn * Math.Cos(h1);
-        string? why = !(Math.Abs(turn - 180) <= TurnToleranceDeg) ? NotTurned
-            : !(Math.Abs(across) <= MaxApartAcrossM && Math.Abs(along) <= MaxApartAlongM) ? NotSamePlace
+        var (turn, across, along) = Apart(first, second.Latitude, second.Longitude, second.HeadingDeg, antennaRightM);
+        var where = new RollTurnLive(turn, AngleDiff(second.HeadingDeg, first.HeadingDeg + 180), across, along);   // the card's rule too
+        string? why = !where.TurnedRound ? NotTurned
+            : !where.SameSpot ? NotSamePlace
             : !(Math.Abs(zero) <= MaxZeroDeg) ? ZeroTooBig
             : null;
         var news = new RollTurnNews(why == null ? RollTurnEnd.Kept : RollTurnEnd.Refused, why, first, second, null,
@@ -267,6 +310,57 @@ public sealed class ImplementRollTurnZero
         Step = why is null or ZeroTooBig ? RollTurnStep.Idle : RollTurnStep.TurnRound;
         if (Step == RollTurnStep.Idle) First = null;
         return news;
+    }
+
+    /// <summary>Where the implement stands now against its first way, from <paramref name="fix"/>, for the card while it
+    /// is turned round (the end's own sums, with this fix in place of the second way's means); null before the first way
+    /// is measured, or with no place or no antennas' heading in the fix. <paramref name="antennaRightM"/> as for
+    /// <see cref="Add"/>.</summary>
+    public RollTurnLive? Live(in ImplementGpsFix fix, double antennaRightM)
+    {
+        if (First is not { } first || !HasDualHeading(fix) || !double.IsFinite(fix.Latitude) || !double.IsFinite(fix.Longitude))
+            return null;
+        var (turn, across, along) = Apart(first, fix.Latitude, fix.Longitude, fix.Heading, antennaRightM);
+        return new RollTurnLive(turn, AngleDiff(fix.Heading, first.HeadingDeg + 180), across, along);
+    }
+
+    /// <summary>What the card shows live of <paramref name="fix"/>, the implement's last (<paramref name="heard"/>: in the
+    /// last 2 s): the checks every fix of a way must pass and, once the first way is measured, whether it is turned round
+    /// on the same spot (<paramref name="live"/>, null before).</summary>
+    public RollTurnChecks Checks(in ImplementGpsFix fix, bool heard, double antennaRightM, out RollTurnLive? live)
+    {
+        live = null;
+        if (!heard) return RollTurnChecks.None;
+        var c = RollTurnChecks.Heard;
+        if (IsRtkFixed(fix)) c |= RollTurnChecks.RtkFixed;
+        if (double.IsFinite(fix.Roll)) c |= RollTurnChecks.RollRead;
+        if (HasDualHeading(fix)) c |= RollTurnChecks.DualHeading;
+        if (IsStill(fix) && !TurnedSinceTheWaysFirstFix(fix)) c |= RollTurnChecks.Still;
+        live = Live(fix, antennaRightM);
+        if (live is { TurnedRound: true }) c |= RollTurnChecks.TurnedRound;
+        if (live is { SameSpot: true }) c |= RollTurnChecks.SameSpot;
+        return c;
+    }
+
+    // A way being measured refuses a fix more than MaxHeadingSpreadDeg from its first fix's heading as moved (Add): the
+    // card's Still is red then too (Sourcery on fork #653).
+    private bool TurnedSinceTheWaysFirstFix(in ImplementGpsFix fix) =>
+        Measuring && !double.IsNaN(_headingFirst) && HasDualHeading(fix)
+        && Math.Abs(AngleDiff(fix.Heading, _headingFirst)) > MaxHeadingSpreadDeg;
+
+    // How far a place and heading are from the first way's: the turn (0 to 180) and the implement's centre line (the
+    // antenna moved left by its place right of the centre, along each way's right) across and along the first way.
+    private static (double Turn, double Across, double Along) Apart(RollTurnWay first, double lat, double lon,
+        double headingDeg, double antennaRightM)
+    {
+        double turn = Math.Abs(AngleDiff(headingDeg, first.HeadingDeg));
+        double h1 = first.HeadingDeg * Math.PI / 180, h2 = headingDeg * Math.PI / 180;
+        double latRad = first.Latitude * Math.PI / 180;
+        double dn = (lat - first.Latitude) * Math.PI / 180 * EarthRadiusM;
+        double de = WrapLongitude(lon - first.Longitude) * Math.PI / 180 * EarthRadiusM * Math.Cos(latRad);
+        double ce = de - antennaRightM * Math.Cos(h2) + antennaRightM * Math.Cos(h1);
+        double cn = dn + antennaRightM * Math.Sin(h2) - antennaRightM * Math.Sin(h1);
+        return (turn, ce * Math.Cos(h1) - cn * Math.Sin(h1), ce * Math.Sin(h1) + cn * Math.Cos(h1));
     }
 
     private RollTurnNews Refuse(string why)
