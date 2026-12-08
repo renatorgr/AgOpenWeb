@@ -10,6 +10,7 @@ using AgOpenWeb.Models.State;
 using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.AutoSteer;
 using AgOpenWeb.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 
 namespace AgOpenWeb.Services.Tests;
@@ -800,18 +801,97 @@ public class SmartWasCalibrationServiceTests
         Assert.That(_service.GetSnapshot().SampleCount, Is.EqualTo(MIN_SAMPLES));
     }
 
-    private static void Change(string what)
+    // Changes one part of the steering set-up; what it gives puts it back as it was.
+    private static Action Change(string what)
     {
         var store = ConfigurationStore.Instance;
+        var a = store.AutoSteer;
         switch (what)
         {
-            case "vehicle": store.ActiveVehicleProfileName = "Puma 180"; break;
-            case "tool": store.ActiveToolProfileName = "Barra pulverizador"; break;
-            case "wasOffset": store.AutoSteer.WasOffset += 50; break;
-            case "countsPerDegree": store.AutoSteer.CountsPerDegree += 10; break;
-            case "ackermann": store.AutoSteer.Ackermann -= 10; break;
-            case "invertWas": store.AutoSteer.InvertWas = !store.AutoSteer.InvertWas; break;
+            case "vehicle": { var was = store.ActiveVehicleProfileName; store.ActiveVehicleProfileName = "Puma 180"; return () => store.ActiveVehicleProfileName = was; }
+            case "tool": { var was = store.ActiveToolProfileName; store.ActiveToolProfileName = "Barra pulverizador"; return () => store.ActiveToolProfileName = was; }
+            case "wasOffset": { var was = a.WasOffset; a.WasOffset += 50; return () => a.WasOffset = was; }
+            case "countsPerDegree": { var was = a.CountsPerDegree; a.CountsPerDegree += 10; return () => a.CountsPerDegree = was; }
+            case "ackermann": { var was = a.Ackermann; a.Ackermann -= 10; return () => a.Ackermann = was; }
+            case "invertWas": { var was = a.InvertWas; a.InvertWas = !was; return () => a.InvertWas = was; }
             default: throw new ArgumentException(what);
+        }
+    }
+
+    // A set-up changed and put back between two fixes (a profile loaded and the one before loaded again, the WAS zero
+    // moved and back): the readings taken while it was changed are of another set-up, and every reading kept is let go
+    // with them (Sourcery on fork #657: compared at the fix alone, the two looked the same and they were kept). A
+    // reading is a look too: the screens are told at the first one after the change.
+    [TestCase("vehicle")]
+    [TestCase("tool")]
+    [TestCase("wasOffset")]
+    [TestCase("countsPerDegree")]
+    [TestCase("ackermann")]
+    [TestCase("invertWas")]
+    public void A_setup_changed_and_put_back_between_two_fixes_starts_again(string change)
+    {
+        var samples = DeterministicNormal(600, mean: -0.4, stdDev: 0.15, seed: 12);
+        FeedSamples(samples.Length, i => samples[i]);
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True);
+
+        var published = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, s) => published.Add(s);
+        var putBack = Change(change);
+        for (int i = 0; i < 3; i++) _service.AddSample(1.2, _speedMps, _xteMeters); // taken with the set-up changed
+        Assert.That(published, Has.Count.EqualTo(1), "told at the first reading after the change");
+        Assert.That(published[0].SampleCount, Is.EqualTo(0));
+        putBack();
+        Drive(Step);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.SampleCount, Is.EqualTo(0));
+        Assert.That(snap.HasValidCalibration, Is.False);
+
+        // Put back and Apply pressed before the next fix: nothing is applied either.
+        FeedSamples(samples.Length, i => samples[i]);
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True);
+        Change(change)();
+        Assert.That(_service.TakeForApply(out var taken), Is.False);
+        Assert.That(taken.HasValidCalibration, Is.False);
+    }
+
+    // A subscriber that throws (a screen's view model whose dispatcher refuses the post as the app closes) never reaches
+    // the GPS cycle, the PGN 253 receive thread or the host loop that published, and the other subscribers are still
+    // told; it is written to the log (Sourcery on fork #657).
+    [Test]
+    public void A_subscriber_that_throws_reaches_neither_the_thread_that_published_nor_the_others()
+    {
+        var log = new ListLogger();
+        _service = new SmartWasCalibrationService(_autoSteer, ConfigurationStore.Instance, _sections, _clock, log);
+        var told = new List<SmartWasSnapshot>();
+        _service.SnapshotChanged += (_, _) => throw new InvalidOperationException("dispatcher closed");
+        _service.SnapshotChanged += (_, s) => told.Add(s);
+
+        Assert.DoesNotThrow(() => _service.Start());
+        Assert.DoesNotThrow(() => Drive(StraightHalf + 1));
+        Assert.DoesNotThrow(() => FeedSamples(MIN_SAMPLES, _ => -0.3));
+        Assert.DoesNotThrow(() => _service.AddPosition(0, _north, false)); // a gap with readings left out
+        Assert.DoesNotThrow(() => Change("wasOffset")());
+        Assert.DoesNotThrow(() => _service.AddSample(0.1, _speedMps, _xteMeters)); // the set-up looked at
+        Assert.DoesNotThrow(() => _service.TakeForApply(out _));
+        Assert.DoesNotThrow(() => _service.Reset());
+        Assert.DoesNotThrow(() => _service.Stop());
+
+        Assert.That(told, Has.Count.GreaterThan(5), "the other subscriber is told every time");
+        Assert.That(told.Any(s => s.SampleCount == MIN_SAMPLES), Is.True);
+        Assert.That(log.Warnings, Has.Count.EqualTo(told.Count), "each one it did not take is in the log");
+        Assert.That(log.Warnings[0], Does.Contain("dispatcher closed"));
+    }
+
+    private sealed class ListLogger : ILogger<SmartWasCalibrationService>
+    {
+        public readonly List<string> Warnings = new();
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Warning) Warnings.Add(formatter(state, exception));
         }
     }
 

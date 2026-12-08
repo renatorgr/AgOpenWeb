@@ -65,11 +65,19 @@ public interface ISmartWasCalibrationService
     bool IsCollecting { get; }
 
     /// <summary>
-    /// Fired on the UDP receive thread after each AnalyzeData() pass.
-    /// Fork: on the GPS cycle's thread when a sample is judged, on the receive thread when a full queue lets one go, and
-    /// on the host loop at Start, Stop, Reset and Apply.
-    /// Subscribers MUST marshal to UI thread before mutating INPC
-    /// properties (Dispatcher.UIThread.Post). See PR #320 for the
+    /// Fired on three threads (fork; Sourcery on fork #657), each time with the whole state as it is then:
+    /// <list type="bullet">
+    /// <item>the GPS cycle's thread (<see cref="AddPosition"/>): when readings are judged at a fix (the analysis is
+    /// made again there), when readings are left out at a gap in the path (a step over 2 m, a second with no fix, a fix
+    /// it may not measure by) or came while no path was seen, and when another steering set-up starts it again;</item>
+    /// <item>the PGN 253 receive thread (<see cref="AddSample"/>): when a full queue lets a reading go, and when another
+    /// steering set-up starts it again;</item>
+    /// <item>the host loop: at Start, Stop, Reset and Apply (<see cref="TakeForApply"/>).</item>
+    /// </list>
+    /// Upstream fired it on the UDP receive thread after each analysis. Each subscriber is told on its own, and one that
+    /// throws is written to the log and does not reach the thread that published. Snapshots can arrive out of order
+    /// (each is published outside the service's lock): <see cref="SmartWasSnapshot.Version"/> tells the newer.
+    /// Subscribers MUST marshal to the UI thread (the host loop) before mutating INPC properties. See PR #320 for the
     /// canonical reference on the cross-thread INPC hazard.
     /// </summary>
     event EventHandler<SmartWasSnapshot>? SnapshotChanged;

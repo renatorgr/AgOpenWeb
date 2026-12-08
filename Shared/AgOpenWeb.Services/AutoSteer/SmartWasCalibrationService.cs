@@ -4,11 +4,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Threading;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
 using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace AgOpenWeb.Services.AutoSteer;
 
@@ -36,20 +39,26 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// before, is never kept.</para>
 /// <para><b>One steering set-up</b> (Sourcery on fork #657): the readings are of the vehicle and tool profiles, the WAS
 /// offset, counts per degree, Ackermann and Invert WAS they were taken with (<see cref="Setup"/>). Another one in use
-/// (a profile loaded, the WAS zero set by hand or by the wizard) starts again with nothing, at the next fix and at
-/// Apply, so a zero is never worked out from readings of two set-ups nor applied to another one.</para>
+/// (a profile loaded, the WAS zero set by hand or by the wizard) starts again with nothing, at the next reading, the
+/// next fix and at Apply, so a zero is never worked out from readings of two set-ups nor applied to another one. Every
+/// change of one of them is counted as it is made (the store's and the AutoSteer settings' PropertyChanged,
+/// <c>_setupChanges</c>), so one changed and put back between two looks starts again too: the readings taken while it
+/// was changed are let go with the rest.</para>
 /// <para><b>Only fixes it may measure by</b> (Sourcery on fork #657): the GPS cycle goes on with a fix its fix checks
 /// turned down (quality, HDOP, the corrections' age) and with one the RTK hold moves, and steers by them; neither is where
 /// the receiver puts the tractor, so each is a gap in the path, as a fix lost is.</para>
 /// <para><b>Threads</b>: <see cref="AddSample"/> on the PGN 253 receive thread (under AutoSteerService's steer data
 /// lock), <see cref="AddPosition"/> on the GPS cycle's thread (AutoSteerService.ProcessSimulatedPosition), the commands
-/// on the host loop; all of the state is under <c>_dataLock</c>. Whether it collects is written under it too, and also
+/// on the host loop; all of the state is under <c>_dataLock</c>, but for the count of set-up changes, added to
+/// (Interlocked) on whatever thread makes the change. Whether it collects is written under it too, and also
 /// read without it (a volatile field) as a quick look on the two receive threads, looked at again under the lock before
 /// anything is changed (Sourcery on fork #657). Whether a section is on is read from section control
 /// without its owner's thread (the 100 Hz control tick): a reading a tick late is a share of a statistic. The steering
-/// set-up is read from the configuration store on the GPS cycle's thread and the host loop (single fields, written by
+/// set-up is read from the configuration store on the two receive threads and the host loop (single fields, written by
 /// the host loop). A snapshot carries a version that only grows (<see cref="SmartWasSnapshot.Version"/>): one published
-/// after a newer one (each is published outside the lock) is older, and the view model leaves it.</para>
+/// after a newer one (each is published outside the lock) is older, and the view model leaves it. Each subscriber is
+/// told on its own, and one that throws is written to the log and never reaches the thread that published
+/// (<see cref="Publish"/>): the GPS cycle and the PGN 253 receive thread publish too.</para>
 /// </summary>
 public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 {
@@ -105,6 +114,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private readonly ConfigurationStore _configStore;
     private readonly ISectionControlService? _sections;
     private readonly IClock? _clock;
+    private readonly ILogger? _logger;
 
     // A reading kept, with what it was taken in (for the calibration record).
     private readonly record struct Sample(double Angle, double SpeedMps, bool SectionOn);
@@ -139,20 +149,76 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private int _notStraightTold;
     private long _version;
 
-    /// <summary>The steering set-up a reading is of (fork): the readings kept are all of one.</summary>
-    private readonly record struct Setup(string Vehicle, string Tool, int WasOffset, double CountsPerDegree,
-        int Ackermann, bool InvertWas);
+    /// <summary>The steering set-up a reading is of (fork): the readings kept are all of one. <c>Changes</c> is the count
+    /// of changes made to it when it was read, so one changed and put back is another set-up too.</summary>
+    private readonly record struct Setup(long Changes, string Vehicle, string Tool, int WasOffset,
+        double CountsPerDegree, int Ackermann, bool InvertWas);
 
-    // The set-up the readings kept are of; none until the first fix after a start again.
+    // The set-up the readings kept are of; none until the first reading or fix after a start again.
     private Setup? _setup;
 
+    // Every change of the set-up, counted as it is made (Sourcery on fork #657: a change put back before the next fix was
+    // never seen, and the readings taken while it was changed were kept with the others).
+    private long _setupChanges;
+
     public SmartWasCalibrationService(IAutoSteerService autoSteerService, ConfigurationStore configStore,
-        ISectionControlService? sections = null, IClock? clock = null)
+        ISectionControlService? sections = null, IClock? clock = null,
+        ILogger<SmartWasCalibrationService>? logger = null)
     {
         _autoSteerService = autoSteerService;
         _configStore = configStore;
         _sections = sections;
         _clock = clock;
+        _logger = logger;
+        // The store and its AutoSteer settings live as long as this service (one of each per backend).
+        _configStore.PropertyChanged += OnStoreChanged;
+        _configStore.AutoSteer.PropertyChanged += OnAutoSteerChanged;
+    }
+
+    private void OnStoreChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.PropertyName)
+            || e.PropertyName == nameof(ConfigurationStore.ActiveVehicleProfileName)
+            || e.PropertyName == nameof(ConfigurationStore.ActiveToolProfileName))
+            Interlocked.Increment(ref _setupChanges);
+    }
+
+    private void OnAutoSteerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.PropertyName)
+            || e.PropertyName == nameof(AutoSteerConfig.WasOffset)
+            || e.PropertyName == nameof(AutoSteerConfig.CountsPerDegree)
+            || e.PropertyName == nameof(AutoSteerConfig.Ackermann)
+            || e.PropertyName == nameof(AutoSteerConfig.InvertWas))
+            Interlocked.Increment(ref _setupChanges);
+    }
+
+    /// <summary>Tells each subscriber on its own (fork; Sourcery on fork #657): one that throws is written to the log and
+    /// never reaches the thread that published, the GPS cycle's or the PGN 253 receive thread among them, nor keeps the
+    /// others from being told.</summary>
+    private void Publish(SmartWasSnapshot snap)
+    {
+        var handlers = SnapshotChanged;
+        if (handlers == null) return;
+        foreach (var d in handlers.GetInvocationList())
+        {
+            try
+            {
+                ((EventHandler<SmartWasSnapshot>)d)(this, snap);
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    _logger?.LogWarning(ex, "[SmartWas] A screen was not told the calibration's state: {Message}",
+                        ex.Message);
+                }
+                catch
+                {
+                    // Best-effort: the log itself failing never stops the GPS cycle either.
+                }
+            }
+        }
     }
 
     // The time between two fixes (a monotonic clock; a test's own when given).
@@ -176,7 +242,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             // Told at once (Sourcery on fork #657): the panel said Stopped until a reading was judged, 10 m on.
             snap = BuildSnapshotLocked();
         }
-        SnapshotChanged?.Invoke(this, snap);
+        Publish(snap);
     }
 
     public void Stop()
@@ -189,7 +255,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             // Told at once, with the readings waiting counted as left out.
             snap = BuildSnapshotLocked();
         }
-        SnapshotChanged?.Invoke(this, snap);
+        Publish(snap);
     }
 
     public void Reset()
@@ -200,7 +266,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             ClearLocked();
             snap = BuildSnapshotLocked();
         }
-        SnapshotChanged?.Invoke(this, snap);
+        Publish(snap);
     }
 
     public void AddPosition(double easting, double northing, bool measuredBy)
@@ -220,7 +286,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
                 if (_notStraight == _notStraightTold) return;
                 snap = BuildSnapshotLocked();
             }
-            SnapshotChanged?.Invoke(this, snap);
+            Publish(snap);
             return;
         }
 
@@ -258,7 +324,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             if (!judged && !startedAgain && _notStraight == _notStraightTold) return;
             snap = BuildSnapshotLocked();
         }
-        SnapshotChanged?.Invoke(this, snap);
+        Publish(snap);
     }
 
     public void AddSample(double steerAngleDegrees, double speedMps, double crossTrackErrorMeters)
@@ -282,28 +348,36 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         lock (_dataLock)
         {
             if (!_isCollecting) return;
+            // Another steering set-up in use since the last look (Sourcery on fork #657): the readings kept are of the one
+            // before, and are let go with the path, so this one has no path to be placed on. Told at once.
+            bool startedAgain = SetupChangedLocked();
             if (!_hasLast || _pathCount == 0)
             {
-                // No path seen to place it on (just started, a gap, a fix it may not measure by): left out, and told at
-                // the next fix (Sourcery on fork #657: it was not counted). Not told here, on each reading.
+                // No path seen to place it on (just started, a gap, a fix it may not measure by, the set-up changed):
+                // left out, and told at the next fix (Sourcery on fork #657: it was not counted). Not told here, on each
+                // reading, unless the set-up started again.
                 _notStraight++;
-                return;
+                if (!startedAgain) return;
+                snap = BuildSnapshotLocked();
             }
-            // Waits for the path after it: the distance driven at its moment.
-            int newest = Index(_pathCount - 1);
-            double d = _pathD[newest] + Math.Sqrt(Sq(_lastE - _pathE[newest]) + Sq(_lastN - _pathN[newest]));
-            bool full = _pending.Count >= PendingCapacity;
-            if (full)
+            else
             {
-                _pending.Dequeue();
-                _notStraight++; // left out: never judged
+                // Waits for the path after it: the distance driven at its moment.
+                int newest = Index(_pathCount - 1);
+                double d = _pathD[newest] + Math.Sqrt(Sq(_lastE - _pathE[newest]) + Sq(_lastN - _pathN[newest]));
+                bool full = _pending.Count >= PendingCapacity;
+                if (full)
+                {
+                    _pending.Dequeue();
+                    _notStraight++; // left out: never judged
+                }
+                _pending.Enqueue(new Pending(steerAngleDegrees, speedMps, sectionOn, d));
+                // Only a full queue (no path coming on: the fixes stopped) changes what the panel shows here.
+                if (!full) return;
+                snap = BuildSnapshotLocked();
             }
-            _pending.Enqueue(new Pending(steerAngleDegrees, speedMps, sectionOn, d));
-            // Only a full queue (no path coming on: the fixes stopped) changes what the panel shows here.
-            if (!full) return;
-            snap = BuildSnapshotLocked();
         }
-        SnapshotChanged?.Invoke(this, snap);
+        Publish(snap);
     }
 
     public bool TakeForApply(out SmartWasSnapshot taken)
@@ -330,7 +404,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             }
             snap = BuildSnapshotLocked();
         }
-        SnapshotChanged?.Invoke(this, snap);
+        Publish(snap);
         return ok;
     }
 
@@ -368,8 +442,10 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 
     private Setup SetupNow()
     {
+        // The count first: a change made while the values are read counts after them, and the next look starts again.
+        long changes = Interlocked.Read(ref _setupChanges);
         var a = _configStore.AutoSteer;
-        return new Setup(_configStore.ActiveVehicleProfileName ?? "", _configStore.ActiveToolProfileName ?? "",
+        return new Setup(changes, _configStore.ActiveVehicleProfileName ?? "", _configStore.ActiveToolProfileName ?? "",
             a.WasOffset, a.CountsPerDegree, a.Ackermann, a.InvertWas);
     }
 

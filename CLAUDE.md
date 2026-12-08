@@ -3119,8 +3119,10 @@ included the way back onto the line. Now:
   it, which the module may have measured with the zero before, is never kept.
 - **One steering set-up**: the samples are of the vehicle and tool profiles, WAS offset, counts per degree, Ackermann and
   Invert WAS in use when they were taken (`Setup`); another one (a profile loaded, the WAS zero set by hand or by the
-  wizard) starts again with nothing at the next fix, and Apply refuses a calibration of another set-up; the one it
-  takes is turned into counts by its own set-up's counts per degree (`SmartWasSnapshot.CountsPerDegree`).
+  wizard) starts again with nothing at the next reading or fix, and Apply refuses a calibration of another set-up; the one it
+  takes is turned into counts by its own set-up's counts per degree (`SmartWasSnapshot.CountsPerDegree`). Every change
+  is counted as it is made (the store's and the AutoSteer settings' PropertyChanged, `_setupChanges`), so one changed
+  and put back between two looks starts again too, with the readings taken meanwhile.
 - **The record keeps what the samples were taken in**: the share with a section on (`sectionOnShare`, from
   `ISectionControlService.IsAnySectionOn` at each sample; the panel's *With a section on*), the mean speed
   (`meanSpeedKmh`), the samples left out (`leftOutNotStraight`) and the tool profile in use (a note): the angle the
@@ -3131,7 +3133,8 @@ cycle's, the commands on the host loop; all its state under `_dataLock` (whether
 volatile field, as a quick look made again under the lock); a second Start while it collects changes nothing; a snapshot carries a version that only grows
 (`SmartWasSnapshot.Version`), and the view model leaves one older than the one it shows (each is published outside the
 lock, from three threads: a late one brought back Apply on the samples let go); Start and Stop publish one at once, as
-do a gap and a full queue that leave readings out. Sourcery on fork #657. The two numbers end the Status frame's tail
+do a gap and a full queue that leave readings out; each subscriber is told on its own and one that throws is written to
+the log, never reaching the GPS cycle or the receive thread (`Publish`). Sourcery on fork #657. The two numbers end the Status frame's tail
 (f32, i32). Replayed on the tester's day logs: 5 Dec (zero 3, sowing) gave about 0; 7 Dec's short runs gave 48 samples,
 no Apply; 8 Dec gave -1.45°, back near the zero of 5 Dec. Tests: `SmartWasCalibrationServiceTests`,
 `SmartWasPathFromCycleTests`, `SmartWasApplyTests` (ViewModels), `SmartWasFrameTests` (RemoteServer).
