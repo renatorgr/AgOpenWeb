@@ -20,9 +20,11 @@ namespace AgOpenWeb.Services.Implement;
 ///
 /// <para><b>Thread.</b> Written on the host loop (<see cref="ImplementGpsService"/>, once per tractor fix and when the
 /// implement is forgotten), read on the control loop's tick at 100 Hz. One object replaced whole (volatile): a read
-/// takes the turn, the time it was set and its generation together, and the tick allocates nothing. Each
-/// <see cref="Forget"/> is counted (one int, volatile), so the tick measures no way across one. The turn the tick
-/// places by (<see cref="Place"/>) is the tick's own: only the control tick calls it.</para>
+/// takes the turn, the time it was set, its generation and the count of <see cref="Forget"/>s before it was set
+/// together, and the tick allocates nothing. The tick measures no way across a Forget, and as the count is in the turn
+/// it reads, it never pairs a turn with another Forget's count (Sourcery on fork #654: read from a field of its own, a
+/// tick could take the next field's turn with the last field's count, and the pin's step across the change as metres
+/// driven). The turn the tick places by (<see cref="Place"/>) is the tick's own: only the control tick calls it.</para>
 ///
 /// <para><b>No step on the tick either.</b> The host loop eases its turn as the tractor drives; the tick follows it at
 /// the same rate (<see cref="ImplementSectionPlacement.RateDegPerM"/> for each metre the pin goes, nothing standing,
@@ -46,18 +48,19 @@ public sealed class ImplementSectionHeading
 
     private const double RateRadPerM = ImplementSectionPlacement.RateDegPerM * Math.PI / 180.0;
 
-    // Tool: the tool profile in use when it was set; null for none, which is the model's place for any profile
-    private sealed record Turn(double DiffRad, long SetMs, int Generation, string? Tool);
+    // Tool: the tool profile in use when it was set; null for none, which is the model's place for any profile.
+    // Forgotten: how many Forgets came before it was set (the tick measures no way from a pin taken before one).
+    private sealed record Turn(double DiffRad, long SetMs, int Generation, string? Tool, int Forgotten);
 
     private const int OtherToolGeneration = int.MinValue;
 
     private readonly ConfigurationStore? _store;
     private volatile Turn? _turn;
     private int _generation;      // the host loop's
-    private Turn _none = new(0, 0, 0, null);
-    private Turn _zero = new(0, 0, 0, null);   // the host loop's: the last 0 set, for its tool profile and generation
+    private Turn _none = new(0, 0, 0, null, 0);
+    private Turn _zero = new(0, 0, 0, null, 0);   // the host loop's: the last 0 set, for its tool profile, generation and Forget
     private bool _turnedSinceForget;   // the host loop's: a turn not 0 set since the last Forget
-    private int _forgotten;            // written by the host loop at each Forget (whole, volatile), read by the tick
+    private int _forgotten;            // the host loop's: how many Forgets; the tick reads it in the turn only
 
     // the control tick's own
     private double _placedRad;
@@ -74,8 +77,8 @@ public sealed class ImplementSectionHeading
     }
 
     /// <summary>The turn from the model's heading (radians, + clockwise), at <paramref name="nowMs"/>; 0 = the model's.
-    /// For the tool profile in use now. On the host loop; 0 allocates only for another tool profile or generation than
-    /// the last 0's.</summary>
+    /// For the tool profile in use now. On the host loop; 0 allocates only for another tool profile, generation or
+    /// <see cref="Forget"/> than the last 0's.</summary>
     /// <remarks>0 is for the tool profile in use too: the tick may still be easing back from the last turn, and with
     /// another profile in use by then it puts the sections on the model's place at once, as for a turn. A 0 for no
     /// profile let the last implement's turn be eased out on the next one until the host loop had looked (Sourcery on
@@ -85,27 +88,32 @@ public sealed class ImplementSectionHeading
         string tool = _store?.ActiveToolProfileName ?? "";
         if (double.IsFinite(diffRad) && diffRad != 0)
         {
-            _turn = new Turn(diffRad, nowMs, _generation, tool);
+            _turn = new Turn(diffRad, nowMs, _generation, tool, _forgotten);
             _turnedSinceForget = true;
             return;
         }
         var zero = _zero;
-        if (zero.Generation != _generation || !ReferenceEquals(zero.Tool, tool))
-            _zero = zero = new Turn(0, 0, _generation, tool);
+        if (zero.Generation != _generation || !ReferenceEquals(zero.Tool, tool) || zero.Forgotten != _forgotten)
+            _zero = zero = new Turn(0, 0, _generation, tool, _forgotten);
         _turn = zero;
     }
 
     /// <summary>Another implement, another field, or one that is not trailed: the sections back on the model's place at
-    /// once, not eased. On the host loop. Nothing to do when no turn has been set since the last (the tick is on the
-    /// model's place then).</summary>
+    /// once, not eased. On the host loop. The generation is kept when no turn has been set since the last (the tick is on
+    /// the model's place then); the count of Forgets goes on whatever, so the next turn is never measured with a pin taken
+    /// before this one.</summary>
     public void Forget()
     {
-        // the pin's last place is the last implement's or the last field's: the tick measures no way from it
-        System.Threading.Volatile.Write(ref _forgotten, _forgotten + 1);
-        if (!_turnedSinceForget && _turn != null) { _turn = _none; return; }
-        _turnedSinceForget = false;
-        _generation++;
-        _none = new Turn(0, 0, _generation, null);
+        // the pin's last place is the last implement's or the last field's: the tick measures no way from it. Every turn
+        // set from now on carries the new count, and so does the model's place put in now (a new object: allocates at a
+        // Forget only, on the host loop)
+        _forgotten++;
+        if (_turnedSinceForget || _turn == null)
+        {
+            _turnedSinceForget = false;
+            _generation++;
+        }
+        _none = new Turn(0, 0, _generation, null, _forgotten);
         _turn = _none;
     }
 
@@ -136,8 +144,8 @@ public sealed class ImplementSectionHeading
     public (Vec3 Position, double Heading) Place(Vec3 pin, Vec3 toolPosition, double toolHeading, double speedMps,
         long nowMs)
     {
-        int forgotten = System.Threading.Volatile.Read(ref _forgotten);
-        var t = _turn;
+        var t = _turn;   // one read: the turn and the Forget it was set after, together
+        int forgotten = t?.Forgotten ?? 0;
         double target;
         int generation;
         // a turn set for another tool profile than the one in use, or a tool in use that is not trailed (the profile's own
@@ -157,7 +165,8 @@ public sealed class ImplementSectionHeading
         // Another implement (a generation, or a turn of another tool profile): the model's place at once, and from there
         // the turn asked for is eased in as any. Put at that turn at once, a turn the host loop set before the tick saw
         // its Forget, or the first turn of the profile loaded, was a step in the painted area.
-        // the pin's way since the last tick, not across a Forget (another field's plane; another implement); a turn of
+        // the pin's way since the last tick, not across a Forget (another field's plane; another implement): the count
+        // the turn read carries, so a turn set after a Forget is never measured with the pin taken before it; a turn of
         // another generation seen with no Forget between (the first turn, another tool profile's) is the same field's
         bool sameField = forgotten == _pinForgotten;
         if (generation != _placedGeneration)

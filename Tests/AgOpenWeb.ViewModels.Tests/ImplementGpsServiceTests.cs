@@ -58,7 +58,8 @@ public class ImplementGpsServiceTests
         _service.SetLocalPlane(plane);
     }
 
-    // A tractor fix as the pipeline gives it: in the plane pushed last.
+    // A tractor fix as the pipeline gives it: in the plane pushed last (the real cycle is held to naming it by
+    // CycleInputsTests.A_cycles_result_names_the_plane_its_metres_are_in_a_plane_pushed_while_it_runs_too).
     private void Cycle(GpsCycleResult result) => _service.OnCycle(result with { Plane = _plane });
 
     [TearDown]

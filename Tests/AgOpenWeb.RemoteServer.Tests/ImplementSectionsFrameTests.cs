@@ -148,11 +148,54 @@ public class ImplementSectionsFrameTests
         }).AsCollection);
     }
 
+    // Sourcery on fork #654: the test read the box's data-key in index.html only, so a handler that stopped sending it
+    // passed. Network IO's tick boxes as index.html has them (each with its data-key, in the panel network.js looks in),
+    // then the box ticked and unticked as a finger does.
     [Test]
-    public void The_tick_box_is_the_option_s_setting()
+    public void Ticking_the_box_sets_the_option_and_unticking_it_clears_it()
     {
         var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
-        Assert.That(html, Does.Contain("id=\"nio-impl-sections\" data-key=\"conn.implementGpsSections\""));
+        var boxes = System.Text.RegularExpressions.Regex.Matches(PanelHtml(html, "networkio"),
+                "<input[^>]*class=\"nio-chk\"[^>]*>")
+            .Select(m => (Id: Attribute(m.Value, "id"), Key: Attribute(m.Value, "data-key")))
+            .ToList();
+        Assert.That(boxes, Does.Contain(("nio-impl-sections", "conn.implementGpsSections")),
+            "the box is in Network IO's panel, with the option's key");
+
+        string panel = "const boxes = [" + string.Join(", ", boxes.Select(b => $"['{b.Id}', '{b.Key}']")) + "]"
+            + ".map(([id, key]) => { const e = el(id); e.dataset.key = key; return e; });\n"
+            + "el('networkio').querySelectorAll = q => q === '.nio-chk' ? boxes : [];\n";
+        string shown = RunNetwork("""
+            const box = el('nio-impl-sections');
+            const press = on => { box.checked = on; for (const f of box.listeners.change ?? []) f({ target: box, stopPropagation() {} }); };
+            press(true);
+            press(false);
+            out(sent.join('|'));
+            """, panel);
+        Assert.That(shown, Is.EqualTo("config.set|conn.implementGpsSections:1|config.set|conn.implementGpsSections:0"));
+    }
+
+    // The element of index.html with that id, whole (its <div>s counted to the one that closes it).
+    private static string PanelHtml(string html, string id)
+    {
+        int start = html.IndexOf("<div id=\"" + id + "\"", StringComparison.Ordinal);
+        Assert.That(start, Is.GreaterThanOrEqualTo(0), "no #" + id + " in index.html");
+        int depth = 0, at = start;
+        while (true)
+        {
+            int open = html.IndexOf("<div", at, StringComparison.Ordinal), close = html.IndexOf("</div>", at, StringComparison.Ordinal);
+            Assert.That(close, Is.GreaterThan(0), "#" + id + " is not closed");
+            if (open >= 0 && open < close) { depth++; at = open + 4; continue; }
+            depth--;
+            at = close + 6;
+            if (depth == 0) return html[start..at];
+        }
+    }
+
+    private static string Attribute(string tag, string name)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(tag, "\\b" + name + "=\"([^\"]*)\"");
+        return m.Success ? m.Groups[1].Value : "";
     }
 
     // transport.js in node: a Hello, then the Status frame; prints where the implement's sections are placed and its raw roll.
@@ -193,7 +236,8 @@ public class ImplementSectionsFrameTests
 
     // The whole js/network.js in node on a stub page: every element asked for by its id is made the first time (its
     // listeners kept, to be pressed), the screen holds control, sent commands are kept in sent; then body.
-    private static string RunNetwork(string body)
+    // before: run ahead of network.js (the page as it finds it when it loads).
+    private static string RunNetwork(string body, string before = "")
     {
         var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "network.js"));
         var script = new StringBuilder("""
@@ -217,6 +261,7 @@ public class ImplementSectionsFrameTests
             let iHoldControl = true, statusBar = null;
 
             """);
+        script.AppendLine(before);
         script.AppendLine(js);
         script.AppendLine(body);
         return Node(script.ToString());
