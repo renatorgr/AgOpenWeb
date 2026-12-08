@@ -134,7 +134,8 @@ public sealed class ImplementGpsService : IDisposable
     private volatile ImplementGpsView _view = ImplementGpsView.Off;
 
     private LocalPlane? _plane;                 // the field's, as the view model last pushed it
-    private ImplementGpsSample? _last;
+    private ImplementGpsSample? _last;          // the sample shown: the newest by its receiver's time (ShowsNewest)
+    private long _shownMs = -1;                 // that sample's receiver time, ms of the day; -1 none or untimed
     private long _lastFixMs, _lastPoseMs;
     private int _rateCount;
     private long _rateFromMs;
@@ -433,6 +434,7 @@ public sealed class ImplementGpsService : IDisposable
             _tracker.Clear();
             _last = null;
             _why = null;
+            _shownMs = -1;
             _lastFixMs = 0; _lastPoseMs = 0; _liveFixMs = 0;
             _rateFromMs = now; _rateCount = 0; _rateHz = 0;
             _turnFromNumber = 0;   // its numbers start again from 1, every one heard after any press
@@ -466,6 +468,7 @@ public sealed class ImplementGpsService : IDisposable
         _tracker.Clear();
         _last = null;
         _why = null;
+        _shownMs = -1;
         _lastFixMs = 0; _lastPoseMs = 0; _liveFixMs = 0;
         // The line is not put back at once: with AutoSteer on that would move the line steered by up to 20 cm in one
         // fix. With nothing more measured and the option off it eases back to its pass at 2 cm a metre as the tractor
@@ -1038,13 +1041,35 @@ public sealed class ImplementGpsService : IDisposable
             string row = ImplementGpsLog.Row(utc, s, fitting, _lineShift.WouldM, _lineShift.ShiftM);
             log?.Add(utc, row);
             _recent.Add(now, row);
-            _last = s;
-            if (s.Pose != null) _lastPoseMs = now;
+            // every fix is written; the newest is shown, with its reason when it has no pose
+            if (ShowsNewest(s.Fix.TimeCentiseconds))
+            {
+                _last = s;
+                _why = s.Pose != null ? null : ImplementGpsLog.NoPoseName(s.NoPose);
+                if (s.Pose != null) _lastPoseMs = now;
+            }
         }
         TakeSectionHeadings();
-        var last = _samples[^1];
-        _why = last.Pose != null ? null : ImplementGpsLog.NoPoseName(last.NoPose);
         if (!flush) PublishView(now);
+    }
+
+    /// <summary>The fix of the implement's at <paramref name="cs"/> (its receiver's time, centiseconds of the day; below 0
+    /// none) is the one shown on the map and in Network IO: one with no time (heard now), the first, one at the time of the
+    /// fix shown or after it, or one more than <see cref="NotHeardMs"/> before it (the receiver's clock set back). Not an
+    /// older one drained after it: a fix that comes late (a copy by a second link, up to 1.7 s late, is not the same fix
+    /// again unless it is the last one heard) drew the implement where it was a moment ago, and one with no RTK hid the
+    /// newer pose (Sourcery on fork #655). It is still written to the day's file. The rule of <see cref="DecidesWhy"/>.</summary>
+    private bool ShowsNewest(int cs)
+    {
+        if (cs < 0) return true;
+        long ms = cs * 10L;
+        if (_shownMs >= 0)
+        {
+            long since = ImplementSectionPlacement.DayClockSince(ms, _shownMs);
+            if (since < 0 && since >= -NotHeardMs) return false;
+        }
+        _shownMs = ms;
+        return true;
     }
 
     /// <summary>Network IO › Implement GPS › <i>Zero by turning round</i> (<c>implGps.rollZeroTurn|start</c>,

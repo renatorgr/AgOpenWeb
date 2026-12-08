@@ -181,18 +181,18 @@ public class ImplementGpsSectionsTests
 
     // Couto da Ribeira, 8 Dec 2026: the NTRIP link down after a restart, the board on plain GPS (quality 1) for six
     // minutes, and the map drew the drill 1.5 m beside the model and turned 36°.
+    // heard now (the other tests stamp the board's fixes long ago, so Network IO reads it as silent)
+    private void DriveNow(int tenths, double slipM, int boardQuality)
+    {
+        double n = tenths * 0.2;
+        TractorFix(tenths, n, 2);
+        HearTheBoard(tenths, n - 2 - Behind, slipM, boardQuality, Environment.TickCount64);
+        _service.StatusTick();
+    }
+
     [Test]
     public void The_implement_is_drawn_only_with_RTK_and_pale_on_RTK_float()
     {
-        // heard now (the other tests stamp the board's fixes long ago, so Network IO reads it as silent)
-        void DriveNow(int tenths, double slipM, int boardQuality)
-        {
-            double n = tenths * 0.2;
-            TractorFix(tenths, n, 2);
-            HearTheBoard(tenths, n - 2 - Behind, slipM, boardQuality, Environment.TickCount64);
-            _service.StatusTick();
-        }
-
         for (int t = 0; t < 10; t++) DriveNow(t, -0.02, 4);
         Assert.Multiple(() =>
         {
@@ -219,6 +219,41 @@ public class ImplementGpsSectionsTests
         for (int t = 12; t < 15; t++) DriveNow(t, -0.02, 4);
         Assert.That(_service.View.HasPose, Is.True, "drawn again as soon as RTK is back");
     }
+
+    // Sourcery on fork #655: a fix that comes after a newer one (a copy by a second link, up to 1.7 s late, which the
+    // receiver takes again unless it is the last one heard) is written to the day's file, but the newest is what is shown.
+    [Test]
+    public void A_fix_that_comes_after_a_newer_one_is_written_but_not_shown()
+    {
+        for (int t = 0; t <= 10; t++) DriveNow(t, -0.02, 4);
+        double across = _service.View.AcrossM;
+        int rows = Rows();
+
+        // an older fix of the board's, with no RTK, drained after the newest
+        HearTheBoard(9, 9 * 0.2 - 2 - Behind, -1.5, 1, Environment.TickCount64);
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Rows(), Is.EqualTo(rows + 1), "written");
+            Assert.That(_service.View.HasPose, Is.True, "the newer pose still drawn");
+            Assert.That(_service.View.Why, Is.Null, "and no reason of the older fix's");
+            Assert.That(_service.View.AcrossM, Is.EqualTo(across).Within(1e-9));
+        });
+
+        // an older fix with RTK, 1.5 m aside: not drawn either, where the implement was a moment ago
+        HearTheBoard(8, 8 * 0.2 - 2 - Behind, -1.5, 4, Environment.TickCount64);
+        _service.StatusTick();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Rows(), Is.EqualTo(rows + 2), "written");
+            Assert.That(_service.View.AcrossM, Is.EqualTo(across).Within(1e-9), "the newest is shown");
+        });
+
+        DriveNow(11, -0.02, 1);
+        Assert.That(_service.View.Why, Is.EqualTo("not_rtk"), "a newer fix with no RTK is shown, and says why");
+    }
+
+    private int Rows() => (_service.RecentCsv() ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).Length;
 
     [Test]
     public void An_implement_not_heard_gives_the_sections_back_to_the_model()
