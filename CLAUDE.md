@@ -2708,8 +2708,14 @@ that side's Minimum To Move; renatorgr/Boards' AiO_WEB (30 Nov 2026, `AutosteerP
 unread. The step finds both (`SteerTuneMath.Balance`: the median over the Max Limit levels of each side's speed for
 each PWM above that side's first movement, a balance only past 10 %; `SideExtraFor`: the difference of the two first
 movements, from 3 PWM and 5 % of the lower), judges the Max Limit by the slower side, and before using them checks the
-module takes each of them (`CheckSidesAsync`: a drive each way with the balance, the speeds' ratio must move half the
-way expected, with no extra; and a hold 0.5° to the side with the extra, with no balance, its PWM must show it). One not taken: both
+module takes each of them (`CheckSidesAsync`, each by the PWM the module reports in PGN 253: a drive each way with the
+balance and no extra, the faster side driven no higher than halfway between the slower side's PWM and its share above Minimum
+To Move, `BalanceTaken`; and a hold 0.75° to the side with the extra at gain 2 and no balance, under what moves that side so
+the wheels stay still, gain × error taken off each PWM read, which leaves the Minimum To Move the module drove with,
+`SteerTuneMath.MinToMoveSeen`). Until 8 Dec 2026 the wheels' speeds judged the balance and the extra was read with the set
+point half a degree ahead of wheels that moved on towards it: with a valve that answers late a short run's speed is read
+low, the faster run's the most, and a tester's Maxxum (7 Dec 2026, its firmware taking both) and the emulated module with
+60 to 100 ms of dead time and lag (four runs of five) were told to update the firmware. One not taken: both
 stay 0, the result says to update the module's firmware (`OldFirmwareText`), and the gain search runs as before; a
 balance not taken also has the Max Limit judged again by the mean of the two sides, as with no balance
 (`MaxLimitWithoutBalance`, the levels measured and the run's rules, `MaxLimitFrom`): judged by the slower side, the module
@@ -2728,6 +2734,7 @@ deleted profile's file under the new name too, the disk's refusal is thrown with
 (it read as a name taken), and a rename that can't be put back is followed (the active pointer and the calibration
 history to the new name, the message saying where the AutoSteer file stayed). Tests:
 `SteerWizardTuneTests` (`A_single_rod_cylinder...`, `A_side_that_starts_later...`, `An_older_firmware...`,
+`A_late_valve_is_judged_by_what_the_module_drives`, `The_balance_is_taken_when...`, `The_minimum_to_move_the_module_drove_with...`,
 `A_balance_the_module_does_not_take...`, `A_module_that_takes_the_balance_and_not...`,
 `Leaving_the_step_puts_the_operators_values_back_at_once`), `SteerSideBalanceTests` (Models),
 `SteerConfigSideBalanceTests`, `SteerSidesConfigFrameTests` (RemoteServer: each pair of values its own Config frame

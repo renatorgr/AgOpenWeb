@@ -348,6 +348,59 @@ public class SteerWizardTuneTests
         });
     }
 
+    // A tester's Maxxum (7 Dec 2026), the left side about 13 % faster, and the emulated module in
+    // four runs of five (8 Dec 2026): a module with the firmware that takes the left / right values was
+    // said not to ("its firmware does not know them"). With a valve that answers late, a short run's
+    // speed is read low, the faster run's the most, so the drop the balance gave read as a fraction of
+    // what it was; and the side's Minimum To Move was read while the wheels moved on towards the set
+    // point, under what the setting alone gives. The PWM the module reports shows both, whatever the
+    // valve does. Each case failed before (the balance, or the side's Minimum To Move, "not taken").
+    [TestCase(1.25, 60, 100, 0.1, 50, 47, true, TestName = "A_late_valve_on_a_module_that_takes_the_values_keeps_them_balance_lag_100")]
+    [TestCase(1.25, 100, 100, 0.1, 50, 47, true, TestName = "A_late_valve_on_a_module_that_takes_the_values_keeps_them_balance_dead_100")]
+    [TestCase(1.13, 100, 100, 0.025, 50, 47, true, TestName = "A_late_valve_on_a_module_that_takes_the_values_keeps_them_minimum_dead_100")]
+    [TestCase(1.25, 60, 60, 0.025, 50, 47, true, TestName = "A_late_valve_on_a_module_that_takes_the_values_keeps_them_minimum_dead_60")]
+    [TestCase(1.25, 100, 100, 0.1, 50, 47, false, TestName = "A_late_valve_on_an_older_firmware_still_leaves_the_sides_at_0")]
+    [TestCase(1.13, 100, 100, 0.025, 52, 47, false, TestName = "A_late_valve_on_an_older_firmware_still_leaves_a_sides_minimum_at_0")]
+    public async Task A_late_valve_is_judged_by_what_the_module_drives(double leftFaster, int deadMs, int lagMs, double noiseDeg,
+        int rightPwm, int leftPwm, bool takesSides)
+    {
+        _fake.BreakawayRight = rightPwm;
+        _fake.BreakawayLeft = leftPwm;
+        _fake.DegPerSecPerPwm = 0.45;
+        _fake.RateAtBreakaway = 1.8;
+        _fake.MaxRate = 40;
+        _fake.RightRateScale = 1 / leftFaster;
+        _fake.DeadTimeMs = deadMs;
+        _fake.LagMs = lagMs;
+        _fake.NoiseDeg = noiseDeg;
+        _fake.TakesSides = takesSides;
+        _store.AutoSteer.ProportionalGain = 14;
+        _store.AutoSteer.MaxPwm = 89;
+        _store.AutoSteer.MinPwm = 44;
+        var step = CreateStep();
+
+        await RunAsync(step);
+
+        string checks = string.Join("\n", _log.Where(l => l.Contains("left / right check")));
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.Stage, Is.EqualTo(TuneStage.Result), step.PhaseResult);
+            Assert.That(checks, Is.Not.Empty, "the values were checked");
+            if (takesSides)
+            {
+                Assert.That(step.FoundSideBalance != 0 || step.FoundSideMinExtra != 0, Is.True, step.PhaseResult);
+                Assert.That(step.PhaseResult, Does.Not.Contain(TuneSteeringStepViewModel.OldFirmwareText));
+                Assert.That(checks, Does.Not.Contain("not taken"));
+            }
+            else
+            {
+                Assert.That((step.FoundSideBalance, step.FoundSideMinExtra), Is.EqualTo((0, 0)), step.PhaseResult);
+                Assert.That(step.PhaseResult, Does.Contain(TuneSteeringStepViewModel.OldFirmwareText));
+                Assert.That(checks, Does.Contain("not taken"));
+            }
+        });
+    }
+
     [Test]
     public async Task A_balance_the_module_does_not_take_leaves_a_max_limit_for_the_two_sides_together()
     {
@@ -1319,6 +1372,42 @@ public class SteerWizardTuneTests
         Assert.That(SteerTuneMath.SideMin(25, 10, false), Is.EqualTo(25));
         Assert.That(SteerTuneMath.SidePct(-20, false), Is.EqualTo(80));
         Assert.That(SteerTuneMath.SidePct(-20, true), Is.EqualTo(100));
+    }
+
+    [Test]
+    public void The_pwm_a_run_drove_at_leaves_out_the_samples_before_the_module_had_the_set_point()
+    {
+        // A run's first samples (the module not yet driving, or not yet at its limit) and its last (let go).
+        var run = new List<int> { 0, 12, 40, 80, 80, 81, 80, 80, 80, 80, 80, 79, 30, 0 };
+        Assert.That(SteerTuneMath.DrivenPwm(run), Is.EqualTo(80));
+        Assert.That(SteerTuneMath.DrivenPwm(new List<int>()), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void The_balance_is_taken_when_the_faster_side_is_driven_at_its_share()
+    {
+        // Minimum To Move 46, Max Limit 89, balance left 11: the left side at 46 + 43 x 0.89 = 84.
+        Assert.That(TuneSteeringStepViewModel.BalanceTaken(84, 89, 46, -11), Is.True, "the firmware takes it");
+        Assert.That(TuneSteeringStepViewModel.BalanceTaken(89, 89, 46, -11), Is.False, "an older firmware drives both sides alike");
+        Assert.That(TuneSteeringStepViewModel.BalanceTaken(88, 89, 46, -11), Is.False, "under halfway: not the balance");
+        // A soft start in the module lowers both sides alike: judged against the slower side, not the Max Limit.
+        Assert.That(TuneSteeringStepViewModel.BalanceTaken(70, 70, 46, -11), Is.False);
+        Assert.That(TuneSteeringStepViewModel.BalanceTaken(67, 70, 46, -11), Is.True);
+        Assert.That(TuneSteeringStepViewModel.BalanceTaken(0, 0, 46, -11), Is.False, "nothing read shows nothing");
+    }
+
+    [Test]
+    public void The_minimum_to_move_the_module_drove_with_is_its_pwm_less_gain_times_error()
+    {
+        // Gain 2: the PWM is the whole part of 2 x error plus the side's Minimum To Move (48 here).
+        var held = new List<(double, int)> { (0.75, 49), (0.74, 49), (0.76, 49), (0.71, 49), (0.75, 49) };
+        Assert.That(SteerTuneMath.MinToMoveSeen(held, 2, 1.5), Is.EqualTo(48));
+        // Wheels that moved on towards the set point: the module drives less, the minimum is the same.
+        var moving = new List<(double, int)> { (0.75, 49), (0.6, 49), (0.52, 49), (1.1, 50), (1.0, 50) };
+        Assert.That(SteerTuneMath.MinToMoveSeen(moving, 2, 1.5), Is.EqualTo(48));
+        // Under gain x error 1 the firmware asks nothing; past the set point, or no PWM, is not read.
+        var none = new List<(double, int)> { (0.4, 0), (-0.2, 46), (0.3, 49), (0.75, 0) };
+        Assert.That(SteerTuneMath.MinToMoveSeen(none, 2, 1.5), Is.Null);
     }
 
     [Test]

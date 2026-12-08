@@ -97,6 +97,7 @@ autosteer.danfossEnabled
   app      HardwareConfigStepViewModel.OnEntering
   app      PgnBuilder.BuildSteerConfigPgn  (via AutoSteerConfig.GetSetting1Byte)
   app      SteerSettingsLog.AutoSteerSettings
+  app      TuneSteeringStepViewModel.DriveAsync
   app      TuneSteeringStepViewModel.RampAsync
   app      TuneSteeringStepViewModel.RunTuningAsync
   app      TuneSteeringStepViewModel.SideMinTakenAsync
