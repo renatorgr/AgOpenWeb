@@ -32,7 +32,7 @@ public class ForkNameTests
         Assert.That(fork.Success, Is.True, "the fork's line in About");
         Assert.That(fork.Groups[1].Value, Is.EqualTo(ForkUrl));
         Assert.That(fork.Groups[2].Value, Is.EqualTo("renatorgr/AgOpenWeb (implements-extras)"));
-        Assert.That(about.Groups[1].Value, Does.Contain("Version with changes the official AgOpenWeb does not have"));
+        Assert.That(about.Groups[1].Value, Does.Contain("With changes not in the official version"));
 
         var menu = File.ReadAllText(Path.Combine(WwwRoot(), "js", "app-menu.js"));
         Assert.That(menu, Does.Contain("const abForkLink = document.getElementById('ab-forklink');"));
