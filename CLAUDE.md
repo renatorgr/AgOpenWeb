@@ -1741,12 +1741,15 @@ and for the U-turn tab `TeardropTurnPlanTests`, `FrontToolTurnPlanTests`, `Trail
 ## The fork's name
 The app says it is Renato's fork (renatorgr/AgOpenWeb): once open, nothing in it told the fork's build from the official
 one, where About showed only the version and the commit (Renato, 9 Dec 2026). About has *Fork: renatorgr/AgOpenWeb
-(implements-extras)*, a link to the branch on GitHub (`#ab-forklink`, opened by `openExternal` in `js/app-menu.js`, styled
-in `css/fork-extras.css`), and *Renato's version, with changes the official AgOpenWeb does not have*. Every title says
+(implements-extras)*, a link to the branch on GitHub (`#ab-forklink`, opened by `openExternal` in `js/app-menu.js` on the
+press, and on a click with no pointer, `detail` 0: Enter on the focused link, a screen reader; styled in
+`css/fork-extras.css`), and *Renato's version, with changes the official AgOpenWeb does not have*. Every title says
 `AgOpenWeb (fork)`: the page's `<title>` (a browser tab on another device), the desktop window's
 (`LauncherEntry.WindowTitle`), the desktop supervisor page's title and heading (`ConsolePage`), the Android app's name under
-its icon and in the recent apps (`MainActivity`'s `Label`; the csproj's `ApplicationTitle` is left as official's, as it sits
-beside the version a release bumps) and the installed page's names (`manifest.webmanifest`). It has no Fork Extras switch:
+its icon and in the recent apps (`MainActivity`'s `Label`; the Android csproj's `ApplicationTitle` is left as official's, as
+it sits on the line beside the version a release bumps, and the daily sync would conflict there), the iOS app's name
+(`ApplicationTitle` in `AgOpenWeb.iOS.csproj`, two lines from its version) and the installed page's names
+(`manifest.webmanifest`, read as JSON by the test). It has no Fork Extras switch:
 it says which build this is, whatever is switched off. At a sync keep the fork's on those lines. Tests: `ForkNameTests`.
 
 ## ISOBUS virtual terminal (VT card)

@@ -1,7 +1,8 @@
 // AgOpenWeb
-// Copyright (C) 2026 AgOpenWeb Contributors
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 
@@ -11,7 +12,7 @@ namespace AgOpenWeb.RemoteServer.Tests;
 /// Fork only: the app says it is Renato's fork (renatorgr/AgOpenWeb). Once open, nothing in it told the fork's build from
 /// the official one (Renato, 9 Dec 2026): About showed only the version and the commit, and every window was "AgOpenWeb".
 /// About names the fork with a link to it, and the page's title, the desktop window's, the desktop supervisor page's,
-/// the Android app's name and the installed page's name say "(fork)". These hold them through a sync with official
+/// the Android and iOS apps' names and the installed page's name say "(fork)". These hold them through a sync with official
 /// develop, where a conflict on those lines could take the official's back.
 /// </summary>
 public class ForkNameTests
@@ -33,9 +34,14 @@ public class ForkNameTests
         Assert.That(about.Groups[1].Value, Does.Contain("Renato's version, with changes the official AgOpenWeb does not have"));
 
         var menu = File.ReadAllText(Path.Combine(WwwRoot(), "js", "app-menu.js"));
-        var handler = Regex.Match(menu, @"getElementById\('ab-forklink'\)\.addEventListener\('pointerdown',.*?\n\}\);", RegexOptions.Singleline);
-        Assert.That(handler.Success, Is.True, "the fork link's handler");
-        Assert.That(handler.Value, Does.Contain("openExternal(e.currentTarget.dataset.url)"));
+        Assert.That(menu, Does.Contain("const abForkLink = document.getElementById('ab-forklink');"));
+        var press = Regex.Match(menu, @"abForkLink\.addEventListener\('pointerdown',.*?\n\}\);", RegexOptions.Singleline);
+        Assert.That(press.Success, Is.True, "the fork link's press");
+        Assert.That(press.Value, Does.Contain("openExternal(abForkLink.dataset.url)"));
+        // Enter on the focused link, or a screen reader, gives a click with no pointer (detail 0).
+        var key = Regex.Match(menu, @"abForkLink\.addEventListener\('click',.*?\n\}\);", RegexOptions.Singleline);
+        Assert.That(key.Success, Is.True, "the fork link's click with no pointer");
+        Assert.That(key.Value, Does.Contain("if (e.detail === 0) openExternal(abForkLink.dataset.url);"));
     }
 
     [Test]
@@ -44,9 +50,11 @@ public class ForkNameTests
         var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
         Assert.That(Regex.Match(html, "<title>([^<]*)</title>").Groups[1].Value, Is.EqualTo(Name), "the page's title");
 
-        var manifest = File.ReadAllText(Path.Combine(WwwRoot(), "manifest.webmanifest"));
-        Assert.That(manifest, Does.Contain("\"name\": \"" + Name + "\""), "the installed page's name");
-        Assert.That(manifest, Does.Contain("\"short_name\": \"" + Name + "\""), "the installed page's short name");
+        using (var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(WwwRoot(), "manifest.webmanifest"))))
+        {
+            Assert.That(manifest.RootElement.GetProperty("name").GetString(), Is.EqualTo(Name), "the installed page's name");
+            Assert.That(manifest.RootElement.GetProperty("short_name").GetString(), Is.EqualTo(Name), "the installed page's short name");
+        }
 
         var launcher = File.ReadAllText(Path.Combine(RepoRoot(), "Platforms", "AgOpenWeb.Desktop", "Launcher", "LauncherEntry.cs"));
         Assert.That(launcher, Does.Contain("public const string WindowTitle = \"" + Name + "\";"), "the desktop window's title");
@@ -58,6 +66,9 @@ public class ForkNameTests
 
         var android = File.ReadAllText(Path.Combine(RepoRoot(), "Platforms", "AgOpenWeb.Android", "MainActivity.cs"));
         Assert.That(android, Does.Contain("Label = \"" + Name + "\","), "the Android app's name");
+
+        var ios = File.ReadAllText(Path.Combine(RepoRoot(), "Platforms", "AgOpenWeb.iOS", "AgOpenWeb.iOS.csproj"));
+        Assert.That(ios, Does.Contain("<ApplicationTitle>" + Name + "</ApplicationTitle>"), "the iOS app's name");
     }
 
     private static string WwwRoot() => Path.Combine(RepoRoot(), "Shared", "AgOpenWeb.RemoteServer", "wwwroot");
