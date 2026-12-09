@@ -143,6 +143,11 @@ for (const b of document.querySelectorAll('#help .help-link'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); openExternal(b.dataset.url); });
 
 // About
+// Fork only: the fork's line opens Renato's version on GitHub, as Help's links open theirs.
+document.getElementById('ab-forklink').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  openExternal(e.currentTarget.dataset.url);
+});
 function renderAbout() {
   document.getElementById('ab-version').textContent = appInfo ? tr('Version {version}', { version: appInfo.version }) : '';
   document.getElementById('ab-git').textContent = appInfo ? appInfo.gitHash : '';

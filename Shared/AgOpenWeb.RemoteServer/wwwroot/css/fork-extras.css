@@ -138,3 +138,10 @@ body:not(.fx-off-barButtons) #bb-off { display: none; }
    implement's card's classes above */
 .wz-rt { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
 .wz-rt-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+/* About: which build this is, Renato's fork (index.html #about, the link opened by app-menu.js). Not an extra: no switch,
+   the build is the fork whatever is switched off. The link is a finger's height. */
+.ab-fork { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; margin-top: 2px;
+  color: var(--text); font: 700 13px system-ui, sans-serif; }
+.ab-forklink { min-height: 40px; padding: 0 6px; border: 0; background: none; cursor: pointer; color: #4A90D9;
+  font: 600 13px system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.ab-desc.ab-forknote { color: var(--text-2); margin: 0 0 6px; }

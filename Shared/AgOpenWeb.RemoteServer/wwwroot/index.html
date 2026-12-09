@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>AgOpenWeb Remote</title>
+  <!-- Fork only: the tab and the window say this is Renato's fork (renatorgr/AgOpenWeb), as About does. -->
+  <title>AgOpenWeb (fork)</title>
   <!-- PWA: "Add to home screen" launches fullscreen (no browser tabs/URL bar). -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0f1115">
@@ -1883,6 +1884,10 @@
     <div class="ab-title">AgOpenWeb</div>
     <div class="ab-version" id="ab-version"></div>
     <div class="ab-git" id="ab-git"></div>
+    <!-- Fork only: which build this is (Renato, 9 Dec 2026: nothing in the app told his fork from the official
+         one once it was open). The link opens the fork's branch on GitHub (app-menu.js). At a sync keep it. -->
+    <div class="ab-fork">Fork: <button class="ab-forklink" id="ab-forklink" translate="no" data-url="https://github.com/renatorgr/AgOpenWeb/tree/implements-extras">renatorgr/AgOpenWeb (implements-extras)</button></div>
+    <div class="ab-desc ab-forknote">Renato's version, with changes the official AgOpenWeb does not have</div>
     <div class="ab-desc">Cross-Platform Agricultural GPS Guidance</div>
     <div class="ab-desc">Based on AgOpenGPS by Brian Tee</div>
     <div class="ab-desc" translate="no">HTML/JS · .NET 10 · Apache License 2.0</div>
