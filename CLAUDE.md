@@ -323,7 +323,8 @@ after them, the implement's GPS (`ImplementGps`, below) after that, and the fram
 always written, a new one last; the page reads each only when the frame has it: `LineTuneFrameTests`); at a sync keep the
 fork's stop, its detector and this order. The tail so far: "both ways compared" (u8), then the job's work time and its time
 with a section on (f64 each), then the implement's roll zero by turning round (u8, f32, f32) and its card's live checks, turn
-and spot (u8, f32, f32, f32), then where a trailed implement's sections are placed (u8, f32). **The Config frame has a tail too** (5 Dec 2026, after the buttons hidden; so far the field
+and spot (u8, f32, f32, f32), then where a trailed implement's sections are placed (u8, f32), then Smart WAS's share with a
+section on and its samples left out, not straight and for the GPS fix (f32, i32, i32). **The Config frame has a tail too** (5 Dec 2026, after the buttons hidden; so far the field
 card's background, i32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
@@ -3156,12 +3157,21 @@ included the way back onto the line. Now:
   tractor at its tightest that left their chord and came back on it was at most 1.25 cm off it, at 2 m the whole 5 cm), or more than a second between
   them (`PathGapS`, the monotonic clock: fixes lost while the tractor turned and came back near the last one), starts it
   again and drops the samples waiting, as the path between is not seen. So does a fix the cycle's fix checks turned down
-  (quality, HDOP, the corrections' age: the cycle goes on and steers with it), one the RTK hold moves (more than
-  5 mm) or the first after the Offset Fix changed (every place moved by its step, `_pathDriftE`), and no sample is taken
-  until a fix that is none of them (`ProcessSimulatedPosition`'s `measuredBy`, Sourcery on fork #657). Curves, U-turns, the way onto the line, a lateral move and Tune on
-  Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*: the readings
-  dropped at a gap or by a full queue too, and those that came with no path seen, told at the next fix; Apply's record
-  counts the readings still waiting, which it lets go).
+  for its quality or HDOP (the cycle goes on and steers with it), one the RTK hold moves (more than 5 mm) or the first
+  after the Offset Fix changed (every place moved by its step, `_pathDriftE`), and no sample is taken until a fix that is
+  none of them (`ProcessSimulatedPosition`'s `measuredBy`, Sourcery on fork #657). A fix turned down only for its
+  corrections' age (older than Max differential age, its quality and HDOP passing and 4 satellites or more, as a fix is
+  valid by: `GpsFixQualityValidator.TurnedDownOnlyForCorrectionsAge`, which allocates no message on the cycle, the rule
+  the implement's GPS takes the tractor's fix by too) is measured by (9 Dec 2026: a tester's tablet lost the internet
+  11 s before AutoSteer went on, every fix of the next 90 s was RTK fixed on corrections 13 to 103 s old, and every
+  reading was left out; replayed, about half were straight). Curves, U-turns, the way onto the line, a lateral move and
+  Tune on Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*: the
+  readings dropped at a gap or by a full queue too, and those that came with no path seen, told at the next fix; Apply's
+  record counts the readings still waiting, which it lets go). Those left out for a fix the checks turned down itself
+  (waiting at such a fix, or come while the last fix was one: `ProcessSimulatedPosition`'s `poorFix`) are counted apart
+  (`NoFix`, the panel's *Left out, poor GPS fix*, hidden with a host from before it; `leftOutNoFix` in Apply's record), so
+  the operator sees why none counts; at a place the RTK hold or the Offset Fix moved they are not straight (Sourcery on
+  fork #660: those were told as a poor fix too).
 - **Apply starts again with no samples** (`TakeForApply`, in place of official's `ApplyOffsetCorrection`: the
   calibration handed over and the samples let go in one step, so a second press finds nothing), so Apply is offered
   again only after 200 samples taken with the new zero; the path starts again too, so a reading of the first 10 m after
@@ -3185,8 +3195,8 @@ volatile field, as a quick look made again under the lock); a second Start while
 (`SmartWasSnapshot.Version`), and the view model leaves one older than the one it shows (each is published outside the
 lock, from three threads: a late one brought back Apply on the samples let go); Start and Stop publish one at once, as
 do a gap and a full queue that leave readings out; each subscriber is told on its own and one that throws is written to
-the log, never reaching the GPS cycle or the receive thread (`Publish`). Sourcery on fork #657. The two numbers end the Status frame's tail
-(f32, i32). Replayed on the tester's day logs: 5 Dec (zero 3, sowing) gave about 0; 7 Dec's short runs gave 48 samples,
+the log, never reaching the GPS cycle or the receive thread (`Publish`). Sourcery on fork #657. The three numbers end the
+Status frame's tail (f32, i32, i32). Replayed on the tester's day logs: 5 Dec (zero 3, sowing) gave about 0; 7 Dec's short runs gave 48 samples,
 no Apply; 8 Dec gave -1.45°, back near the zero of 5 Dec. Tests: `SmartWasCalibrationServiceTests`,
 `SmartWasPathFromCycleTests`, `SmartWasApplyTests` (ViewModels), `SmartWasFrameTests` (RemoteServer).
 

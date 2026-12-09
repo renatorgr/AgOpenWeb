@@ -103,10 +103,14 @@ public interface IAutoSteerService
     /// Used by simulator which already has parsed GPS data.
     /// </summary>
     /// <param name="measuredBy">Fork: the place is where the receiver puts the tractor, so Smart WAS may judge its path
-    /// on it: false for a fix the fix checks turned down (the cycle goes on with it) and for one the RTK hold moves.</param>
+    /// on it: false for a fix the fix checks turned down for its quality, HDOP or satellites (the cycle goes on with it),
+    /// for one the RTK hold moves and for the first after the Offset Fix changed; true for one turned down only for its
+    /// corrections' age (<c>GpsFixQualityValidator.TurnedDownOnlyForCorrectionsAge</c>).</param>
+    /// <param name="poorFix">Fork: not measured by because the fix itself was turned down, which Smart WAS says apart
+    /// (its readings left out for the GPS fix).</param>
     void ProcessSimulatedPosition(double latitude, double longitude, double altitude,
         double headingDegrees, double speedMps, int fixQuality, int satellites, double hdop,
-        double easting, double northing, bool measuredBy);
+        double easting, double northing, bool measuredBy, bool poorFix = false);
 
     /// <summary>
     /// Send PGN 100 (corrected position) to the module subnet and to AgIO's loopback

@@ -74,7 +74,12 @@ public class SmartWasPathFromCycleTests
         {
             svc.ProcessSimulatedPosition(39.5, -8.1, 100, 67, 1.9, 5, 20, 0.6, easting: 123.4, northing: -56.7, measuredBy: false);
 
-            smartWas.Received(1).AddPosition(123.4, -56.7, false);
+            smartWas.Received(1).AddPosition(123.4, -56.7, false, false);
+
+            // a fix turned down itself is said so (Sourcery on fork #660)
+            svc.ProcessSimulatedPosition(39.5, -8.1, 100, 67, 1.9, 1, 3, 0.6, easting: 123.6, northing: -56.6,
+                measuredBy: false, poorFix: true);
+            smartWas.Received(1).AddPosition(123.6, -56.6, false, true);
         }
         finally
         {
@@ -133,7 +138,7 @@ public class SmartWasPathFromCycleTests
         }
 
         // A fix 0.2 m further north, and eastMetres to the side of the line it drives on.
-        public void Fix(int quality, double differentialAge = 0, double eastMetres = 0, double hdop = 0.6)
+        public void Fix(int quality, double differentialAge = 0, double eastMetres = 0, double hdop = 0.6, int satellites = 20)
         {
             _north += 0.2;
             _gps.UpdateGpsData(new GpsData
@@ -146,7 +151,7 @@ public class SmartWasPathFromCycleTests
                     Speed = 2,
                 },
                 FixQuality = quality,
-                SatellitesInUse = 20,
+                SatellitesInUse = satellites,
                 Hdop = hdop,
                 DifferentialAge = differentialAge,
             });
@@ -155,9 +160,14 @@ public class SmartWasPathFromCycleTests
         // The Offset Fix, as its panel sets it.
         public void Drift(double east, double north) => _pipeline.SetDriftCompensation(east, north);
 
-        public bool[] MeasuredBy() => SmartWas.ReceivedCalls()
+        public bool[] MeasuredBy() => Argument(2);
+
+        // The fix itself turned down (Sourcery on fork #660): Smart WAS says those readings apart.
+        public bool[] PoorFix() => Argument(3);
+
+        private bool[] Argument(int i) => SmartWas.ReceivedCalls()
             .Where(c => c.GetMethodInfo().Name == nameof(ISmartWasCalibrationService.AddPosition))
-            .Select(c => (bool)c.GetArguments()[2]!)
+            .Select(c => (bool)c.GetArguments()[i]!)
             .ToArray();
 
         public void Dispose()
@@ -169,7 +179,7 @@ public class SmartWasPathFromCycleTests
     }
 
     [Test]
-    public void A_fix_the_fix_checks_turn_down_is_no_place_to_measure_by()
+    public void A_fix_the_fix_checks_turn_down_for_its_quality_or_HDOP_is_no_place_to_measure_by()
     {
         using var cycle = new Cycle();
         cycle.Config.Connections.MinFixQuality = 4;
@@ -180,10 +190,34 @@ public class SmartWasPathFromCycleTests
         cycle.Fix(4);
         cycle.Fix(2);                         // DGPS, under the quality asked
         cycle.Fix(4, hdop: 3);                // an HDOP over the most allowed
-        cycle.Fix(4, differentialAge: 30);    // RTK fixed on corrections older than allowed
         cycle.Fix(4, differentialAge: 2);
 
-        Assert.That(cycle.MeasuredBy(), Is.EqualTo(new[] { true, false, false, false, true }));
+        Assert.That(cycle.MeasuredBy(), Is.EqualTo(new[] { true, false, false, true }));
+        Assert.That(cycle.PoorFix(), Is.EqualTo(new[] { false, true, true, false }));
+    }
+
+    // A tester's tablet lost the internet 11 s before AutoSteer went on (9 Dec 2026): every fix of the 90 s that
+    // followed was RTK fixed on corrections 13 to 103 s old, over Max differential age (5 s), and every reading
+    // was left out. The receiver keeps RTK fixed for a while on old corrections and the app steers by such a fix,
+    // so it is measured by; old corrections beside a poor quality or HDOP are not.
+    [Test]
+    public void A_fix_turned_down_only_for_its_corrections_age_is_measured_by()
+    {
+        using var cycle = new Cycle();
+        cycle.Config.Connections.MinFixQuality = 4;
+        cycle.Config.Connections.MaxHdop = 2;
+        cycle.Config.Connections.MaxDifferentialAge = 5;
+        cycle.Config.Connections.RtkHold = false;
+
+        cycle.Fix(4, differentialAge: 30);         // RTK fixed on corrections older than allowed
+        cycle.Fix(4, differentialAge: 103);
+        cycle.Fix(2, differentialAge: 30);         // DGPS on old corrections
+        cycle.Fix(4, hdop: 3, differentialAge: 30); // an HDOP over the most allowed, on old corrections
+        cycle.Fix(4, differentialAge: 30);
+        cycle.Fix(4, differentialAge: 30, satellites: 3); // 3 satellites: no fix by GpsData's own rule (Sourcery on #660)
+
+        Assert.That(cycle.MeasuredBy(), Is.EqualTo(new[] { true, true, false, false, true, false }));
+        Assert.That(cycle.PoorFix(), Is.EqualTo(new[] { false, false, true, true, false, true }));
     }
 
     [Test]
@@ -200,6 +234,7 @@ public class SmartWasPathFromCycleTests
         cycle.Fix(5, eastMetres: 0.5);
 
         Assert.That(cycle.MeasuredBy(), Is.EqualTo(new[] { true, true, true, false, false }));
+        Assert.That(cycle.PoorFix(), Is.All.False, "held off the receiver's place, not a poor fix");
     }
 
     // Sourcery on fork #657: a change of the Offset Fix moves every place by its step, under the 2 m a gap is taken
@@ -222,5 +257,6 @@ public class SmartWasPathFromCycleTests
         cycle.Fix(4);
 
         Assert.That(cycle.MeasuredBy(), Is.EqualTo(new[] { true, true, false, true, true, false }));
+        Assert.That(cycle.PoorFix(), Is.All.False, "moved by the Offset Fix, not a poor fix");
     }
 }

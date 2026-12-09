@@ -1053,7 +1053,7 @@ public class AutoSteerService : IAutoSteerService
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void ProcessSimulatedPosition(double latitude, double longitude, double altitude,
         double headingDegrees, double speedMps, int fixQuality, int satellites, double hdop,
-        double easting, double northing, bool measuredBy)
+        double easting, double northing, bool measuredBy, bool poorFix = false)
     {
         if (!_isEnabled) return;
 
@@ -1078,7 +1078,7 @@ public class AutoSteerService : IAutoSteerService
         // Smart WAS keeps the pivot's path to judge its samples straight on (fork): the two numbers of one fix,
         // from this thread, never read back from the state the receive thread would see half written. A place it may
         // not measure by (turned down by the fix checks, moved by the RTK hold) is a gap in that path.
-        _smartWas?.AddPosition(easting, northing, measuredBy);
+        _smartWas?.AddPosition(easting, northing, measuredBy, poorFix);
 
         // Calculate guidance if we have an active track
         if (_currentTrack != null && _currentTrack.Points.Count >= 2)

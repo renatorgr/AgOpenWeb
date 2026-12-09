@@ -218,6 +218,7 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
 .sw-card { border: 1px solid var(--border); border-radius: 8px; background: rgba(var(--ov),0.03); padding: 10px 14px; margin-bottom: 12px; }
 .sw-cardtitle { color: var(--text-muted); font: 700 12px system-ui, sans-serif; margin-bottom: 6px; }
 .sw-row { display: flex; justify-content: space-between; padding: 3px 0; }
+.sw-row[hidden] { display: none; } /* display: flex would show it while hidden */
 .sw-row .k { color: var(--text-2); font: 500 13px system-ui, sans-serif; }
 .sw-row .v { color: var(--text); font: 700 14px ui-monospace, monospace; }
 .sw-info { color: var(--text-dim); font: 500 12px system-ui, sans-serif; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; }

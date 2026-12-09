@@ -619,9 +619,9 @@ public sealed class ImplementGpsService : IDisposable
         // A fix the checks took, or one they turned down only for its corrections' age: the app steers by it, and left
         // out, the file lost the tractor for a minute at each NTRIP drop (#467). Not one turned down for its fix quality
         // or its HDOP (Sourcery on fork #467: any fix above quality 0 was taken, and paired into a pose).
-        bool oldCorrections = !result.GpsValid && result.FixQuality > 0
-            && result.DifferentialAge > _configStore.Connections.MaxDifferentialAge
-            && Gps.GpsFixQualityValidator.IsAcceptable(result.FixQuality, result.Hdop, 0, out _, _configStore);
+        // 4 satellites or more, as a fix is valid by, and judged without a message (Sourcery on fork #660).
+        bool oldCorrections = !result.GpsValid && Gps.GpsFixQualityValidator.TurnedDownOnlyForCorrectionsAge(
+            result.FixQuality, result.SatelliteCount, result.Hdop, result.DifferentialAge, _configStore);
         bool taken = result.GpsValid || oldCorrections;
         if (_receiver == null)
         {
