@@ -600,7 +600,8 @@ public sealed class SceneProjector : System.IDisposable
             DataQualityProvider?.Invoke(),
             ImplementGpsProvider?.Invoke(),
             sw.SectionOnShare,
-            sw.NotStraight);
+            sw.NotStraight,
+            sw.NoFix);
     }
 
     // The NTRIP session for the Network IO card, read live for every status frame.

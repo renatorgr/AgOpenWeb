@@ -1133,6 +1133,9 @@ public static class WireCodec
         // left out because the tractor's path was not straight around them.
         w.Write((float)s.SmartWasSectionOnShare);
         w.Write(s.SmartWasNotStraight);
+        // i32: Smart WAS, the samples left out for the GPS fix (fixes turned down for their quality or HDOP, moved by
+        // the RTK hold), told apart from a path that was not straight.
+        w.Write(s.SmartWasNoFix);
         return ms.ToArray();
     }
 

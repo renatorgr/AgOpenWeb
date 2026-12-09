@@ -407,6 +407,10 @@ window.RemoteTransport = {
           // because the tractor's path was not straight around them.
           let swSectionOn = NaN, swNotStraight = 0;
           if (o + 8 <= dv.byteLength) { swSectionOn = f32(); swNotStraight = i32(); }
+          // Smart WAS: the samples left out for the GPS fix (turned down for its quality or HDOP, moved by the RTK hold);
+          // null from a host from before it.
+          let swNoFix = null;
+          if (o + 4 <= dv.byteLength) swNoFix = i32();
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -414,7 +418,7 @@ window.RemoteTransport = {
             lat, lon, altitude, hdop,
             simEnabled, simSpeedKph, simSteerAngle, sim10x,
             actualSteerAngle, sensorPercent, setSteerAngle, freeDriveAngle, steerFreeDrive,
-            swCollecting, swSamples, swMean, swMedian, swStdDev, swOffsetDeg, swConfidence, swValid, swSectionOn, swNotStraight,
+            swCollecting, swSamples, swMean, swMedian, swStdDev, swOffsetDeg, swConfidence, swValid, swSectionOn, swNotStraight, swNoFix,
             gpsIp, moduleSubnet, hostIps, ntripConnected, ntripStatus, ntripBytes, ntripDestination, ntripUnicast, rtcmBroadcast, ntripEnabled, ntripTestStatus,
             simPanelVisible, driftEasting, driftNorthing, unsavedCoveragePrompt,
             devOverlay, gpsToPgnLatencyMs, gpsSentence, dualHeadingMissing, ntripRtcm, systemData,

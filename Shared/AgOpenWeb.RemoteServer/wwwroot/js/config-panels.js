@@ -293,6 +293,12 @@ function populateSmartWas() {
   const on = statusBar.swSectionOn;
   asSetText('sw-sectionon', Number.isFinite(on) ? Math.round(on * 100) + '%' : '–');
   asSetText('sw-notstraight', String(statusBar.swNotStraight || 0));
+  // The samples left out for the GPS fix (a fix poorer than the fix checks allow, the RTK hold), so the operator sees
+  // why none counts; the row hidden with a host from before it.
+  const noFix = statusBar.swNoFix;
+  const noFixRow = document.getElementById('sw-nofix-row');
+  if (noFixRow) noFixRow.hidden = noFix == null;
+  asSetText('sw-nofix', String(noFix || 0));
   const cpd = (config && config.autosteer && config.autosteer.countsPerDegree) || 0;
   const counts = Math.round((statusBar.swOffsetDeg || 0) * cpd);
   asSetText('sw-offset', tr('{deg}° ({n} counts)', { deg: (statusBar.swOffsetDeg || 0).toFixed(2), n: counts }));

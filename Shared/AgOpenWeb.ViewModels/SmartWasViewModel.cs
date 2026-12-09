@@ -247,6 +247,7 @@ public partial class SmartWasViewModel : ObservableObject
             double.IsFinite(snap.SectionOnShare) ? (snap.SectionOnShare * 100).ToString("F0", inv) + " % with a section on" : "",
             double.IsFinite(snap.MeanSpeedMps) ? (snap.MeanSpeedMps * 3.6).ToString("F1", inv) + " km/h" : "",
             snap.NotStraight.ToString(inv) + " left out where the path was not straight",
+            snap.NoFix > 0 ? snap.NoFix.ToString(inv) + " left out for a poor GPS fix" : "",
         }.Where(t => t.Length > 0));
         _configService.Store.Calibrations.Add(new CalibrationRecord(CalibrationKinds.SmartWas, CalibrationOutcomes.Set,
                 string.Create(CultureInfo.InvariantCulture,
@@ -263,6 +264,7 @@ public partial class SmartWasViewModel : ObservableObject
             .Value("sectionOnShare", snap.SectionOnShare)
             .Value("meanSpeedKmh", snap.MeanSpeedMps * 3.6)
             .Value("leftOutNotStraight", snap.NotStraight)
+            .Value("leftOutNoFix", snap.NoFix)
             .Note(tool.Length > 0 ? "Tool profile: " + tool : ""));
         _configService.Store.MarkChanged();
 

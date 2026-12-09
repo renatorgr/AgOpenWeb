@@ -51,8 +51,9 @@ public class ImplementRollTurnZeroFrameTests
     private static byte[] Frame(ImplementGpsDto? g) => WireCodec.EncodeStatus(Base() with { ImplementGps = g });
 
     // what the frame's tail has after them: where the sections are placed (u8, f32; ImplementSectionsFrameTests), then
-    // Smart WAS's share with a section on and samples left out (f32, i32; SmartWasFrameTests)
-    private const int After = 5 + 8;
+    // Smart WAS's share with a section on and samples left out, not straight and for the fix (f32, i32, i32;
+    // SmartWasFrameTests)
+    private const int After = 5 + 12;
 
     // the live part: every check met, turned 177.6° (2.4° left of turned round), 0.12 m right and 1.5 m back of the first spot
     private static readonly ImplementGpsDto Live = Heard with

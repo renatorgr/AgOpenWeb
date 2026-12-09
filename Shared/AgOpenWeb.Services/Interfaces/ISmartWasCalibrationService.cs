@@ -43,8 +43,9 @@ public interface ISmartWasCalibrationService
     /// The pivot's position in the field's plane (m), once a fix, from the GPS cycle's thread
     /// (AutoSteerService.ProcessSimulatedPosition): the path the samples are judged straight on. A step over 1 m, or more
     /// than a second, since the last fix is a gap: the samples waiting are left out. So is a fix not
-    /// <paramref name="measuredBy"/> (turned down by the fix checks, moved by the RTK hold: Sourcery on fork #657), and
-    /// no sample is taken until a fix that is. Fork only.
+    /// <paramref name="measuredBy"/> (turned down by the fix checks for its quality or HDOP, moved by the RTK hold:
+    /// Sourcery on fork #657; one turned down only for its corrections' age is measured by), and no sample is taken until
+    /// a fix that is: those are counted in <see cref="SmartWasSnapshot.NoFix"/>. Fork only.
     /// </summary>
     void AddPosition(double easting, double northing, bool measuredBy);
 
@@ -113,10 +114,16 @@ public readonly struct SmartWasSnapshot
     public bool HasValidCalibration { get; init; }
 
     /// <summary>Samples left out since the last Apply or Reset because the tractor's path was not seen straight
-    /// 10 m before and after them (fork): a bend, no path known before them, a gap in the fixes, no path seen when they
-    /// came (a fix it may not measure by). In what <see cref="ISmartWasCalibrationService.TakeForApply"/> hands over,
-    /// the samples still waiting for the path after them, which Apply lets go, are counted too.</summary>
+    /// 10 m before and after them (fork): a bend, no path known before them, a gap in the fixes. In what
+    /// <see cref="ISmartWasCalibrationService.TakeForApply"/> hands over, the samples still waiting for the path after
+    /// them, which Apply lets go, are counted too.</summary>
     public int NotStraight { get; init; }
+
+    /// <summary>Samples left out since the last Apply or Reset for the GPS fix (fork, 9 Dec 2026): they came, or were
+    /// waiting for the path after them, while the fixes were ones it may not measure by (turned down by the fix checks
+    /// for their quality or HDOP, moved by the RTK hold; the first fix after the Offset Fix changed too). Told apart from
+    /// <see cref="NotStraight"/> so the panel says why a sample was left out.</summary>
+    public int NoFix { get; init; }
 
     /// <summary>The share of the samples kept taken with a section on (0 to 1); NaN with none, or with no section
     /// control to ask (fork). Kept in the calibration record: the angle the wheels need to go straight changes with

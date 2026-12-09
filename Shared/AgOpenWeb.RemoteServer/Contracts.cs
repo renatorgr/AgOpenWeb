@@ -373,7 +373,9 @@ public record StatusDto(
     // Smart WAS (fork): the share of its samples kept taken with a section on (NaN with none) and the samples left out
     // because the tractor's path was not straight around them. Sent in the frame's tail.
     double SmartWasSectionOnShare = double.NaN,
-    int SmartWasNotStraight = 0);
+    int SmartWasNotStraight = 0,
+    // Smart WAS (fork, 9 Dec 2026): the samples left out for the GPS fix (SmartWasSnapshot.NoFix). The frame's tail, last.
+    int SmartWasNoFix = 0);
 
 /// <summary>A GPS on a trailed implement, for Network IO › Implement GPS (fork only, <c>ImplementGpsView</c>).</summary>
 /// <param name="Why">Why no implement is drawn, as a short name the page puts into words ("no_fix", "silent" ...); "" when one is.</param>

@@ -55,6 +55,7 @@ public class SmartWasApplyTests
             Confidence = 85,
             HasValidCalibration = true,
             NotStraight = 340,
+            NoFix = 25,
             SectionOnShare = 0.92,
             MeanSpeedMps = 6.7 / 3.6,
             CountsPerDegree = 138,
@@ -90,11 +91,12 @@ public class SmartWasApplyTests
         Assert.That(rec.Values["sectionOnShare"], Is.EqualTo(0.92).Within(1e-9));
         Assert.That(rec.Values["meanSpeedKmh"], Is.EqualTo(6.7).Within(1e-3));
         Assert.That(rec.Values["leftOutNotStraight"], Is.EqualTo(340));
+        Assert.That(rec.Values["leftOutNoFix"], Is.EqualTo(25), "the samples left out for the GPS fix, kept too");
         Assert.That(rec.Values["wasOffsetBefore"], Is.EqualTo(3));
         Assert.That(rec.Notes, Does.Contain("Tool profile: Gaspardo Diretta"));
         Assert.That(rec.Summary, Is.EqualTo(
             "Applied 1.45° from 1200 samples (92 % with a section on, 6.7 km/h, 340 left out where the path was not " +
-            "straight): WAS offset 3 -> 203."));
+            "straight, 25 left out for a poor GPS fix): WAS offset 3 -> 203."));
     }
 
     [Test]
@@ -111,6 +113,8 @@ public class SmartWasApplyTests
         var rec = _store.Calibrations.Latest(CalibrationKinds.SmartWas)!;
         Assert.That(rec.Values.ContainsKey("sectionOnShare"), Is.False);
         Assert.That(rec.Summary, Does.StartWith("Applied -0.20° from 300 samples (7.2 km/h, 0 left out"));
+        Assert.That(rec.Summary, Does.Not.Contain("GPS fix"), "none left out for the fix: not said");
+        Assert.That(rec.Values["leftOutNoFix"], Is.EqualTo(0));
     }
 
     // The offset is turned into counts by the set-up the samples were taken in, which the take checked, never by a
