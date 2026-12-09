@@ -72,6 +72,9 @@ public sealed class SceneProjector : System.IDisposable
     public System.Func<ImplementPoseDto?>? ImplementPoseProvider { get; set; }
     // ... and its roll for the roll gauge (deg, + right side down), NaN while it is not heard.
     public System.Func<double>? ImplementRollProvider { get; set; }
+    // The implement's own steer angle in work now (fork only): what the work switch says for the steering
+    // (SteerWork) and the angle added. Host-supplied; none is "not told apart", nothing added.
+    public System.Func<(int Work, double AppliedDeg)>? SteerTrimProvider { get; set; }
 
     /// <summary>Host-supplied projector for the generated tram lines (ITramLineService's
     /// ParallelTramLines — pipeline state, but the service isn't injected here). Set by the
@@ -601,7 +604,16 @@ public sealed class SceneProjector : System.IDisposable
             ImplementGpsProvider?.Invoke(),
             sw.SectionOnShare,
             sw.NotStraight,
-            sw.NoFix);
+            sw.NoFix,
+            BuildSteerTrim(sw));
+    }
+
+    // What Smart WAS learned of the implement's angle in work, and what is added now (fork only).
+    private SteerTrimDto BuildSteerTrim(SmartWasSnapshot sw)
+    {
+        var now = SteerTrimProvider?.Invoke() ?? (0, 0.0);
+        return new SteerTrimDto(sw.Splits, sw.HasValidTrim, sw.WorkSampleCount, sw.RecommendedTrim, sw.TrimConfidence,
+            sw.Settling, now.Work, now.AppliedDeg);
     }
 
     // The NTRIP session for the Network IO card, read live for every status frame.
@@ -967,7 +979,7 @@ public sealed class SceneProjector : System.IDisposable
                 t.IsSectionOffWhenOut, t.IsHeadlandSectionControl, t.MinCoverage, t.SlowSpeedCutoff,
                 t.CoverageMargin, t.IsWorkSwitchEnabled, t.IsWorkSwitchActiveLow, t.IsWorkSwitchManualSections,
                 t.IsSteerSwitchEnabled, t.IsSteerSwitchManualSections, _config.ActualToolWidth, (int)t.Picture, t.PictureColor,
-                (int)t.PaintedArea, t.PassesOverLowObstacles, t.TrailingMaxAngle),
+                (int)t.PaintedArea, t.PassesOverLowObstacles, t.TrailingMaxAngle, t.SteerTrimInWork),
             new UturnConfigDto(g.UTurnStyle, g.UTurnExtension, g.UTurnSmoothing, g.UTurnRadius, g.UTurnDistanceFromBoundary, g.MaxTurnLength,
                 g.GoAroundRadius, g.GoAroundMargin, g.UTurnCrossGap, (int)g.LineEntryMode, g.LineEntryStraight,
                 g.UTurnForFrontTool, g.UTurnForTrailedTool, g.UTurnTrailedOpen, (int)g.DeadEndWay, g.UTurnTeardrop,
@@ -1080,6 +1092,7 @@ public sealed class SceneProjector : System.IDisposable
         h = h * 31 + (int)t.PaintedArea; // fork only
         h = h * 31 + (t.PassesOverLowObstacles ? 1 : 0); // fork only
         h = h * 31 + t.TrailingMaxAngle.GetHashCode(); // fork only
+        h = h * 31 + t.SteerTrimInWork.GetHashCode(); // fork only
         foreach (var d in new[] { t.WorkingPointFromHitch, t.TrailingHitchLength, t.TankTrailingHitchLength, t.Length,
                                   t.LookAheadOnSetting, t.LookAheadOffSetting, t.TurnOffDelay, t.Offset, t.Overlap,
                                   t.TrailingToolToPivotLength, t.DefaultSectionWidth, t.SlowSpeedCutoff, t.CoverageMargin,

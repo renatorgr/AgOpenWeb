@@ -165,6 +165,9 @@ public sealed class WebBackend
         // The tractor's roll zero by turning round (fork only): it follows the tractor's GPS, and looks at the fixes only
         // while the steer wizard's Roll step is shown. A rig without it has none.
         sp.GetService<Services.AutoSteer.TractorRollTurnZeroService>()?.Start();
+        // Each implement's own steer angle in work (fork only): its 10 Hz step reads the work switch the view model sets
+        // at each GPS cycle and hands AutoSteer the angle to add. A rig without it adds none.
+        sp.GetService<Services.AutoSteer.SteerTrimService>()?.Start();
         sp.GetService<Services.HandTests.HandTestService>()?.Start(); // reads the hand test pack and results (fork only; a rig without it has none)
         // The fork extras switched off on this computer (fork only): before the web server starts the virtual terminal
         // and greets a browser with the features it runs. A rig without it runs every extra.
@@ -195,6 +198,7 @@ public sealed class WebBackend
         sp.GetRequiredService<Services.Implement.ImplementGpsService>().EndRollZeroTurn(TimeSpan.FromSeconds(2));
         sp.GetService<Services.AutoSteer.TractorRollTurnZeroService>()?.Stop(TimeSpan.FromSeconds(2)); // the tractor's too
         sp.GetService<Services.Calibration.CalibrationHistoryService>()?.Stop();
+        sp.GetService<Services.AutoSteer.SteerTrimService>()?.Stop(); // nothing added any more (fork only)
         sp.GetService<Services.Extras.ForkExtrasService>()?.Stop(); // no longer follows the store's choice (fork only)
         sp.GetRequiredService<Services.Implement.ImplementGpsService>().Stop();
         sp.GetService<Services.Fields.FieldProgressService>()?.Stop(); // its 1 s timer (fork only)

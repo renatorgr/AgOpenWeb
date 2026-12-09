@@ -7,9 +7,11 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading;
+using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
 using AgOpenWeb.Models.Timing;
+using AgOpenWeb.Models.Tool;
 using AgOpenWeb.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 
@@ -52,6 +54,16 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// left out every reading, the receiver RTK fixed). The readings left out for a fix turned down itself are counted apart
 /// from those of a path not straight (<see cref="SmartWasSnapshot.NoFix"/>), so the panel says which; those left out at
 /// a place the RTK hold or the Offset Fix moved are not straight (Sourcery on fork #660).</para>
+/// <para><b>The tractor's readings apart from the implement's in work</b> (fork only, 9 Dec 2026; Fork Extras ›
+/// <c>steerTrim</c> on and Tool › Switches › Work switch on): a no-till drill in work pulls the tractor to one side, and
+/// on a tester's Maxxum the wheels went straight at 0.15° lifted and at 1.4° sowing. Each reading is kept with what the
+/// work switch said at its moment (<see cref="ISteerTrimState.Work"/>): lifted, it is the tractor's and goes to the WAS
+/// zero (<see cref="SmartWasSnapshot.RecommendedOffset"/>); in work, it is the implement's and goes to its own angle in
+/// work (<see cref="SmartWasSnapshot.RecommendedTrim"/>: the median in work less the median lifted, or less nothing while
+/// the lifted ones give no calibration, the WAS zero then taken as right); for a few seconds after the implement went in
+/// or out it is neither and is left out (<see cref="SmartWasSnapshot.Settling"/>). Apply takes either or both. With the
+/// extra off or no work switch every reading is the tractor's, as before. Whether they are told apart is part of the
+/// steering set-up: changed, it starts again.</para>
 /// <para><b>Threads</b>: <see cref="AddSample"/> on the PGN 253 receive thread (under AutoSteerService's steer data
 /// lock), <see cref="AddPosition"/> on the GPS cycle's thread (AutoSteerService.ProcessSimulatedPosition), the commands
 /// on the host loop, a change of the steering set-up on the thread that makes it (the host loop); all of the state is
@@ -126,14 +138,17 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private readonly ISectionControlService? _sections;
     private readonly IClock? _clock;
     private readonly ILogger? _logger;
+    private readonly ISteerTrimState? _trim;
 
     // A reading kept, with what it was taken in (for the calibration record).
     private readonly record struct Sample(double Angle, double SpeedMps, bool SectionOn);
 
-    // A reading waiting for the path after it; D is the distance driven when it came.
-    private readonly record struct Pending(double Angle, double SpeedMps, bool SectionOn, double D);
+    // A reading waiting for the path after it; D is the distance driven when it came. InWork: the implement's (fork).
+    private readonly record struct Pending(double Angle, double SpeedMps, bool SectionOn, double D, bool InWork);
 
+    // The tractor's readings (lifted, or all of them when not told apart), and the implement's in work (fork).
     private readonly List<Sample> _history = new(MAX_SAMPLES + 1);
+    private readonly List<Sample> _workHistory = new(MAX_SAMPLES + 1);
     private readonly Queue<Pending> _pending = new(PendingCapacity);
     private readonly object _dataLock = new();
 
@@ -154,8 +169,17 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private double _recommendedOffset;
     private double _confidenceLevel;
     private bool _hasValidCalibration;
+    // The implement's angle in work (fork): the median of its readings, the angle to add, how sure.
+    private double _workMedian;
+    private double _workStdDev;
+    private double _recommendedTrim;
+    private double _trimConfidence;
+    private bool _hasValidTrim;
     private volatile bool _isCollecting;
     private int _notStraight;
+    // Readings left out because the implement had just gone in or out of work (fork).
+    private int _settling;
+    private int _settlingTold;
     // Readings left out because the fixes were poor ones, turned down by the fix checks (fork, 9 Dec 2026): told apart
     // from a path that was not straight, so the panel says why. _poorFix: the last fix heard while collecting was one.
     private int _noFix;
@@ -169,7 +193,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     /// of changes made to it when it was read, so one changed and put back is another set-up too. The profiles' files
     /// with their names: another file loaded under the same name is another set-up.</summary>
     private readonly record struct Setup(long Changes, string Vehicle, string VehicleFile, string Tool, string ToolFile,
-        int WasOffset, double CountsPerDegree, int Ackermann, bool InvertWas);
+        int WasOffset, double CountsPerDegree, int Ackermann, bool InvertWas, bool Splits);
 
     // The set-up the readings kept are of; none until the first reading or fix after a start again.
     private Setup? _setup;
@@ -180,13 +204,14 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 
     public SmartWasCalibrationService(IAutoSteerService autoSteerService, ConfigurationStore configStore,
         ISectionControlService? sections = null, IClock? clock = null,
-        ILogger<SmartWasCalibrationService>? logger = null)
+        ILogger<SmartWasCalibrationService>? logger = null, ISteerTrimState? trim = null)
     {
         _autoSteerService = autoSteerService;
         _configStore = configStore;
         _sections = sections;
         _clock = clock;
         _logger = logger;
+        _trim = trim;
         // The store and its AutoSteer settings live as long as this service (one of each per backend).
         _configStore.PropertyChanged += OnStoreChanged;
         _configStore.AutoSteer.PropertyChanged += OnAutoSteerChanged;
@@ -387,6 +412,8 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         // way on inverted sensors.
 
         bool sectionOn = _sections?.IsAnySectionOn ?? false;
+        // What the work switch says at its moment (fork): read here, as the section's state, by one field.
+        var work = _trim?.Work ?? SteerWork.NotSplit;
         SmartWasSnapshot snap;
         lock (_dataLock)
         {
@@ -394,7 +421,16 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             // Another steering set-up in use since the last look (Sourcery on fork #657): the readings kept are of the one
             // before, and are let go with the path, so this one has no path to be placed on. Told at once.
             bool startedAgain = SetupChangedLocked();
-            if (!_hasLast || _pathCount == 0)
+            // Told apart in this set-up, and the implement just in or out of work: neither the tractor's nor its own
+            // (fork). Left out, told at the next fix as the others.
+            bool inWork = _setup is { Splits: true } && work == SteerWork.InWork;
+            if (_setup is { Splits: true } && work is SteerWork.Settling or SteerWork.NotSplit)
+            {
+                _settling++;
+                if (!startedAgain) return;
+                snap = BuildSnapshotLocked();
+            }
+            else if (!_hasLast || _pathCount == 0)
             {
                 // No path seen to place it on (just started, a gap, a fix it may not measure by, the set-up changed):
                 // left out, and told at the next fix (Sourcery on fork #657: it was not counted). Not told here, on each
@@ -416,7 +452,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
                     _pending.Dequeue();
                     _notStraight++; // left out: never judged
                 }
-                _pending.Enqueue(new Pending(steerAngleDegrees, speedMps, sectionOn, d));
+                _pending.Enqueue(new Pending(steerAngleDegrees, speedMps, sectionOn, d, inWork));
                 // Only a full queue (no path coming on: the fixes stopped) changes what the panel shows here.
                 if (!full) return;
                 snap = BuildSnapshotLocked();
@@ -434,7 +470,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         {
             // Of another set-up (not seen yet at a fix): let go, nothing to apply.
             bool startedAgain = SetupChangedLocked();
-            ok = !startedAgain && _hasValidCalibration;
+            ok = !startedAgain && (_hasValidCalibration || _hasValidTrim);
             if (!ok && !startedAgain)
                 return false;
             if (ok)
@@ -464,9 +500,11 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private void ClearLocked()
     {
         _history.Clear();
+        _workHistory.Clear();
         ForgetPathLocked();
         _notStraight = 0;
         _noFix = 0;
+        _settling = 0;
         _setup = null;
         _meanAngle = 0;
         _medianAngle = 0;
@@ -474,6 +512,11 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         _recommendedOffset = 0;
         _confidenceLevel = 0;
         _hasValidCalibration = false;
+        _workMedian = 0;
+        _workStdDev = 0;
+        _recommendedTrim = 0;
+        _trimConfidence = 0;
+        _hasValidTrim = false;
     }
 
     // noFix: forgotten at a fix it may not measure by, so the readings waiting are left out for the fix.
@@ -489,7 +532,8 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     }
 
     // Readings were left out since the last snapshot published told them.
-    private bool UntoldLocked() => _notStraight != _notStraightTold || _noFix != _noFixTold;
+    private bool UntoldLocked() =>
+        _notStraight != _notStraightTold || _noFix != _noFixTold || _settling != _settlingTold;
 
     private Setup SetupNow()
     {
@@ -498,8 +542,13 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         var a = _configStore.AutoSteer;
         return new Setup(changes, _configStore.ActiveVehicleProfileName ?? "", _configStore.ActiveVehicleProfilePath ?? "",
             _configStore.ActiveToolProfileName ?? "", _configStore.ActiveToolProfilePath ?? "",
-            a.WasOffset, a.CountsPerDegree, a.Ackermann, a.InvertWas);
+            a.WasOffset, a.CountsPerDegree, a.Ackermann, a.InvertWas, SplitsNow());
     }
+
+    /// <summary>The readings are told apart by the work switch (fork): the steer trim on in Fork Extras and the tool's
+    /// work switch on. Without a work state to read (a test's own service, a rig without it) they never are.</summary>
+    private bool SplitsNow() =>
+        _trim != null && _configStore.ForkExtras.IsOn(ForkExtra.SteerTrim) && _configStore.Tool.IsWorkSwitchEnabled;
 
     // True when the readings kept were of another set-up than the one in use: they are let go (start again).
     private bool SetupChangedLocked()
@@ -546,9 +595,10 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             judged = true;
             if (IsStraightAroundLocked(p.D))
             {
-                _history.Add(new Sample(p.Angle, p.SpeedMps, p.SectionOn));
-                if (_history.Count > MAX_SAMPLES)
-                    _history.RemoveAt(0);
+                var into = p.InWork ? _workHistory : _history;
+                into.Add(new Sample(p.Angle, p.SpeedMps, p.SectionOn));
+                if (into.Count > MAX_SAMPLES)
+                    into.RemoveAt(0);
                 kept = true;
             }
             else
@@ -556,7 +606,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
                 _notStraight++;
             }
         }
-        if (kept && _history.Count >= MIN_SAMPLES)
+        if (kept && (_history.Count >= MIN_SAMPLES || _workHistory.Count >= MIN_SAMPLES))
             AnalyzeDataLocked();
         return judged;
     }
@@ -607,15 +657,19 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         {
             _notStraightTold = _notStraight;
             _noFixTold = _noFix;
+            _settlingTold = _settling;
         }
         int count = _history.Count;
+        int workCount = _workHistory.Count;
         int sectionOn = 0;
         double speed = 0;
-        for (int i = 0; i < count; i++)
-        {
-            if (_history[i].SectionOn) sectionOn++;
-            speed += _history[i].SpeedMps;
-        }
+        foreach (var list in new[] { _history, _workHistory })
+            foreach (var x in list)
+            {
+                if (x.SectionOn) sectionOn++;
+                speed += x.SpeedMps;
+            }
+        int kept = count + workCount;
         return new SmartWasSnapshot
         {
             Version = ++_version,
@@ -629,79 +683,105 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             HasValidCalibration = _hasValidCalibration,
             NotStraight = _notStraight,
             NoFix = _noFix,
-            SectionOnShare = count > 0 && _sections != null ? (double)sectionOn / count : double.NaN,
-            MeanSpeedMps = count > 0 ? speed / count : double.NaN,
+            SectionOnShare = kept > 0 && _sections != null ? (double)sectionOn / kept : double.NaN,
+            MeanSpeedMps = kept > 0 ? speed / kept : double.NaN,
             CountsPerDegree = _setup?.CountsPerDegree ?? 0,
+            Splits = _setup?.Splits ?? SplitsNow(),
+            WorkSampleCount = workCount,
+            WorkMedian = _workMedian,
+            WorkStdDev = _workStdDev,
+            RecommendedTrim = _recommendedTrim,
+            TrimConfidence = _trimConfidence,
+            HasValidTrim = _hasValidTrim,
+            Settling = _settling,
         };
     }
 
     private void AnalyzeDataLocked()
     {
-        if (_history.Count < MIN_SAMPLES)
+        // The tractor's readings: the WAS zero (upstream's analysis).
+        if (_history.Count >= MIN_SAMPLES)
+        {
+            (_meanAngle, _medianAngle, _stdDeviation) = StatisticsOf(_history);
+
+            // Recommended offset is the negative of the median: if the operator's
+            // wheels-straight zero-point lies at -2.3°, applying +2.3° corrects it.
+            _recommendedOffset = -_medianAngle;
+
+            _confidenceLevel = ConfidenceOf(_history, _medianAngle, _stdDeviation, _recommendedOffset);
+
+            _hasValidCalibration =
+                _confidenceLevel > MIN_VALID_CONFIDENCE &&
+                Math.Abs(_recommendedOffset) < MAX_OFFSET_DEG;
+        }
+        else
         {
             _hasValidCalibration = false;
-            return;
         }
 
-        CalculateStatisticsLocked();
-
-        // Recommended offset is the negative of the median: if the operator's
-        // wheels-straight zero-point lies at -2.3°, applying +2.3° corrects it.
-        _recommendedOffset = -_medianAngle;
-
-        _confidenceLevel = CalculateConfidenceLocked();
-
-        _hasValidCalibration =
-            _confidenceLevel > MIN_VALID_CONFIDENCE &&
-            Math.Abs(_recommendedOffset) < MAX_OFFSET_DEG;
+        // The implement's in work (fork): its straight less the tractor's, or less the WAS zero taken as right while the
+        // tractor's readings give no calibration. The same tests of the readings, the angle's own size in place of the
+        // offset's; valid only within what the tool's setting takes.
+        if (_workHistory.Count >= MIN_SAMPLES)
+        {
+            (_, _workMedian, _workStdDev) = StatisticsOf(_workHistory);
+            _recommendedTrim = _workMedian - (_hasValidCalibration ? _medianAngle : 0);
+            _trimConfidence = ConfidenceOf(_workHistory, _workMedian, _workStdDev, _recommendedTrim);
+            _hasValidTrim =
+                _trimConfidence > MIN_VALID_CONFIDENCE &&
+                Math.Abs(_recommendedTrim) < ToolConfig.MaxSteerTrimInWork;
+        }
+        else
+        {
+            _hasValidTrim = false;
+        }
     }
 
-    private void CalculateStatisticsLocked()
+    private static (double Mean, double Median, double StdDev) StatisticsOf(List<Sample> list)
     {
-        int count = _history.Count;
+        int count = list.Count;
 
         // Mean
         double sum = 0;
-        for (int i = 0; i < count; i++) sum += _history[i].Angle;
-        _meanAngle = sum / count;
+        for (int i = 0; i < count; i++) sum += list[i].Angle;
+        double mean = sum / count;
 
         // Median (sort a copy of the angles; the buffer stays in the order the readings came)
         var sorted = new double[count];
-        for (int i = 0; i < count; i++) sorted[i] = _history[i].Angle;
+        for (int i = 0; i < count; i++) sorted[i] = list[i].Angle;
         Array.Sort(sorted);
-        _medianAngle = (count % 2 == 0)
+        double median = (count % 2 == 0)
             ? (sorted[count / 2 - 1] + sorted[count / 2]) * 0.5
             : sorted[count / 2];
 
         // Sample standard deviation
+        double sd = 0;
         if (count > 1)
         {
             double sumSquares = 0;
             for (int i = 0; i < count; i++)
             {
-                double d = _history[i].Angle - _meanAngle;
+                double d = list[i].Angle - mean;
                 sumSquares += d * d;
             }
-            _stdDeviation = Math.Sqrt(sumSquares / (count - 1));
+            sd = Math.Sqrt(sumSquares / (count - 1));
         }
-        else
-        {
-            _stdDeviation = 0;
-        }
+        return (mean, median, sd);
     }
 
-    private double CalculateConfidenceLocked()
+    // magnitude: the correction the readings recommend, penalised the larger it is.
+    private static double ConfidenceOf(List<Sample> list, double median, double sd, double magnitude)
     {
-        int count = _history.Count;
+        int count = list.Count;
         if (count < MIN_SAMPLES) return 0;
 
         int within1Std = 0;
         int within2Std = 0;
         for (int i = 0; i < count; i++)
         {
-            double deviation = Math.Abs(_history[i].Angle - _medianAngle);
-            if (deviation <= _stdDeviation) within1Std++;
-            if (deviation <= 2 * _stdDeviation) within2Std++;
+            double deviation = Math.Abs(list[i].Angle - median);
+            if (deviation <= sd) within1Std++;
+            if (deviation <= 2 * sd) within2Std++;
         }
 
         double pct1 = (double)within1Std / count;
@@ -709,7 +789,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 
         double score1 = 1 - Math.Abs(pct1 - EXPECTED_PCT_1SIGMA) / EXPECTED_PCT_1SIGMA;
         double score2 = 1 - Math.Abs(pct2 - EXPECTED_PCT_2SIGMA) / EXPECTED_PCT_2SIGMA;
-        double magnitudeScore = Math.Max(0, 1 - Math.Abs(_recommendedOffset) / MAX_OFFSET_DEG);
+        double magnitudeScore = Math.Max(0, 1 - Math.Abs(magnitude) / MAX_OFFSET_DEG);
         double sizeFactor = Math.Min(1.0, (double)count / (MIN_SAMPLES * 3));
 
         double confidence =

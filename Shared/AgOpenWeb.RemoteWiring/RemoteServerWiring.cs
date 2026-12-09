@@ -1330,6 +1330,10 @@ public static partial class RemoteServerWiring
                         }
                         return list;
                     };
+                    // The implement's own steer angle in work now (fork only), for the Smart WAS panel: the work state for
+                    // the steering and the angle added. A rig without the service shows "not told apart".
+                    if (services.GetService<AgOpenWeb.Services.AutoSteer.SteerTrimService>() is { } steerTrim)
+                        server.SteerTrimProvider = () => ((int)steerTrim.Work, steerTrim.AppliedDeg);
                     // A GPS on a trailed implement (implementGps, above): Network IO's numbers and the Tick's implement.
                     server.ImplementGpsProvider = () =>
                     {

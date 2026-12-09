@@ -925,6 +925,16 @@ public class AutoSteerService : IAutoSteerService
         Volatile.Write(ref _lastGuidanceTicks, Stopwatch.GetTimestamp());
         _state.CrossTrackError = crossTrackError;
 
+        // The implement's own steer angle in work (fork only; SteerTrimService): added while AutoSteer steers forward,
+        // the sum held to the tractor's lock. Before the deadzone, which then holds the angle sent with it.
+        double trim = Volatile.Read(ref _steerTrimDeg);
+        if (trim != 0 && _state.IsAutoSteerEngaged && !_isReverse)
+        {
+            double max = _configStore.Vehicle.MaxSteerAngle;
+            steerAngle += trim;
+            if (max > 0) steerAngle = Math.Clamp(steerAngle, -max, max);
+        }
+
         // Deadzone (AgOpenGPS Position.designer.cs): while steering forward and the wheel
         // is within Deadzone heading of the set angle for longer than Deadzone delay (s),
         // stop updating the steer angle sent in PGN 254, so the motor holds instead of
@@ -947,6 +957,11 @@ public class AutoSteerService : IAutoSteerService
 
     private long? _deadZoneSince;
     private bool _isReverse;
+    private double _steerTrimDeg;
+
+    /// <inheritdoc/>
+    public void SetSteerTrim(double degrees) =>
+        Volatile.Write(ref _steerTrimDeg, double.IsFinite(degrees) ? degrees : 0);
 
     /// <summary>True while the deadzone is holding the sent steer angle (#110).</summary>
     public bool IsInDeadZone { get; private set; }

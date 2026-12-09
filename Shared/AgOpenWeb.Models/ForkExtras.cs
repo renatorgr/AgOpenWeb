@@ -168,6 +168,14 @@ public enum ForkExtra : uint
     /// nothing written, and a report has the last 5 minutes of the GPS cycle and the log's last lines kept in memory.
     /// </summary>
     DayLogs = 67108864,
+    /// <summary>
+    /// Each implement's own steer angle in work (<c>ToolConfig.SteerTrimInWork</c>, <c>SteerTrimService</c>): added to
+    /// the angle the steering is asked for while the work switch says in work, eased in and out, and Smart WAS learning
+    /// it from the readings taken in work and the tractor's zero from the others. Off, as official: one WAS zero for
+    /// every implement, nothing added, and Smart WAS takes every reading for the WAS zero; the setting is hidden and
+    /// kept. Switched only with AutoSteer off.
+    /// </summary>
+    SteerTrim = 134217728,
 }
 
 /// <summary>One extra on the page: its bit, the key it is saved and sent under, and its name.</summary>
@@ -193,6 +201,8 @@ public static class ForkExtras
         new ForkExtraInfo(ForkExtra.SideStepBesideHardFence, "sideStep", "An S onto a line beside a hard fence",
             OnlyWithAutoSteerOff: true),
         new ForkExtraInfo(ForkExtra.SteerTests, "steerTests", "Steering tests: Tune steering, Tune on Line, Bench",
+            OnlyWithAutoSteerOff: true),
+        new ForkExtraInfo(ForkExtra.SteerTrim, "steerTrim", "Each implement's own steer angle in work",
             OnlyWithAutoSteerOff: true),
         // U-turns
         new ForkExtraInfo(ForkExtra.UTurnExtras, "uTurnExtras", "The U-turn tab's extras", OnlyWithAutoSteerOff: true),

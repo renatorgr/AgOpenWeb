@@ -687,6 +687,10 @@
           <div class="ln-seg cfg-seg-full"><button class="cfg-typebtn" data-key="tool.isWorkSwitchActiveLow" data-val="1" data-active="true">Active low (closed)</button><button class="cfg-typebtn" data-key="tool.isWorkSwitchActiveLow" data-val="0" data-active="false">Active high (open)</button></div>
           <div class="cfg-label">Controls</div>
           <div class="ln-seg cfg-seg-full"><button class="cfg-typebtn" data-key="tool.isWorkSwitchManualSections" data-val="0" data-active="false">Auto sections</button><button class="cfg-typebtn" data-key="tool.isWorkSwitchManualSections" data-val="1" data-active="true">Manual sections</button></div>
+          <div data-fx="steerTrim">
+            <div class="cfg-grid" style="margin-top:12px"><label>Steer angle in work (°)</label><input class="cfg-num" data-key="tool.steerTrimInWork" type="number" step="0.01" min="-5" max="5"></div>
+            <div class="cfg-note">Added to the steering while the work switch says in work, for an implement that pulls the tractor to one side (a no-till drill). The WAS zero stays the tractor's, set with the implement lifted; Smart WAS learns this angle from the passes in work. Same sign as the steer angle on the AutoSteer page; 0 adds nothing.</div>
+          </div>
         </div>
         <div class="cfg-grid" style="margin-top:12px"><label>Steer switch</label><button class="cfg-tgl" data-key="tool.isSteerSwitchEnabled">Off</button></div>
         <div data-show="steersw">
@@ -1950,7 +1954,7 @@
     <div class="ln-hdr"><button class="ln-x" id="sw-back" title="Back">←</button><span class="ln-hdr-title">Smart WAS Calibration</span><button class="ln-x ln-closex" id="sw-x" title="Close">✕</button></div>
     <div class="sw-status">Status: <b id="sw-status">Stopped</b></div>
     <div class="sw-card">
-      <div class="sw-cardtitle">Statistics</div>
+      <div class="sw-cardtitle" id="sw-stats-title">Statistics</div>
       <div class="sw-row"><span class="k">Samples</span><span class="v" id="sw-samples"></span></div>
       <div class="sw-row"><span class="k">Mean</span><span class="v" id="sw-mean">0.00°</span></div>
       <div class="sw-row"><span class="k">Median</span><span class="v" id="sw-median">0.00°</span></div>
@@ -1964,7 +1968,17 @@
       <div class="sw-row"><span class="k">Offset</span><span class="v" id="sw-offset"></span></div>
       <div class="sw-row"><span class="k">Confidence</span><span class="v" id="sw-confidence">0%</span></div>
     </div>
-    <div class="sw-info">Do this while working as you usually do, with the implement in work, at your working speed and on long straight passes: the angle the wheels need to go straight changes with the implement's load. AutoSteer on, above 2 km/h, within 0.5 m of the line. A sample counts only where the tractor drives straight 10 m before it and after it, so curves, U-turns, the way back onto the line and Tune on Line's moves are left out. Samples are left out too while the GPS fix is poorer than the fix checks allow (quality or HDOP); corrections older than allowed do not leave them out while the receiver keeps its fix. Click Apply once confidence reaches 40%+. Apply starts again with no samples: wait for 200 new ones before you apply again.</div>
+    <div class="sw-card" id="sw-work-card" data-fx="steerTrim" hidden>
+      <div class="sw-cardtitle">Implement in work</div>
+      <div class="sw-row"><span class="k">Now</span><span class="v" id="sw-worknow">–</span></div>
+      <div class="sw-row"><span class="k">Samples in work</span><span class="v" id="sw-worksamples"></span></div>
+      <div class="sw-row"><span class="k">Steer angle in work</span><span class="v" id="sw-trim"></span></div>
+      <div class="sw-row"><span class="k">Confidence</span><span class="v" id="sw-trimconf">0%</span></div>
+      <div class="sw-row"><span class="k">Left out, just lowered or lifted</span><span class="v" id="sw-settling">0</span></div>
+      <div class="sw-row"><span class="k">In use</span><span class="v" id="sw-trimnow"></span></div>
+    </div>
+    <div class="sw-info" id="sw-work-info" data-fx="steerTrim" hidden>The work switch tells the samples apart: with the implement lifted they give the tractor's WAS zero, in work the implement's own steer angle, kept in its tool profile (Tool › Switches). Drive some long straight passes lifted and some in work, AutoSteer on, at your working speed. Samples just after the implement goes in or out are left out. Apply puts in whichever reaches 40% confidence, or both.</div>
+    <div class="sw-info" id="sw-info">Do this while working as you usually do, with the implement in work, at your working speed and on long straight passes: the angle the wheels need to go straight changes with the implement's load. AutoSteer on, above 2 km/h, within 0.5 m of the line. A sample counts only where the tractor drives straight 10 m before it and after it, so curves, U-turns, the way back onto the line and Tune on Line's moves are left out. Samples are left out too while the GPS fix is poorer than the fix checks allow (quality or HDOP); corrections older than allowed do not leave them out while the receiver keeps its fix. Click Apply once confidence reaches 40%+. Apply starts again with no samples: wait for 200 new ones before you apply again.</div>
     <div class="sw-btns">
       <button id="sw-reset" class="sw-b sw-grey rn-gated" data-cmd="smartwas.reset">Reset</button>
       <button id="sw-start" class="sw-b sw-green rn-gated" data-cmd="smartwas.start">Start</button>

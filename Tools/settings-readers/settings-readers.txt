@@ -277,6 +277,7 @@ autosteer.maxPwm
 autosteer.maxSteerAngle
   writes   VehicleConfig.MaxSteerAngle
   app      AutoSteerConfigViewModel.FreeDriveLimit
+  app      AutoSteerService.UpdateGuidanceResults
   app      ContourStep.ContourParamsFor
   app      GoAroundPasses.Radius  (via VehicleConfig.MinTurningRadius)
   app      GpsPipelineService.PlanSideStep  (via VehicleConfig.MinTurningRadius)
@@ -1516,6 +1517,7 @@ tool.isWorkSwitchActiveLow
   app      ImplementGpsService.PublishView
   app      ImplementGpsService.WorkSwitchHigh
   app      ModuleCommunicationService.IsWorkSwitchActiveLow
+  app      SteerTrimService.Tick
   page     SceneProjector.BuildConfig -> IsWorkSwitchActiveLow
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -1529,6 +1531,8 @@ tool.isWorkSwitchEnabled
   app      ImplementGpsService.WorkSwitchHigh
   app      MainViewModel.UpdateModuleSwitches
   app      ModuleCommunicationService.IsWorkSwitchEnabled
+  app      SmartWasCalibrationService.SplitsNow
+  app      SteerTrimService.Tick
   page     SceneProjector.BuildConfig -> IsWorkSwitchEnabled
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -2160,6 +2164,18 @@ tool.slowSpeedCutoff
   report   DebugDumpService.BuildConfigSnapshot
   js       slowSpeedCutoff: used by no script; shown in index.html
   save     ProfileJsonServiceV1, ToolProfileJsonService
+
+tool.steerTrimInWork
+  writes   ToolConfig.SteerTrimInWork
+  app      SmartWasViewModel.Apply
+  app      SteerTrim (initializer)
+  app      SteerTrimService (initializer)
+  app      SteerTrimService.Tick
+  page     SceneProjector.BuildConfig -> SteerTrimInWork
+  page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot
+  js       steerTrimInWork: used by no script; shown in config-panels.js, index.html
+  save     ToolProfileJsonService
 
 tool.tankTrailingHitchLength
   writes   ToolConfig.TankTrailingHitchLength

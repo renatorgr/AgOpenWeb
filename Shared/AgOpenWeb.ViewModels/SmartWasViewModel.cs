@@ -49,7 +49,7 @@ public partial class SmartWasViewModel : ObservableObject
         StartCommand = new RelayCommand(() => _smartWas.Start());
         StopCommand = new RelayCommand(() => _smartWas.Stop());
         ResetCommand = new RelayCommand(() => _smartWas.Reset());
-        ApplyCommand = new RelayCommand(Apply, () => _hasValidCalibration);
+        ApplyCommand = new RelayCommand(Apply, () => _hasValidCalibration || _hasValidTrim);
 
         _smartWas.SnapshotChanged += OnSnapshotChanged;
 
@@ -151,6 +151,47 @@ public partial class SmartWasViewModel : ObservableObject
         }
     }
 
+    // The implement's own angle in work (fork, 9 Dec 2026): learned from the readings in work while they are told apart
+    // from the tractor's by the work switch.
+    private bool _splits;
+    public bool Splits
+    {
+        get => _splits;
+        private set => SetProperty(ref _splits, value);
+    }
+
+    private int _workSampleCount;
+    public int WorkSampleCount
+    {
+        get => _workSampleCount;
+        private set => SetProperty(ref _workSampleCount, value);
+    }
+
+    private double _recommendedTrim;
+    public double RecommendedTrim
+    {
+        get => _recommendedTrim;
+        private set => SetProperty(ref _recommendedTrim, value);
+    }
+
+    private double _trimConfidence;
+    public double TrimConfidence
+    {
+        get => _trimConfidence;
+        private set => SetProperty(ref _trimConfidence, value);
+    }
+
+    private bool _hasValidTrim;
+    public bool HasValidTrim
+    {
+        get => _hasValidTrim;
+        private set
+        {
+            if (SetProperty(ref _hasValidTrim, value))
+                ((RelayCommand)ApplyCommand).NotifyCanExecuteChanged();
+        }
+    }
+
     public string StatusMessage
     {
         get
@@ -200,6 +241,11 @@ public partial class SmartWasViewModel : ObservableObject
         RecommendedOffsetDegrees = snap.RecommendedOffset;
         Confidence = snap.Confidence;
         HasValidCalibration = snap.HasValidCalibration;
+        Splits = snap.Splits;
+        WorkSampleCount = snap.WorkSampleCount;
+        RecommendedTrim = snap.RecommendedTrim;
+        TrimConfidence = snap.TrimConfidence;
+        HasValidTrim = snap.HasValidTrim;
         OnPropertyChanged(nameof(StatusMessage));
     }
 
@@ -234,10 +280,19 @@ public partial class SmartWasViewModel : ObservableObject
         // a value read before it (Sourcery on fork #657). Checked again as a guard: the checks above hold for it.
         double cpd = snap.CountsPerDegree;
         if (!UsableScale(cpd)) return;
-        double after = before + Math.Round(snap.RecommendedOffset * cpd);
+        // The tractor's zero only when its readings give one (fork): with them told apart by the work switch the
+        // implement's angle in work may be the only one valid, and the WAS zero then stays.
+        bool zero = snap.HasValidCalibration;
+        double after = zero ? before + Math.Round(snap.RecommendedOffset * cpd) : before;
         if (!FitsPgn(after)) return;
+        var toolConfig = _configService.Store.Tool;
+        double trimBefore = toolConfig.SteerTrimInWork;
 
         autoSteer.WasOffset = (int)after;
+        // The implement's own angle in work, into the tool profile in use (fork, 9 Dec 2026): the readings were of it (a
+        // tool profile loaded starts again). Rounded to what the setting shows.
+        if (snap.HasValidTrim)
+            toolConfig.SteerTrimInWork = Math.Round(snap.RecommendedTrim, 2);
         // What the samples were taken in goes with the record (fork): the angle the wheels need to go straight changes
         // with the implement's load (a seed drill lifted and sowing differed by 1.4° on a tester's tractor, 7-8 Dec 2026).
         string tool = _configService.Store.ActiveToolProfileName ?? "";
@@ -248,10 +303,19 @@ public partial class SmartWasViewModel : ObservableObject
             double.IsFinite(snap.MeanSpeedMps) ? (snap.MeanSpeedMps * 3.6).ToString("F1", inv) + " km/h" : "",
             snap.NotStraight.ToString(inv) + " left out where the path was not straight",
             snap.NoFix > 0 ? snap.NoFix.ToString(inv) + " left out for a poor GPS fix" : "",
+            snap.Settling > 0 ? snap.Settling.ToString(inv) + " left out just after the implement went in or out of work" : "",
         }.Where(t => t.Length > 0));
+        // The summary as before when only the WAS zero is applied; the implement's angle in work after it, or alone
+        // with the WAS zero kept.
+        string trimPart = string.Create(inv,
+            $"steer angle in work {trimBefore:F2}° -> {toolConfig.SteerTrimInWork:F2}° from {snap.WorkSampleCount} samples in work");
+        string what = zero
+            ? string.Create(inv,
+                $"Applied {snap.RecommendedOffset:F2}° from {snap.SampleCount} samples{(snap.Splits ? " lifted" : "")} ({conditions}): WAS offset {before} -> {autoSteer.WasOffset}")
+              + (snap.HasValidTrim ? "; " + trimPart : "") + "."
+            : char.ToUpperInvariant(trimPart[0]) + trimPart[1..] + " (" + conditions + string.Create(inv, $"); WAS offset kept at {before}.");
         _configService.Store.Calibrations.Add(new CalibrationRecord(CalibrationKinds.SmartWas, CalibrationOutcomes.Set,
-                string.Create(CultureInfo.InvariantCulture,
-                    $"Applied {snap.RecommendedOffset:F2}° from {snap.SampleCount} samples ({conditions}): WAS offset {before} -> {autoSteer.WasOffset}."))
+                what)
             .Value("samples", snap.SampleCount)
             .Value("meanDeg", snap.Mean)
             .Value("medianDeg", snap.Median)
@@ -265,6 +329,17 @@ public partial class SmartWasViewModel : ObservableObject
             .Value("meanSpeedKmh", snap.MeanSpeedMps * 3.6)
             .Value("leftOutNotStraight", snap.NotStraight)
             .Value("leftOutNoFix", snap.NoFix)
+            .Value("wasZeroApplied", zero)
+            .Value("splitByWork", snap.Splits)
+            .Value("workSamples", snap.WorkSampleCount)
+            .Value("workMedianDeg", snap.WorkMedian)
+            .Value("workStdDevDeg", snap.WorkStdDev)
+            .Value("recommendedTrimDeg", snap.RecommendedTrim)
+            .Value("trimConfidence", snap.TrimConfidence)
+            .Value("trimApplied", snap.HasValidTrim)
+            .Value("trimBeforeDeg", trimBefore)
+            .Value("trimDeg", toolConfig.SteerTrimInWork)
+            .Value("leftOutSettling", snap.Settling)
             .Note(tool.Length > 0 ? "Tool profile: " + tool : ""));
         _configService.Store.MarkChanged();
 

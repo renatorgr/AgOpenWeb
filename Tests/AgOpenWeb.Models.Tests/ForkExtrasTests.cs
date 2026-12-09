@@ -196,7 +196,7 @@ public class ForkExtrasTests
     {
         Assert.That(ForkExtras.All.Where(x => x.OnlyWithAutoSteerOff).Select(x => x.Extra),
             Is.EquivalentTo(new[] { ForkExtra.FrontImplementBends, ForkExtra.SideStepBesideHardFence, ForkExtra.Obstacles,
-                ForkExtra.UTurnExtras, ForkExtra.SteerTests }));
+                ForkExtra.UTurnExtras, ForkExtra.SteerTests, ForkExtra.SteerTrim }));
     }
 
     [Test]

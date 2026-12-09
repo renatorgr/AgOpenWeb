@@ -108,6 +108,7 @@ public static class AgOpenGpsSettings
         // AgOpenGPS has no low obstacles: an implement read in keeps out of them (fork only).
         store.Tool.PassesOverLowObstacles = false;
         store.Tool.TrailingMaxAngle = 0; // AgOpenGPS springs a jackknifed implement back instead (fork only)
+        store.Tool.SteerTrimInWork = 0; // AgOpenGPS has one WAS zero for every implement (fork only)
 
         // Tool config
         store.Tool.Width = GetDouble(settings, "setVehicle_toolWidth", 6.0);

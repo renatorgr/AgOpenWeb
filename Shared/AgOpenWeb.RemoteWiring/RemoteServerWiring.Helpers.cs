@@ -269,6 +269,9 @@ public static partial class RemoteServerWiring
             // The largest angle a trailed implement makes with the tractor, degrees, where its drawbar touches a rear
             // tyre; 0 = no limit (ToolConfig.TrailingMaxAngle; fork only).
             case "tool.trailingMaxAngle": if (D(out var maxAngle)) tool.TrailingMaxAngle = maxAngle; return;
+            // The steer angle the implement needs in work, degrees + right, added while the work switch says in work
+            // (ToolConfig.SteerTrimInWork, SteerTrimService; fork only).
+            case "tool.steerTrimInWork": if (D(out var trim)) tool.SteerTrimInWork = trim; return;
             case "tool.workingPointFromHitch": if (D(out var t1)) tool.WorkingPointFromHitch = t1; return;
             case "tool.trailingHitchLength": if (D(out var t2)) tool.TrailingHitchLength = t2; return;
             case "tool.tankTrailingHitchLength": if (D(out var t3)) tool.TankTrailingHitchLength = t3; return;

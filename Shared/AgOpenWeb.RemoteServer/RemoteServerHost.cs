@@ -323,6 +323,15 @@ public sealed class RemoteServerHost
     }
     private Func<ImplementPoseDto?>? _implementPoseProvider;
 
+    /// <summary>The implement's own steer angle in work now (fork only): the work state for the steering and the angle
+    /// added, for the Smart WAS panel.</summary>
+    public Func<(int Work, double AppliedDeg)>? SteerTrimProvider
+    {
+        get => _broadcaster?.Projector.SteerTrimProvider;
+        set { _steerTrimProvider = value; if (_broadcaster is not null) _broadcaster.Projector.SteerTrimProvider = value; }
+    }
+    private Func<(int Work, double AppliedDeg)>? _steerTrimProvider;
+
     /// <summary>... and its roll for the roll gauge, in every Tick (NaN while it is not heard).</summary>
     public Func<double>? ImplementRollProvider
     {
@@ -439,6 +448,7 @@ public sealed class RemoteServerHost
         _broadcaster.Projector.ImplementGpsProvider = _implementGpsProvider;
         _broadcaster.Projector.ImplementPoseProvider = _implementPoseProvider;
         _broadcaster.Projector.ImplementRollProvider = _implementRollProvider;
+        _broadcaster.Projector.SteerTrimProvider = _steerTrimProvider;
         _broadcaster.Projector.TramLinesProvider = _tramLinesProvider;
 
         // Control authority → broadcast state to clients + drive the native banner;
