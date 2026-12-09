@@ -18,7 +18,7 @@ namespace AgOpenWeb.RemoteServer.Tests;
 /// Each implement's own steer angle in work (fork only): what Smart WAS learned of it and the angle added now end the
 /// Status frame's tail (u8, i32, f32, f32, i32, u8, f32), the tool's setting the Config frame's (f64), each read by
 /// <c>transport.js</c> only when the frame has it; the Smart WAS panel shows the implement's card while the readings are
-/// told apart, and Apply is offered on its angle alone.
+/// told apart, and Apply is offered on the tractor's zero, which its angle comes with.
 /// </summary>
 [TestFixture]
 public class SteerTrimFrameTests
@@ -119,7 +119,7 @@ public class SteerTrimFrameTests
     }
 
     [Test]
-    public void The_panel_shows_the_implements_card_while_they_are_told_apart_and_offers_Apply_on_its_angle_alone()
+    public void The_panel_shows_the_implements_card_while_they_are_told_apart_and_offers_Apply_with_the_tractors_zero()
     {
         var page = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
         Assert.That(page, Does.Contain("id=\"sw-work-card\" data-fx=\"steerTrim\" hidden"));
@@ -130,7 +130,10 @@ public class SteerTrimFrameTests
         Assert.That(RunPanel("{ swValid: false, steerTrim: { splits: true, valid: true, workSamples: 760, trimDeg: 1.4, "
                 + "trimConfidence: 77, settling: 31, workNow: 2, appliedDeg: 1.25 } }"),
             Is.EqualTo("card=shown title=Tractor (implement lifted) now=In work n=760 / 200 min trim=+1.40° conf=77% "
-                + "settling=31 use=1.40° set, 1.25° added now apply=on"));
+                + "settling=31 use=1.40° set, 1.25° added now apply=off"),
+            "never the angle alone: it is measured against the samples lifted (Sourcery on fork #662)");
+        Assert.That(RunPanel("{ swValid: true, steerTrim: { splits: true, valid: true, workSamples: 760, trimDeg: 1.4, "
+                + "trimConfidence: 77, settling: 31, workNow: 2, appliedDeg: 1.25 } }"), Does.EndWith("apply=on"));
         Assert.That(RunPanel("{ swValid: false, steerTrim: { splits: false } }"),
             Is.EqualTo("card=hidden title=Statistics apply=off"));
         Assert.That(RunPanel("{ swValid: true }"), Is.EqualTo("card=hidden title=Statistics apply=on"),

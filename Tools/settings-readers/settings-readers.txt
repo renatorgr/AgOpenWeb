@@ -692,6 +692,7 @@ conn.implementGpsEnabled
   app      ImplementGpsService.SectionsOn
   app      ImplementGpsService.StepLineShift
   app      ImplementGpsService.SyncListener
+  app      SmartWasCalibrationService.SetupNow
   save     ConfigurationService
 
 conn.implementGpsRollInvert
@@ -728,6 +729,7 @@ conn.implementGpsWorkSwitch
   writes   ConnectionConfig.ImplementGpsWorkSwitch
   app      ImplementGpsService.OwnsWorkSwitch
   app      ImplementGpsService.PublishView
+  app      SmartWasCalibrationService.SetupNow
   save     ConfigurationService
 
 conn.imuConfigured
@@ -1517,6 +1519,7 @@ tool.isWorkSwitchActiveLow
   app      ImplementGpsService.PublishView
   app      ImplementGpsService.WorkSwitchHigh
   app      ModuleCommunicationService.IsWorkSwitchActiveLow
+  app      SmartWasCalibrationService.SetupNow
   app      SteerTrimService.Tick
   page     SceneProjector.BuildConfig -> IsWorkSwitchActiveLow
   page     SceneProjector.ConfigFingerprint

@@ -19,7 +19,8 @@ namespace AgOpenWeb.Models.Tool
         /// <summary>The implement in work for long enough: a reading is the straight with the implement's pull.</summary>
         InWork = 2,
 
-        /// <summary>Just lowered or lifted: the pull on the tractor is still changing, a reading is neither.</summary>
+        /// <summary>Just lowered or lifted, or about to be (the work switch says the other thing and is being held), the
+        /// angle added still moving, or the work switch not heard: a reading is neither.</summary>
         Settling = 3,
     }
 
@@ -34,7 +35,12 @@ namespace AgOpenWeb.Models.Tool
     /// tenth of a second at 5.5 km/h). The angle then moves to its new value at <see cref="RampDegPerSecond"/>, as the
     /// pull builds while the coulters go in, so the wheels never jump.</para>
     /// <para><b>Settling</b>: for <see cref="SettleSeconds"/> after a change the pull is still changing, and Smart WAS
-    /// keeps no reading (<see cref="Work"/>).</para>
+    /// keeps no reading (<see cref="Work"/>); nor while the work switch says the other thing and is being held, while
+    /// the angle added is still moving (a setting changed, the trim switched off), or while the work switch is not heard
+    /// (Sourcery on fork #662).</para>
+    /// <para><b>A work switch not heard</b> (the steer module's PGN 253 or the implement's board silent) is not in work,
+    /// as <c>ImplementWorkSwitch</c> reads the board's: the angle eases out, and no reading is the tractor's or the
+    /// implement's until it is heard again.</para>
     /// <para>Pure: the caller gives the time between steps, so a step is the same in a test as on the host loop.</para>
     /// </summary>
     public sealed class SteerTrim
@@ -54,6 +60,8 @@ namespace AgOpenWeb.Models.Tool
         private double _differs;  // seconds the work switch has said the other thing
         private double _steady;   // seconds since the state last changed, up to SettleSeconds
         private bool _splits;
+        private bool _heard;      // the work switch heard at the last step
+        private double _target;   // the angle the added one moves to
 
         /// <summary>The implement in work, after the hold.</summary>
         public bool InWork { get; private set; }
@@ -63,8 +71,9 @@ namespace AgOpenWeb.Models.Tool
 
         /// <summary>What a Smart WAS reading taken now is.</summary>
         public SteerWork Work =>
-            !_splits ? SteerWork.NotSplit
-            : _steady < SettleSeconds ? SteerWork.Settling
+            AppliedDeg != _target ? SteerWork.Settling
+            : !_splits ? SteerWork.NotSplit
+            : !_heard || _differs > 0 || _steady < SettleSeconds ? SteerWork.Settling
             : InWork ? SteerWork.InWork : SteerWork.Lifted;
 
         /// <summary>
@@ -72,9 +81,10 @@ namespace AgOpenWeb.Models.Tool
         /// state is lifted at once and the angle eases back to 0. <paramref name="inWorkInput"/>: the work switch says
         /// in work now. <paramref name="settingDeg"/>: the tool's angle in work (one that is no number is 0).
         /// <paramref name="dtSeconds"/>: the time since the last step (none, negative or no number is no time; more
-        /// than <see cref="MaxStepSeconds"/> is that much).
+        /// than <see cref="MaxStepSeconds"/> is that much). <paramref name="heard"/>: the work switch is heard (its
+        /// module or board not silent); one not heard is not in work.
         /// </summary>
-        public void Step(bool splits, bool inWorkInput, double settingDeg, double dtSeconds)
+        public void Step(bool splits, bool inWorkInput, double settingDeg, double dtSeconds, bool heard = true)
         {
             double dt = double.IsFinite(dtSeconds) && dtSeconds > 0 ? Math.Min(dtSeconds, MaxStepSeconds) : 0;
             if (splits != _splits)
@@ -82,7 +92,12 @@ namespace AgOpenWeb.Models.Tool
                 _splits = splits;
                 _steady = 0;
             }
-            bool input = splits && inWorkInput;
+            if (heard != _heard)
+            {
+                _heard = heard;
+                _steady = 0; // heard again: what it says now settles as a change does
+            }
+            bool input = splits && heard && inWorkInput;
             if (!splits)
             {
                 InWork = false;
@@ -104,9 +119,22 @@ namespace AgOpenWeb.Models.Tool
             }
             if (_differs == 0 && _steady < SettleSeconds) _steady = Math.Min(SettleSeconds, _steady + dt);
 
-            double target = InWork && double.IsFinite(settingDeg) ? settingDeg : 0;
+            _target = InWork && double.IsFinite(settingDeg) ? settingDeg : 0;
             double step = RampDegPerSecond * dt;
-            AppliedDeg += Math.Clamp(target - AppliedDeg, -step, step);
+            // Put on the target when within a step, so it is reached exactly (Work compares the two).
+            AppliedDeg = Math.Abs(_target - AppliedDeg) <= step ? _target : AppliedDeg + Math.Sign(_target - AppliedDeg) * step;
+        }
+
+        /// <summary>Back to how it starts: nothing added, lifted, not told apart (the backend stopped).</summary>
+        public void Reset()
+        {
+            _differs = 0;
+            _steady = 0;
+            _splits = false;
+            _heard = false;
+            _target = 0;
+            InWork = false;
+            AppliedDeg = 0;
         }
     }
 }

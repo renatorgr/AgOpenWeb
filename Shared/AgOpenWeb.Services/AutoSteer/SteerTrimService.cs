@@ -8,6 +8,7 @@ using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Models.Tool;
+using AgOpenWeb.Services.Implement;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
 
@@ -21,11 +22,16 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// time) is <see cref="SteerTrim"/>; the angle is added by <see cref="IAutoSteerService.SetSteerTrim"/> (forward only,
 /// with AutoSteer on). Smart WAS reads <see cref="Work"/> to learn the tractor's zero from the readings lifted and the
 /// implement's angle from those in work.
+/// <para><b>A work switch not heard is not in work</b> (Sourcery on fork #662): the level is the last one set, so the
+/// service also asks whether its source is heard: the implement's board (<see cref="ImplementGpsService.WorkInputHeard"/>)
+/// when it owns the work switch, else the steer module's PGN 253 (<see cref="IAutoSteerService.LastSteerReading"/>, a new
+/// one in the last <see cref="SilentSeconds"/>). Not heard, the angle eases out and Smart WAS keeps no reading as lifted
+/// or in work (<see cref="SteerTrim"/>).</para>
 /// <para><b>Thread.</b> The host loop owns the rule: <see cref="Tick"/> runs there on its own 10 Hz timer, started and
-/// stopped by the backend (<c>WebBackend.StartServices</c>, <c>StopServices</c>), and reads the tool, the Fork Extras
-/// and the work switch's level (<see cref="IModuleCommunicationService.WorkSwitchHigh"/>, set by the view model on the
-/// host loop at each GPS cycle, from PGN 253 or the implement's own GPS board); debug and test builds fail a step from
-/// another thread. What it found is published as two single fields (volatile): the angle, read by AutoSteer on the GPS
+/// stopped by the backend (<c>WebBackend.StartServices</c>, <c>StopServices</c>), and reads the tool, the Fork Extras,
+/// the work switch's level (<see cref="IModuleCommunicationService.WorkSwitchHigh"/>, set by the view model on the
+/// host loop at each GPS cycle, from PGN 253 or the implement's own GPS board) and whether it is heard; debug and test
+/// builds fail a step from another thread. What it found is published as two single fields (volatile): the angle, read by AutoSteer on the GPS
 /// cycle's thread, and <see cref="Work"/>, read by Smart WAS on the PGN 253 receive thread.</para>
 /// </summary>
 public sealed class SteerTrimService : ISteerTrimState
@@ -33,26 +39,35 @@ public sealed class SteerTrimService : ISteerTrimState
     /// <summary>How often the host loop steps the rule.</summary>
     public static readonly TimeSpan StepInterval = TimeSpan.FromMilliseconds(100);
 
+    /// <summary>The steer module's work switch is not heard once no PGN 253 came for this long (the implement board's
+    /// own rule, <see cref="ImplementWorkSwitch.SilentMs"/>, is the same 2 s).</summary>
+    public const double SilentSeconds = 2.0;
+
     private readonly ConfigurationStore _store;
     private readonly IModuleCommunicationService _modules;
     private readonly IAutoSteerService _autoSteer;
     private readonly IUiDispatcher _host;
     private readonly IUiTimer _timer;
     private readonly IClock? _clock;
+    private readonly ImplementGpsService? _implementGps;
     private readonly SteerTrim _rule = new();
     private long _lastStep;
     private bool _stepped;
+    private long _pgn253Ticks = long.MinValue; // the last PGN 253 seen (its own stamp) and when this service saw it
+    private long _pgn253SeenAt;
+    private bool _pgn253Seen;
     private int _work;           // SteerWork, published
     private double _appliedDeg;  // published
 
     public SteerTrimService(ConfigurationStore store, IModuleCommunicationService modules, IAutoSteerService autoSteer,
-        IUiDispatcher host, IUiTimerFactory timers, IClock? clock = null)
+        IUiDispatcher host, IUiTimerFactory timers, IClock? clock = null, ImplementGpsService? implementGps = null)
     {
         _store = store;
         _modules = modules;
         _autoSteer = autoSteer;
         _host = host;
         _clock = clock;
+        _implementGps = implementGps;
         _timer = timers.Create();
         _timer.Interval = StepInterval;
         _timer.Tick += (_, _) => Tick();
@@ -69,10 +84,15 @@ public sealed class SteerTrimService : ISteerTrimState
     /// <summary>Start the 10 Hz step. Called once, on the host loop, by the backend.</summary>
     public void Start() => _timer.Start();
 
-    /// <summary>Stop the step when the backend stops: nothing is added any more.</summary>
+    /// <summary>Stop the step when the backend stops: nothing is added any more, and a start again begins from nothing
+    /// (Sourcery on fork #662: the rule kept its angle and state).</summary>
     public void Stop()
     {
         _timer.Stop();
+        _rule.Reset();
+        _stepped = false;
+        _pgn253Seen = false;
+        _pgn253Ticks = long.MinValue;
         _autoSteer.SetSteerTrim(0);
         Volatile.Write(ref _appliedDeg, 0);
         Volatile.Write(ref _work, (int)SteerWork.NotSplit);
@@ -93,10 +113,25 @@ public sealed class SteerTrimService : ISteerTrimState
         bool splits = on && tool.IsWorkSwitchEnabled;
         // In work as Tool › Switches › Work switch reads it (ModuleCommunicationService.CheckWorkSwitch).
         bool inWork = _modules.WorkSwitchHigh != tool.IsWorkSwitchActiveLow;
-        _rule.Step(splits, inWork, on ? tool.SteerTrimInWork : 0, dt);
+        _rule.Step(splits, inWork, on ? tool.SteerTrimInWork : 0, dt, WorkSwitchHeard(now));
 
         _autoSteer.SetSteerTrim(_rule.AppliedDeg);
         Volatile.Write(ref _appliedDeg, _rule.AppliedDeg);
         Volatile.Write(ref _work, (int)_rule.Work);
+    }
+
+    // The work switch's source heard now: the implement's board when it owns the switch, else the steer module, whose
+    // PGN 253 is followed by its own stamp (a new one seen is timed by this service's clock, so a test's clock works).
+    private bool WorkSwitchHeard(long now)
+    {
+        long ticks = _autoSteer.LastSteerReading.ReceivedTicks;
+        if (ticks != long.MinValue && ticks != _pgn253Ticks)
+        {
+            _pgn253Ticks = ticks;
+            _pgn253SeenAt = now;
+            _pgn253Seen = true;
+        }
+        if (_implementGps is { OwnsWorkSwitch: true } board) return board.WorkInputHeard;
+        return _pgn253Seen && Time.ElapsedSeconds(_pgn253SeenAt, now) < SilentSeconds;
     }
 }

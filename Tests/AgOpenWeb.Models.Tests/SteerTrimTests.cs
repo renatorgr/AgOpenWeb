@@ -15,9 +15,9 @@ public class SteerTrimTests
 {
     private const double Dt = 0.1; // the service's 10 Hz step
 
-    private static void Run(SteerTrim rule, double seconds, bool splits, bool inWork, double setting)
+    private static void Run(SteerTrim rule, double seconds, bool splits, bool inWork, double setting, bool heard = true)
     {
-        for (double t = 0; t < seconds - 1e-9; t += Dt) rule.Step(splits, inWork, setting, Dt);
+        for (double t = 0; t < seconds - 1e-9; t += Dt) rule.Step(splits, inWork, setting, Dt, heard);
     }
 
     [Test]
@@ -83,11 +83,68 @@ public class SteerTrimTests
         Assert.That(rule.AppliedDeg, Is.EqualTo(2).Within(1e-9));
 
         rule.Step(splits: false, inWorkInput: true, settingDeg: 2, dtSeconds: Dt);
-        Assert.That(rule.Work, Is.EqualTo(SteerWork.NotSplit));
         Assert.That(rule.InWork, Is.False, "at once");
         Assert.That(rule.AppliedDeg, Is.EqualTo(1.9).Within(1e-9), "eased, not dropped");
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.Settling), "the wheels still moving: no reading (Sourcery on fork #662)");
         Run(rule, 3, false, true, 2);
-        Assert.That(rule.AppliedDeg, Is.EqualTo(0).Within(1e-9));
+        Assert.That(rule.AppliedDeg, Is.EqualTo(0));
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.NotSplit));
+    }
+
+    [Test]
+    public void While_the_work_switch_says_the_other_thing_and_is_held_a_reading_is_neither()
+    {
+        var rule = new SteerTrim();
+        Run(rule, 10, true, true, 1.4);
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.InWork));
+        Run(rule, 0.3, true, false, 1.4); // being lifted: not yet after the hold
+        Assert.That(rule.InWork, Is.True);
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.Settling), "not the state before it (Sourcery on fork #662)");
+        Run(rule, 0.1, true, true, 1.4); // a drop, gone
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.InWork));
+    }
+
+    [Test]
+    public void While_the_angle_added_moves_to_another_setting_a_reading_is_neither()
+    {
+        var rule = new SteerTrim();
+        Run(rule, 10, true, true, 1.4);
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.InWork));
+        Run(rule, 0.2, true, true, 1.0);
+        Assert.That(rule.AppliedDeg, Is.EqualTo(1.2).Within(1e-9));
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.Settling));
+        Run(rule, 0.3, true, true, 1.0);
+        Assert.That(rule.AppliedDeg, Is.EqualTo(1.0), "put on the setting exactly");
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.InWork));
+    }
+
+    [Test]
+    public void A_work_switch_not_heard_is_not_in_work_and_no_reading_is_either_until_heard_and_settled_again()
+    {
+        var rule = new SteerTrim();
+        Run(rule, 10, true, true, 1.4);
+        Run(rule, 0.5, true, true, 1.4, heard: false); // its module or board silent, its last level in work
+        Assert.That(rule.InWork, Is.False, "after the hold, as a change (Sourcery on fork #662)");
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.Settling));
+        Run(rule, 10, true, true, 1.4, heard: false);
+        Assert.That(rule.AppliedDeg, Is.EqualTo(0), "eased out");
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.Settling), "not lifted either: it may still be in work");
+
+        Run(rule, 0.5, true, false, 1.4); // heard again, lifted
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.Settling), "heard again settles as a change does");
+        Run(rule, SteerTrim.SettleSeconds, true, false, 1.4);
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.Lifted));
+    }
+
+    [Test]
+    public void Reset_starts_from_nothing()
+    {
+        var rule = new SteerTrim();
+        Run(rule, 10, true, true, 1.4);
+        rule.Reset();
+        Assert.That(rule.AppliedDeg, Is.EqualTo(0));
+        Assert.That(rule.InWork, Is.False);
+        Assert.That(rule.Work, Is.EqualTo(SteerWork.NotSplit));
     }
 
     [Test]

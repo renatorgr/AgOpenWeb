@@ -100,20 +100,38 @@ public class SmartWasSplitByWorkTests
     }
 
     [Test]
-    public void With_no_zero_from_the_lifted_ones_the_angle_in_work_is_taken_against_the_zero_in_use()
+    public void The_angle_in_work_is_valid_only_with_the_zero_from_the_lifted_ones()
     {
         Feed(50, 0.15, SteerWork.Lifted);
         Feed(600, 1.4, SteerWork.InWork);
 
         var snap = _service.GetSnapshot();
         Assert.That(snap.HasValidCalibration, Is.False, "50 lifted readings give no zero");
-        Assert.That(snap.RecommendedTrim, Is.EqualTo(1.4).Within(0.03));
-        Assert.That(snap.HasValidTrim, Is.True);
+        Assert.That(snap.RecommendedTrim, Is.EqualTo(1.4).Within(0.03), "shown against the zero in use");
+        Assert.That(snap.HasValidTrim, Is.False,
+            "taken against a zero only assumed right, a later Apply of the zero left it off (Sourcery on fork #662)");
+        Assert.That(_service.TakeForApply(out _), Is.False, "nothing to apply");
 
-        Assert.That(_service.TakeForApply(out var taken), Is.True, "the angle in work alone is something to apply");
-        Assert.That(taken.HasValidTrim, Is.True);
-        Assert.That(taken.HasValidCalibration, Is.False);
-        Assert.That(_service.GetSnapshot().WorkSampleCount, Is.EqualTo(0), "started again");
+        Feed(300, 0.15, SteerWork.Lifted);
+        snap = _service.GetSnapshot();
+        Assert.That(snap.HasValidCalibration, Is.True);
+        Assert.That(snap.RecommendedTrim, Is.EqualTo(1.25).Within(0.04), "in work less lifted");
+        Assert.That(snap.HasValidTrim, Is.True);
+        Assert.That(_service.TakeForApply(out var taken), Is.True);
+        Assert.That(taken.HasValidCalibration && taken.HasValidTrim, Is.True, "both in one Apply");
+    }
+
+    [Test]
+    public void The_angle_in_works_confidence_weighs_its_size_against_what_the_setting_takes()
+    {
+        Feed(600, 0.0, SteerWork.Lifted);
+        Feed(600, 4.5, SteerWork.InWork);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.RecommendedTrim, Is.EqualTo(4.5).Within(0.04));
+        // The same fit and count: the zero's size (about 0) scores near 1 of its 20 points, the angle's 4.5° of 5° 0.1
+        // of them (of 10°, the WAS zero's limit, 0.55: Sourcery on fork #662).
+        Assert.That(snap.TrimConfidence, Is.LessThan(snap.Confidence - 13));
     }
 
     [Test]
@@ -141,6 +159,40 @@ public class SmartWasSplitByWorkTests
         Assert.That(snap.WorkSampleCount, Is.EqualTo(0));
         Assert.That(snap.Settling, Is.EqualTo(0));
         Assert.That(snap.HasValidTrim, Is.False);
+    }
+
+    [TestCase("active low")]
+    [TestCase("from the implement's board")]
+    public void The_work_switch_read_the_other_way_or_from_another_source_starts_again(string change)
+    {
+        Feed(300, 0.15, SteerWork.Lifted);
+        Assert.That(_service.GetSnapshot().SampleCount, Is.EqualTo(300));
+
+        var store = ConfigurationStore.Instance;
+        if (change == "active low") store.Tool.IsWorkSwitchActiveLow = !store.Tool.IsWorkSwitchActiveLow;
+        else
+        {
+            store.Connections.ImplementGpsEnabled = true;
+            store.Connections.ImplementGpsWorkSwitch = true;
+        }
+        Drive(StraightHalf + 1); // the path starts again with the readings
+        Feed(10, 0.15, SteerWork.Lifted);
+        Assert.That(_service.GetSnapshot().SampleCount, Is.EqualTo(10),
+            "read the other way, the readings kept would be on the wrong side (Sourcery on fork #662)");
+    }
+
+    [Test]
+    public void Readings_while_the_angle_added_eases_out_are_left_out_even_when_not_told_apart()
+    {
+        ConfigurationStore.Instance.ForkExtras.Off = ForkExtra.SteerTrim;
+        Drive(StraightHalf + 1); // the path starts again with the readings
+        Feed(30, 0.9, SteerWork.Settling); // the trim just switched off: what was added still easing out
+        Feed(250, 0.15, SteerWork.NotSplit);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.Splits, Is.False);
+        Assert.That(snap.SampleCount, Is.EqualTo(250));
+        Assert.That(snap.Settling, Is.EqualTo(30));
     }
 
     [Test]

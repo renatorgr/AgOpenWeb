@@ -926,9 +926,11 @@ public class AutoSteerService : IAutoSteerService
         _state.CrossTrackError = crossTrackError;
 
         // The implement's own steer angle in work (fork only; SteerTrimService): added while AutoSteer steers forward,
-        // the sum held to the tractor's lock. Before the deadzone, which then holds the angle sent with it.
+        // the sum held to the tractor's lock. Before the deadzone, which then holds the angle sent with it. Not while the
+        // steering is paused, nor to a result with no line (the cycle switching AutoSteer off; Sourcery on fork #662).
         double trim = Volatile.Read(ref _steerTrimDeg);
-        if (trim != 0 && _state.IsAutoSteerEngaged && !_isReverse)
+        if (trim != 0 && _state.IsAutoSteerEngaged && !_state.IsSteerPaused && !_isReverse
+            && Math.Abs(crossTrackError) < PgnBuilder.NoLineDistance)
         {
             double max = _configStore.Vehicle.MaxSteerAngle;
             steerAngle += trim;

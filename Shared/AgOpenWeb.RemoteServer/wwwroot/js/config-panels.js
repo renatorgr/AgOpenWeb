@@ -322,12 +322,12 @@ function populateSmartWas() {
     asSetText('sw-trimnow', tr('{set}° set, {now}° added now', { set: set.toFixed(2), now: (st.appliedDeg || 0).toFixed(2) }));
   }
   // Button enable: gated by control + per-button state (start when stopped, stop when
-  // collecting, apply when a valid calibration exists: the tractor's zero or the implement's angle in work).
+  // collecting, apply when a valid calibration exists: the tractor's zero, which the implement's angle in work comes with).
   const gate = (id, ok) => { const el = document.getElementById(id); if (el) el.classList.toggle('disabled', !(iHoldControl && ok)); };
   gate('sw-reset', true);
   gate('sw-start', !collecting);
   gate('sw-stop', collecting);
-  gate('sw-apply', !!statusBar.swValid || !!(st && st.valid));
+  gate('sw-apply', !!statusBar.swValid);
 }
 
 // ---- Tune on the line (fork) — chain sub-panel of AutoSteer, watch-the-tractor like Smart WAS

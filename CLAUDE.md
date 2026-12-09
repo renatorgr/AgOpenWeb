@@ -3213,23 +3213,35 @@ guidance's while the work switch says in work.
   changes (the same drill's sensor dropped to lifted for a tenth of a second five times in a few seconds at 5.5 km/h), the
   angle then moves to its new value at 1°/s (a step over 0.5 s, a host loop held up, is taken as 0.5 s), and for 5 s after
   a change a Smart WAS reading is neither lifted nor in work (`SteerWork.Settling`: the pull is still changing). With the
-  extra off or the tool's work switch off it is "not told apart" at once and the angle eases out.
+  extra off or the tool's work switch off it is "not told apart" at once and the angle eases out. After Sourcery's review
+  of fork #662 (9 Dec 2026) a reading is also neither while the work switch says the other thing and is held, while the
+  angle added moves (a setting changed, or easing out with the extra off: then left out even when not told apart), and
+  while the work switch is not heard; one not heard is not in work (as `ImplementWorkSwitch` reads the board's), so the
+  angle eases out, and heard again it settles as a change does. `Reset` puts it back to nothing.
 - **`SteerTrimService`** (`Services/AutoSteer`, registered in `BackendServices` with `ISteerTrimState`, started and stopped
   by `WebBackend`; its class comment states its thread): on the host loop, its own 10 Hz timer steps the rule from the work
   switch's level the view model sets at each GPS cycle (`IModuleCommunicationService.WorkSwitchHigh`, from PGN 253 or the
   implement's own GPS board) read as Tool › Switches reads it (in work = level != active low), and hands the angle to
-  `IAutoSteerService.SetSteerTrim`. `AutoSteerService.UpdateGuidanceResults` adds it (GPS cycle thread) while AutoSteer is
-  on and not reversing, the sum held to Vehicle › Max Steer Angle, before the deadzone; the runaway check and the chart
-  compare the wheels with the angle sent. The simulator follows the guidance's own angle (it has no load to pull it), Free
-  Drive is not touched. The service's stop puts it back to 0.
+  `IAutoSteerService.SetSteerTrim`. Whether the work switch is heard: the board's input
+  (`ImplementGpsService.WorkInputHeard`) when the board owns the switch, else a new PGN 253 in the last 2 s
+  (`LastSteerReading.ReceivedTicks`, timed by the service's clock): with no steer module the level stays where it was,
+  which read active low is in work. `AutoSteerService.UpdateGuidanceResults` adds it (GPS cycle thread) while AutoSteer is
+  on, not paused and not reversing, and not to a result with no line (`PgnBuilder.NoLineDistance`: the cycle switching
+  AutoSteer off), the sum held to Vehicle › Max Steer Angle, before the deadzone; the runaway check and the chart compare
+  the wheels with the angle sent. Engaged in work it is added at once, not eased in: driven by hand the wheels already hold
+  it to go straight. The simulator follows the guidance's own angle (`GuidanceStep.SimulatorSteerAngle`, before it: it
+  has no load to pull it), Free Drive is not touched. The service's stop puts it back to 0 and resets the rule.
 - **Smart WAS learns both** (`SmartWasCalibrationService`, given `ISteerTrimState`): each reading is kept with what the
   work switch said at its moment, lifted to the tractor's samples (the WAS zero), in work to the implement's
   (`_workHistory`: `SmartWasSnapshot.WorkSampleCount`, `WorkMedian`, `RecommendedTrim` = the median in work less the lifted
-  median when that gives a calibration, else less nothing, the zero in use taken as right; `HasValidTrim` with confidence
-  over 40 and within ±5°), settling left out and counted (`Settling`). The angle in work is a difference, so a later WAS
-  zero leaves it alone. Whether they are told apart is part of the steering set-up (`Setup.Splits`): changed, it starts
-  again. Apply (`SmartWasViewModel`) takes either or both: the WAS offset from the lifted ones, `SteerTrimInWork` rounded
-  to 0.01° into the tool profile in use, both saved, and the record keeps both (`wasZeroApplied`, `trimApplied`,
+  median, shown against the zero in use until the lifted ones give one; `HasValidTrim` only with the lifted ones valid
+  too, confidence over 40 (its size scored against the setting's ±5°) and within ±5°), settling left out and counted
+  (`Settling`). The angle in work is a difference of two medians taken with one zero, so a later WAS zero leaves it alone;
+  taken alone against a zero only assumed right, a later Apply of the zero left it off by as much (Sourcery on fork #662),
+  so it is never applied alone. Whether they are told apart, and how the work switch is read (active low, the board's
+  input or the module's), is part of the steering set-up (`Setup.Splits`, `WorkActiveLow`, `WorkFromBoard`): changed, it
+  starts again. Apply (`SmartWasViewModel`) takes the WAS offset from the lifted ones and, when valid too,
+  `SteerTrimInWork` rounded to 0.01° into the tool profile in use, both saved, and the record keeps both (`wasZeroApplied`, `trimApplied`,
   `workSamples`, `recommendedTrimDeg`, `trimBeforeDeg`, `trimDeg`, `leftOutSettling`). Off, or with no work switch, every
   reading is the tractor's, as before.
 - **The page**: the setting under Tool › Switches with the work switch (`data-fx="steerTrim"`), and in Smart WAS a card
@@ -3239,7 +3251,8 @@ guidance's while the work switch says in work.
   work, f32 angle, f32 confidence, i32 left out settling, u8 the work state now, f32 the angle added now;
   `SceneProjector.SteerTrimProvider`, wired from the service), the Config frame's tail with the tool's setting (f64);
   `transport.js` reads each only when the frame has it.
-Tests: `SteerTrimTests` (Models), `SteerTrimServiceTests` (the angle in PGN 254, lifted, in work, reverse, the lock, off),
+Tests: `SteerTrimTests` (Models), `SteerTrimServiceTests` (the angle in PGN 254, lifted, in work, reverse, paused, no
+line, the lock, off, a steer module not heard, started again),
 `SmartWasSplitByWorkTests`, `SteerTrimProfileTests`, `SmartWasApplyTests` (ViewModels), `SteerTrimFrameTests`
 (RemoteServer).
 

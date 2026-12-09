@@ -299,18 +299,17 @@ public class SmartWasApplyTests
     }
 
     [Test]
-    public void Apply_with_only_the_angle_in_work_keeps_the_WAS_zero()
+    public void The_angle_in_work_alone_is_never_applied()
     {
+        // The service never gives it without the zero (Sourcery on fork #662: measured against a zero only assumed right,
+        // a later Apply of the zero left it off); the view model does not apply it alone either.
         OfferSplit(zero: false, trim: true);
-        Assert.That(_vm.ApplyCommand.CanExecute(null), Is.True, "offered on the implement's angle alone");
+        Assert.That(_vm.ApplyCommand.CanExecute(null), Is.False, "not offered on the implement's angle alone");
         _vm.ApplyCommand.Execute(null);
 
         Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(3), "kept");
-        Assert.That(_store.Tool.SteerTrimInWork, Is.EqualTo(1.40).Within(1e-9));
-        var rec = _store.Calibrations.Latest(CalibrationKinds.SmartWas)!;
-        Assert.That(rec.Values["wasZeroApplied"], Is.EqualTo(0));
-        Assert.That(rec.Summary, Does.StartWith("Steer angle in work 0.00° -> 1.40° from 760 samples in work ("));
-        Assert.That(rec.Summary, Does.EndWith("); WAS offset kept at 3."));
+        Assert.That(_store.Tool.SteerTrimInWork, Is.EqualTo(0), "kept");
+        Assert.That(_store.Calibrations.Latest(CalibrationKinds.SmartWas), Is.Null);
     }
 
     [Test]

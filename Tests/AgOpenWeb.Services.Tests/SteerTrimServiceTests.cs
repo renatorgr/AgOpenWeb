@@ -71,20 +71,30 @@ public class SteerTrimServiceTests
     [TearDown]
     public void TearDown() => _autoSteer.Stop();
 
-    private void Seconds(double s, bool inWork)
+    // The steer module's PGN 253, which carries the work switch: heard at each step unless told otherwise.
+    private static readonly byte[] Pgn253 = WithChecksum(new byte[] { 0x80, 0x81, 0x7E, 0xFD, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+
+    private static byte[] WithChecksum(byte[] b)
+    {
+        b[^1] = (byte)(b[2..^1].Sum(x => x) & 0xFF);
+        return b;
+    }
+
+    private void Seconds(double s, bool inWork, bool heard = true)
     {
         _modules.WorkSwitchHigh.Returns(inWork);
         for (double t = 0; t < s - 1e-9; t += 0.1)
         {
+            if (heard) _udp.DataReceived += Raise.EventWith(new UdpDataReceivedEventArgs { Data = Pgn253, PGN = 0xFD });
             _clock.AdvanceSeconds(0.1);
             _timer.Fire();
         }
     }
 
     // The angle PGN 254 carries after a guidance result asking for this one.
-    private double Sent(double guidance)
+    private double Sent(double guidance, double lineDistance = 0.02)
     {
-        _autoSteer.UpdateGuidanceResults(guidance, 0.02);
+        _autoSteer.UpdateGuidanceResults(guidance, lineDistance);
         _sentAngles.Clear();
         // A few ticks: one with the same status just after it changed is held back (AutoSteerService.SteerStatusHoldTicks).
         for (int i = 0; i <= AutoSteerService.SteerStatusHoldTicks + 1; i++) _autoSteer.SendPgnsForControlTick();
@@ -150,6 +160,47 @@ public class SteerTrimServiceTests
     }
 
     [Test]
+    public void Not_added_while_the_steering_is_paused_nor_to_a_result_with_no_line()
+    {
+        Seconds(10, inWork: true);
+        _autoSteer.SetSteerPaused(SteerPause.DirectionUnsettled);
+        Assert.That(Sent(0.3), Is.EqualTo(0.3).Within(0.011), "paused: the guidance's own (Sourcery on fork #662)");
+        _autoSteer.SetSteerPaused(SteerPause.None);
+        Assert.That(Sent(0.3), Is.EqualTo(1.7).Within(0.011));
+        Assert.That(Sent(0, PgnBuilder.NoLineDistance), Is.EqualTo(0).Within(0.011),
+            "the cycle switching AutoSteer off for no line: nothing added to its 0");
+    }
+
+    [Test]
+    public void A_steer_module_not_heard_eases_the_angle_out_and_no_reading_is_lifted_or_in_work()
+    {
+        Seconds(10, inWork: true);
+        Assert.That(_service.AppliedDeg, Is.EqualTo(1.4).Within(1e-9));
+
+        Seconds(SteerTrimService.SilentSeconds - 0.2, inWork: true, heard: false);
+        Assert.That(_service.AppliedDeg, Is.EqualTo(1.4).Within(1e-9), "not yet silent");
+        Seconds(0.3 + SteerTrim.HoldSeconds, inWork: true, heard: false);
+        Assert.That(_service.Work, Is.EqualTo(SteerWork.Settling),
+            "its last level kept says in work, which nobody knows now (Sourcery on fork #662)");
+        Seconds(3, inWork: true, heard: false);
+        Assert.That(_service.AppliedDeg, Is.EqualTo(0).Within(1e-9), "eased out");
+        Assert.That(_service.Work, Is.EqualTo(SteerWork.Settling));
+
+        Seconds(10, inWork: true);
+        Assert.That(_service.AppliedDeg, Is.EqualTo(1.4).Within(1e-9), "heard again");
+        Assert.That(_service.Work, Is.EqualTo(SteerWork.InWork));
+    }
+
+    [Test]
+    public void With_no_steer_module_ever_heard_nothing_is_added_even_with_the_switch_read_active_low()
+    {
+        _store.Tool.IsWorkSwitchActiveLow = true; // no PGN 253: its level stays low, which reads in work
+        Seconds(10, inWork: false, heard: false);
+        Assert.That(_service.AppliedDeg, Is.EqualTo(0));
+        Assert.That(_service.Work, Is.EqualTo(SteerWork.Settling));
+    }
+
+    [Test]
     public void Stopping_the_backend_adds_nothing_more()
     {
         Seconds(10, inWork: true);
@@ -157,6 +208,20 @@ public class SteerTrimServiceTests
         Assert.That(Sent(0.3), Is.EqualTo(0.3).Within(0.011));
         Assert.That(_service.Work, Is.EqualTo(SteerWork.NotSplit));
         Assert.That(_timer.IsEnabled, Is.False);
+    }
+
+    [Test]
+    public void Started_again_it_begins_from_nothing()
+    {
+        Seconds(10, inWork: true);
+        _service.Stop();
+        _service.Start();
+        _modules.WorkSwitchHigh.Returns(false);
+        _udp.DataReceived += Raise.EventWith(new UdpDataReceivedEventArgs { Data = Pgn253, PGN = 0xFD });
+        _clock.AdvanceSeconds(0.1);
+        _timer.Fire();
+        Assert.That(_service.AppliedDeg, Is.EqualTo(0), "not the angle of before the stop (Sourcery on fork #662)");
+        Assert.That(Sent(0.3), Is.EqualTo(0.3).Within(0.011));
     }
 
     [Test]

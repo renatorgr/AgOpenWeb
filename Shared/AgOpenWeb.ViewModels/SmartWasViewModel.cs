@@ -49,7 +49,7 @@ public partial class SmartWasViewModel : ObservableObject
         StartCommand = new RelayCommand(() => _smartWas.Start());
         StopCommand = new RelayCommand(() => _smartWas.Stop());
         ResetCommand = new RelayCommand(() => _smartWas.Reset());
-        ApplyCommand = new RelayCommand(Apply, () => _hasValidCalibration || _hasValidTrim);
+        ApplyCommand = new RelayCommand(Apply, () => _hasValidCalibration); // the implement's angle only comes with it (fork)
 
         _smartWas.SnapshotChanged += OnSnapshotChanged;
 
@@ -280,10 +280,11 @@ public partial class SmartWasViewModel : ObservableObject
         // a value read before it (Sourcery on fork #657). Checked again as a guard: the checks above hold for it.
         double cpd = snap.CountsPerDegree;
         if (!UsableScale(cpd)) return;
-        // The tractor's zero only when its readings give one (fork): with them told apart by the work switch the
-        // implement's angle in work may be the only one valid, and the WAS zero then stays.
+        // The tractor's zero is valid in what was taken, and the implement's angle in work comes with it when that is valid
+        // too (fork): never the angle alone, measured against a zero only assumed right (Sourcery on fork #662).
         bool zero = snap.HasValidCalibration;
-        double after = zero ? before + Math.Round(snap.RecommendedOffset * cpd) : before;
+        if (!zero) return;
+        double after = before + Math.Round(snap.RecommendedOffset * cpd);
         if (!FitsPgn(after)) return;
         var toolConfig = _configService.Store.Tool;
         double trimBefore = toolConfig.SteerTrimInWork;
@@ -305,15 +306,12 @@ public partial class SmartWasViewModel : ObservableObject
             snap.NoFix > 0 ? snap.NoFix.ToString(inv) + " left out for a poor GPS fix" : "",
             snap.Settling > 0 ? snap.Settling.ToString(inv) + " left out just after the implement went in or out of work" : "",
         }.Where(t => t.Length > 0));
-        // The summary as before when only the WAS zero is applied; the implement's angle in work after it, or alone
-        // with the WAS zero kept.
+        // The summary as before when only the WAS zero is applied; the implement's angle in work after it.
         string trimPart = string.Create(inv,
             $"steer angle in work {trimBefore:F2}° -> {toolConfig.SteerTrimInWork:F2}° from {snap.WorkSampleCount} samples in work");
-        string what = zero
-            ? string.Create(inv,
+        string what = string.Create(inv,
                 $"Applied {snap.RecommendedOffset:F2}° from {snap.SampleCount} samples{(snap.Splits ? " lifted" : "")} ({conditions}): WAS offset {before} -> {autoSteer.WasOffset}")
-              + (snap.HasValidTrim ? "; " + trimPart : "") + "."
-            : char.ToUpperInvariant(trimPart[0]) + trimPart[1..] + " (" + conditions + string.Create(inv, $"); WAS offset kept at {before}.");
+              + (snap.HasValidTrim ? "; " + trimPart : "") + ".";
         _configService.Store.Calibrations.Add(new CalibrationRecord(CalibrationKinds.SmartWas, CalibrationOutcomes.Set,
                 what)
             .Value("samples", snap.SampleCount)

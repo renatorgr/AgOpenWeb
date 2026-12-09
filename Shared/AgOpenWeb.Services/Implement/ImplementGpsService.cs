@@ -516,6 +516,18 @@ public sealed class ImplementGpsService : IDisposable
     public bool OwnsWorkSwitch =>
         _configStore.Connections.ImplementGpsEnabled && _configStore.Connections.ImplementGpsWorkSwitch;
 
+    /// <summary>The board's WORK input is heard now (a sentence in the last <see cref="ImplementWorkSwitch.SilentMs"/>
+    /// that says it), for the steer angle in work (<c>SteerTrimService</c>, fork): one not heard is not in work, and
+    /// Smart WAS takes no reading as lifted or in work then. Host loop, no side effect.</summary>
+    public bool WorkInputHeard
+    {
+        get
+        {
+            OwnerThread.Assert(_dispatcher, "The implement GPS's work switch");
+            return WorkInputNow(Environment.TickCount64) != ImplementWorkInput.Unknown;
+        }
+    }
+
     /// <summary>The work switch's level from the implement board's WORK input, for the view model's look at the
     /// module's switches (each tractor fix). An input that is not known reads as not in work; when that takes the
     /// implement out of work (the board went silent with the sections on by it) the operator is told once, since the
