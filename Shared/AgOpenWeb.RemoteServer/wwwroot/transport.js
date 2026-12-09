@@ -411,6 +411,17 @@ window.RemoteTransport = {
           // null from a host from before it.
           let swNoFix = null;
           if (o + 4 <= dv.byteLength) swNoFix = i32();
+          // The implement's own steer angle in work (fork): Smart WAS's readings told apart by the work switch (bit 0),
+          // the ones in work giving an angle (bit 1), how many, the angle and how sure, those left out just after the
+          // implement went in or out, what the work switch says for the steering now (0 not told apart, 1 lifted,
+          // 2 in work, 3 just changed) and the angle added now; null from a host from before it.
+          let steerTrim = null;
+          if (o + 22 <= dv.byteLength) {
+            const flags = u8(), workSamples = i32(), trimDeg = f32(), trimConfidence = f32(), settling = i32();
+            const workNow = u8(), appliedDeg = f32();
+            steerTrim = { splits: !!(flags & 1), valid: !!(flags & 2), workSamples, trimDeg, trimConfidence, settling,
+              workNow, appliedDeg };
+          }
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -418,7 +429,7 @@ window.RemoteTransport = {
             lat, lon, altitude, hdop,
             simEnabled, simSpeedKph, simSteerAngle, sim10x,
             actualSteerAngle, sensorPercent, setSteerAngle, freeDriveAngle, steerFreeDrive,
-            swCollecting, swSamples, swMean, swMedian, swStdDev, swOffsetDeg, swConfidence, swValid, swSectionOn, swNotStraight, swNoFix,
+            swCollecting, swSamples, swMean, swMedian, swStdDev, swOffsetDeg, swConfidence, swValid, swSectionOn, swNotStraight, swNoFix, steerTrim,
             gpsIp, moduleSubnet, hostIps, ntripConnected, ntripStatus, ntripBytes, ntripDestination, ntripUnicast, rtcmBroadcast, ntripEnabled, ntripTestStatus,
             simPanelVisible, driftEasting, driftNorthing, unsavedCoveragePrompt,
             devOverlay, gpsToPgnLatencyMs, gpsSentence, dualHeadingMissing, ntripRtcm, systemData,
@@ -577,6 +588,8 @@ window.RemoteTransport = {
             paintedArea: i32(), // how the painted area looks with it: 0 the work's texture, 1 the colour with its pattern, 2 plain (fork only)
             passesOverLow: !!u8(), // the implement passes over low obstacles, a ditch (fork only)
             trailingMaxAngle: f64(), // a trailed implement's largest angle to the tractor, degrees; 0 none (fork only)
+            // fork: none until the frame's tail says otherwise (below); a host from before the setting has none
+            steerTrimInWork: 0,
           };
           const uturn = { style: i32(), extension: f64(), smoothing: i32(), radius: f64(), distanceFromBoundary: f64(), maxTurnLength: f64(),
             goAroundRadius: f64(), goAroundMargin: f64(), crossGap: f64(), entryMode: i32(), entryStraight: f64(),
@@ -629,6 +642,8 @@ window.RemoteTransport = {
           // than this page ends before it), in WireCodec's order.
           // How solid the field card's background is, percent (Screen & Alerts > Field Card Background).
           if (o + 4 <= dv.byteLength) display.fieldCardOpacity = i32();
+          // The implement's own steer angle in work, degrees (Tool > Switches; 0 from a host from before it).
+          if (o + 8 <= dv.byteLength) tool.steerTrimInWork = f64();
           handlers.onConfig && handlers.onConfig({ vehicle, gps, roll, tool, uturn, tram, machine, display, autosteer, forkExtrasOff, barButtonsHidden });
           break;
         }

@@ -141,6 +141,13 @@ public interface IAutoSteerService
     void UpdateGuidanceResults(double steerAngle, double crossTrackError);
 
     /// <summary>
+    /// The implement's own steer angle in work to add to the guidance's (fork only; <c>SteerTrimService</c>, on the host
+    /// loop, 10 Hz): added in <see cref="UpdateGuidanceResults"/> while AutoSteer is on and driving forward, the sum held
+    /// to the vehicle's Max Steer Angle. 0 adds nothing. One field, read on the GPS cycle's thread.
+    /// </summary>
+    void SetSteerTrim(double degrees);
+
+    /// <summary>
     /// Build and send PGN 254 + PGN 239 from the current vehicle state.
     /// Called by the host control loop (#313) on every tick (100 Hz) so the
     /// firmware autosteer task — which also runs at 100 Hz — sees a fresh

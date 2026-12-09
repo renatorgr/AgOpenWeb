@@ -57,7 +57,9 @@ public interface ISmartWasCalibrationService
     /// Ackermann, Invert WAS), so a second Apply finds nothing, and Apply is offered again only with 200 samples taken
     /// with the new zero; false with nothing taken otherwise (one of another set-up is let go). Publishes the snapshot
     /// left. Fork (Sourcery on fork #657); upstream shifted the buffer by the offset (ApplyOffsetCorrection) and offered
-    /// Apply again at once.
+    /// Apply again at once. With the readings told apart by the work switch (fork, 9 Dec 2026), the tractor's WAS zero
+    /// valid is needed, and the implement's angle in work comes with it when that is valid too
+    /// (<see cref="SmartWasSnapshot.HasValidTrim"/>, which is never true without the zero).
     /// </summary>
     bool TakeForApply(out SmartWasSnapshot taken);
 
@@ -139,4 +141,34 @@ public readonly struct SmartWasSnapshot
     /// <see cref="ISmartWasCalibrationService.TakeForApply"/> hands over is turned into WAS counts by it: the set-up was
     /// checked to be the one in use in the same step (Sourcery on fork #657).</summary>
     public double CountsPerDegree { get; init; }
+
+    /// <summary>The readings are told apart by the work switch (fork, 9 Dec 2026; Fork Extras › steerTrim on and the
+    /// tool's work switch on): the lifted ones are the tractor's (<see cref="SampleCount"/>, the WAS zero), the ones in
+    /// work the implement's (<see cref="WorkSampleCount"/>, its own angle in work).</summary>
+    public bool Splits { get; init; }
+
+    /// <summary>The implement's readings in work kept (fork).</summary>
+    public int WorkSampleCount { get; init; }
+
+    /// <summary>Their median and standard deviation, degrees (fork).</summary>
+    public double WorkMedian { get; init; }
+    public double WorkStdDev { get; init; }
+
+    /// <summary>The implement's own angle in work, degrees (fork): the median in work less the tractor's median when the
+    /// tractor's readings give a calibration (<see cref="HasValidCalibration"/>), else less nothing, shown against the WAS
+    /// zero in use until they do. It is what Apply puts in Tool › Switches › Steer angle in work.</summary>
+    public double RecommendedTrim { get; init; }
+
+    /// <summary>0..100, as <see cref="Confidence"/>, for the readings in work (fork).</summary>
+    public double TrimConfidence { get; init; }
+
+    /// <summary>True when the tractor's zero is valid (<see cref="HasValidCalibration"/>: the angle is the difference of
+    /// the two medians), <see cref="TrimConfidence"/> &gt; 40 and the angle is within what the tool's setting takes (fork;
+    /// Sourcery on fork #662).</summary>
+    public bool HasValidTrim { get; init; }
+
+    /// <summary>Readings left out since the last Apply or Reset because the implement had just gone in or out of work
+    /// (fork): for a few seconds the pull on the tractor is still changing. Also while the work switch said the other
+    /// thing and was held, while the angle added was moving, and while the work switch was not heard.</summary>
+    public int Settling { get; init; }
 }

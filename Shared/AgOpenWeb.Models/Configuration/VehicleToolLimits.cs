@@ -58,6 +58,8 @@ public static class VehicleToolLimits
         ["tool.trailingToolToPivotLength"] = new(-20, 20, Unit.Metre, "Pivot distance"),
         // 0 is no limit; above it, 10 to 100° (ToolConfig.TrailingMaxAngle; fork only).
         ["tool.trailingMaxAngle"] = new(0, ToolConfig.MaxTrailingMaxAngle, Unit.Degree, "Largest angle to the tractor"),
+        // The steer angle an implement needs in work beside the tractor's zero (ToolConfig.SteerTrimInWork; fork only).
+        ["tool.steerTrimInWork"] = new(-ToolConfig.MaxSteerTrimInWork, ToolConfig.MaxSteerTrimInWork, Unit.Degree, "Steer angle in work"),
         ["tool.length"] = new(0, 50, Unit.Metre, "Implement length"),
         ["tool.offset"] = new(-25, 25, Unit.Metre, "Tool offset"),
         ["tool.overlap"] = new(-10, 10, Unit.Metre, "Overlap / gap"),

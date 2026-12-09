@@ -102,6 +102,11 @@ public static class BackendServices
 
         // Smart WAS calibration (statistical WAS zero analyzer)
         services.AddSingleton<ISmartWasCalibrationService, SmartWasCalibrationService>();
+        // Each implement's own steer angle in work (fork only; Fork Extras › steerTrim): added to the guidance's while
+        // the work switch says in work, and what Smart WAS reads to tell the tractor's readings from the implement's.
+        // Started and stopped by WebBackend.
+        services.AddSingleton<AgOpenWeb.Services.AutoSteer.SteerTrimService>();
+        services.AddSingleton<ISteerTrimState>(sp => sp.GetRequiredService<AgOpenWeb.Services.AutoSteer.SteerTrimService>());
 
         // Track copying between fields (transforms via source plane → WGS84 → target plane)
         services.AddSingleton<ITrackCopierService, TrackCopierService>();

@@ -58,8 +58,8 @@ public class FieldCardFrameTests
     /// <summary>What the tail holds after the two times: the implement's roll zero by turning round (u8, f32, f32) and its
     /// card's live checks, turn and spot (u8, f32, f32, f32; <c>ImplementRollTurnZeroFrameTests</c>), then where its sections
     /// are placed (u8, f32; <c>ImplementSectionsFrameTests</c>), then Smart WAS's three (f32, i32, i32;
-    /// <c>SmartWasFrameTests</c>).</summary>
-    private const int AfterTimes = 9 + 13 + 5 + 12;
+    /// <c>SmartWasFrameTests</c>), then the implement's own steer angle in work (<c>SteerTrimFrameTests</c>).</summary>
+    private const int AfterTimes = 9 + 13 + 5 + 12 + SteerTrimFrameTests.TailBytes;
 
     private static int[] Differing(byte[] a, byte[] b)
     {
@@ -113,7 +113,7 @@ public class FieldCardFrameTests
     }
 
     [Test]
-    public void The_cards_background_is_the_Config_frame_s_last_four_bytes_and_nothing_else()
+    public void The_cards_background_is_the_Config_frame_s_tail_s_first_four_bytes_and_nothing_else()
     {
         var (projector, config) = Make();
         config.Display.FieldCardOpacity = 100;
@@ -123,9 +123,10 @@ public class FieldCardFrameTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(BitConverter.ToInt32(solid, solid.Length - 4), Is.EqualTo(100));
-            Assert.That(BitConverter.ToInt32(seeThrough, seeThrough.Length - 4), Is.EqualTo(50));
-            Assert.That(Differing(solid, seeThrough), Is.All.GreaterThanOrEqualTo(solid.Length - 4),
+            // After it, the tool's steer angle in work (f64; SteerTrimFrameTests).
+            Assert.That(BitConverter.ToInt32(solid, solid.Length - 12), Is.EqualTo(100));
+            Assert.That(BitConverter.ToInt32(seeThrough, seeThrough.Length - 12), Is.EqualTo(50));
+            Assert.That(Differing(solid, seeThrough), Is.All.InRange(solid.Length - 12, solid.Length - 9),
                 "a page from before the setting reads every byte it knows as it was: the Display part, the "
                 + "AutoSteer part after it, the extras switched off and the buttons hidden");
         });
@@ -146,8 +147,8 @@ public class FieldCardFrameTests
                 "the field data block ends where it did before the two times");
             // Config: after the buttons hidden, solid when the host is from before the setting.
             Assert.That(Regex.IsMatch(transport,
-                    @"const barButtonsHidden = i32\(\) >>> 0;\n(\s*//[^\n]*\n)*\s*if \(o \+ 4 <= dv\.byteLength\) display\.fieldCardOpacity = i32\(\);\n\s*handlers\.onConfig"),
-                Is.True, "the card's background: read last, and only when the frame holds it");
+                    @"const barButtonsHidden = i32\(\) >>> 0;\n(\s*//[^\n]*\n)*\s*if \(o \+ 4 <= dv\.byteLength\) display\.fieldCardOpacity = i32\(\);\n"),
+                Is.True, "the card's background: the tail's first, and only when the frame holds it");
             Assert.That(Regex.IsMatch(transport, @"rollingWheels: !!u8\(\),\n(\s*//[^\n]*\n)*\s*fieldCardOpacity: 100,\n\s*\};"),
                 Is.True, "solid when the frame ends before it: the Display part reads nothing for it");
             Assert.That(transport, Does.Not.Contain("fieldCardOpacity: i32()"),
@@ -166,13 +167,16 @@ public class FieldCardFrameTests
                 "w.Write(fd?.WorkSeconds ?? double.NaN);\n        w.Write(fd?.SectionsOnSeconds ?? double.NaN);"),
             "the two times, one after the other");
         string afterTimes = status[(status.IndexOf("w.Write(fd?.SectionsOnSeconds", StringComparison.Ordinal))..];
-        Assert.That(Regex.Matches(afterTimes, @"w\.Write\(").Count, Is.EqualTo(1 + 3 + 4 + 2 + 3),
+        Assert.That(Regex.Matches(afterTimes, @"w\.Write\(").Count, Is.EqualTo(1 + 3 + 4 + 2 + 3 + 7),
             "after them only the implement's roll zero by turning round and its card (ImplementRollTurnZeroFrameTests), "
-            + "where its sections are placed (ImplementSectionsFrameTests) and Smart WAS's three (SmartWasFrameTests)");
+            + "where its sections are placed (ImplementSectionsFrameTests), Smart WAS's three (SmartWasFrameTests) and the "
+            + "implement's own steer angle in work (SteerTrimFrameTests)");
 
         var config = codec[codec.IndexOf("public static byte[] EncodeConfig(", StringComparison.Ordinal)..];
         config = config[..config.IndexOf("return ms.ToArray();", StringComparison.Ordinal)].TrimEnd();
-        Assert.That(config, Does.EndWith("w.Write(d.FieldCardOpacity);"), "the Config frame ends with the card's background");
+        Assert.That(config, Does.Contain("w.Write(d.FieldCardOpacity);"), "the Config frame's tail: the card's background");
+        Assert.That(config, Does.EndWith("w.Write(c.Tool.SteerTrimInWork);"),
+            "then the tool's steer angle in work, last (SteerTrimFrameTests)");
     }
 
     private static string WwwRoot()

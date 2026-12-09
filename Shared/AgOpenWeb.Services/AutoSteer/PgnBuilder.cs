@@ -175,6 +175,9 @@ public static class PgnBuilder
         return WithCrc(buf);
     }
 
+    /// <summary>The cross-track error the guidance gives with no usable line (AgOpenGPS's 32000), and more.</summary>
+    public const double NoLineDistance = 32000;
+
     /// <summary>
     /// PGN 254 byte 10, AgOpenGPS's lightbar distance: mm × 0.05 clamped to ±127, plus 127, so 127
     /// is on the line, 0 and 254 are 2.54 m or more either side; 255 means no line. The guidance
@@ -183,7 +186,7 @@ public static class PgnBuilder
     /// </summary>
     private static byte LineDistanceByte(ref VehicleState state)
     {
-        if (!state.IsAutoSteerEngaged || !state.GuidanceValid || Math.Abs(state.CrossTrackError) >= 32000)
+        if (!state.IsAutoSteerEngaged || !state.GuidanceValid || Math.Abs(state.CrossTrackError) >= NoLineDistance)
             return 255;
         short mm = unchecked((short)Math.Round(state.CrossTrackError * 1000.0, MidpointRounding.AwayFromZero));
         int distanceX2 = Math.Clamp((int)(mm * 0.05), -127, 127);

@@ -303,8 +303,26 @@ function populateSmartWas() {
   const counts = Math.round((statusBar.swOffsetDeg || 0) * cpd);
   asSetText('sw-offset', tr('{deg}° ({n} counts)', { deg: (statusBar.swOffsetDeg || 0).toFixed(2), n: counts }));
   asSetText('sw-confidence', Math.round(statusBar.swConfidence || 0) + '%');
+  // The implement's own steer angle in work (fork): with the samples told apart by the work switch the statistics are
+  // the tractor's (lifted) and a card shows the implement's; the advice says how to drive for both.
+  const st = statusBar.steerTrim;
+  const splits = !!(st && st.splits);
+  asSetText('sw-stats-title', splits ? tr('Tractor (implement lifted)') : tr('Statistics'));
+  document.getElementById('sw-work-card').hidden = !splits;
+  document.getElementById('sw-work-info').hidden = !splits;
+  document.getElementById('sw-info').hidden = splits;
+  if (splits) {
+    const now = [tr('Not told apart'), tr('Lifted'), tr('In work'), tr('Just lowered or lifted')][st.workNow] || '–';
+    asSetText('sw-worknow', now);
+    asSetText('sw-worksamples', tr('{n} / 200 min', { n: st.workSamples || 0 }));
+    asSetText('sw-trim', (st.trimDeg >= 0 ? '+' : '') + (st.trimDeg || 0).toFixed(2) + '°');
+    asSetText('sw-trimconf', Math.round(st.trimConfidence || 0) + '%');
+    asSetText('sw-settling', String(st.settling || 0));
+    const set = Number((config && config.tool && config.tool.steerTrimInWork) || 0);
+    asSetText('sw-trimnow', tr('{set}° set, {now}° added now', { set: set.toFixed(2), now: (st.appliedDeg || 0).toFixed(2) }));
+  }
   // Button enable: gated by control + per-button state (start when stopped, stop when
-  // collecting, apply when a valid calibration exists).
+  // collecting, apply when a valid calibration exists: the tractor's zero, which the implement's angle in work comes with).
   const gate = (id, ok) => { const el = document.getElementById(id); if (el) el.classList.toggle('disabled', !(iHoldControl && ok)); };
   gate('sw-reset', true);
   gate('sw-start', !collecting);

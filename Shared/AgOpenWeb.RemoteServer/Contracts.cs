@@ -374,8 +374,25 @@ public record StatusDto(
     // because the tractor's path was not straight around them. Sent in the frame's tail.
     double SmartWasSectionOnShare = double.NaN,
     int SmartWasNotStraight = 0,
-    // Smart WAS (fork, 9 Dec 2026): the samples left out for the GPS fix (SmartWasSnapshot.NoFix). The frame's tail, last.
-    int SmartWasNoFix = 0);
+    // Smart WAS (fork, 9 Dec 2026): the samples left out for the GPS fix (SmartWasSnapshot.NoFix). The frame's tail.
+    int SmartWasNoFix = 0,
+    // The implement's own steer angle in work (fork, 9 Dec 2026): what Smart WAS learned of it and what is added now.
+    // The frame's tail, last; null writes "not told apart" and nothing added.
+    SteerTrimDto? SteerTrim = null);
+
+/// <summary>The implement's own steer angle in work (fork only; <c>SteerTrimService</c>, Smart WAS's readings told apart
+/// by the work switch), for the Smart WAS panel.</summary>
+/// <param name="Splits">Smart WAS tells the readings apart by the work switch (SmartWasSnapshot.Splits).</param>
+/// <param name="HasValidTrim">The readings in work give an angle Apply would put in the tool profile.</param>
+/// <param name="WorkSamples">The readings in work kept.</param>
+/// <param name="RecommendedTrimDeg">The angle they give, degrees.</param>
+/// <param name="TrimConfidence">How sure, 0 to 100.</param>
+/// <param name="Settling">Readings left out just after the implement went in or out of work.</param>
+/// <param name="WorkNow">What the work switch says for the steering now (<c>SteerWork</c>: 0 not told apart, 1 lifted,
+/// 2 in work, 3 just changed).</param>
+/// <param name="AppliedDeg">The angle added to the guidance's now, degrees.</param>
+public sealed record SteerTrimDto(bool Splits, bool HasValidTrim, int WorkSamples, double RecommendedTrimDeg,
+    double TrimConfidence, int Settling, int WorkNow, double AppliedDeg);
 
 /// <summary>A GPS on a trailed implement, for Network IO › Implement GPS (fork only, <c>ImplementGpsView</c>).</summary>
 /// <param name="Why">Why no implement is drawn, as a short name the page puts into words ("no_fix", "silent" ...); "" when one is.</param>
@@ -631,7 +648,10 @@ public record ToolConfigDto(
     bool PassesOverLow = false,
     // The largest angle a trailed implement makes with the tractor, degrees; 0 = no limit
     // (ToolConfig.TrailingMaxAngle); fork only.
-    double TrailingMaxAngle = 0);
+    double TrailingMaxAngle = 0,
+    // The implement's own steer angle in work, degrees (ToolConfig.SteerTrimInWork); fork only. Sent in the Config
+    // frame's tail.
+    double SteerTrimInWork = 0);
 
 /// <summary>U-Turn tab (ConfigStore.Guidance). Style: 0 Omega, 1 Sagitta.</summary>
 /// <param name="MaxTurnLength">The longest U-turn the search planner makes, m (official 2.5a).</param>

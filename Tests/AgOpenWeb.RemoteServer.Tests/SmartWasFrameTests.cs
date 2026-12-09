@@ -24,6 +24,9 @@ namespace AgOpenWeb.RemoteServer.Tests;
 [TestFixture]
 public class SmartWasFrameTests
 {
+    // The bytes after them in the tail: the implement's own steer angle in work (SteerTrimFrameTests).
+    private const int After = SteerTrimFrameTests.TailBytes;
+
     private static StatusDto Base()
     {
         var settings = Substitute.For<ISettingsService>();
@@ -48,7 +51,7 @@ public class SmartWasFrameTests
     }
 
     [Test]
-    public void The_share_with_a_section_on_and_the_samples_left_out_are_the_Status_frame_s_last_twelve_bytes()
+    public void The_share_with_a_section_on_and_the_samples_left_out_are_twelve_bytes_of_the_Status_frame_s_tail()
     {
         var status = Base();
         Assert.That(status.SmartWasSectionOnShare, Is.EqualTo(0.92), "the projector takes them from the snapshot");
@@ -60,14 +63,14 @@ public class SmartWasFrameTests
             {
                 SmartWasSectionOnShare = double.NaN, SmartWasNotStraight = 0, SmartWasNoFix = 0,
             });
-        int at = frame.Length - 12;
+        int at = frame.Length - 12 - After;
         Assert.Multiple(() =>
         {
             Assert.That(none.Length, Is.EqualTo(frame.Length), "always written");
             Assert.That(frame[..at], Is.EqualTo(none[..at]), "every byte before them as before");
             Assert.That(BitConverter.ToSingle(frame, at), Is.EqualTo(0.92f));
             Assert.That(BitConverter.ToInt32(frame, at + 4), Is.EqualTo(340));
-            Assert.That(BitConverter.ToInt32(frame, at + 8), Is.EqualTo(75), "the samples left out for the GPS fix, last");
+            Assert.That(BitConverter.ToInt32(frame, at + 8), Is.EqualTo(75), "the samples left out for the GPS fix");
             Assert.That(float.IsNaN(BitConverter.ToSingle(none, at)), Is.True, "no samples: not a number");
         });
     }
@@ -82,9 +85,11 @@ public class SmartWasFrameTests
             Assert.That(RunTransport(frame), Is.EqualTo("on=0.920 out=340 nofix=75 samples=1200|"));
             Assert.That(RunTransport(WireCodec.EncodeStatus(status with { SmartWasSectionOnShare = double.NaN })),
                 Is.EqualTo("on=NaN out=340 nofix=75 samples=1200|"));
-            Assert.That(RunTransport(frame[..^4]), Is.EqualTo("on=0.920 out=340 nofix=null samples=1200|"),
+            Assert.That(RunTransport(frame[..^After]), Is.EqualTo("on=0.920 out=340 nofix=75 samples=1200|"),
+                "a host from before the steer angle in work");
+            Assert.That(RunTransport(frame[..^(4 + After)]), Is.EqualTo("on=0.920 out=340 nofix=null samples=1200|"),
                 "a host from before the samples left out for the fix: not known");
-            Assert.That(RunTransport(frame[..^12]), Is.EqualTo("on=NaN out=0 nofix=null samples=1200|"),
+            Assert.That(RunTransport(frame[..^(12 + After)]), Is.EqualTo("on=NaN out=0 nofix=null samples=1200|"),
                 "a host from before them: not known, and the rest of the frame read as before");
         });
     }

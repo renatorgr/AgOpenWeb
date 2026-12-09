@@ -580,7 +580,9 @@ public class DebugDumpService
                 store.Tool.Length,
                 store.Tool.IsWorkSwitchEnabled,
                 store.Tool.IsWorkSwitchActiveLow,
-                store.Tool.IsWorkSwitchManualSections
+                store.Tool.IsWorkSwitchManualSections,
+                // The steer angle the implement needs in work, added while the work switch says in work (fork only).
+                store.Tool.SteerTrimInWork
             },
             Guidance = new
             {

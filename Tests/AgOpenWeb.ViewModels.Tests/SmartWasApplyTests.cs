@@ -253,4 +253,74 @@ public class SmartWasApplyTests
             new SmartWasSnapshot { Version = 11, SampleCount = 5, IsCollecting = true });
         Assert.That(_vm.SampleCount, Is.EqualTo(5));
     }
+
+    // The readings told apart by the work switch (fork, 9 Dec 2026): Apply puts the tractor's zero in the WAS offset and
+    // the implement's angle in work in the tool profile in use, and the record keeps both.
+    private void OfferSplit(bool zero, bool trim)
+    {
+        var snap = new SmartWasSnapshot
+        {
+            IsCollecting = true, SampleCount = zero ? 420 : 40, Median = 0.15, RecommendedOffset = -0.15, Confidence = 80,
+            HasValidCalibration = zero, NotStraight = 12, SectionOnShare = 0.5, MeanSpeedMps = 1.5, CountsPerDegree = 138,
+            Splits = true, WorkSampleCount = 760, WorkMedian = 1.55, WorkStdDev = 0.2, RecommendedTrim = 1.403,
+            TrimConfidence = 77, HasValidTrim = trim, Settling = 31,
+        };
+        _smartWas.GetSnapshot().Returns(snap);
+        _smartWas.TakeForApply(out Arg.Any<SmartWasSnapshot>()).Returns(x =>
+        {
+            x[0] = snap;
+            return zero || trim;
+        });
+        _smartWas.SnapshotChanged += Raise.Event<EventHandler<SmartWasSnapshot>>(_smartWas, snap);
+    }
+
+    [Test]
+    public void Apply_with_both_puts_the_tractors_zero_in_the_WAS_offset_and_the_implements_angle_in_the_tool()
+    {
+        OfferSplit(zero: true, trim: true);
+        Assert.That(_vm.HasValidTrim, Is.True);
+        _vm.ApplyCommand.Execute(null);
+
+        Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(3 + (int)Math.Round(-0.15 * 138)));
+        Assert.That(_store.Tool.SteerTrimInWork, Is.EqualTo(1.40).Within(1e-9), "rounded to what the setting shows");
+        _config.Received(1).SaveProfiles("Maxxum 135", "Gaspardo Diretta");
+
+        var rec = _store.Calibrations.Latest(CalibrationKinds.SmartWas)!;
+        Assert.That(rec.Values["wasZeroApplied"], Is.EqualTo(1));
+        Assert.That(rec.Values["trimApplied"], Is.EqualTo(1));
+        Assert.That(rec.Values["workSamples"], Is.EqualTo(760));
+        Assert.That(rec.Values["recommendedTrimDeg"], Is.EqualTo(1.403).Within(1e-9));
+        Assert.That(rec.Values["trimBeforeDeg"], Is.EqualTo(0));
+        Assert.That(rec.Values["trimDeg"], Is.EqualTo(1.40).Within(1e-9));
+        Assert.That(rec.Values["leftOutSettling"], Is.EqualTo(31));
+        Assert.That(rec.Summary, Does.StartWith("Applied -0.15° from 420 samples lifted ("));
+        Assert.That(rec.Summary, Does.EndWith(
+            "WAS offset 3 -> -18; steer angle in work 0.00° -> 1.40° from 760 samples in work."));
+    }
+
+    [Test]
+    public void The_angle_in_work_alone_is_never_applied()
+    {
+        // The service never gives it without the zero (Sourcery on fork #662: measured against a zero only assumed right,
+        // a later Apply of the zero left it off); the view model does not apply it alone either.
+        OfferSplit(zero: false, trim: true);
+        Assert.That(_vm.ApplyCommand.CanExecute(null), Is.False, "not offered on the implement's angle alone");
+        _vm.ApplyCommand.Execute(null);
+
+        Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(3), "kept");
+        Assert.That(_store.Tool.SteerTrimInWork, Is.EqualTo(0), "kept");
+        Assert.That(_store.Calibrations.Latest(CalibrationKinds.SmartWas), Is.Null);
+    }
+
+    [Test]
+    public void Apply_with_only_the_tractors_zero_leaves_the_implements_angle()
+    {
+        _store.Tool.SteerTrimInWork = 0.9;
+        OfferSplit(zero: true, trim: false);
+        _vm.ApplyCommand.Execute(null);
+
+        Assert.That(_store.AutoSteer.WasOffset, Is.EqualTo(3 + (int)Math.Round(-0.15 * 138)));
+        Assert.That(_store.Tool.SteerTrimInWork, Is.EqualTo(0.9), "the angle in work is a difference: the zero moves both");
+        Assert.That(_store.Calibrations.Latest(CalibrationKinds.SmartWas)!.Values["trimApplied"], Is.EqualTo(0));
+    }
 }

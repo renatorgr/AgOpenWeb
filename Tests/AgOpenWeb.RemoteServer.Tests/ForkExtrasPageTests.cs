@@ -92,7 +92,7 @@ public class ForkExtrasPageTests
         Assert.That(r[0], Is.EqualTo(folded));
         Assert.That(r[1], Is.EqualTo("steering-|uTurns-|field-|fieldCard-|map+ mapDrawings,cameraPad,barButtons,kmh|simulator-|reports-|cards-"));
         Assert.That(r[2], Is.EqualTo(
-            "steering+@ frontBends,sideStep,steerTests|uTurns-|field-|fieldCard-|map+ mapDrawings,cameraPad,barButtons,kmh|simulator-|reports-|cards-"));
+            "steering+@ frontBends,sideStep,steerTests,steerTrim|uTurns-|field-|fieldCard-|map+ mapDrawings,cameraPad,barButtons,kmh|simulator-|reports-|cards-"));
         Assert.That(r[3], Is.EqualTo("steering-@|uTurns-|field-|fieldCard-|map+ mapDrawings,cameraPad,barButtons,kmh|simulator-|reports-|cards-"));
         Assert.That(r[4], Is.EqualTo(string.Join(",", ForkExtras.All.Select(x => x.Key))), "every extra drawn once, in the host's order");
         Assert.That(r[5], Is.EqualTo("8 focus kept"), "the header the focus is on keeps it when a Config frame draws the page again");
@@ -104,8 +104,8 @@ public class ForkExtrasPageTests
         TestName = "Before the first Config frame: as by default, the planner and the diagnostics line off")]
     [TestCase("{ forkExtrasOff: 0 }", "steering all on|uTurns all on|field all on|fieldCard all on|map all on|simulator all on|reports all on|cards all on",
         TestName = "Every extra on")]
-    [TestCase("{ forkExtrasOff: FX.MAP_DRAWINGS | FX.KMH | FX.FRONT_BENDS | FX.SIDE_STEP | FX.STEER_TESTS }",
-        "steering 0 of 3 on!|uTurns all on|field all on|fieldCard all on|map 2 of 4 on!|simulator all on|reports all on|cards all on",
+    [TestCase("{ forkExtrasOff: FX.MAP_DRAWINGS | FX.KMH | FX.FRONT_BENDS | FX.SIDE_STEP | FX.STEER_TESTS | FX.STEER_TRIM }",
+        "steering 0 of 4 on!|uTurns all on|field all on|fieldCard all on|map 2 of 4 on!|simulator all on|reports all on|cards all on",
         TestName = "Some off: counted in their own group")]
     public void A_groups_header_says_how_many_of_its_extras_are_on(string config, string expected)
     {

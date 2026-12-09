@@ -539,6 +539,8 @@ public static class WireCodec
         // field after it was misread by a page from before it (Sourcery on fork #568).
         // i32: how solid the field card's background is, percent (DisplayConfigDto.FieldCardOpacity).
         w.Write(d.FieldCardOpacity);
+        // f64: the implement's own steer angle in work, degrees (ToolConfigDto.SteerTrimInWork).
+        w.Write(c.Tool.SteerTrimInWork);
         return ms.ToArray();
     }
 
@@ -1136,6 +1138,18 @@ public static class WireCodec
         // i32: Smart WAS, the samples left out for the GPS fix (fixes turned down for their quality or HDOP, moved by
         // the RTK hold), told apart from a path that was not straight.
         w.Write(s.SmartWasNoFix);
+        // u8, i32, f32, f32, i32, u8, f32: the implement's own steer angle in work (SteerTrimDto): bit 0 Smart WAS tells
+        // the readings apart by the work switch, bit 1 the ones in work give an angle; the readings in work kept, the
+        // angle they give and how sure (0 to 100), the readings left out just after the implement went in or out of
+        // work; what the work switch says for the steering now (SteerWork) and the angle added now, degrees.
+        var st = s.SteerTrim;
+        w.Write((byte)((st is { Splits: true } ? 1 : 0) | (st is { HasValidTrim: true } ? 2 : 0)));
+        w.Write(st?.WorkSamples ?? 0);
+        w.Write((float)(st?.RecommendedTrimDeg ?? 0));
+        w.Write((float)(st?.TrimConfidence ?? 0));
+        w.Write(st?.Settling ?? 0);
+        w.Write((byte)(st?.WorkNow ?? 0));
+        w.Write((float)(st?.AppliedDeg ?? 0));
         return ms.ToArray();
     }
 
