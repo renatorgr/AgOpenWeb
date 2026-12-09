@@ -12,8 +12,8 @@ namespace AgOpenWeb.RemoteServer.Tests;
 /// Fork only: the app says it is Renato's fork (renatorgr/AgOpenWeb). Once open, nothing in it told the fork's build from
 /// the official one (Renato, 9 Dec 2026): About showed only the version and the commit, and every window was "AgOpenWeb".
 /// About names the fork with a link to it, and the page's title, the desktop window's, the desktop supervisor page's,
-/// the Android and iOS apps' names and the installed page's name say "(fork)". These hold them through a sync with official
-/// develop, where a conflict on those lines could take the official's back.
+/// the Android and iOS apps' names, the Android host's notification and the installed page's name say "(fork)". These
+/// hold them through a sync with official develop, where a conflict on those lines could take the official's back.
 /// </summary>
 public class ForkNameTests
 {
@@ -23,7 +23,8 @@ public class ForkNameTests
     [Test]
     public void About_names_the_fork_and_links_it()
     {
-        var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+        // Comments left out: a fork line commented out is not shown, and must not pass.
+        var html = Regex.Replace(File.ReadAllText(Path.Combine(WwwRoot(), "index.html")), "<!--.*?-->", "", RegexOptions.Singleline);
         var about = Regex.Match(html, "<div id=\"about\" class=\"ln-panel fm-panel\">(.*?)\n  </div>", RegexOptions.Singleline);
         Assert.That(about.Success, Is.True, "the About panel");
         var fork = Regex.Match(about.Groups[1].Value,
@@ -66,6 +67,9 @@ public class ForkNameTests
 
         var android = File.ReadAllText(Path.Combine(RepoRoot(), "Platforms", "AgOpenWeb.Android", "MainActivity.cs"));
         Assert.That(android, Does.Contain("Label = \"" + Name + "\","), "the Android app's name");
+        var service = File.ReadAllText(Path.Combine(RepoRoot(), "Platforms", "AgOpenWeb.Android", "BackendService.cs"));
+        Assert.That(service, Does.Contain("SetContentTitle(\"" + Name + "\")"), "the Android host's notification");
+        Assert.That(service, Does.Contain("new NotificationChannel(ChannelId, \"" + Name + " host\""), "the Android notification channel's name");
 
         var ios = File.ReadAllText(Path.Combine(RepoRoot(), "Platforms", "AgOpenWeb.iOS", "AgOpenWeb.iOS.csproj"));
         Assert.That(ios, Does.Contain("<ApplicationTitle>" + Name + "</ApplicationTitle>"), "the iOS app's name");
