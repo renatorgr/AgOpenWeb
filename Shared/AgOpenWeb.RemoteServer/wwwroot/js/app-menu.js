@@ -143,6 +143,18 @@ for (const b of document.querySelectorAll('#help .help-link'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); openExternal(b.dataset.url); });
 
 // About
+// Fork only: the fork's line opens Renato's version on GitHub, as Help's links open theirs: on the
+// press, and on a click with no pointer (Enter on the focused link, a screen reader), which has no
+// pointerdown (Sourcery on fork #659; Space is the simulator's Stop key on every screen, map-input.js).
+// A tap's own click (detail 1 or more) opens nothing more.
+const abForkLink = document.getElementById('ab-forklink');
+abForkLink.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  openExternal(abForkLink.dataset.url);
+});
+abForkLink.addEventListener('click', e => {
+  if (e.detail === 0) openExternal(abForkLink.dataset.url);
+});
 function renderAbout() {
   document.getElementById('ab-version').textContent = appInfo ? tr('Version {version}', { version: appInfo.version }) : '';
   document.getElementById('ab-git').textContent = appInfo ? appInfo.gitHash : '';
