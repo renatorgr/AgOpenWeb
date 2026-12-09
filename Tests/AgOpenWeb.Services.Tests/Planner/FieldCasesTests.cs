@@ -57,7 +57,7 @@ public class FieldCasesTests
         var planner = FieldCases.Planner(inputs);
         var from = planner.Stretches(0)[^1];
         var to = planner.Stretches(-1)[^1];
-        var answer = planner.Turn(new TurnRequest(planner.PointOn(0, from.To - 30, Along.WithTrack), from.Id, Along.WithTrack, to.Id, Along.AgainstTrack));
+        var answer = planner.Turn(TurnAsk.From(planner, planner.PointOn(0, from.To - 30, Along.WithTrack), from.Id, Along.WithTrack, to.Id, Along.AgainstTrack));
         if (answer.Path == null) Assert.Pass($"refused: {answer.Refusal?.Sentence()}");
         var verdict = new TurnJudge(inputs).Judge(new JudgedTurn(answer.Path!, 0, Along.WithTrack, -1, Along.AgainstTrack));
         Assert.That(verdict.LandRoom, Is.GreaterThanOrEqualTo(TurnSettings.DefaultLandingRoom - 0.5), verdict.ToString());
@@ -244,7 +244,7 @@ public class FieldCasesTests
         var from = planner.Stretches(fromPass)[fromIndex];
         var to = planner.Stretches(toPass)[toIndex];
         var landWay = (Along)(-(int)way);
-        var answer = planner.Turn(new TurnRequest(planner.PointOn(fromPass, from.Exit(way) - 30 * (int)way, way), from.Id, way, to.Id, landWay));
+        var answer = planner.Turn(TurnAsk.From(planner, planner.PointOn(fromPass, from.Exit(way) - 30 * (int)way, way), from.Id, way, to.Id, landWay));
         Assert.That(answer.Path, Is.Not.Null, answer.Refusal?.Sentence());
         double off = ImplementOffPass(inputs, answer.Path!, toPass, landWay, to.Entry(landWay));
         Assert.That(off, Is.LessThanOrEqualTo(TurnJudge.Tolerance), $"the implement is {off:F2} m off pass {toPass} after its stretch begins");
@@ -319,7 +319,7 @@ public class FieldCasesTests
             new DriveState(new HashSet<StretchId> { south.Id }, Across: 1));
         Assert.That(next.Candidates.FirstOrDefault(), Is.EqualTo(new NextStretch(north.Id, Along.AgainstTrack)));
 
-        var answer = planner.Turn(new TurnRequest(planner.PointOn(FieldCases.EucaliptalPass, south.From + 30, Along.AgainstTrack),
+        var answer = planner.Turn(TurnAsk.From(planner, planner.PointOn(FieldCases.EucaliptalPass, south.From + 30, Along.AgainstTrack),
             south.Id, Along.AgainstTrack, north.Id, Along.AgainstTrack));
         Assert.That(answer.Path, Is.Not.Null, answer.Refusal?.Sentence());
         var verdict = new TurnJudge(inputs).Judge(new JudgedTurn(answer.Path!, FieldCases.EucaliptalPass, Along.AgainstTrack, FieldCases.EucaliptalPass, Along.AgainstTrack));
