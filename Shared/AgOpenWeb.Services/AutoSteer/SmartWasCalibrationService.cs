@@ -49,8 +49,9 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// turned down (quality, HDOP) and with one the RTK hold moves, and steers by them; neither is where the receiver puts
 /// the tractor, so each is a gap in the path, as a fix lost is. A fix turned down only for its corrections' age is
 /// measured by (the GPS cycle's <c>measuredBy</c>, 9 Dec 2026: a tester's NTRIP link lost just before AutoSteer went on
-/// left out every reading, the receiver RTK fixed). The readings left out for the fix are counted apart from those of a
-/// path not straight (<see cref="SmartWasSnapshot.NoFix"/>), so the panel says which.</para>
+/// left out every reading, the receiver RTK fixed). The readings left out for a fix turned down itself are counted apart
+/// from those of a path not straight (<see cref="SmartWasSnapshot.NoFix"/>), so the panel says which; those left out at
+/// a place the RTK hold or the Offset Fix moved are not straight (Sourcery on fork #660).</para>
 /// <para><b>Threads</b>: <see cref="AddSample"/> on the PGN 253 receive thread (under AutoSteerService's steer data
 /// lock), <see cref="AddPosition"/> on the GPS cycle's thread (AutoSteerService.ProcessSimulatedPosition), the commands
 /// on the host loop, a change of the steering set-up on the thread that makes it (the host loop); all of the state is
@@ -155,10 +156,10 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     private bool _hasValidCalibration;
     private volatile bool _isCollecting;
     private int _notStraight;
-    // Readings left out because the fixes were ones it may not measure by (fork, 9 Dec 2026): told apart from a path
-    // that was not straight, so the panel says why. _unmeasured: the last fix heard while collecting was one.
+    // Readings left out because the fixes were poor ones, turned down by the fix checks (fork, 9 Dec 2026): told apart
+    // from a path that was not straight, so the panel says why. _poorFix: the last fix heard while collecting was one.
     private int _noFix;
-    private bool _unmeasured;
+    private bool _poorFix;
     // The readings left out as the last snapshot published told them: more left out since are told at the next fix.
     private int _notStraightTold;
     private int _noFixTold;
@@ -274,7 +275,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             if (_isCollecting) return;
             // The path while it was stopped is not known, nor the fixes.
             ForgetPathLocked();
-            _unmeasured = false;
+            _poorFix = false;
             _isCollecting = true;
             // Told at once (Sourcery on fork #657): the panel said Stopped until a reading was judged, 10 m on.
             snap = BuildSnapshotLocked();
@@ -306,7 +307,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         Publish(snap);
     }
 
-    public void AddPosition(double easting, double northing, bool measuredBy)
+    public void AddPosition(double easting, double northing, bool measuredBy, bool poorFix = false)
     {
         if (!_isCollecting) return;
         SmartWasSnapshot snap;
@@ -317,9 +318,11 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
             lock (_dataLock)
             {
                 if (!_isCollecting) return;
-                // The readings waiting, and those that come until a fix it may measure by, are left out for the fix.
-                ForgetPathLocked(noFix: true);
-                _unmeasured = true;
+                // The readings waiting, and those that come until a fix it may measure by, are left out: for the fix
+                // when the fix itself was turned down, else as not straight (a place moved by the RTK hold or the Offset
+                // Fix, or no number, is no poor GPS fix: Sourcery on fork #660).
+                ForgetPathLocked(noFix: poorFix);
+                _poorFix = poorFix;
                 // Told, as at any gap, when readings were left out since the panel was last told: the ones waiting, and
                 // those that came while no path was seen.
                 if (!UntoldLocked()) return;
@@ -333,7 +336,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         lock (_dataLock)
         {
             if (!_isCollecting) return;
-            _unmeasured = false;
+            _poorFix = false;
             // Another steering set-up in use: the readings kept are of the one before.
             bool startedAgain = SetupChangedLocked();
             if (_hasLast && (Math.Sqrt(Sq(easting - _lastE) + Sq(northing - _lastN)) > PathGapM
@@ -397,7 +400,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
                 // left out, and told at the next fix (Sourcery on fork #657: it was not counted). Not told here, on each
                 // reading, unless the set-up started again. Counted for the fix when the last fix was one it may not
                 // measure by (fork, 9 Dec 2026).
-                if (_unmeasured) _noFix++;
+                if (_poorFix) _noFix++;
                 else _notStraight++;
                 if (!startedAgain) return;
                 snap = BuildSnapshotLocked();

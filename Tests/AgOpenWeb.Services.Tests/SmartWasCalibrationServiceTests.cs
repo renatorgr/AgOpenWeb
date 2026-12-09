@@ -609,7 +609,7 @@ public class SmartWasCalibrationServiceTests
 
         _north += Step;
         _clock.AdvanceSeconds(0.1);
-        _service.AddPosition(0, _north, false);
+        _service.AddPosition(0, _north, false, poorFix: true);
         Assert.That(published, Has.Count.EqualTo(1), "the readings left out are told at once");
         Assert.That(published[0].NoFix, Is.EqualTo(20), "left out for the fix (fork, 9 Dec 2026)");
         Assert.That(published[0].NotStraight, Is.EqualTo(0), "not for a path not straight");
@@ -618,7 +618,7 @@ public class SmartWasCalibrationServiceTests
         {
             _north += Step;
             _clock.AdvanceSeconds(0.1);
-            _service.AddPosition(0, _north, false);
+            _service.AddPosition(0, _north, false, poorFix: true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
         // No reading is taken on such fixes: each one is left out, and told at the next fix, not on each reading.
@@ -655,7 +655,7 @@ public class SmartWasCalibrationServiceTests
         {
             _north += Step;
             _clock.AdvanceSeconds(0.1);
-            _service.AddPosition(0, _north, false);
+            _service.AddPosition(0, _north, false, poorFix: true);
             _service.AddSample(0.1, _speedMps, _xteMeters);
         }
         var snap = _service.GetSnapshot();
@@ -674,6 +674,46 @@ public class SmartWasCalibrationServiceTests
         _service.AddSample(0.1, _speedMps, _xteMeters);
         Assert.That(_service.GetSnapshot().NoFix, Is.EqualTo(0));
         Assert.That(_service.GetSnapshot().NotStraight, Is.EqualTo(1));
+    }
+
+    // A place it may not measure by for another cause than the fix (the RTK hold moved it, the Offset Fix changed, or it
+    // is no number) is a gap as well, but no poor GPS fix: its readings are left out as not straight (Sourcery on fork
+    // #660: the panel and Apply's record said a poor GPS fix with the receiver RTK fixed).
+    [Test]
+    public void A_place_moved_by_the_RTK_hold_or_the_offset_fix_is_left_out_as_not_straight_not_for_the_fix()
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            _north += Step;
+            _clock.AdvanceSeconds(0.1);
+            _service.AddPosition(0, _north, true);
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        _north += Step;
+        _clock.AdvanceSeconds(0.1);
+        _service.AddPosition(0, _north, false);              // the readings waiting: the path through it is not seen
+        for (int i = 0; i < 10; i++)
+        {
+            _north += Step;
+            _clock.AdvanceSeconds(0.1);
+            _service.AddPosition(0, _north, false);          // held off the receiver's place
+            _service.AddSample(0.1, _speedMps, _xteMeters);
+        }
+        _service.AddPosition(double.NaN, _north, true);      // a place that is no number
+        _service.AddSample(0.1, _speedMps, _xteMeters);
+
+        var snap = _service.GetSnapshot();
+        Assert.That(snap.NoFix, Is.EqualTo(0), "no poor GPS fix");
+        Assert.That(snap.NotStraight, Is.EqualTo(31), "the 20 waiting, the 10 that came while held and the one after");
+
+        // A poor fix after them is told as one, and a place moved after that as not straight again.
+        _service.AddPosition(0, _north + Step, false, poorFix: true);
+        _service.AddSample(0.1, _speedMps, _xteMeters);
+        _service.AddPosition(0, _north + 2 * Step, false);
+        _service.AddSample(0.1, _speedMps, _xteMeters);
+        snap = _service.GetSnapshot();
+        Assert.That(snap.NoFix, Is.EqualTo(1));
+        Assert.That(snap.NotStraight, Is.EqualTo(32));
     }
 
     // Fixes a little under a second apart on a straight line still give samples.

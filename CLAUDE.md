@@ -3160,15 +3160,18 @@ included the way back onto the line. Now:
   for its quality or HDOP (the cycle goes on and steers with it), one the RTK hold moves (more than 5 mm) or the first
   after the Offset Fix changed (every place moved by its step, `_pathDriftE`), and no sample is taken until a fix that is
   none of them (`ProcessSimulatedPosition`'s `measuredBy`, Sourcery on fork #657). A fix turned down only for its
-  corrections' age (older than Max differential age, its quality and HDOP passing: `TurnedDownOnlyForCorrectionsAge`,
-  the rule the implement's GPS takes the tractor's fix by) is measured by (9 Dec 2026: a tester's tablet lost the internet
+  corrections' age (older than Max differential age, its quality and HDOP passing and 4 satellites or more, as a fix is
+  valid by: `GpsFixQualityValidator.TurnedDownOnlyForCorrectionsAge`, which allocates no message on the cycle, the rule
+  the implement's GPS takes the tractor's fix by too) is measured by (9 Dec 2026: a tester's tablet lost the internet
   11 s before AutoSteer went on, every fix of the next 90 s was RTK fixed on corrections 13 to 103 s old, and every
   reading was left out; replayed, about half were straight). Curves, U-turns, the way onto the line, a lateral move and
   Tune on Line's 30 cm moves are left out; how many is told (`NotStraight`, the panel's *Left out, not straight*: the
   readings dropped at a gap or by a full queue too, and those that came with no path seen, told at the next fix; Apply's
-  record counts the readings still waiting, which it lets go). Those left out for the fix (waiting at such a fix, or come
-  while the last fix was one) are counted apart (`NoFix`, the panel's *Left out, poor GPS fix*, hidden with a host from
-  before it; `leftOutNoFix` in Apply's record), so the operator sees why none counts.
+  record counts the readings still waiting, which it lets go). Those left out for a fix the checks turned down itself
+  (waiting at such a fix, or come while the last fix was one: `ProcessSimulatedPosition`'s `poorFix`) are counted apart
+  (`NoFix`, the panel's *Left out, poor GPS fix*, hidden with a host from before it; `leftOutNoFix` in Apply's record), so
+  the operator sees why none counts; at a place the RTK hold or the Offset Fix moved they are not straight (Sourcery on
+  fork #660: those were told as a poor fix too).
 - **Apply starts again with no samples** (`TakeForApply`, in place of official's `ApplyOffsetCorrection`: the
   calibration handed over and the samples let go in one step, so a second press finds nothing), so Apply is offered
   again only after 200 samples taken with the new zero; the path starts again too, so a reading of the first 10 m after

@@ -43,11 +43,13 @@ public interface ISmartWasCalibrationService
     /// The pivot's position in the field's plane (m), once a fix, from the GPS cycle's thread
     /// (AutoSteerService.ProcessSimulatedPosition): the path the samples are judged straight on. A step over 1 m, or more
     /// than a second, since the last fix is a gap: the samples waiting are left out. So is a fix not
-    /// <paramref name="measuredBy"/> (turned down by the fix checks for its quality or HDOP, moved by the RTK hold:
-    /// Sourcery on fork #657; one turned down only for its corrections' age is measured by), and no sample is taken until
-    /// a fix that is: those are counted in <see cref="SmartWasSnapshot.NoFix"/>. Fork only.
+    /// <paramref name="measuredBy"/> (turned down by the fix checks for its quality or HDOP, moved by the RTK hold or the
+    /// Offset Fix: Sourcery on fork #657; one turned down only for its corrections' age is measured by), and no sample is
+    /// taken until a fix that is. With <paramref name="poorFix"/> (the fix itself turned down) the samples left out so are
+    /// counted in <see cref="SmartWasSnapshot.NoFix"/>, otherwise as not straight (the path there is not seen: Sourcery
+    /// on fork #660). Fork only.
     /// </summary>
-    void AddPosition(double easting, double northing, bool measuredBy);
+    void AddPosition(double easting, double northing, bool measuredBy, bool poorFix = false);
 
     /// <summary>
     /// Takes the calibration to apply and starts again with no samples, in one step: true with its snapshot when it is

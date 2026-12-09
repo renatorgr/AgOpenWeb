@@ -1751,12 +1751,12 @@ public sealed class GpsPipelineService : IGpsPipelineService
     /// <summary>An RTK hold under this is no move of the place (fork): the implement's GPS sections go by the same.</summary>
     private const double HeldNotMovedM = 0.005;
 
-    /// <summary>The fix checks turned the fix down for its corrections' age alone (fork): its quality and its HDOP pass
-    /// them. The implement's GPS takes the tractor's fix by the same rule (<c>ImplementGpsService.OnCycle</c>).</summary>
+    /// <summary>The fix checks turned the fix down for its corrections' age alone (fork): a fix with 4 satellites or
+    /// more whose quality and HDOP pass them (<see cref="GpsFixQualityValidator.TurnedDownOnlyForCorrectionsAge"/>, the
+    /// rule the implement's GPS takes the tractor's fix by, <c>ImplementGpsService.OnCycle</c>).</summary>
     private bool TurnedDownOnlyForCorrectionsAge(GpsData data) =>
-        !data.IsValid && data.FixQuality > 0
-        && data.DifferentialAge > _configStore.Connections.MaxDifferentialAge
-        && GpsFixQualityValidator.IsAcceptable(data.FixQuality, data.Hdop, 0, out _, _configStore);
+        !data.IsValid && GpsFixQualityValidator.TurnedDownOnlyForCorrectionsAge(
+            data.FixQuality, data.SatellitesInUse, data.Hdop, data.DifferentialAge, _configStore);
 
     // The Offset Fix the last cycle placed the pivot with (fork, Smart WAS; the cycle's thread): a change moves every
     // place by its step, which is not the tractor driving.
@@ -1779,13 +1779,16 @@ public sealed class GpsPipelineService : IGpsPipelineService
         bool driftSame = driftE == _pathDriftE && driftN == _pathDriftN;
         _pathDriftE = driftE;
         _pathDriftN = driftN;
-        bool measuredBy = (data.IsValid || TurnedDownOnlyForCorrectionsAge(data))
-            && Math.Abs(_poseStep.RtkHold.OffsetM) <= HeldNotMovedM && driftSame;
+        // A fix that is poor itself (its quality, its HDOP, its satellites) is told apart from a place moved by the RTK
+        // hold or the Offset Fix: Smart WAS counts the readings it leaves out for it as for the GPS fix (Sourcery on fork
+        // #660: the others were counted so too).
+        bool fixGood = data.IsValid || TurnedDownOnlyForCorrectionsAge(data);
+        bool measuredBy = fixGood && Math.Abs(_poseStep.RtkHold.OffsetM) <= HeldNotMovedM && driftSame;
         _autoSteerService.ProcessSimulatedPosition(
             pos.Latitude, pos.Longitude, pos.Altitude,
             pos.Heading, pos.Speed, data.FixQuality,
             data.SatellitesInUse, data.Hdop,
-            driftedEasting, driftedNorthing, measuredBy);
+            driftedEasting, driftedNorthing, measuredBy, poorFix: !fixGood);
 
         // ── (9b) PGN 100 corrected position, PGN 214 GPS data ───────────
         // AgOpenGPS sends pn.fix: the antenna with antenna offset, roll and drift applied

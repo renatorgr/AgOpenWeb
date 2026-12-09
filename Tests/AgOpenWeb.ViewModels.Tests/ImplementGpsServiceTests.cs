@@ -153,7 +153,7 @@ public class ImplementGpsServiceTests
     {
         GpsValid = true, IsToolPositionReady = true, FixTimeCentiseconds = (10 * 3600 + 15 * 60) * 100 + tenths * 10,
         HitchEasting = 0, HitchNorthing = 3, ToolEasting = 0, ToolNorthing = 0, ToolHeadingRadians = 0,
-        Easting = 0, Northing = 5, Heading = 0, Speed = 2, FixQuality = 4,
+        Easting = 0, Northing = 5, Heading = 0, Speed = 2, FixQuality = 4, SatelliteCount = 20,
     };
 
     // the board's fix of the same instant, heard agoMs ago
@@ -402,13 +402,17 @@ public class ImplementGpsServiceTests
         Cycle(TractorFix(30) with { GpsValid = false, Hdop = 9, DifferentialAge = 12 });    // both
         BoardFix(30, agoMs: 1000);
         _service.StatusTick();
+        // old corrections with 3 satellites: no fix by GpsData's own rule (Sourcery on fork #660)
+        Cycle(TractorFix(40) with { GpsValid = false, Hdop = 0.8, DifferentialAge = 12, SatelliteCount = 3 });
+        BoardFix(40, agoMs: 1000);
+        _service.StatusTick();
         Assert.That(_service.StopAndWaitForTheFile(TimeSpan.FromSeconds(30)), Is.True, "the file written and closed");
 
         string file = Directory.GetFiles(_dataRoot, "ImplementGps_*.csv", SearchOption.AllDirectories).Single();
         string[] lines = File.ReadAllLines(file);
         string[] header = lines[0].Split(',');
         int tractorTime = Array.IndexOf(header, "tractor_time"), checks = Array.IndexOf(header, "tractor_checks");
-        Assert.That(lines, Has.Length.EqualTo(5), "a row for each fix of the board");
+        Assert.That(lines, Has.Length.EqualTo(6), "a row for each fix of the board");
         string[] Row(int i) => lines[i].Split(',');
         Assert.Multiple(() =>
         {
@@ -418,6 +422,7 @@ public class ImplementGpsServiceTests
             Assert.That(Row(2)[checks], Is.EqualTo("old_corrections"));
             Assert.That(Row(3)[tractorTime], Is.Not.EqualTo("10:15:02.00"), "turned down for its HDOP: not kept");
             Assert.That(Row(4)[tractorTime], Is.Not.EqualTo("10:15:03.00"), "turned down for its HDOP too: not kept");
+            Assert.That(Row(5)[tractorTime], Is.Not.EqualTo("10:15:04.00"), "3 satellites, on old corrections: not kept");
         });
     }
 
