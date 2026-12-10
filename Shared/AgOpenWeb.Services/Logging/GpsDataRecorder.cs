@@ -28,9 +28,15 @@ public sealed class GpsDataRecorder
     private long _total; // every record made, never reset: where the day's file reads on from (fork only)
     private readonly object _lock = new();
 
-    /// <summary>Number of records to keep (at 10 Hz = 5 minutes). It was 60 s, and dumps
-    /// taken a minute or two after a problem held only the aftermath (#156).</summary>
-    public const int BufferSize = 3000;
+    /// <summary>How long a dump's log reaches back. It was 60 s, and dumps taken a minute or two after a
+    /// problem held only the aftermath (#156).</summary>
+    public static readonly TimeSpan Kept = TimeSpan.FromMinutes(5);
+
+    /// <summary>Records held: <see cref="Kept"/> at the fastest source there is, the simulator's fix every
+    /// 33 ms (9,091). It was 3,000, five minutes of a 10 Hz receiver, and a dump made on the simulator held
+    /// 99 seconds. A receiver's 10 Hz fills a third of it; the export leaves out what is older than
+    /// <see cref="Kept"/>, so its dump is the five minutes it was.</summary>
+    public const int BufferSize = 9200;
 
     /// <summary>
     /// Last captured TurnPath, retained for the debug-dump sidecar. Cleared
@@ -41,6 +47,9 @@ public sealed class GpsDataRecorder
     /// the path that caused it.
     /// </summary>
     private IReadOnlyList<Vec3>? _lastTurnPath;
+
+    /// <summary>The clock a record is timed by; a test's own, to feed minutes of fixes at once.</summary>
+    internal Func<DateTime> UtcNow { get; init; } = () => DateTime.UtcNow;
 
     public GpsDataRecorder()
     {
@@ -68,7 +77,7 @@ public sealed class GpsDataRecorder
 
         var record = new GpsRecord
         {
-            Timestamp = DateTime.UtcNow,
+            Timestamp = UtcNow(),
             Easting = result.Easting,
             Northing = result.Northing,
             Heading = result.Heading,
@@ -236,7 +245,7 @@ public sealed class GpsDataRecorder
     }
 
     /// <summary>
-    /// Export all recorded data as CSV string for inclusion in debug dump.
+    /// The last <see cref="Kept"/> of what was recorded, as CSV, for the debug dump.
     /// </summary>
     public string ExportCsv()
     {
@@ -247,6 +256,12 @@ public sealed class GpsDataRecorder
         {
             count = _count;
             start = count < BufferSize ? 0 : _writeIndex;
+            // Oldest first: the ones from before the time kept are left out.
+            if (count > 0)
+            {
+                var from = _buffer[(start + count - 1) % BufferSize].Timestamp - Kept;
+                while (count > 0 && _buffer[start % BufferSize].Timestamp < from) { start++; count--; }
+            }
             snapshot = new GpsRecord[count];
             for (int i = 0; i < count; i++)
                 snapshot[i] = _buffer[(start + i) % BufferSize];
