@@ -23,7 +23,8 @@ public enum LineEntryOutcome
     /// <summary>The tractor is not in the headland (in the cultivated area, or outside the field).</summary>
     NotInHeadland,
     /// <summary>No start of the pass near the tractor: the pass does not enter the cultivated area
-    /// ahead of it within reach.</summary>
+    /// ahead of it within reach, and the tractor is not on it heading along it (that is
+    /// <see cref="NotNeeded"/>, a pass in the headland band along the fence too).</summary>
     NoStart,
     /// <summary>A start, but no way to it that stays in the headland, keeps the implement off a hard
     /// fence and out of obstacles.</summary>
@@ -110,12 +111,14 @@ public partial class YouTurnCreationService
         // The pass the way it would be driven, and where it enters the cultivated area nearest
         // the tractor, for either way along the track.
         EntryLine? best = null, turnRound = null;
+        var ways = new List<EntryLine>(2);
         foreach (bool sameWay in new[] { true, false })
         {
             var pass = passFor(sameWay);
             if (pass == null || pass.Count < 2) continue;
             var line = EntryLine.Build(pass, reverse: !sameWay);
             if (line == null) continue;
+            ways.Add(line);
             if (!line.FindStart(headlandLine, pivot)) continue;
             line.SameWay = sameWay;
             // Into a pass the tractor faces; a tractor facing out of the field turns round onto
@@ -128,12 +131,19 @@ public partial class YouTurnCreationService
             if (best == null || line.StartDistance < best.StartDistance) best = line;
         }
         best ??= turnRound;
-        if (best == null || best.StartDistance > LineEntryMaxReach) return LineEntryPlan.NoStart;
+        if (best == null || best.StartDistance > LineEntryMaxReach)
+        {
+            // No start within reach: a pass in the headland band along the fence never enters the
+            // cultivated area. With the tractor on it, heading along it, AutoSteer follows it, as it
+            // does without "Ignore worked tracks" (Renato on Couto da Ribeira, 10 Dec 2026: lined up
+            // on such a pass, AutoSteer engaged and jumped four passes over, into the crop).
+            foreach (var passWay in ways)
+                if (OnLineAlong(passWay, pivot, onLineWithin)) return LineEntryPlan.NotNeeded;
+            return LineEntryPlan.NoStart;
+        }
 
         // On the line and heading along it: AutoSteer just follows it.
-        best.Project(pivot.Easting, pivot.Northing, out _, out double xte, out double lineHeading);
-        if (Math.Abs(xte) <= onLineWithin
-            && Math.Abs(AngleDiff(pivot.Heading, lineHeading)) <= LineEntryAlignedRad)
+        if (OnLineAlong(best, pivot, onLineWithin))
             return LineEntryPlan.NotNeeded;
 
         // For a front implement's centre when the operator chose that (FrontToolPlan); with no
@@ -246,6 +256,15 @@ public partial class YouTurnCreationService
         for (int i = 1; i < path.Count; i++)
             len += GeometryMath.Distance(path[i - 1], path[i]);
         return len;
+    }
+
+    /// <summary>True when the tractor is within <paramref name="onLineWithin"/> of <paramref name="line"/>
+    /// and heading along it, the way it is driven.</summary>
+    private static bool OnLineAlong(EntryLine line, Vec3 pivot, double onLineWithin)
+    {
+        line.Project(pivot.Easting, pivot.Northing, out _, out double xte, out double lineHeading);
+        return Math.Abs(xte) <= onLineWithin
+            && Math.Abs(AngleDiff(pivot.Heading, lineHeading)) <= LineEntryAlignedRad;
     }
 
     private static double AngleDiff(double a, double b)

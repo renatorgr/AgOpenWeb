@@ -172,6 +172,30 @@ public class LineEntryPlannerTests
     }
 
     [Test]
+    public void On_a_pass_in_the_headland_band_heading_along_it_nothing_is_needed()
+    {
+        // The pass at 90 m east runs in the east headland band (80 to 100 m) its whole length: it
+        // never enters the cultivated area. On it, heading along it (either way), AutoSteer follows it
+        // (Renato on Couto da Ribeira, 10 Dec 2026: lined up on such a pass, the app jumped to another).
+        Assert.Multiple(() =>
+        {
+            Assert.That(Plan(90.5, 0, 2, passE: 90).Outcome, Is.EqualTo(LineEntryOutcome.NotNeeded), "north");
+            Assert.That(Plan(89.5, 0, 178, passE: 90).Outcome, Is.EqualTo(LineEntryOutcome.NotNeeded), "south");
+        });
+    }
+
+    [Test]
+    public void Across_a_pass_in_the_headland_band_there_is_no_start()
+    {
+        // The same pass, the tractor on it heading across it, or beside it: no start, as before.
+        Assert.Multiple(() =>
+        {
+            Assert.That(Plan(90, 0, 90, passE: 90).Outcome, Is.EqualTo(LineEntryOutcome.NoStart), "across");
+            Assert.That(Plan(95, 0, 0, passE: 90).Outcome, Is.EqualTo(LineEntryOutcome.NoStart), "5 m beside it");
+        });
+    }
+
+    [Test]
     public void Facing_out_of_the_field_the_way_turns_round_through_the_headland()
     {
         // In the south headland, 16 m from a hard fence, facing it: the pass driven south has no

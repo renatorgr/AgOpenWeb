@@ -307,6 +307,38 @@ public class NearestOpenPassEntryTests
     }
 
     [Test]
+    public void Lined_up_on_a_pass_in_the_headland_band_the_pass_is_kept()
+    {
+        // Renato on Couto da Ribeira (10 Dec 2026): lined up on a pass that runs in the headland band
+        // along the fence its whole length, AutoSteer engaged and jumped four passes over to the
+        // nearest pass that enters the crop (12 m across). The east edge of the crop here is 30 m in
+        // up to 100 m north and 14 m in after: 9R stays in the headland band, 8R enters the crop at
+        // 100 m, an easy way from where the tractor is. On 9R, heading along it, 9R is kept.
+        OpenField(skipWorked: true);
+        _pipeline.SetHeadlandLine(new List<Vec3>
+        {
+            new(-80, 10, 0), new(70, 10, 0), new(70, 100, 0), new(86, 100, 0), new(86, 270, 0), new(-80, 270, 0),
+        });
+        double c8 = PassCentre(8), c7 = PassCentre(7);
+        Assume.That(c8, Is.GreaterThan(86).And.LessThan(97), "9R in the headland band its whole length");
+        Assume.That(c7, Is.GreaterThan(70).And.LessThan(86), "8R enters the crop at 100 m");
+
+        var first = Engage(c8, 50, 0);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_passBefore, Is.EqualTo(8));
+            Assert.That(first.Guidance!.HowManyPathsAway, Is.EqualTo(8), "the pass the tractor is on");
+            Assert.That(first.LineEntryPath, Is.Null, "no way to another pass");
+            Assert.That(first.PassNotice, Is.Null);
+            Assert.That(first.LineEntryNotice, Is.Null);
+            Assert.That(first.AutoSteerDisengagedThisCycle, Is.False, first.DisengageReason);
+        });
+        var track = Drive(c8, 50, 0, untilN: 90);
+        Assert.That(track.Max(p => Math.Abs(p.Easting - c8)), Is.LessThan(0.2), "driven straight on along 9R");
+    }
+
+    [Test]
     public void In_the_cultivated_area_the_pass_under_the_tractor_is_kept()
     {
         OpenField(skipWorked: true);
