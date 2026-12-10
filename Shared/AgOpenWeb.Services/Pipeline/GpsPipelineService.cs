@@ -2125,9 +2125,12 @@ public sealed class GpsPipelineService : IGpsPipelineService
         List<Vec3> headlandLine, Boundary boundary, double e, double n, double headingRad)
     {
         double width = config.ActualToolWidth - config.Tool.Overlap;
+        // An AB line is steered on past its points, a closed line has no ends; past an open
+        // curve's end AutoSteer goes off, so the run-on there is not the pass.
+        double passRunOn = track.IsABLine || track.IsClosed ? 0 : LineEntryExtension;
         return _youTurnStateMachine.PlanLineEntry(new Vec3(e, n, headingRad),
             sameWay => EntryPassLine(config, track, passNumber, nudgeOffset, sameWay),
-            headlandLine, boundary, Math.Max(LineEntryOnLineMin, width / 2));
+            headlandLine, boundary, Math.Max(LineEntryOnLineMin, width / 2), passRunOn);
     }
 
     /// <summary>The pass steered for driving along the track's direction (or against it), run on

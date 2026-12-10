@@ -185,6 +185,26 @@ public class LineEntryPlannerTests
     }
 
     [Test]
+    public void Past_an_open_curves_end_in_the_headland_band_the_pass_is_not_kept()
+    {
+        // An open curve's pass at 90 m east, in the east headland band, from 150 m south to 50 m
+        // south, run on 500 m past both ends, where it is not steered (AutoSteer goes off past the
+        // end of an open curve; Sourcery on fork #668). On it, or on the run-on before its start
+        // heading towards it, the pass is kept; on the run-on past its end, heading on, it is not.
+        Func<bool, IReadOnlyList<Vec3>?> curve = _ => new List<Vec3>
+            { new(90, -650, 0), new(90, -150, 0), new(90, -50, 0), new(90, 450, 0) };
+        LineEntryPlan At(double e, double n, double headingDeg) =>
+            _creation.PlanLineEntry(new Vec3(e, n, headingDeg * Math.PI / 180.0), curve,
+                HeadlandLine(), Field(), onLineWithin: 3, passRunOn: 500);
+        Assert.Multiple(() =>
+        {
+            Assert.That(At(90.5, -100, 2).Outcome, Is.EqualTo(LineEntryOutcome.NotNeeded), "on the pass");
+            Assert.That(At(90.5, 0, 178).Outcome, Is.EqualTo(LineEntryOutcome.NotNeeded), "before its start, heading to it");
+            Assert.That(At(90.5, 0, 2).Outcome, Is.EqualTo(LineEntryOutcome.NoStart), "past its end, heading on");
+        });
+    }
+
+    [Test]
     public void Across_a_pass_in_the_headland_band_there_is_no_start()
     {
         // The same pass, the tractor on it heading across it, or beside it: no start, as before.
