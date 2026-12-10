@@ -123,7 +123,7 @@ public partial class YouTurnCreationService
             var line = EntryLine.Build(pass, reverse: !sameWay);
             if (line == null) continue;
             ways.Add(line);
-            if (!line.FindStart(headlandLine, pivot)) continue;
+            if (!line.FindStart(headlandLine, pivot, passRunOn)) continue;
             line.SameWay = sameWay;
             // Into a pass the tractor faces; a tractor facing out of the field turns round onto
             // the other way only when the way it faces has no start.
@@ -148,8 +148,9 @@ public partial class YouTurnCreationService
             return LineEntryPlan.NoStart;
         }
 
-        // On the line and heading along it: AutoSteer just follows it.
-        if (OnLineAlong(best, pivot, onLineWithin))
+        // On the line and heading along it: AutoSteer just follows it (not on the run-on past its
+        // end, where it is not steered).
+        if (OnLineAlong(best, pivot, onLineWithin, passRunOn))
             return LineEntryPlan.NotNeeded;
 
         // For a front implement's centre when the operator chose that (FrontToolPlan); with no
@@ -265,12 +266,20 @@ public partial class YouTurnCreationService
     }
 
     /// <summary>True when the tractor is within <paramref name="onLineWithin"/> of <paramref name="line"/>
-    /// and heading along it, the way it is driven, and not more than <paramref name="pastEndRunOn"/>
-    /// from the line's end in that way (the run-on past the pass's own end).</summary>
+    /// and heading along it, the way it is driven, and not on the last <paramref name="pastEndRunOn"/>
+    /// of it (the run-on past the pass's own end, not steered). With such a run-on the line's ends are
+    /// real: the distance is to the line itself, not across to its end segment's line, which runs on for
+    /// ever (a tractor far before the start counted as on it: Sourcery on fork #668).</summary>
     private static bool OnLineAlong(EntryLine line, Vec3 pivot, double onLineWithin, double pastEndRunOn = 0)
     {
         line.Project(pivot.Easting, pivot.Northing, out double s, out double xte, out double lineHeading);
-        return Math.Abs(xte) <= onLineWithin
+        double off = Math.Abs(xte);
+        if (pastEndRunOn > 0)
+        {
+            var at = line.PointAt(s);
+            off = GeometryMath.Distance(at.Easting, at.Northing, pivot.Easting, pivot.Northing);
+        }
+        return off <= onLineWithin
             && Math.Abs(AngleDiff(pivot.Heading, lineHeading)) <= LineEntryAlignedRad
             && s <= line.Length - pastEndRunOn;
     }
@@ -367,9 +376,11 @@ public partial class YouTurnCreationService
         /// <summary>
         /// The start of the pass for a tractor at <paramref name="pivot"/>: the place nearest it
         /// where the line, run the way it is driven, goes from outside <paramref name="headlandLine"/>
-        /// to inside, not behind the tractor (by more than a metre). False when there is none.
+        /// to inside, not behind the tractor (by more than a metre), nor on the last
+        /// <paramref name="pastEndRunOn"/> of the line (the run-on past the pass's end, where
+        /// AutoSteer would go off). False when there is none.
         /// </summary>
-        public bool FindStart(IReadOnlyList<Vec3> headlandLine, Vec3 pivot)
+        public bool FindStart(IReadOnlyList<Vec3> headlandLine, Vec3 pivot, double pastEndRunOn = 0)
         {
             Project(pivot.Easting, pivot.Northing, out double tractorS, out _, out _);
             int m = headlandLine.Count;
@@ -386,6 +397,7 @@ public partial class YouTurnCreationService
                             c.Easting, c.Northing, d.Easting, d.Northing, out double t)) continue;
                     double s = _cum[i] + t * segLen;
                     if (s < tractorS - 1.0) continue; // behind the tractor
+                    if (s > Length - pastEndRunOn) continue; // past the pass's end, not steered
                     var before = PointAt(s - 0.05);
                     var after = PointAt(s + 0.05);
                     if (GeometryMath.IsPointInPolygon(headlandLine, before.Easting, before.Northing)

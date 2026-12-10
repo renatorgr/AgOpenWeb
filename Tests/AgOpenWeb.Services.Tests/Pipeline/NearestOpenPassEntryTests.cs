@@ -339,6 +339,29 @@ public class NearestOpenPassEntryTests
     }
 
     [Test]
+    public void On_an_open_curves_steered_run_on_in_the_headland_band_the_pass_is_kept()
+    {
+        // A curve drawn 50 m long in the east headland band (100 to 150 m north): guidance steers it
+        // on 200 m past each end. The tractor 70 m past its end, on it, heading on: the pass is kept.
+        // Its run-on not steered was counted from the drawn end, so the pass was dropped (Sourcery on
+        // fork #668).
+        OpenField(skipWorked: true);
+        _track = Models.Track.Track.FromCurve("Curve",
+            Enumerable.Range(0, 11).Select(i => new Vec3(90, 100 + 5 * i, 0)).ToList());
+        _pipeline.SetActiveTrack(_track, passNumber: 0, nudgeOffset: 0);
+
+        var first = Engage(90, 220, 0);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first.Guidance!.HowManyPathsAway, Is.EqualTo(0), "the pass the tractor is on");
+            Assert.That(first.LineEntryPath, Is.Null, "no way to another pass");
+            Assert.That(first.LineEntryNotice, Is.Null);
+            Assert.That(first.AutoSteerDisengagedThisCycle, Is.False, first.DisengageReason);
+        });
+    }
+
+    [Test]
     public void In_the_cultivated_area_the_pass_under_the_tractor_is_kept()
     {
         OpenField(skipWorked: true);

@@ -205,6 +205,33 @@ public class LineEntryPlannerTests
     }
 
     [Test]
+    public void Before_an_open_curves_line_the_pass_is_not_kept()
+    {
+        // The same curve run on only 50 m past both ends: the tractor 30 m before the run-on, lined
+        // up with it, is not on the pass. The side distance to the first segment's line runs on for
+        // ever, and counted it as on the pass (Sourcery on fork #668).
+        Func<bool, IReadOnlyList<Vec3>?> curve = _ => new List<Vec3>
+            { new(90, -100, 0), new(90, -50, 0), new(90, 0, 0), new(90, 50, 0) };
+        var plan = _creation.PlanLineEntry(new Vec3(90.5, -130, 2 * Math.PI / 180.0), curve,
+            HeadlandLine(), Field(), onLineWithin: 3, passRunOn: 50);
+        Assert.That(plan.Outcome, Is.EqualTo(LineEntryOutcome.NoStart));
+    }
+
+    [Test]
+    public void A_start_on_the_run_on_past_an_open_curves_end_is_not_taken()
+    {
+        // An open curve in the east headland band whose last bend turns it north-west: the run-on
+        // past its end enters the crop 3 m ahead of a tractor on it. AutoSteer would go off there
+        // ("past end of curve"), so that is no start, and the tractor is not on the pass (it was
+        // kept: Sourcery on fork #668).
+        Func<bool, IReadOnlyList<Vec3>?> curve = _ => new List<Vec3>
+            { new(90, -640, 0), new(90, -140, 0), new(90, -110, 0), new(85, -105, 0), new(85 - 353.55, -105 + 353.55, 0) };
+        var plan = _creation.PlanLineEntry(new Vec3(82, -102, 315 * Math.PI / 180.0), curve,
+            HeadlandLine(), Field(), onLineWithin: 3, passRunOn: 500);
+        Assert.That(plan.Outcome, Is.EqualTo(LineEntryOutcome.NoStart));
+    }
+
+    [Test]
     public void Across_a_pass_in_the_headland_band_there_is_no_start()
     {
         // The same pass, the tractor on it heading across it, or beside it: no start, as before.
