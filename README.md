@@ -362,7 +362,7 @@ So a bug report holds the numbers without a screenshot of each result, with a po
 
 Get the [Beta build of this fork](https://github.com/renatorgr/AgOpenWeb/releases/tag/beta).
 
-- It has the same files as the official Beta (see "Download & run" below).
+- It has the official Beta's files for Windows, Linux and Android (see "Download & run" below), but no macOS `.dmg`: on a Mac, build it from source (see "Building from source" below).
 - Its title shows when it was built and from which commit.
 - Links below that point to AgOpenGPS-Official give you the official build, without the changes above.
 
