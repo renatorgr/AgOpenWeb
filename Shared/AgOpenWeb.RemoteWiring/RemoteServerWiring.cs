@@ -1248,16 +1248,6 @@ public static partial class RemoteServerWiring
                     var headingFusion = services.GetRequiredService<AgOpenWeb.Services.Interfaces.IGpsHeadingFusionService>();
                     server.HeadingChartProvider = () => (headingFusion.GpsHeadingDeg, headingFusion.ImuCorrectedDeg);
 
-                    // The U-turn settings' count of pass ends with no automatic turn (the planner's, when it is on).
-                    if (services.GetService<AgOpenWeb.Services.YouTurn.TurnPlannerService>() is { } turnPlanner)
-                        server.UturnAdviceProvider = () =>
-                        {
-                            var advice = turnPlanner.Advice(out bool working);
-                            if (advice == null) return working ? "{\"state\":\"working\"}" : "{\"state\":\"none\"}";
-                            return string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                                $"{{\"state\":\"done\",\"ends\":{advice.Ends},\"noTurn\":{advice.NoTurn},\"soft\":{advice.WithSoftBoundary},\"half\":{advice.WithHalfDistance},\"noExtension\":{advice.WithNoExtension}}}");
-                        };
-
                     // Field data card (#321): boundary area, actual area, the trip counters and the
                     // work rate of the sections that are on; the ground left to paint, the job's pace
                     // and the time left; the job's work time and time with a section on (fork).
