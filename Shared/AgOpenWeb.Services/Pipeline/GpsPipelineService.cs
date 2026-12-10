@@ -2127,12 +2127,17 @@ public sealed class GpsPipelineService : IGpsPipelineService
         List<Vec3> headlandLine, Boundary boundary, double e, double n, double headingRad)
     {
         double width = config.ActualToolWidth - config.Tool.Overlap;
+        // An AB line is steered on past its points, a closed line has no ends; past the end of an
+        // open curve's steered line (EntryPassLine) AutoSteer goes off, so the run-on there is not the pass.
+        double passRunOn = track.IsABLine || track.IsClosed ? 0 : LineEntryExtension;
         return _youTurnStateMachine.PlanLineEntry(new Vec3(e, n, headingRad),
             sameWay => EntryPassLine(config, track, passNumber, nudgeOffset, sameWay),
-            headlandLine, boundary, Math.Max(LineEntryOnLineMin, width / 2));
+            headlandLine, boundary, Math.Max(LineEntryOnLineMin, width / 2), passRunOn);
     }
 
-    /// <summary>The pass steered for driving along the track's direction (or against it), run on
+    /// <summary>The pass steered for driving along the track's direction (or against it), as
+    /// guidance steers it (an open curve's run on <see cref="CurveProcessing.DefaultExtension"/> past
+    /// the ends it keeps, as <c>GuidanceStep</c> extends it), then run on <see cref="LineEntryExtension"/>
     /// past both ends along their end directions.</summary>
     private IReadOnlyList<Vec3>? EntryPassLine(ConfigurationStore config, Models.Track.Track track, int passNumber,
         double nudgeOffset, bool sameWay)
@@ -2140,21 +2145,38 @@ public sealed class GpsPipelineService : IGpsPipelineService
         double width = config.ActualToolWidth - config.Tool.Overlap;
         double distAway = Models.Track.PassGeometry.Offset(track, passNumber, width, nudgeOffset,
             Models.Track.PassGeometry.ToolShift(config.Tool.Offset, sameWay));
-        IReadOnlyList<Vec3> pts = Math.Abs(distAway) < 0.01
-            ? track.Points
-            : _guidance.OffsetPasses.Get(track, distAway, config.Guidance.UTurnRadius).Points;
+        // Taken from the raw points, the run-on counted as not steered started where guidance still
+        // steers the curve for 200 m (Sourcery on fork #668).
+        bool extendCurve = track.Points.Count > 2 && !track.IsClosed;
+        IReadOnlyList<Vec3> pts;
+        if (Math.Abs(distAway) < 0.01)
+            pts = extendCurve ? CurveProcessing.ExtendCurveEnds(track.Points) : track.Points;
+        else
+        {
+            var made = _guidance.OffsetPasses.Get(track, distAway, config.Guidance.UTurnRadius);
+            pts = extendCurve ? CurveProcessing.ExtendPass(made) : made.Points;
+        }
         if (pts.Count < 2) return null;
-        var line = new List<Vec3>(pts.Count + 2) { RunOn(pts[0], pts[1]) };
+        var line = new List<Vec3>(pts.Count + 2) { RunOn(pts, atStart: true) };
         line.AddRange(pts);
-        line.Add(RunOn(pts[^1], pts[^2]));
+        line.Add(RunOn(pts, atStart: false));
         return line;
 
-        static Vec3 RunOn(Vec3 end, Vec3 inside)
+        // The end run on along the line's last direction there, from the nearest point not on the
+        // end (points repeated at an end added no run-on, while the planner took it as there); all
+        // points at one place: the end itself, and EntryLine.Build drops the line.
+        static Vec3 RunOn(IReadOnlyList<Vec3> pts, bool atStart)
         {
-            double dE = end.Easting - inside.Easting, dN = end.Northing - inside.Northing;
-            double len = Math.Sqrt(dE * dE + dN * dN);
-            return len < 1e-9 ? end
-                : new Vec3(end.Easting + dE / len * LineEntryExtension, end.Northing + dN / len * LineEntryExtension, end.Heading);
+            var end = atStart ? pts[0] : pts[^1];
+            for (int k = 1; k < pts.Count; k++)
+            {
+                var inside = atStart ? pts[k] : pts[pts.Count - 1 - k];
+                double dE = end.Easting - inside.Easting, dN = end.Northing - inside.Northing;
+                double len = Math.Sqrt(dE * dE + dN * dN);
+                if (len >= 1e-6)
+                    return new Vec3(end.Easting + dE / len * LineEntryExtension, end.Northing + dN / len * LineEntryExtension, end.Heading);
+            }
+            return end;
         }
     }
 

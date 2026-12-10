@@ -1062,8 +1062,8 @@ public sealed partial class YouTurnStateMachine
     /// a new line (fork only): <see cref="YouTurnCreationService.PlanLineEntry"/>.
     /// </summary>
     public LineEntryPlan PlanLineEntry(Vec3 pivot, Func<bool, IReadOnlyList<Vec3>?> passFor,
-        IReadOnlyList<Vec3> headlandLine, Boundary boundary, double onLineWithin) =>
-        _creation.PlanLineEntry(pivot, passFor, headlandLine, boundary, onLineWithin);
+        IReadOnlyList<Vec3> headlandLine, Boundary boundary, double onLineWithin, double passRunOn = 0) =>
+        _creation.PlanLineEntry(pivot, passFor, headlandLine, boundary, onLineWithin, passRunOn);
 
     /// <summary>
     /// No U-turn was made at the end of the pass ahead, the last time one was tried (fork only; not
