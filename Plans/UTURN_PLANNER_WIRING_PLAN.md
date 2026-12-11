@@ -405,6 +405,29 @@ to within 6 m of their ends: 30 m of the two unworked against 12, along the whol
 the narrow rigs (never driven at 6 m against 20 m of room: 963 and 399 for the 3 m rig, 17 and 12 for
 the 36 m). A turn that leaves early because none fits later (the 36 m rig in a tip) is not changed.
 
+**A bend beyond the plain turn's costs 3 m of turn a metre** (`SearchOptions.ExcessTurnCost`; the
+maintainer, 2026-12-10, from a drive on a Pi 4: an 8 m tool at radius 8 beside the side bay of the test
+field). Where the plain turn did not fit at the end of the pass the search worked more of the pass and
+turned the tractor further: onto the pass beside, 290 degrees one way, 3 m straight and 110 back (400
+degrees, the loop of a plain turn there turning 346); onto the other side 444. No driver makes such a
+turn: they make the half circle or the loop, earlier on the pass. Turning is now counted since the
+pass was left, either way alike, and what goes beyond the plain turn's between the two passes
+(`TurnSearch.PlainTurnTurning`) costs as the body of the field does. Those two turns are now the loop
+begun 27 m and 15 m before the end (42 m and 48 m of turn against 59 m and 62 m). On one end in twenty
+of the corpus (16,929 turns asked alone): turns turning more than 90 degrees beyond the plain turn
+1,565 to 153, more than 30 degrees 3,331 to 369; turns found 16,929 to 16,933; the pass left unworked
+a turn at the mean 0.9 m more (3 m rig), 2.2 m (6 m), 4.8 m (12 m), 0.5 m (21 m), none (36 m). Not
+walked as whole fields with the pipeline.
+
+**A wide implement is looked at between two poses** (`RigFit.FitsInTurn` with the pose before;
+2026-12-10, from a sweep of the corpus over Distance from boundary and Extension: 2,307 cases, 46,140
+walks). A path is looked at every half metre, and half a metre of path on a 10 m radius moves the end
+of a 36 m boom 1.4 m. In three turns of 2.29 million (Tapada da Casa, the 36 m rig, 1 m from the
+boundary) an obstacle's corner between two looks was passed at 0.64 m, the looks either side reading
+0.90 m and more. Where a part of the implement has moved more than 0.75 m since the pose before, the
+pose must have that much room to spare, or the poses between are looked at too. The same walks give
+the same turns; three walks of wide rigs beside a hard fence take a tenth longer (31 s against 28 s).
+
 A flat price was walked first, at 3 and at 10. It works more pass (88 % to 92 % at 3) but by changing
 the everyday turn: the plain turn in open ground itself leaves its pass 10 to 20 m before the end
 (3 m rig 18 m, 12 m rig 19.5 m, 21 m rig 9 m), and at 3 that turn became one a half longer that leaves

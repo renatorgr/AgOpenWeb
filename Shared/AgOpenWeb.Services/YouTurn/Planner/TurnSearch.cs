@@ -13,12 +13,16 @@ namespace AgOpenWeb.Services.YouTurn.Planner;
 /// <para><b>What is true.</b> The tractor drives forward and bends no tighter than the U-turn
 /// radius; at every pose the rig fits (<see cref="RigFit.FitsInTurn"/>: the tractor the U-turn
 /// distance from fence and obstacles, the implement too from every obstacle and from a hard fence,
-/// a trailed tool where this very path has swung it); the turn leaves the stretch driven ahead of
+/// a trailed tool where this very path has swung it, and between two poses where a wide implement's end moves
+/// further than the tractor); the turn leaves the stretch driven ahead of
 /// the tractor, and joins the other stretch along it with the landing room ahead; it is no longer
 /// than the operator's Max Turn Length.</para>
 /// <para><b>The cost.</b> The turn's length, a metre in the body of the field counted
 /// <see cref="SearchOptions.BodyCost"/> times (a turn is made at the edge when it can be, across
-/// the crop when nothing else will do), and the pass left unworked at either end counted once.</para>
+/// the crop when nothing else will do), the pass left unworked at either end counted once, and a bend
+/// beyond what the plain turn between the two passes turns counted <see cref="SearchOptions.ExcessTurnCost"/>
+/// times (a turn is one a driver would make: the half circle or the loop, begun earlier where the end of the
+/// pass has no room for it, before a way round that works more of the pass and turns the tractor further).</para>
 /// <para><b>The search</b> is Hybrid A* (Dolgov, Thrun, Montemerlo and Diebel, 2008): poses are
 /// moved on by a short straight or the tightest bend either way, one kept per cell of ground and
 /// heading, and from each pose the direct curve onto the other stretch is tried
@@ -145,7 +149,16 @@ public sealed class TurnSearch
     {
         apart = Math.Abs(apart);
         if (apart >= 2 * radius) return Math.PI * radius + (apart - 2 * radius);
-        return radius * (Math.PI + 4 * PlannerMath.Acos((2 * radius + apart) / (4 * radius)));
+        return radius * PlainTurnTurning(radius, apart);
+    }
+
+    /// <summary>How far the plain turn between two passes <paramref name="apart"/> metres apart turns the tractor,
+    /// radians, either way counted alike: half a turn, or, nearer than twice the radius, what the loop of three
+    /// arcs turns (the swing out, the loop and the swing back).</summary>
+    public static double PlainTurnTurning(double radius, double apart)
+    {
+        apart = Math.Abs(apart);
+        return apart >= 2 * radius ? Math.PI : Math.PI + 4 * PlannerMath.Acos((2 * radius + apart) / (4 * radius));
     }
 
     /// <summary>
@@ -199,7 +212,8 @@ public sealed class TurnSearch
             first.Answer.Report with { Poses = first.Answer.Report.Poses + again.Answer.Report.Poses }) with { PlainLength = again.Answer.PlainLength };
     }
 
-    private readonly record struct Node(double X, double Y, double Th, double G, bool OnPass, int Parent, double S, double Len, RigState Rig);
+    // Turned: how far the turn has turned the tractor since it left the pass, radians, either way counted alike.
+    private readonly record struct Node(double X, double Y, double Th, double G, bool OnPass, int Parent, double S, double Len, RigState Rig, double Turned = 0);
 
     private readonly record struct Landing(double S, double Back, double X, double Y, double Th);
 
@@ -210,6 +224,9 @@ public sealed class TurnSearch
     }
 
     private bool Fits(double x, double y, double th, in RigState rig) => _rig.FitsInTurn(Pose(x, y, th), rig, Give);
+    // Come to from the pose before it on the path: what lies between the two fits as well.
+    private bool Fits(double fromX, double fromY, double fromTh, in RigState before, double x, double y, double th, in RigState rig) =>
+        _rig.FitsInTurn(Pose(fromX, fromY, fromTh), before, Pose(x, y, th), rig, Give);
 
     private (TurnAnswer Answer, bool HeldByLength) Run(in Question asked, double longest, int maxPoses, CancellationToken cancel)
     {
@@ -294,6 +311,11 @@ public sealed class TurnSearch
         }
 
         double Rate(double x, double y) => _area.ToFence(x, y) > _band ? bodyCost : 1;
+        // Turning beyond what the plain turn turns: each metre of such a bend costs ExcessTurnCost. A turn onto a
+        // pass driven the same way has no plain turn, and no bend of it is counted.
+        double plainTurning = way != landWay ? PlainTurnTurning(r, across) : double.MaxValue;
+        double extraBend = (_in.Search.ExcessTurnCost - 1) * r;
+        double Excess(double from, double to) => extraBend * (Math.Max(0, to - plainTurning) - Math.Max(0, from - plainTurning));
 
         Landing Nearest(double x, double y)
         {
@@ -409,6 +431,7 @@ public sealed class TurnSearch
                     for (int sub = 0; sub < 3 && ok; sub++)
                     {
                         double step = ds / 3;
+                        var was = Pose(x, y, th);
                         if (bend == 0) { x -= PlannerMath.Cos(th) * step; y -= PlannerMath.Sin(th) * step; }
                         else
                         {
@@ -416,7 +439,7 @@ public sealed class TurnSearch
                             th -= bend * step / r; x = cx + bend * r * PlannerMath.Sin(th); y = cy - bend * r * PlannerMath.Cos(th);
                         }
                         var pose = Pose(x, y, th);
-                        ok = _trailed ? _rig.TractorFitsInTurn(pose, Give) : _rig.FitsInTurn(pose, _rig.Start(pose), Give);
+                        ok = _trailed ? _rig.TractorFitsInTurn(pose, Give) : _rig.FitsInTurn(was, _rig.Start(was), pose, _rig.Start(pose), Give);
                     }
                     if (ok && bseen.Add(Key(x, y, th, false))) bopen.Push((x, y, th));
                 }
@@ -483,7 +506,7 @@ public sealed class TurnSearch
                         if (!DubinsCurve.TryMake((DubinsCurve.Kind)kind, nd.X, nd.Y, nd.Th, g.X, g.Y, g.Th, r, out var parts)) continue;
                         if (parts.Turning > MostTurning) continue;
                         if (lenSoFar + parts.Radii * r > longest) { held = true; continue; }
-                        double c = nd.G + leave + parts.Radii * r + LandCost(g.Back);
+                        double c = nd.G + leave + parts.Radii * r + LandCost(g.Back) + Excess(nd.Turned, nd.Turned + parts.Turning);
                         if (c < bestCost) shots.Add((c, parts, g));
                     }
                 }
@@ -493,15 +516,16 @@ public sealed class TurnSearch
                     var sh = shots[si];
                     curve.Clear();
                     if (!DubinsCurve.Walk(sh.Parts, nd.X, nd.Y, nd.Th, sh.To.X, sh.To.Y, sh.To.Th, r, PointSpacing, curve)) continue;
-                    double cost = nd.G + leave + LandCost(sh.To.Back), px = nd.X, py = nd.Y; bool ok = true;
-                    var rig = nd.Rig;
+                    double cost = nd.G + leave + LandCost(sh.To.Back) + Excess(nd.Turned, nd.Turned + sh.Parts.Turning), px = nd.X, py = nd.Y; bool ok = true;
+                    var rig = nd.Rig; double pth = nd.Th;
                     for (int i = 0; i < curve.Count && ok; i++)
                     {
                         var q = curve[i];
+                        var was = rig;
                         rig = _rig.Step(rig, Pose(q.X, q.Y, q.Th));
-                        ok = Fits(q.X, q.Y, q.Th, rig);
+                        ok = Fits(px, py, pth, was, q.X, q.Y, q.Th, rig);
                         cost += Math.Sqrt(Sq(q.X - px) + Sq(q.Y - py)) * Rate(q.X, q.Y);
-                        px = q.X; py = q.Y;
+                        px = q.X; py = q.Y; pth = q.Th;
                     }
                     if (!ok) continue;
                     // The tractor is on the pass from where the curve joins it, not where the curve ends: a curve whose
@@ -537,18 +561,20 @@ public sealed class TurnSearch
                 var rig = nd.Rig;
                 for (int sub = 0; sub < 3 && ok; sub++)
                 {
-                    double step = ds / 3;
+                    double step = ds / 3, wasX = x, wasY = y, wasTh = th;
                     if (bend == 0) { x += PlannerMath.Cos(th) * step; y += PlannerMath.Sin(th) * step; }
                     else
                     {
                         double cx = x - bend * r * PlannerMath.Sin(th), cy = y + bend * r * PlannerMath.Cos(th);
                         th += bend * step / r; x = cx + bend * r * PlannerMath.Sin(th); y = cy - bend * r * PlannerMath.Cos(th);
                     }
+                    var was = rig;
                     rig = _rig.Step(rig, Pose(x, y, th));
-                    ok = Fits(x, y, th, rig);
+                    ok = Fits(wasX, wasY, wasTh, was, x, y, th, rig);
                     g += step * Rate(x, y);
                 }
-                if (ok) Push(new Node(x, y, th, g, false, idx, 0, lenSoFar + ds, rig));
+                double turned = nd.Turned + (bend == 0 ? 0 : ds / r);
+                if (ok) Push(new Node(x, y, th, g + Excess(nd.Turned, turned), false, idx, 0, lenSoFar + ds, rig, turned));
             }
         }
 
