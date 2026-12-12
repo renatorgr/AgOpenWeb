@@ -272,7 +272,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             audioService, _goAround); // fork only: its alarms, and the bent passes shared with the planner
         // The search planner is given only when it is switched on (BackendServices registers it then).
         _uTurnStep = new UTurnStep(youTurnStateMachine, audioService, configStore, _isPointCovered, logger,
-            turnPlanner is null ? null : new UTurnPlannerLink(turnPlanner, configStore, _isPointCovered));
+            turnPlanner is null ? null : new UTurnPlannerLink(turnPlanner, configStore, _isPointCovered, () => coverageMapService.TimesCleared));
         _youTurnStateMachine = youTurnStateMachine; // fork only
         _headlandWay = new HeadlandWayStep(youTurnStateMachine, logger); // fork only
         _prepareHeadlandWay = PrepareHeadlandWay; // one delegate: the cycle makes none (Sourcery on fork #412)
@@ -1831,12 +1831,16 @@ public sealed class GpsPipelineService : IGpsPipelineService
     internal static string? YouTurnNoticeOf(YouTurnEffects? effects, List<Vec3>? plannedTurn)
     {
         if (effects == null) return null;
-        string? told = effects.TellOperator ? effects.StatusMessage : null;
+        // Not told otherwise, the turn-speed notice (official #1069, an OperatorText wire).
+        string? told = effects.TellOperator ? effects.StatusMessage : effects.OperatorNotice;
         string? passEnd = effects.PassEndNoticeFor is { } noticeFor && ReferenceEquals(noticeFor, plannedTurn)
             ? effects.PassEndNotice : null;
         if (string.IsNullOrEmpty(told)) return passEnd;
         if (string.IsNullOrEmpty(passEnd)) return told;
-        return told + ". " + passEnd;
+        // A wire is sentences joined by its mark: the note goes as one more sentence, a plain one the page
+        // translates whole. Joined by ". " it would be read as part of the wire's last value.
+        bool wire = told.IndexOf(OperatorText.SentenceMark) >= 0 || told.IndexOf(OperatorText.ValueMark) >= 0;
+        return wire ? told + OperatorText.SentenceMark + passEnd : told + ". " + passEnd;
     }
 
 
