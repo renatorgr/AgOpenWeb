@@ -127,10 +127,14 @@ function wireCfgControls(panel) {
   for (const sel of panel.querySelectorAll('.cfg-isel'))
     sel.addEventListener('change', () => cfgSend(sel.dataset.key, sel.value));
   // A "?" beside a setting shows or hides the note that explains it (fork only: the U-turn tab's notes start folded).
-  // A key's Enter or Space gives a click with no pointer (detail 0); a tap is taken on pointerdown, as the other buttons.
+  // Each is named by its own word and its setting's label (aria-labelledby), so a screen reader tells them apart.
+  // Enter on the focused "?" gives a click with no pointer (detail 0); a tap is taken on pointerdown, as the other
+  // buttons. Space is the simulator's Stop key on every screen (map-input.js): the button does not take it (its own
+  // press is prevented, on the way down and up), and the key still goes on to the page's Stop (Sourcery on fork #673).
   for (const b of panel.querySelectorAll('.cfg-why')) {
     b.addEventListener('pointerdown', e => { e.stopPropagation(); toggleCfgWhy(b); });
     b.addEventListener('click', e => { if (e.detail === 0) toggleCfgWhy(b); });
+    for (const t of ['keydown', 'keyup']) b.addEventListener(t, e => { if (e.key === ' ') e.preventDefault(); });
   }
   // Sliders with a data-fmt are generic: drag updates the readout live; the value
   // commits on release ('change') to avoid flooding the bridge. (Sliders without

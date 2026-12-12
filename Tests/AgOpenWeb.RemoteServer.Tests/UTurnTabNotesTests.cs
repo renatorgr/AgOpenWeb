@@ -1,5 +1,5 @@
 // AgOpenWeb
-// Copyright (C) 2026 AgOpenWeb Contributors
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics;
@@ -27,18 +27,31 @@ public class UTurnTabNotesTests
         var tab = UTurnTab();
         var notes = Regex.Matches(tab, @"<div class=""cfg-note""([^>]*)>").ToList();
         Assert.That(notes, Has.Count.EqualTo(7), "the seven notes of the fork's U-turn settings");
+        var ids = notes.Select(n => Attr(n.Groups[1].Value, "id")).ToList();
+        Assert.That(ids, Is.Unique, "each note has an id of its own: its button finds it by getElementById");
         foreach (var note in notes)
         {
             var attrs = note.Groups[1].Value;
-            var id = Regex.Match(attrs, @"\bid=""([^""]+)""").Groups[1].Value;
-            Assert.That(id, Is.Not.Empty, "a note has an id for its button: " + note.Value);
-            Assert.That(Regex.IsMatch(attrs, @"\bhidden\b"), Is.True, id + " starts folded");
+            var id = Attr(attrs, "id");
+            Assert.That(id, Is.Not.Null.And.Not.Empty, "a note has an id for its button: " + note.Value);
+            Assert.That(Regex.IsMatch(attrs, @"(?:^|\s)hidden(?=\s|=|$)"), Is.True, id + " starts folded (the hidden attribute itself)");
 
             var buttons = Regex.Matches(tab, @"<button class=""cfg-why""([^>]*)>\?</button>")
-                .Where(b => b.Groups[1].Value.Contains($"data-why=\"{id}\"", StringComparison.Ordinal)).ToList();
+                .Where(b => Attr(b.Groups[1].Value, "data-why") == id).ToList();
             Assert.That(buttons, Has.Count.EqualTo(1), "one \"?\" shows " + id);
-            Assert.That(buttons[0].Groups[1].Value, Does.Contain("aria-expanded=\"false\"").And.Contain("aria-label=\"What it does\""), id);
+            var b = buttons[0].Groups[1].Value;
+            Assert.That(Attr(b, "aria-expanded"), Is.EqualTo("false"), id);
+            Assert.That(Attr(b, "aria-controls"), Is.EqualTo(id), id);
+            Assert.That(Attr(b, "aria-label"), Is.EqualTo("What it does"), id);
             Assert.That(buttons[0].Index, Is.LessThan(note.Index), "the \"?\" comes before " + id + ", beside the setting");
+
+            // Its name is its own word and its setting's label, so a screen reader tells the seven apart (Sourcery on
+            // fork #673: all seven read "What it does").
+            var label = Regex.Match(tab, $@"<span id=""{Regex.Escape(id)}-l"">(.*?)</span><button class=""cfg-why""");
+            Assert.That(label.Success, Is.True, "the setting's label for " + id + " has an id, just before its \"?\"");
+            Assert.That(Attr(b, "id"), Is.EqualTo(id + "-q"), id);
+            Assert.That(Attr(b, "aria-labelledby"), Is.EqualTo($"{id}-q {id}-l"), id);
+            Assert.That(Regex.Replace(label.Groups[1].Value, "<[^>]*>", "").Trim(), Is.Not.Empty, id);
 
             int row = tab.LastIndexOf('<', buttons[0].Index - 1);
             while (row >= 0 && (tab[row + 1] == '/' || tab.AsSpan(row).StartsWith("<span"))) row = tab.LastIndexOf('<', row - 1);
@@ -47,14 +60,30 @@ public class UTurnTabNotesTests
         }
     }
 
+    /// <summary>What each note must name of its setting, so a short note still explains the setting it is for.</summary>
+    private static readonly Dictionary<string, string[]> NoteNames = new()
+    {
+        ["ut-why-gap"] = ["headland", "sections off"],
+        ["ut-why-entry"] = ["headland", "Start of the pass", "Straight"],
+        ["ut-why-deadend"] = ["no U-turn fits", "pass still to do", "Ask"],
+        ["ut-why-front"] = ["front implement", "The tractor", "The front implement"],
+        ["ut-why-trailed"] = ["trailed implement", "The tractor", "Wide exit", "Whole turn"],
+        ["ut-why-teardrop"] = ["obstacle", "loops"],
+        ["ut-why-nearcrop"] = ["Off in headland", "crop", "turn line"],
+    };
+
     [Test]
     public void Each_U_turn_note_says_what_its_setting_does_in_a_sentence_or_two()
     {
-        foreach (Match note in Regex.Matches(UTurnTab(), @"<div class=""cfg-note""[^>]*>([^<]*)</div>"))
+        var notes = Regex.Matches(UTurnTab(), @"<div class=""cfg-note""([^>]*)>([^<]*)</div>").ToList();
+        Assert.That(notes.Select(n => Attr(n.Groups[1].Value, "id")), Is.EquivalentTo(NoteNames.Keys));
+        foreach (var note in notes)
         {
-            var text = WebUtility.HtmlDecode(note.Groups[1].Value).Trim();
-            Assert.That(text, Is.Not.Empty);
+            var id = Attr(note.Groups[1].Value, "id")!;
+            var text = WebUtility.HtmlDecode(note.Groups[2].Value).Trim();
             Assert.That(text.Length, Is.LessThanOrEqualTo(MaxNoteChars), text);
+            foreach (var name in NoteNames[id])
+                Assert.That(text, Does.Contain(name), id + " names " + name);
         }
     }
 
@@ -62,7 +91,8 @@ public class UTurnTabNotesTests
     public void A_tap_or_a_key_shows_the_note_and_the_next_hides_it()
     {
         Assert.That(RunToggle(), Is.EqualTo(
-            "tap:shown,true,true|tap:hidden,false,false|key:shown,true,true|mouse-click-after-tap:shown,true,true|unknown:ok"));
+            "tap:shown,true,true|tap:hidden,false,false|key:shown,true,true|mouse-click-after-tap:shown,true,true|unknown:ok"
+            + "|space:shown,prevented,not-stopped|space-up:prevented|enter:not-prevented"));
     }
 
     private static string RunToggle()
@@ -76,7 +106,8 @@ public class UTurnTabNotesTests
               return {
                 dataset: { why },
                 addEventListener: (t, f) => { h[t] = f; },
-                fire: (t, e) => h[t]({ stopPropagation() {}, preventDefault() {}, ...e }),
+                fire: (t, e) => { const r = { prevented: false, stopped: false };
+                  h[t]({ stopPropagation() { r.stopped = true; }, preventDefault() { r.prevented = true; }, ...e }); return r; },
                 classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) },
                 setAttribute: (k, v) => { attrs[k] = v; },
                 state: () => (note.hidden ? 'hidden' : 'shown') + ',' + cls.has('active') + ',' + attrs['aria-expanded'],
@@ -92,6 +123,11 @@ public class UTurnTabNotesTests
             b.fire('click', { detail: 0 }); out.push('key:' + b.state());
             b.fire('pointerdown'); b.fire('click', { detail: 1 }); b.fire('pointerdown'); out.push('mouse-click-after-tap:' + b.state());
             lost.fire('pointerdown'); lost.fire('click', { detail: 0 }); out.push('unknown:ok');
+            // Space is the simulator's Stop key: the button's own press is prevented and the key goes on (not stopped).
+            const sp = b.fire('keydown', { key: ' ' });
+            out.push('space:' + b.state().split(',')[0] + ',' + (sp.prevented ? 'prevented' : 'taken') + ',' + (sp.stopped ? 'stopped' : 'not-stopped'));
+            out.push('space-up:' + (b.fire('keyup', { key: ' ' }).prevented ? 'prevented' : 'taken'));
+            out.push('enter:' + (b.fire('keydown', { key: 'Enter' }).prevented ? 'prevented' : 'not-prevented'));
             process.stdout.write(out.join('|'));
             """;
         var file = Path.Combine(Path.GetTempPath(), $"uturn-notes-{Guid.NewGuid():N}.js");
@@ -109,6 +145,13 @@ public class UTurnTabNotesTests
             return output;
         }
         finally { File.Delete(file); }
+    }
+
+    /// <summary>The value of the attribute itself (not one that ends with its name, as data-id for id), or null.</summary>
+    private static string? Attr(string attrs, string name)
+    {
+        var m = Regex.Match(attrs, $@"(?:^|\s){Regex.Escape(name)}=""([^""]*)""");
+        return m.Success ? m.Groups[1].Value : null;
     }
 
     private static string UTurnTab()
