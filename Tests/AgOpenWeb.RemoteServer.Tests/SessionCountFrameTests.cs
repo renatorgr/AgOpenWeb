@@ -108,6 +108,45 @@ public class SessionCountFrameTests
     }
 
     [Test]
+    public void The_session_row_is_hidden_with_Ground_left_time_left_and_work_time_off_and_shown_with_it_on()
+    {
+        // Sourcery on fork #671: the class alone does not hide the row. The whole chain, as far as a test without a
+        // browser can follow it: the row is in the card, the extra off puts its class on the body, the card's rule
+        // hides the card's fork rows under that class, and no rule of the page shows the card's rows again with as much
+        // weight (each rule that sets a row's display is written out here, so a new one fails this test). With the
+        // extra on the body has no such class, and the rows show as the card's others (display: flex).
+        var root = WwwRoot();
+        var page = File.ReadAllText(Path.Combine(root, "index.html")).Replace("\r\n", "\n");
+        int card = page.IndexOf("<div id=\"sb-fieldcard\">", StringComparison.Ordinal);
+        int next = page.IndexOf("<div id=\"area-panel\"", card, StringComparison.Ordinal);
+        int row = page.IndexOf("id=\"fc-session\"", StringComparison.Ordinal);
+        var extras = File.ReadAllText(Path.Combine(root, "js", "fork-extras.js"));
+        var rules = Directory.GetFiles(Path.Combine(root, "css"), "*.css")
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"(?<sel>[^{}]+)\{(?<body>[^{}]*)\}").Select(m =>
+                (file: Path.GetFileName(f), sel: Regex.Replace(Regex.Replace(m.Groups["sel"].Value, @"/\*.*?\*/", "", RegexOptions.Singleline), @"\s+", " ").Trim(),
+                 body: m.Groups["body"].Value)))
+            .Where(r => Regex.IsMatch(r.body, @"(^|;|\s)display\s*:") && Regex.IsMatch(r.sel, @"gc-row|fx-fork-row|fc-session"))
+            .Select(r => r.file + ": " + r.sel + " => " + Regex.Match(r.body, @"display\s*:\s*([^;!}]+)").Groups[1].Value.Trim())
+            .OrderBy(r => r, StringComparer.Ordinal).ToArray();
+        Assert.Multiple(() =>
+        {
+            Assert.That(card, Is.GreaterThanOrEqualTo(0));
+            Assert.That(row, Is.GreaterThan(card).And.LessThan(next), "the Session row is in the field card");
+            Assert.That(extras, Does.Contain("key: 'fieldLeft'"));
+            Assert.That(extras, Does.Contain("document.body.classList.toggle('fx-off-' + x.key, !!(off & x.bit));"),
+                "the extra off: fx-off-fieldLeft on the body; on: not");
+            Assert.That(rules, Is.EqualTo(new[]
+            {
+                "fork-extras.css: body.fx-off-fieldLeft #sb-fieldcard .fx-fork-row, body:not(.fx-off-fieldLeft) #sb-fieldcard .fx-official-row => none",
+                "map-hud.css: #area-panel .gc-row => flex",
+                "map-hud.css: #sb-fieldcard .gc-row => flex",
+                "map-hud.css: #sb-fieldcard .gc-row.fc-hide => none",
+                "map-hud.css: #sb-gpscard .gc-row => flex",
+            }), "off: hidden by the first (1 id, 2 classes, 1 element: more than any rule that shows a row); on: flex");
+        });
+    }
+
+    [Test]
     public void With_the_compact_look_the_card_is_as_wide_as_its_rows_and_Remaining_reads_whole_per_cent()
     {
         var css = File.ReadAllText(Path.Combine(WwwRoot(), "css", "fork-extras.css"));
