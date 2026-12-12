@@ -28,6 +28,7 @@ public class FieldProgressTests
     private AgOpenWeb.Services.Fields.FieldProgressService _p = null!;
     private Job _job = null!;
     private double _painted;
+    private double _worked; // the strips' area; below 0, the same as painted (no overlap)
 
     [SetUp]
     public void SetUp()
@@ -35,9 +36,11 @@ public class FieldProgressTests
         ConfigurationStore.SetInstance(new ConfigurationStore());
         _b = new MainViewModelBuilder();
         _painted = 0; // one fixture for every test
+        _worked = -1;
         _job = new Job { TaskName = "Spray", WorkSeconds = 0, WorkPaintedSqM = 0 };
         _b.JobService.ActiveJob.Returns(_job);
         _b.CoverageMapService.ActualAreaCovered.Returns(_ => _painted);
+        _b.CoverageMapService.TotalWorkedArea.Returns(_ => _worked < 0 ? _painted : _worked);
         _vm = _b.Build();
         _p = _b.FieldProgress;
         _vm.State.Field.CurrentBoundary = new Boundary
@@ -252,6 +255,98 @@ public class FieldProgressTests
         _p.SampleJobPace(46); // the first sample after it
         _p.SampleJobPace(47);
         Assert.That(_job.SectionsOnSeconds, Is.EqualTo(1).Within(1e-9), "counted again from there");
+    }
+
+    [Test]
+    public void The_session_counts_the_ground_painted_and_the_work_time_over_every_field_and_job_since_the_app_opened()
+    {
+        // A tester asked for a count of the area and the time worked that starts again each time the app is opened
+        // (12 Dec 2026): the field card's Session row.
+        Assert.That(_p.Session, Is.SameAs(AgOpenWeb.Services.Fields.SessionWorkTotals.None), "a backend starts from nothing");
+
+        _vm.State.Vehicle.Easting = 100; _vm.State.Vehicle.Northing = 100;
+        _vm.State.Vehicle.Speed = 8 / 3.6;
+        _p.Open();
+        _p.SampleJobPace(0);
+        for (int s = 1; s <= 60; s++) { _painted += 20; _p.SampleJobPace(s); } // a minute's work, 20 m² a second
+        _vm.State.Vehicle.Northing = -200;                                       // 200 m south of the fence
+        for (int s = 61; s <= 70; s++) { _painted += 20; _p.SampleJobPace(s); } // painting off the field
+        _vm.State.Vehicle.Speed = 0;
+        for (int s = 71; s <= 80; s++) _p.SampleJobPace(s);                     // standing
+        Assert.That((_p.Session.WorkSeconds, _p.Session.PaintedSqM), Is.EqualTo((60.0, 1400.0)),
+            "the job's work time, and its ground painted for the first time (Actual), off the field too");
+
+        _p.Close();
+        Assert.That(_p.Session.WorkSeconds, Is.EqualTo(60), "a field closing leaves it as it was");
+
+        // Another field with another job that kept its own: its coverage loads, and only what is painted from then on
+        // is the session's.
+        var other = new Job { TaskName = "Sow", WorkSeconds = 900, WorkPaintedSqM = 30000 };
+        _b.JobService.ActiveJob.Returns(other);
+        _painted = 30000;
+        _vm.State.Vehicle.Northing = 100;
+        _vm.State.Vehicle.Speed = 8 / 3.6;
+        _p.Open();
+        _p.SampleJobPace(100);
+        for (int s = 101; s <= 110; s++) { _painted += 20; _p.SampleJobPace(s); }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((_p.Session.WorkSeconds, _p.Session.PaintedSqM), Is.EqualTo((70.0, 1600.0)),
+                "both jobs' work since the app opened, not what the other job had kept");
+            Assert.That(other.WorkSeconds, Is.EqualTo(910).Within(1e-9), "each job keeps its own");
+            Assert.That(_job.WorkSeconds, Is.EqualTo(60).Within(1e-9));
+        });
+        _p.Close();
+    }
+
+    [Test]
+    public void The_applied_area_deleted_leaves_the_session_as_it_was()
+    {
+        _vm.State.Vehicle.Easting = 100; _vm.State.Vehicle.Northing = 100;
+        _vm.State.Vehicle.Speed = 8 / 3.6;
+        _p.Open();
+        _p.SampleJobPace(0);
+        for (int s = 1; s <= 30; s++) { _painted += 20; _p.SampleJobPace(s); }
+
+        _painted = 0;
+        _p.AppliedAreaDeleted();
+        _p.SampleJobPace(31);
+        Assert.That((_p.Session.WorkSeconds, _p.Session.PaintedSqM), Is.EqualTo((30.0, 600.0)),
+            "the work was done this session: the job starts again, the session's count does not go down");
+
+        for (int s = 32; s <= 41; s++) { _painted += 20; _p.SampleJobPace(s); }
+        Assert.That((_p.Session.WorkSeconds, _p.Session.PaintedSqM), Is.EqualTo((40.0, 800.0)), "and goes on");
+        _p.Close();
+    }
+
+    [Test]
+    public void The_sessions_ground_is_kept_within_each_jobs_own_strips()
+    {
+        // Sourcery on fork #671: kept within the strips summed over the session, one job's overlap (strips over ground
+        // already painted) let another job's edge cells, counted a little before their strips, past the limit.
+        _vm.State.Vehicle.Easting = 100; _vm.State.Vehicle.Northing = 100;
+        _vm.State.Vehicle.Speed = 8 / 3.6;
+        _worked = 0;
+        _p.Open();
+        _p.SampleJobPace(0);
+        for (int s = 1; s <= 10; s++) { _painted += 21; _worked += 20; _p.SampleJobPace(s); } // edge cells ahead
+        Assert.That(_p.Session.PaintedSqM, Is.EqualTo(200).Within(1e-9), "the first job's, within its strips");
+        _p.Close();
+
+        var other = new Job { TaskName = "Sow" };
+        _b.JobService.ActiveJob.Returns(other);
+        _painted = 0; _worked = 0;
+        _p.Open();
+        _p.SampleJobPace(100);
+        for (int s = 101; s <= 110; s++) { _painted += 10; _worked += 20; _p.SampleJobPace(s); } // half overlap
+        Assert.Multiple(() =>
+        {
+            Assert.That(_p.Session.PaintedSqM, Is.EqualTo(300).Within(1e-9),
+                "200 and 100, each job within its own strips (summed first it read 310)");
+            Assert.That(_p.Session.WorkSeconds, Is.EqualTo(20).Within(1e-9));
+        });
+        _p.Close();
     }
 
     [Test]

@@ -40,6 +40,14 @@ namespace AgOpenWeb.Services.Fields;
 /// pace again from what that job has kept, so no job is given another's work (<see cref="_paceJob"/>). With no job
 /// (a field opened without one) the pace and the two times are the work since the field opened, kept nowhere.
 /// Deleting the applied area starts them again (<see cref="AppliedAreaDeleted"/>).</item>
+/// <item>The field card's Session row is the ground painted for the first time and the work time since AgOpenWeb
+/// was opened (<see cref="Session"/>, <see cref="SessionWorkTotals"/>): what each sample of the job's pace added to the
+/// job's Actual and its work time (<see cref="JobPace.StepNewSqM"/>, <see cref="JobPace.StepWorkSeconds"/>; the ground
+/// kept within what the strips added, <see cref="JobPace.StepWorkedSqM"/>, as the card keeps Actual within Worked), over
+/// every field and job, kept nowhere, so it starts from nothing at each start of the app. A field closing, another job and
+/// a deletion of the applied area leave it as it is; each keeps the job's ground so far within the job's own strips
+/// (<see cref="SessionWorkTotals.NextJob"/>). A tester asked for a count of the area and time worked that
+/// starts again each time the app is opened (12 Dec 2026).</item>
 /// </list>
 ///
 /// <para>A service of its own (it was the view model's part <c>MainViewModel.FieldProgress.cs</c> until the rules of
@@ -59,7 +67,8 @@ namespace AgOpenWeb.Services.Fields;
 /// rings and a selection copied for it; it writes its numbers and the host loop takes them back (another field, another
 /// selection) under one lock, so a count that ends as the field closes never shows as the next field's. The numbers
 /// (<see cref="FieldInsideSqM"/> and the rest) are read by the web server's threads for the Status frame: each is one
-/// double, read whole, the job's pace, its two times and the speed times the width too (the host loop writes them after each sample;
+/// double, read whole, the job's pace, its two times and the speed times the width too, and the session's totals one object
+/// put in place whole (the host loop writes them after each sample;
 /// <see cref="JobPace"/> itself is the host loop's alone). What a sample leaves in the job is one object put in its
 /// place in one write (<see cref="Models.Job.Job.Work"/>): the coverage autosave writes job.json from a worker
 /// thread and takes that object once. <see cref="Stop"/> may come from any thread: it waits for a
@@ -126,6 +135,7 @@ public sealed class FieldProgressService
     private double _workSeconds = double.NaN;       // and its work time and time with a section on
     private double _sectionsOnSeconds = double.NaN;
     private double _instantSqMPerSecond;           // the speed times the width at the last sample, for the other threads
+    private SessionWorkTotals _session = SessionWorkTotals.None; // since the app opened; replaced whole, for the other threads
 
     public FieldProgressService(
         ICoverageMapService coverage,
@@ -178,6 +188,10 @@ public sealed class FieldProgressService
     /// <summary>The job's time with at least one section on so far, seconds; NaN with no field open.</summary>
     public double JobSectionsOnSeconds => Volatile.Read(ref _sectionsOnSeconds);
 
+    /// <summary>The work and the ground painted since AgOpenWeb was opened, over every field and job (the field card's
+    /// Session row): one object, read whole.</summary>
+    public SessionWorkTotals Session => Volatile.Read(ref _session);
+
     /// <summary>The time to paint what is left of the field, seconds: at the job's pace, or before it has one at the
     /// speed times the whole implement; NaN with no boundary or nothing to go on.</summary>
     public double FieldTimeLeftSeconds =>
@@ -205,6 +219,7 @@ public sealed class FieldProgressService
     {
         OwnerThread.Assert(_dispatcher, "Field progress");
         _paceJob = _jobs.ActiveJob;
+        SessionNextJob();
         _jobPace.Start(_paceJob);
         PublishPace();
         _lastCountAt = double.NaN;
@@ -238,6 +253,7 @@ public sealed class FieldProgressService
         }
         Forget();
         _paceJob = null;
+        SessionNextJob();
         _jobPace.Start(0, 0);
         Volatile.Write(ref _paceSqMPerSecond, double.NaN);
         Volatile.Write(ref _workSeconds, double.NaN);
@@ -379,11 +395,26 @@ public sealed class FieldProgressService
             // The pace starts again from what that job has kept, and this sample is its first: the work so far
             // was the other job's, which has it, and is not written over the new one's.
             _paceJob = job;
+            SessionNextJob();
             _jobPace.Start(job);
         }
-        _jobPace.Sample(seconds, _coverage.ActualAreaCovered, IsWorking(), realSeconds, _sections.IsAnySectionOn);
+        _jobPace.Sample(seconds, _coverage.ActualAreaCovered, IsWorking(), realSeconds, _sections.IsAnySectionOn,
+            _coverage.TotalWorkedArea);
+        // What this sample added to the job's work time and its ground painted for the first time is what it adds to
+        // the session (after a Start above the sample is the job's first and adds nothing: what a job kept is not
+        // counted again).
+        var session = _session.Plus(_jobPace.StepWorkSeconds, _jobPace.StepNewSqM, _jobPace.StepWorkedSqM);
+        if (!ReferenceEquals(session, _session)) Volatile.Write(ref _session, session);
         PublishPace();
         if (job != null) _jobPace.CopyTo(job);
+    }
+
+    /// <summary>The job's pace starts again: what the session counted of the job so far is kept within the job's own
+    /// strips and joins the earlier jobs' (<see cref="SessionWorkTotals.NextJob"/>). Host loop.</summary>
+    private void SessionNextJob()
+    {
+        var session = _session.NextJob();
+        if (!ReferenceEquals(session, _session)) Volatile.Write(ref _session, session);
     }
 
     /// <summary>The applied area was deleted (the left bar's Delete Applied Area; <c>RemoteServerWiring</c> says so
@@ -402,6 +433,7 @@ public sealed class FieldProgressService
         {
             if (!_open || _stopped) return;
             _paceJob = _jobs.ActiveJob;
+            SessionNextJob();
             _jobPace.Start(0, 0);
             PublishPace();
             if (_paceJob != null) _jobPace.CopyTo(_paceJob);

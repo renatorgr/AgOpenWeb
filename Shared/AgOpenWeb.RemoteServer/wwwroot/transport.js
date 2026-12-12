@@ -422,6 +422,12 @@ window.RemoteTransport = {
             steerTrim = { splits: !!(flags & 1), valid: !!(flags & 2), workSamples, trimDeg, trimConfidence, settling,
               workNow, appliedDeg };
           }
+          // The ground painted (m²) and the work (seconds) since AgOpenWeb was opened, over every field and job (the field
+          // card's Session area and Session work time; NaN with no field); not known from a host from before them.
+          if (o + 16 <= dv.byteLength) {
+            const sessionSqM = f64(), sessionWorkS = f64();
+            if (fieldData) { fieldData.sessionSqM = sessionSqM; fieldData.sessionWorkS = sessionWorkS; }
+          }
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,

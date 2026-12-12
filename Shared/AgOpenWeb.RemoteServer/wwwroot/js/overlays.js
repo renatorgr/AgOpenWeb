@@ -454,7 +454,8 @@ addEventListener('pointerdown', () => {
 // Remaining is the ground inside the field (less its obstacles) not painted yet, Time left that
 // ground at the job's Pace (ha per hour of work, turns included), both from the host (fork).
 // Work time is the job's time moving on or near the field (Pace's hours), Sections on its time with
-// a section on, both kept in the job (JobPace; fork).
+// a section on, both kept in the job (JobPace; fork). Session is the ground painted and the work time since
+// AgOpenWeb was opened, over every field and job, counted the same way and never saved (SessionWorkTotals; fork).
 const FC = {
   card: document.getElementById('sb-fieldcard'), reset: document.getElementById('fc-reset'),
   name: document.getElementById('fc-name'), total: document.getElementById('fc-total'),
@@ -465,7 +466,13 @@ const FC = {
   rate: document.getElementById('fc-rate'), tripArea: document.getElementById('fc-triparea'),
   tripDist: document.getElementById('fc-tripdist'),
   workTime: document.getElementById('fc-worktime'), sectionsOn: document.getElementById('fc-sectionson'),
+  session: document.getElementById('fc-session'),
+  nameField: document.createElement('span'), nameJob: document.createElement('span'),
 };
+// The title line: the field, then the job. With Fork Extras › fieldCardLook on the card is as wide as its rows, and the
+// job goes on the next line when both do not fit (css/fork-extras.css); off, one line as official ("field · job").
+FC.nameField.className = 'fc-field'; FC.nameJob.className = 'fc-job';
+FC.name.replaceChildren(FC.nameField, FC.nameJob);
 // Screen & Alerts › Field Card Background (display.fieldCardOpacity, fork only): how solid the card's
 // background is, percent; 100 before the first Config frame.
 function fieldCardOpacity() {
@@ -595,6 +602,12 @@ document.getElementById('ap-close').addEventListener('pointerdown', e => {
   if (areaDraw) endAreaDraw(); // Close: no area, the one before a redraw neither
   transport.send('area.clear');
 });
+// The share of the field still to paint, per cent: one decimal, or with Fork Extras › fieldCardLook on a whole number
+// (one decimal while it reads under 10, so the last of the field never reads 0 %; from 9.95 it reads 10, not 10.0), the
+// widest row being Remaining's: the card is as wide as its rows then. A tenth of a per cent is 120 m² on a 12 ha field.
+function fmtLeftPct(pct) {
+  return extraOn(FX.FIELD_CARD_LOOK) && pct >= 9.95 ? pct.toFixed(0) : pct.toFixed(1);
+}
 function renderFieldCard() {
   if (FC.card.style.display !== 'block') return;
   const s = statusBar, fd = s && s.fieldData;
@@ -604,7 +617,9 @@ function renderFieldCard() {
   // catches up, so keep Actual within Worked.
   const actual = Math.min(fd.actualAreaSqM, worked);
   for (const r of FC.card.querySelectorAll('.fc-bnd')) r.classList.toggle('fc-hide', !(total > 0));
-  FC.name.textContent = scene.fieldName + (s.jobName ? '  ·  ' + s.jobName : '');
+  FC.nameField.textContent = scene.fieldName;
+  FC.nameJob.textContent = s.jobName || '';
+  FC.nameJob.hidden = !s.jobName;
   FC.worked.textContent = fmtArea(worked);
   FC.overlap.textContent = (worked > 0 ? (1 - actual / worked) * 100 : 0).toFixed(1) + '%';
   FC.actual.textContent = fmtArea(actual);
@@ -614,6 +629,10 @@ function renderFieldCard() {
   // h:mm, — with no job (the rows are the fork's: hidden with Ground left and time left off).
   FC.workTime.textContent = Number.isFinite(fd.workS) ? fmtHoursMinutes(fd.workS) : '—';
   FC.sectionsOn.textContent = Number.isFinite(fd.sectionsOnS) ? fmtHoursMinutes(fd.sectionsOnS) : '—';
+  // The ground painted and the work time since AgOpenWeb was opened (the row is the fork's, hidden with them); — from a
+  // host from before it.
+  FC.session.textContent = Number.isFinite(fd.sessionSqM) && Number.isFinite(fd.sessionWorkS)
+    ? tr('{area} in {time}', { area: fmtArea(fd.sessionSqM), time: fmtHoursMinutes(fd.sessionWorkS) }) : '—';
   if (total > 0 && !extraOn(FX.FIELD_LEFT)) {
     // Switched off on the Fork Extras page: the official app's rows (Actual remaining in Pace's place, by CSS).
     const left = Math.max(0, total - worked), haPerHr = officialRateHa();
@@ -627,7 +646,7 @@ function renderFieldCard() {
     // Until the host has counted the field: the boundary less the ground covered, as before.
     const left = Number.isFinite(fd.unpaintedSqM) ? fd.unpaintedSqM : Math.max(0, total - actual);
     FC.total.textContent = fmtArea(total);
-    FC.remain.textContent = fmtArea(left) + '  (' + Math.min(100, left * 100 / total).toFixed(1) + '%)';
+    FC.remain.textContent = fmtArea(left) + '  (' + fmtLeftPct(Math.min(100, left * 100 / total)) + '%)';
     // At the job's pace; before the job has one (its first 2 minutes) at the speed times the
     // whole implement, as AgOpenGPS (none below 2 km/h).
     FC.time.textContent = fmtHoursMinutes(fd.timeLeftS);

@@ -1250,17 +1250,21 @@ public static partial class RemoteServerWiring
 
                     // Field data card (#321): boundary area, actual area, the trip counters and the
                     // work rate of the sections that are on; the ground left to paint, the job's pace
-                    // and the time left; the job's work time and time with a section on (fork).
+                    // and the time left; the job's work time and time with a section on; the ground
+                    // painted and the work since the app was opened (fork).
                     var fieldDataCoverage = services.GetRequiredService<AgOpenWeb.Services.Interfaces.ICoverageMapService>();
-                    server.FieldDataProvider = () => vm.IsFieldOpen
-                        ? new AgOpenWeb.RemoteServer.FieldDataDto(vm.FieldBoundaryAreaSqM,
+                    server.FieldDataProvider = () =>
+                    {
+                        if (!vm.IsFieldOpen) return null;
+                        var session = fieldProgress.Session; // one object: its two numbers of the same sample
+                        return new AgOpenWeb.RemoteServer.FieldDataDto(vm.FieldBoundaryAreaSqM,
                             fieldDataCoverage.ActualAreaCovered, fieldDataCoverage.TotalWorkedAreaUser, vm.TripDistanceMeters,
                             vm.WorkRateHaPerHour, fieldProgress.FieldPaintedSqM, fieldProgress.FieldUnpaintedSqM,
                             fieldProgress.JobPaceHaPerHour, fieldProgress.FieldTimeLeftSeconds,
                             fieldProgress.SelectionInsideSqM, fieldProgress.SelectionUnpaintedSqM,
                             fieldProgress.SelectionTimeLeftSeconds, fieldProgress.JobWorkSeconds,
-                            fieldProgress.JobSectionsOnSeconds)
-                        : null;
+                            fieldProgress.JobSectionsOnSeconds, session.PaintedSqM, session.WorkSeconds);
+                    };
 
                     // ISOBUS task controller (#312): its heartbeat for the status frame.
                     var isobusSvc = services.GetRequiredService<AgOpenWeb.Services.Interfaces.IIsobusTaskControllerService>();

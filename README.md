@@ -310,6 +310,14 @@ Flags, recorded paths and the worked area stay where the GPS put them.
 - Sections on counts wherever the tractor is, moving or not: a section on is product going out;
 - both are kept with the job (`job.json`), so a job opened again goes on from them, and both start again when the job's applied area is deleted.
 
+**Session on the field data card.** The trip block starts with *Session*, the ground painted and the work time since AgOpenWeb was opened ("0.29 ha in 0:12"):
+
+- it counts over every field and job worked since the app was opened, and starts again from nothing the next time it is opened;
+- each part reads as the job's Actual and Work time do, so for one job worked since the app opened it is those two;
+- closing a field, opening another job or deleting a job's applied area takes nothing away from it; it is kept nowhere.
+
+**A narrower field card.** With *Field card see-through and compact* on, the card is as wide as its widest row: 204, 234, 264 and 305 px at UI size 100, 115, 130 and 150 % on a 1368 × 840 screen, where it was 252, 290, 327 and 377 px. Its title puts the job's name on a second line when the two names do not fit, and Remaining reads whole per cent (one decimal while it reads under 10 %: from 9.95 % it reads 10).
+
 **Rate on the field data card counts the sections that are on.** The card's Rate (and the Rate in the field line) is the speed times the width of the sections that are on.
 
 - So it reads 0 while every section is off (red, or Auto and off in the headland) and half with half the boom on.

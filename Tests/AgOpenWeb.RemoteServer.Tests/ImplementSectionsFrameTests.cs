@@ -50,7 +50,7 @@ public class ImplementSectionsFrameTests
 
     // what the frame's tail has after them: Smart WAS's share with a section on and samples left out, not straight and
     // for the fix (f32, i32, i32; SmartWasFrameTests)
-    private const int After = 12 + SteerTrimFrameTests.TailBytes;
+    private const int After = 12 + SteerTrimFrameTests.ToEnd;
 
     [Test]
     public void Where_the_sections_are_placed_is_five_bytes_of_the_Status_frame_s_tail_and_nothing_else()

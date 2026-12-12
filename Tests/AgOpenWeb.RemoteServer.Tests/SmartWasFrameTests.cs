@@ -25,7 +25,7 @@ namespace AgOpenWeb.RemoteServer.Tests;
 public class SmartWasFrameTests
 {
     // The bytes after them in the tail: the implement's own steer angle in work (SteerTrimFrameTests).
-    private const int After = SteerTrimFrameTests.TailBytes;
+    private const int After = SteerTrimFrameTests.ToEnd;
 
     private static StatusDto Base()
     {

@@ -23,8 +23,12 @@ namespace AgOpenWeb.RemoteServer.Tests;
 [TestFixture]
 public class SteerTrimFrameTests
 {
-    /// <summary>The Status frame's tail bytes this adds, last.</summary>
+    /// <summary>The Status frame's tail bytes this adds.</summary>
     public const int TailBytes = 1 + 4 + 4 + 4 + 4 + 1 + 4;
+
+    /// <summary>Its bytes and what the tail holds after them, to the frame's end: the session's count
+    /// (<see cref="SessionCountFrameTests"/>).</summary>
+    public const int ToEnd = TailBytes + SessionCountFrameTests.TailBytes;
 
     private static SceneProjector Projector(ConfigurationStore config, SmartWasSnapshot snap)
     {
@@ -60,14 +64,14 @@ public class SteerTrimFrameTests
     }
 
     [Test]
-    public void What_Smart_WAS_learned_and_the_angle_added_now_are_the_Status_frame_s_last_bytes()
+    public void What_Smart_WAS_learned_and_the_angle_added_now_come_before_the_session_s_count()
     {
         var status = Status();
         Assert.That(status.SteerTrim, Is.EqualTo(new SteerTrimDto(true, true, 760, 1.4, 77, 31, 2, 1.25)),
             "from the snapshot and the service");
 
         byte[] frame = WireCodec.EncodeStatus(status), none = WireCodec.EncodeStatus(status with { SteerTrim = null });
-        int at = frame.Length - TailBytes;
+        int at = frame.Length - ToEnd;
         Assert.Multiple(() =>
         {
             Assert.That(none.Length, Is.EqualTo(frame.Length), "always written");
@@ -78,8 +82,8 @@ public class SteerTrimFrameTests
             Assert.That(BitConverter.ToSingle(frame, at + 9), Is.EqualTo(77f));
             Assert.That(BitConverter.ToInt32(frame, at + 13), Is.EqualTo(31));
             Assert.That(frame[at + 17], Is.EqualTo(2), "in work now");
-            Assert.That(BitConverter.ToSingle(frame, at + 18), Is.EqualTo(1.25f), "the angle added now, last");
-            Assert.That(none[at..], Is.All.EqualTo(0), "none: not told apart, nothing added");
+            Assert.That(BitConverter.ToSingle(frame, at + 18), Is.EqualTo(1.25f), "the angle added now, its last");
+            Assert.That(none[at..(at + TailBytes)], Is.All.EqualTo(0), "none: not told apart, nothing added");
         });
     }
 
@@ -91,7 +95,7 @@ public class SteerTrimFrameTests
         {
             Assert.That(RunTransport(frame, status: true),
                 Is.EqualTo("splits=true valid=true n=760 trim=1.40 conf=77 settling=31 now=2 added=1.25 nofix=0|"));
-            Assert.That(RunTransport(frame[..^TailBytes], status: true), Is.EqualTo("none nofix=0|"),
+            Assert.That(RunTransport(frame[..^ToEnd], status: true), Is.EqualTo("none nofix=0|"),
                 "a host from before it: not known, and Smart WAS's own read as before");
         });
     }
