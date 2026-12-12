@@ -160,7 +160,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         _guidance = new GuidanceStep(configStore, trackGuidanceService, youTurnGuidanceService, autoSteerService, logger);
         // The search planner is given only when it is switched on (BackendServices registers it then).
         _uTurnStep = new UTurnStep(youTurnStateMachine, audioService, configStore, _isPointCovered, logger,
-            turnPlanner is null ? null : new UTurnPlannerLink(turnPlanner, configStore, _isPointCovered));
+            turnPlanner is null ? null : new UTurnPlannerLink(turnPlanner, configStore, _isPointCovered, () => coverageMapService.TimesCleared));
         _audioService = audioService;
         _contourStep = new ContourStep(configStore, sectionControlService, _isPointCovered, audioService);
         _autoSteerRules = new AutoSteerRules(configStore, audioService);
@@ -890,7 +890,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
 
             // Status
             StatusMessage = jumpNotice ?? statusMessage ?? youTurnTickEffects?.StatusMessage ?? fixRejectionReason,
-            YouTurnNotice = youTurnTickEffects is { TellOperator: true } ? youTurnTickEffects.StatusMessage : null,
+            YouTurnNotice = youTurnTickEffects is { TellOperator: true } ? youTurnTickEffects.StatusMessage : youTurnTickEffects?.OperatorNotice,
         };
 
         CycleCompleted?.Invoke(result);

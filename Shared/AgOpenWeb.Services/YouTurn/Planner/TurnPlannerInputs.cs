@@ -93,18 +93,42 @@ public sealed record TurnSettings(
 /// beyond. A plain turn in open ground gives up 10 to 20 m of the pass it leaves, which is the turn the operator
 /// expects and stays at its price; at a metre for a metre throughout, a turn gave up 18 m of a 20 m stretch to be
 /// 27 m shorter, and so along a whole row of them (Plans/UTURN_PLANNER_WIRING_PLAN.md, step 5).</param>
-/// <param name="ExcessTurnCost">A metre of bend beyond what the plain turn between the two passes turns the tractor
-/// (half a turn; the loop of three arcs for passes nearer than twice the radius) costs this many metres. Without it
-/// the cheapest turn at a slanted end, for passes 8 m apart and a radius of 8 m, left the pass 3 m before its end,
-/// went 290 degrees round away from the next pass and 110 back: it worked 24 m more of the pass than the loop begun
-/// earlier, and no driver makes it (a bug report of 10 Dec 2026).</param>
+/// <param name="ExcessTurnCost">A radian the tractor is turned beyond what the plain turn between the two passes turns
+/// it (half a turn; the loop of three arcs for passes nearer than twice the radius) costs this many metres of turn:
+/// 0.7 m a degree. Without it the cheapest turn at a slanted end, for passes 8 m apart and a radius of 8 m, left the
+/// pass 3 m before its end, went 290 degrees round away from the next pass and 110 back: it worked 24 m more of the
+/// pass than the loop begun earlier, and no driver makes it (a bug report of 10 Dec 2026). By the angle, not by the
+/// metre of bend: it is the turning that throws the operator about, and counted by the metre the same turn cost less
+/// at a smaller radius (at 3 m a metre it held at a radius of 8 and not at 6, the same evening).</param>
+/// <param name="MostSwingOut">How much further than the plain turn swings out a turn may turn the tractor away from
+/// where the turn takes it, at either end, radians (30 degrees; the loop for passes 8 m apart at a radius of 6 swings
+/// out 34 degrees each side, a half circle not at all). A turn that swings further throws the operator hard one way
+/// and then the other, which no seat is made for and no driver does: it is no turn
+/// (<see cref="RefusalReason.NoTurnADriverMakes"/>). Bends either way along a fence leave the heading where it was
+/// and are not swings.</param>
+/// <param name="Curls">A turn may come round over the pass it left, the pass it lands on or itself. Off as the
+/// planner is made: such a turn is no turn. On only to show what a search does without the rule.</param>
+/// <param name="FarWayWeight">What the priced way to a landing far off counts for in the order poses are looked at:
+/// more than its metres. At 1 a search looks at every pose that could yet be part of the cheapest turn, and for a
+/// turn of 330 m round a corner of the field that is 30,000 poses and more: the budget ran out and a bay could not
+/// be left (a drive of 11 Dec 2026). At 1.25 the same turn is found in 2,800, some metres longer (1.5 %). Only the way
+/// priced over the ground is weighted, which a search has after 100 poses without a turn: a turn found sooner is
+/// as it was.</param>
+/// <param name="FarWayFrom">How far from a landing the priced way starts to count for more, metres: only the part of
+/// it beyond this is weighted. Poses nearer than this are ordered as at a weight of 1, so a turn onto a pass near by
+/// is the one it was (weighted, a loop onto the next pass of 34.7 m came out 39.2 m, with a second change of hand),
+/// and a far turn is found after the same poses: all its far poses lose the same from their price.</param>
 public sealed record SearchOptions(
     int MaxPoses = SearchOptions.DefaultMaxPoses,
     int StopAfterNoGain = 1000,
     double StepLength = 1.5,
     double BodyCost = 3.0,
     double EarlyTurnCost = 3.0,
-    double ExcessTurnCost = 3.0)
+    double ExcessTurnCost = 40.0,
+    double MostSwingOut = Math.PI / 6,
+    bool Curls = false,
+    double FarWayWeight = 1.25,
+    double FarWayFrom = 40.0)
 {
     /// <summary>
     /// The answer time allowed, seconds: how long an asker waits for a search on the slowest hardware supported
