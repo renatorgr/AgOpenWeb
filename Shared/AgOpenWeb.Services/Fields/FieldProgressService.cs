@@ -178,7 +178,7 @@ public sealed class FieldProgressService
     /// <summary>Of that, the ground still to paint, m².</summary>
     public double SelectionUnpaintedSqM => Unpainted(SelectionInsideSqM, Volatile.Read(ref _selectionPaintedSqM));
 
-    /// <summary>The job's pace, ha/hr; NaN until it has <see cref="JobPace.MinWorkSeconds"/> of work.</summary>
+    /// <summary>The job's pace, ha/h; NaN until it has <see cref="JobPace.MinWorkSeconds"/> of work.</summary>
     public double JobPaceHaPerHour => Volatile.Read(ref _paceSqMPerSecond) * 3600 / 10000;
 
     /// <summary>The job's time of work so far, seconds (moving on or near the field, turns included: the pace's own

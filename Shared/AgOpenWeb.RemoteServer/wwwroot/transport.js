@@ -282,8 +282,8 @@ window.RemoteTransport = {
             isobus = { sectionControl, sections, clients, reported };
           }
           // Field data card (append-only, #321); null with no field open. m² and m; the work
-          // rate of the sections that are on in ha/hr; the ground inside the field painted and
-          // still to paint (m²), the job's pace (ha/hr) and the time left (s); the area selected
+          // rate of the sections that are on in ha/h; the ground inside the field painted and
+          // still to paint (m²), the job's pace (ha/h) and the time left (s); the area selected
           // on the map: inside the field, still to paint (m²), its time left (s); NaN when not
           // known (fork). The job's work time and its time with a section on come in the frame's
           // tail (below).

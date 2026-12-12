@@ -75,7 +75,7 @@ public class JobPaceTests
         {
             Assert.That(pace.WorkSeconds, Is.EqualTo(130));
             Assert.That(pace.PaintedSqM, Is.EqualTo(13 * 233));
-            Assert.That(pace.PaceSqMPerSecond, Is.EqualTo(23.3).Within(1e-9), "8.4 ha/hr, as at 1x");
+            Assert.That(pace.PaceSqMPerSecond, Is.EqualTo(23.3).Within(1e-9), "8.4 ha/h, as at 1x");
         });
 
         pace.Sample(130 + 70, 13 * 233 + 500, true, realSeconds: 13 + 7); // 7 real seconds with no sample: a gap at 10x too
@@ -128,7 +128,7 @@ public class JobPaceTests
         {
             Assert.That(pace.WorkSeconds, Is.EqualTo(3601));
             Assert.That(pace.PaintedSqM, Is.EqualTo(20020));
-            Assert.That(pace.PaceSqMPerSecond * 3600 / 10000, Is.EqualTo(2.0).Within(0.01), "2 ha/hr at once");
+            Assert.That(pace.PaceSqMPerSecond * 3600 / 10000, Is.EqualTo(2.0).Within(0.01), "2 ha/h at once");
         });
     }
 

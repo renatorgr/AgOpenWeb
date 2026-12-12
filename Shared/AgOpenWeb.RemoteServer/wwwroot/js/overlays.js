@@ -297,7 +297,7 @@ function moduleAggColor(s) {
 }
 // Area/rate formatting — matches MainViewModel.FormatArea / WorkRateDisplay.
 function fmtArea(m2) { return fmtUnit(m2 * 0.0001, 'ha'); }
-function fmtRate(haPerHr) { return haPerHr == null ? '—' : fmtUnit(haPerHr, 'ha', 1) + '/hr'; }
+function fmtRate(haPerHr) { return haPerHr == null ? '—' : fmtUnit(haPerHr, 'ha', 1) + '/h'; }
 // The official app's Rate: the speed (m/s) times the whole implement; null without a tool width (#398).
 function officialRateHa() { const tw = toolWidthM(), v = lastTick ? lastTick.speed : 0; return tw > 0 ? v * 3600 * tw / 10000 : null; }
 // The Rate shown: the host's, the speed times the width of the sections that are on, so 0 with
