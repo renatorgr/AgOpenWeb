@@ -468,9 +468,9 @@ public record DataStreamDto(string Name, int Finding, bool Faulty, double RateHz
 /// <summary>What the field data card shows beyond the worked area the status frame already
 /// carries: the boundary area less inner boundaries (0 = no boundary), the ground covered
 /// at least once (overlap counted once), and the trip area and distance. m² and m. The work
-/// rate (ha/hr) counts only the sections that are on (<c>MainViewModel.WorkRateHaPerHour</c>; fork only).
+/// rate (ha/h) counts only the sections that are on (<c>MainViewModel.WorkRateHaPerHour</c>; fork only).
 /// The ground inside the field (boundary less obstacles) painted and still to paint, m², the job's pace
-/// (ha/hr) and the time to paint what is left (s): NaN when not known (<c>MainViewModel.FieldProgress</c>;
+/// (ha/h) and the time to paint what is left (s): NaN when not known (<c>MainViewModel.FieldProgress</c>;
 /// fork only). The area selected on the map: its ground inside the field and still to paint, m², and the
 /// time to paint it, s; NaN with no selection (fork only). The job's work time (the tractor moving on or near
 /// the field) and its time with a section on, s; NaN with no job (<c>JobPace</c>; fork only): on the wire these

@@ -933,8 +933,8 @@ public static class WireCodec
             w.Write((uint)(iso.Reported >> 32));
         }
         // Field data card (append-only, #321): [u8 present] then f64 boundary area,
-        // actual area, trip area (m²), trip distance (m), work rate of the sections on (ha/hr, fork),
-        // ground inside the field painted and still to paint (m²), the job's pace (ha/hr) and the
+        // actual area, trip area (m²), trip distance (m), work rate of the sections on (ha/h, fork),
+        // ground inside the field painted and still to paint (m²), the job's pace (ha/h) and the
         // time left (s), the area selected on the map: inside the field, still to paint (m²) and
         // its time left (s); NaN when not known (fork). The job's work time and its time with a
         // section on are in the frame's tail (below), not here: older pages read this block, and two

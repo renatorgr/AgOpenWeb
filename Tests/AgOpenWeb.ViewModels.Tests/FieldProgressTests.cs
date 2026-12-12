@@ -101,7 +101,7 @@ public class FieldProgressTests
         double pace = _painted / 180; // m² a second of work
         Assert.Multiple(() =>
         {
-            Assert.That(_p.JobPaceHaPerHour, Is.EqualTo(pace * 0.36).Within(1e-9), "2/3 of the time painting: 8 ha/hr");
+            Assert.That(_p.JobPaceHaPerHour, Is.EqualTo(pace * 0.36).Within(1e-9), "2/3 of the time painting: 8 ha/h");
             Assert.That(_p.FieldTimeLeftSeconds, Is.EqualTo((99600 - _painted) / pace).Within(1e-6));
             Assert.That(_job.WorkSeconds, Is.EqualTo(180).Within(1e-9), "kept in the job (job.json)");
             Assert.That(_job.WorkPaintedSqM, Is.EqualTo(_painted).Within(1e-9));
@@ -437,7 +437,7 @@ public class FieldProgressTests
             Assert.That(_b.Timers, Has.Count.EqualTo(timersBefore + 1), "its own timer, made when the field opens");
             Assert.That(timer.IsEnabled, Is.True);
             Assert.That(timer.Interval, Is.EqualTo(TimeSpan.FromSeconds(1)));
-            Assert.That(_p.JobPaceHaPerHour, Is.EqualTo(20000.0 / 600 * 0.36).Within(1e-9), "the job's own pace: 12 ha/hr");
+            Assert.That(_p.JobPaceHaPerHour, Is.EqualTo(20000.0 / 600 * 0.36).Within(1e-9), "the job's own pace: 12 ha/h");
             Assert.That(_p.JobWorkSeconds, Is.EqualTo(600), "and its own times, for the card");
             Assert.That(_p.JobSectionsOnSeconds, Is.EqualTo(480));
             Assert.That(_p.FieldUnpaintedSqM, Is.NaN, "not counted yet");
@@ -711,7 +711,7 @@ public class FieldProgressTests
             {
                 Assert.That(_job.WorkSeconds, Is.EqualTo(130).Within(1e-6), "13 ticks of ten seconds each");
                 Assert.That(_job.WorkPaintedSqM, Is.EqualTo(13 * 233).Within(1e-6));
-                Assert.That(_p.JobPaceHaPerHour, Is.EqualTo(23.3 * 0.36).Within(1e-6), "8.4 ha/hr, as at 1x");
+                Assert.That(_p.JobPaceHaPerHour, Is.EqualTo(23.3 * 0.36).Within(1e-6), "8.4 ha/h, as at 1x");
             });
 
             // Back to 1x between two ticks: that tick is part at 10x, and is work too.
