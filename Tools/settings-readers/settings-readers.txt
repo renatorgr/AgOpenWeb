@@ -2559,6 +2559,7 @@ uturn.radius
   app      MainViewModel.RecalculateDubinsPreview
   app      MainViewModel.StartDrivingRecordedPath
   app      PerImplementService.Offer
+  app      PlannedDrive.Trigger
   app      PlannerInputsFromApp.Build
   app      UTurnPlannerLink.KeyOf
   app      YouTurnCreationService.BuildCreationInput
@@ -2583,7 +2584,7 @@ uturn.radius
   page     SceneProjector.BuildConfig -> Radius
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       radius: used by no script; shown in index.html
+  js       radius: used by no script; shown in cfg-controls.js, index.html
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 uturn.smoothing

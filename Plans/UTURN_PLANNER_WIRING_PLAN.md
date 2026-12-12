@@ -405,7 +405,7 @@ to within 6 m of their ends: 30 m of the two unworked against 12, along the whol
 the narrow rigs (never driven at 6 m against 20 m of room: 963 and 399 for the 3 m rig, 17 and 12 for
 the 36 m). A turn that leaves early because none fits later (the 36 m rig in a tip) is not changed.
 
-**A bend beyond the plain turn's costs 3 m of turn a metre** (`SearchOptions.ExcessTurnCost`; the
+**A bend beyond the plain turn's costs 3 m of turn a metre** (by the angle since: the note after this one) (`SearchOptions.ExcessTurnCost`; the
 maintainer, 2026-12-10, from a drive on a Pi 4: an 8 m tool at radius 8 beside the side bay of the test
 field). Where the plain turn did not fit at the end of the pass the search worked more of the pass and
 turned the tractor further: onto the pass beside, 290 degrees one way, 3 m straight and 110 back (400
@@ -418,6 +418,124 @@ of the corpus (16,929 turns asked alone): turns turning more than 90 degrees bey
 1,565 to 153, more than 30 degrees 3,331 to 369; turns found 16,929 to 16,933; the pass left unworked
 a turn at the mean 0.9 m more (3 m rig), 2.2 m (6 m), 4.8 m (12 m), 0.5 m (21 m), none (36 m). Not
 walked as whole fields with the pipeline.
+
+**The turning beyond the plain turn's is counted by the angle: 40 m a radian** (the maintainer,
+2026-12-10, the same field that evening with the radius at 6 m). In the far bay, where the fence slants
+across the ends, the turn onto the next pass left 3 m before the end, bent 91 degrees towards the next
+pass, went 7 m along the fence and came 271 round the other way (362 degrees, 46 m; the loop turns 314
+in 33 m): "not acceptable, it would toss the operator around left and right too much". At 3 m a metre
+of bend the same angle cost less at a smaller radius (5 m of bend here, 7.5 m at a radius of 8), and
+the bay's turns changed to the loop one by one between 3.5 and 4.5. The cost is now metres a radian,
+whatever the radius (0.7 m a degree). The loop begins 8 to 10 m before the end and lands about 25 m in
+from the end of the next pass, which the other turn worked: the price of the shape, taken knowingly.
+Where a stretch is too short for the loop to begin earlier (pass -3 of that field, 11 m) the turn still
+turned further (the note after this one).
+
+**The work goes on to the side of the last turn driven** (the maintainer's drive of 2026-12-11 on G04 sidebay,
+8 m at a radius of 6, and their choice of rule). The side the work goes was the first turn's or the operator's
+arrow and nothing else changed it, and the normal order offers every unworked pass on that side, nearest first,
+before any on the other. The drive began to the lower passes, reached the edge at pass -19 and turned back to
+pass 0 (164 m). Still held to the lower side: after passes 0 to 3 it took a 108 m turn into the bay (pass 2's
+second stretch) with pass 4 unworked 10 m away; worked the bay down to pass -2 and up to pass 5; left it for
+pass 4 (54 m) with pass 6's stretch beside it; and came back from pass 7 for that one. No turn was refused in any
+of it. Now each turn driven that goes to another pass sets the side (`PlannedDrive.SideFollows`, the normal order
+only: the alternate and the snake go back and forth by their pattern; the operator's arrow and a manual turn set
+it as before). On that field: from pass 0 up to pass 24, then the bay in one visit, pass 6 down to -2. What is
+left behind on the first side waits until the side the work has turned to is done, and costs one long turn back.
+`PlainWalk` does the same. Tests: `The_work_goes_on_to_the_side_of_the_last_turn_driven` (the drive),
+`A_bay_is_worked_in_one_visit_once_the_work_has_turned_back` (the order on that field).
+The settings sweep against the one before (2,307 cases, 46,140 walks): no turn breaks a rule; turns made
+2,283,365 to 2,285,166 (+1,801, +0.08 %), by hand 280,235 to 278,434 (-1,801, -0.64 %; 10.93 to 10.86 of 100 pass
+ends); turn driven +60 km (+0.07 %), pass driven -33 km (-0.01 %); turns refused on the way 1,337,984 to
+1,281,623 (-4.21 %). The sweep's walk already changed side after a move by hand with nothing left on its side,
+so this is mostly the turn back at the edge.
+
+**A turn no driver makes is no turn** (the maintainer, 2026-12-11, of that pass -3, which swung 103 degrees
+one way and came 283 round the other: "This should be considered a fail and be a handback. Making long turns
+in one direction and then back the other way is very uncomfortable for a human operator. Most tractors don't
+have seats or seatbelts that lend themselves to high G maneuvers"; and of the turns that curl: "not realistic.
+I don't know anyone who does them when driving by hand. Turns that cross over themselves. If it gets that
+tight folks usually change to skip passes"). Two rules of every turn, beside the cost (`TurnSearch`,
+`NoDriversTurn`):
+- **No curl.** The turn does not cross the pass it left within twice the radius behind where it left it, the
+  pass it lands on within twice the radius on from the landing, or itself. Every bad turn of that bay
+  crossed one of the two passes; the loop never does. Further back a turn may cross the pass it left: Olival's
+  pass 3 onto 4, a half circle and 87 m back to a pass that begins far behind, is a turn.
+- **No swing.** A turn takes the tractor from its heading to the opposite one, by the left or by the right.
+  Its heading stays between the two, and beyond each by no more than the plain turn swings out (34 degrees
+  for passes 8 m apart at a radius of 6, nothing for a half circle) and `SearchOptions.MostSwingOut` more
+  (30 degrees, ours: the papers on headland turns limit the steering rate and the speed for the machine's
+  sake and give no figure for the operator). Counted on the heading, not bend by bend: a limit on each bend
+  was met by a turn of 57 and 61 degrees with a wiggle between them and 313 back, and small bends either way
+  along a fence leave the heading where it was. A pose that swings further is not searched from.
+A turn onto a pass driven the same way has no plain turn, and only the curl is asked of it. When only such
+turns fit the operator is told (`RefusalReason.NoTurnADriverMakes`: "The only turn onto the next pass here
+swings far out and back or loops over the pass. Skipping passes gives room to turn."); a search that runs out
+of its budget first says that, as before. On that pass -3 one way now gets 53 degrees out, 19 m straight and
+233 round; the other way is handed back (a search of 200,000 poses finds 108 m along the fence). Turns that
+were made and are not: the Baetas 20 m stretches between an obstacle and the fence (the turn that worked
+them came round over its own pass; 2 m of the stretch is worked, or it is handed back), and a turn asked
+with 10 m of pass left onto a pass 4 m away at a radius of 4 (it crossed itself).
+What it costs, the settings sweep against the one before (2,307 cases, 46,140 walks, 2,563,600 pass ends): no
+turn breaks a rule; turns made 2,293,658 to 2,283,365 (-10,293, -0.45 %), each a move by hand more (269,942 to
+280,235, +3.81 %): by hand 10.53 to 10.93 of 100 pass ends. Pass driven -4,608 km (-1.26 %), turn driven
+-2,406 km (-2.64 %). At the settings as installed the generated fields go from 5.71 to 5.86 of 100 by hand,
+the farm fields (small, with obstacles and short stretches) from 32.65 to 33.89: one more in a 300-pass day
+on the first, about four on the second, where a driver skips passes and the walk does not. A search that
+finds only such turns runs to its budget: the sweep took 48 minutes for 42. `SearchOptions.Curls` lets a
+search curl again, for the tests that show something else on such a turn.
+
+**A turn found is straightened** (the maintainer's drive of 2026-12-11 on the same field: "The turn to reach the
+other bay has a strange wave in it on one but straight on the other leg"). The search goes by steps of 1.5 m,
+each straight or at the tightest bend, so it holds a heading that is not one of its own only by bending left
+and right in turn: 34 m along a fence came out as eight bends of 14 degrees. The curve onto the pass is made
+whole and was straight. The steps are the way through, not the line to drive: when the search is done, between
+two places on the turn the direct curve replaces what is there wherever the rig fits on it and it costs no more
+and turns no further (`TurnSearch`, `Straighten`; from each place the furthest is tried first, then half as
+far; up to three times over, so that a bend left where the steps met the curve onto the pass goes too). The
+line straightened is asked the fit of the rig, the landing and the two rules above again, and is not used if it
+fails one. That turn: right 49 degrees, 23 m straight, left 74 round the corner, 143 m straight and onto the
+pass; it changes hand twice, where it did six times, and turns 328 degrees for 446. Test:
+`A_turn_that_goes_along_a_fence_goes_straight_along_it`.
+A direct curve may begin with a straight run along the pass (a loop begun early came out as a bend of 14 degrees,
+a straight, 32 back and 274 round; straightened it is 8 m along the pass and the loop). That run is the pass:
+the turn leaves it where the run ends, begins there, and its length is counted from there (on the pass as
+`JoinsBefore` has it: 0.3 m and 3 degrees). Without that, 31 of 16,381 turns of the corpus said a length more
+than 5 m over what the judge measures (1 before, the same turn, at its landing end); with it 1 again. Test:
+`A_turn_leaves_the_pass_where_its_line_does`. On those 16,381 turns no rule is broken, and they are 605 m
+shorter in all (629,013 to 628,408 m, -0.10 %).
+The settings sweep against the one before (2,307 cases, 46,140 walks): no turn breaks a rule; turns made
+2,283,365 to 2,283,369 (+4), by hand 280,235 to 280,231 (-4, -0.001 %); turn driven 88,637 to 88,376 km (-261 km,
+-0.29 %), pass driven 359,742 to 359,833 km (+91 km, +0.03 %); walk faults 6, as before.
+
+**A far turn is found in the time allowed** (the maintainer's drive of 2026-12-11, G04 sidebay with left turns:
+the side bay worked to its last pass, the passes left across the field, 330 m round the corner; every search
+spent its 5,000 poses, "No turn was found in the time allowed", and the drive ended). The turn is there: with no
+budget it is found after 30,000 poses. A search far from its landing orders its poses by the way priced over the
+ground, and at its metres it looks at every pose that might yet be part of the cheapest turn. The priced way
+beyond 40 m of a landing now counts for 1.25 times its metres (`SearchOptions.FarWayWeight`, `FarWayFrom`): the
+turn onto each of the four passes tried is found in 2,300 to 2,900 poses, 325 to 347 m. Nearer than 40 m the way
+counts for its metres: weighted all the way, a loop onto the next pass (I13 blob, 3 m passes) came out 39.2 m for
+34.7 m with a second change of hand, and all the far poses lose the same from their price, so a far turn is found
+after the same poses. A far turn is not the cheapest to the metre: the 206 m turn along the fence is 207 m and
+turns 340 degrees for 328. Only a search with no turn after 100 poses has a priced way, so a turn found sooner is
+as it was. The sweep (46,140 drives, against develop with the straightened turn and the working side): turns
+2,285,172 to 2,288,173 (+3,001, +0.13 %), by hand 278,428 to 275,427 (-3,001, -1.08 %; 10.86 to 10.74 per 100
+asked), refusals -31,803 (-2.48 %), turn driven 88,437 to 90,004 km (+1,567 km, +1.77 %), pass driven +33 km
+(+0.01 %), no rule broken, the same 6 faults. On G04 sidebay the walk now turns from pass -19 into the bay, and
+the bay's last stretch (pass -3) is left to the end: the order of the passes, not looked at here. Test:
+`A_turn_the_long_way_round_out_of_a_bay_is_found_in_the_time_allowed`. Not explained: a landing on those passes
+driven the other way is not found at 200,000 poses either, with the swing and curl rules off.
+
+**Coverage cleared, nothing is worked** (the maintainer's drive of 2026-12-11: the whole field driven, the
+coverage cleared, the simulator put back at the start to drive it again with left turns). `WorkedStretches`
+kept every stretch it had seen worked (a worked stretch is not looked at again, and its own driving counts with
+no coverage), so the order had no pass to offer and every end said "No U-turn: the next pass in this mode is not
+in the field - take over manually at the end of this pass", with the sound, each time AutoSteer went on. The
+coverage service counts its clears (`ICoverageMapService.TimesCleared`, `ClearAll` only: not a reload or a
+change of the display's resolution); the cycle's link reads the count each fix and has `WorkedStretches` forget
+when it changes. Tests: `In_the_cycle_a_field_whose_coverage_is_cleared_is_unworked`,
+`Forgotten_nothing_is_worked_and_the_coverage_tells_again`.
 
 **A wide implement is looked at between two poses** (`RigFit.FitsInTurn` with the pose before;
 2026-12-10, from a sweep of the corpus over Distance from boundary and Extension: 2,307 cases, 46,140
