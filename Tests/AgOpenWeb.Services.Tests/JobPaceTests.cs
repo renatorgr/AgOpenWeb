@@ -284,12 +284,23 @@ public class JobPaceTests
         var s = SessionWorkTotals.None.Plus(1, 20, 20).Plus(0, 10, 12).Plus(1, 0, 0);
         Assert.Multiple(() =>
         {
-            Assert.That(s, Is.EqualTo(new SessionWorkTotals(2, 30, 32)));
+            Assert.That(s, Is.EqualTo(new SessionWorkTotals(2, 0, 30, 32)));
             Assert.That(s.PaintedSqM, Is.EqualTo(30), "the ground painted once, overlap left out");
             Assert.That(s.Plus(-5, -100, -100), Is.SameAs(s), "a step down (the job started again) takes nothing away");
             Assert.That(s.Plus(double.NaN, double.PositiveInfinity, double.NaN), Is.SameAs(s), "nor does a step that is no number");
             Assert.That(s.Plus(0, 0, 0), Is.SameAs(s), "nothing added: the same object, not a new one a second");
         });
+    }
+
+    [Test]
+    public void The_next_job_keeps_the_jobs_ground_within_its_own_strips()
+    {
+        // Sourcery on fork #671: one job's edge cells ahead of its strips, another's overlap.
+        var s = SessionWorkTotals.None.Plus(10, 210, 200).NextJob();
+        Assert.That(s, Is.EqualTo(new SessionWorkTotals(10, 200, 0, 0)), "the first job's 210 kept within its 200");
+        Assert.That(s.NextJob(), Is.SameAs(s), "nothing counted since: the same object");
+        s = s.Plus(10, 100, 200);
+        Assert.That(s.PaintedSqM, Is.EqualTo(300), "the second job's 100 within its 200: 300, where summed first it was 310");
     }
 
     [Test]

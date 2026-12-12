@@ -316,7 +316,7 @@ Flags, recorded paths and the worked area stay where the GPS put them.
 - each part reads as the job's Actual and Work time do, so for one job worked since the app opened it is those two;
 - closing a field, opening another job or deleting a job's applied area takes nothing away from it; it is kept nowhere.
 
-**A narrower field card.** With *Field card see-through and compact* on, the card is as wide as its widest row: 204, 234, 264 and 305 px at UI size 100, 115, 130 and 150 % on a 1368 × 840 screen, where it was 252, 290, 327 and 377 px. Its title puts the job's name on a second line when the two names do not fit, and Remaining reads whole per cent (one decimal under 10 %).
+**A narrower field card.** With *Field card see-through and compact* on, the card is as wide as its widest row: 204, 234, 264 and 305 px at UI size 100, 115, 130 and 150 % on a 1368 × 840 screen, where it was 252, 290, 327 and 377 px. Its title puts the job's name on a second line when the two names do not fit, and Remaining reads whole per cent (one decimal while it reads under 10 %: from 9.95 % it reads 10).
 
 **Rate on the field data card counts the sections that are on.** The card's Rate (and the Rate in the field line) is the speed times the width of the sections that are on.
 

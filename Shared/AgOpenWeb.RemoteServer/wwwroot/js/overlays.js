@@ -603,8 +603,8 @@ document.getElementById('ap-close').addEventListener('pointerdown', e => {
   transport.send('area.clear');
 });
 // The share of the field still to paint, per cent: one decimal, or with Fork Extras › fieldCardLook on a whole number
-// (one decimal under 10 %, so the last of the field never reads 0 %), the widest row being Remaining's: the card is as
-// wide as its rows then. A tenth of a per cent is 120 m² on a 12 ha field.
+// (one decimal while it reads under 10, so the last of the field never reads 0 %; from 9.95 it reads 10, not 10.0), the
+// widest row being Remaining's: the card is as wide as its rows then. A tenth of a per cent is 120 m² on a 12 ha field.
 function fmtLeftPct(pct) {
   return extraOn(FX.FIELD_CARD_LOOK) && pct >= 9.95 ? pct.toFixed(0) : pct.toFixed(1);
 }

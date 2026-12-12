@@ -45,7 +45,8 @@ namespace AgOpenWeb.Services.Fields;
 /// job's Actual and its work time (<see cref="JobPace.StepNewSqM"/>, <see cref="JobPace.StepWorkSeconds"/>; the ground
 /// kept within what the strips added, <see cref="JobPace.StepWorkedSqM"/>, as the card keeps Actual within Worked), over
 /// every field and job, kept nowhere, so it starts from nothing at each start of the app. A field closing, another job and
-/// a deletion of the applied area leave it as it is. A tester asked for a count of the area and time worked that
+/// a deletion of the applied area leave it as it is; each keeps the job's ground so far within the job's own strips
+/// (<see cref="SessionWorkTotals.NextJob"/>). A tester asked for a count of the area and time worked that
 /// starts again each time the app is opened (12 Dec 2026).</item>
 /// </list>
 ///
@@ -218,6 +219,7 @@ public sealed class FieldProgressService
     {
         OwnerThread.Assert(_dispatcher, "Field progress");
         _paceJob = _jobs.ActiveJob;
+        SessionNextJob();
         _jobPace.Start(_paceJob);
         PublishPace();
         _lastCountAt = double.NaN;
@@ -251,6 +253,7 @@ public sealed class FieldProgressService
         }
         Forget();
         _paceJob = null;
+        SessionNextJob();
         _jobPace.Start(0, 0);
         Volatile.Write(ref _paceSqMPerSecond, double.NaN);
         Volatile.Write(ref _workSeconds, double.NaN);
@@ -392,6 +395,7 @@ public sealed class FieldProgressService
             // The pace starts again from what that job has kept, and this sample is its first: the work so far
             // was the other job's, which has it, and is not written over the new one's.
             _paceJob = job;
+            SessionNextJob();
             _jobPace.Start(job);
         }
         _jobPace.Sample(seconds, _coverage.ActualAreaCovered, IsWorking(), realSeconds, _sections.IsAnySectionOn,
@@ -403,6 +407,14 @@ public sealed class FieldProgressService
         if (!ReferenceEquals(session, _session)) Volatile.Write(ref _session, session);
         PublishPace();
         if (job != null) _jobPace.CopyTo(job);
+    }
+
+    /// <summary>The job's pace starts again: what the session counted of the job so far is kept within the job's own
+    /// strips and joins the earlier jobs' (<see cref="SessionWorkTotals.NextJob"/>). Host loop.</summary>
+    private void SessionNextJob()
+    {
+        var session = _session.NextJob();
+        if (!ReferenceEquals(session, _session)) Volatile.Write(ref _session, session);
     }
 
     /// <summary>The applied area was deleted (the left bar's Delete Applied Area; <c>RemoteServerWiring</c> says so
@@ -421,6 +433,7 @@ public sealed class FieldProgressService
         {
             if (!_open || _stopped) return;
             _paceJob = _jobs.ActiveJob;
+            SessionNextJob();
             _jobPace.Start(0, 0);
             PublishPace();
             if (_paceJob != null) _jobPace.CopyTo(_paceJob);

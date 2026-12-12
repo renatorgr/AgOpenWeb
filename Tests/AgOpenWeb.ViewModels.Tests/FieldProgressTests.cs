@@ -273,7 +273,7 @@ public class FieldProgressTests
         for (int s = 61; s <= 70; s++) { _painted += 20; _p.SampleJobPace(s); } // painting off the field
         _vm.State.Vehicle.Speed = 0;
         for (int s = 71; s <= 80; s++) _p.SampleJobPace(s);                     // standing
-        Assert.That(_p.Session, Is.EqualTo(new AgOpenWeb.Services.Fields.SessionWorkTotals(60, 1400, 1400)),
+        Assert.That((_p.Session.WorkSeconds, _p.Session.PaintedSqM), Is.EqualTo((60.0, 1400.0)),
             "the job's work time, and its ground painted for the first time (Actual), off the field too");
 
         _p.Close();
@@ -292,7 +292,7 @@ public class FieldProgressTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(_p.Session, Is.EqualTo(new AgOpenWeb.Services.Fields.SessionWorkTotals(70, 1600, 1600)),
+            Assert.That((_p.Session.WorkSeconds, _p.Session.PaintedSqM), Is.EqualTo((70.0, 1600.0)),
                 "both jobs' work since the app opened, not what the other job had kept");
             Assert.That(other.WorkSeconds, Is.EqualTo(910).Within(1e-9), "each job keeps its own");
             Assert.That(_job.WorkSeconds, Is.EqualTo(60).Within(1e-9));
@@ -312,11 +312,40 @@ public class FieldProgressTests
         _painted = 0;
         _p.AppliedAreaDeleted();
         _p.SampleJobPace(31);
-        Assert.That(_p.Session, Is.EqualTo(new AgOpenWeb.Services.Fields.SessionWorkTotals(30, 600, 600)),
+        Assert.That((_p.Session.WorkSeconds, _p.Session.PaintedSqM), Is.EqualTo((30.0, 600.0)),
             "the work was done this session: the job starts again, the session's count does not go down");
 
         for (int s = 32; s <= 41; s++) { _painted += 20; _p.SampleJobPace(s); }
-        Assert.That(_p.Session, Is.EqualTo(new AgOpenWeb.Services.Fields.SessionWorkTotals(40, 800, 800)), "and goes on");
+        Assert.That((_p.Session.WorkSeconds, _p.Session.PaintedSqM), Is.EqualTo((40.0, 800.0)), "and goes on");
+        _p.Close();
+    }
+
+    [Test]
+    public void The_sessions_ground_is_kept_within_each_jobs_own_strips()
+    {
+        // Sourcery on fork #671: kept within the strips summed over the session, one job's overlap (strips over ground
+        // already painted) let another job's edge cells, counted a little before their strips, past the limit.
+        _vm.State.Vehicle.Easting = 100; _vm.State.Vehicle.Northing = 100;
+        _vm.State.Vehicle.Speed = 8 / 3.6;
+        _worked = 0;
+        _p.Open();
+        _p.SampleJobPace(0);
+        for (int s = 1; s <= 10; s++) { _painted += 21; _worked += 20; _p.SampleJobPace(s); } // edge cells ahead
+        Assert.That(_p.Session.PaintedSqM, Is.EqualTo(200).Within(1e-9), "the first job's, within its strips");
+        _p.Close();
+
+        var other = new Job { TaskName = "Sow" };
+        _b.JobService.ActiveJob.Returns(other);
+        _painted = 0; _worked = 0;
+        _p.Open();
+        _p.SampleJobPace(100);
+        for (int s = 101; s <= 110; s++) { _painted += 10; _worked += 20; _p.SampleJobPace(s); } // half overlap
+        Assert.Multiple(() =>
+        {
+            Assert.That(_p.Session.PaintedSqM, Is.EqualTo(300).Within(1e-9),
+                "200 and 100, each job within its own strips (summed first it read 310)");
+            Assert.That(_p.Session.WorkSeconds, Is.EqualTo(20).Within(1e-9));
+        });
         _p.Close();
     }
 

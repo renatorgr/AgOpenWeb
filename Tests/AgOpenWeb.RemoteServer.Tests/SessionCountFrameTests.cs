@@ -119,7 +119,7 @@ public class SessionCountFrameTests
                 "the job's name goes on the next line rather than widening the card");
         });
 
-        Assert.That(RunLeftPct(look: true), Is.EqualTo("100|62|10|9.9|0.4|"), "whole per cent, one decimal under 10 %");
+        Assert.That(RunLeftPct(look: true), Is.EqualTo("100|62|10|9.9|0.4|"), "whole per cent, one decimal while it reads under 10 (9.96 reads 10, not 10.0)");
         Assert.That(RunLeftPct(look: false), Is.EqualTo("100.0|61.9|10.0|9.9|0.4|"), "off: one decimal, as before");
     }
 

@@ -836,7 +836,7 @@ area panel had a `min-width` of 230 px whatever they held, so at every UI size t
 (`min-width: 160px`, what the two buttons need side by side, in the card's own pixels, so it follows the UI size with the
 words), their rows 10 px apart across, the title asks no width (`#fc-name` in two spans, the field's and the job's name,
 `replaceChildren` and `textContent`; the job's goes on the next line when both do not fit, each cut with … when longer than
-the card) and Remaining reads whole per cent (`fmtLeftPct`, one decimal under 10 %): 204, 234, 264 and 305 px.
+the card) and Remaining reads whole per cent (`fmtLeftPct`, one decimal while it reads under 10: from 9.95 % it reads 10): 204, 234, 264 and 305 px.
 
 **The field card's Session row** (the trip block's first row, a fork row with Work time; the tester asked for a count of
 the area and the time worked that starts again each time the app is opened, 12 Dec 2026): "0.29 ha in 0:12", the ground
@@ -848,8 +848,13 @@ loading; `JobPace.StepWorkSeconds`: Work time's seconds), and the area is kept w
 implement's edge counts before its strip: with no overlap the cells alone read some 3 % over), so for a job worked since
 the app opened it reads as Actual and Work time; a sample after another job or a field opened is that job's first and adds nothing, and a step down (the
 applied area deleted) takes nothing away. Kept nowhere: a new backend starts it from nothing, a field closing does not.
-It ends the Status frame's tail (`FieldDataDto.SessionPaintedSqM`, `SessionWorkSeconds`; NaN with no field). Tests:
-`JobPaceTests`, `FieldProgressTests` (`The_session_counts_...`, `The_applied_area_deleted_leaves_the_session_...`),
+It ends the Status frame's tail (`FieldDataDto.SessionPaintedSqM`, `SessionWorkSeconds`; NaN with no field). After
+Sourcery's review of fork #671 (12 Dec 2026): the area is kept within the strips job by job (`SessionWorkTotals.NextJob`,
+at each start of the job's pace: another job or field, a field closing, the applied area deleted), as one job's overlap let
+another job's edge cells past the limit when summed over the session; and the strips' total is read and written whole
+(`CoverageMapService.TotalWorkedArea`, `Volatile`: the host loop samples it while the cycle thread paints, and a double is
+not read in one piece on a 32-bit Android device). Tests: `JobPaceTests`, `FieldProgressTests` (`The_session_counts_...`,
+`The_applied_area_deleted_leaves_the_session_...`, `The_sessions_ground_is_kept_within_each_jobs_own_strips`),
 `SessionCountFrameTests` (RemoteServer: the frame, `transport.js` in node, the row and the card's width rules).
 
 ### Host ↔ client commands
