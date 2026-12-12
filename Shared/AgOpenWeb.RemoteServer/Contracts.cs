@@ -474,13 +474,15 @@ public record DataStreamDto(string Name, int Finding, bool Faulty, double RateHz
 /// fork only). The area selected on the map: its ground inside the field and still to paint, m², and the
 /// time to paint it, s; NaN with no selection (fork only). The job's work time (the tractor moving on or near
 /// the field) and its time with a section on, s; NaN with no job (<c>JobPace</c>; fork only): on the wire these
-/// two end the Status frame's tail, not the field data block.</summary>
+/// two end the Status frame's tail, not the field data block. The ground painted (m²) and the work (s) since
+/// AgOpenWeb was opened, over every field and job (<c>SessionWorkTotals</c>; fork only): the tail's last two.</summary>
 public record FieldDataDto(double BoundaryAreaSqM, double ActualAreaSqM, double TripAreaSqM, double TripDistanceM,
     double WorkRateHaPerHour = 0, double PaintedInsideSqM = double.NaN, double UnpaintedSqM = double.NaN,
     double PaceHaPerHour = double.NaN, double TimeLeftSeconds = double.NaN,
     double SelectionInsideSqM = double.NaN, double SelectionUnpaintedSqM = double.NaN,
     double SelectionTimeLeftSeconds = double.NaN, double WorkSeconds = double.NaN,
-    double SectionsOnSeconds = double.NaN);
+    double SectionsOnSeconds = double.NaN, double SessionPaintedSqM = double.NaN,
+    double SessionWorkSeconds = double.NaN);
 
 /// <summary>The ISOBUS task controller's heartbeat (PGN 240): whether section control is
 /// enabled on the implement, the implement's section count (0 = no implement), how many

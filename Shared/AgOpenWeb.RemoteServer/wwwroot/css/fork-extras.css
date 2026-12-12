@@ -45,7 +45,18 @@ body.fc-see :is(#sb-fieldcard, #area-panel) button { background: var(--panel); }
 body.fc-see .fc-covered { visibility: hidden; }
 body:not(.fx-off-fieldCardLook) :is(#sb-fieldcard, #area-panel) { padding: 7px 10px; }
 body:not(.fx-off-fieldCardLook) :is(#sb-fieldcard, #area-panel) .gc-rule { margin: 3px 0; }
-body:not(.fx-off-fieldCardLook) :is(#sb-fieldcard, #area-panel) .gc-row { padding: 0; }
+body:not(.fx-off-fieldCardLook) :is(#sb-fieldcard, #area-panel) .gc-row { padding: 0; gap: 10px; }
+/* As wide as its widest row at every UI size, not 230 px whatever it holds (a tester: "the card is wide for the text in
+   it", 12 Dec 2026); never under what the two buttons need side by side, Unpainted in an area on two lines. The width is
+   in the card's own pixels, so it follows the UI size with the words. The title asks no width either: the field's name,
+   then the job's, which goes on the next line when both do not fit, each cut with … when longer than the card. */
+body:not(.fx-off-fieldCardLook) :is(#sb-fieldcard, #area-panel) { min-width: 160px; }
+body:not(.fx-off-fieldCardLook) #fc-name { display: flex; flex-wrap: wrap; column-gap: 7px; width: 0; min-width: 100%;
+  max-width: none; white-space: normal; }
+body:not(.fx-off-fieldCardLook) #fc-name > span { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+body:not(.fx-off-fieldCardLook) #fc-name .fc-job { font-weight: 500; }
+body:not(.fx-off-fieldCardLook) #fc-name .fc-job::before { content: none; }
 /* The two buttons: laid out as the card's own children with the extra off (official's: one under the other, and the
    card as wide as the two side by side would be). With it on, side by side: Reset trip as wide as its words, the other
    the rest of the row, on two lines when it must; the row asks no width of the card (width 0, min-width 100 %), so
@@ -56,7 +67,8 @@ body:not(.fx-off-fieldCardLook) :is(#fc-reset, #fc-area) { width: auto; margin-t
 body:not(.fx-off-fieldCardLook) #fc-reset { flex: 1 0 auto; }
 body:not(.fx-off-fieldCardLook) #fc-area { flex: 999 1 0; min-width: 0; }
 
-/* Ground left and time left: the Pace, Work time and Sections on rows are the fork's, Actual remaining the official app's. */
+/* Ground left and time left: the Pace, Work time, Sections on and Session rows are the fork's, Actual remaining the
+   official app's. */
 body.fx-off-fieldLeft #sb-fieldcard .fx-fork-row,
 body:not(.fx-off-fieldLeft) #sb-fieldcard .fx-official-row { display: none; }
 

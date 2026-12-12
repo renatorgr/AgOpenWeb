@@ -52,7 +52,7 @@ public class LineTuneFrameTests
     /// roll zero by turning round (u8, f32, f32) and its card's live checks, turn and spot (u8, f32, f32, f32), then where
     /// its sections are placed (u8, f32), then Smart WAS's share with a section on and samples left out, not straight
     /// and for the fix (f32, i32, i32).</summary>
-    private const int AfterBoth = 16 + 9 + 13 + 5 + 12 + SteerTrimFrameTests.TailBytes;
+    private const int AfterBoth = 16 + 9 + 13 + 5 + 12 + SteerTrimFrameTests.ToEnd;
 
     /// <summary>The tail's first byte: "both ways compared".</summary>
     private static int BothAt(byte[] frame) => frame.Length - 1 - AfterBoth;

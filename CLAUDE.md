@@ -325,7 +325,8 @@ fork's stop, its detector and this order. The tail so far: "both ways compared" 
 with a section on (f64 each), then the implement's roll zero by turning round (u8, f32, f32) and its card's live checks, turn
 and spot (u8, f32, f32, f32), then where a trailed implement's sections are placed (u8, f32), then Smart WAS's share with a
 section on and its samples left out, not straight and for the GPS fix (f32, i32, i32), then the implement's own steer angle in
-work (u8, i32, f32, f32, i32, u8, f32: *Each implement's own steer angle in work*, below). **The Config frame has a tail too**
+work (u8, i32, f32, f32, i32, u8, f32: *Each implement's own steer angle in work*, below), then the ground painted and the
+work time since the app was opened (f64, f64: *The field card's Session row*, below). **The Config frame has a tail too**
 (5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
@@ -829,6 +830,27 @@ new rows where it was 404 × 530. What a see-through card still covers (the roll
 (`js/skia-setup.js`, from `placeCorner`) marks it `fc-covered` and `body.fc-see .fc-covered` hides it until the card
 is closed, as a solid card hid it. Fork Extras › *Field card see-through and compact* (`fieldCardLook`, the page only) off: solid and spaced
 as official, the setting hidden (`data-fx`) and kept.
+**As wide as its rows** (the same extra; the tester, 12 Dec 2026: "the card is wide for the text in it"): the card and the
+area panel had a `min-width` of 230 px whatever they held, so at every UI size there was room left beside the numbers
+(1368 × 840: 252, 290, 327 and 377 px at 100, 115, 130 and 150 %). With the extra on they are as wide as their widest row
+(`min-width: 160px`, what the two buttons need side by side, in the card's own pixels, so it follows the UI size with the
+words), their rows 10 px apart across, the title asks no width (`#fc-name` in two spans, the field's and the job's name,
+`replaceChildren` and `textContent`; the job's goes on the next line when both do not fit, each cut with … when longer than
+the card) and Remaining reads whole per cent (`fmtLeftPct`, one decimal under 10 %): 204, 234, 264 and 305 px.
+
+**The field card's Session row** (the trip block's first row, a fork row with Work time; the tester asked for a count of
+the area and the time worked that starts again each time the app is opened, 12 Dec 2026): "0.29 ha in 0:12", the ground
+painted for the first time and the work time since AgOpenWeb was opened, over every field and job
+(`FieldProgressService.Session`, `SessionWorkTotals`: one object put in place whole). Each 1 s sample of the job's pace
+adds what it added to the job (`JobPace.StepNewSqM`: the ground Actual grew by, working or not, no gap, no coverage
+loading; `JobPace.StepWorkSeconds`: Work time's seconds), and the area is kept within what the strips added
+(`JobPace.StepWorkedSqM`, `SessionWorkTotals.PaintedSqM`), as the card keeps Actual within Worked (a cell on the
+implement's edge counts before its strip: with no overlap the cells alone read some 3 % over), so for a job worked since
+the app opened it reads as Actual and Work time; a sample after another job or a field opened is that job's first and adds nothing, and a step down (the
+applied area deleted) takes nothing away. Kept nowhere: a new backend starts it from nothing, a field closing does not.
+It ends the Status frame's tail (`FieldDataDto.SessionPaintedSqM`, `SessionWorkSeconds`; NaN with no field). Tests:
+`JobPaceTests`, `FieldProgressTests` (`The_session_counts_...`, `The_applied_area_deleted_leaves_the_session_...`),
+`SessionCountFrameTests` (RemoteServer: the frame, `transport.js` in node, the row and the card's width rules).
 
 ### Host ↔ client commands
 The client sends `id|arg` strings (`transport.send('track.select|0')`). `RemoteServerWiring`

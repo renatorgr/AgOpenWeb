@@ -1150,6 +1150,10 @@ public static class WireCodec
         w.Write(st?.Settling ?? 0);
         w.Write((byte)(st?.WorkNow ?? 0));
         w.Write((float)(st?.AppliedDeg ?? 0));
+        // f64, f64: the ground painted and the work since AgOpenWeb was opened, m² and seconds, over every field and job
+        // (the field card's Session area and Session work time; NaN with no field open).
+        w.Write(fd?.SessionPaintedSqM ?? double.NaN);
+        w.Write(fd?.SessionWorkSeconds ?? double.NaN);
         return ms.ToArray();
     }
 
