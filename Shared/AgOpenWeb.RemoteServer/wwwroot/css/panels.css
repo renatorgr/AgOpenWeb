@@ -137,7 +137,9 @@
 .as-tabrow { display: flex; gap: 6px; margin-bottom: 12px; }
 .as-tabrow .cfg-tab { width: 58px; height: 52px; margin: 0; padding: 0; border: 1px solid var(--border);
   border-radius: 8px; background: rgba(var(--ov),0.04); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.as-tabrow .cfg-tab img { width: 38px; height: 38px; object-fit: contain; }
+/* The 72 x 48 pictures (wheel, wheel and gear, gauge) are cropped to the square at their height, as the boundary
+   menu's wheel: fitted whole, each drawing was some 20 px tall beside the bars' 38 px icons. Every drawing is inside the crop. */
+.as-tabrow .cfg-tab img { width: 38px; height: 38px; object-fit: cover; }
 .as-tabrow .cfg-tab.active { border-color: #4A90D9; background: var(--sel); }
 .as-content .cfg-body { display: block; }
 .as-content .cfg-body[hidden] { display: none; }
@@ -445,6 +447,9 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
 .wz-h1 { color: var(--text); font: 700 22px system-ui, sans-serif; margin-bottom: 8px; }
 .wz-desc { color: var(--text-2); font: 400 14px system-ui, sans-serif; line-height: 1.5; margin-bottom: 18px; white-space: pre-line; }
 .wz-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 200px; }
+/* The motor test's and the maximum angle's Start under the live angle at the same place whatever the text below it:
+   centred in the column, a step with less text below had its button lower. */
+.wz-center.wz-testcol { justify-content: flex-start; }
 /* Selection cards (hardware / vehicle type). */
 .wz-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px auto; max-width: 900px; }
 .wz-card { border: 2px solid var(--border); border-radius: 12px; background: rgba(var(--ov),0.03); padding: 18px;
