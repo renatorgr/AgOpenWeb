@@ -504,6 +504,18 @@ public class TurnSearchTests
     }
 
     [Test]
+    public void A_turn_within_Max_Turn_Length_found_without_the_limit_is_made()
+    {
+        // The limit stops some of the looking and the budget runs out; asked again with no limit, the search
+        // finds a turn of 63 m, shorter than the 65 m allowed. "The turn would be 63 m long; Max Turn Length is
+        // 65 m" was the answer.
+        var asked = Ask(TwoSquares(neck: 12, maxTurn: 65), new StretchId(1, 0), Along.WithTrack, new StretchId(2, 1), Along.WithTrack);
+        Assert.That(asked.Answer.Path, Is.Not.Null, asked.Answer.Refusal?.Sentence());
+        Assert.That(asked.Answer.Length, Is.LessThanOrEqualTo(65));
+        Assert.That(asked.Verdict!.Clean, Is.True, asked.Verdict.ToString());
+    }
+
+    [Test]
     public void On_Olival_a_lower_Max_Turn_Length_gives_the_turn_begun_early()
     {
         // The 117 m turn works pass 3 to its end. With Max Turn Length at 100 m that turn is not made, and the one
