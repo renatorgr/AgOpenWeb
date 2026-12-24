@@ -56,13 +56,14 @@ public class SwitchOffWithAppPageTests
         var window = File.ReadAllText(Path.Combine(launcher, "WebViewLauncher.cs"));
         var entry = File.ReadAllText(Path.Combine(launcher, "LauncherEntry.cs"));
         int stopped = entry.IndexOf("stop.Wait(", StringComparison.Ordinal);
-        int off = entry.IndexOf("SwitchOffWithApp.SwitchOff(", StringComparison.Ordinal);
+        int off = entry.IndexOf("SwitchOffWithApp.Finish(stopped, stopped && backend.WorkSaved, SwitchOffWithApp.Run)", StringComparison.Ordinal);
         Assert.Multiple(() =>
         {
             Assert.That(window, Does.Contain("offerSwitchOff: OperatingSystem.IsWindows() && SwitchOffWithApp.IsOn("));
             Assert.That(window, Does.Contain("(message is \"switchoff|state\" or \"switchoff|1\" or \"switchoff|0\") && OperatingSystem.IsWindows()"));
             Assert.That(stopped, Is.GreaterThan(0));
-            Assert.That(off, Is.GreaterThan(stopped), "the app's save comes first");
+            Assert.That(off, Is.GreaterThan(stopped), "the app's save comes first, and what it gave decides");
+            Assert.That(entry, Does.Not.Contain("SwitchOffWithApp.SwitchOff("), "no other way to it");
             Assert.That(entry, Does.Contain("PhotinoDialogResult.Yes => ExitAnswer.ExitAndSwitchOff,"));
             Assert.That(entry, Does.Contain("_ => ExitAnswer.Stay,"), "the box closed any other way switches nothing off");
         });

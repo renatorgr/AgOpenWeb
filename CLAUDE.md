@@ -2407,12 +2407,15 @@ switched on. On, the box shown on closing (`LauncherEntry.AskExit`) has three an
 computer off, No only closes it, Cancel stays; off, it is official's, whose Yes only closes, so nobody used to that box
 switches a computer off by habit. The backend is stopped first, everything saved, waited for 30 s at most (5 s without),
 then Windows' own `shutdown /s /t 0` (`SwitchOffWithApp`, `Shared/AgOpenWeb.Services`): never `/f` nor a wait, which means
-`/f`, so another program with work not saved can still hold it back; refused, a box says the computer is still on. The
+`/f`, so another program with work not saved can still hold it back; refused, a box says the computer is still on.
+**Never over work not saved** (`SwitchOffWithApp.Finish`; AgOpenGPS asks "Continue shutdown anyway?"): with the save of
+the open field or of the settings failed (`BackendHost.WorkSaved`), or the stop not done in its 30 s, the computer stays
+on and the box says to open AgOpenWeb again and check the field. The
 choice is this computer's own, a file in the data folder (`switch-off-with-app`) as the window's place is, no setting of
 the host's: the page asks the app's window over its message channel (`switchoff|state`, `|1`, `|0`) and only it on Windows
 answers, so a browser, another device, macOS and Linux do not show it; the supervisor page (`--console`) does not offer it.
 Android lets no ordinary app switch a tablet off. No Fork Extras switch (off by definition, and its 32 bits are used).
-Official develop has nothing of it. Tests: `SwitchOffWithAppTests` (the choice, the command), `SwitchOffWithAppPageTests`
+Official develop has nothing of it. Tests: `SwitchOffWithAppTests` (the choice, the command, not saved), `SwitchOffWithAppPageTests`
 (RemoteServer: the page in node, the launcher's source). Not tried on a Windows computer yet.
 
 **A steering wheel on the AutoSteer Configuration button** (19 Dec 2026; fork only): `icons/AutoSteerConf.png`, the left

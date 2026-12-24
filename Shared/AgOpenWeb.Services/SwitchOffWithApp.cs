@@ -85,6 +85,20 @@ public static class SwitchOffWithApp
         return start;
     }
 
+    /// <summary>The end of a close the operator asked to switch the computer off with: switched off only once AgOpenWeb has
+    /// stopped (<paramref name="stopped"/>) and saved its work (<paramref name="saved"/>). Null when Windows took it,
+    /// else what the operator reads: the computer stays on.</summary>
+    public static string? Finish(bool stopped, bool saved, Func<ProcessStartInfo, int?> run)
+    {
+        if (!stopped) return "AgOpenWeb was still saving after 30 seconds, so this computer was not switched off. " + CheckTheField;
+        if (!saved) return "AgOpenWeb could not save the open field or its settings, so this computer was not switched off. " + CheckTheField;
+        return SwitchOff(run) is { } why
+            ? $"AgOpenWeb is closed, but this computer could not be switched off: {why} Switch it off yourself."
+            : null;
+    }
+
+    private const string CheckTheField = "Open AgOpenWeb again and check the field before you switch it off.";
+
     /// <summary>Switches the computer off. Null when Windows took it, else why not, in words for the operator.</summary>
     public static string? SwitchOff(Func<ProcessStartInfo, int?> run)
     {

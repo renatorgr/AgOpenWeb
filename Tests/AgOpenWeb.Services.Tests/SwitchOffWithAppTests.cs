@@ -82,6 +82,22 @@ public class SwitchOffWithAppTests
     }
 
     [Test]
+    public void Never_switched_off_over_work_not_saved()
+    {
+        int asked = 0;
+        int? Run(ProcessStartInfo _) { asked++; return 0; }
+        Assert.Multiple(() =>
+        {
+            Assert.That(SwitchOffWithApp.Finish(stopped: true, saved: false, Run), Does.Contain("could not save the open field"));
+            Assert.That(SwitchOffWithApp.Finish(stopped: false, saved: false, Run), Does.Contain("still saving"));
+            Assert.That(asked, Is.Zero, "Windows is not asked");
+            Assert.That(SwitchOffWithApp.Finish(stopped: true, saved: true, Run), Is.Null);
+            Assert.That(asked, Is.EqualTo(1), "stopped and saved: switched off");
+            Assert.That(SwitchOffWithApp.Finish(true, true, _ => 5), Does.Contain("Switch it off yourself"));
+        });
+    }
+
+    [Test]
     public void The_question_says_what_each_button_does()
     {
         var lines = SwitchOffWithApp.Question.Split('\n');

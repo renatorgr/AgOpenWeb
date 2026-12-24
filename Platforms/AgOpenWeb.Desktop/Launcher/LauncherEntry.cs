@@ -88,13 +88,14 @@ internal static class LauncherEntry
         {
             try { await backend.StopAsync(); } catch (Exception ex) { Console.WriteLine($"[launcher] backend stop failed: {ex.Message}"); }
         });
-        // With the computer switched off next, a slow disk gets longer: what is not saved by then is lost.
+        // With the computer switched off next, a slow disk gets longer.
         int seconds = answer == ExitAnswer.ExitAndSwitchOff ? 30 : 5;
-        if (!stop.Wait(TimeSpan.FromSeconds(seconds)))
-            Console.WriteLine($"[launcher] backend still stopping after {seconds} s; closing anyway");
-        if (answer == ExitAnswer.ExitAndSwitchOff && SwitchOffWithApp.SwitchOff(SwitchOffWithApp.Run) is { } why)
-            window.ShowMessage("The computer is still on", $"AgOpenWeb is closed, but this computer could not be switched off: {why} Switch it off yourself.",
-                PhotinoDialogButtons.Ok, PhotinoDialogIcon.Warning);
+        bool stopped = stop.Wait(TimeSpan.FromSeconds(seconds));
+        if (!stopped) Console.WriteLine($"[launcher] backend still stopping after {seconds} s; closing anyway");
+        // Never switched off over work not saved: the box says so and the computer stays on.
+        if (answer == ExitAnswer.ExitAndSwitchOff &&
+            SwitchOffWithApp.Finish(stopped, stopped && backend.WorkSaved, SwitchOffWithApp.Run) is { } stillOn)
+            window.ShowMessage("The computer is still on", stillOn, PhotinoDialogButtons.Ok, PhotinoDialogIcon.Warning);
         return false; // now let it close
     }
 
