@@ -74,7 +74,8 @@ internal static class LauncherEntry
     /// letting the window go. The stop is waited for here rather than cancelling the close and
     /// closing again afterwards: on macOS the window closes (and the app quits) even when the
     /// handler cancels, which cut the stop short and left the VT stack's native thread running
-    /// as the process exited. The stop runs off the UI thread; a stuck one gets 5 s.</summary>
+    /// as the process exited. The stop runs off the UI thread; a stuck one gets 5 s. The app's own
+    /// window on Windows closes by <see cref="LauncherExit"/> instead (fork only).</summary>
     public static bool StopThenClose(PhotinoWindow window, BackendHost? backend, ref bool closing)
     {
         if (backend is not { IsRunning: true } || closing) return false; // let it close

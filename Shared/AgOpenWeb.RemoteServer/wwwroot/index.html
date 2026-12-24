@@ -1941,6 +1941,16 @@
       </div>
       <div id="as-start-hint" class="sa-hint"></div>
     </div>
+    <!-- The Windows app's own window only, on a computer with a battery (fork only): switched off once the tractor's power
+         is gone, as AgOpenGPS's setting. This computer's own choice, kept by the app's window, so a browser on another
+         device does not show it (PowerGone, js/exit-box.js). -->
+    <div id="as-power" hidden>
+      <div class="cfg-label" style="margin-top:10px">This Computer</div>
+      <div class="sa-grid">
+        <button id="as-power-btn" class="sa-tgl">Switch Off When the Power Goes</button>
+      </div>
+      <div class="sa-hint">When the charger loses its power, AgOpenWeb counts down 60 s on the screen, saves, closes and switches this computer off. Keep It On stops the count. It never starts with AutoSteer on or the tractor moving.</div>
+    </div>
     <div class="cfg-label" style="margin-top:10px">App Directories</div>
     <div id="as-dirs" class="as-dirs"></div>
   </div>
@@ -2421,6 +2431,36 @@
       <div id="hp-wait" hidden></div>
     </div>
   </div>
+  <!-- The app's own window closing on Windows (fork only, js/exit-box.js; WindowExit has the steps). Its steps lie over
+       each other in one card, their buttons in the same three places from the bottom: asked once more, Switch Off is
+       not where it was pressed the first time, Back is. -->
+  <div id="exitbox" hidden>
+    <div class="xb-card">
+      <div class="xb-step" data-step="ask">
+        <div class="xb-title">Exit AgOpenWeb?</div>
+        <div class="xb-msg">Guidance stops, and other devices lose the web view.</div>
+        <button class="xb-btn" data-send="exit|close"><b>Exit</b><span>The computer stays on</span></button>
+        <button class="xb-btn" data-send="exit|canoff"><b>Switch Off the Computer</b><span id="xb-off">AgOpenWeb saves and closes first</span></button>
+        <button class="xb-btn xb-quiet" data-send="exit|cancel"><b>Cancel</b></button>
+      </div>
+      <div class="xb-step" data-step="sure">
+        <div class="xb-title">Switch off the computer?</div>
+        <div class="xb-msg">AgOpenWeb saves the field and closes. Then Windows switches this computer off.</div>
+        <button class="xb-btn xb-quiet" data-send="exit|back"><b>Back</b></button>
+        <button class="xb-btn xb-off" data-send="exit|off"><b>Switch Off</b></button>
+      </div>
+      <div class="xb-step" data-step="power">
+        <div class="xb-title">The power is gone</div>
+        <div id="xb-left"></div>
+        <div class="xb-msg">When the count ends, AgOpenWeb saves the field, closes and switches this computer off.</div>
+        <button class="xb-btn xb-keep" data-send="exit|keep"><b>Keep It On</b></button>
+      </div>
+      <div class="xb-step" data-step="saving">
+        <div class="xb-title">Saving and closing…</div>
+        <div class="xb-msg" id="xb-saving"></div>
+      </div>
+    </div>
+  </div>
   <!-- Hand Tests (fork only, js/hand-tests.js): one window over the map. Opened from the app menu, it lists the
        tester's pack of tests still to do; a test started takes the list's place, step by step, until it ends. It
        stays when the map is tapped or a menu is opened (a step may need one) and folds to its top line when it is
@@ -2706,6 +2746,7 @@
   <script src="/js/network.js"></script>
   <script src="/js/fields.js"></script>
   <script src="/js/app-menu.js"></script>
+  <script src="/js/exit-box.js"></script>
   <script src="/js/update-check.js"></script>
   <script src="/js/hand-tests.js"></script>
   <script src="/js/fork-extras.js"></script>

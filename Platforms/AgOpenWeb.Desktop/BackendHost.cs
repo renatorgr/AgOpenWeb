@@ -8,6 +8,7 @@ using AgOpenWeb.Desktop.DependencyInjection;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
 using AgOpenWeb.Services;
+using AgOpenWeb.Services.Exit;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +40,16 @@ internal sealed class BackendHost
 
     /// <summary>True once <see cref="StartAsync"/> has completed and before <see cref="StopAsync"/>.</summary>
     public bool IsRunning { get; private set; }
+
+    /// <summary>Whether the last stop saved the open field and the app's settings (fork only): false until it has. Read
+    /// once the stop is done: the computer is not switched off over work not saved.</summary>
+    public bool WorkSaved { get; private set; }
+
+    private Func<SwitchOffHold>? _switchOffHold;
+
+    /// <summary>What holds back switching the computer off now (fork only): AutoSteer on, or the tractor moving. Read on
+    /// the launcher window's thread, from the pipeline's own answer and the state's last values.</summary>
+    public SwitchOffHold SwitchOffHold => _switchOffHold?.Invoke() ?? SwitchOffHold.None;
 
     /// <summary>The embedded server (status readouts: <c>Port</c>, <c>ClientCount</c>). Null until started.</summary>
     public AgOpenWeb.RemoteServer.RemoteServerHost? Server => _remoteServer;
@@ -114,8 +125,10 @@ internal sealed class BackendHost
             Step("VT stack stop", () => virtualTerminal?.Dispose());
             // The open field first, as a close would save it (coverage to its job; worked with
             // no job, to a new one), while the host loop is still running.
-            Step("save profiles + field", () => backend.ViewModel.SaveOpenFieldForExit(TimeSpan.FromSeconds(10)));
-            Step("save config", configService.SaveAppSettings);
+            bool field = false, settings = false;
+            Step("save profiles + field", () => field = backend.ViewModel.SaveOpenFieldForExit(TimeSpan.FromSeconds(10)));
+            Step("save config", () => settings = configService.TrySaveAppSettings());
+            WorkSaved = field && settings;
             Step("save state", () => persistentState.Save());
             Step("web server stop", () => remoteServer.StopAsync().GetAwaiter().GetResult());
             Console.WriteLine("[backend] stopped.");
@@ -126,6 +139,11 @@ internal sealed class BackendHost
         _hostLoop = hostLoop;
         _host = host;
         _remoteServer = remoteServer;
+        WorkSaved = false; // until the next stop has saved it
+        var pipeline = sp.GetRequiredService<IGpsPipelineService>();
+        var state = sp.GetRequiredService<ApplicationState>();
+        _switchOffHold = () => SwitchOffComputer.HoldFor(
+            pipeline.IsAutoSteerEngaged, state.Connections.IsGpsDataOk, state.Vehicle.Speed);
         IsRunning = true;
     }
 
@@ -147,6 +165,7 @@ internal sealed class BackendHost
         _host = null;
         _hostLoop = null;
         _remoteServer = null;
+        _switchOffHold = null;
         IsRunning = false;
     }
 }

@@ -327,3 +327,28 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 #as-start-hint { font-size: 12px; margin-top: 4px; }
 #as-start-hint.warn { color: #f59e0b; }
 [data-theme="day"] #as-start-hint.warn { color: #b45309; }
+
+/* The app's own window closing on Windows (js/exit-box.js): over everything on the page, the on-screen keyboard too.
+   The steps lie over each other in the card, each its whole height, so a longer text moves no button. */
+#exitbox { position: fixed; inset: 0; z-index: 100; display: flex; padding: 12px; overflow: auto;
+  background: rgba(0,0,0,0.55); touch-action: manipulation; user-select: none; }
+#exitbox[hidden] { display: none; }
+.xb-card { display: grid; margin: auto; width: min(420px, 100%); box-sizing: border-box; padding: 20px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+.xb-step { grid-area: 1 / 1; display: flex; flex-direction: column; visibility: hidden; }
+.xb-step.on { visibility: visible; }
+.xb-title { color: var(--text); font: 700 20px system-ui, sans-serif; text-align: center; margin-bottom: 8px; }
+.xb-msg { color: var(--text-2); font: 500 15px/1.4 system-ui, sans-serif; text-align: center; margin-bottom: auto; }
+.xb-btn { flex: none; min-height: 64px; margin-top: 14px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+  background: rgba(var(--ov), 0.10); color: var(--text); font: 500 13px system-ui, sans-serif; }
+.xb-btn b { font: 700 17px system-ui, sans-serif; }
+.xb-btn span { color: var(--text-2); }
+.xb-btn span.warn { color: #f59e0b; font-weight: 700; }
+[data-theme="day"] .xb-btn span.warn { color: #b45309; }
+.xb-btn.down { filter: brightness(0.85); }
+.xb-btn.xb-quiet { background: transparent; }
+.xb-btn.xb-off { background: #b3261e; border-color: #b3261e; color: #fff; }
+.xb-btn.xb-keep { min-height: 96px; background: #1f6fb2; border-color: #1f6fb2; color: #fff; }
+.xb-btn.xb-keep b { font-size: 22px; }
+#xb-left { color: var(--text); font: 800 64px/1.1 system-ui, sans-serif; text-align: center; font-variant-numeric: tabular-nums; }

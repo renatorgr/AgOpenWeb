@@ -105,6 +105,15 @@ public sealed class DesktopBatteryService : IBatteryService, IDisposable
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetSystemPowerStatus(out SYSTEM_POWER_STATUS status);
 
+    /// <summary>Whether this Windows computer is on its charger now (fork only: <c>LauncherExit</c> looks every second,
+    /// this service every 15 s). Null with no battery, or when Windows does not say.</summary>
+    public static bool? OnPower()
+    {
+        if (!OperatingSystem.IsWindows() || !GetSystemPowerStatus(out var s)) return null;
+        if ((s.BatteryFlag & 128) != 0) return null; // also set in 255, "unknown"
+        return s.ACLineStatus switch { 0 => false, 1 => true, _ => null };
+    }
+
     private static BatteryStatus ReadWindows()
     {
         if (!GetSystemPowerStatus(out var s)) return BatteryStatus.Unavailable;

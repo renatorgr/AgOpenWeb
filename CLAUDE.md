@@ -2400,6 +2400,39 @@ internal one for as long as the process lived, empty, so no fields and the defau
 (`WaitForDataFolderAsync`, 60 s) before it builds the host, whoever started it; not there by then, the window says so and
 the next start tries again. How long the tablet takes was not measured.
 
+**The app's own box on closing, and the computer switched off** (24 Dec 2026; fork only, the Windows app window; the same
+installer: "Could the tablet be powered off by shutting AOW down just like AOG", whose exit window has Exit, Shutdown and
+Cancel, `FormSaveOrNot`; Renato: safe, and no accidents). Closing the window (its X, Alt+F4, the taskbar) opens the page's
+box (`#exitbox`, `js/exit-box.js`, `css/fork-extras.css`): *Exit* (the computer stays on), *Switch Off the Computer*, *Cancel*;
+nothing to switch on first. **Two answers to switch off**: the second step asks again, with *Back* where the first press
+was and *Switch Off*, red, where Cancel was, so a double tap never gets through; a step takes no press in its first 0.7 s, a
+press counts only pressed and let go on the same button, the keyboard only cancels (Escape), and the window's X pressed
+again asks again, never answers. Refused with AutoSteer on, or the tractor moving over 1 km/h with its GPS heard (the
+simulator counts), looked at on both steps (`SwitchOffComputer.HoldFor`, `BackendHost.SwitchOffHold`), said on the button.
+AgOpenGPS counts 5 or 6 s and goes on by itself, its touch of the X the answer; here nothing is ever chosen by waiting.
+The rules are `WindowExit` (`Shared/AgOpenWeb.Services/Exit`, no window in it, so tested; the launcher window's thread),
+its window `LauncherExit` (Desktop: `IExitWindow`), its messages the window's own channel (`exit|ask`, `|confirm`, `|blocked`,
+`|power|n`, `|saving`, `|gone` to the page; `exit|shown`, `|close`, `|canoff`, `|off`, `|back`, `|cancel`, `|keep` from it), never the web
+server's: a browser and another device have no box and can't close or switch off anything. A page that does not say it
+shows the box within 1.5 s (hung, not loaded) gets the official Yes / No box, as do macOS, Linux and `--console`.
+**Never over work not saved** (`SwitchOffComputer.Finish`; AgOpenGPS asks "Continue shutdown anyway?"): the backend stops
+first, waited for 30 s at most (5 s without switching off); with the save of the open field or of the settings failed
+(`BackendHost.WorkSaved`), or the stop not done by then, the computer stays on and a box says to open AgOpenWeb again and
+check the field. Then Windows' own `shutdown /s /t 0`: never `/f` nor a wait, which means `/f`, so another program with work
+not saved can still hold it back; refused, a box says the computer is still on.
+**Switched off when the tractor's power goes** (`PowerGone`; App Settings › This Computer › *Switch Off When the Power Goes*,
+`#as-power`, off until switched on, shown only on Windows with a battery, `DesktopBatteryService.OnPower`; AgOpenGPS's
+`setDisplay_isShutdownWhenNoPower` closes as the charger goes): looked at once a second; gone for 10 s in a row, the box
+counts 60 s with one big button, *Keep It On*, then saves, closes and switches off by the same rules. It counts only after
+this run has seen the power there, a second only once the page has shown the one before, and starts again from nothing with
+the power back, AutoSteer on or the tractor moving, a reading that says neither or the computer asleep (looks over 5 s
+apart); kept on, not again until the power has been back. The choice is this computer's own, a file in the data folder
+(`switch-off-without-power`), as the window's place is: asked over the same channel (`poweroff|state`, `|1`, `|0`).
+Android lets no ordinary app switch a tablet off. No Fork Extras switch (its 32 bits are used). Official develop has the
+Yes / No box and nothing that switches off. Tests: `WindowExitTests`, `PowerGoneTests`, `SwitchOffComputerTests`, `ExitBoxPageTests`
+(RemoteServer: the page's box in node). Tried in the real window on Linux with a stand-in for Windows' command; not on a
+Windows computer yet.
+
 **A steering wheel on the AutoSteer Configuration button** (19 Dec 2026; fork only): `icons/AutoSteerConf.png`, the left
 bar's `#ln-autosteer` and the steer wizard's AutoSteer card, came from AgOpenGPS as a blank glass tile (AgOpenGPS wrote the
 steer angle over that button), so the button was a grey square an installer could not find the steering settings by. It

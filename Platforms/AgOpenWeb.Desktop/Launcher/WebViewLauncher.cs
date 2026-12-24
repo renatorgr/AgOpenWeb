@@ -22,6 +22,7 @@ internal sealed class WebViewLauncher
     private readonly string[] _args;
     private readonly WindowFullScreen _fullScreen;
     private BackendHost? _backend;
+    private LauncherExit? _exit; // Windows, once the backend is up (fork only)
     private bool _closing;
 
     public WebViewLauncher(PhotinoWindow window, string[] args)
@@ -85,7 +86,7 @@ internal sealed class WebViewLauncher
 
     private bool OnClosing()
     {
-        bool stay = LauncherEntry.StopThenClose(_window, _backend, ref _closing);
+        bool stay = _exit?.OnClosing() ?? LauncherEntry.StopThenClose(_window, _backend, ref _closing);
         if (!stay)
             new WindowPlacement(_restored.Left, _restored.Top, _restored.Width, _restored.Height, _maximized)
                 .Save(AppDataRoot.Documents);
@@ -118,6 +119,7 @@ internal sealed class WebViewLauncher
             if (fullscreen) _fullScreen.Set(true);
             _window.Load(new Uri($"http://localhost:{port}/"));
             ScreenAwake.Hold();
+            if (OperatingSystem.IsWindows()) _exit = new LauncherExit(_window, backend, () => _maximized && !_fullScreen.IsOn);
         });
         Console.WriteLine($"[launcher] Backend up; window -> http://localhost:{port}/");
     }
@@ -126,8 +128,11 @@ internal sealed class WebViewLauncher
     //   open|<url>          open a link in the system browser (window.open can't leave the web view)
     //   fullscreen|toggle   the status bar's fullscreen button (#498); fullscreen|state asks.
     //                       Both answer fullscreen|1 or fullscreen|0 for the button's icon.
+    //   exit|..., poweroff|...  the box shown on closing and App Settings › This Computer (fork only,
+    //                       Windows): WindowExit and LauncherExit have the messages.
     private void OnWebMessage(object? sender, string message)
     {
+        if (_exit?.OnMessage(message) == true) return;
         if (message.StartsWith("open|", StringComparison.Ordinal))
         {
             var url = message[5..];

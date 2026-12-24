@@ -54,6 +54,14 @@ runtime from Microsoft and install it.
 The host is now running. Other devices on the same network can reach it at
 `http://<this-pc-ip>:5174` (see [Connecting a tablet](#connecting-a-tablet-or-phone-over-wi-fi)).
 
+**Closing it, and switching the PC off** (this version only): closing the window asks what to do. **Exit** saves and closes
+AgOpenWeb, and the PC stays on. **Switch Off the Computer** asks once more, then saves, closes and switches the PC off (not
+with AutoSteer on or the tractor moving). **Cancel** goes back. With work that could not be saved the PC stays on and says so.
+
+On a tablet or laptop, File / Application Menu › App Settings › *Switch Off When the Power Goes* does it by itself, for a
+charger that goes off with the ignition: 10 seconds without power, then a 60 second count on the screen with a **Keep It On**
+button. It is off until you turn it on.
+
 ### Option B — Windows Service (auto-starts on boot)
 
 Use this when the PC lives in the cab and you want guidance available the moment it powers on,
