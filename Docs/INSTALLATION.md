@@ -54,6 +54,10 @@ runtime from Microsoft and install it.
 The host is now running. Other devices on the same network can reach it at
 `http://<this-pc-ip>:5174` (see [Connecting a tablet](#connecting-a-tablet-or-phone-over-wi-fi)).
 
+**Switching the PC off with it** (this version only, off until you turn it on): File / Application Menu › App Settings ›
+*Switch Off with AgOpenWeb*. Closing the window then asks: **Yes** saves, closes AgOpenWeb and switches the PC off, **No**
+only closes it, **Cancel** goes back to it.
+
 ### Option B — Windows Service (auto-starts on boot)
 
 Use this when the PC lives in the cab and you want guidance available the moment it powers on,

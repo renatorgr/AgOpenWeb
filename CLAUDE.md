@@ -2400,6 +2400,21 @@ internal one for as long as the process lived, empty, so no fields and the defau
 (`WaitForDataFolderAsync`, 60 s) before it builds the host, whoever started it; not there by then, the window says so and
 the next start tries again. How long the tablet takes was not measured.
 
+**The computer switched off as the Windows app closes** (24 Dec 2026; fork only; the same installer: "Could the tablet be
+powered off by shutting AOW down just like AOG", whose exit window has Exit, Shutdown and Cancel, `FormSaveOrNot`): File /
+Application Menu › App Settings › This Computer › *Switch Off with AgOpenWeb* (`#as-off`, `js/app-menu.js`), off until
+switched on. On, the box shown on closing (`LauncherEntry.AskExit`) has three answers: Yes closes AgOpenWeb and switches the
+computer off, No only closes it, Cancel stays; off, it is official's, whose Yes only closes, so nobody used to that box
+switches a computer off by habit. The backend is stopped first, everything saved, waited for 30 s at most (5 s without),
+then Windows' own `shutdown /s /t 0` (`SwitchOffWithApp`, `Shared/AgOpenWeb.Services`): never `/f` nor a wait, which means
+`/f`, so another program with work not saved can still hold it back; refused, a box says the computer is still on. The
+choice is this computer's own, a file in the data folder (`switch-off-with-app`) as the window's place is, no setting of
+the host's: the page asks the app's window over its message channel (`switchoff|state`, `|1`, `|0`) and only it on Windows
+answers, so a browser, another device, macOS and Linux do not show it; the supervisor page (`--console`) does not offer it.
+Android lets no ordinary app switch a tablet off. No Fork Extras switch (off by definition, and its 32 bits are used).
+Official develop has nothing of it. Tests: `SwitchOffWithAppTests` (the choice, the command), `SwitchOffWithAppPageTests`
+(RemoteServer: the page in node, the launcher's source). Not tried on a Windows computer yet.
+
 **A steering wheel on the AutoSteer Configuration button** (19 Dec 2026; fork only): `icons/AutoSteerConf.png`, the left
 bar's `#ln-autosteer` and the steer wizard's AutoSteer card, came from AgOpenGPS as a blank glass tile (AgOpenGPS wrote the
 steer angle over that button), so the button was a grey square an installer could not find the steering settings by. It

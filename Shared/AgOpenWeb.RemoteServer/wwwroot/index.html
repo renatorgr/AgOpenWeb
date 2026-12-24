@@ -1941,6 +1941,16 @@
       </div>
       <div id="as-start-hint" class="sa-hint"></div>
     </div>
+    <!-- The Windows app's own window only (fork only): the box shown on closing also offers to switch the computer off.
+         This computer's own choice, kept by the app's window, so a browser on another device does not show it
+         (SwitchOffWithApp, js/app-menu.js). -->
+    <div id="as-off" hidden>
+      <div class="cfg-label" style="margin-top:10px">This Computer</div>
+      <div class="sa-grid">
+        <button id="as-off-btn" class="sa-tgl">Switch Off with AgOpenWeb</button>
+      </div>
+      <div class="sa-hint">When you close AgOpenWeb, it also asks whether to switch this computer off.</div>
+    </div>
     <div class="cfg-label" style="margin-top:10px">App Directories</div>
     <div id="as-dirs" class="as-dirs"></div>
   </div>

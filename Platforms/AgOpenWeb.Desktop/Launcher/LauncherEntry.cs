@@ -5,6 +5,7 @@
 using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using AgOpenWeb.Services;
 using Photino.NET;
 
 namespace AgOpenWeb.Desktop.Launcher;
@@ -74,22 +75,44 @@ internal static class LauncherEntry
     /// letting the window go. The stop is waited for here rather than cancelling the close and
     /// closing again afterwards: on macOS the window closes (and the app quits) even when the
     /// handler cancels, which cut the stop short and left the VT stack's native thread running
-    /// as the process exited. The stop runs off the UI thread; a stuck one gets 5 s.</summary>
-    public static bool StopThenClose(PhotinoWindow window, BackendHost? backend, ref bool closing)
+    /// as the process exited. The stop runs off the UI thread; a stuck one gets 5 s.
+    /// <paramref name="offerSwitchOff"/> (fork only): the box also offers to switch the computer off, done once the
+    /// backend has stopped, so everything is saved first.</summary>
+    public static bool StopThenClose(PhotinoWindow window, BackendHost? backend, ref bool closing, bool offerSwitchOff = false)
     {
         if (backend is not { IsRunning: true } || closing) return false; // let it close
-        // Same wording as the Android head's Back prompt
-        if (window.ShowMessage("Exit AgOpenWeb?", "Guidance stops, and other devices lose the web view.",
-                PhotinoDialogButtons.YesNo, PhotinoDialogIcon.Question) != PhotinoDialogResult.Yes)
-            return true; // stay open
+        var answer = AskExit(window, offerSwitchOff);
+        if (answer == ExitAnswer.Stay) return true; // stay open
         closing = true;
         var stop = Task.Run(async () =>
         {
             try { await backend.StopAsync(); } catch (Exception ex) { Console.WriteLine($"[launcher] backend stop failed: {ex.Message}"); }
         });
-        if (!stop.Wait(TimeSpan.FromSeconds(5)))
-            Console.WriteLine("[launcher] backend still stopping after 5 s; closing anyway");
+        // With the computer switched off next, a slow disk gets longer: what is not saved by then is lost.
+        int seconds = answer == ExitAnswer.ExitAndSwitchOff ? 30 : 5;
+        if (!stop.Wait(TimeSpan.FromSeconds(seconds)))
+            Console.WriteLine($"[launcher] backend still stopping after {seconds} s; closing anyway");
+        if (answer == ExitAnswer.ExitAndSwitchOff && SwitchOffWithApp.SwitchOff(SwitchOffWithApp.Run) is { } why)
+            window.ShowMessage("The computer is still on", $"AgOpenWeb is closed, but this computer could not be switched off: {why} Switch it off yourself.",
+                PhotinoDialogButtons.Ok, PhotinoDialogIcon.Warning);
         return false; // now let it close
+    }
+
+    /// <summary>The box shown on closing. With <paramref name="offerSwitchOff"/> (fork only, Windows:
+    /// <see cref="SwitchOffWithApp"/>) it also offers to switch the computer off; a box closed any other way stays.</summary>
+    private static ExitAnswer AskExit(PhotinoWindow window, bool offerSwitchOff)
+    {
+        if (offerSwitchOff)
+            return window.ShowMessage("Exit AgOpenWeb?", SwitchOffWithApp.Question,
+                    PhotinoDialogButtons.YesNoCancel, PhotinoDialogIcon.Question) switch
+                {
+                    PhotinoDialogResult.Yes => ExitAnswer.ExitAndSwitchOff,
+                    PhotinoDialogResult.No => ExitAnswer.Exit,
+                    _ => ExitAnswer.Stay,
+                };
+        // Same wording as the Android head's Back prompt
+        return window.ShowMessage("Exit AgOpenWeb?", "Guidance stops, and other devices lose the web view.",
+            PhotinoDialogButtons.YesNo, PhotinoDialogIcon.Question) == PhotinoDialogResult.Yes ? ExitAnswer.Exit : ExitAnswer.Stay;
     }
 
     /// <summary>The window's page until the web UI is up: the app's logo above the text, as on Android
