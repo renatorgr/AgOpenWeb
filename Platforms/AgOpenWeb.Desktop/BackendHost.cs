@@ -8,6 +8,7 @@ using AgOpenWeb.Desktop.DependencyInjection;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
 using AgOpenWeb.Services;
+using AgOpenWeb.Services.Exit;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,6 +44,12 @@ internal sealed class BackendHost
     /// <summary>Whether the last stop saved the open field and the app's settings (fork only): false until it has. Read
     /// once the stop is done: the computer is not switched off over work not saved.</summary>
     public bool WorkSaved { get; private set; }
+
+    private Func<SwitchOffHold>? _switchOffHold;
+
+    /// <summary>What holds back switching the computer off now (fork only): AutoSteer on, or the tractor moving. Read on
+    /// the launcher window's thread, from the pipeline's own answer and the state's last values.</summary>
+    public SwitchOffHold SwitchOffHold => _switchOffHold?.Invoke() ?? SwitchOffHold.None;
 
     /// <summary>The embedded server (status readouts: <c>Port</c>, <c>ClientCount</c>). Null until started.</summary>
     public AgOpenWeb.RemoteServer.RemoteServerHost? Server => _remoteServer;
@@ -133,6 +140,10 @@ internal sealed class BackendHost
         _host = host;
         _remoteServer = remoteServer;
         WorkSaved = false; // until the next stop has saved it
+        var pipeline = sp.GetRequiredService<IGpsPipelineService>();
+        var state = sp.GetRequiredService<ApplicationState>();
+        _switchOffHold = () => SwitchOffComputer.HoldFor(
+            pipeline.IsAutoSteerEngaged, state.Connections.IsGpsDataOk, state.Vehicle.Speed);
         IsRunning = true;
     }
 
@@ -154,6 +165,7 @@ internal sealed class BackendHost
         _host = null;
         _hostLoop = null;
         _remoteServer = null;
+        _switchOffHold = null;
         IsRunning = false;
     }
 }

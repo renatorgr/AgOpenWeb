@@ -22,6 +22,7 @@ internal sealed class WebViewLauncher
     private readonly string[] _args;
     private readonly WindowFullScreen _fullScreen;
     private BackendHost? _backend;
+    private LauncherExit? _exit; // Windows, once the backend is up (fork only)
     private bool _closing;
 
     public WebViewLauncher(PhotinoWindow window, string[] args)
@@ -85,8 +86,7 @@ internal sealed class WebViewLauncher
 
     private bool OnClosing()
     {
-        bool stay = LauncherEntry.StopThenClose(_window, _backend, ref _closing,
-            offerSwitchOff: OperatingSystem.IsWindows() && SwitchOffWithApp.IsOn(AppDataRoot.Documents));
+        bool stay = _exit?.OnClosing() ?? LauncherEntry.StopThenClose(_window, _backend, ref _closing);
         if (!stay)
             new WindowPlacement(_restored.Left, _restored.Top, _restored.Width, _restored.Height, _maximized)
                 .Save(AppDataRoot.Documents);
@@ -119,6 +119,7 @@ internal sealed class WebViewLauncher
             if (fullscreen) _fullScreen.Set(true);
             _window.Load(new Uri($"http://localhost:{port}/"));
             ScreenAwake.Hold();
+            if (OperatingSystem.IsWindows()) _exit = new LauncherExit(_window, backend, () => _maximized && !_fullScreen.IsOn);
         });
         Console.WriteLine($"[launcher] Backend up; window -> http://localhost:{port}/");
     }
@@ -127,11 +128,11 @@ internal sealed class WebViewLauncher
     //   open|<url>          open a link in the system browser (window.open can't leave the web view)
     //   fullscreen|toggle   the status bar's fullscreen button (#498); fullscreen|state asks.
     //                       Both answer fullscreen|1 or fullscreen|0 for the button's icon.
-    //   switchoff|1, |0     App Settings › This Computer › Switch Off with AgOpenWeb (fork only, Windows);
-    //                       switchoff|state asks. All answer switchoff|1 or switchoff|0, the choice kept;
-    //                       no answer on another system, where the page keeps the setting hidden.
+    //   exit|..., poweroff|...  the box shown on closing and App Settings › This Computer (fork only,
+    //                       Windows): WindowExit and LauncherExit have the messages.
     private void OnWebMessage(object? sender, string message)
     {
+        if (_exit?.OnMessage(message) == true) return;
         if (message.StartsWith("open|", StringComparison.Ordinal))
         {
             var url = message[5..];
@@ -144,12 +145,6 @@ internal sealed class WebViewLauncher
             bool on = _fullScreen.IsOn;
             if (message == "fullscreen|toggle") _fullScreen.Set(on = !on);
             try { _window.SendWebMessage(on ? "fullscreen|1" : "fullscreen|0"); } catch { /* window going away */ }
-        }
-        else if ((message is "switchoff|state" or "switchoff|1" or "switchoff|0") && OperatingSystem.IsWindows())
-        {
-            if (message != "switchoff|state") SwitchOffWithApp.Set(AppDataRoot.Documents, message == "switchoff|1");
-            bool on = SwitchOffWithApp.IsOn(AppDataRoot.Documents);
-            try { _window.SendWebMessage(on ? "switchoff|1" : "switchoff|0"); } catch { /* window going away */ }
         }
     }
 }

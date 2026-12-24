@@ -80,25 +80,6 @@ if (agStart) {
   renderStartWithTablet();
 }
 
-// Switch Off with AgOpenWeb (fork only): closing the app's window on Windows also offers to switch the computer off. Kept
-// by the window itself (SwitchOffWithApp), asked over its message channel; only it on Windows answers, so in a browser
-// and on another system the setting stays hidden. The button shows what the window answers, not what was pressed.
-const appWindow = window.external && typeof window.external.sendMessage === 'function'
-  && typeof window.external.receiveMessage === 'function' ? window.external : null;
-if (appWindow) {
-  const offBtn = document.getElementById('as-off-btn');
-  appWindow.receiveMessage(m => {
-    if (m !== 'switchoff|1' && m !== 'switchoff|0') return;
-    document.getElementById('as-off').hidden = false;
-    offBtn.classList.toggle('active', m === 'switchoff|1');
-  });
-  offBtn.addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    appWindow.sendMessage('switchoff|' + (offBtn.classList.contains('active') ? '0' : '1'));
-  });
-  appWindow.sendMessage('switchoff|state');
-}
-
 // Language picker
 function renderLanguage() {
   const list = document.getElementById('lang-list'); list.innerHTML = '';
