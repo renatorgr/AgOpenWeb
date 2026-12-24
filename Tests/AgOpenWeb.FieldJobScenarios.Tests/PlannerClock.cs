@@ -33,7 +33,7 @@ public static class PlannerClock
     public const double PosesPerFix = SearchOptions.PiPosesPerSecond * FixSeconds;
 
     /// <summary>The planner on the job's clock (the default), or the app's worker on the wall clock.</summary>
-    public static bool Simulated => !string.Equals(Environment.GetEnvironmentVariable("AGOPENWEB_PLANNER_CLOCK"), "wall", StringComparison.OrdinalIgnoreCase);
+    public static bool Simulated => false;
 
     /// <summary>The planner service for a rig: on the job's clock, or as the app makes it.</summary>
     public static TurnPlannerService Make(ILogger<TurnPlannerService> logger) => Simulated
