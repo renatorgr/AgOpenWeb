@@ -120,6 +120,31 @@ public class BugReportToRenatoCommandTests
         return Directory.Exists(dir) ? Directory.GetFiles(dir, "*.json").Select(File.ReadAllText).ToArray() : [];
     }
 
+    [Test]
+    public void A_report_holds_what_an_ISOBUS_implement_and_the_terminal_said()
+    {
+        // As the terminal service hands them over: the implement ends its upload, the terminal refuses it.
+        var recorder = _sp.GetRequiredService<AgOpenWeb.Services.Isobus.IsobusTerminalRecorder>();
+        recorder.Received(0, 0x14E72680, [0x12, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF], true);
+        recorder.Sent(0, 0x14E68026, [0x12, 0x01, 0xFF, 0xFF, 0x60, 0xEA, 0x04, 0xFF], true);
+
+        Send("app.bugReport", "Upload refused\t\t0\t0");
+
+        string status = "";
+        Assert.That(() => { OnHost(() => status = _sp.GetRequiredService<ApplicationState>().BugReportStatus); return status; },
+            Does.StartWith("Saved: ").After(20_000, 50));
+        using var zip = ZipFile.OpenRead(status["Saved: ".Length..]);
+        using var log = new StreamReader(zip.GetEntry("isobus/terminal.log")!.Open());
+        var lines = log.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines, Has.Length.EqualTo(2));
+            Assert.That(lines[0], Does.EndWith(" can0 14E72680#12FFFFFFFFFFFFFF R"));
+            Assert.That(lines[1], Does.EndWith(" can0 14E68026#1201FFFF60EA04FF T"));
+            Assert.That(zip.GetEntry("more_parts_error.txt"), Is.Null);
+        });
+    }
+
     [TestCase(true, TestName = "Send_Report_goes_to_Renatos_service_with_the_bug_report_extra_on")]
     [TestCase(false, TestName = "Send_Report_goes_to_Renatos_service_with_the_bug_report_extra_off")]
     public void Send_Report_goes_to_Renatos_service(bool extraOn)

@@ -283,6 +283,10 @@ public static class BackendServices
             sp.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>(),
             sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()));
 
+        // What the ISOBUS implements and the VT cards' terminals said to each other, for the bug report (fork only; the
+        // terminal service, a head's own registration, hands it the frames).
+        services.AddSingleton(_ => new AgOpenWeb.Services.Isobus.IsobusTerminalRecorder());
+
         return services;
     }
 

@@ -950,7 +950,12 @@ public static partial class RemoteServerWiring
                         zip = AgOpenWeb.Services.DebugDumpService.WriteDump(snap,
                             additionalNotes: notes, outputDirectory: dir, filePrefix: "bugreport_" + slug,
                             activeJobTaskName: job?.Task, includeBackgroundImage: withBackground, deviceInfo: device,
-                            moreParts: dayLogs == null ? null : dayLogs.AddToReport);
+                            moreParts: (archive, zipBytes) =>
+                            {
+                                // The day's logs last: they take the room the rest leaves.
+                                try { services.GetService<AgOpenWeb.Services.Isobus.IsobusTerminalRecorder>()?.AddToReport(archive); }
+                                finally { dayLogs?.AddToReport(archive, zipBytes); }
+                            });
                         status = "Saved: " + zip;
                     }
                     catch (Exception ex) { status = "Error: " + ex.Message; }

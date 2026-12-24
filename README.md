@@ -345,6 +345,11 @@ Flags, recorded paths and the worked area stay where the GPS put them.
 - It can be 10 MB or more and is rarely what a bug is about.
 - A note in the report says it was left out.
 
+**What an ISOBUS implement said, in a bug report.** With a VT card connected to an implement, a bug report has the whole conversation between the two ("isobus/terminal.log"), and the log names the part of the implement's screens that was refused.
+
+- An implement whose upload fails near the end leaves enough to find out why and to try it again without the implement.
+- Only the terminal's conversation is kept, not the tractor's other traffic, and only in memory until a report is made.
+
 **What the operator was told, in the log.** Each of these is written to the log as a "[Screen]" line, so a bug report says what was on the screen and what sounded:
 
 - each message the app sends to the screens ("[Screen] Toast: RTK lost: the 0.3 m jump..."), and the one a screen without control gets when it is pressed;
