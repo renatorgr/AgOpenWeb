@@ -253,8 +253,8 @@ public class DebugDumpService
     /// the screenshot, notes and attachments. Reads only the disk and the snapshot: any thread.
     /// With <paramref name="includeBackgroundImage"/> off the field's background image (it can be
     /// 10 MB or more, and is rarely what a bug is about) is left out and a note says so.
-    /// <paramref name="moreParts"/> adds entries of its own after the attachments (the whole day's logs, fork only:
-    /// <c>DayLogService.AddToReport</c>), told how many bytes the zip has so far; one that throws leaves the rest of
+    /// <paramref name="moreParts"/> adds entries of its own after the attachments (fork only: the ISOBUS terminals' frames,
+    /// <c>IsobusTerminalRecorder.AddToReport</c>, and the whole day's logs, <c>DayLogService.AddToReport</c>), told how many bytes the zip has so far; one that throws leaves the rest of
     /// the report as it is, with a note.
     /// Returns the path to the created zip file.
     /// </summary>
@@ -401,7 +401,7 @@ public class DebugDumpService
             }
         }
 
-        // 11. What the caller adds (fork only: the whole day's logs).
+        // 11. What the caller adds (fork only: the ISOBUS terminals' frames, the whole day's logs).
         if (moreParts != null)
         {
             try { moreParts(archive, () => zipStream.Position); }

@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using SharpIsoTerm;
 using AgOpenWeb.Services;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Isobus;
 using Microsoft.Extensions.Logging;
 
 namespace AgOpenWeb.VirtualTerminal;
@@ -20,12 +21,15 @@ namespace AgOpenWeb.VirtualTerminal;
 /// picked by name (AppSettings.VtGatewayName) is followed to a new address. Pools the
 /// implements ask to keep are stored under VtPools in the data folder, by NAME and version
 /// label, one store for all the terminals. The stack and the link each run their own thread
-/// (the library's); this adds the held repeat of a key that is down.
+/// (the library's); this adds the held repeat of a key that is down. What an implement and the terminals say to
+/// each other is kept for the bug report (IsobusTerminalRecorder), and an implement's screens taken, refused or
+/// gone are in the log with the implement's address and, refused, the object at fault.
 /// </summary>
 public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposable
 {
     private readonly ISettingsService _settings;
     private readonly ILogger<VirtualTerminalService>? _log;
+    private readonly IsobusTerminalRecorder? _recorder;
 
     private readonly object _gate = new();      // the fields below
     private readonly object _connecting = new(); // one reconnect at a time
@@ -46,10 +50,12 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
     public event Action<uint, int, int, byte[]>? Image;
     public event Action? InputRefused;
 
-    public VirtualTerminalService(ISettingsService settings, ILogger<VirtualTerminalService>? log = null)
+    public VirtualTerminalService(ISettingsService settings, ILogger<VirtualTerminalService>? log = null,
+        IsobusTerminalRecorder? recorder = null)
     {
         _settings = settings;
         _log = log;
+        _recorder = recorder;
     }
 
     public void Start()
@@ -233,11 +239,15 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         Connect("", "", 1);
     }
 
-    private VirtualTerminalStack NewStack(FrameSender send, int count, byte packetsPerCts = 0)
+    private VirtualTerminalStack NewStack(FrameSender send, Func<bool> isConnected, int count, byte packetsPerCts = 0)
     {
         var stack = new VirtualTerminalStack(new VirtualTerminalOptions
         {
-            Send = send,
+            Send = _recorder is not { } recorder ? send : (channel, id, data, extended) =>
+            {
+                if (isConnected()) recorder.Sent(channel, id, data, extended); // with the link down it goes nowhere
+                send(channel, id, data, extended);
+            },
             PacketsPerCts = packetsPerCts,
             Store = new FilePoolStore(Path.Combine(AppDataRoot.Documents, "VtPools")),
             Count = count,
@@ -250,6 +260,14 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
             int index = vt.Index;
             vt.Message += json => Message?.Invoke(index, json);
             vt.Image += img => Image?.Invoke(img.Id, img.Width, img.Height, img.Rgba);
+            // The library's own log says a set of screens was refused, not which object it stopped at.
+            vt.PoolLoaded += (address, objects) => _log?.LogInformation(
+                "VT {Terminal}: screens of implement 0x{Address:X2} taken, {Objects} objects", index + 1, address, objects);
+            vt.PoolRejected += (address, objectId) => _log?.LogWarning(
+                "VT {Terminal}: screens of implement 0x{Address:X2} refused at object {Object}", index + 1, address, objectId);
+            vt.ImplementLost += (address, reason) => _log?.LogWarning(
+                "VT {Terminal}: implement 0x{Address:X2} gone ({Reason})", index + 1, address,
+                reason == 0 ? "silent" : reason == 1 ? "it started again" : "reason " + reason.ToString(CultureInfo.InvariantCulture));
         }
         stack.HandlerFailed += e => _log?.LogWarning(e, "VT handler failed");
         return stack;
@@ -264,7 +282,9 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
             var link = new SlcanLink(adapter);
             // An implement's upload 16 frames at a time, not 255: a USB adapter's reads (Android's
             // most) fall behind a long burst on a full bus, and a frame lost aborts the upload.
-            var stack = NewStack(link.Send, count, packetsPerCts: 16);
+            var stack = NewStack(link.Send, () => link.IsConnected, count, packetsPerCts: 16);
+            if (_recorder is { } recorder)
+                link.FrameReceived += (channel, id, data, extended, _) => recorder.Received(channel, id, data, extended);
             stack.Attach(link);
             link.HandlerFailed += e => _log?.LogWarning(e, "VT adapter handler failed");
             link.Connected += info => SetLink("connected", "", info);
@@ -296,7 +316,9 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         try
         {
             var link = new AowLink(host, port, name: "AgOpenWeb on " + DeviceName());
-            var stack = NewStack(link.Send, count);
+            var stack = NewStack(link.Send, () => link.IsConnected, count);
+            if (_recorder is { } recorder)
+                link.FrameReceived += (channel, id, data, extended, _) => recorder.Received(channel, id, data, extended);
             stack.Attach(link);
             link.HandlerFailed += e => _log?.LogWarning(e, "VT link handler failed");
             link.Connected += info => SetLink("connected", "", info.Name);

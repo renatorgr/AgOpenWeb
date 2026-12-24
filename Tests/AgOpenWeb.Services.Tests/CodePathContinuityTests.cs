@@ -343,6 +343,7 @@ public class CodePathContinuityTests
         "implement_gps_log.csv", // the implement's GPS file, its last 5 minutes (fork only: the drill's real place, angle and WORK input)
         "sent.txt", // the whole day's logs: how far each kind of file the reports sent took (fork only, DayLogService)
         "ranges.txt", "README.txt", // a report's day_logs/: the parts of each day's file it holds, and what they are (fork only, DayLogService)
+        "terminal.log", // a report's isobus/: the frames between the terminal and an implement, as a candump log (fork only, IsobusTerminalRecorder, #758)
         "more_parts_error.txt", // a part the caller adds to a report (the whole day's logs) that failed (fork only)
         "appsettings_error.txt", "configuration_error.txt", "field_error.txt", "job_error.txt",
         "logs_error.txt", "save_error.txt", "screenshot_error.txt", "state_error.txt",
