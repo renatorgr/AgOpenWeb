@@ -634,6 +634,9 @@
           </select>
           <div class="sa-hint" id="tc-painthint"></div>
         </div>
+        <!-- The sprayer's tank (fork only, js/spray-tank.js): its size and rate, saved with the tool profile. -->
+        <div class="cfg-label">Sprayer tank</div>
+        <div class="fo-grid"><button class="fo-btn" id="tc-tank">Sprayer Tank…</button></div>
         <!-- A mounted implement high above the ground (a sprayer's boom) may pass over obstacles marked Low, a
              ditch; saved with the tool profile, off by definition. Only for a front- or rear-fixed tool (fork only). -->
         <div class="cfg-label" data-show="rigid" data-fx="obstacles">Low obstacles (ditches)</div>
@@ -1405,6 +1408,7 @@
             <button class="cfg-act fj-primary" id="fj-startjob">Start New Job</button>
             <button class="cfg-act fj-danger" id="fj-deletejob">Delete Job</button>
           </div>
+          <div class="fj-btnrow"><button class="cfg-act" id="fj-report" disabled>Job Report</button><button class="cfg-act" id="fj-treatment" disabled>Treatment Record</button></div>
         </div>
       </div>
       <div class="fj-col fj-creation">
@@ -2030,6 +2034,65 @@
        those made by hand. A point is opened with a tap: what putting it back changes and its buttons, under it (the
        box #rsp-diff is moved there). Putting back or deleting a point is the installer lock's Resets part; the
        installer's setup is saved or deleted only with the lock open. -->
+  <!-- The job's report (fork only, js/job-report.js): what a job's work was, counted while it was open. -->
+  <div id="jobreport" class="ln-panel sa-panel">
+    <div class="ln-hdr"><button class="ln-x" id="jr-back" title="Back">←</button><span class="ln-hdr-title">Job Report</span><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div class="jr-name" id="jr-name" translate="no"></div>
+    <div class="sa-hint" id="jr-sub"></div>
+    <div id="jr-rows" class="jr-rows"></div>
+    <div class="cfg-label" style="margin-top:10px">Why AutoSteer went off</div>
+    <div id="jr-reasons" class="jr-rows"></div>
+    <div class="sa-hint" id="jr-note"></div>
+    <div class="fo-grid jr-actions"><button class="fo-btn" id="jr-save">Save to the Job's Folder</button></div>
+  </div>
+  <!-- The sprayer's tank (fork only, js/spray-tank.js): filled, what is left, its size. -->
+  <div id="spraytank" class="ln-panel sa-panel">
+    <div class="ln-hdr"><span class="ln-hdr-title">Sprayer Tank</span><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div class="jr-name" id="tkp-left"></div>
+    <div class="sa-hint" id="tkp-how"></div>
+    <div class="fo-grid"><button class="fo-btn" id="tkp-full">Tank Full</button></div>
+    <div class="cfg-label" style="margin-top:10px">Not filled to the top</div>
+    <div class="tkp-row"><input id="tkp-now" class="of-input" type="text" inputmode="decimal" autocomplete="off" placeholder="litres in the tank now" aria-label="Litres in the tank now"><button class="fo-btn" id="tkp-set">Set</button></div>
+    <div id="tkp-stop"><div class="sa-hint">The blue ring on the map is where you stopped spraying before you filled it. It goes when you spray on from there.</div>
+      <div class="fo-grid"><button class="fo-btn" id="tkp-unmark">Take the Ring Off</button></div></div>
+    <div class="cfg-label" style="margin-top:10px">Settings (saved with the tool)</div>
+    <div class="tkp-three">
+      <div class="of-fld"><label for="tkp-size">Tank size (L)</label><input id="tkp-size" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="of-fld"><label for="tkp-unusable">Pump can't reach (L)</label><input id="tkp-unusable" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="of-fld"><label for="tkp-planned">Planned (L/ha)</label><input id="tkp-planned" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="sa-hint">Size 0: no tank is followed. The planned L/ha is used when the sprayer's module does not count the litres.</div>
+    <div class="fo-grid"><button class="fo-btn" id="tkp-save">Save the Settings</button></div>
+  </div>
+  <!-- The treatment applied in a job (fork only, js/treatment.js): what the operator types beside what the app measured. -->
+  <div id="treatment" class="ln-panel sa-panel">
+    <div class="ln-hdr"><button class="ln-x" id="trt-back" title="Back">←</button><span class="ln-hdr-title">Treatment Record</span><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div class="jr-name" id="trt-name" translate="no"></div>
+    <div class="sa-hint" id="trt-sub"></div>
+    <div class="trt-grid">
+      <div class="of-fld"><label for="trt-date">Date</label><input id="trt-date" class="of-input" type="date"></div>
+      <div class="of-fld"><label for="trt-crop">Crop</label><input id="trt-crop" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="of-fld trt-wide"><label for="trt-target">Against (pest, disease, weed)</label><input id="trt-target" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+    </div>
+    <div class="cfg-label" style="margin-top:10px">Products</div>
+    <div id="trt-products"></div>
+    <div class="fo-grid trt-actions"><button class="fo-btn" id="trt-addproduct">Add a Product</button></div>
+    <div class="cfg-label" style="margin-top:10px">Ground and spray</div>
+    <div class="trt-grid trt-three">
+      <div class="of-fld"><label for="trt-area">Ground treated (ha)</label><input id="trt-area" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="of-fld"><label for="trt-litres">Spray used (L)</label><input id="trt-litres" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="of-fld"><label for="trt-water">Planned (L/ha)</label><input id="trt-water" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="sa-hint" id="trt-worked"></div>
+    <div class="cfg-label" style="margin-top:10px">Applied by</div>
+    <div class="trt-grid">
+      <div class="of-fld"><label for="trt-applicator">Name</label><input id="trt-applicator" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="of-fld"><label for="trt-licence">Applicator's card number</label><input id="trt-licence" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="of-fld trt-wide"><label for="trt-equipment">Sprayer</label><input id="trt-equipment" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="of-fld trt-wide"><label for="trt-notes">Notes (wind, weather)</label><input id="trt-notes" class="of-input" type="text" maxlength="500" autocomplete="off"></div>
+    </div>
+    <div class="fo-grid trt-actions"><button class="fo-btn" id="trt-save">Save the Record</button><button class="fo-btn" id="trt-remove">Delete the Record</button></div>
+  </div>
   <div id="restore" class="ln-panel sa-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Restore Settings</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="sa-hint">The app keeps a copy of the settings every day and before the Steer Wizard or a reset. Putting one back keeps the settings in use first, so it can be undone. Tap a copy to see what it changes.</div>
@@ -2329,6 +2392,8 @@
          built dynamically by renderSectionBar (≤16/row). -->
     <!-- Sprayer readout: PGN 160 from the machine module (renderSprayerBar). -->
     <div id="sprayerbar"></div>
+    <!-- The sprayer's tank (fork only, js/spray-tank.js): what is left; a tap opens its panel. -->
+    <button id="tankbar" type="button" title="Sprayer tank"><span class="tk-level"><span id="tk-fill"></span></span><span id="tk-text"></span></button>
     <div id="sectionbar"></div>
     <!-- Bottom nav: field-tools toolbar.
          Shown when a field is open; AB-dependent buttons (.bn-abdep) appear only with
@@ -2825,6 +2890,9 @@
   <script src="/js/machine-pictures.js"></script>
   <script src="/js/installer-lock.js"></script>
   <script src="/js/restore-points.js"></script>
+  <script src="/js/job-report.js"></script>
+  <script src="/js/treatment.js"></script>
+  <script src="/js/spray-tank.js"></script>
   <script src="/js/wizards.js"></script>
   <script src="/js/control.js"></script>
   <script src="/js/projection.js"></script>

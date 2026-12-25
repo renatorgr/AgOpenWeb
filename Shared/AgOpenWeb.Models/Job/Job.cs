@@ -125,6 +125,35 @@ public class Job
         set => Work = Work with { SectionsOnSeconds = value };
     }
 
+    private TreatmentRecord? _treatment;
+
+    /// <summary>
+    /// The plant-protection treatment applied in this job, as the operator typed it (<c>TreatmentRecordService</c>, fork
+    /// only), one object replaced whole: the host loop sets it while the coverage autosave writes job.json from a worker
+    /// thread. Null when none was recorded.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public TreatmentRecord? Treatment
+    {
+        get => Volatile.Read(ref _treatment);
+        set => Volatile.Write(ref _treatment, value);
+    }
+
+    private JobReport? _report;
+
+    /// <summary>
+    /// What the job's report counted (<c>JobReportService</c>, fork only), one object replaced whole: the host loop writes
+    /// it every second while the coverage autosave writes job.json from a worker thread. Null for a job saved before it
+    /// was kept. Its way driven, U-turns and ground worked are written as <see cref="DistanceTraveledMeters"/>,
+    /// <see cref="UTurnCount"/> and <see cref="AreaWorkedHectares"/> too.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public JobReport? Report
+    {
+        get => Volatile.Read(ref _report);
+        set => Volatile.Write(ref _report, value);
+    }
+
     /// <summary>
     /// The vehicle and the chain of tools the job was worked with (#547), a copy of the loaded
     /// profiles kept up to date while the job is open; null for a job saved before it was kept.

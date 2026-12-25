@@ -934,6 +934,63 @@ the card (`placeHud` calls `placeCorner`) and only where they stay on the screen
 `The_applied_area_deleted_shows_nothing_painted_at_once_and_a_count_running_then_is_dropped`), `JobJsonServiceTests`
 (`JobJson_SavedFromTwoThreadsWhileRead_IsAlwaysOneWholeFile`).
 
+**The job's report** (Fields and Jobs › pick a job › *Job Report*; fork only; Renato chose it from the list of 25 Dec
+2026: the day reports had been written by hand from the logs). `JobReportService` (`Services/Fields`, registered in
+`BackendServices` with the vehicle, the operation's buttons and the U-turn, started and stopped by `WebBackend`; host loop,
+its class comment states its thread) looks ten times a second while a job is open and counts what the job kept no count
+of: the way driven (a step over 5 m is a jump), the U-turns (`YouTurnState.IsExecuting` ending), the time moving (over
+1 km/h) and how much of it RTK fixed, float and with AutoSteer on, AutoSteer going off and why (what the view model told
+the operator in the 1.5 s before, `vm.FailureReported` joined in `WebBackend.StartServices`; nothing said is the
+operator's own stop; twenty rows of reasons at most, the last "Other"), the NTRIP stream lost, the work switch's changes
+and its lifts under 2 s while moving (Tool › Switches › Work switch on), and the sprayer module's litres (a step down is
+the module started again). It is one object replaced whole every second (`Job.Report`, `JobReport` in `Models/Job`),
+written to job.json by the coverage autosave as `report` (read leniently: one that does not read is none), so a job opened
+again goes on counting; `distanceTraveledMeters`, `uTurnCount` and `areaWorkedHectares` are written from it (nothing filled
+them before: always 0). The page asks (`job.report|field\ttask`, again every 3 s for the job in use while the panel is open)
+and the host answers in the JobReport frame (102, one JSON object, `WireCodec.EncodeJobReport`); *Save to the Job's Folder*
+(`job.reportSave`) writes it as `report.txt` beside job.json (`JobReportService.TextOf`, English, numbers with a point;
+`IJobService.JobFolder` takes names of one folder only). `js/job-report.js`, `#jobreport`. Official develop has no job
+report. Tests: `JobReportServiceTests`, `JobReportPageTests` (RemoteServer: the frame, `transport.js` and the rows in node).
+
+**The treatment record** (Fields and Jobs › pick a job › *Treatment Record*; fork only; Renato, 25 Dec 2026: a professional
+user keeps a record of every plant-protection application, in Portugal by Lei n.º 26/2013, and his was on paper). The
+operator types what only they know (`TreatmentRecord` in `Models/Job`: crop, what it is against, up to six products with
+registration, dose and safety interval, the water planned, who and with what), and the app puts the ground covered (the
+map's for the job in use, else the job report's `CoveredSqM`) and the sprayer module's litres beside it unless typed over,
+and works out each product's quantity, the L/ha applied and the first day to harvest (`TreatmentRecordService.Worked`; the
+page's `treatmentWorked` the same as it is typed). `TreatmentRecordService` (`Services/Fields`, registered in
+`BackendServices`, no state and no timer, host loop) keeps it in job.json as `treatment` (`IJobService.SetTreatment`,
+saved before the open job is given it, as Set on Job), writes `treatment.txt` beside it and makes
+`<data folder>/Treatments/treatments_<year>.csv` again from every job (a row a product; a cell a spreadsheet would run as a
+formula gets a `'` first). A job with none starts from the last record of its field, else who and with what of the last
+anywhere, shown as not saved. `treatment.get|field\ttask` is answered in the Treatment frame (103, one JSON object);
+`treatment.save|field\ttask\t<json>` (empty: taken away), what a screen sends held to its limits (`Cleaned`) and refused
+whole when it does not read, the screen keeping what was typed when it was not kept. **A bug report never carries it**
+(who applied it, their card number): `DebugDumpService` leaves `treatment.txt` out and `JobJsonService.WithoutTreatment`
+takes it out of job.json. Always hectares and litres, as product labels. `js/treatment.js`, `#treatment`. Official develop
+has none. Tests: `TreatmentRecordServiceTests`, `TreatmentPageTests` (RemoteServer), `DebugDumpContentTests`.
+
+**The sprayer's tank** (the strip over the bottom bar and its panel, opened there or from Tool › Type › *Sprayer Tank…*;
+fork only; Renato, 25 Dec 2026: 600 L, *Tank Full* at each fill): nothing shows until a tank size is given
+(`ToolConfig.TankLitres`, `TankUnusableLitres`, `TankPlannedLha`, saved with the tool profile, 0 by definition; sent by
+`tank.setup|size,unusable,lha`, not in the Config frame). `tank.fill|` (full) or `tank.fill|litres` starts the count, and
+`SprayTankState.Step` (`Models/Sprayer`, pure) takes off the sprayer module's litres (`SprayerStatus.TotalLitres`: its
+steps, a step down being its count put back), or where nothing is counted (no flow meter, the module silent) the ground the
+sections on cover (width × speed, not the coverage map: a hand edit or a job loaded is no spraying) times the planned L/ha,
+else the module's target; the count's next step takes the place of the estimate made since it last moved, unless it is far
+too small for it (a meter that does not count). A meter that counted and stands still is believed: nothing comes out.
+`SprayTankService` (`Services/Sprayer`, registered in `BackendServices` with the field, the vehicle and the guidance,
+started and stopped by `WebBackend`; host loop, 4 Hz, its class comment states its thread) keeps a tank for each tool
+profile in `<data folder>/SprayTank.json` (format `agopenweb-spray-tank`, version 1; written off the host loop at most every
+10 s, and at a fill and the stop) and tells each of these once a tank, as toasts: at the start of a pass, that the tank does
+this one but not the next, or runs out on this one (by what the last whole pass took); a tenth left; empty by the count. The
+last place sprayed (with flow: a tank run dry is marked where the flow stopped) becomes a mark at a refill, gone once a
+section is on within 5 m of it. The SprayTank frame (104, JSON) goes out when a number shown changes; the page
+(`js/spray-tank.js`) draws a red bar across the pass where the tank runs out (`tankRunOut`: the metres left at the whole
+width, along the line shown, none past the fence) and a blue ring at the mark. A telling only: sections, module and steering
+are untouched. Official develop has none. Tests: `SprayTankStateTests` (Models), `SprayTankServiceTests`,
+`SprayTankPageTests` (RemoteServer).
+
 **The painted area fixed by hand** (the area panel's *Mark painted*, *Erase paint*, *Undo* and *Draw a strip*; fork only;
 Renato chose it from the list of 25 Dec 2026: the coverage had been put right from files at least seven times in a week, 8 to
 16 Dec, a WORK sensor that let go on a slope, a pass painted while lifted, a day without RTK). The area selected (its corners,

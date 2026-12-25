@@ -75,6 +75,10 @@ public sealed class MapBroadcaster : IAsyncDisposable
     // The restore points (fork only): as the hand tests, a version and the state as JSON made on the host loop.
     public Func<(long Version, string Json)?>? RestorePointsProvider { get; set; }
     private long _lastRestorePointsVersion = long.MinValue;
+
+    /// <summary>The sprayer's tank as JSON, with a number that changes with it (fork only).</summary>
+    public Func<(long Version, string Json)?>? SprayTankProvider { get; set; }
+    private long _lastSprayTankVersion = long.MinValue;
     private long _lastBoundaryFp = long.MinValue;
     // Host-supplied persisted web-camera view (pitch radians, zoom px/m). Read once
     // per connection and sent in the seed so the client restores its last tilt+zoom.
@@ -132,6 +136,8 @@ public sealed class MapBroadcaster : IAsyncDisposable
             frames.Add(WireCodec.EncodeHandTests(ht.Json));
         if (RestorePointsProvider?.Invoke() is { } rp)
             frames.Add(WireCodec.EncodeRestorePoints(rp.Json));
+        if (SprayTankProvider?.Invoke() is { } st)
+            frames.Add(WireCodec.EncodeSprayTank(st.Json));
         if (HeldToastsProvider?.Invoke() is { } held)
             frames.AddRange(held);
         if (ViewPrefsProvider?.Invoke() is { } vp)
@@ -307,6 +313,13 @@ public sealed class MapBroadcaster : IAsyncDisposable
         {
             _lastRestorePointsVersion = rps.Version;
             await _ws.BroadcastAsync(WireCodec.EncodeRestorePoints(rps.Json), ct).ConfigureAwait(false);
+        }
+
+        // The sprayer's tank (fork only): filled, a litre gone, its settings, the mark where spraying stopped.
+        if (SprayTankProvider?.Invoke() is { } tank && tank.Version != _lastSprayTankVersion)
+        {
+            _lastSprayTankVersion = tank.Version;
+            await _ws.BroadcastAsync(WireCodec.EncodeSprayTank(tank.Json), ct).ConfigureAwait(false);
         }
 
         // Field Operations read-frame: field/job add / delete / open.

@@ -114,6 +114,9 @@ public static partial class RemoteServerWiring
                     // commands that change many settings at once (below), and their frame.
                     var restorePoints = services.GetService<AgOpenWeb.Services.RestorePoints.RestorePointService>();
                     WireRestorePoints(server, restorePoints);
+                    // The sprayer's tank (fork only): its commands (below) and its frame.
+                    var sprayTank = services.GetService<AgOpenWeb.Services.Sprayer.SprayTankService>();
+                    if (sprayTank is not null) server.SprayTankProvider = () => { var s = sprayTank.Snapshot; return (s.Version, s.Json); };
                     // The machine pictures users imported (fork only): the web host imports and serves them, lists them in
                     // the Config frame, and the delete command comes here. A rig without the service has none.
                     var machinePictures = services.GetService<AgOpenWeb.Services.MachinePictures.MachinePictureService>();
@@ -500,6 +503,60 @@ public static partial class RemoteServerWiring
                                     return;
                                 }
                                 case "area.clear": fieldProgress.SetAreaSelection(null); return;
+                                case "job.report": // arg = "field \t task": that job's report (fork only)
+                                {
+                                    var jr = services.GetService<AgOpenWeb.Services.Fields.JobReportService>();
+                                    int tab = arg.IndexOf('\t');
+                                    if (jr is null || tab <= 0) return;
+                                    var view = jr.ReportOf(arg[..tab], arg[(tab + 1)..]);
+                                    if (view is null) { server.ShowToast("That job is not there any more"); return; }
+                                    server.SendJobReport(view);
+                                    return;
+                                }
+                                case "job.reportSave": // arg = "field \t task": that job's report as report.txt (fork only)
+                                {
+                                    var jr = services.GetService<AgOpenWeb.Services.Fields.JobReportService>();
+                                    int tab = arg.IndexOf('\t');
+                                    if (jr is null || tab <= 0) return;
+                                    server.ShowToast(jr.SaveText(arg[..tab], arg[(tab + 1)..]));
+                                    return;
+                                }
+                                case "tank.fill": // arg = "" (full) or the litres in the tank now (fork only)
+                                {
+                                    if (sprayTank is null) return;
+                                    if (arg.Length == 0) server.ShowToast(sprayTank.Fill(null));
+                                    else if (FiniteNumber(arg, out var litres)) server.ShowToast(sprayTank.Fill(litres));
+                                    return;
+                                }
+                                case "tank.setup": // arg = "size,litres the pump can't reach,planned L/ha" (fork only)
+                                {
+                                    var n = arg.Split(',');
+                                    if (sprayTank is null || n.Length != 3 || !FiniteNumber(n[0], out var size)
+                                        || !FiniteNumber(n[1], out var unusable) || !FiniteNumber(n[2], out var planned)) return;
+                                    server.ShowToast(sprayTank.Setup(size, unusable, planned));
+                                    return;
+                                }
+                                case "tank.forgetStop": sprayTank?.ForgetStopped(); return; // the mark taken off (fork only)
+                                case "treatment.get": // arg = "field \t task": that job's treatment record (fork only)
+                                {
+                                    var tr = services.GetService<AgOpenWeb.Services.Fields.TreatmentRecordService>();
+                                    int tab = arg.IndexOf('\t');
+                                    if (tr is null || tab <= 0) return;
+                                    var view = tr.ViewOf(arg[..tab], arg[(tab + 1)..]);
+                                    if (view is null) { server.ShowToast("That job is not there any more"); return; }
+                                    server.SendTreatment(view);
+                                    return;
+                                }
+                                case "treatment.save": // arg = "field \t task \t json": saved (empty json: taken away; fork only)
+                                {
+                                    var tr = services.GetService<AgOpenWeb.Services.Fields.TreatmentRecordService>();
+                                    var ftj = arg.Split('\t', 3);
+                                    if (tr is null || ftj.Length < 3 || ftj[0].Length == 0) return;
+                                    server.ShowToast(tr.SaveJson(ftj[0], ftj[1], ftj[2], out bool kept));
+                                    // Not kept: the screen keeps what was typed.
+                                    if (kept && tr.ViewOf(ftj[0], ftj[1]) is { } saved) server.SendTreatment(saved);
+                                    return;
+                                }
                                 case "coverage.paint": // the area selected marked as painted, kept to the field
                                 case "coverage.erase": // the painting in the area selected erased
                                 case "coverage.undo":  // the last of those two taken back (fork only)

@@ -83,7 +83,7 @@ window.RemoteTransport = {
     window.addEventListener('offline', () => note('the device is offline'));
     window.addEventListener('online', () => note('the device is online'));
 
-    const TYPE = { SCENE: 1, TICK: 2, COVERAGE_INIT: 3, COVERAGE_CELLS: 4, STATUS: 5, CONTROL_STATE: 6, HELLO: 7, CONFIG: 8, PROFILES: 9, WIZARD: 10, NTRIP_PROFILES: 11, FIELD_OPS: 12, AGSHARE: 13, APP_INFO: 14, FIELD_TOOLS: 15, RECORDED_PATH: 16, BOUNDARY: 17, SOUND: 18, PONG: 19, COVERAGE_EDGE: 20, VIEW_PREFS: 21, PROMPT: 22, TOAST: 23, DRIVE_PICK: 24, HW_MSG: 25, VT: 26, VT_IMAGE: 27, NTRIP_MOUNTPOINTS: 28, WEB_CARDS: 29, COVERAGE_RUNS: 30, HAND_TESTS: 100 /* fork only */, RESTORE_POINTS: 101 /* fork only */ };
+    const TYPE = { SCENE: 1, TICK: 2, COVERAGE_INIT: 3, COVERAGE_CELLS: 4, STATUS: 5, CONTROL_STATE: 6, HELLO: 7, CONFIG: 8, PROFILES: 9, WIZARD: 10, NTRIP_PROFILES: 11, FIELD_OPS: 12, AGSHARE: 13, APP_INFO: 14, FIELD_TOOLS: 15, RECORDED_PATH: 16, BOUNDARY: 17, SOUND: 18, PONG: 19, COVERAGE_EDGE: 20, VIEW_PREFS: 21, PROMPT: 22, TOAST: 23, DRIVE_PICK: 24, HW_MSG: 25, VT: 26, VT_IMAGE: 27, NTRIP_MOUNTPOINTS: 28, WEB_CARDS: 29, COVERAGE_RUNS: 30, HAND_TESTS: 100 /* fork only */, RESTORE_POINTS: 101 /* fork only */, JOB_REPORT: 102 /* fork only */, TREATMENT: 103 /* fork only */, SPRAY_TANK: 104 /* fork only */ };
     const td = new TextDecoder();
 
     function decode(buffer) {
@@ -521,6 +521,24 @@ window.RemoteTransport = {
           let ht = null;
           try { ht = JSON.parse(str()); } catch (e) { console.warn('hand tests frame', e); }
           if (ht) handlers.onHandTests && handlers.onHandTests(ht);
+          break;
+        }
+        case TYPE.JOB_REPORT: { // fork only: Fields and Jobs › Job Report, one JSON object (JobReportService)
+          let jr = null;
+          try { jr = JSON.parse(str()); } catch (e) { console.warn('job report frame', e); }
+          if (jr) handlers.onJobReport && handlers.onJobReport(jr);
+          break;
+        }
+        case TYPE.SPRAY_TANK: { // fork only: the sprayer's tank, one JSON object (SprayTankService)
+          let tk = null;
+          try { tk = JSON.parse(str()); } catch (e) { console.warn('spray tank frame', e); }
+          if (tk) handlers.onSprayTank && handlers.onSprayTank(tk);
+          break;
+        }
+        case TYPE.TREATMENT: { // fork only: Fields and Jobs › Treatment Record, one JSON object (TreatmentRecordService)
+          let tv = null;
+          try { tv = JSON.parse(str()); } catch (e) { console.warn('treatment frame', e); }
+          if (tv) handlers.onTreatment && handlers.onTreatment(tv);
           break;
         }
         case TYPE.RESTORE_POINTS: { // fork only: File › Restore Settings, one JSON object (RestorePointService)

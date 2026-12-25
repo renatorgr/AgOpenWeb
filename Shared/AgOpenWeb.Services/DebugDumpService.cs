@@ -349,6 +349,14 @@ public class DebugDumpService
                     {
                         if (new FileInfo(file).Length > 20_000_000) continue;
                         var relative = Path.GetRelativePath(fieldDir, file).Replace('\\', '/');
+                        // The treatment record holds who applied it and their card number: a report never carries it (fork).
+                        var name = Path.GetFileName(file);
+                        if (name.Equals(Fields.TreatmentRecordService.TextFileName, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (name.Equals("job.json", StringComparison.OrdinalIgnoreCase))
+                        {
+                            AddTextEntry(archive, $"field/{relative}", Fields.JobJsonService.ReadWithoutTreatment(file));
+                            continue;
+                        }
                         AddFileEntry(archive, $"field/{relative}", file);
                     }
                 }
@@ -613,7 +621,10 @@ public class DebugDumpService
                 store.Tool.IsWorkSwitchActiveLow,
                 store.Tool.IsWorkSwitchManualSections,
                 // The steer angle the implement needs in work, added while the work switch says in work (fork only).
-                store.Tool.SteerTrimInWork
+                store.Tool.SteerTrimInWork,
+                store.Tool.TankLitres, // the sprayer's tank (fork only)
+                store.Tool.TankUnusableLitres,
+                store.Tool.TankPlannedLha
             },
             Guidance = new
             {

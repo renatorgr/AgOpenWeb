@@ -78,6 +78,13 @@ public sealed class RemoteServerHost
         _ = _ws?.BroadcastAsync(WireCodec.EncodeToast(message));
     }
 
+    /// <summary>A job's report, one JSON object, to every screen (fork only): the one that asked shows it, the others
+    /// leave it.</summary>
+    public void SendJobReport(AgOpenWeb.Services.Fields.JobReportView view) => _ = _ws?.BroadcastAsync(WireCodec.EncodeJobReport(view));
+
+    /// <summary>A job's treatment record to the screens (fork only): the one that asked shows it.</summary>
+    public void SendTreatment(AgOpenWeb.Services.Fields.TreatmentView view) => _ = _ws?.BroadcastAsync(WireCodec.EncodeTreatment(view));
+
     /// <summary>The toast for a screen whose command was dropped as it holds no control, written to the log as it is
     /// sent: a screen was told it, and the log had no line (Sourcery on fork #282).</summary>
     internal string RefusalFor(bool controlHeldElsewhere)
@@ -252,6 +259,14 @@ public sealed class RemoteServerHost
         set { _restorePointsProvider = value; if (_broadcaster is not null) _broadcaster.RestorePointsProvider = value; }
     }
     private Func<(long Version, string Json)?>? _restorePointsProvider;
+
+    /// <summary>The sprayer's tank (fork only, <c>SprayTankService.Snapshot</c>).</summary>
+    public Func<(long Version, string Json)?>? SprayTankProvider
+    {
+        get => _broadcaster?.SprayTankProvider;
+        set { _sprayTankProvider = value; if (_broadcaster is not null) _broadcaster.SprayTankProvider = value; }
+    }
+    private Func<(long Version, string Json)?>? _sprayTankProvider;
 
     /// <summary>Host-supplied persisted web-camera view (pitch radians, zoom px/m).
     /// Read once per connection and sent in the seed so the client restores its last
@@ -526,6 +541,7 @@ public sealed class RemoteServerHost
         _broadcaster.BoundaryProvider = _boundaryProvider;
         _broadcaster.HandTestsProvider = _handTestsProvider;
         _broadcaster.RestorePointsProvider = _restorePointsProvider;
+        _broadcaster.SprayTankProvider = _sprayTankProvider;
         _broadcaster.ViewPrefsProvider = _viewPrefsProvider;
         _broadcaster.Projector.HeadlandSegsProvider = _headlandSegsProvider;
         _broadcaster.Projector.HeadlandCanUndoProvider = _headlandCanUndoProvider;
