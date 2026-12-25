@@ -368,22 +368,12 @@ public partial class CoverageMapService
         _edgePointCount = points;
     }
 
-    /// <summary>Inside the rings, even-odd.</summary>
+    /// <summary>Inside the rings, even-odd: a hole's ring inside the outer one is outside.</summary>
     private static bool InsideRings(IReadOnlyList<IReadOnlyList<Vec2>> rings, double x, double y)
     {
         bool inside = false;
         foreach (var ring in rings)
-        {
-            if (ring == null || ring.Count < 3) continue;
-            for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
-            {
-                var pi = ring[i];
-                var pj = ring[j];
-                if ((pi.Northing > y) != (pj.Northing > y)
-                    && x < (pj.Easting - pi.Easting) * (y - pi.Northing) / (pj.Northing - pi.Northing) + pi.Easting)
-                    inside = !inside;
-            }
-        }
+            if (ring is { Count: >= 3 }) inside ^= GeometryMath.IsPointInPolygon(ring, x, y);
         return inside;
     }
 
