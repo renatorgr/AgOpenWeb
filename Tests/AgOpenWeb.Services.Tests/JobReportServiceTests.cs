@@ -31,11 +31,14 @@ public class JobReportServiceTests
     private JobReportService _svc = null!;
     private Job _job = null!;
     private long _now;
+    private double _motion; // the motion clock, ms
+    private double _scale; // 1, or 10 in the simulator's time-lapse
     private NtripState _ntripState = NtripState.Streaming;
 
     [SetUp]
     public void SetUp()
     {
+        _scale = 1;
         _store = new ConfigurationStore();
         ConfigurationStore.SetInstance(_store);
         _jobs = Substitute.For<IJobService>();
@@ -56,19 +59,27 @@ public class JobReportServiceTests
             Substitute.For<IUiTimerFactory>(), NullLogger<JobReportService>.Instance, _ntrip, _sprayer)
         {
             NowMs = () => _now,
+            MotionNowMs = () => _motion,
             Now = () => new DateTime(2026, 12, 25, 9, 0, 0).AddMilliseconds(_now),
         };
         _svc.Tick(); // the job's first look
     }
 
-    // Ticks for ms, 100 ms apart, the tractor driving north at speed (m/s).
+    // The real clock on by ms, and the motion clock with it.
+    private void Pass(long ms)
+    {
+        _now += ms;
+        _motion += ms * _scale;
+    }
+
+    // Ticks for ms (real), 100 ms apart, the tractor driving north at speed (m/s) by the motion clock.
     private void Drive(double ms, double speed)
     {
         _vehicle.Speed = speed;
         for (double t = 0; t < ms; t += JobReportService.TickMs)
         {
-            _now += JobReportService.TickMs;
-            _vehicle.Northing += speed * JobReportService.TickMs / 1000.0;
+            Pass(JobReportService.TickMs);
+            _vehicle.Northing += speed * _scale * JobReportService.TickMs / 1000.0;
             _svc.Tick();
         }
     }
@@ -103,11 +114,54 @@ public class JobReportServiceTests
         Drive(1_000, 2);
         double way = _job.Report?.DistanceM ?? 0;
         _vehicle.Northing += 50; // a jump
-        _now += 5_000;           // and the host loop held up
+        Pass(5_000);             // and the host loop held up
         _svc.Tick();
         Drive(1_000, 2);
         Assert.That(_job.Report!.DistanceM, Is.EqualTo(way + 2).Within(0.3));
         Assert.That(_job.Report.MovingSeconds, Is.EqualTo(2).Within(0.2));
+    }
+
+    [Test]
+    public void In_the_simulators_time_lapse_the_time_moving_is_the_driving_time_as_the_work_time_is()
+    {
+        _scale = 10;
+        _vehicle.FixQuality = 4;
+        Drive(6_000, 6); // a minute of driving at 21.6 km/h: 6 m a look, more than a jump at 1x
+        Assert.Multiple(() =>
+        {
+            Assert.That(_job.Report!.MovingSeconds, Is.EqualTo(60).Within(1.5));
+            Assert.That(_job.Report.RtkFixedSeconds, Is.EqualTo(_job.Report.MovingSeconds));
+            Assert.That(_job.Report.DistanceM, Is.EqualTo(360).Within(10));
+        });
+
+        double moving = _job.Report!.MovingSeconds, way = _job.Report.DistanceM;
+        _vehicle.Northing += 50; // a jump, and a gap by the real clock
+        Pass(5_000);
+        _svc.Tick();
+        Drive(1_000, 6);
+        Assert.That(_job.Report.MovingSeconds, Is.EqualTo(moving + 10).Within(1.5), "a gap is still no time");
+        Assert.That(_job.Report.DistanceM, Is.EqualTo(way + 60).Within(10), "and a jump no way");
+    }
+
+    [Test]
+    public void The_text_says_1_time_and_1_change()
+    {
+        var one = JobReport.None.WithOff("AutoSteer off: GPS data lost") with { NtripDrops = 1, WorkChanges = 1 };
+        var two = one.WithOff("AutoSteer off: GPS data lost") with { NtripDrops = 0, WorkChanges = 2 };
+        string Text(JobReport r)
+        {
+            _jobs.GetJob("Couto", "Old").Returns(new Job { FieldName = "Couto", TaskName = "Old", Report = r });
+            return JobReportService.TextOf(_svc.ReportOf("Couto", "Old")!, true, DateTime.Now);
+        }
+        Assert.Multiple(() =>
+        {
+            Assert.That(Text(one), Does.Contain("AutoSteer off: 1 time" + Environment.NewLine));
+            Assert.That(Text(one), Does.Contain("NTRIP lost: 1 time" + Environment.NewLine));
+            Assert.That(Text(one), Does.Contain("Work switch: 1 change, 0 lifted"));
+            Assert.That(Text(two), Does.Contain("AutoSteer off: 2 times"));
+            Assert.That(Text(two), Does.Contain("NTRIP lost: 0 times"));
+            Assert.That(Text(two), Does.Contain("Work switch: 2 changes, 0 lifted"));
+        });
     }
 
     [Test]
