@@ -469,14 +469,14 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 #treatment .trt-used { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 #treatment .trt-actions { margin-top: 10px; }
 
-/* The sprayer's tank (js/spray-tank.js): the strip over the bottom bar and its panel. */
-#tankbar { display: none; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-radius: 10px;
-  background: var(--float-bg2); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,0.5);
-  color: var(--text); font: 700 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; }
+/* The sprayer's tank (js/spray-tank.js): its part of the sprayer's box (#sprayerbox, css/map-hud.css), after the
+   module's readout, and its panel. */
+#tankbar { display: none; align-items: center; gap: 8px; min-height: 40px; margin: -5px 0; padding: 0; background: none; border: none;
+  color: inherit; font: 700 13px system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; }
 #tankbar.open { display: flex; }
-#tankbar .tk-level { flex: none; width: 60px; height: 14px; border: 1px solid var(--text-muted); border-radius: 4px; overflow: hidden; }
+#tankbar .tk-level { flex: none; width: 44px; height: 14px; border: 1px solid var(--text-muted); border-radius: 4px; overflow: hidden; }
 #tankbar #tk-fill { display: block; height: 100%; width: 0; background: #2979ff; }
-#tankbar.low { border-color: #ff9800; }
+#tankbar.low .tk-level { border-color: #ff9800; }
 #tankbar.low #tk-fill { background: #ff9800; }
 #spraytank { width: min(430px, calc(100vw - 24px)); }
 #spraytank .jr-name { font: 700 18px system-ui, sans-serif; color: var(--text); margin: 6px 0 2px; }

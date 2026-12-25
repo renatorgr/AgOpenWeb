@@ -4,8 +4,9 @@
 //
 // The sprayer's tank (fork only). The operator gives the tank's size once and taps Tank Full each time it is filled (or
 // types the litres in it); the host takes off what the sprayer's module counts, or what the ground sprayed says when it
-// counts nothing (SprayTankService), and sends what is left in the SprayTank frame. Here: the strip over the bottom bar,
-// its panel, and on the map a red bar across the pass where the tank runs out and a blue ring where spraying stopped
+// counts nothing (SprayTankService), and sends what is left in the SprayTank frame. Here: its part of the sprayer's box
+// over the bottom bar (syncSprayerBox in js/overlays.js), its panel, and on the map a red bar across the pass where the
+// tank runs out and a blue ring where spraying stopped
 // before the last fill. Nothing of it shows until a size is given.
 
 // Where the tank runs out on the line followed: `metres` on from the tool along it, the way the tool faces. Null when the
@@ -42,7 +43,7 @@ const SprayTank = (() => {
   const bar = $('tankbar'), panel = $('spraytank');
   const num = x => typeof x === 'number' && isFinite(x);
   let view = null;     // the host's last answer
-  let shown = '';      // the strip's text, so it is written only when it changes
+  let shown = '';      // the box's text, so it is written only when it changes
   const isOpen = () => panel.classList.contains('open');
 
   const widthM = () => Math.max(0, toolWidthM() - ((config && config.tool && config.tool.overlap) || 0));
@@ -55,10 +56,11 @@ const SprayTank = (() => {
   }
   function litres(v) { return (view.by === 'ground' ? '≈ ' : '') + Math.round(v) + ' L'; }
 
-  // The strip: with a field open and a tank followed.
+  // Its part of the box: with a field open and a tank followed.
   function render() {
     const on = !!(view && view.sizeL > 0 && scene && scene.hasField);
     bar.classList.toggle('open', on);
+    syncSprayerBox();
     if (on) {
       let text;
       if (!view.filled) text = tr('Tank: tap here when it is filled');
@@ -87,6 +89,8 @@ const SprayTank = (() => {
         : tr("Not counted: no litres from the sprayer's module and no planned L/ha"));
       if (num(view.leftHa)) how.push(tr('enough for {a} at {r} L/ha', { a: fmtArea(view.leftHa * 10000), r: view.rateLha }));
     }
+    const sp = statusBar && statusBar.sprayer;
+    if (sp) how.push(tr('{l} L sprayed', { l: sp.totalLitres.toFixed(0) }) + ' (' + tr("the module's count") + ')');
     $('tkp-how').textContent = how.join(' · ');
     $('tkp-full').textContent = has ? tr('Tank Full ({s} L)', { s: Math.round(view.sizeL) }) : tr('Tank Full');
     $('tkp-full').disabled = $('tkp-set').disabled = !has;
@@ -136,6 +140,7 @@ const SprayTank = (() => {
 
   return {
     set(v) { view = v; render(); },
+    filled: () => !!(view && view.sizeL > 0 && view.filled && scene && scene.hasField), // what is left stands in the box
     render,
     // On the map: the bar across the pass, as wide as the implement, and the ring.
     draw(canvas) {
