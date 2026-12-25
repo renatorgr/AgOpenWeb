@@ -3,15 +3,21 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
+using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.State;
 using NUnit.Framework;
 
 namespace AgOpenWeb.RemoteServer.Tests;
 
 /// <summary>How the frames write text: the same bytes as an array of each string gives, and nothing left behind for
-/// each one. The App Info frame carries the last 200 log lines and is sent again at every line logged.</summary>
+/// each one, nor for the frame itself, written in a buffer that is kept. The App Info frame carries the last 200 log lines
+/// and is sent again at every line logged; the Scene is sent again at each U-turn laid out.</summary>
 [TestFixture]
 public class WireStringTests
 {
@@ -53,20 +59,61 @@ public class WireStringTests
     }
 
     [Test]
-    public void Two_hundred_log_lines_cost_the_frame_and_one_buffer_for_it()
+    public void Two_hundred_log_lines_cost_the_frame_and_nothing_more()
     {
         var info = AppInfo(Enumerable.Range(0, 200).Select(i => "[YouTurn] Planner: a line of the log, number " + i).ToArray());
-        long Cost()
+
+        // The frame itself. An array for each of the 400 texts is some 22 KB more, and a buffer for the frame at least
+        // as much as the frame.
+        AssertCostsTheFrame(() => WireCodec.EncodeAppInfo(info));
+    }
+
+    [Test]
+    public void A_scene_costs_the_frame_and_nothing_more()
+    {
+        var scene = TramPassFrameTests.Projector(new ConfigurationStore(), new ApplicationState()).BuildScene(1) with
+        {
+            TramLines = Enumerable.Range(0, 40).Select(l => (IReadOnlyList<Vec2Dto>)Enumerable.Range(0, 200).Select(i => new Vec2Dto(l * 24, i * 2)).ToList()).ToList(),
+        };
+
+        AssertCostsTheFrame(() => WireCodec.EncodeScene(scene));
+    }
+
+    [Test]
+    public void A_frame_holds_nothing_of_a_longer_one_written_before_it()
+    {
+        byte[] shortAlone = WireCodec.EncodeAppInfo(AppInfo("one line"));
+        WireCodec.EncodeAppInfo(AppInfo(Enumerable.Range(0, 300).Select(i => "a longer frame, line " + i).ToArray()));
+
+        Assert.That(WireCodec.EncodeAppInfo(AppInfo("one line")), Is.EqualTo(shortAlone));
+    }
+
+    [Test]
+    public void Frames_written_on_several_threads_at_once_are_each_their_own()
+    {
+        var infos = Enumerable.Range(0, 8).Select(t => AppInfo(Enumerable.Range(0, 50 + 20 * t).Select(i => $"thread {t}, line {i}").ToArray())).ToArray();
+        var alone = infos.Select(WireCodec.EncodeAppInfo).ToArray();
+
+        var wrong = new ConcurrentBag<int>();
+        Parallel.For(0, 800, i =>
+        {
+            if (!WireCodec.EncodeAppInfo(infos[i % 8]).AsSpan().SequenceEqual(alone[i % 8])) wrong.Add(i);
+        });
+
+        Assert.That(wrong, Is.Empty);
+    }
+
+    // Other tests run beside this one and may hold the kept buffer for a moment, so the least of a few looks counts.
+    private static void AssertCostsTheFrame(Func<byte[]> encode)
+    {
+        int frame = encode().Length;
+        long least = long.MaxValue;
+        for (int i = 0; i < 20; i++)
         {
             long before = GC.GetAllocatedBytesForCurrentThread();
-            WireCodec.EncodeAppInfo(info);
-            return GC.GetAllocatedBytesForCurrentThread() - before;
+            encode();
+            least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
         }
-        Cost();
-        int frame = WireCodec.EncodeAppInfo(info).Length;
-
-        // The buffer the frame is written in, with a little room left over, and the frame itself. An array for each of
-        // the 400 texts is some 22 KB more, and a buffer that doubles as it grows 16 KB.
-        Assert.That(Cost(), Is.LessThan(2 * frame + 8 * 1024), $"a frame of {frame} bytes");
+        Assert.That(least, Is.LessThan(frame + 4 * 1024), $"a frame of {frame} bytes");
     }
 }

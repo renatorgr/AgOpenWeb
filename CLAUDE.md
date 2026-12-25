@@ -128,6 +128,10 @@ init, a seed of runs along each row (one entry a cell made a 40 ha job one 77 MB
 incremental cell deltas, and smaller frames for dialogs, prompts, sounds and toasts.
 Position between ticks is extrapolated client-side (`RENDER_DELAY`); the pose estimator on the
 host does the same for the 100 Hz control loop.
+The whole `Scene` is sent again at each U-turn laid out, so it is kept small (the host-loop budget, 160 KB a broadcast; fork
+only, 25 Dec 2026): a tram line goes without the points that add nothing to it (`TramLinesProjection.Drawn`, 2 mm), a
+headland segment's edit line is made once until it changes (`HeadlandSegsProjection`), and the frame is written in a buffer
+that is kept (`WireCodec.TakeBuffer`).
 Long lines cost the most to draw: Skia strokes a bent, anti-aliased path through a CPU mask the
 size of the path on the screen, so a curve that goes round the field costs a screen-sized mask.
 Lines from the `Scene` are drawn with `strokeFixedPtsSk` (`js/map-draw.js`: a copy without the
@@ -187,7 +191,8 @@ the product lands (#707). With look-ahead off at 0 the turn-off delay is a plain
 installs at AgOpenGPS's 1.0 s on / 0.5 s off (`ToolConfig.DefaultLookAheadOn/Off`): the time it
 assumes a sprayer's valves take; saved profiles keep their own.
 The control loop sends the PGNs at 100 Hz, PGN 229 every tick whatever the section count (the
-ISOBUS task controller reads sections from 229 only).
+ISOBUS task controller reads sections from 229 only) while a field is open, and once more with every
+section off as it closes; the open field's name goes to the task controller in PGN 243 (official #1164).
 **PGN 229's tip speeds** (fork only): bytes 13 and 14 (Lspeed, Rspeed) are the implement's left and right tips' speed in
 tenths of m/s, as AgOpenGPS's `tool.farLeftSpeed` / `farRightSpeed`, for a rate controller's or planter drive's turn
 compensation. `ControlTick` samples the left edge of section 1 and the right edge of the last section where the tick
@@ -251,7 +256,9 @@ The sensors:
   (PGN 237 is measured only). Over 10 s the usual wait is the median and the mean is the window over the
   count: equal when nothing is lost, the median staying at the sender's interval when packets are lost (the
   share missing is `1 - median / mean`), and falling to nothing when they come in bursts (Wi-Fi). 10 %
-  missing for 15 s is a fault, under 5 % for 15 s ends it (#922).
+  missing for 15 s is a fault, under 5 % for 15 s ends it (#922). PGN 253 has no timer of its own (a steer
+  module answers each PGN 254), so its rhythm is the control loop's: it is judged as answers against the
+  PGN 254s sent (`answers: true`, `Asked()`), or an uneven loop reads as packets lost.
 - `FixTimeSensor`: is every position newer than the one before? It reads the receiver's own time on each
   position sentence (PANDA, PAOGI, KSXT, GGA, GNS, HPR; each kind against its own last one). A position
   that comes a second time or late reads as a reverse and takes AutoSteer off; it is what a module heard on
@@ -4303,14 +4310,17 @@ left; during a test it waits for the end, `End` looks again), and copies `result
 GitHub Actions workflows, split by purpose:
 
 - **`build-and-release.yml`** ("CI") — on every push / PR to `main`: runs the test suite plus a
-  compile-check of the Desktop and Android heads. No packaging, no releases. macOS and iOS are no longer built
-  (official #1161, 23 Dec 2026: GitHub's macOS runners held up checks and releases; the jobs are commented out).
+  compile-check of the Desktop and Android heads. No packaging, no releases. macOS and iOS are not built
+  (official #1161, 23 Dec 2026: GitHub's macOS runners held up checks and releases; official #1173 and #1175 build the
+  `.dmg` and check iOS once a day, in `build-deploy-bundles.yml` on a Blacksmith macOS runner, `Docs/CI.md`; the fork has
+  no such runner, so those two jobs run in the official repository only and `release` does not wait for them here: at a
+  sync keep that).
 - **`build-deploy-bundles.yml`** — the single packaging + release publisher. Runs the
   `deploy/{linux,windows,macos}/package.sh` scripts + builds the signed Android APK on clean runners:
   - on a **`v*` tag** (or manual dispatch with a tag) → publishes one complete Release, marked
     prerelease so it never shows as "Latest" (the beta is the build users run), with every
     artifact: Linux daemon (x64/arm64) + desktop launcher (x64/arm64) tarballs, Windows zip
-    (launcher + service installer) and the Android APK (no macOS `.dmg` since #1161); its notes end with every
+    (launcher + service installer) and the Android APK (no macOS `.dmg` in the fork); its notes end with every
     PR merged since the previous version tag (GitHub's generated notes, `.github/release.yml`);
   - on a **daily schedule** → refreshes a rolling `beta` prerelease with the same artifacts, only
     when `develop` has moved on since the beta was built (otherwise the run builds nothing);
