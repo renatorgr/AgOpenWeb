@@ -169,6 +169,24 @@ public class JobService : IJobService
         return true;
     }
 
+    public bool SetTreatment(string fieldName, string taskName, TreatmentRecord? treatment)
+    {
+        if (!IsOneFolderName(fieldName) || !IsOneFolderName(taskName)) return false;
+        var fieldDir = ResolveFieldDir(fieldName);
+        if (fieldDir == null || JobJsonService.IsNewerFormat(fieldDir, taskName)) return false; // a newer build's: never written
+        var active = ActiveJob;
+        var job = active != null
+                  && string.Equals(active.FieldName, fieldName, StringComparison.Ordinal)
+                  && string.Equals(active.TaskName, taskName, StringComparison.Ordinal)
+            ? active
+            : JobJsonService.Load(fieldDir, taskName);
+        if (job == null) return false;
+        // Saved first, as the work type is: a save refused leaves the open job's record as it was.
+        if (!JobJsonService.TrySaveWithTreatment(job, fieldDir, treatment)) return false;
+        job.Treatment = treatment;
+        return true;
+    }
+
     /// <summary>
     /// A field or job name as the jobs list sends it: one folder's name, not a path. A name with a separator,
     /// "." / "..", or a root (an absolute path) could reach a job.json outside that field's jobs folder

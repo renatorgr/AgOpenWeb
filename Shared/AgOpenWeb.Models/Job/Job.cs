@@ -125,6 +125,20 @@ public class Job
         set => Work = Work with { SectionsOnSeconds = value };
     }
 
+    private TreatmentRecord? _treatment;
+
+    /// <summary>
+    /// The plant-protection treatment applied in this job, as the operator typed it (<c>TreatmentRecordService</c>, fork
+    /// only), one object replaced whole: the host loop sets it while the coverage autosave writes job.json from a worker
+    /// thread. Null when none was recorded.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public TreatmentRecord? Treatment
+    {
+        get => Volatile.Read(ref _treatment);
+        set => Volatile.Write(ref _treatment, value);
+    }
+
     private JobReport? _report;
 
     /// <summary>

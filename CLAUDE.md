@@ -951,6 +951,24 @@ and the host answers in the JobReport frame (102, one JSON object, `WireCodec.En
 `IJobService.JobFolder` takes names of one folder only). `js/job-report.js`, `#jobreport`. Official develop has no job
 report. Tests: `JobReportServiceTests`, `JobReportPageTests` (RemoteServer: the frame, `transport.js` and the rows in node).
 
+**The treatment record** (Fields and Jobs › pick a job › *Treatment Record*; fork only; Renato, 25 Dec 2026: a professional
+user keeps a record of every plant-protection application, in Portugal by Lei n.º 26/2013, and his was on paper). The
+operator types what only they know (`TreatmentRecord` in `Models/Job`: crop, what it is against, up to six products with
+registration, dose and safety interval, the water planned, who and with what), and the app puts the ground covered (the
+map's for the job in use, else the job report's `CoveredSqM`) and the sprayer module's litres beside it unless typed over,
+and works out each product's quantity, the L/ha applied and the first day to harvest (`TreatmentRecordService.Worked`; the
+page's `treatmentWorked` the same as it is typed). `TreatmentRecordService` (`Services/Fields`, registered in
+`BackendServices`, no state and no timer, host loop) keeps it in job.json as `treatment` (`IJobService.SetTreatment`,
+saved before the open job is given it, as Set on Job), writes `treatment.txt` beside it and makes
+`<data folder>/Treatments/treatments_<year>.csv` again from every job (a row a product; a cell a spreadsheet would run as a
+formula gets a `'` first). A job with none starts from the last record of its field, else who and with what of the last
+anywhere, shown as not saved. `treatment.get|field\ttask` is answered in the Treatment frame (103, one JSON object);
+`treatment.save|field\ttask\t<json>` (empty: taken away), what a screen sends held to its limits (`Cleaned`) and refused
+whole when it does not read, the screen keeping what was typed when it was not kept. **A bug report never carries it**
+(who applied it, their card number): `DebugDumpService` leaves `treatment.txt` out and `JobJsonService.WithoutTreatment`
+takes it out of job.json. Always hectares and litres, as product labels. `js/treatment.js`, `#treatment`. Official develop
+has none. Tests: `TreatmentRecordServiceTests`, `TreatmentPageTests` (RemoteServer), `DebugDumpContentTests`.
+
 **A service of its own** (5 Dec 2026, the rules of *MainViewModel is the control brain* below): all of it is
 `FieldProgressService` (`Services/Fields`), which was the view model's part `MainViewModel.FieldProgress.cs` (10 fields,
 300 lines). It takes the coverage map, the job service, `ConfigurationStore`, the host loop and its timers by injection,

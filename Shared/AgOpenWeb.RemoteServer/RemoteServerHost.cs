@@ -82,6 +82,9 @@ public sealed class RemoteServerHost
     /// leave it.</summary>
     public void SendJobReport(AgOpenWeb.Services.Fields.JobReportView view) => _ = _ws?.BroadcastAsync(WireCodec.EncodeJobReport(view));
 
+    /// <summary>A job's treatment record to the screens (fork only): the one that asked shows it.</summary>
+    public void SendTreatment(AgOpenWeb.Services.Fields.TreatmentView view) => _ = _ws?.BroadcastAsync(WireCodec.EncodeTreatment(view));
+
     /// <summary>The toast for a screen whose command was dropped as it holds no control, written to the log as it is
     /// sent: a screen was told it, and the log had no line (Sourcery on fork #282).</summary>
     internal string RefusalFor(bool controlHeldElsewhere)

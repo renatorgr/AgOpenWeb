@@ -87,7 +87,39 @@ public static class JobJsonService
     /// </summary>
     public static bool TrySaveWithWorkType(Job job, string fieldDirectory, string workType)
     {
-        lock (FileGate) return SaveOne(job, fieldDirectory, workType);
+        lock (FileGate) return SaveOne(job, fieldDirectory, dto => dto.WorkType = workType);
+    }
+
+    /// <summary>Saves a job with this treatment record in place of its own (none: no record), without giving it to the
+    /// job: false for a newer build's job.json, which is never written. Fork only (<c>TreatmentRecordService</c>).</summary>
+    public static bool TrySaveWithTreatment(Job job, string fieldDirectory, TreatmentRecord? treatment)
+    {
+        lock (FileGate) return SaveOne(job, fieldDirectory, dto => dto.Treatment = JobDto.WriteTreatment(treatment));
+    }
+
+    /// <summary>A job.json read for a bug report (<see cref="WithoutTreatment"/>), never in the middle of a save.</summary>
+    public static string ReadWithoutTreatment(string path)
+    {
+        lock (FileGate) return WithoutTreatment(File.ReadAllText(path));
+    }
+
+    /// <summary>A job.json's text without its treatment record, for a bug report: the record holds who applied it and
+    /// their card number. As it is with no record; a file with one that does not read is told as such, not copied.</summary>
+    public static string WithoutTreatment(string json)
+    {
+        const string member = "treatment";
+        if (!json.Contains(member, StringComparison.OrdinalIgnoreCase)) return json;
+        try
+        {
+            if (System.Text.Json.Nodes.JsonNode.Parse(json) is System.Text.Json.Nodes.JsonObject o)
+            {
+                foreach (var key in o.Select(p => p.Key).Where(k => k.Equals(member, StringComparison.OrdinalIgnoreCase)).ToArray())
+                    o.Remove(key);
+                return o.ToJsonString(SerializerOptions);
+            }
+        }
+        catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException) { }
+        return "(left out: this job.json has a treatment record and does not read)";
     }
 
     // One job.json read or written at a time in the process: the coverage autosave saves the job from its worker
@@ -95,7 +127,7 @@ public static class JobJsonService
     // one file at once could leave the end of one after the other, or a read take half of one (Sourcery on fork #326).
     private static readonly object FileGate = new();
 
-    private static bool SaveOne(Job job, string fieldDirectory, string? workType)
+    private static bool SaveOne(Job job, string fieldDirectory, Action<JobDto>? change)
     {
         if (string.IsNullOrWhiteSpace(fieldDirectory))
             throw new ArgumentException("fieldDirectory must be set", nameof(fieldDirectory));
@@ -110,7 +142,7 @@ public static class JobJsonService
             return false; // a newer build's job: read, never written
 
         var dto = JobDto.FromJob(job);
-        if (workType != null) dto.WorkType = workType;
+        change?.Invoke(dto);
         var json = JsonSerializer.Serialize(dto, SerializerOptions);
         File.WriteAllText(path, json);
         return true;
@@ -212,16 +244,19 @@ public static class JobJsonService
         /// <summary>The job's report (fork only, <c>JobReportService</c>); none for a job saved before it. Read
         /// leniently, as the status is: a report that does not read is none, and the job is still listed.</summary>
         public JsonElement? Report { get; set; }
+        /// <summary>The treatment recorded in the job (fork only, <c>TreatmentRecordService</c>); read leniently too, and
+        /// held to its limits as it is read (<see cref="TreatmentRecord.Cleaned"/>): the file can be edited by hand.</summary>
+        public JsonElement? Treatment { get; set; }
 
         /// <summary>Members this build doesn't read, kept as they were.</summary>
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? Other { get; set; }
 
-        public static JobDto FromJob(Job j) => FromJob(j, j.Work, j.Report);
+        public static JobDto FromJob(Job j) => FromJob(j, j.Work, j.Report, j.Treatment);
 
         /// <summary><paramref name="work"/> is the job's totals taken once: this runs on the coverage autosave's
         /// worker while the host loop samples the job's pace, and the three numbers written are one sample's.</summary>
-        private static JobDto FromJob(Job j, JobWorkTotals work, JobReport? report) => new()
+        private static JobDto FromJob(Job j, JobWorkTotals work, JobReport? report, TreatmentRecord? treatment) => new()
         {
             SchemaVersion = CurrentSchemaVersion,
             Id = j.Id,
@@ -242,6 +277,7 @@ public static class JobJsonService
             SectionsOnSeconds = work.SectionsOnSeconds,
             Rig = j.Rig,
             Report = report != null ? JsonSerializer.SerializeToElement(report, SerializerOptions) : null,
+            Treatment = WriteTreatment(treatment),
             Other = j.UnknownProperties?.ToDictionary(p => p.Key, p => p.Value),
         };
 
@@ -262,8 +298,26 @@ public static class JobJsonService
             Work = new JobWorkTotals(WorkSeconds, WorkPaintedSqM, SectionsOnSeconds),
             Rig = Rig,
             Report = ReadReport(Report),
+            Treatment = ReadTreatment(Treatment),
             UnknownProperties = Other,
         };
+
+        internal static JsonElement? WriteTreatment(TreatmentRecord? t) =>
+            t != null ? JsonSerializer.SerializeToElement(t, SerializerOptions) : null;
+
+        private static TreatmentRecord? ReadTreatment(JsonElement? e)
+        {
+            if (e is not { ValueKind: JsonValueKind.Object } o) return null;
+            try
+            {
+                return o.Deserialize<TreatmentRecord>(SerializerOptions)?.Cleaned();
+            }
+            catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException
+                                           or FormatException or ArgumentException)
+            {
+                return null;
+            }
+        }
 
         private static JobReport? ReadReport(JsonElement? e)
         {

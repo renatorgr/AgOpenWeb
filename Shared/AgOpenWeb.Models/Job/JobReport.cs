@@ -32,6 +32,8 @@ namespace AgOpenWeb.Models.Job;
 /// <param name="Litres">Litres the sprayer's module counted while the job was open.</param>
 /// <param name="FirstMovingAt">When the tractor first moved in the job (local time).</param>
 /// <param name="LastMovingAt">When it last moved in the job (local time).</param>
+/// <param name="CoveredSqM">The ground covered at the last look, overlap counted once (the field card's Actual), m²; 0 for
+/// a report from before it was kept.</param>
 public sealed record JobReport(
     double DistanceM,
     int UTurns,
@@ -47,7 +49,8 @@ public sealed record JobReport(
     int WorkShortDrops,
     double Litres,
     DateTime? FirstMovingAt,
-    DateTime? LastMovingAt)
+    DateTime? LastMovingAt,
+    double CoveredSqM = 0)
 {
     /// <summary>The most rows of reasons, <see cref="OtherReason"/> one of them: a new reason past the others is counted
     /// there.</summary>

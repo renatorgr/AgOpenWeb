@@ -28,7 +28,8 @@ public static class WireCodec
         Vt = 26, VtImage = 27, NtripMountpoints = 28, WebCards = 29, CoverageRuns = 30,
         HandTests = 100, // fork only: kept clear of the numbers the official frames take next
         RestorePoints = 101, // fork only: File › Restore Settings
-        JobReport = 102; // fork only: Fields and Jobs › Job Report
+        JobReport = 102, // fork only: Fields and Jobs › Job Report
+        Treatment = 103; // fork only: Fields and Jobs › Treatment Record
 
     // The buffer the biggest frames are written in (the Scene at every U-turn laid out, App Info at every line logged),
     // kept from one frame to the next: a new one each time, doubled as it grew, left behind up to three times the frame.
@@ -326,6 +327,17 @@ public static class WireCodec
     /// camelCase, a number not known as "NaN".</summary>
     public static byte[] EncodeJobReport(AgOpenWeb.Services.Fields.JobReportView view) =>
         EncodeJobReport(System.Text.Json.JsonSerializer.Serialize(view, JobReportJsonOptions));
+
+    /// <summary>A job's treatment record, one JSON object (fork only; <c>TreatmentRecordService.ViewOf</c>), sent when a
+    /// screen asks: [u8 103] str json.</summary>
+    public static byte[] EncodeTreatment(AgOpenWeb.Services.Fields.TreatmentView view)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(Treatment);
+        WriteStr(w, System.Text.Json.JsonSerializer.Serialize(view, JobReportJsonOptions));
+        return ms.ToArray();
+    }
 
     private static byte[] EncodeJobReport(string json)
     {

@@ -360,3 +360,20 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 #jobreport .jr-k { color: var(--text-muted); font-size: 13px; }
 #jobreport .jr-v { color: var(--text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 #jobreport .jr-actions { margin-top: 10px; }
+/* The treatment record (js/treatment.js): a form, two boxes across, three where they are short. */
+#treatment { width: min(560px, calc(100vw - 24px)); }
+#treatment .jr-name { font: 700 14px system-ui, sans-serif; color: var(--text); margin: 6px 0 2px; }
+#treatment .trt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 6px; }
+#treatment .trt-three { grid-template-columns: 1fr 1fr 1fr; }
+#treatment .trt-wide { grid-column: 1 / -1; }
+#treatment .trt-two { grid-column: span 2; }
+#treatment .of-fld { min-width: 0; }
+#treatment .of-fld label { text-align: left; }
+#treatment .of-input { text-align: left; padding: 0 8px; font: 500 14px system-ui, sans-serif; }
+#treatment .fo-btn { justify-content: center; text-align: center; }
+#treatment .trt-bad { border-color: var(--danger, #d33); box-shadow: 0 0 0 1px var(--danger, #d33); }
+#treatment .trt-product { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
+#treatment .trt-product .trt-grid { margin-top: 0; }
+#treatment .trt-pdel { align-self: end; }
+#treatment .trt-used { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+#treatment .trt-actions { margin-top: 10px; }

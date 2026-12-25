@@ -244,6 +244,8 @@ public sealed class JobReportService
 
         double worked = _coverage.TotalWorkedArea;
         if (double.IsFinite(worked) && worked >= 0) r = r with { WorkedSqM = worked };
+        double covered = _coverage.ActualAreaCovered;
+        if (double.IsFinite(covered) && covered >= 0) r = r with { CoveredSqM = covered };
 
         _report = r;
         if (now - _lastSavedMs >= 1000) Keep(now);
@@ -260,7 +262,7 @@ public sealed class JobReportService
         var work = job.Work;
         return new JobReportView(job.FieldName, job.TaskName, job.WorkType, job.Notes, job.StartedAt, job.LastOpenedAt,
             job.Status.ToString(), live, work.WorkSeconds, work.SectionsOnSeconds, work.WorkPaintedSqM,
-            live ? _coverage.ActualAreaCovered : double.NaN, job.Report != null || live, r);
+            live ? _coverage.ActualAreaCovered : r.CoveredSqM > 0 ? r.CoveredSqM : double.NaN, job.Report != null || live, r);
     }
 
     /// <summary>Saves a job's report as text beside its job.json (<see cref="ReportFileName"/>), for the records and to send
@@ -309,7 +311,7 @@ public sealed class JobReportService
         if (!string.IsNullOrWhiteSpace(v.Notes)) sb.AppendLine(c, $"Notes: {v.Notes.Replace('\n', ' ').Replace('\r', ' ')}");
         sb.AppendLine();
         sb.AppendLine(c, $"Ground worked: {(r.WorkedSqM > 0 ? Area(r.WorkedSqM) : "-")}");
-        if (v.Live) sb.AppendLine(c, $"Ground covered now: {Area(v.CoveredSqM)}");
+        if (v.Live || double.IsFinite(v.CoveredSqM)) sb.AppendLine(c, $"Ground covered{(v.Live ? " now" : "")}: {Area(v.CoveredSqM)}");
         sb.AppendLine(c, $"Work time: {Hm(v.WorkSeconds)}");
         sb.AppendLine(c, $"With a section on: {Hm(v.SectionsOnSeconds)}");
         double pace = v.WorkSeconds >= 120 && v.WorkPaintedSqM > 0 ? v.WorkPaintedSqM / 10_000 / (v.WorkSeconds / 3600) : double.NaN;
@@ -362,8 +364,8 @@ public sealed class JobReportService
 }
 
 /// <summary>A job's report as the page shows it (fork only; <see cref="JobReportService.ReportOf"/>): the job, its own
-/// work time, time with a section on and ground painted working, the ground covered now (the job in use only; NaN
-/// otherwise), whether anything was counted for it (a job saved before the report has nothing), and the counts.</summary>
+/// work time, time with a section on and ground painted working, the ground covered (now, for the job in use; NaN when a
+/// job kept none), whether anything was counted for it (a job saved before the report has nothing), and the counts.</summary>
 public sealed record JobReportView(
     string Field,
     string Job,

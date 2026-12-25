@@ -140,6 +140,35 @@ public class DebugDumpJobContentTests
         });
     }
 
+    // Fork only: the treatment record holds who applied it and their card number, and a report goes to the maintainers.
+    [TestCase("{\"taskName\":\"x\",\"treatment\":{\"applicator\":\"R. Silva\"},\"workType\":\"Spraying\"}", "Spraying")]
+    [TestCase("{\"taskName\":\"x\",\"treatment\":{\"applicator\":\"R. Silva\"", "left out")]
+    public void Dump_never_carries_the_jobs_treatment_record(string jobJson, string kept)
+    {
+        var fieldDir = Path.Combine(_dir, "Fields", "monte");
+        var job = Directory.CreateDirectory(Path.Combine(fieldDir, "jobs", "x")).FullName;
+        File.WriteAllText(Path.Combine(fieldDir, "field.geojson"), "{}");
+        File.WriteAllText(Path.Combine(job, "job.json"), jobJson);
+        File.WriteAllText(Path.Combine(job, "treatment.txt"), "Applied by: R. Silva");
+        var state = new ApplicationState();
+        state.Field.ActiveField = new Field { Name = "monte", DirectoryPath = fieldDir };
+
+        var zip = DebugDumpService.CreateDump(Settings(), RuntimeStateCapture.From(state), new ConfigurationStore(),
+            outputDirectory: _dir, activeJobTaskName: "x");
+        using var a = ZipFile.OpenRead(zip);
+        var texts = a.Entries.Where(e => !e.FullName.EndsWith(".png")).ToDictionary(e => e.FullName, e =>
+        {
+            using var r = new StreamReader(e.Open());
+            return r.ReadToEnd();
+        });
+        Assert.Multiple(() =>
+        {
+            Assert.That(texts["field/jobs/x/job.json"], Does.Contain(kept));
+            Assert.That(texts.Where(t => t.Value.Contains("R. Silva")).Select(t => t.Key), Is.Empty);
+            Assert.That(texts.Keys, Does.Not.Contain("field/jobs/x/treatment.txt"));
+        });
+    }
+
     // The field's background image is several MB of PNG: deflating it again took most of a
     // dump's time on a slow tablet, for nothing. Text still compresses.
     [Test]

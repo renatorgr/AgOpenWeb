@@ -74,6 +74,13 @@ public interface IJobService
     bool SetWorkType(string fieldName, string taskName, string workType);
 
     /// <summary>
+    /// Give a job this treatment record (none: take its record away) and save its <c>job.json</c>: the open job's in
+    /// memory too, so its next save keeps it. False when the field or the job is not there, a name is not one folder's,
+    /// or the job is a newer build's (never written). Fork only (<c>TreatmentRecordService</c>).
+    /// </summary>
+    bool SetTreatment(string fieldName, string taskName, AgOpenWeb.Models.Job.TreatmentRecord? treatment);
+
+    /// <summary>
     /// Resume an existing job. Per Decision #3, this flips
     /// <see cref="Job.Status"/> back to <see cref="JobStatus.InProgress"/>,
     /// clears <see cref="Job.EndedAt"/>, bumps <see cref="Job.LastOpenedAt"/>,

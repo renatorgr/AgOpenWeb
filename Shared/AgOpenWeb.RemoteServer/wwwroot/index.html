@@ -1403,7 +1403,7 @@
             <button class="cfg-act fj-primary" id="fj-startjob">Start New Job</button>
             <button class="cfg-act fj-danger" id="fj-deletejob">Delete Job</button>
           </div>
-          <div class="fj-btnrow"><button class="cfg-act" id="fj-report" disabled>Job Report</button></div>
+          <div class="fj-btnrow"><button class="cfg-act" id="fj-report" disabled>Job Report</button><button class="cfg-act" id="fj-treatment" disabled>Treatment Record</button></div>
         </div>
       </div>
       <div class="fj-col fj-creation">
@@ -2038,6 +2038,35 @@
     <div id="jr-reasons" class="jr-rows"></div>
     <div class="sa-hint" id="jr-note"></div>
     <div class="fo-grid jr-actions"><button class="fo-btn" id="jr-save">Save to the Job's Folder</button></div>
+  </div>
+  <!-- The treatment applied in a job (fork only, js/treatment.js): what the operator types beside what the app measured. -->
+  <div id="treatment" class="ln-panel sa-panel">
+    <div class="ln-hdr"><button class="ln-x" id="trt-back" title="Back">←</button><span class="ln-hdr-title">Treatment Record</span><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div class="jr-name" id="trt-name" translate="no"></div>
+    <div class="sa-hint" id="trt-sub"></div>
+    <div class="trt-grid">
+      <div class="of-fld"><label for="trt-date">Date</label><input id="trt-date" class="of-input" type="date"></div>
+      <div class="of-fld"><label for="trt-crop">Crop</label><input id="trt-crop" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="of-fld trt-wide"><label for="trt-target">Against (pest, disease, weed)</label><input id="trt-target" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+    </div>
+    <div class="cfg-label" style="margin-top:10px">Products</div>
+    <div id="trt-products"></div>
+    <div class="fo-grid trt-actions"><button class="fo-btn" id="trt-addproduct">Add a Product</button></div>
+    <div class="cfg-label" style="margin-top:10px">Ground and spray</div>
+    <div class="trt-grid trt-three">
+      <div class="of-fld"><label for="trt-area">Ground treated (ha)</label><input id="trt-area" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="of-fld"><label for="trt-litres">Spray used (L)</label><input id="trt-litres" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="of-fld"><label for="trt-water">Planned (L/ha)</label><input id="trt-water" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="sa-hint" id="trt-worked"></div>
+    <div class="cfg-label" style="margin-top:10px">Applied by</div>
+    <div class="trt-grid">
+      <div class="of-fld"><label for="trt-applicator">Name</label><input id="trt-applicator" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="of-fld"><label for="trt-licence">Applicator's card number</label><input id="trt-licence" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="of-fld trt-wide"><label for="trt-equipment">Sprayer</label><input id="trt-equipment" class="of-input" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="of-fld trt-wide"><label for="trt-notes">Notes (wind, weather)</label><input id="trt-notes" class="of-input" type="text" maxlength="500" autocomplete="off"></div>
+    </div>
+    <div class="fo-grid trt-actions"><button class="fo-btn" id="trt-save">Save the Record</button><button class="fo-btn" id="trt-remove">Delete the Record</button></div>
   </div>
   <div id="restore" class="ln-panel sa-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Restore Settings</span><button class="ln-x ln-closex" title="Close">✕</button></div>
@@ -2767,6 +2796,7 @@
   <script src="/js/installer-lock.js"></script>
   <script src="/js/restore-points.js"></script>
   <script src="/js/job-report.js"></script>
+  <script src="/js/treatment.js"></script>
   <script src="/js/wizards.js"></script>
   <script src="/js/control.js"></script>
   <script src="/js/projection.js"></script>

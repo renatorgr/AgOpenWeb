@@ -507,6 +507,26 @@ public static partial class RemoteServerWiring
                                     server.ShowToast(jr.SaveText(arg[..tab], arg[(tab + 1)..]));
                                     return;
                                 }
+                                case "treatment.get": // arg = "field \t task": that job's treatment record (fork only)
+                                {
+                                    var tr = services.GetService<AgOpenWeb.Services.Fields.TreatmentRecordService>();
+                                    int tab = arg.IndexOf('\t');
+                                    if (tr is null || tab <= 0) return;
+                                    var view = tr.ViewOf(arg[..tab], arg[(tab + 1)..]);
+                                    if (view is null) { server.ShowToast("That job is not there any more"); return; }
+                                    server.SendTreatment(view);
+                                    return;
+                                }
+                                case "treatment.save": // arg = "field \t task \t json": saved (empty json: taken away; fork only)
+                                {
+                                    var tr = services.GetService<AgOpenWeb.Services.Fields.TreatmentRecordService>();
+                                    var ftj = arg.Split('\t', 3);
+                                    if (tr is null || ftj.Length < 3 || ftj[0].Length == 0) return;
+                                    server.ShowToast(tr.SaveJson(ftj[0], ftj[1], ftj[2], out bool kept));
+                                    // Not kept: the screen keeps what was typed.
+                                    if (kept && tr.ViewOf(ftj[0], ftj[1]) is { } saved) server.SendTreatment(saved);
+                                    return;
+                                }
                                 case "boundary.obstacle.fromMapPoints": // arg = "e,n;e,n;…": an obstacle drawn
                                 {                                       // on the map, its corners in order
                                     var bop = new System.Collections.Generic.List<(double, double)>();

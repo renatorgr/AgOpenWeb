@@ -19,7 +19,7 @@ function jobReportRows(v) {
     ? fmtRate(v.workPaintedSqM / 10000 / (v.workSeconds / 3600)) : '—';
   const rows = [
     [tr('Ground worked'), num(r.workedSqM) && r.workedSqM > 0 ? fmtArea(r.workedSqM) : '—'],
-    [tr('Ground covered now'), v.live && num(v.coveredSqM) ? fmtArea(v.coveredSqM) : null],
+    [v.live ? tr('Ground covered now') : tr('Ground covered'), num(v.coveredSqM) ? fmtArea(v.coveredSqM) : null],
     [tr('Work time'), hm(v.workSeconds)],
     [tr('With a section on'), hm(v.sectionsOnSeconds)],
     [tr('Pace'), pace],
