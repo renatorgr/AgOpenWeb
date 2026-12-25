@@ -384,6 +384,10 @@ public sealed class RemoteServerHost
     }
     private volatile AgOpenWeb.Services.MachinePictures.MachinePictureService? _machinePictures;
 
+    /// <summary>A recorded day read back for Replay a Day (fork only): the /replay routes ask it. None: they answer 404.</summary>
+    public AgOpenWeb.Services.Replay.DayReplayService? DayReplay { get => _dayReplay; set => _dayReplay = value; }
+    private volatile AgOpenWeb.Services.Replay.DayReplayService? _dayReplay;
+
     /// <summary>The tractor's roll zero by turning round, for the Tractor Roll Zero card (fork only), in every Status
     /// frame.</summary>
     public Func<TractorRollTurnDto?>? TractorRollTurnProvider
@@ -681,9 +685,32 @@ public sealed class RemoteServerHost
             req => Task.Run(() => ImportMachinePicture(req, authority, config)));
         server.MapGetPrefix("/machine-pictures/", MachinePictureFile);
 
+        // A recorded day read back (fork only, DayReplayService): the days, one day's pieces, one piece's rows. Only
+        // read, so any screen may ask; read on a worker thread, as a day's files take a while.
+        server.MapGetPrefix("/replay/", path => Task.Run(() => ReplayPart(path)));
+
         await server.StartAsync().ConfigureAwait(false);
         _broadcaster.Start(BroadcastLoop);
         _server = server;
+    }
+
+    // GET /replay/days, /replay/day/<yyyy-MM-dd>, /replay/run/<yyyy-MM-dd>/<id>: JSON (DayReplayService). 409 while
+    // AutoSteer is on: a day's files are tens of megabytes to read.
+    internal SimpleWebServer.Response ReplayPart(string path)
+    {
+        var replay = _dayReplay;
+        if (replay is null) return SimpleWebServer.Response.NotFound;
+        if (replay.Refused) return new(409, "text/plain", "AutoSteer is on"u8.ToArray());
+        string[] parts = path.Split('/');
+        byte[]? json = parts switch
+        {
+            ["days"] => replay.Days(),
+            ["day", var day] => replay.Day(day),
+            ["run", var day, var id] => replay.Run(day, id),
+            _ => null,
+        };
+        return json is null ? SimpleWebServer.Response.NotFound
+            : SimpleWebServer.Response.Bytes(json, "application/json", new[] { ("Cache-Control", "no-store") });
     }
 
     // POST /machine-pictures/import?client=, the .zip as the body: the screen holding control only. Replies
