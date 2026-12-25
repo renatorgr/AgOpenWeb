@@ -301,6 +301,38 @@ public class FieldProgressTests
     }
 
     [Test]
+    public void Ground_painted_or_erased_by_hand_is_neither_the_jobs_work_nor_the_sessions_and_is_counted_at_once()
+    {
+        // The painted area fixed by hand (fork only): CoverageHandEditService tells the field progress right after the
+        // map's change, with the tractor working meanwhile.
+        int counts = 0;
+        _b.CoverageMapService.MeasureCoverage(Arg.Any<IReadOnlyList<IReadOnlyList<Vec2>>>(), Arg.Any<IReadOnlyList<IReadOnlyList<Vec2>>?>())
+            .Returns(_ => { counts++; return (99600.0, _painted); });
+        _vm.State.Vehicle.Easting = 100; _vm.State.Vehicle.Northing = 100;
+        _vm.State.Vehicle.Speed = 8 / 3.6;
+        _p.Open();
+        _p.SampleJobPace(0);
+        for (int s = 1; s <= 10; s++) { _painted += 20; _p.SampleJobPace(s); }
+        int before = counts;
+
+        _painted += 300; // a strip marked as painted by hand
+        _p.CoverageEditedByHand();
+        for (int s = 11; s <= 20; s++) { _painted += 20; _p.SampleJobPace(s); }
+        _painted -= 150; // and some erased
+        _p.CoverageEditedByHand();
+        for (int s = 21; s <= 30; s++) { _painted += 20; _p.SampleJobPace(s); }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_p.Session.PaintedSqM, Is.EqualTo(600).Within(1e-9), "only what the implement painted");
+            Assert.That(_job.WorkPaintedSqM, Is.EqualTo(600).Within(1e-9), "the job's pace the same");
+            Assert.That(_job.WorkSeconds, Is.EqualTo(30).Within(1e-9));
+            Assert.That(SpinWait.SpinUntil(() => counts > before, 2000), Is.True, "the field counted again at once");
+        });
+        _p.Close();
+    }
+
+    [Test]
     public void The_applied_area_deleted_leaves_the_session_as_it_was()
     {
         _vm.State.Vehicle.Easting = 100; _vm.State.Vehicle.Northing = 100;

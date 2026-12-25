@@ -28,8 +28,9 @@ public class InstallerLockPageTests
     /// <summary>The Status frame's tail bytes this adds.</summary>
     public const int TailBytes = 1 + 4 + 4 + 4;
 
-    /// <summary>The bytes written after it: the distance to the base (<see cref="DistanceToBaseTests"/>).</summary>
-    public const int After = DistanceToBaseTests.TailBytes;
+    /// <summary>The bytes written after it: the distance to the base (<see cref="DistanceToBaseTests"/>) and what is
+    /// after that.</summary>
+    public const int After = DistanceToBaseTests.TailBytes + DistanceToBaseTests.After;
 
     private static readonly StatusDto Base = Projector().BuildStatus();
 
