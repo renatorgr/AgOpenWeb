@@ -405,6 +405,14 @@ public sealed class RemoteServerHost
     }
     private Func<InstallerLockDto?>? _installerLockProvider;
 
+    /// <summary>The painted area fixed by hand (fork only): the change that can be taken back, in every Status frame.</summary>
+    public Func<CoverageHandEditDto?>? HandEditProvider
+    {
+        get => _broadcaster?.Projector.HandEditProvider;
+        set { _handEditProvider = value; if (_broadcaster is not null) _broadcaster.Projector.HandEditProvider = value; }
+    }
+    private Func<CoverageHandEditDto?>? _handEditProvider;
+
     /// <summary>... and its roll for the roll gauge, in every Tick (NaN while it is not heard).</summary>
     public Func<double>? ImplementRollProvider
     {
@@ -538,6 +546,7 @@ public sealed class RemoteServerHost
         _broadcaster.Projector.MachinePictures = _machinePictures;
         _broadcaster.Projector.TractorRollTurnProvider = _tractorRollTurnProvider;
         _broadcaster.Projector.InstallerLockProvider = _installerLockProvider;
+        _broadcaster.Projector.HandEditProvider = _handEditProvider;
         _broadcaster.Projector.ControlLoopProvider = _controlLoopProvider;
         _broadcaster.Projector.TramLinesProvider = _tramLinesProvider;
 

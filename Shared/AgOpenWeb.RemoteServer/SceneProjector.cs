@@ -85,6 +85,9 @@ public sealed class SceneProjector : System.IDisposable
     public System.Func<TractorRollTurnDto?>? TractorRollTurnProvider { get; set; }
     /// <summary>The installer lock (fork only), in every Status frame.</summary>
     public System.Func<InstallerLockDto?>? InstallerLockProvider { get; set; }
+    /// <summary>The painted area fixed by hand (fork only): the change that can be taken back, in every Status frame.
+    /// None writes nothing to take back.</summary>
+    public System.Func<CoverageHandEditDto?>? HandEditProvider { get; set; }
     // The control loop's delivered rate, the rate it asks for and its worst gap in the last
     // second (Hz, Hz, ms) — the dev overlay's TICK readout and the bug report dump. 0 = not
     // measured. Host-supplied; null when there is no timed loop (tests, a manual one).
@@ -638,7 +641,8 @@ public sealed class SceneProjector : System.IDisposable
             // The control loop's delivered rate (dev overlay TICK, the dump).
             loopHz, loopTargetHz, loopWorstMs, loopStalled,
             InstallerLockProvider?.Invoke(),
-            BuildBaseDistance(rtcm, v));
+            BuildBaseDistance(rtcm, v),
+            HandEditProvider?.Invoke());
     }
 
     // What Smart WAS learned of the implement's angle in work, and what is added now (fork only).

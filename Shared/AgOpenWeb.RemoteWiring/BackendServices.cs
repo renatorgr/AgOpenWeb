@@ -161,6 +161,15 @@ public static class BackendServices
                 sp, state.Vehicle, state.Operation, state.YouTurn);
         });
 
+        // The painted area fixed by hand (fork only): given the two parts of the state it reads (the field, the area
+        // selected on the map), not the whole application state (ThreadingModelTests).
+        services.AddSingleton(sp =>
+        {
+            var state = sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>();
+            return ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Coverage.CoverageHandEditService>(
+                sp, state.Field, state.FieldTools);
+        });
+
         // Each implement's own headland in a field (fork only): the field's files hold the one in use
         services.AddSingleton<AgOpenWeb.Services.Headland.PerImplementService>();
 

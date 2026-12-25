@@ -470,6 +470,10 @@ window.RemoteTransport = {
             baseDistanceM = f32(); baseIsVirtual = !!u8();
             if (o < dv.byteLength) baseByRadio = !!u8(); // ... and whether the corrections come by radio
           }
+          // The painted area fixed by hand (fork only; the frame's tail, last): the change that can be taken back (0 none,
+          // 1 an area marked as painted, 2 an area's painting erased) and its ground (m²); none from a host from before it.
+          let handEdit = { kind: 0, areaSqM: 0 };
+          if (o + 5 <= dv.byteLength) handEdit = { kind: u8(), areaSqM: f32() };
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -484,7 +488,7 @@ window.RemoteTransport = {
             gpsLost, isobus, fieldData, sendCorrectedPosition, scanReplySubnet, ntripSession, simDrivesSteering, sprayer,
             lineTune, onTwoLinks, secondLinks, dataQuality, implementGps,
             controlLoopHz, controlLoopTargetHz, controlLoopWorstMs, controlLoopStalled, installerLock,
-            baseDistanceM, baseIsVirtual, baseByRadio,
+            baseDistanceM, baseIsVirtual, baseByRadio, handEdit,
           });
           break;
         }
