@@ -904,7 +904,7 @@ paint outside the fence) from the headland's area and read "Left -14%" (Tapada d
 time left is that ground at the job's pace (`JobPace`): the ground painted for each second of work, work being the
 tractor moving faster than 1 km/h within 30 m of the field, turns included, stops and trips off the field not;
 kept in `job.json` (`workSeconds`, `workPaintedSqM`), so a job opened again goes on at its own pace. Its first 2
-minutes the speed times the implement stands in, as AgOpenGPS. The instant speed times the width swung by 13 minutes
+minutes the speed times the implement stands in, as AgOpenGPS, over the last 30 s driven (*The card's Rate*, below). The instant speed times the width swung by 13 minutes
 at 8 km/h ± 1 with 10 ha to do; the job's pace by seconds (`JobPaceTests`). A step of more than 5 s between two
 samples is a gap (the host held up, a tablet asleep), judged on the real clock, while the work is the motion clock's
 step (`JobPace.Sample`'s `realSeconds`): in the simulator's time-lapse a real second is ten seconds of work. Held to 5 s
@@ -913,6 +913,21 @@ at the two samples (the first fix), a real pause just after the 10x went off was
 service's timer gives a sample for each second of the motion clock (a tenth of a real second at 10x,
 `FieldProgressService.IntervalFor`), so a stop or a trip off the field is judged second by second at 10x as at 1x; the
 count stays every 3 real seconds. Tests: `CoverageAreaCountTests`, `JobPaceTests`, `FieldProgressTests`.
+
+**The card's Rate** (and the field line's; 25 Dec 2026, fork only): the ground the sections that are on worked over the
+last 30 s of work (`SteadyRate` in `Services/Fields`, `FieldProgressService.WorkRateHaPerHour`), from the strips the
+coverage map adds (`JobPace.StepWorkedSqM`, overlap counted) at each 1 s sample of the pace. It was the speed of that
+instant times the width of the sections on, and on rough ground every jolt moved it: on a tester's drill (3 m, 24 Dec
+2026, 32 minutes in work) by 0.13 ha/h from one second to the next in the middle and 0.44 at the 95th percentile, at a
+mean of 2.09; over 30 s, 0.002 and 0.015. **Only time at work is in the window** (the tester's rule): a step counts when a
+section was on and the tractor moving (`JobPace.MovingMps`) at both its ends, so a stop, a turn with nothing worked and the
+step a pass starts or ends in are never in it, and after a turn it goes on from the pass before. With no work it holds 5 s
+(`HoldSeconds`: a work switch that drops out over a bump; those seconds are not in the mean either), then reads 0. The
+time left before the job has a pace goes by a second one, the speed times the whole implement while it drives over
+2 km/h; empty, the instant's stands in. Both start again with another field or job, the applied area deleted and another
+width of the implement. A change of speed takes 30 s to show whole. Fork Extras › *Rate counts the sections on* off: the
+page's own instant speed times the whole implement, as official develop, whose card and Stats page jump the same. Tests:
+`SteadyRateTests`, `FieldCardRateTests`, `FieldProgressTests` (`The_time_left_before_the_job_has_a_pace_...`).
 
 **Unpainted in an area** (the field card's button; fork only): the operator taps the corners of an area on the map
 (`startAreaDraw` in `js/overlays.js`, as an obstacle drawn on the map: a double tap or Finish closes it), and from
@@ -1919,6 +1934,19 @@ too, from another port), and another module starts afresh. Not heard for 15 s (`
 while it is heard, else NTRIP's last; the page says "(radio)". The log says when the radio is first heard and goes silent, never
 where the base is. A tractor's AiO firmware of before 12 Dec 2026, or another make's, shares nothing: a dash. Tests:
 `RadioCorrectionsServiceTests` (Services), `DistanceToBaseTests`.
+
+**The boards' own log lines** (fork only; Renato chose it from the list of 25 Dec 2026: a Teensy keeps its last 60 lines
+and an ESP32 module 12, and a restart clears them, so what a board said in the morning was gone when anyone looked):
+`BoardLogService` (`Services/Logging`, registered in `BackendServices`, started and stopped by `WebBackend`; its class
+comment states its thread) listens on UDP **9991**, where the steer module, the board on the implement, the sprayer and the
+seed drill modules (renatorgr/Boards, "The Messages in AgOpenWeb's day log") send each line to the computer whose hello they
+hear, and writes it in the app's log as `[Board] AiO tractor: ...`, so the day's file and a bug report have it. The datagram
+is `BoardLogLine` (`Models/Boards`: text, tabs: `AOWLOG`, 1, the board's name, the line's number, its time now and the
+line's, ms since its start, the text). A board sends again what it still has when AgOpenWeb is heard (again): lines written
+are known by their number and by when the board started, and left out; numbers missing and a board started again are said;
+a line over 2 s old says its own time. Text from the network: 240 characters, control characters taken out, 8 boards and
+200 lines a second at most. A port of its own, so the program's 9999 hears nothing new and an implement's GPS still sends
+nothing there. It only writes down. Official develop has none. Tests: `BoardLogServiceTests`.
 
 ### Holding the line when RTK is lost
 `RtkLossHold` (`Services/Gps`; fork only), run by `GpsPipelineService` on the plane position before the

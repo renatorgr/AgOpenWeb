@@ -31,6 +31,11 @@ namespace AgOpenWeb.Services.Fields;
 /// the instant speed times the width, which jumped with every change of speed. The job keeps its pace
 /// (<see cref="Models.Job.Job.WorkSeconds"/>, <see cref="Models.Job.Job.WorkPaintedSqM"/>), so a job opened again
 /// goes on at its own pace.</item>
+/// <item>The field card's Rate (<see cref="WorkRateHaPerHour"/>) is the ground the sections on have worked over the
+/// last <see cref="SteadyRate.WindowSeconds"/> of work, and the time left before the job has a pace the way driven
+/// over as long times the whole implement (<see cref="SteadyRate"/>). Both were the speed of the instant times a width,
+/// which on rough ground changed at every jolt: a tester could not read the rate he was working at
+/// (25 Dec 2026).</item>
 /// <item>An area selected on the map (<see cref="SetAreaSelection"/>) is counted with the field: its ground inside
 /// the field, how much of that is still to paint and the time to paint it.</item>
 /// <item>The field card's Work time and Sections on are the job's own too: the pace's seconds of work, and the
@@ -67,8 +72,8 @@ namespace AgOpenWeb.Services.Fields;
 /// rings and a selection copied for it; it writes its numbers and the host loop takes them back (another field, another
 /// selection) under one lock, so a count that ends as the field closes never shows as the next field's. The numbers
 /// (<see cref="FieldInsideSqM"/> and the rest) are read by the web server's threads for the Status frame: each is one
-/// double, read whole, the job's pace, its two times and the speed times the width too, and the session's totals one object
-/// put in place whole (the host loop writes them after each sample;
+/// double, read whole, the job's pace, its two times, the card's rate and the one before the job has a pace too, and
+/// the session's totals one object put in place whole (the host loop writes them after each sample;
 /// <see cref="JobPace"/> itself is the host loop's alone). What a sample leaves in the job is one object put in its
 /// place in one write (<see cref="Models.Job.Job.Work"/>): the coverage autosave writes job.json from a worker
 /// thread and takes that object once. <see cref="Stop"/> may come from any thread: it waits for a
@@ -134,7 +139,13 @@ public sealed class FieldProgressService
     private double _paceSqMPerSecond = double.NaN; // the job's pace after its last sample, for the other threads
     private double _workSeconds = double.NaN;       // and its work time and time with a section on
     private double _sectionsOnSeconds = double.NaN;
-    private double _instantSqMPerSecond;           // the speed times the width at the last sample, for the other threads
+    // The card's Rate (the strips of the sections on) and the way driven times the whole implement (the time left before
+    // the job has a pace): the host loop's, each with its number after the last sample for the other threads.
+    private readonly SteadyRate _workRate = new();
+    private readonly SteadyRate _driveRate = new();
+    private double _rateToolWidth;                 // the implement's width they are of, m
+    private double _workSqMPerSecond;
+    private double _driveSqMPerSecond;
     private SessionWorkTotals _session = SessionWorkTotals.None; // since the app opened; replaced whole, for the other threads
 
     public FieldProgressService(
@@ -181,6 +192,12 @@ public sealed class FieldProgressService
     /// <summary>The job's pace, ha/h; NaN until it has <see cref="JobPace.MinWorkSeconds"/> of work.</summary>
     public double JobPaceHaPerHour => Volatile.Read(ref _paceSqMPerSecond) * 3600 / 10000;
 
+    /// <summary>The field card's Rate, ha/h: the ground worked by the sections that are on, over the last
+    /// <see cref="SteadyRate.WindowSeconds"/> of work (overlap counted, as AgOpenGPS's speed times the width does). 0 with
+    /// every section off or the tractor standing for more than <see cref="SteadyRate.HoldSeconds"/>, and with no field
+    /// open.</summary>
+    public double WorkRateHaPerHour => Volatile.Read(ref _workSqMPerSecond) * 3600 / 10000;
+
     /// <summary>The job's time of work so far, seconds (moving on or near the field, turns included: the pace's own
     /// hours); NaN with no field open.</summary>
     public double JobWorkSeconds => Volatile.Read(ref _workSeconds);
@@ -193,24 +210,49 @@ public sealed class FieldProgressService
     public SessionWorkTotals Session => Volatile.Read(ref _session);
 
     /// <summary>The time to paint what is left of the field, seconds: at the job's pace, or before it has one at the
-    /// speed times the whole implement; NaN with no boundary or nothing to go on.</summary>
+    /// speed of the last <see cref="SteadyRate.WindowSeconds"/> driven times the whole implement; NaN with no boundary or
+    /// nothing to go on.</summary>
     public double FieldTimeLeftSeconds =>
-        JobPace.TimeLeftSeconds(FieldUnpaintedSqM, Volatile.Read(ref _paceSqMPerSecond), Volatile.Read(ref _instantSqMPerSecond));
+        JobPace.TimeLeftSeconds(FieldUnpaintedSqM, Volatile.Read(ref _paceSqMPerSecond), Volatile.Read(ref _driveSqMPerSecond));
 
     /// <summary>The time to paint what is left of the selection, seconds, as <see cref="FieldTimeLeftSeconds"/>.</summary>
     public double SelectionTimeLeftSeconds =>
-        JobPace.TimeLeftSeconds(SelectionUnpaintedSqM, Volatile.Read(ref _paceSqMPerSecond), Volatile.Read(ref _instantSqMPerSecond));
+        JobPace.TimeLeftSeconds(SelectionUnpaintedSqM, Volatile.Read(ref _paceSqMPerSecond), Volatile.Read(ref _driveSqMPerSecond));
 
     private static double Unpainted(double inside, double painted) =>
         double.IsFinite(inside) && double.IsFinite(painted) ? Math.Max(0, inside - painted) : double.NaN;
 
     /// <summary>The speed times the whole implement, m²/s, above walking pace; else 0. The host loop's: the tractor's
     /// speed and the implement's sections are its own, so the other threads get the number of the last sample
-    /// (<see cref="_instantSqMPerSecond"/>), not a read of their own.</summary>
+    /// (<see cref="_driveSqMPerSecond"/>), not a read of their own.</summary>
     private double InstantSqMPerSecond()
     {
         double speed = Math.Abs(_vehicle.Speed);
         return speed > InstantRateMinMps ? speed * Math.Max(0, _config.ActualToolWidth) : 0;
+    }
+
+    /// <summary>The two rates take the last sample's step (<see cref="JobPace.StepSeconds"/>): the ground the strips of
+    /// the sections on added, at work while one is on and the tractor moves, and the speed times the whole implement
+    /// while it drives. Another width (a tool profile loaded, sections changed) starts them again: the ground before was
+    /// worked by another implement.</summary>
+    private void SampleRates()
+    {
+        double width = _config.ActualToolWidth;
+        if (width != _rateToolWidth)
+        {
+            ClearRates();
+            _rateToolWidth = width;
+        }
+        double seconds = _jobPace.StepSeconds, instant = InstantSqMPerSecond();
+        _workRate.Step(seconds, _jobPace.StepWorkedSqM,
+            _sections.IsAnySectionOn && Math.Abs(_vehicle.Speed) >= JobPace.MovingMps);
+        _driveRate.Step(seconds, instant * seconds, instant > 0);
+    }
+
+    private void ClearRates()
+    {
+        _workRate.Clear();
+        _driveRate.Clear();
     }
 
     /// <summary>A field is open with its coverage loaded: start counting it and timing its job, which goes on from
@@ -221,6 +263,7 @@ public sealed class FieldProgressService
         _paceJob = _jobs.ActiveJob;
         SessionNextJob();
         _jobPace.Start(_paceJob);
+        ClearRates();
         PublishPace();
         _lastCountAt = double.NaN;
         Forget();
@@ -255,20 +298,25 @@ public sealed class FieldProgressService
         _paceJob = null;
         SessionNextJob();
         _jobPace.Start(0, 0);
+        ClearRates();
         Volatile.Write(ref _paceSqMPerSecond, double.NaN);
         Volatile.Write(ref _workSeconds, double.NaN);
         Volatile.Write(ref _sectionsOnSeconds, double.NaN);
-        Volatile.Write(ref _instantSqMPerSecond, 0);
+        Volatile.Write(ref _workSqMPerSecond, 0);
+        Volatile.Write(ref _driveSqMPerSecond, 0);
     }
 
-    /// <summary>The pace, the job's two times and the speed times the width as the last sample left them, for the
-    /// other threads.</summary>
+    /// <summary>The pace, the job's two times and the two rates as the last sample left them, for the other threads.
+    /// Before the way driven has a step of its own (a field just opened with the tractor moving) the speed of the instant
+    /// stands in for it.</summary>
     private void PublishPace()
     {
         Volatile.Write(ref _paceSqMPerSecond, _jobPace.PaceSqMPerSecond);
         Volatile.Write(ref _workSeconds, _jobPace.WorkSeconds);
         Volatile.Write(ref _sectionsOnSeconds, _jobPace.SectionsOnSeconds);
-        Volatile.Write(ref _instantSqMPerSecond, InstantSqMPerSecond());
+        Volatile.Write(ref _workSqMPerSecond, _workRate.SqMPerSecond);
+        double drive = _driveRate.SqMPerSecond;
+        Volatile.Write(ref _driveSqMPerSecond, drive > 0 ? drive : InstantSqMPerSecond());
     }
 
     /// <summary>The backend stops (<c>WebBackend.StopServices</c>). Any thread: it waits for a tick already at work
@@ -381,8 +429,8 @@ public sealed class FieldProgressService
     }
 
     /// <summary>The pace's sample at <paramref name="seconds"/> on the motion clock and
-    /// <paramref name="realSeconds"/> on the real one (left out: the same clock); the job keeps what it has. It also
-    /// takes the speed times the width for the other threads. The host loop's; public for the tests, which drive it
+    /// <paramref name="realSeconds"/> on the real one (left out: the same clock); the job keeps what it has. The two
+    /// rates take it too. The host loop's; public for the tests, which drive it
     /// without a field open.</summary>
     public void SampleJobPace(double seconds, double realSeconds = double.NaN)
     {
@@ -397,6 +445,7 @@ public sealed class FieldProgressService
             _paceJob = job;
             SessionNextJob();
             _jobPace.Start(job);
+            ClearRates();
         }
         _jobPace.Sample(seconds, _coverage.ActualAreaCovered, IsWorking(), realSeconds, _sections.IsAnySectionOn,
             _coverage.TotalWorkedArea);
@@ -405,6 +454,7 @@ public sealed class FieldProgressService
         // counted again).
         var session = _session.Plus(_jobPace.StepWorkSeconds, _jobPace.StepNewSqM, _jobPace.StepWorkedSqM);
         if (!ReferenceEquals(session, _session)) Volatile.Write(ref _session, session);
+        SampleRates();
         PublishPace();
         if (job != null) _jobPace.CopyTo(job);
     }
@@ -450,6 +500,7 @@ public sealed class FieldProgressService
             _paceJob = _jobs.ActiveJob;
             SessionNextJob();
             _jobPace.Start(0, 0);
+            ClearRates();
             PublishPace();
             if (_paceJob != null) _jobPace.CopyTo(_paceJob);
             lock (_publishGate)

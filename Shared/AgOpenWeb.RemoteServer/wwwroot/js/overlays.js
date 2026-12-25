@@ -307,9 +307,9 @@ function fmtArea(m2) { return fmtUnit(m2 * 0.0001, 'ha'); }
 function fmtRate(haPerHr) { return haPerHr == null ? '—' : fmtUnit(haPerHr, 'ha', 1) + '/h'; }
 // The official app's Rate: the speed (m/s) times the whole implement; null without a tool width (#398).
 function officialRateHa() { const tw = toolWidthM(), v = lastTick ? lastTick.speed : 0; return tw > 0 ? v * 3600 * tw / 10000 : null; }
-// The Rate shown: the host's, the speed times the width of the sections that are on, so 0 with
-// every section off (MainViewModel.WorkRateHaPerHour; fork only). Switched off on the Fork Extras
-// page (js/fork-extras.js), the official app's.
+// The Rate shown: the host's, the ground the sections that are on worked over the last 30 s of work, so it
+// does not jump with every jolt, and 0 with every section off (FieldProgressService.WorkRateHaPerHour; fork
+// only). Switched off on the Fork Extras page (js/fork-extras.js), the official app's.
 function workingRateHa() {
   if (!extraOn(FX.RATE)) return officialRateHa();
   const fd = statusBar && statusBar.fieldData; return fd ? fd.workRateHaPerHour : null;
@@ -737,8 +737,8 @@ function renderFieldCard() {
     const left = Number.isFinite(fd.unpaintedSqM) ? fd.unpaintedSqM : Math.max(0, total - actual);
     FC.total.textContent = fmtArea(total);
     FC.remain.textContent = fmtArea(left) + '  (' + fmtLeftPct(Math.min(100, left * 100 / total)) + '%)';
-    // At the job's pace; before the job has one (its first 2 minutes) at the speed times the
-    // whole implement, as AgOpenGPS (none below 2 km/h).
+    // At the job's pace; before the job has one (its first 2 minutes) at the speed of the last 30 s
+    // driven times the whole implement (none below 2 km/h, as AgOpenGPS).
     FC.time.textContent = fmtHoursMinutes(fd.timeLeftS);
     FC.pace.textContent = Number.isFinite(fd.paceHaPerHour) ? fmtRate(fd.paceHaPerHour) : '—';
   }

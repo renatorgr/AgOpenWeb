@@ -424,4 +424,23 @@ public class JobPaceTests
         });
         TestContext.Out.WriteLine($"end time swing: speed x width {(maxInstant - minInstant) / 60:F1} min, job pace {(maxPace - minPace):F0} s");
     }
+
+    [Test]
+    public void A_sample_says_how_long_its_step_was_at_work_or_not()
+    {
+        // The field card's Rate takes the strips' ground over these seconds (SteadyRate): none for the first sample, a
+        // gap and a job started again.
+        var p = new JobPace();
+        p.Start(0, 0);
+        p.Sample(100, 0, working: true);
+        Assert.That(p.StepSeconds, Is.Zero, "the first sample");
+        p.Sample(101, 0, working: false);
+        Assert.That(p.StepSeconds, Is.EqualTo(1), "not at work, a step all the same");
+        p.Sample(121, 0, working: true, realSeconds: double.NaN);
+        Assert.That(p.StepSeconds, Is.Zero, "a gap");
+        p.Sample(122, 0, working: true);
+        Assert.That(p.StepSeconds, Is.EqualTo(1));
+        p.Start(0, 0);
+        Assert.That(p.StepSeconds, Is.Zero, "the job started again");
+    }
 }
