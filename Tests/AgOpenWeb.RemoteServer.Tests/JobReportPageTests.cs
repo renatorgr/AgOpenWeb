@@ -63,6 +63,7 @@ public class JobReportPageTests
             Assert.That(rows, Does.Contain("U-turns=31"));
             Assert.That(rows, Does.Contain("RTK fixed=90 %"));
             Assert.That(rows, Does.Contain("AutoSteer on=75 %"));
+            Assert.That(rows, Does.Contain("AutoSteer off=1 time\n"));
             Assert.That(rows, Does.Contain("NTRIP lost=2 times"));
             Assert.That(rows, Does.Contain("Work switch=70 changes, 4 lifted under 2 s"));
             Assert.That(rows, Does.Contain("Sprayer litres=1480 L"));

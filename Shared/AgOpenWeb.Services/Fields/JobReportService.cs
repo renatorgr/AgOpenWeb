@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.Job;
 using AgOpenWeb.Models.State;
+using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.Logging;
@@ -28,7 +29,9 @@ namespace AgOpenWeb.Services.Fields;
 /// model reports, within <see cref="ReasonWindowMs"/>): the app's own stops say why. With nothing said it was the
 /// operator's (the screen's button, the steer switch), <see cref="ByOperator"/>.</item>
 /// <item>Moving is over 1 km/h (<see cref="MovingMps"/>); a step over <see cref="JumpM"/> between two looks is a jump,
-/// not driven; a gap over <see cref="MaxStepMs"/> between two looks (the host loop held up) counts no time.</item>
+/// not driven; a gap over <see cref="MaxStepMs"/> between two looks (the host loop held up) counts no time. The time is
+/// the motion clock's (<see cref="MotionClock"/>), as the job's work time: ten seconds for each real one in the simulator's
+/// time-lapse, and the way a look may take grows with it; the gap is judged on the real clock.</item>
 /// <item>A short drop is the work switch lifted for under <see cref="ShortDropMs"/> with the tractor moving, back in
 /// work after it; only with Tool › Switches › Work switch on.</item>
 /// <item>Litres are the module's own count's steps (<see cref="ISprayerService.Status"/>): a step down is the module
@@ -87,6 +90,7 @@ public sealed class JobReportService
     private Job? _job;
     private JobReport _report = JobReport.None;
     private long _lastMs = -1;
+    private double _lastMotionMs;
     private double _lastE = double.NaN, _lastN = double.NaN;
     private bool _wasEngaged, _wasExecuting, _wasStreaming;
     private bool? _wasInWork;
@@ -117,6 +121,10 @@ public sealed class JobReportService
 
     /// <summary>The clock it counts by, ms (monotonic); tests set it.</summary>
     internal Func<long> NowMs { get; set; } = () => Environment.TickCount64;
+
+    /// <summary>The clock the driving is timed on, ms: the motion clock, which the simulator's time-lapse runs ten times
+    /// faster; tests set it.</summary>
+    internal Func<double> MotionNowMs { get; set; } = () => MotionClock.GetTimestamp() * 1000.0 / Clock.Current.Frequency;
 
     /// <summary>The time of day it notes, local; tests set it.</summary>
     internal Func<DateTime> Now { get; set; } = () => DateTime.Now;
@@ -169,7 +177,10 @@ public sealed class JobReportService
 
         long stepMs = now - _lastMs;
         _lastMs = now;
-        double dt = stepMs > 0 && stepMs <= MaxStepMs ? stepMs / 1000.0 : 0;
+        double motion = MotionNowMs();
+        double motionStepMs = motion - _lastMotionMs;
+        _lastMotionMs = motion;
+        double dt = stepMs > 0 && stepMs <= MaxStepMs && motionStepMs > 0 ? motionStepMs / 1000.0 : 0;
         var r = _report;
 
         // The way driven, and the time moving.
@@ -180,7 +191,8 @@ public sealed class JobReportService
             if (moving && double.IsFinite(_lastE))
             {
                 double step = Math.Sqrt((e - _lastE) * (e - _lastE) + (n - _lastN) * (n - _lastN));
-                if (step <= JumpM) r = r with { DistanceM = r.DistanceM + step };
+                // In the time-lapse a look is a second of driving, more than JumpM at 20 km/h.
+                if (step <= Math.Max(JumpM, 2 * _vehicle.Speed * dt)) r = r with { DistanceM = r.DistanceM + step };
             }
             _lastE = e; _lastN = n;
         }
@@ -300,6 +312,7 @@ public sealed class JobReportService
             : metric ? (sqM / 10_000).ToString("0.00", c) + " ha" : (sqM / 4046.86).ToString("0.00", c) + " ac";
         string Hm(double s) => !double.IsFinite(s) || s < 0 ? "-" : FormattableString.Invariant($"{(int)(s / 3600)}:{(int)(s % 3600 / 60):00}");
         string Pct(double part, double whole) => whole > 0 ? (part * 100 / whole).ToString("0", c) + " %" : "-";
+        string Times(int n) => n == 1 ? "1 time" : FormattableString.Invariant($"{n} times");
         string Time(DateTime? t) => t is { } x ? x.ToString("yyyy-MM-dd HH:mm", c) : "-";
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("Job report");
@@ -324,10 +337,10 @@ public sealed class JobReportService
             sb.AppendLine(c, $"RTK fixed: {Pct(r.RtkFixedSeconds, r.MovingSeconds)} of the time moving");
             sb.AppendLine(c, $"RTK float: {Pct(r.RtkFloatSeconds, r.MovingSeconds)}");
             sb.AppendLine(c, $"AutoSteer on: {Pct(r.AutoSteerSeconds, r.MovingSeconds)}");
-            sb.AppendLine(c, $"AutoSteer off: {r.AutoSteerOffs} times");
+            sb.AppendLine(c, $"AutoSteer off: {Times(r.AutoSteerOffs)}");
             foreach (var why in r.OffReasons) sb.AppendLine(c, $"  {why.Count} x {why.Reason}");
-            sb.AppendLine(c, $"NTRIP lost: {r.NtripDrops} times");
-            sb.AppendLine(c, $"Work switch: {r.WorkChanges} changes, {r.WorkShortDrops} lifted under 2 s while moving");
+            sb.AppendLine(c, $"NTRIP lost: {Times(r.NtripDrops)}");
+            sb.AppendLine(c, $"Work switch: {r.WorkChanges} {(r.WorkChanges == 1 ? "change" : "changes")}, {r.WorkShortDrops} lifted under 2 s while moving");
             if (r.Litres > 0) sb.AppendLine(c, $"Sprayer litres: {r.Litres.ToString("0", c)} L");
             sb.AppendLine(c, $"First and last move: {Time(r.FirstMovingAt)} - {Time(r.LastMovingAt)}");
         }
@@ -351,6 +364,7 @@ public sealed class JobReportService
     private void Begin(long now)
     {
         _lastMs = now;
+        _lastMotionMs = MotionNowMs();
         _lastSavedMs = now;
         _lastE = _vehicle.Easting; _lastN = _vehicle.Northing;
         _wasEngaged = _operation.IsAutoSteerEngaged;

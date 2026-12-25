@@ -15,6 +15,7 @@ function jobReportRows(v) {
   const num = x => typeof x === 'number' && isFinite(x);
   const pct = (part, whole) => num(part) && whole > 0 ? Math.round(part * 100 / whole) + ' %' : '—';
   const hm = s => num(s) ? fmtHoursMinutes(s) : '—';
+  const times = n => n === 1 ? tr('1 time') : tr('{n} times', { n: n || 0 });
   const pace = num(v.workSeconds) && v.workSeconds >= 120 && v.workPaintedSqM > 0
     ? fmtRate(v.workPaintedSqM / 10000 / (v.workSeconds / 3600)) : '—';
   const rows = [
@@ -32,9 +33,11 @@ function jobReportRows(v) {
       [tr('RTK fixed'), pct(r.rtkFixedSeconds, r.movingSeconds)],
       [tr('RTK float'), pct(r.rtkFloatSeconds, r.movingSeconds)],
       [tr('AutoSteer on'), pct(r.autoSteerSeconds, r.movingSeconds)],
-      [tr('AutoSteer off'), tr('{n} times', { n: r.autoSteerOffs || 0 })],
-      [tr('NTRIP lost'), tr('{n} times', { n: r.ntripDrops || 0 })],
-      [tr('Work switch'), tr('{n} changes, {m} lifted under 2 s', { n: r.workChanges || 0, m: r.workShortDrops || 0 })],
+      [tr('AutoSteer off'), times(r.autoSteerOffs)],
+      [tr('NTRIP lost'), times(r.ntripDrops)],
+      [tr('Work switch'), r.workChanges === 1
+        ? tr('1 change, {m} lifted under 2 s', { m: r.workShortDrops || 0 })
+        : tr('{n} changes, {m} lifted under 2 s', { n: r.workChanges || 0, m: r.workShortDrops || 0 })],
       [tr('Sprayer litres'), r.litres > 0 ? Math.round(r.litres) + ' L' : null],
       [tr('First and last move'), r.firstMovingAt ? jobReportTime(r.firstMovingAt) + ' – ' + jobReportTime(r.lastMovingAt) : null]);
   }

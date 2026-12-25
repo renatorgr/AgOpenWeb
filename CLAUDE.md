@@ -954,7 +954,7 @@ the card (`placeHud` calls `placeCorner`) and only where they stay on the screen
 `BackendServices` with the vehicle, the operation's buttons and the U-turn, started and stopped by `WebBackend`; host loop,
 its class comment states its thread) looks ten times a second while a job is open and counts what the job kept no count
 of: the way driven (a step over 5 m is a jump), the U-turns (`YouTurnState.IsExecuting` ending), the time moving (over
-1 km/h) and how much of it RTK fixed, float and with AutoSteer on, AutoSteer going off and why (what the view model told
+1 km/h; the motion clock's time, as the work time, so ten seconds a real one in the simulator's 10x) and how much of it RTK fixed, float and with AutoSteer on, AutoSteer going off and why (what the view model told
 the operator in the 1.5 s before, `vm.FailureReported` joined in `WebBackend.StartServices`; nothing said is the
 operator's own stop; twenty rows of reasons at most, the last "Other"), the NTRIP stream lost, the work switch's changes
 and its lifts under 2 s while moving (Tool › Switches › Work switch on), and the sprayer module's litres (a step down is
