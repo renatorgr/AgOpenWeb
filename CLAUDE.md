@@ -1920,6 +1920,19 @@ while it is heard, else NTRIP's last; the page says "(radio)". The log says when
 where the base is. A tractor's AiO firmware of before 12 Dec 2026, or another make's, shares nothing: a dash. Tests:
 `RadioCorrectionsServiceTests` (Services), `DistanceToBaseTests`.
 
+**The boards' own log lines** (fork only; Renato chose it from the list of 25 Dec 2026: a Teensy keeps its last 60 lines
+and an ESP32 module 12, and a restart clears them, so what a board said in the morning was gone when anyone looked):
+`BoardLogService` (`Services/Logging`, registered in `BackendServices`, started and stopped by `WebBackend`; its class
+comment states its thread) listens on UDP **9991**, where the steer module, the board on the implement, the sprayer and the
+seed drill modules (renatorgr/Boards, "The Messages in AgOpenWeb's day log") send each line to the computer whose hello they
+hear, and writes it in the app's log as `[Board] AiO tractor: ...`, so the day's file and a bug report have it. The datagram
+is `BoardLogLine` (`Models/Boards`: text, tabs: `AOWLOG`, 1, the board's name, the line's number, its time now and the
+line's, ms since its start, the text). A board sends again what it still has when AgOpenWeb is heard (again): lines written
+are known by their number and by when the board started, and left out; numbers missing and a board started again are said;
+a line over 2 s old says its own time. Text from the network: 240 characters, control characters taken out, 8 boards and
+200 lines a second at most. A port of its own, so the program's 9999 hears nothing new and an implement's GPS still sends
+nothing there. It only writes down. Official develop has none. Tests: `BoardLogServiceTests`.
+
 ### Holding the line when RTK is lost
 `RtkLossHold` (`Services/Gps`; fork only), run by `GpsPipelineService` on the plane position before the
 heading fusion: when the fix quality leaves 4 (RTK fixed) the step of the receiver's position against
