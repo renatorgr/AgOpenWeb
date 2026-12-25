@@ -49,6 +49,10 @@ public sealed class JobPace
     /// whether it moves or not (a section on is product going out), with the same gaps left out as the work.</summary>
     public double SectionsOnSeconds { get; private set; }
 
+    /// <summary>The last sample's step on the work's clock, seconds, working or not; 0 for the first sample, a gap and
+    /// the job started again.</summary>
+    public double StepSeconds { get; private set; }
+
     /// <summary>What the last sample added to <see cref="WorkSeconds"/>, seconds; 0 when it added nothing (the first
     /// sample, a gap, standing, off the field, the job started again).</summary>
     public double StepWorkSeconds { get; private set; }
@@ -73,6 +77,7 @@ public sealed class JobPace
         WorkSeconds = PositiveOrZero(workSeconds);
         PaintedSqM = PositiveOrZero(paintedSqM);
         SectionsOnSeconds = PositiveOrZero(sectionsOnSeconds);
+        StepSeconds = 0;
         StepWorkSeconds = 0;
         StepNewSqM = 0;
         StepWorkedSqM = 0;
@@ -118,6 +123,7 @@ public sealed class JobPace
         _lastReal = realSeconds;
         _lastPainted = paintedSqM;
         _lastWorked = workedSqM;
+        StepSeconds = 0;
         StepWorkSeconds = 0;
         StepNewSqM = 0;
         StepWorkedSqM = 0;
@@ -133,6 +139,7 @@ public sealed class JobPace
             return;
         }
         if (!(dt > 0) || !(realDt <= MaxStepSeconds)) return;
+        StepSeconds = dt;
         bool painted = dA > 0 && dA <= MaxPaintSqMPerSecond * dt;
         if (painted) StepNewSqM = dA;
         if (dW > 0 && dW <= MaxPaintSqMPerSecond * dt) StepWorkedSqM = dW;

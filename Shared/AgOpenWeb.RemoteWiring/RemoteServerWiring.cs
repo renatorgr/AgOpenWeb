@@ -1326,7 +1326,7 @@ public static partial class RemoteServerWiring
                         var session = fieldProgress.Session; // one object: its two numbers of the same sample
                         return new AgOpenWeb.RemoteServer.FieldDataDto(vm.FieldBoundaryAreaSqM,
                             fieldDataCoverage.ActualAreaCovered, fieldDataCoverage.TotalWorkedAreaUser, vm.TripDistanceMeters,
-                            vm.WorkRateHaPerHour, fieldProgress.FieldPaintedSqM, fieldProgress.FieldUnpaintedSqM,
+                            fieldProgress.WorkRateHaPerHour, fieldProgress.FieldPaintedSqM, fieldProgress.FieldUnpaintedSqM,
                             fieldProgress.JobPaceHaPerHour, fieldProgress.FieldTimeLeftSeconds,
                             fieldProgress.SelectionInsideSqM, fieldProgress.SelectionUnpaintedSqM,
                             fieldProgress.SelectionTimeLeftSeconds, fieldProgress.JobWorkSeconds,

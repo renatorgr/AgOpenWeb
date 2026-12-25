@@ -318,12 +318,14 @@ Flags, recorded paths and the worked area stay where the GPS put them.
 
 **A narrower field card.** With *Field card see-through and compact* on, the card is as wide as its widest row: 204, 234, 264 and 305 px at UI size 100, 115, 130 and 150 % on a 1368 × 840 screen, where it was 252, 290, 327 and 377 px. Its title puts the job's name on a second line when the two names do not fit, and Remaining reads whole per cent (one decimal while it reads under 10 %: from 9.95 % it reads 10).
 
-**Rate on the field data card counts the sections that are on.** The card's Rate (and the Rate in the field line) is the speed times the width of the sections that are on.
+**Rate on the field data card counts the sections that are on.** The card's Rate (and the Rate in the field line) is the ground those sections worked over the last 30 seconds of work.
 
-- So it reads 0 while every section is off (red, or Auto and off in the headland) and half with half the boom on.
+- It does not jump with every jolt of the tractor on rough ground: before, it was the speed of that instant times the width. With a 3 m drill on 24 Dec 2026 it changed by up to 0.44 ha/h from one second to the next, now by up to 0.02.
+- Only time at work counts, never a stop or a turn with the sections off, so after a turn it goes on from the pass before. A change of speed takes 30 seconds to show whole.
+- It reads 0 once every section has been off for 5 seconds (red, or Auto and off in the headland), and half with half the boom on.
 - Before, it was always the whole implement, as in AgOpenGPS, even with nothing being worked.
 - Trip area already counted only the ground painted by sections that are on.
-- Time left still uses the whole implement.
+- Time left still uses the whole implement in a job's first 2 minutes, at the speed of the last 30 seconds driven; after them, the job's own pace.
 
 **Speeds in km/h.** Speeds, and the messages that mention one, read "km/h" as they did before the official project changed them to "kph" (#275). Their translations still apply.
 
