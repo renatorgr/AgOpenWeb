@@ -443,3 +443,10 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 .dr-play { flex: none; display: flex; align-items: center; gap: 10px; }
 #dr-time { flex: 1; min-width: 0; height: 44px; touch-action: none; }
 .dr-clock { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* The painted area fixed by hand (fork): the area panel's Mark painted and Erase paint, greyed until an area is selected,
+   and the last change's Undo, kept in its place while there is none (js/overlays.js renderAreaPanel). */
+#area-panel button:disabled { opacity: 0.45; cursor: default; }
+#area-panel #ap-erase:not(:disabled) { color: #e74c3c; }
+#area-panel .ap-btns button { white-space: nowrap; padding: 0 8px; }
+#area-panel #ap-undo { flex: 1 1 auto; } /* as wide as its words: the panel grows for them */

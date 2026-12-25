@@ -537,15 +537,24 @@ let areaDraw = false;   // tapping the corners of an area
 let areaPts = [];       // [{e,n}] corners so far (the preview; the host has the area once it has 3)
 let areaLastTap = null; // { t, e, n }: to see a double tap
 let areaKept = null;    // the area the host had when this drawing started ([{e,n}], or null): put back unless finished
+let areaStrip = false;  // the drawing is a strip: its two ends, as wide as the implement (fork)
 const AP = {
   panel: document.getElementById('area-panel'), inside: document.getElementById('ap-inside'),
   left: document.getElementById('ap-left'), time: document.getElementById('ap-time'),
+  paint: document.getElementById('ap-paint'), erase: document.getElementById('ap-erase'),
+  undo: document.getElementById('ap-undo'),
 };
 function areaNear(a, b) {
   const p = w2s(a.e, a.n), q = w2s(b.e, b.n);
   return !!p && !!q && Math.hypot(p[0] - q[0], p[1] - q[1]) <= AREA_DOUBLE_TAP_PX;
 }
 function setAreaHint() {
+  if (areaStrip) {
+    hintEl.textContent = areaPts.length
+      ? tr('Now tap the other end of the strip')
+      : tr('Tap one end of the strip, then the other: it is as wide as the implement ({w})', { w: fmtUnit(toolWidthM(), 'm', 1) });
+    return;
+  }
   hintEl.textContent = areaPts.length < 3
     ? tr('Tap the corners of the area — double-tap the last one to close it')
     : tr('Area: {n} corners — double-tap or Finish to close it', { n: areaPts.length });
@@ -558,8 +567,18 @@ function sendArea(pts = areaPts) {
 function sendKeptArea() {
   if (areaKept) sendArea(areaKept); else transport.send('area.clear');
 }
-function startAreaDraw() {
+// The four corners of a strip from a to b, w metres wide (half each side of the line between them); null when the two
+// ends are the same place.
+function stripCorners(a, b, w) {
+  const de = b.e - a.e, dn = b.n - a.n, len = Math.hypot(de, dn);
+  if (!(len > 0.2) || !(w > 0)) return null;
+  const ne = -dn / len * w / 2, nn = de / len * w / 2;
+  return [{ e: a.e + ne, n: a.n + nn }, { e: b.e + ne, n: b.n + nn }, { e: b.e - ne, n: b.n - nn }, { e: a.e - ne, n: a.n - nn }];
+}
+function startAreaDraw(strip = false) {
   if (!scene || !scene.hasField) return;
+  // A strip is as wide as the implement: none set, none drawn.
+  if (strip && !(toolWidthM() > 0)) { showToast(tr("Set the implement's width first")); return; }
   // Another drawing on the map has the bar's buttons and Escape first, so the area is not started over it: both
   // stayed on, the area's corners taken and its buttons working the other drawing (Sourcery on fork #327).
   if (abFlow || satBnd || hlFlow || editSession || polyDraw) {
@@ -570,13 +589,26 @@ function startAreaDraw() {
   const sel = scene.areaSelection;
   areaKept = sel && sel.length >= 3 ? sel.map(p => ({ e: p.e, n: p.n })) : null;
   FC.card.style.display = 'none';
-  areaDraw = true; areaPts = []; areaLastTap = null;
+  areaDraw = true; areaStrip = strip; areaPts = []; areaLastTap = null;
   showAbBar(false, true, true);           // Undo + Finish + Cancel
   startMapTap({ hint: '', onTap: areaTap });
   setAreaHint();
   renderAreaPanel();
 }
 function areaTap(e, n, t) {
+  if (areaStrip) {
+    // A strip: its second end closes it.
+    areaPts.push({ e, n });
+    if (areaPts.length >= 2) {
+      const corners = stripCorners(areaPts[0], areaPts[1], toolWidthM());
+      if (!corners) { areaPts.pop(); showToast(tr('Tap the other end of the strip somewhere else')); setAreaHint(); return; }
+      sendArea(corners);
+      endAreaDraw();
+      return;
+    }
+    setAreaHint();
+    return;
+  }
   const now = t > 0 ? t : performance.now(), tap = { t: now, e, n }, prev = areaLastTap;
   areaLastTap = tap;
   if (prev && now - prev.t <= AREA_DOUBLE_TAP_MS && areaNear(prev, tap) && areaPts.length) {
@@ -594,19 +626,25 @@ function areaTap(e, n, t) {
 function areaUndo() {
   if (!areaPts.length) return;
   areaPts.pop(); areaLastTap = null;
-  if (areaPts.length >= 3) sendArea(); else sendKeptArea();
+  if (!areaStrip && areaPts.length >= 3) sendArea(); else if (!areaStrip) sendKeptArea();
   setAreaHint();
 }
 function areaFinish() {
+  if (areaStrip) { showToast(tr('Tap both ends of the strip')); setAreaHint(); return; }
   if (areaPts.length < 3) { showToast(tr('An area needs at least three corners')); setAreaHint(); return; }
   sendArea();
   endAreaDraw();
 }
 function areaCancel() { sendKeptArea(); endAreaDraw(); }
 function endAreaDraw() {
-  areaDraw = false; areaPts = []; areaLastTap = null; areaKept = null;
+  areaDraw = false; areaStrip = false; areaPts = []; areaLastTap = null; areaKept = null;
   drawBar.classList.remove('show'); endMapTap(); hintEl.classList.remove('show');
   renderAreaPanel();
+}
+// Ground in the area panel: under a tenth of a hectare in m² (ft² imperial), so a strip never reads "0.00 ha" (fork).
+function fmtPanelArea(m2) {
+  if (!(m2 < 1000)) return fmtArea(m2);
+  return isMetric() ? Math.round(m2) + ' m²' : Math.round(m2 * 10.7639) + ' ft²';
 }
 // The panel shows while an area is selected (the Scene's), or being drawn.
 function renderAreaPanel() {
@@ -617,14 +655,38 @@ function renderAreaPanel() {
   if (!show) return;
   const fd = statusBar && statusBar.fieldData, has = !!(sel && sel.length >= 3);
   const inside = has && fd ? fd.selInsideSqM : NaN, left = has && fd ? fd.selUnpaintedSqM : NaN;
-  AP.inside.textContent = Number.isFinite(inside) ? fmtArea(inside) : '…';
+  AP.inside.textContent = Number.isFinite(inside) ? fmtPanelArea(inside) : '…';
   AP.left.textContent = Number.isFinite(left)
-    ? fmtArea(left) + (inside > 0 ? '  (' + Math.min(100, left * 100 / inside).toFixed(0) + '%)' : '') : '…';
+    ? fmtPanelArea(left) + (inside > 0 ? '  (' + Math.min(100, left * 100 / inside).toFixed(0) + '%)' : '') : '…';
   AP.time.textContent = Number.isFinite(left) ? fmtHoursMinutes(fd.selTimeLeftS) : '…';
+  // The painted area fixed by hand there (fork): marked painted or erased once an area is selected, and the last
+  // change taken back while the host says it can be.
+  AP.paint.disabled = AP.erase.disabled = areaDraw || !has;
+  const he = statusBar && statusBar.handEdit, undo = he && he.kind > 0;
+  AP.undo.style.visibility = undo ? 'visible' : 'hidden';
+  const undoText = !undo ? tr('Undo')
+    : he.kind === 1 ? tr('Undo: painted {area}', { area: fmtPanelArea(he.areaSqM) }) : tr('Undo: erased {area}', { area: fmtPanelArea(he.areaSqM) });
+  if (AP.undo.textContent !== undoText) AP.undo.textContent = undoText;
 }
 document.getElementById('fc-area').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); startAreaDraw(); });
 AP.panel.addEventListener('pointerdown', e => e.stopPropagation());
 document.getElementById('ap-redraw').addEventListener('pointerdown', e => { e.preventDefault(); startAreaDraw(); });
+document.getElementById('ap-strip').addEventListener('pointerdown', e => { e.preventDefault(); startAreaDraw(true); });
+AP.paint.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (!AP.paint.disabled) transport.send('coverage.paint');
+});
+AP.erase.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (AP.erase.disabled) return;
+  showConfirm(tr('Erase the painting in this area?'),
+    tr('The painting inside the area is taken off the map and the job. Undo puts it back, as long as nothing else has been painted since.'),
+    () => transport.send('coverage.erase'));
+});
+AP.undo.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (statusBar && statusBar.handEdit && statusBar.handEdit.kind > 0) transport.send('coverage.undo');
+});
 document.getElementById('ap-close').addEventListener('pointerdown', e => {
   e.preventDefault();
   if (areaDraw) endAreaDraw(); // Close: no area, the one before a redraw neither

@@ -104,8 +104,28 @@ public interface ICoverageMapService
     Coverage.CoverageBits? DetectionBits();
 
     /// <summary>
+    /// The painted area fixed by hand (fork only): the cells whose centres are inside <paramref name="area"/> (even-odd
+    /// over its rings) and, with <paramref name="clip"/>, inside the clip's rings too, painted (<paramref name="paint"/>)
+    /// or erased. Returns what it changed, to take it back once with <see cref="UndoHandEdit"/>; null with no grid (no
+    /// field). The screens get the whole coverage again. An erase moves <see cref="WorkedGeneration"/> and
+    /// <see cref="TimesCleared"/> on. Called on the host loop (<c>CoverageHandEditService</c>).
+    /// </summary>
+    Coverage.CoverageHandEdit? EditByHand(IReadOnlyList<IReadOnlyList<Vec2>> area,
+        IReadOnlyList<IReadOnlyList<Vec2>>? clip, bool paint);
+
+    /// <summary>Can <paramref name="edit"/> still be taken back: not taken back yet, and nothing painted, erased,
+    /// cleared or loaded since? A plain read, from any thread (fork only).</summary>
+    bool CanUndoHandEdit(Coverage.CoverageHandEdit? edit);
+
+    /// <summary>Takes <paramref name="edit"/> back (the cells it painted erased, or the cells it erased painted again
+    /// with their colours), when <see cref="CanUndoHandEdit"/> says it can; false and nothing changed otherwise
+    /// (fork only).</summary>
+    bool UndoHandEdit(Coverage.CoverageHandEdit edit);
+
+    /// <summary>
     /// Changes whenever the worked area is cleared or replaced wholesale (fork only): a new job, the
-    /// worked area deleted, a job or its tiles loaded, the field closed, a new grid. Not by painting (the
+    /// worked area deleted, a job or its tiles loaded, the field closed, a new grid, ground erased by hand
+    /// (<see cref="EditByHand"/>). Not by painting (the
     /// map only adds to the worked area then), nor by a grid grown with its worked area kept. What judged
     /// ground worked by the map on another thread, or some cycles ago (the way through the headland over
     /// passes already worked), judges it again when it changes (Sourcery on fork #461). A plain read. No
@@ -254,7 +274,8 @@ public interface ICoverageMapService
     /// </summary>
     void ClearAll();
 
-    /// <summary>How many times all the coverage has been cleared (<see cref="ClearAll"/>). Read from any thread:
+    /// <summary>How many times all the coverage has been cleared (<see cref="ClearAll"/>), or ground taken off it by hand
+    /// (<see cref="EditByHand"/>'s erase, fork only). Read from any thread:
     /// what keeps a record of its own of the ground worked (the U-turn planner's worked stretches) starts
     /// again when it changes.</summary>
     int TimesCleared { get; }

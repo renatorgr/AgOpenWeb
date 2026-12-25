@@ -32,16 +32,39 @@ public static class CoverageAreaCount
     public static Result Count(byte[]? bits, int originE, int originN, int width, int height, double cellSize,
         IReadOnlyList<IReadOnlyList<Vec2>> area, IReadOnlyList<IReadOnlyList<Vec2>>? clip = null)
     {
+        long inside = 0, covered = 0;
+        bool haveBits = bits != null && width > 0 && height > 0;
+        ForEachRun(cellSize, area, clip, (row, from, to) =>
+        {
+            inside += to - from;
+            long localRow = row - originN;
+            if (!haveBits || localRow < 0 || localRow >= height) return;
+            long a = Math.Max(from - originE, 0), b = Math.Min(to - originE, width);
+            if (b > a) covered += CountBits(bits!, localRow * width + a, localRow * width + b);
+        });
+        return new Result(inside, covered);
+    }
+
+    /// <summary>
+    /// Each stretch of cells inside the area (even-odd over its rings) and, with a clip, inside the clip's rings too,
+    /// a row at a time, the rows going up: <paramref name="visit"/> is given the row and the first and the end column
+    /// (the end not included), in the cells' own numbers (a cell's centre at (column + 0.5) × the cell size). What
+    /// <see cref="Count"/> counts, and what the painted area fixed by hand paints or erases
+    /// (<c>CoverageMapService.EditByHand</c>, fork only).
+    /// </summary>
+    public static void ForEachRun(double cellSize, IReadOnlyList<IReadOnlyList<Vec2>> area,
+        IReadOnlyList<IReadOnlyList<Vec2>>? clip, Action<long, long, long> visit)
+    {
         var areaEdges = EdgesOf(area, out double minY, out double maxY);
-        if (areaEdges.Length == 0) return default;
+        if (areaEdges.Length == 0) return;
         Edge[]? clipEdges = null;
         if (clip != null)
         {
             clipEdges = EdgesOf(clip, out double cMin, out double cMax);
-            if (clipEdges.Length == 0) return default;
+            if (clipEdges.Length == 0) return;
             minY = Math.Max(minY, cMin);
             maxY = Math.Min(maxY, cMax);
-            if (!(maxY > minY)) return default;
+            if (!(maxY > minY)) return;
         }
 
         long firstRow = (long)Math.Ceiling(minY / cellSize - 0.5);
@@ -52,8 +75,6 @@ public static class CoverageAreaCount
         var xs = new List<double>();
         var areaActive = new ActiveEdges(areaEdges);
         var clipActive = clipEdges != null ? new ActiveEdges(clipEdges) : null;
-        long inside = 0, covered = 0;
-        bool haveBits = bits != null && width > 0 && height > 0;
 
         for (long row = firstRow; row < endRow; row++)
         {
@@ -67,17 +88,9 @@ public static class CoverageAreaCount
                 Intersect(areaRuns, clipRuns, runs);
                 rowRuns = runs;
             }
-            long localRow = row - originN;
-            bool rowOnGrid = haveBits && localRow >= 0 && localRow < height;
             foreach (var (from, to) in rowRuns)
-            {
-                inside += to - from;
-                if (!rowOnGrid) continue;
-                long a = Math.Max(from - originE, 0), b = Math.Min(to - originE, width);
-                if (b > a) covered += CountBits(bits!, localRow * width + a, localRow * width + b);
-            }
+                visit(row, from, to);
         }
-        return new Result(inside, covered);
     }
 
     /// <summary>The edges of every ring with three corners or more, the closing edge too; flat edges left
