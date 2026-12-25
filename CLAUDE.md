@@ -364,7 +364,8 @@ work time since the app was opened (f64, f64: *The field card's Session row*, be
 (u8, u8, f32, f32, u8, f32, f32, f32: *The tractor's roll zero by turning round*, its card, below), then the 100 Hz
 control loop's delivered rate (f32, f32, f32, u8: official #1074's fields, the dev line's TICK; official writes them right
 after `DataQuality`), then the installer lock (u8, u32, f32, f32: *The installer lock*, below), then the
-way to the base (f32, u8 virtual, u8 by radio: *RTCM forwarding*, below). **The Config frame has a tail too**
+way to the base (f32, u8 virtual, u8 by radio: *RTCM forwarding*, below), then the painted area's change by hand that can be
+taken back (u8, f32: *The painted area fixed by hand*, below). **The Config frame has a tail too**
 (5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
@@ -989,6 +990,29 @@ section is on within 5 m of it. The SprayTank frame (104, JSON) goes out when a 
 width, along the line shown, none past the fence) and a blue ring at the mark. A telling only: sections, module and steering
 are untouched. Official develop has none. Tests: `SprayTankStateTests` (Models), `SprayTankServiceTests`,
 `SprayTankPageTests` (RemoteServer).
+
+**The painted area fixed by hand** (the area panel's *Mark painted*, *Erase paint*, *Undo* and *Draw a strip*; fork only;
+Renato chose it from the list of 25 Dec 2026: the coverage had been put right from files at least seven times in a week, 8 to
+16 Dec, a WORK sensor that let go on a slope, a pass painted while lifted, a day without RTK). The area selected (its corners,
+or a strip of two taps as wide as the implement, `stripCorners` in `js/overlays.js`, `toolWidthM`) is marked as painted,
+kept to the field less its obstacles (with no boundary, all of it), or its painting erased, past the fence too (asked first,
+`showConfirm`); the last change can be taken back while nothing has been painted, erased, cleared or loaded since
+(`coverage.paint`, `coverage.erase`, `coverage.undo`, the Fork Extras page's *Field tools*). The map does it
+(`CoverageMapService.EditByHand`, `UndoHandEdit`, `CanUndoHandEdit` in `CoverageMapService.HandEdit.cs`): the detection
+cells whose centres are inside (`CoverageAreaCount.ForEachRun`, the count's own row walk), a display row at a time under the
+lock, a display pixel painted in the first zone's colour when a cell under it is and it was not, cleared when none is, one
+already painted keeping its colour; the worked area grows by the ground painted and an erase takes the ground erased off it,
+never below the ground still painted; painting makes a grid round the area with none yet, and grows one it goes past; the
+tiles touched are saved by the next save (an empty one deleted), and the screens get the whole coverage again. An erase moves
+`WorkedGeneration` and `TimesCleared` on (the way through the headland, the U-turn planner's worked stretches judge the ground
+again) and takes the crisp edge lines inside it out (`PruneEdgesInside`). `CoverageHandEditService` (`Services/Coverage`,
+registered in `BackendServices`, host loop, its class comment states its thread) takes the commands, keeps the last change
+and tells the operator (a toast: m² under a tenth of a hectare, as the panel); `FieldProgressService.CoverageEditedByHand`
+makes the job's pace and the session not take the change for work (`JobPace.Rebase`) and counts the field at once. The Status
+frame's tail ends with the change that can be taken back (u8 kind, f32 m²; `CoverageHandEditDto`). Official develop has no
+way to fix the painted area by hand. Tests: `CoverageHandEditTests`, `CoverageHandEditServiceTests`, `JobPaceTests`
+(`Ground_painted_or_erased_by_hand_...`), `FieldProgressTests` (`Ground_painted_or_erased_by_hand_...`),
+`CoverageHandEditFrameTests` (RemoteServer: the tail, `transport.js` and the strip in node).
 
 **A service of its own** (5 Dec 2026, the rules of *MainViewModel is the control brain* below): all of it is
 `FieldProgressService` (`Services/Fields`), which was the view model's part `MainViewModel.FieldProgress.cs` (10 fields,

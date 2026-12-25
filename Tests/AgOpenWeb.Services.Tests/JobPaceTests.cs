@@ -19,6 +19,47 @@ public class JobPaceTests
     private const double Boom = 12, Speed = 8 / 3.6;
 
     [Test]
+    public void Ground_painted_or_erased_by_hand_is_no_work_nor_new_ground()
+    {
+        // The painted area fixed by hand (fork only): CoverageHandEditService tells the pace the map's new numbers, and
+        // the next sample measures from them.
+        var pace = new JobPace();
+        pace.Start(0, 0);
+        pace.Sample(0, 0, true, workedSqM: 0);
+        pace.Sample(1, 20, true, workedSqM: 20);
+        Assume.That(pace.StepNewSqM, Is.EqualTo(20));
+
+        pace.Rebase(120, 120); // a hundred square metres marked as painted
+        pace.Sample(2, 140, true, workedSqM: 140);
+        Assert.Multiple(() =>
+        {
+            Assert.That(pace.StepNewSqM, Is.EqualTo(20), "only the implement's own");
+            Assert.That(pace.StepWorkedSqM, Is.EqualTo(20));
+            Assert.That(pace.PaintedSqM, Is.EqualTo(40), "the job's pace takes only what was painted working");
+        });
+
+        pace.Rebase(40, 140); // the hundred erased again
+        pace.Sample(3, 60, true, workedSqM: 160);
+        Assert.Multiple(() =>
+        {
+            Assert.That(pace.StepNewSqM, Is.EqualTo(20), "an erase is no fall of the job's ground");
+            Assert.That(pace.WorkSeconds, Is.EqualTo(3));
+        });
+    }
+
+    [Test]
+    public void A_rebase_before_the_first_sample_leaves_the_first_sample_the_first()
+    {
+        var pace = new JobPace();
+        pace.Start(0, 0);
+        pace.Rebase(500, 500);
+        pace.Sample(0, 500, true, workedSqM: 500);
+        pace.Sample(1, 520, true, workedSqM: 520);
+        Assert.That(pace.StepNewSqM, Is.EqualTo(20));
+        Assert.That(pace.PaintedSqM, Is.EqualTo(20));
+    }
+
+    [Test]
     public void Passes_and_turns_give_the_pace_of_the_whole_job()
     {
         var pace = new JobPace();

@@ -173,6 +173,15 @@ public static class BackendServices
         // A job's plant-protection treatment record (fork only): kept in its job.json, a season's table in the data folder
         services.AddSingleton<AgOpenWeb.Services.Fields.TreatmentRecordService>();
 
+        // The painted area fixed by hand (fork only): given the two parts of the state it reads (the field, the area
+        // selected on the map), not the whole application state (ThreadingModelTests).
+        services.AddSingleton(sp =>
+        {
+            var state = sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>();
+            return ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Coverage.CoverageHandEditService>(
+                sp, state.Field, state.FieldTools);
+        });
+
         // Each implement's own headland in a field (fork only): the field's files hold the one in use
         services.AddSingleton<AgOpenWeb.Services.Headland.PerImplementService>();
 
