@@ -251,6 +251,10 @@ public static class SettingRules
         // 0 is no limit; an edit above 0 and under ToolConfig.MinTrailingMaxAngle is refused by VehicleToolLimits.
         R<ToolConfig>(nameof(ToolConfig.TrailingMaxAngle), "tool.trailingMaxAngle", "Largest angle to the tractor", 0, ToolConfig.MaxTrailingMaxAngle, SettingUnit.Degree),
         R<ToolConfig>(nameof(ToolConfig.SteerTrimInWork), "tool.steerTrimInWork", "Steer angle in work", -ToolConfig.MaxSteerTrimInWork, ToolConfig.MaxSteerTrimInWork, SettingUnit.Degree),
+        // The sprayer's tank, sent by its own panel (tank.setup), so its rules have no key.
+        R<ToolConfig>(nameof(ToolConfig.TankLitres), null, "Tank size", 0, Sprayer.SprayTankState.MaxTankL),
+        R<ToolConfig>(nameof(ToolConfig.TankUnusableLitres), null, "Litres the pump can't reach", 0, Sprayer.SprayTankState.MaxTankL),
+        R<ToolConfig>(nameof(ToolConfig.TankPlannedLha), null, "Planned L/ha", 0, Sprayer.SprayTankState.MaxRateLha),
         // The U-turn tab's extras and Go around (saved with the tool profile).
         R<GuidanceConfig>(nameof(GuidanceConfig.GoAroundRadius), "uturn.goAroundRadius", "Go around curve radius", GuidanceConfig.MinGoAroundRadius, GuidanceConfig.MaxGoAroundRadius, SettingUnit.Metre),
         R<GuidanceConfig>(nameof(GuidanceConfig.GoAroundMargin), "uturn.goAroundMargin", "Go around safety margin", GuidanceConfig.MinGoAroundMargin, GuidanceConfig.MaxGoAroundMargin, SettingUnit.Metre),

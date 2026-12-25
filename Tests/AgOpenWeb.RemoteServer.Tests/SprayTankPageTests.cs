@@ -1,0 +1,137 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Diagnostics;
+using System.Text;
+using System.Text.RegularExpressions;
+using AgOpenWeb.Models;
+using NUnit.Framework;
+
+namespace AgOpenWeb.RemoteServer.Tests;
+
+/// <summary>
+/// The sprayer's tank on the page (fork only): the SprayTank frame (104, one JSON object) read by <c>transport.js</c>,
+/// where <c>js/spray-tank.js</c> puts the bar the tank runs out at, and the strip and the panel's elements.
+/// </summary>
+[TestFixture]
+public class SprayTankPageTests
+{
+    [Test]
+    public void The_frame_carries_the_tank_and_the_page_reads_it()
+    {
+        var said = RunTransport(WireCodec.EncodeSprayTank("{\"tool\":\"Sprayer\",\"leftL\":412,\"by\":\"module\"}"));
+        Assert.That(said, Is.EqualTo("Sprayer|412|module"));
+    }
+
+    // A line north along e = 0 with a point at every 100 m, in a field 400 m long; the tool at (0, 50).
+    [TestCase(0, 120, "0.0,170.0", TestName = "Driven_north_it_is_that_far_ahead")]
+    [TestCase(Math.PI, 30, "0.0,20.0", TestName = "Driven_the_other_way_it_is_behind_the_lines_way")]
+    [TestCase(0, 360, "none", TestName = "Past_the_end_of_the_field_the_tank_does_the_pass")]
+    [TestCase(0, 0, "0.0,50.0", TestName = "An_empty_tank_is_at_the_tool")]
+    public void The_place_the_tank_runs_out_is_walked_along_the_line(double heading, double metres, string at)
+    {
+        var line = "[0,100,200,300,400,500].map(n => ({ e: 0, n }))";
+        Assert.That(RunOut(line, "0.4", "50", heading, metres), Is.EqualTo(at));
+    }
+
+    [Test]
+    public void On_a_bend_it_is_measured_along_the_line_and_off_the_line_there_is_none()
+    {
+        const string corner = "[{ e: 0, n: 0 }, { e: 0, n: 100 }, { e: 50, n: 100 }]";
+        Assert.Multiple(() =>
+        {
+            Assert.That(RunOut(corner, "0", "80", 0, 50), Is.EqualTo("30.0,100.0"));
+            Assert.That(RunOut(corner, "20", "50", 0, 10), Is.EqualTo("none"), "20 m off the line, 8 m wide");
+            Assert.That(RunOut(corner, "0", "80", 0, 200), Is.EqualTo("none"), "the line ends first");
+            Assert.That(RunOut(corner, "0", "80", 0, double.NaN), Is.EqualTo("none"));
+        });
+    }
+
+    [Test]
+    public void The_page_has_the_strip_the_panel_and_the_commands()
+    {
+        var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "spray-tank.js"));
+        Assert.Multiple(() =>
+        {
+            foreach (Match m in Regex.Matches(js, @"\$\('([a-z-]+)'\)"))
+                Assert.That(html, Does.Contain("id=\"" + m.Groups[1].Value + "\""), m.Groups[1].Value);
+            Assert.That(html.IndexOf("/js/spray-tank.js", StringComparison.Ordinal),
+                Is.LessThan(html.IndexOf("/js/frame.js", StringComparison.Ordinal)), "before the frame loop that draws it");
+            foreach (var cmd in new[] { "'tank.fill|'", "'tank.fill|' + n", "'tank.setup|' + v.join(',')", "'tank.forgetStop'" })
+                Assert.That(js, Does.Contain("transport.send(" + cmd + ")"));
+            Assert.That(File.ReadAllText(Path.Combine(WwwRoot(), "js", "frame.js")), Does.Contain("SprayTank.draw(canvas)"));
+        });
+    }
+
+    private static string RunOut(string line, string e, string n, double heading, double metres)
+    {
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "spray-tank.js"));
+        var draw = File.ReadAllText(Path.Combine(WwwRoot(), "js", "map-draw.js"));
+        var c = System.Globalization.CultureInfo.InvariantCulture;
+        return Node(Regex.Match(draw, @"function insideRing\(.*?\n\}", RegexOptions.Singleline).Value + "\n"
+            + js[..js.IndexOf("const SprayTank", StringComparison.Ordinal)]
+            + $"const ring = [{{ e: -50, n: 0 }}, {{ e: 100, n: 0 }}, {{ e: 100, n: 400 }}, {{ e: -50, n: 400 }}];\n"
+            + $"const p = tankRunOut({line}, {{ e: {e}, n: {n}, heading: {heading.ToString("R", c)} }}, {metres.ToString("R", c)}, ring, 8);\n"
+            + "process.stdout.write(p ? p.e.toFixed(1) + ',' + p.n.toFixed(1) : 'none');");
+    }
+
+    private static string RunTransport(byte[] frame)
+    {
+        string hello = Convert.ToBase64String(WireCodec.EncodeHello("c1", SwitchedFeature.WebCards));
+        var script = new StringBuilder("""
+            const sockets = [];
+            globalThis.window = { addEventListener() {} };
+            globalThis.document = { hidden: false, addEventListener() {} };
+            globalThis.location = { protocol: 'http:', host: 'host', reload() {} };
+            globalThis.setInterval = () => 0;
+            globalThis.setTimeout = () => 0;
+            class FakeSocket {
+              constructor() { this.readyState = 0; sockets.push(this); }
+              send() {}
+              close() {}
+            }
+            FakeSocket.CONNECTING = 0; FakeSocket.OPEN = 1;
+            globalThis.WebSocket = FakeSocket;
+
+            """);
+        script.AppendLine(File.ReadAllText(Path.Combine(WwwRoot(), "transport.js")));
+        script.AppendLine($$"""
+            const deliver = (s, b64) => { const b = Buffer.from(b64, 'base64'); s.onmessage({ data: b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }); };
+            window.RemoteTransport.create({ onSprayTank: v => process.stdout.write([v.tool, v.leftL, v.by].join('|')) }).start();
+            sockets[0].readyState = 1; sockets[0].onopen();
+            deliver(sockets[0], '{{hello}}');
+            deliver(sockets[0], '{{Convert.ToBase64String(frame)}}');
+            """);
+        return Node(script.ToString());
+    }
+
+    private static string Node(string script)
+    {
+        var path = Path.Combine(Path.GetTempPath(), "aow-tank-" + Guid.NewGuid().ToString("N") + ".js");
+        File.WriteAllText(path, script);
+        try
+        {
+            var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, RedirectStandardError = true };
+            start.ArgumentList.Add(path);
+            Process p;
+            try { p = Process.Start(start)!; }
+            catch (System.ComponentModel.Win32Exception) { Assert.Ignore("node is not installed"); throw; }
+            var stdout = p.StandardOutput.ReadToEndAsync();
+            var stderr = p.StandardError.ReadToEnd();
+            Assert.That(p.WaitForExit(30_000), Is.True, "node did not finish");
+            Assert.That(p.ExitCode, Is.Zero, stderr);
+            return stdout.Result;
+        }
+        finally { File.Delete(path); }
+    }
+
+    private static string WwwRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AgOpenWeb.sln"))) dir = dir.Parent;
+        Assert.That(dir, Is.Not.Null, "Could not locate repo root (AgOpenWeb.sln) from test base dir.");
+        return Path.Combine(dir!.FullName, "Shared", "AgOpenWeb.RemoteServer", "wwwroot");
+    }
+}

@@ -29,7 +29,8 @@ public static class WireCodec
         HandTests = 100, // fork only: kept clear of the numbers the official frames take next
         RestorePoints = 101, // fork only: File › Restore Settings
         JobReport = 102, // fork only: Fields and Jobs › Job Report
-        Treatment = 103; // fork only: Fields and Jobs › Treatment Record
+        Treatment = 103, // fork only: Fields and Jobs › Treatment Record
+        SprayTank = 104; // fork only: the sprayer's tank
 
     // The buffer the biggest frames are written in (the Scene at every U-turn laid out, App Info at every line logged),
     // kept from one frame to the next: a new one each time, doubled as it grew, left behind up to three times the frame.
@@ -302,6 +303,17 @@ public static class WireCodec
         using var ms = new MemoryStream();
         using var w = new BinaryWriter(ms);
         w.Write(HandTests);
+        WriteStr(w, json);
+        return ms.ToArray();
+    }
+
+    /// <summary>The sprayer's tank (fork only, <c>SprayTankService</c>): one JSON object, its size, what is left and how it
+    /// is counted, and where spraying stopped. Sent in the seed and again when it changes: [u8 104] str json.</summary>
+    public static byte[] EncodeSprayTank(string json)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(SprayTank);
         WriteStr(w, json);
         return ms.ToArray();
     }

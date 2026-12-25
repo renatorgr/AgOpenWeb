@@ -377,3 +377,25 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 #treatment .trt-pdel { align-self: end; }
 #treatment .trt-used { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 #treatment .trt-actions { margin-top: 10px; }
+
+/* The sprayer's tank (js/spray-tank.js): the strip over the bottom bar and its panel. */
+#tankbar { display: none; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-radius: 10px;
+  background: var(--float-bg2); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  color: var(--text); font: 700 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; }
+#tankbar.open { display: flex; }
+#tankbar .tk-level { flex: none; width: 60px; height: 14px; border: 1px solid var(--text-muted); border-radius: 4px; overflow: hidden; }
+#tankbar #tk-fill { display: block; height: 100%; width: 0; background: #2979ff; }
+#tankbar.low { border-color: #ff9800; }
+#tankbar.low #tk-fill { background: #ff9800; }
+#spraytank { width: min(430px, calc(100vw - 24px)); }
+#spraytank .jr-name { font: 700 18px system-ui, sans-serif; color: var(--text); margin: 6px 0 2px; }
+#spraytank .fo-grid { grid-template-columns: 1fr; margin-top: 8px; }
+#spraytank .fo-btn { justify-content: center; text-align: center; }
+#spraytank #tkp-full { background: #1f6fb5; color: #fff; }
+#spraytank .tkp-row { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin-top: 6px; }
+#spraytank .tkp-row .of-input { height: auto; }
+#spraytank .tkp-three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 6px; }
+#spraytank .sa-hint { margin-top: 5px; }
+#spraytank .of-fld label { text-align: left; }
+#spraytank .of-input { text-align: left; padding: 0 8px; font: 500 14px system-ui, sans-serif; }
+#spraytank .trt-bad { border-color: var(--danger, #d33); box-shadow: 0 0 0 1px var(--danger, #d33); }

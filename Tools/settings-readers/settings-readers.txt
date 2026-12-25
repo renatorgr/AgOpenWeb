@@ -1625,7 +1625,7 @@ tool.length
   page     SceneProjector.BuildConfig -> Length
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       length: alerts.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, field-builder.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, restore-points.js, skia-setup.js, tracks.js, treatment.js, vt.js, web-cards.js, wizards.js, work-textures.js; shown in cfg-controls.js, index.html
+  js       length: alerts.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, field-builder.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, vt.js, web-cards.js, wizards.js, work-textures.js; shown in cfg-controls.js, index.html
   save     ToolProfileJsonService
 
 tool.lookAheadOff
@@ -2004,7 +2004,7 @@ tool.overlap
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
-  js       overlap: fps-test.js, map-layers.js, overlays.js, tracks.js; shown in config-panels.js, index.html
+  js       overlap: fps-test.js, map-layers.js, overlays.js, spray-tank.js, tracks.js; shown in config-panels.js, index.html
   save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
 
 tool.overlapSide
@@ -2072,7 +2072,7 @@ tool.overlapSide
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
-  js       overlap: fps-test.js, map-layers.js, overlays.js, tracks.js; shown in config-panels.js, index.html
+  js       overlap: fps-test.js, map-layers.js, overlays.js, spray-tank.js, tracks.js; shown in config-panels.js, index.html
   save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
 
 tool.paintedArea
@@ -2468,7 +2468,7 @@ tram.width
   app      TramLineService.GenerateParallelTramLines
   page     SceneProjector.BuildConfig -> Width
   page     SceneProjector.ConfigFingerprint
-  js       width: alerts.js, app-menu.js, card-pane.js, core.js, field-builder.js, fps-test.js, frame.js, hud-tools.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, overlays.js, skia-setup.js, vt.js, wizards.js, work-textures.js; shown in cfg-controls.js, config-panels.js, index.html
+  js       width: alerts.js, app-menu.js, card-pane.js, core.js, field-builder.js, fps-test.js, frame.js, hud-tools.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, overlays.js, skia-setup.js, spray-tank.js, vt.js, wizards.js, work-textures.js; shown in cfg-controls.js, config-panels.js, index.html
   save     AgOpenGpsSettings, ToolProfileJsonService, ToolProfileService
 
 units
@@ -2717,7 +2717,7 @@ uturn.style
   page     SceneProjector.BuildConfig -> Style
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       style: alerts.js, app-menu.js, card-pane.js, control.js, core.js, fields.js, fps-test.js, hud-tools.js, map-input.js, network.js, overlays.js, skia-setup.js, tracks.js, vt.js, web-cards.js, wizards.js, xte-filter.js; shown in config-panels.js, index.html, settings-panels.js
+  js       style: alerts.js, app-menu.js, card-pane.js, control.js, core.js, fields.js, fps-test.js, hud-tools.js, map-input.js, network.js, overlays.js, skia-setup.js, spray-tank.js, tracks.js, vt.js, web-cards.js, wizards.js, xte-filter.js; shown in config-panels.js, index.html, settings-panels.js
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 uturn.teardrop

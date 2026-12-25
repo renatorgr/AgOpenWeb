@@ -969,6 +969,27 @@ whole when it does not read, the screen keeping what was typed when it was not k
 takes it out of job.json. Always hectares and litres, as product labels. `js/treatment.js`, `#treatment`. Official develop
 has none. Tests: `TreatmentRecordServiceTests`, `TreatmentPageTests` (RemoteServer), `DebugDumpContentTests`.
 
+**The sprayer's tank** (the strip over the bottom bar and its panel, opened there or from Tool › Type › *Sprayer Tank…*;
+fork only; Renato, 25 Dec 2026: 600 L, *Tank Full* at each fill): nothing shows until a tank size is given
+(`ToolConfig.TankLitres`, `TankUnusableLitres`, `TankPlannedLha`, saved with the tool profile, 0 by definition; sent by
+`tank.setup|size,unusable,lha`, not in the Config frame). `tank.fill|` (full) or `tank.fill|litres` starts the count, and
+`SprayTankState.Step` (`Models/Sprayer`, pure) takes off the sprayer module's litres (`SprayerStatus.TotalLitres`: its
+steps, a step down being its count put back), or where nothing is counted (no flow meter, the module silent) the ground the
+sections on cover (width × speed, not the coverage map: a hand edit or a job loaded is no spraying) times the planned L/ha,
+else the module's target; the count's next step takes the place of the estimate made since it last moved, unless it is far
+too small for it (a meter that does not count). A meter that counted and stands still is believed: nothing comes out.
+`SprayTankService` (`Services/Sprayer`, registered in `BackendServices` with the field, the vehicle and the guidance,
+started and stopped by `WebBackend`; host loop, 4 Hz, its class comment states its thread) keeps a tank for each tool
+profile in `<data folder>/SprayTank.json` (format `agopenweb-spray-tank`, version 1; written off the host loop at most every
+10 s, and at a fill and the stop) and tells each of these once a tank, as toasts: at the start of a pass, that the tank does
+this one but not the next, or runs out on this one (by what the last whole pass took); a tenth left; empty by the count. The
+last place sprayed (with flow: a tank run dry is marked where the flow stopped) becomes a mark at a refill, gone once a
+section is on within 5 m of it. The SprayTank frame (104, JSON) goes out when a number shown changes; the page
+(`js/spray-tank.js`) draws a red bar across the pass where the tank runs out (`tankRunOut`: the metres left at the whole
+width, along the line shown, none past the fence) and a blue ring at the mark. A telling only: sections, module and steering
+are untouched. Official develop has none. Tests: `SprayTankStateTests` (Models), `SprayTankServiceTests`,
+`SprayTankPageTests` (RemoteServer).
+
 **A service of its own** (5 Dec 2026, the rules of *MainViewModel is the control brain* below): all of it is
 `FieldProgressService` (`Services/Fields`), which was the view model's part `MainViewModel.FieldProgress.cs` (10 fields,
 300 lines). It takes the coverage map, the job service, `ConfigurationStore`, the host loop and its timers by injection,

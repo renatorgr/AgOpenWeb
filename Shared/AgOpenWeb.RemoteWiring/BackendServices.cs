@@ -161,6 +161,15 @@ public static class BackendServices
                 sp, state.Vehicle, state.Operation, state.YouTurn);
         });
 
+        // The sprayer's tank (fork only): given the parts of the state it reads (the field, the vehicle, the guidance's pass),
+        // not the whole application state (ThreadingModelTests).
+        services.AddSingleton(sp =>
+        {
+            var state = sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>();
+            return ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Sprayer.SprayTankService>(
+                sp, state.Field, state.Vehicle, state.Guidance);
+        });
+
         // A job's plant-protection treatment record (fork only): kept in its job.json, a season's table in the data folder
         services.AddSingleton<AgOpenWeb.Services.Fields.TreatmentRecordService>();
 

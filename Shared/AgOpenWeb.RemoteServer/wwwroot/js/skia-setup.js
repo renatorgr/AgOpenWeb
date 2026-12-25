@@ -249,6 +249,8 @@ function buildSkPaints() {
     // (px), and a wide orange glow under the line followed when it is one.
     tramPass: mk('rgba(255,138,31,0.95)', 5), tramPassShadow: mk('rgba(0,0,0,0.45)', 8),
     tramPassShown: mk('rgba(255,138,31,0.55)', 26),
+    // The sprayer's tank (fork only, js/spray-tank.js): a red bar where it runs out, a blue ring where spraying stopped.
+    tankOut: mk('rgb(255,59,48)', 7), tankStop: mk('rgb(41,121,255)', 6), tankEdge: mk('rgba(255,255,255,0.9)', 11),
     // AgOpenGPS's shadow on the current line: where the tool will land. Lighter than its 20 %
     // grey (shadowAreaGray), with clear edges, so it reads over the aerial image.
     toolBand: fill('rgba(220,220,220,0.3)'), toolBandEdge: mk('rgba(240,240,240,0.75)', 1.5),

@@ -116,6 +116,7 @@ public class ToolProfileService : IToolProfileService
         store.Tool.PassesOverLowObstacles = false; // a new implement keeps out of a ditch (fork only)
         store.Tool.TrailingMaxAngle = 0; // no limit until it is measured (fork only)
         store.Tool.SteerTrimInWork = 0; // nothing added in work until it is learned (fork only)
+        store.Tool.TankLitres = store.Tool.TankUnusableLitres = store.Tool.TankPlannedLha = 0; // no tank followed (fork only)
         store.Tool.WorkingPointFromHitch = 0.0;
         store.Tool.TrailingHitchLength = 2.5;
         store.Tool.TankTrailingHitchLength = 3.0;

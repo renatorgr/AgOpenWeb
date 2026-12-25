@@ -60,6 +60,7 @@ function renderSkia(canvas, rp) {
     if (scene.guidanceLine)
       strokeFixedPtsSk(canvas, extendAbLine(scene.guidanceLine), false, [SKP.guidanceOutline, SKP.guidance]);
     drawActiveAbPointsSk(canvas);
+    SprayTank.draw(canvas); // where the sprayer's tank runs out, and where spraying stopped (fork only)
     drawFlagsSk(canvas, scene.flags);
   }
   drawRecordingMarkersSk(canvas); // live recorded-path dots (independent of the Scene)
@@ -238,4 +239,5 @@ setTimeout(UpdateCheck.look, 10000);
 setInterval(UpdateCheck.look, 60000);
 // The job's report open on the job in use is asked again every 3 s (fork only, js/job-report.js).
 setInterval(() => JobReportPage.tick(performance.now()), 1000);
+setInterval(() => SprayTank.render(), 500); // the metres to where the tank runs out, as the tractor drives (fork only)
 skFrame();

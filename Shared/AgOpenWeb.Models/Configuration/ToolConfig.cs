@@ -576,6 +576,34 @@ public class ToolConfig : SettingsObject
         set => Set(ref _steerTrimInWork, value);
     }
 
+    private double _tankLitres;
+    /// <summary>
+    /// The sprayer's tank, litres (fork only; <c>SprayTankService</c>), saved with the tool profile. 0, the default: no
+    /// tank is followed and nothing of it is shown.
+    /// </summary>
+    public double TankLitres
+    {
+        get => _tankLitres;
+        set => Set(ref _tankLitres, value);
+    }
+
+    private double _tankUnusableLitres;
+    /// <summary>Litres at the bottom of the tank the pump can't reach; not counted as left. Fork only.</summary>
+    public double TankUnusableLitres
+    {
+        get => _tankUnusableLitres;
+        set => Set(ref _tankUnusableLitres, value);
+    }
+
+    private double _tankPlannedLha;
+    /// <summary>The spray planned, L/ha: what the tank goes down by for the ground sprayed when the sprayer's module does
+    /// not count the litres; 0: not given. Fork only.</summary>
+    public double TankPlannedLha
+    {
+        get => _tankPlannedLha;
+        set => Set(ref _tankPlannedLha, value);
+    }
+
     /// <summary>
     /// Gets the current tool type as a string for display
     /// </summary>

@@ -157,6 +157,11 @@ public sealed class WebBackend
             vm.FailureReported += jobReport.Told;
             jobReport.Start();
         }
+        if (sp.GetService<Services.Sprayer.SprayTankService>() is { } sprayTank)
+        {   // the sprayer's tank (fork only): what is left, told as a toast
+            sprayTank.Notice += vm.ReportFailure;
+            sprayTank.Start();
+        }
         if (sp.GetService<Services.Headland.PerImplementService>() is { } perImplement)
         {   // each implement's own headland, skip and line in a field (fork only): told as a toast, asked in the view
             // model's dialog, read again by the view model when another implement's are put in the field's files, a
@@ -238,6 +243,11 @@ public sealed class WebBackend
         {   // the job keeps what was counted (fork only)
             jobReport.Stop();
             vm.FailureReported -= jobReport.Told;
+        }
+        if (sp.GetService<Services.Sprayer.SprayTankService>() is { } sprayTank)
+        {   // the tank as it is now on the disk (fork only)
+            sprayTank.Stop();
+            sprayTank.Notice -= vm.ReportFailure;
         }
         if (sp.GetService<Services.Track.LineNudgeQuestionService>() is { } lineNudge)
         {   // let go of this view model, which StartServices joined it to

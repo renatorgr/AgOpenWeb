@@ -326,6 +326,7 @@ public class CodePathContinuityTests
         "handtest-building.json", // marks a hand test's copy while it is built, so a folder of the operator's of that name is never deleted (fork only, Sourcery on #405)
         "putback.json", // the profiles to put back while a hand test that loaded others runs, kept for an app stopped during it (fork only, Sourcery on #406)
         "report.txt", // a job's report as text beside its job.json, saved by the operator (JobReportService; fork only)
+        "SprayTank.json", // what each sprayer's tank holds since it was filled, in the data folder (SprayTankService; fork only)
         "treatment.txt", // a job's plant-protection treatment record as text beside its job.json (TreatmentRecordService; fork only); the season's tables are Treatments/treatments_<year>.csv in the data folder
         "ParkedHeading.json", // the heading kept where the tractor is parked, for forwards or reverse at the next start with one antenna (fork only)
         "sync.json", // the hand tests' shared folder, a cloud drive's folder where the pack is put and the results written back (fork only)
