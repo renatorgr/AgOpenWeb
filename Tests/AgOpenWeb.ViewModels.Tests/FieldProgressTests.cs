@@ -785,6 +785,37 @@ public class FieldProgressTests
     }
 
     [Test]
+    public void The_time_left_before_the_job_has_a_pace_does_not_jump_with_the_speed()
+    {
+        // The first two minutes of a job on rough ground: the speed 15 % up and down from one second to the next moved
+        // the time left by a third (25 Dec 2026). A stop is not in it: the card shows none after 5 s of it.
+        _b.CoverageMapService.MeasureCoverage(Arg.Any<IReadOnlyList<IReadOnlyList<Vec2>>>(), null).Returns((99600.0, 39600.0));
+        ConfigurationStore.Instance.NumSections = 1;
+        ConfigurationStore.Instance.Tool.SetSectionWidth(0, 1200);
+        _vm.State.Vehicle.Easting = 100; _vm.State.Vehicle.Northing = 100;
+        _p.CountNow();
+        double at10 = 60000 / (12 * 10 / 3.6);
+        int t = 0;
+        void Second(double kmh)
+        {
+            _vm.State.Vehicle.Speed = kmh / 3.6;
+            _p.SampleJobPace(t++);
+        }
+        for (int s = 0; s < 32; s++) Second(10);
+        for (int s = 0; s < 40; s++)
+        {
+            Second(s % 2 == 0 ? 11.5 : 8.5);
+            Assert.That(_p.FieldTimeLeftSeconds, Is.EqualTo(at10).Within(0.01 * at10));
+        }
+        for (int s = 0; s < 5; s++) Second(0);
+        Assert.That(_p.FieldTimeLeftSeconds, Is.EqualTo(at10).Within(0.01 * at10), "a moment's stop");
+        Second(0);
+        Assert.That(_p.FieldTimeLeftSeconds, Is.NaN, "standing");
+        Second(10);
+        Assert.That(_p.FieldTimeLeftSeconds, Is.EqualTo(at10).Within(0.01 * at10), "going on: the stop is not in it");
+    }
+
+    [Test]
     public void Its_test_hooks_are_the_host_loops_too()
     {
         // SampleJobPace and CountNow read the tractor, the boundary and the job as a tick does: from another thread
