@@ -507,6 +507,8 @@ const transport = RemoteTransport.create({
   onWebCards(list, scan) { WebCards.setBookmarks(list, scan); },
   onHandTests(s) { HandTests.set(s); }, // fork only: js/hand-tests.js
   onRestorePoints(s) { if (typeof RestorePointsPage !== 'undefined') RestorePointsPage.set(s); }, // fork only: js/restore-points.js
+  onJobReport(r) { if (typeof JobReportPage !== 'undefined') JobReportPage.set(r); }, // fork only: js/job-report.js
+  onTreatment(v) { if (typeof TreatmentPage !== 'undefined') TreatmentPage.set(v); }, // fork only: js/treatment.js
   onSound(id) { Sounds.play(id); },
   onPrompt(p) { hostPrompt = p; renderHostPrompt(); },
   onToast(msg) { showToast(operatorText(msg)); }, // sentences with values: js/operator-text.js

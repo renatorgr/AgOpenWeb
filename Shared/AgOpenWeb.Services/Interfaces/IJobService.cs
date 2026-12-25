@@ -32,6 +32,10 @@ public interface IJobService
     /// <summary>
     /// Load one job's full metadata. Returns null if not found.
     /// </summary>
+    /// <summary>The folder of a job that is there (its job.json), or null: no such field or job, or a name that is not one
+    /// folder's (a separator, "..": the names come from a screen). Fork only: the job's report is saved there.</summary>
+    string? JobFolder(string fieldName, string taskName);
+
     Job? GetJob(string fieldName, string taskName);
 
     /// <summary>
@@ -68,6 +72,13 @@ public interface IJobService
     /// not there, or the job is a newer build's (never written). Fork only.
     /// </summary>
     bool SetWorkType(string fieldName, string taskName, string workType);
+
+    /// <summary>
+    /// Give a job this treatment record (none: take its record away) and save its <c>job.json</c>: the open job's in
+    /// memory too, so its next save keeps it. False when the field or the job is not there, a name is not one folder's,
+    /// or the job is a newer build's (never written). Fork only (<c>TreatmentRecordService</c>).
+    /// </summary>
+    bool SetTreatment(string fieldName, string taskName, AgOpenWeb.Models.Job.TreatmentRecord? treatment);
 
     /// <summary>
     /// Resume an existing job. Per Decision #3, this flips
