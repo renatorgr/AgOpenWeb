@@ -54,6 +54,18 @@ public class JobService : IJobService
         return summaries;
     }
 
+    public string? JobFolder(string fieldName, string taskName)
+    {
+        static bool OneFolder(string name) =>
+            !string.IsNullOrWhiteSpace(name) && name != "." && name != ".."
+            && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
+            && name.IndexOfAny(new[] { '/', '\\' }) < 0;
+        if (!OneFolder(fieldName) || !OneFolder(taskName)) return null;
+        var fieldDir = ResolveFieldDir(fieldName);
+        if (fieldDir == null || !JobJsonService.Exists(fieldDir, taskName)) return null;
+        return JobJsonService.JobDirectory(fieldDir, taskName);
+    }
+
     public Job? GetJob(string fieldName, string taskName)
     {
         var fieldDir = ResolveFieldDir(fieldName);

@@ -933,6 +933,24 @@ the card (`placeHud` calls `placeCorner`) and only where they stay on the screen
 `The_applied_area_deleted_shows_nothing_painted_at_once_and_a_count_running_then_is_dropped`), `JobJsonServiceTests`
 (`JobJson_SavedFromTwoThreadsWhileRead_IsAlwaysOneWholeFile`).
 
+**The job's report** (Fields and Jobs › pick a job › *Job Report*; fork only; Renato chose it from the list of 25 Dec
+2026: the day reports had been written by hand from the logs). `JobReportService` (`Services/Fields`, registered in
+`BackendServices` with the vehicle, the operation's buttons and the U-turn, started and stopped by `WebBackend`; host loop,
+its class comment states its thread) looks ten times a second while a job is open and counts what the job kept no count
+of: the way driven (a step over 5 m is a jump), the U-turns (`YouTurnState.IsExecuting` ending), the time moving (over
+1 km/h) and how much of it RTK fixed, float and with AutoSteer on, AutoSteer going off and why (what the view model told
+the operator in the 1.5 s before, `vm.FailureReported` joined in `WebBackend.StartServices`; nothing said is the
+operator's own stop; twenty rows of reasons at most, the last "Other"), the NTRIP stream lost, the work switch's changes
+and its lifts under 2 s while moving (Tool › Switches › Work switch on), and the sprayer module's litres (a step down is
+the module started again). It is one object replaced whole every second (`Job.Report`, `JobReport` in `Models/Job`),
+written to job.json by the coverage autosave as `report` (read leniently: one that does not read is none), so a job opened
+again goes on counting; `distanceTraveledMeters`, `uTurnCount` and `areaWorkedHectares` are written from it (nothing filled
+them before: always 0). The page asks (`job.report|field\ttask`, again every 3 s for the job in use while the panel is open)
+and the host answers in the JobReport frame (102, one JSON object, `WireCodec.EncodeJobReport`); *Save to the Job's Folder*
+(`job.reportSave`) writes it as `report.txt` beside job.json (`JobReportService.TextOf`, English, numbers with a point;
+`IJobService.JobFolder` takes names of one folder only). `js/job-report.js`, `#jobreport`. Official develop has no job
+report. Tests: `JobReportServiceTests`, `JobReportPageTests` (RemoteServer: the frame, `transport.js` and the rows in node).
+
 **A service of its own** (5 Dec 2026, the rules of *MainViewModel is the control brain* below): all of it is
 `FieldProgressService` (`Services/Fields`), which was the view model's part `MainViewModel.FieldProgress.cs` (10 fields,
 300 lines). It takes the coverage map, the job service, `ConfigurationStore`, the host loop and its timers by injection,

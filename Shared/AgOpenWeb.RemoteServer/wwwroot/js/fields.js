@@ -108,6 +108,7 @@ function renderFieldsAndJobs() {
 function fjSetWorkTypeState() {
   const picked = !!fjSelField && !!fjSelJob && fjJobsArr().some(j => j.taskName === fjSelJob);
   document.getElementById('fj-setwt').disabled = !picked || !document.getElementById('fj-worktype').value.trim();
+  document.getElementById('fj-report').disabled = !picked; // the job's report (fork only, js/job-report.js)
 }
 document.getElementById('fj-worktype').addEventListener('input', fjSetWorkTypeState);
 document.getElementById('fj-setwt').addEventListener('pointerdown', e => {

@@ -489,6 +489,24 @@ public static partial class RemoteServerWiring
                                     return;
                                 }
                                 case "area.clear": fieldProgress.SetAreaSelection(null); return;
+                                case "job.report": // arg = "field \t task": that job's report (fork only)
+                                {
+                                    var jr = services.GetService<AgOpenWeb.Services.Fields.JobReportService>();
+                                    int tab = arg.IndexOf('\t');
+                                    if (jr is null || tab <= 0) return;
+                                    var view = jr.ReportOf(arg[..tab], arg[(tab + 1)..]);
+                                    if (view is null) { server.ShowToast("That job is not there any more"); return; }
+                                    server.SendJobReport(view);
+                                    return;
+                                }
+                                case "job.reportSave": // arg = "field \t task": that job's report as report.txt (fork only)
+                                {
+                                    var jr = services.GetService<AgOpenWeb.Services.Fields.JobReportService>();
+                                    int tab = arg.IndexOf('\t');
+                                    if (jr is null || tab <= 0) return;
+                                    server.ShowToast(jr.SaveText(arg[..tab], arg[(tab + 1)..]));
+                                    return;
+                                }
                                 case "boundary.obstacle.fromMapPoints": // arg = "e,n;e,n;…": an obstacle drawn
                                 {                                       // on the map, its corners in order
                                     var bop = new System.Collections.Generic.List<(double, double)>();

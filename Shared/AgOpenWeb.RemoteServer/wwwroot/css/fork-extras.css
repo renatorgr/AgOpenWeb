@@ -352,3 +352,11 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 .xb-btn.xb-keep { min-height: 96px; background: #1f6fb2; border-color: #1f6fb2; color: #fff; }
 .xb-btn.xb-keep b { font-size: 22px; }
 #xb-left { color: var(--text); font: 800 64px/1.1 system-ui, sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* The job's report (fork): Fields and Jobs › Job Report (js/job-report.js). */
+#jobreport .jr-name { font: 700 14px system-ui, sans-serif; color: var(--text); margin: 6px 0 2px; }
+#jobreport .jr-rows { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+#jobreport .jr-row { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+#jobreport .jr-k { color: var(--text-muted); font-size: 13px; }
+#jobreport .jr-v { color: var(--text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+#jobreport .jr-actions { margin-top: 10px; }

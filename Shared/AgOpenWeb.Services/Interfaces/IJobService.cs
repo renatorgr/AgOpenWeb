@@ -32,6 +32,10 @@ public interface IJobService
     /// <summary>
     /// Load one job's full metadata. Returns null if not found.
     /// </summary>
+    /// <summary>The folder of a job that is there (its job.json), or null: no such field or job, or a name that is not one
+    /// folder's (a separator, "..": the names come from a screen). Fork only: the job's report is saved there.</summary>
+    string? JobFolder(string fieldName, string taskName);
+
     Job? GetJob(string fieldName, string taskName);
 
     /// <summary>

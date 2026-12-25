@@ -152,6 +152,11 @@ public sealed class WebBackend
             lowObstacles.Notice += vm.ReportFailure;
             lowObstacles.Start();
         }
+        if (sp.GetService<Services.Fields.JobReportService>() is { } jobReport)
+        {   // the job's report (fork only): hears what the view model tells the operator, for why AutoSteer went off
+            vm.FailureReported += jobReport.Told;
+            jobReport.Start();
+        }
         if (sp.GetService<Services.Headland.PerImplementService>() is { } perImplement)
         {   // each implement's own headland, skip and line in a field (fork only): told as a toast, asked in the view
             // model's dialog, read again by the view model when another implement's are put in the field's files, a
@@ -229,6 +234,11 @@ public sealed class WebBackend
         sp.GetService<Services.Gps.RadioCorrectionsService>()?.Stop(); // its port let go (fork only)
         sp.GetRequiredService<Services.Implement.ImplementGpsService>().Stop();
         sp.GetService<Services.Fields.FieldProgressService>()?.Stop(); // its 1 s timer (fork only)
+        if (sp.GetService<Services.Fields.JobReportService>() is { } jobReport)
+        {   // the job keeps what was counted (fork only)
+            jobReport.Stop();
+            vm.FailureReported -= jobReport.Told;
+        }
         if (sp.GetService<Services.Track.LineNudgeQuestionService>() is { } lineNudge)
         {   // let go of this view model, which StartServices joined it to
             lineNudge.Stop();

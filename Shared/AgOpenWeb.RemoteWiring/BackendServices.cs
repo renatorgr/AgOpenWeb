@@ -152,6 +152,15 @@ public static class BackendServices
         // whole application state (ThreadingModelTests).
         services.AddSingleton(sp => FieldProgress(sp));
 
+        // The job's report (fork only): given the parts of the state it reads (the vehicle, the operation's buttons, the
+        // U-turn), not the whole application state (ThreadingModelTests).
+        services.AddSingleton(sp =>
+        {
+            var state = sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>();
+            return ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Fields.JobReportService>(
+                sp, state.Vehicle, state.Operation, state.YouTurn);
+        });
+
         // Each implement's own headland in a field (fork only): the field's files hold the one in use
         services.AddSingleton<AgOpenWeb.Services.Headland.PerImplementService>();
 

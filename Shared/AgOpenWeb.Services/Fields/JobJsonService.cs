@@ -209,16 +209,19 @@ public static class JobJsonService
         public double WorkPaintedSqM { get; set; }
         public double SectionsOnSeconds { get; set; }
         public JobRig? Rig { get; set; }
+        /// <summary>The job's report (fork only, <c>JobReportService</c>); none for a job saved before it. Read
+        /// leniently, as the status is: a report that does not read is none, and the job is still listed.</summary>
+        public JsonElement? Report { get; set; }
 
         /// <summary>Members this build doesn't read, kept as they were.</summary>
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? Other { get; set; }
 
-        public static JobDto FromJob(Job j) => FromJob(j, j.Work);
+        public static JobDto FromJob(Job j) => FromJob(j, j.Work, j.Report);
 
         /// <summary><paramref name="work"/> is the job's totals taken once: this runs on the coverage autosave's
         /// worker while the host loop samples the job's pace, and the three numbers written are one sample's.</summary>
-        private static JobDto FromJob(Job j, JobWorkTotals work) => new()
+        private static JobDto FromJob(Job j, JobWorkTotals work, JobReport? report) => new()
         {
             SchemaVersion = CurrentSchemaVersion,
             Id = j.Id,
@@ -230,13 +233,15 @@ public static class JobJsonService
             EndedAt = j.EndedAt,
             LastOpenedAt = j.LastOpenedAt,
             Status = JsonSerializer.SerializeToElement(j.Status, SerializerOptions),
-            DistanceTraveledMeters = j.DistanceTraveledMeters,
-            AreaWorkedHectares = j.AreaWorkedHectares,
-            UTurnCount = j.UTurnCount,
+            // The report's three, taken with it once (fork only): the host loop replaces it every second.
+            DistanceTraveledMeters = report?.DistanceM ?? j.DistanceTraveledMeters,
+            AreaWorkedHectares = report != null ? report.WorkedSqM / 10_000 : j.AreaWorkedHectares,
+            UTurnCount = report?.UTurns ?? j.UTurnCount,
             WorkSeconds = work.WorkSeconds,
             WorkPaintedSqM = work.WorkPaintedSqM,
             SectionsOnSeconds = work.SectionsOnSeconds,
             Rig = j.Rig,
+            Report = report != null ? JsonSerializer.SerializeToElement(report, SerializerOptions) : null,
             Other = j.UnknownProperties?.ToDictionary(p => p.Key, p => p.Value),
         };
 
@@ -256,8 +261,27 @@ public static class JobJsonService
             UTurnCount = UTurnCount,
             Work = new JobWorkTotals(WorkSeconds, WorkPaintedSqM, SectionsOnSeconds),
             Rig = Rig,
+            Report = ReadReport(Report),
             UnknownProperties = Other,
         };
+
+        private static JobReport? ReadReport(JsonElement? e)
+        {
+            if (e is not { ValueKind: JsonValueKind.Object } o) return null;
+            try
+            {
+                var r = o.Deserialize<JobReport>(SerializerOptions);
+                if (r == null) return null;
+                var reasons = (r.OffReasons ?? Array.Empty<JobReportReason>())
+                    .Where(x => x != null && !string.IsNullOrEmpty(x.Reason) && x.Count > 0).ToArray();
+                return r with { OffReasons = reasons };
+            }
+            catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException
+                                           or FormatException or ArgumentException)
+            {
+                return null;
+            }
+        }
 
         private static JobStatus ReadStatus(JsonElement? e)
         {

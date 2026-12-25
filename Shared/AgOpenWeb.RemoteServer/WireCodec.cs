@@ -27,7 +27,8 @@ public static class WireCodec
         Sound = 18, Pong = 19, CoverageEdge = 20, ViewPrefs = 21, Prompt = 22, Toast = 23, DrivePick = 24, HardwareMessage = 25,
         Vt = 26, VtImage = 27, NtripMountpoints = 28, WebCards = 29, CoverageRuns = 30,
         HandTests = 100, // fork only: kept clear of the numbers the official frames take next
-        RestorePoints = 101; // fork only: File › Restore Settings
+        RestorePoints = 101, // fork only: File › Restore Settings
+        JobReport = 102; // fork only: Fields and Jobs › Job Report
 
     // The buffer the biggest frames are written in (the Scene at every U-turn laid out, App Info at every line logged),
     // kept from one frame to the next: a new one each time, doubled as it grew, left behind up to three times the frame.
@@ -311,6 +312,26 @@ public static class WireCodec
         using var ms = new MemoryStream();
         using var w = new BinaryWriter(ms);
         w.Write(RestorePoints);
+        WriteStr(w, json);
+        return ms.ToArray();
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions JobReportJsonOptions = new()
+    {
+        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
+        NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
+    };
+
+    /// <summary>A job's report, one JSON object (fork only; <c>JobReportService.ReportOf</c>), sent when a screen asks:
+    /// camelCase, a number not known as "NaN".</summary>
+    public static byte[] EncodeJobReport(AgOpenWeb.Services.Fields.JobReportView view) =>
+        EncodeJobReport(System.Text.Json.JsonSerializer.Serialize(view, JobReportJsonOptions));
+
+    private static byte[] EncodeJobReport(string json)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(JobReport);
         WriteStr(w, json);
         return ms.ToArray();
     }

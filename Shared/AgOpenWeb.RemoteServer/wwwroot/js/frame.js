@@ -236,4 +236,6 @@ setInterval(sendClientDiag, 60000);
 // A newer beta (update-check.js; fork only): a look every 6 hours, which the function itself keeps to.
 setTimeout(UpdateCheck.look, 10000);
 setInterval(UpdateCheck.look, 60000);
+// The job's report open on the job in use is asked again every 3 s (fork only, js/job-report.js).
+setInterval(() => JobReportPage.tick(performance.now()), 1000);
 skFrame();
