@@ -82,6 +82,17 @@ public sealed class JobPace
         _lastWorked = double.NaN;
     }
 
+    /// <summary>The painted ground and the strips' total are now these, by a change that is no work: the painted
+    /// area fixed by hand (fork only; <c>CoverageHandEditService</c>). The next sample measures from them, so ground
+    /// painted or erased by hand is neither work, nor the session's ground, nor a fall of the job's (its first sample's
+    /// numbers stay as they were).</summary>
+    public void Rebase(double paintedSqM, double workedSqM)
+    {
+        if (double.IsNaN(_lastSeconds)) return; // no sample yet: the next one is the first
+        _lastPainted = paintedSqM;
+        _lastWorked = workedSqM;
+    }
+
     /// <summary>Start on <paramref name="job"/> with what it has kept (none: from nothing). Its three numbers are
     /// taken as one (<see cref="Job.Work"/>).</summary>
     public void Start(Job? job)

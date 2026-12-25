@@ -1280,10 +1280,14 @@ public static class WireCodec
         w.Write(il?.RelockSeconds ?? float.NaN);
         w.Write(il?.WaitSeconds ?? 0f);
         // f32, u8, u8: the distance to the corrections' base in metres (NaN while not known), whether that base is a
-        // virtual one, and whether they come by radio (fork only; the frame's tail, last).
+        // virtual one, and whether they come by radio (fork only).
         w.Write((float)(s.BaseDistance?.Metres ?? double.NaN));
         w.Write((byte)(s.BaseDistance is { IsVirtual: true } ? 1 : 0));
         w.Write((byte)(s.BaseDistance is { ByRadio: true } ? 1 : 0));
+        // u8, f32: the painted area fixed by hand (fork only; the frame's tail, last): the change that can be taken back
+        // (0 none, 1 painted, 2 erased) and its ground in m².
+        w.Write(s.HandEdit?.Kind ?? (byte)0);
+        w.Write((float)(s.HandEdit?.AreaSqM ?? 0));
         return ms.ToArray();
     }
 

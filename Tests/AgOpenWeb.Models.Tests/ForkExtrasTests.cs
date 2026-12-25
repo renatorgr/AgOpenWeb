@@ -147,7 +147,7 @@ public class ForkExtrasTests
     [Test]
     public void The_field_tools_commands_are_not_taken_with_their_extra_off()
     {
-        foreach (var cmd in new[] { "field.move", "headland.alongPasses", "area.select" })
+        foreach (var cmd in new[] { "field.move", "headland.alongPasses", "area.select", "coverage.paint", "coverage.erase", "coverage.undo" })
         {
             Assert.That(ForkExtras.OwnerOf(cmd), Is.EqualTo(ForkExtra.FieldTools), cmd);
             Assert.That(ForkExtras.Takes(cmd, ForkExtra.None), Is.True, cmd + ", on");

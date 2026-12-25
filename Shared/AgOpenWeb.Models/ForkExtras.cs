@@ -87,7 +87,8 @@ public enum ForkExtra : uint
     UTurnExtras = 32768,
     /// <summary>
     /// The field tools of the fork: Offset Fix › Move the field instead (<c>field.move</c>), Field Builder › Headland ›
-    /// Along the Passes (<c>headland.alongPasses</c>) and the field card's Unpainted in an area (<c>area.select</c>).
+    /// Along the Passes (<c>headland.alongPasses</c>), the field card's Unpainted in an area (<c>area.select</c>) and the
+    /// painted area fixed by hand there (<c>coverage.paint</c>, <c>coverage.erase</c>, <c>coverage.undo</c>).
     /// Off, as official has none of them: the page hides them, the host takes none of their commands and an area being
     /// looked at is cleared. A headland already made along the passes stays the field's headland.
     /// </summary>
@@ -245,7 +246,7 @@ public static class ForkExtras
         new ForkExtraInfo(ForkExtra.Obstacles, "obstacles", "Go around, low obstacles and the obstacle tools",
             OnlyWithAutoSteerOff: true),
         new ForkExtraInfo(ForkExtra.GoAroundSlowDownWarning, "goAroundSlowDown", "Slow down before a Go around bend"),
-        new ForkExtraInfo(ForkExtra.FieldTools, "fieldTools", "Field tools: move the field, Along the Passes, unpainted in an area"),
+        new ForkExtraInfo(ForkExtra.FieldTools, "fieldTools", "Field tools: move the field, Along the Passes, an area on the map"),
         new ForkExtraInfo(ForkExtra.PerImplement, "perImplement", "Headland, U-turn skip and line kept per implement"),
         // Field card
         new ForkExtraInfo(ForkExtra.FieldCardBesideButtons, "fieldCard", "Field card beside the buttons"),
@@ -287,7 +288,8 @@ public static class ForkExtras
     /// </summary>
     public static ForkExtra OwnerOf(string cmd, string? arg = null) => cmd switch
     {
-        "field.move" or "headland.alongPasses" or "area.select" => ForkExtra.FieldTools,
+        "field.move" or "headland.alongPasses" or "area.select"
+            or "coverage.paint" or "coverage.erase" or "coverage.undo" => ForkExtra.FieldTools,
         "linetune.start" or "linetune.accept" or "sim.driveSteering" => ForkExtra.SteerTests,
         // The obstacle tools (round obstacles, one drawn on the map) and the fork's two choices. U-turn, drive through,
         // hard, soft and deleting are the official app's and are taken with the extra off.

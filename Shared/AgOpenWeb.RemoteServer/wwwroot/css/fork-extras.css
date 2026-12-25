@@ -377,3 +377,10 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 #treatment .trt-pdel { align-self: end; }
 #treatment .trt-used { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 #treatment .trt-actions { margin-top: 10px; }
+
+/* The painted area fixed by hand (fork): the area panel's Mark painted and Erase paint, greyed until an area is selected,
+   and the last change's Undo, kept in its place while there is none (js/overlays.js renderAreaPanel). */
+#area-panel button:disabled { opacity: 0.45; cursor: default; }
+#area-panel #ap-erase:not(:disabled) { color: #e74c3c; }
+#area-panel .ap-btns button { white-space: nowrap; padding: 0 8px; }
+#area-panel #ap-undo { flex: 1 1 auto; } /* as wide as its words: the panel grows for them */

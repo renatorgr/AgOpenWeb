@@ -409,6 +409,21 @@ public sealed class FieldProgressService
         if (job != null) _jobPace.CopyTo(job);
     }
 
+    /// <summary>The painted area was fixed by hand (fork only; <c>CoverageHandEditService</c>, on the host loop right
+    /// after the map's change): the job's pace measures its next sample from the map as it is now, so the ground painted
+    /// or erased by hand is not taken for work nor for the session's ground, and the field and the selection are counted
+    /// again at once (the card showed the ground as it was until the next count, up to 3 s).</summary>
+    public void CoverageEditedByHand()
+    {
+        OwnerThread.Assert(_dispatcher, "Field progress");
+        lock (_tickGate)
+        {
+            if (!_open || _stopped) return;
+            _jobPace.Rebase(_coverage.ActualAreaCovered, _coverage.TotalWorkedArea);
+        }
+        StartCount();
+    }
+
     /// <summary>The job's pace starts again: what the session counted of the job so far is kept within the job's own
     /// strips and joins the earlier jobs' (<see cref="SessionWorkTotals.NextJob"/>). Host loop.</summary>
     private void SessionNextJob()

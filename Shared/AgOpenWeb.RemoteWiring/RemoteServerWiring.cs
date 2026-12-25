@@ -120,6 +120,15 @@ public static partial class RemoteServerWiring
                     server.MachinePictures = machinePictures;
                     // The ground left to paint, the job's pace and the area looked at (fork only).
                     var fieldProgress = services.GetRequiredService<AgOpenWeb.Services.Fields.FieldProgressService>();
+                    // The painted area fixed by hand there (fork only; a rig may have none): its commands and the change
+                    // that can be taken back, in the Status frame.
+                    var handEdit = services.GetService<AgOpenWeb.Services.Coverage.CoverageHandEditService>();
+                    if (handEdit is not null)
+                        server.HandEditProvider = () =>
+                        {
+                            var (kind, sqM) = handEdit.UndoView();
+                            return new AgOpenWeb.RemoteServer.CoverageHandEditDto(kind, sqM);
+                        };
                     // A GPS on a trailed implement, UDP 9990 (fork only): Network IO's numbers, the Tick's implement and
                     // its roll zero by turning round (implGps.rollZeroTurn, told by its own toast).
                     var implementGps = services.GetRequiredService<AgOpenWeb.Services.Implement.ImplementGpsService>();
@@ -527,6 +536,13 @@ public static partial class RemoteServerWiring
                                     if (kept && tr.ViewOf(ftj[0], ftj[1]) is { } saved) server.SendTreatment(saved);
                                     return;
                                 }
+                                case "coverage.paint": // the area selected marked as painted, kept to the field
+                                case "coverage.erase": // the painting in the area selected erased
+                                case "coverage.undo":  // the last of those two taken back (fork only)
+                                    server.ShowToast(handEdit is null ? "Not on this host"
+                                        : cmd == "coverage.paint" ? handEdit.Paint()
+                                        : cmd == "coverage.erase" ? handEdit.Erase() : handEdit.Undo());
+                                    return;
                                 case "boundary.obstacle.fromMapPoints": // arg = "e,n;e,n;…": an obstacle drawn
                                 {                                       // on the map, its corners in order
                                     var bop = new System.Collections.Generic.List<(double, double)>();

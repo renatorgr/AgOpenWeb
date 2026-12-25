@@ -24,7 +24,7 @@ namespace AgOpenWeb.Services.Coverage;
 /// and iterated through them for coverage detection (280-330ms per check).
 /// The new bitmap approach provides coverage detection in ~0.04ms.
 /// </summary>
-public class CoverageMapService : ICoverageMapService
+public partial class CoverageMapService : ICoverageMapService
 {
     private readonly ConfigurationStore _configStore;
 
@@ -147,7 +147,7 @@ public class CoverageMapService : ICoverageMapService
     /// <summary>The ground inside <paramref name="area"/> (even-odd over its rings: a field's boundary and
     /// its obstacles) and, with <paramref name="clip"/>, inside the clip too, and how much of it is painted,
     /// m², counted on the detection grid (<see cref="CoverageAreaCount"/>). The grid is read without the
-    /// lock: painting only sets bits, and a cell painted during the count is in it or the next one. Called
+    /// lock: painting only sets bits, and a cell painted (or erased by hand) during the count is in it or the next one. Called
     /// off the host loop (a field is a few milliseconds). Fork only.</summary>
     public (double InsideSqM, double CoveredSqM) MeasureCoverage(
         IReadOnlyList<IReadOnlyList<Vec2>> area, IReadOnlyList<IReadOnlyList<Vec2>>? clip = null)

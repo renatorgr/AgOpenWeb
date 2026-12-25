@@ -403,8 +403,10 @@ public record StatusDto(
     // The installer lock (fork only): whether a PIN is set, which parts it locks and whether they are locked now. After
     // the control loop's fields.
     InstallerLockDto? InstallerLock = null,
-    // The way to the corrections' base (fork only), by NTRIP or by radio; ends the frame's tail.
-    BaseDistanceDto? BaseDistance = null);
+    // The way to the corrections' base (fork only), by NTRIP or by radio.
+    BaseDistanceDto? BaseDistance = null,
+    // The painted area fixed by hand (fork only): the change that can be taken back; ends the frame's tail.
+    CoverageHandEditDto? HandEdit = null);
 
 /// <summary>The installer lock (fork only; File › Installer Lock, <c>InstallerLockService</c>): the Status frame's tail,
 /// last.</summary>
@@ -598,6 +600,12 @@ public record NtripRtcmDto(
 /// <param name="IsVirtual">The network worked the base out near the tractor: there is no station there.</param>
 /// <param name="ByRadio">The corrections come by radio, not by NTRIP (<c>RadioCorrectionsService</c>).</param>
 public record BaseDistanceDto(double Metres, bool IsVirtual, bool ByRadio);
+
+/// <summary>The painted area fixed by hand (fork only; <c>CoverageHandEditService</c>): the change that can be taken back
+/// now, the Status frame's tail, last.</summary>
+/// <param name="Kind">0 nothing to take back, 1 an area marked as painted, 2 an area's painting erased.</param>
+/// <param name="AreaSqM">The ground it painted or erased, m².</param>
+public record CoverageHandEditDto(byte Kind, double AreaSqM);
 
 /// <param name="EverySeconds">Mean spacing; NaN after a single message.</param>
 public record NtripRtcmTypeDto(int Type, long Count, double EverySeconds, double LastSeconds);
