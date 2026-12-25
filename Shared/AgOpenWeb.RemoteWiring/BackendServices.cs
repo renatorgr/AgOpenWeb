@@ -216,6 +216,9 @@ public static class BackendServices
         // The base of corrections that come by radio, heard on UDP 2233 from the steer module (fork only; started and
         // stopped by WebBackend, the port only opened while the positions come from a module on another address).
         services.AddSingleton<AgOpenWeb.Services.Gps.RadioCorrectionsService>();
+        // The boards' own log lines, heard on UDP 9991 and written in the app's log (fork only; started and stopped by
+        // WebBackend).
+        services.AddSingleton<AgOpenWeb.Services.Logging.BoardLogService>();
         // The tractor's roll zero by turning round, in the steer wizard's Roll step and on the Tractor Roll Zero card
         // (fork only; started and stopped by WebBackend, the wizard given it as it opens, the card's commands routed to it
         // by RemoteServerWiring).
