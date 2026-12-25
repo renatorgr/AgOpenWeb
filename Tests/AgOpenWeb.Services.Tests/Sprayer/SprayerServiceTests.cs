@@ -61,7 +61,7 @@ public class SprayerServiceTests
     private void Receive(byte[] frame) =>
         _udp.DataReceived += Raise.EventWith(new UdpDataReceivedEventArgs { Data = frame, PGN = frame[3] });
 
-    // One message a second, as the module sends them.
+    // Messages at 1 Hz, as the module sends them.
     private void Seconds(int n, double bar, double lpm, int sections)
     {
         for (int i = 0; i < n; i++)

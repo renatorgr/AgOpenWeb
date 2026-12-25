@@ -143,7 +143,7 @@ public class SnakeTurnAcrossCropTests
         int sounds = 0, told = 0, cycles = 0;
         string? toast = null;
 
-        // Pass -10 heading north into the pocket at 10 km/h, ten GPS cycles a second, from 40 m to
+        // Pass -10 heading north into the pocket at 10 km/h, GPS cycles at 10 Hz, from 40 m to
         // 12 m short of the turn line under the spike.
         for (double n = -46; n < -18; n += 0.278, cycles++)
         {

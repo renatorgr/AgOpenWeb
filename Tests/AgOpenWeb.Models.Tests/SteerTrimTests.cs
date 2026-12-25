@@ -34,7 +34,7 @@ public class SteerTrimTests
         Run(rule, 0.1, true, true, 1.4);
         Assert.That(rule.InWork, Is.True, "after half a second");
         Run(rule, 1.0, true, true, 1.4);
-        Assert.That(rule.AppliedDeg, Is.EqualTo(1.0).Within(0.11), "one degree a second");
+        Assert.That(rule.AppliedDeg, Is.EqualTo(1.0).Within(0.11), "1°/s");
         Run(rule, 1.0, true, true, 1.4);
         Assert.That(rule.AppliedDeg, Is.EqualTo(1.4).Within(1e-9), "held at the setting");
 

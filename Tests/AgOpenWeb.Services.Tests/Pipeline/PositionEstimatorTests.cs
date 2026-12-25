@@ -221,7 +221,7 @@ public class PositionEstimatorTests
 
     // ── The time between two fixes is the receiver's (fork only) ──────────────
 
-    private const double StepRad = -0.72 * Math.PI / 180;   // a 7.2 deg/s bend, read ten times a second
+    private const double StepRad = -0.72 * Math.PI / 180;   // a 7.2 deg/s bend, read at 10 Hz
     private const double BendRate = StepRad / 0.1;
 
     /// <summary>A tractor in a steady bend, its fixes a tenth of a second apart on the receiver's clock.</summary>

@@ -110,7 +110,7 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
 
     /// <summary>A step between two fixes longer than this is a gap (fork; Sourcery on fork #657): the path between them
     /// is not seen, so it is not taken for straight, and the readings waiting are left out. Fixes lost for a moment, or
-    /// a jump (another field's plane, the simulator moved). At 10 fixes a second a step is 1 m at 36 km/h. Between two
+    /// a jump (another field's plane, the simulator moved). With fixes at 10 Hz a step is 1 m at 36 km/h. Between two
     /// fixes no further apart, a tractor at its tightest turn (5 m) that left their chord and came back onto it with the
     /// same heading was at most k L² / 16 off it, 1.25 cm (with 2 m it was 5 cm, the whole tolerance).</summary>
     public const double PathGapM = 1.0;

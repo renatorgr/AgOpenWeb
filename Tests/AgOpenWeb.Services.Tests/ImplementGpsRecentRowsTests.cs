@@ -40,18 +40,18 @@ public class ImplementGpsRecentRowsTests
             ms += 1000 / perSecond;
         }
         string? csv = recent.Csv(Header, ms - 1000 / perSecond);
-        Assert.That(made, Is.EqualTo(15_000), "50 a second for five minutes");
+        Assert.That(made, Is.EqualTo(15_000), "50 Hz for five minutes");
         Assert.That(Lines(csv), Is.EqualTo(Enumerable.Range(0, made).Select(i => "2026-12-03T18:00:00.000Z," + i).ToArray()),
-            "every row once, in the order made: kept to 6000 rows, a board sending 50 a second lost the first three minutes");
+            "every row once, in the order made: kept to 6000 rows, a board sending at 50 Hz lost the first three minutes");
     }
 
     [Test]
     public void The_fixes_the_receiver_takes_across_its_one_second_windows_are_all_kept()
     {
-        // The receiver counts its 50 a second in windows, each starting at the first fix a second after the last one
+        // The receiver counts its 50 Hz in windows, each starting at the first fix a second after the last one
         // started, so five minutes of rows reach into 301 of them: the first window's first fix at its start and the
         // rest at its end, 299 windows of 50, and 50 at the start of the last window, 15,050 in all. Taken by the host
-        // loop five times a second, each row is aged by its look. Kept to five minutes at 50 a second, the first 50
+        // loop at 5 Hz, each row is aged by its look. Kept to five minutes at 50 Hz, the first 50
         // were let go while still in the window (Sourcery on fork #521).
         var recent = new ImplementGpsRecentRows();
         int perSecond = ImplementGpsReceiver.MaxPerSecond;

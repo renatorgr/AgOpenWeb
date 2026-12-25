@@ -72,12 +72,12 @@ public sealed class ImplementLineShift
     /// <summary>The line is never moved further than this either way.</summary>
     public const double MaxShiftM = 0.20;
 
-    /// <summary>The line moves by at most this much for each metre driven (2 cm a metre: 4 cm a second at 7 km/h).</summary>
+    /// <summary>The line moves by at most this much for each metre driven (2 cm a metre: 4 cm/s at 7 km/h).</summary>
     public const double RatePerM = 0.02;
 
     /// <summary>One fix moves the line by no more than this many metres driven allow (2 cm), however far the tractor
     /// came since the fix before: after a gap in the fixes (some lost, the host held up) the way driven meanwhile is
-    /// not made up for in one step. At 10 fixes a second a fix is this far apart only above 36 km/h.</summary>
+    /// not made up for in one step. With fixes at 10 Hz a fix is this far apart only above 36 km/h.</summary>
     public const double RateStepM = 1.0;
 
     /// <summary>With no measure for this far, the shift is let go (eased back to 0).</summary>

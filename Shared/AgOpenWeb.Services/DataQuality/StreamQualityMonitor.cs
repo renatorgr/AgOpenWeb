@@ -144,8 +144,8 @@ public sealed class StreamQualityMonitor : IDataSensor
         lock (_lock) q = _read;
         var inv = CultureInfo.InvariantCulture;
         return q.Verdict == StreamVerdict.Bursts
-            ? string.Create(inv, $"arriving in bursts, not evenly ({q.RateHz:0.#} a second)")
-            : string.Create(inv, $"arriving with gaps, about {q.MissedPercent:0}% missing ({q.RateHz:0.#} of {q.NominalHz:0.#} a second)");
+            ? string.Create(inv, $"arriving in bursts, not evenly ({q.RateHz:0.#} Hz)")
+            : string.Create(inv, $"arriving with gaps, about {q.MissedPercent:0}% missing ({q.RateHz:0.#} Hz of {q.NominalHz:0.#} Hz)");
     }
 
     public string Figures()
@@ -156,8 +156,8 @@ public sealed class StreamQualityMonitor : IDataSensor
         string now = q.Verdict switch
         {
             StreamVerdict.NoData => "no data",
-            StreamVerdict.Bursts => string.Create(inv, $"in bursts, {q.RateHz:0.#} a second, longest wait {q.LongestGapMs:0} ms"),
-            _ => string.Create(inv, $"{(q.Verdict == StreamVerdict.Gaps ? "gaps" : "even")}, {q.RateHz:0.#} of {q.NominalHz:0.#} a second, {q.MissedPercent:0.#}% missing, longest wait {q.LongestGapMs:0} ms"),
+            StreamVerdict.Bursts => string.Create(inv, $"in bursts, {q.RateHz:0.#} Hz, longest wait {q.LongestGapMs:0} ms"),
+            _ => string.Create(inv, $"{(q.Verdict == StreamVerdict.Gaps ? "gaps" : "even")}, {q.RateHz:0.#} Hz of {q.NominalHz:0.#} Hz, {q.MissedPercent:0.#}% missing, longest wait {q.LongestGapMs:0} ms"),
         };
         return string.Create(inv, $"{now}; worst {q.WorstMissedPercent:0.#}% missing");
     }

@@ -681,7 +681,7 @@ and takes every copy; refusing to work is ours.
 
 How late: about 0.3 s in the app's GPS log the day it was found (a tester's tractor, 20 Nov 2026). Measured on
 the same router two days later, 10 minutes with the app closed and a listener on port 9999 that asks for each
-datagram's link, the module answering a hello 20 times a second on top of its position:
+datagram's link, the module answering hellos at 20 Hz on top of its position:
 
 | | Cable | Wi-Fi |
 |---|---|---|

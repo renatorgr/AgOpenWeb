@@ -188,7 +188,7 @@ checksum, or of another kind, is counted as refused. For its receiver to get RTK
 **One board only.** The sentences carry no signature (nothing in this protocol does), so the app cannot tell a board
 from anything else on the tractor's network that sends them. It follows **one sender at a time**: the first it hears,
 until that one is silent for 5 s. A second one (another board left in the Implement role) is not used, and Network IO
-says so with its address. The same position arriving twice is taken once, and more than 50 a second are not taken.
+says so with its address. The same position arriving twice is taken once, and positions above 50 Hz are not taken.
 If another program already has the port, the app says so and tries again every 5 s.
 
 **The measures** (Network IO › Implement GPS):

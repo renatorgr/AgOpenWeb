@@ -29,7 +29,7 @@ Where the settings are:
 
 What the module sends:
 
-- PGN 160 to port 9999 once a second, then (Sprayer_ESP32 0.10 and newer) PGN 161 with ISOBUS process data (DDIs), see [Docs/PGN.md](Docs/PGN.md#sprayer-readout).
+- PGN 160 to port 9999 at 1 Hz, then (Sprayer_ESP32 0.10 and newer) PGN 161 with ISOBUS process data (DDIs), see [Docs/PGN.md](Docs/PGN.md#sprayer-readout).
 - An older program sends PGN 160 only: the strip shows its pressure, flow and sections, without a rate, a target or alarms.
 - Firmware is in [renatorgr/Boards](https://github.com/renatorgr/Boards/tree/main/Sprayer): Sprayer_ESP32 for an ESP32 relay board, and the older Sprayer_Nano for an Arduino Nano with a relay board.
 
@@ -116,7 +116,7 @@ Most of these have been offered to the official project too. When one is merged 
 - It looks along the curve the tractor is steering, so on the first lap of a boundary curve it no longer goes off at a bend with the tractor on the line.
 - A U-turn planned for one end is dropped when the tractor turns round on the pass, so these still work at the other end.
 
-**The implement's place between two GPS readings.** The app works out where the implement is 100 times a second, between the 10 GPS readings, from how fast the tractor is turning.
+**The implement's place between two GPS readings.** The app works out where the implement is at 100 Hz, between the GPS readings at 10 Hz, from how fast the tractor is turning.
 
 - That turning speed was measured over the time between two readings arriving. Two readings that arrived together (a Wi-Fi link that holds data back) looked like a very fast turn.
 - In a bend the implement was then placed turned round by many degrees until the next reading, and AutoSteer could go off with "the implement is in Inner N" with the implement clear of the obstacle.
@@ -278,7 +278,7 @@ Flags, recorded paths and the worked area stay where the GPS put them.
 
 ### Screen
 
-**Long curves on an older PC.** With a boundary curve and its extra guidelines, the map drew 7 frames a second on an older PC (Intel HD 4000): the screen froze, and once AutoSteer went off ("presence lost").
+**Long curves on an older PC.** With a boundary curve and its extra guidelines, the map drew at 7 Hz on an older PC (Intel HD 4000): the screen froze, and once AutoSteer went off ("presence lost").
 
 - Long lines are now drawn with only the points that show, and the guidelines all in one go.
 - A slow map always leaves time for the messages from AgOpenWeb.

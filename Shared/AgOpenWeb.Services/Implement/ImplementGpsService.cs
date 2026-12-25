@@ -27,7 +27,7 @@ namespace AgOpenWeb.Services.Implement;
 /// <param name="AntennaAcrossM">The antenna against the model's working centre, as <c>AcrossM</c>.</param>
 /// <param name="SampleMs">When the last pose was made (<see cref="Environment.TickCount64"/>); 0 none.</param>
 /// <param name="LogName">The day's file inside the data folder (not the tablet's whole path: every browser reads this).</param>
-/// <param name="Lost">Fixes that reached the port and are not in the file: too many a second, the app busy, the disk.</param>
+/// <param name="Lost">Fixes that reached the port and are not in the file: sent above 50 Hz, the app busy, the disk.</param>
 /// <param name="Repeated">Fixes that came twice and were taken once.</param>
 /// <param name="OtherSender">A second address sending positions while the first is heard; its fixes are not used.</param>
 /// <param name="WorkInput">The board's WORK input as it last said it, with a position or without one; Unknown when the
@@ -416,7 +416,7 @@ public sealed class ImplementGpsService : IDisposable
     public void Hear(ReadOnlySpan<byte> datagram, long arrivedMs, System.Net.IPAddress? from = null)
         => _receiver?.Take(datagram, arrivedMs, from);
 
-    /// <summary>Opens or closes UDP 9990 with the setting (looked at 5 times a second, so the setting's order of
+    /// <summary>Opens or closes UDP 9990 with the setting (looked at on a 5 Hz timer, so the setting's order of
     /// loading doesn't matter). A port that could not be opened (another program on it) is tried again every
     /// <see cref="BindRetryMs"/>, so it comes by itself once the port is free.</summary>
     private void SyncListener()

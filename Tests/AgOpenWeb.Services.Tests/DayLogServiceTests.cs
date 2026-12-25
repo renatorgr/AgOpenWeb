@@ -524,7 +524,7 @@ public class DayLogServiceTests
         int firstsPasses = first.PassesMade;
         WaitFor(() => first.PassesMade >= firstsPasses + 2, "two more passes of the first writer");
         Assert.That(second.PassesMade, Is.Zero,
-            "the second writer made no pass while the first one wrote (beside it, it made one a second)");
+            "the second writer made no pass while the first one wrote (beside it, it made them at 1 Hz)");
         Assert.That(second.WriterEnded, Is.False);
         first.Stop();
         Assert.That(first.WriterEnded, Is.True);

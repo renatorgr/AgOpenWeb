@@ -14,7 +14,7 @@ namespace AgOpenWeb.Services.Sprayer;
 /// Sprayer readout from the machine module (renatorgr Sprayer_ESP32, before it Pulverizador_Nano).
 ///
 /// <list type="bullet">
-/// <item><b>PGN 160 (0xA0)</b> from the machine module (source 123) once a second:
+/// <item><b>PGN 160 (0xA0)</b> from the machine module (source 123) at 1 Hz:
 /// { 0x80, 0x81, 123, 0xA0, 10, pressure cbar u16, flow cL/min u16, total dL u32,
 /// master u8, sections u8, CRC }.</item>
 /// <item><b>PGN 161 (0xA1)</b> right after it (Sprayer_ESP32 0.10 and newer): ISOBUS Process
@@ -94,7 +94,7 @@ public sealed class SprayerService : ISprayerService
                 }
                 if (now - _lastMessage < NoDataTimeout) return s;
                 // The module went silent: nothing arrives to sound an alarm on, so the sound is
-                // played from here, where the screens read the status ten times a second. Once
+                // played from here, where the screens read the status at 10 Hz. Once
                 // per silence: a module switched off at the end of the day says so and stays quiet.
                 if (!_silenceSounded)
                 {

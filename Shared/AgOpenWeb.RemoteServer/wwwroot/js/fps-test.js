@@ -5,10 +5,10 @@
 // The frame rate test (fork only). Every page loads this file, but it only declares startFpsTest(), which frame.js
 // calls at its end when the address asks for the test: http://<host>:5174/?fpstest. It moves the camera through a
 // set of views (close and far, turning, tilted, zooming in and out, the whole painted area) and draws each with the
-// painted area in its three looks (plain colour, the work's texture, the colour with the work's pattern): the frames
-// a second and the draw time each costs on this screen. Only this page is touched: the look is set here (the tool
+// painted area in its three looks (plain colour, the work's texture, the colour with the work's pattern): the frame rate
+// (Hz) and the draw time each costs on this screen. Only this page is touched: the look is set here (the tool
 // profile is not changed), the camera is put back at the end, and nothing goes to the host but the result lines, for
-// its log (diag.page, which an observer may send too). While it runs the frame cap is off (frame.js: 30 a second),
+// its log (diag.page, which an observer may send too). While it runs the frame cap is off (frame.js: 30 Hz),
 // so the numbers say how fast the app can draw on this screen (a slow frame is still followed by a rest a third
 // as long, for touches, as in the app). Nothing it does may stop the map's frame loop: an error ends the test and puts
 // everything back.
@@ -242,7 +242,7 @@ function startFpsTest() {
     lines.push('Browser: ' + navigator.userAgent);
     if (r.pic) lines.push('Texture: ' + r.pic.work + ' (picture ' + r.pic.id + '), tile made in ' + (r.tileMs != null ? r.tileMs.toFixed(0) + ' ms' : '?'));
     if (!r.at.painted) lines.push('No painted area on the map: plain colour only.');
-    lines.push('Frame cap off for the test (the app draws at most 30 a second); a frame over 17 ms is still followed by a rest a third as long, for touches, as in the app.');
+    lines.push('Frame cap off for the test (the app draws at 30 Hz at most); a frame over 17 ms is still followed by a rest a third as long, for touches, as in the app.');
     lines.push('');
     const head = pad('view', 30) + r.looks.map(([, n]) => lpad(n, 16)).join('');
     lines.push(head);

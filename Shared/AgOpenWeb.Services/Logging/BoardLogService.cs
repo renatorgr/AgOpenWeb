@@ -44,7 +44,7 @@ public sealed class BoardLogService : IDisposable
     /// <summary>The most boards followed at once.</summary>
     public const int MaxBoards = 8;
 
-    /// <summary>The most lines written a second, of every board: one sends 40 a second at most as it sends its old ones.</summary>
+    /// <summary>The highest rate of lines written, every board together (Hz): one board sends at 40 Hz at most as it sends its old ones.</summary>
     public const int MaxLinesPerSecond = 200;
 
     /// <summary>How often the port is tried again when it could not be opened.</summary>

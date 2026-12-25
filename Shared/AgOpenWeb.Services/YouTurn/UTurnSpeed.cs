@@ -14,7 +14,7 @@ namespace AgOpenWeb.Services.YouTurn;
 /// <summary>
 /// How a planned U-turn would be driven at a given speed, and the fastest speed it is driven well at.
 /// The turn is driven in a small model: the app's own U-turn steering (<see cref="YouTurnGuidanceService"/>,
-/// asked ten times a second as on the tractor, with its look-ahead at that speed, the U-turn compensation and
+/// asked at 10 Hz as on the tractor, with its look-ahead at that speed, the U-turn compensation and
 /// Pure Pursuit or Stanley), the wheels answering <see cref="SteerDelayS"/> late and turning no faster than the
 /// tractor's own wheel speed (<c>AutoSteerConfig.WheelSpeedDegS</c>, measured by Tune steering), and the tractor
 /// as a bicycle of its wheelbase. Fork only.

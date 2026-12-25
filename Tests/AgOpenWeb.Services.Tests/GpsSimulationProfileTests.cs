@@ -13,7 +13,7 @@ namespace AgOpenWeb.Services.Tests;
 /// <summary>
 /// The simulator drives the tractor the profile describes (fork only; Renato, 5 Dec 2026: "the simulator must
 /// use the values entered, not arbitrary ones"). AgOpenGPS's CSim turned every tractor as one of a 2 m wheelbase
-/// with its degrees 5 % short, turned its wheels up to 180 degrees a second, and moved the GPS fix as if it were
+/// with its degrees 5 % short, turned its wheels up to 180°/s, and moved the GPS fix as if it were
 /// the rear axle: the Maxxum (2.7 m, 23 degrees) turned on 5.0 m in the simulator and on 6.4 m in the field, so a
 /// 4.3 m U-turn looked right in the simulator and ran 2.8 m wide on the tractor.
 /// </summary>

@@ -142,7 +142,7 @@ public class SimulatorFixThroughGpsCycleTests
             fixes++;
         };
 
-        // Ten fixes a second: 5 s straight, 15 s at the right stop (most of a circle), 15 s at the left one.
+        // Fixes at 10 Hz: 5 s straight, 15 s at the right stop (most of a circle), 15 s at the left one.
         for (int i = 0; i < 50; i++) sim.Tick(0, 0.1);
         for (int i = 0; i < 150; i++) sim.Tick(23, 0.1);
         for (int i = 0; i < 150; i++) sim.Tick(-23, 0.1);

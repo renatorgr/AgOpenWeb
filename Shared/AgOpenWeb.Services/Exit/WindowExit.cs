@@ -119,7 +119,7 @@ public sealed class WindowExit
         return true;
     }
 
-    /// <summary>One look at the power, once a second while the operator has that switched on (<see cref="PowerGone.Look"/>).</summary>
+    /// <summary>One look at the power, at 1 Hz while the operator has that switched on (<see cref="PowerGone.Look"/>).</summary>
     public void OnPowerLook(double nowS, bool? onPower)
     {
         if (_step is Step.AskingNatively or Step.Stopping or Step.Closed) return;

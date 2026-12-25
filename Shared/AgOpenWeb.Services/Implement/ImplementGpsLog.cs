@@ -18,7 +18,7 @@ namespace AgOpenWeb.Services.Implement;
 /// <c>&lt;data folder&gt;/ImplementGps/ImplementGps_yyyy-MM-dd.csv</c>, one row per fix, numbers with a point. The rows
 /// are made on the host loop and written on a worker of their own, so a slow disk never holds the loop up; a row that
 /// can't be written is dropped and counted (<see cref="Dropped"/>), and one counts as written only once it is flushed
-/// to the file. A day's file stops at <see cref="DefaultMaxFileBytes"/> (a receiver's own 10 a second make about
+/// to the file. A day's file stops at <see cref="DefaultMaxFileBytes"/> (a receiver's own fixes at 10 Hz make about
 /// 250 MB in 24 h): the app never deletes these files, and a flood must not fill the tablet. A day's file begun by a
 /// build with other columns is left as it is: the rows go to <c>ImplementGps_yyyy-MM-dd_2.csv</c>, so every file has
 /// one set of columns.

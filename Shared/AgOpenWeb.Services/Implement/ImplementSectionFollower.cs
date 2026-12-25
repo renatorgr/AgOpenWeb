@@ -42,7 +42,7 @@ namespace AgOpenWeb.Services.Implement;
 public sealed class ImplementSectionFollower
 {
     /// <summary>How many instants taken are remembered to know a copy by: more than the most fixes a receiver can give in
-    /// <see cref="ImplementSectionPlacement.FreshMs"/> (the receiver keeps 50 a second), and a measure older than the
+    /// <see cref="ImplementSectionPlacement.FreshMs"/> (the receiver keeps up to 50 Hz), and a measure older than the
     /// newest by more than that is not taken anyway.</summary>
     public const int InstantsKept = 64;
 

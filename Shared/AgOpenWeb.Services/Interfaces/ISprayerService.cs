@@ -90,7 +90,7 @@ public readonly record struct SprayerProcessData(
     SprayerAlarms? Alarms);
 
 /// <summary>
-/// Reads the sprayer data the machine module sends once a second: PGN 160 (pressure, flow,
+/// Reads the sprayer data the machine module sends at 1 Hz: PGN 160 (pressure, flow,
 /// litres, master switch, open sections) and PGN 161 (ISOBUS process data: rate, target,
 /// pressure for the target, limits, alarms). The module checks the sprayer with the settings
 /// on its own page; the app shows its values and sounds its alarms.

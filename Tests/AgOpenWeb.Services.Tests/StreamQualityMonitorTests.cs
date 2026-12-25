@@ -299,7 +299,7 @@ public class StreamQualityMonitorTests
     }
 
     /// <summary>The app asks <paramref name="askGapsMs"/> apart from <paramref name="start"/>; each ask
-    /// the <paramref name="lost"/> test passes is answered 1 ms later. Evaluated once a second.</summary>
+    /// the <paramref name="lost"/> test passes is answered 1 ms later. Evaluated at 1 Hz.</summary>
     private static (StreamQuality Last, double? FaultyAt) FeedAsked(StreamQualityMonitor m, double start,
         System.Collections.Generic.IEnumerable<double> askGapsMs, Func<int, bool> lost)
     {
@@ -323,8 +323,8 @@ public class StreamQualityMonitorTests
         return (last, faultyAt);
     }
 
-    // The control loop of the CM4 of 2026-12-24 (the dump's "97.6 of 111.2 a second, 12.2% missing"):
-    // three ticks 9 ms apart and a late one, 97.5 a second. A steer module answers each PGN 254.
+    // The control loop of the CM4 of 2026-12-24 (the dump's 97.6 Hz of 111.2 Hz, 12.2% missing):
+    // three ticks 9 ms apart and a late one, 97.5 Hz. A steer module answers each PGN 254.
     private static System.Collections.Generic.IEnumerable<double> UnevenLoop(double seconds)
     {
         for (double t = 0; t < seconds * 1000; t += 41)

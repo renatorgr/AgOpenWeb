@@ -268,7 +268,7 @@ public class FieldProgressTests
         _vm.State.Vehicle.Speed = 8 / 3.6;
         _p.Open();
         _p.SampleJobPace(0);
-        for (int s = 1; s <= 60; s++) { _painted += 20; _p.SampleJobPace(s); } // a minute's work, 20 m² a second
+        for (int s = 1; s <= 60; s++) { _painted += 20; _p.SampleJobPace(s); } // a minute's work, 20 m²/s
         _vm.State.Vehicle.Northing = -200;                                       // 200 m south of the fence
         for (int s = 61; s <= 70; s++) { _painted += 20; _p.SampleJobPace(s); } // painting off the field
         _vm.State.Vehicle.Speed = 0;
