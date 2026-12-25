@@ -65,6 +65,74 @@ public class SprayTankPageTests
         });
     }
 
+    [Test]
+    public void The_readout_and_the_tank_are_one_box()
+    {
+        var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+        var box = Regex.Match(html, "<div id=\"sprayerbox\">(.*?)</button>\\s*</div>", RegexOptions.Singleline).Groups[1].Value;
+        Assert.Multiple(() =>
+        {
+            Assert.That(box, Does.Contain("id=\"sprayerbar\"").And.Contain("id=\"tankbar\""));
+            // the module's readout, the tank's part, the module's alarm => open, alarm
+            Assert.That(Box(readout: true, tank: true, alarm: false), Is.EqualTo("open"));
+            Assert.That(Box(readout: true, tank: false, alarm: true), Is.EqualTo("open alarm"));
+            Assert.That(Box(readout: false, tank: true, alarm: true), Is.EqualTo("open"), "a module gone quiet leaves no red box");
+            Assert.That(Box(readout: false, tank: false, alarm: false), Is.EqualTo(""));
+        });
+    }
+
+    [Test]
+    public void The_readout_is_short_enough_for_one_line()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(Readout(tankFilled: false), Is.EqualTo("204| / 200|set 3.1 bar · 123 L sprayed"));
+            Assert.That(Readout(tankFilled: true), Is.EqualTo("204| / 200|set 3.1 bar"), "the litres left stand beside it");
+        });
+    }
+
+    private static string OverlaysPart(string from, string to)
+    {
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "overlays.js"));
+        int start = js.IndexOf(from, StringComparison.Ordinal);
+        Assert.That(start, Is.GreaterThan(0), from);
+        return js[start..js.IndexOf(to, start, StringComparison.Ordinal)];
+    }
+
+    // Elements with only what the readout uses: classes, text and children found by class.
+    private const string FakePage = """
+        const tr = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+        function el(...cls) {
+          const set = new Set(cls), found = {};
+          return {
+            dataset: {}, textContent: '', className: '', appendChild() {}, children: found,
+            classList: { toggle(c, on) { on ? set.add(c) : set.delete(c); }, get list() { return [...set].join(' '); } },
+            matches: s => s.split('.').filter(Boolean).every(c => set.has(c)),
+            querySelector: s => found[s] || (found[s] = el()), querySelectorAll: () => [],
+          };
+        }
+        const ids = {};
+        const document = { getElementById: id => ids[id] || (ids[id] = el()), createElement: () => el(), createTextNode: () => null };
+
+        """;
+
+    private static string Box(bool readout, bool tank, bool alarm) => Node(FakePage
+        + OverlaysPart("const sprayerBar = ", "const SPRAYER_ALARMS")
+        + $"sprayerBar.classList.toggle('open', {(readout ? "true" : "false")}); sprayerBar.classList.toggle('alarm', {(alarm ? "true" : "false")});\n"
+        + $"sprayerBox.querySelector = () => {(readout || tank ? "sprayerBar" : "null")};\n"
+        + "syncSprayerBox(); process.stdout.write(sprayerBox.classList.list);");
+
+    private static string Readout(bool tankFilled) => Node(FakePage
+        + OverlaysPart("const sprayerBar = ", "// Bottom nav. Swap icons")
+        + $$"""
+          const SprayTank = { filled: () => {{(tankFilled ? "true" : "false")}} };
+          const config = null, tick = null, lastTick = { speed: 2 };
+          const statusBar = { sprayer: { pressureBar: 3.2, flowLpm: 12.4, totalLitres: 123.2, masterOn: true, sections: 31, moduleChecks: true,
+            rateLha: 204, targetLha: 200, pressureNeededBar: 3.1, minPressureBar: 1.5, maxPressureBar: 5, alarms: 0 } };
+          renderSprayerBar();
+          process.stdout.write(['.spr-r', '.spr-target', '.spr-note'].map(s => sprayerBar.querySelector(s).textContent).join('|'));
+          """);
+
     private static string RunOut(string line, string e, string n, double heading, double metres)
     {
         var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "spray-tank.js"));

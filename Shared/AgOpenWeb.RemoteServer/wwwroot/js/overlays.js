@@ -959,7 +959,12 @@ function renderIsobusSections() {
 // and the rate, target, pressure for the target, pressure limits and alarms it works out with
 // the settings on its own page (PGN 161, sp.moduleChecks). The app has no sprayer settings.
 // The alarm turns the strip red; the host sounds it. Shown while the module is heard.
-const sprayerBar = document.getElementById('sprayerbar');
+const sprayerBar = document.getElementById('sprayerbar'), sprayerBox = document.getElementById('sprayerbox');
+// The readout and the tank (js/spray-tank.js) share one box: it shows while either does, red with the module's alarm.
+function syncSprayerBox() {
+  sprayerBox.classList.toggle('open', !!sprayerBox.querySelector('.open'));
+  sprayerBox.classList.toggle('alarm', sprayerBar.matches('.open.alarm'));
+}
 const SPRAYER_ALARMS = [ // SprayerAlarms bits, in order
   [1, tr('Low pressure')], [2, tr('High pressure')], [4, tr('Flow too low')], [8, tr('Flow too high')],
   [16, tr('Flow with the sections off')], [32, tr('No data from the sprayer')],
@@ -1012,9 +1017,8 @@ function sprayerSections(sp, n) {
 function sprayerModuleTarget(sp, speed) {
   const rate = sp.targetLha;
   if (!(rate > 0)) return null;
-  const head = tr('target {r} L/ha', { r: Math.round(rate) });
   const p = sp.pressureNeededBar;
-  if (!(p > 0) || !(speed > 0.3)) return { rate, text: head };
+  if (!(p > 0) || !(speed > 0.3)) return { rate, hint: '' };
   const kmhAt = limit => speed * 3.6 * Math.sqrt(limit / p);
   let hint;
   if (sp.maxPressureBar > 0 && p > sp.maxPressureBar)
@@ -1022,21 +1026,21 @@ function sprayerModuleTarget(sp, speed) {
   else if (sp.minPressureBar > 0 && p < sp.minPressureBar)
     hint = tr('{p} bar needed, speed up to {v} km/h', { p: p.toFixed(1), v: kmhAt(sp.minPressureBar).toFixed(1) });
   else hint = tr('set {p} bar', { p: p.toFixed(1) });
-  return { rate, text: head + ' · ' + hint };
+  return { rate, hint };
 }
 function renderSprayerBar() {
   const sp = statusBar && statusBar.sprayer;
   sprayerBar.classList.toggle('open', !!sp);
-  if (!sp) return;
+  if (!sp) { syncSprayerBox(); return; }
   const n = Math.max(1, Math.min(8, (config && config.tool && config.tool.numSections) || 5));
   if (+sprayerBar.dataset.n !== n) {
     sprayerBar.dataset.n = n;
     sprayerDiffSince.length = 0; // other sections now: a difference being timed was the old ones'
-    sprayerBar.innerHTML = '<div class="spr-row"><span class="spr-val" translate="no"></span><div class="spr-cells"></div></div>'
-      + '<div class="spr-row"><span class="spr-note"></span></div><div class="spr-warn"></div><div class="spr-msg"></div>';
+    sprayerBar.innerHTML = '<span class="spr-val" translate="no"></span><div class="spr-cells"></div>'
+      + '<span class="spr-note"></span><div class="spr-warn"></div><div class="spr-msg"></div>';
     const val = sprayerBar.querySelector('.spr-val'); // value + unit pairs; units are symbols, not text
-    for (const [cls, unit] of [['spr-p', ' bar  '], ['spr-f', ' L/min  '], ['spr-r', ' L/ha']]) {
-      const b = document.createElement('b'); b.className = cls; val.appendChild(b);
+    for (const [cls, unit] of [['spr-p', ' bar  '], ['spr-f', ' L/min  '], ['spr-r', ''], ['spr-target', ' L/ha']]) {
+      const b = document.createElement(cls === 'spr-target' ? 'span' : 'b'); b.className = cls; val.appendChild(b);
       val.appendChild(document.createTextNode(unit));
     }
     const cells = sprayerBar.querySelector('.spr-cells');
@@ -1055,15 +1059,18 @@ function renderSprayerBar() {
   const target = sp.moduleChecks ? sprayerModuleTarget(sp, speed) : null;
   rateEl.classList.toggle('on-target', !!target && Number.isFinite(lha) && Math.abs(lha - target.rate) <= target.rate * SPRAYER_RATE_TOLERANCE);
   rateEl.classList.toggle('off-target', !!target && Number.isFinite(lha) && Math.abs(lha - target.rate) > target.rate * SPRAYER_RATE_TOLERANCE);
+  sprayerBar.querySelector('.spr-target').textContent = target ? ' / ' + Math.round(target.rate) : ''; // the module's target beside it
   const note = [];
-  if (target) note.push(target.text);
-  note.push(sp.totalLitres.toFixed(0) + ' L');
+  if (target && target.hint) note.push(target.hint);
+  // The module's count; with a tank filled the litres left stand beside it instead (the count is in the tank's panel).
+  if (!SprayTank.filled()) note.push(tr('{l} L sprayed', { l: sp.totalLitres.toFixed(0) }));
   if (!sp.masterOn) note.push(tr('master off'));
   sprayerBar.querySelector('.spr-note').textContent = note.join(' · ');
   sprayerBar.querySelector('.spr-warn').textContent = secs.warn.join(' · ');
   const msgs = SPRAYER_ALARMS.filter(([bit]) => sp.alarms & bit).map(([, text]) => text);
   sprayerBar.querySelector('.spr-msg').textContent = msgs.join(' · ');
   sprayerBar.classList.toggle('alarm', msgs.length > 0);
+  syncSprayerBox();
 }
 // Bottom nav. Swap icons only on change; reflect Tick toggle state.
 function bnIcon(img, name) { const p = '/icons/' + name; if (img && !img.src.endsWith(p)) img.src = p; }
