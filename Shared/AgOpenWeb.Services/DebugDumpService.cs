@@ -621,7 +621,10 @@ public class DebugDumpService
                 store.Tool.IsWorkSwitchActiveLow,
                 store.Tool.IsWorkSwitchManualSections,
                 // The steer angle the implement needs in work, added while the work switch says in work (fork only).
-                store.Tool.SteerTrimInWork
+                store.Tool.SteerTrimInWork,
+                store.Tool.TankLitres, // the sprayer's tank (fork only)
+                store.Tool.TankUnusableLitres,
+                store.Tool.TankPlannedLha
             },
             Guidance = new
             {

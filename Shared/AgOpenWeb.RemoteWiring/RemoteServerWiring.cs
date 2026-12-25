@@ -114,6 +114,9 @@ public static partial class RemoteServerWiring
                     // commands that change many settings at once (below), and their frame.
                     var restorePoints = services.GetService<AgOpenWeb.Services.RestorePoints.RestorePointService>();
                     WireRestorePoints(server, restorePoints);
+                    // The sprayer's tank (fork only): its commands (below) and its frame.
+                    var sprayTank = services.GetService<AgOpenWeb.Services.Sprayer.SprayTankService>();
+                    if (sprayTank is not null) server.SprayTankProvider = () => { var s = sprayTank.Snapshot; return (s.Version, s.Json); };
                     // The machine pictures users imported (fork only): the web host imports and serves them, lists them in
                     // the Config frame, and the delete command comes here. A rig without the service has none.
                     var machinePictures = services.GetService<AgOpenWeb.Services.MachinePictures.MachinePictureService>();
@@ -516,6 +519,22 @@ public static partial class RemoteServerWiring
                                     server.ShowToast(jr.SaveText(arg[..tab], arg[(tab + 1)..]));
                                     return;
                                 }
+                                case "tank.fill": // arg = "" (full) or the litres in the tank now (fork only)
+                                {
+                                    if (sprayTank is null) return;
+                                    if (arg.Length == 0) server.ShowToast(sprayTank.Fill(null));
+                                    else if (FiniteNumber(arg, out var litres)) server.ShowToast(sprayTank.Fill(litres));
+                                    return;
+                                }
+                                case "tank.setup": // arg = "size,litres the pump can't reach,planned L/ha" (fork only)
+                                {
+                                    var n = arg.Split(',');
+                                    if (sprayTank is null || n.Length != 3 || !FiniteNumber(n[0], out var size)
+                                        || !FiniteNumber(n[1], out var unusable) || !FiniteNumber(n[2], out var planned)) return;
+                                    server.ShowToast(sprayTank.Setup(size, unusable, planned));
+                                    return;
+                                }
+                                case "tank.forgetStop": sprayTank?.ForgetStopped(); return; // the mark taken off (fork only)
                                 case "treatment.get": // arg = "field \t task": that job's treatment record (fork only)
                                 {
                                     var tr = services.GetService<AgOpenWeb.Services.Fields.TreatmentRecordService>();

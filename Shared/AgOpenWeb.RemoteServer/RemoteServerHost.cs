@@ -260,6 +260,14 @@ public sealed class RemoteServerHost
     }
     private Func<(long Version, string Json)?>? _restorePointsProvider;
 
+    /// <summary>The sprayer's tank (fork only, <c>SprayTankService.Snapshot</c>).</summary>
+    public Func<(long Version, string Json)?>? SprayTankProvider
+    {
+        get => _broadcaster?.SprayTankProvider;
+        set { _sprayTankProvider = value; if (_broadcaster is not null) _broadcaster.SprayTankProvider = value; }
+    }
+    private Func<(long Version, string Json)?>? _sprayTankProvider;
+
     /// <summary>Host-supplied persisted web-camera view (pitch radians, zoom px/m).
     /// Read once per connection and sent in the seed so the client restores its last
     /// tilt+zoom (issue #35). Set after <see cref="StartAsync"/>.</summary>
@@ -529,6 +537,7 @@ public sealed class RemoteServerHost
         _broadcaster.BoundaryProvider = _boundaryProvider;
         _broadcaster.HandTestsProvider = _handTestsProvider;
         _broadcaster.RestorePointsProvider = _restorePointsProvider;
+        _broadcaster.SprayTankProvider = _sprayTankProvider;
         _broadcaster.ViewPrefsProvider = _viewPrefsProvider;
         _broadcaster.Projector.HeadlandSegsProvider = _headlandSegsProvider;
         _broadcaster.Projector.HeadlandCanUndoProvider = _headlandCanUndoProvider;

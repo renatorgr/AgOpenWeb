@@ -165,6 +165,9 @@ public static class ToolProfileJsonService
                 PassesOverLowObstacles = store.Tool.PassesOverLowObstacles,
                 TrailingMaxAngle = store.Tool.TrailingMaxAngle,
                 SteerTrimInWork = store.Tool.SteerTrimInWork,
+                TankLitres = store.Tool.TankLitres,
+                TankUnusableLitres = store.Tool.TankUnusableLitres,
+                TankPlannedLha = store.Tool.TankPlannedLha,
             },
             Sections = new SectionsDto
             {
@@ -285,6 +288,10 @@ public static class ToolProfileJsonService
         store.Tool.TrailingMaxAngle = dto.Tool?.TrailingMaxAngle ?? 0;
         // The steer angle it needs in work beside the tractor's zero (fork only); missing = 0, nothing added, as before it.
         store.Tool.SteerTrimInWork = dto.Tool?.SteerTrimInWork ?? 0;
+        // The sprayer's tank (fork only); missing = 0, none followed, as before it.
+        store.Tool.TankLitres = dto.Tool?.TankLitres ?? 0;
+        store.Tool.TankUnusableLitres = dto.Tool?.TankUnusableLitres ?? 0;
+        store.Tool.TankPlannedLha = dto.Tool?.TankPlannedLha ?? 0;
         // Overlay saved colors onto the full MaxSections-length array so older
         // 16-color profiles keep palette defaults for sections 17–64.
         if (dto.Tool?.SectionColors != null && dto.Tool.SectionColors.Length > 0)
@@ -440,6 +447,10 @@ public static class ToolProfileJsonService
         public double? TrailingMaxAngle { get; set; }
         /// <summary>The steer angle the implement needs in work beside the tractor's zero, degrees; fork only, 0 when missing.</summary>
         public double? SteerTrimInWork { get; set; }
+        /// <summary>The sprayer's tank, litres, the litres its pump can't reach and the L/ha planned; fork only, 0 when missing.</summary>
+        public double? TankLitres { get; set; }
+        public double? TankUnusableLitres { get; set; }
+        public double? TankPlannedLha { get; set; }
     }
 
     internal class SectionsDto
