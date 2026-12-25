@@ -958,16 +958,16 @@ function renderIsobusSections() {
 // Sprayer readout from the machine module: pressure, flow and the sections it has open (PGN 160),
 // and the rate, target, pressure for the target, pressure limits and alarms it works out with
 // the settings on its own page (PGN 161, sp.moduleChecks). The app has no sprayer settings.
-// The alarm turns the strip red; the host sounds it. Shown while the module is heard.
+// An alarm turns the reading it is about red, with its reason beside it; the host sounds it. Shown while the module is heard.
 const sprayerBar = document.getElementById('sprayerbar'), sprayerBox = document.getElementById('sprayerbox');
-// The readout and the tank (js/spray-tank.js) share one box: it shows while either does, red with the module's alarm.
+// The readout and the tank (js/spray-tank.js) share one box: it shows while either does, framed in red with the module's alarm.
 function syncSprayerBox() {
   sprayerBox.classList.toggle('open', !!sprayerBox.querySelector('.open'));
   sprayerBox.classList.toggle('alarm', sprayerBar.matches('.open.alarm'));
 }
-const SPRAYER_ALARMS = [ // SprayerAlarms bits, in order
-  [1, tr('Low pressure')], [2, tr('High pressure')], [4, tr('Flow too low')], [8, tr('Flow too high')],
-  [16, tr('Flow with the sections off')], [32, tr('No data from the sprayer')],
+const SPRAYER_ALARMS = [ // SprayerAlarms bits, in order: its words and the reading it is about (none: all of them)
+  [1, tr('Low pressure'), '.spr-ip'], [2, tr('High pressure'), '.spr-ip'], [4, tr('Flow too low'), '.spr-if'],
+  [8, tr('Flow too high'), '.spr-if'], [16, tr('Flow with the sections off'), '.spr-if'], [32, tr('No data from the sprayer')],
 ];
 // The module's target rate (L/ha) is only shown: the valves are on / off and the pressure is
 // set by hand. The actual rate is green within SPRAYER_RATE_TOLERANCE of it, orange outside.
@@ -1036,13 +1036,12 @@ function renderSprayerBar() {
   if (+sprayerBar.dataset.n !== n) {
     sprayerBar.dataset.n = n;
     sprayerDiffSince.length = 0; // other sections now: a difference being timed was the old ones'
-    sprayerBar.innerHTML = '<span class="spr-val" translate="no"></span><div class="spr-cells"></div>'
-      + '<span class="spr-note"></span><div class="spr-warn"></div><div class="spr-msg"></div>';
-    const val = sprayerBar.querySelector('.spr-val'); // value + unit pairs; units are symbols, not text
-    for (const [cls, unit] of [['spr-p', ' bar  '], ['spr-f', ' L/min  '], ['spr-r', ''], ['spr-target', ' L/ha']]) {
-      const b = document.createElement(cls === 'spr-target' ? 'span' : 'b'); b.className = cls; val.appendChild(b);
-      val.appendChild(document.createTextNode(unit));
-    }
+    // Each reading with its unit (a symbol, not text) and, in an alarm, why (.spr-why).
+    sprayerBar.innerHTML = '<div class="spr-msg"></div><span class="spr-val" translate="no">'
+      + '<span class="spr-item spr-ip"><b class="spr-p"></b> bar<span class="spr-why"></span></span>'
+      + '<span class="spr-item spr-if"><b class="spr-f"></b> L/min<span class="spr-why"></span></span>'
+      + '<span class="spr-item"><b class="spr-r"></b><span class="spr-target"></span> L/ha</span></span>'
+      + '<div class="spr-cells"></div><span class="spr-note"></span><div class="spr-warn"></div>';
     const cells = sprayerBar.querySelector('.spr-cells');
     for (let i = 0; i < n; i++) { const c = document.createElement('div'); c.className = 'spr-cell'; cells.appendChild(c); }
   }
@@ -1067,9 +1066,18 @@ function renderSprayerBar() {
   if (!sp.masterOn) note.push(tr('master off'));
   sprayerBar.querySelector('.spr-note').textContent = note.join(' · ');
   sprayerBar.querySelector('.spr-warn').textContent = secs.warn.join(' · ');
-  const msgs = SPRAYER_ALARMS.filter(([bit]) => sp.alarms & bit).map(([, text]) => text);
-  sprayerBar.querySelector('.spr-msg').textContent = msgs.join(' · ');
-  sprayerBar.classList.toggle('alarm', msgs.length > 0);
+  // The reading an alarm is about is the red one, its reason beside it, so it is found at a glance. A silent module's
+  // readings are its last ones: all dimmed, with the words before them.
+  const alarms = SPRAYER_ALARMS.filter(([bit]) => sp.alarms & bit);
+  const why = of => alarms.filter(a => a[2] === of).map(a => a[1]).join(' · ');
+  for (const of of ['.spr-ip', '.spr-if']) {
+    const item = sprayerBar.querySelector(of);
+    item.classList.toggle('bad', !!why(of));
+    item.querySelector('.spr-why').textContent = why(of);
+  }
+  sprayerBar.querySelector('.spr-msg').textContent = why(undefined);
+  sprayerBar.classList.toggle('silent', !!(sp.alarms & SPRAYER_NO_DATA));
+  sprayerBar.classList.toggle('alarm', alarms.length > 0);
   syncSprayerBox();
 }
 // Bottom nav. Swap icons only on change; reflect Tick toggle state.

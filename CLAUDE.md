@@ -1006,7 +1006,12 @@ width, along the line shown, none past the fence) and a blue ring at the mark. *
 (`#sprayerbox`, `syncSprayerBox` in `js/overlays.js`; Renato, the same day: a box each piled up over the section buttons):
 the module's readout (`renderSprayerBar`: bar, L/min, L/ha / its target, the section squares, the pressure to set) and what
 the tank has left, side by side on one line at UI sizes 100 to 150 %; a module's long hint or a warning goes on a second. The
-module's litres sprayed stand there while no tank is filled, and in the tank's panel. A telling only: sections, module and steering
+module's litres sprayed stand there while no tank is filled, and in the tank's panel. **An alarm marks the reading it is about**
+(Renato, the same day: the whole box went red and every field had to be read to find the wrong one): `SPRAYER_ALARMS` names
+each alarm's reading, and that one alone is filled red with its reason in it ("0.8 bar Low pressure": the pressure for low
+and high pressure, the flow for too low, too high and flow with the sections off); the box is only framed in red and the
+readings that are right keep their colours. No data from the sprayer is about all of them: said first, the last readings
+dimmed. A telling only: sections, module and steering
 are untouched. Official develop has none. Tests: `SprayTankStateTests` (Models), `SprayTankServiceTests`,
 `SprayTankPageTests` (RemoteServer).
 

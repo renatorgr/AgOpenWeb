@@ -91,6 +91,42 @@ public class SprayTankPageTests
         });
     }
 
+    // SprayerAlarms' bits: 1 and 2 the pressure, 4, 8 and 16 the flow, 32 no data (every reading old).
+    [TestCase(0, "", "", "", "")]
+    [TestCase(1, "bad: Low pressure", "", "", "alarm")]
+    [TestCase(2, "bad: High pressure", "", "", "alarm")]
+    [TestCase(4, "", "bad: Flow too low", "", "alarm")]
+    [TestCase(8, "", "bad: Flow too high", "", "alarm")]
+    [TestCase(16, "", "bad: Flow with the sections off", "", "alarm")]
+    [TestCase(1 | 4, "bad: Low pressure", "bad: Flow too low", "", "alarm")]
+    [TestCase(8 | 16, "", "bad: Flow too high · Flow with the sections off", "", "alarm")]
+    [TestCase(32, "", "", "No data from the sprayer", "silent alarm")]
+    public void An_alarm_marks_the_reading_it_is_about(int alarms, string pressure, string flow, string words, string bar)
+    {
+        var marked = Alarmed(alarms).Split('|');
+        Assert.Multiple(() =>
+        {
+            Assert.That(marked[0], Is.EqualTo(pressure), "pressure");
+            Assert.That(marked[1], Is.EqualTo(flow), "flow");
+            Assert.That(marked[2], Is.EqualTo(words), "before the readings");
+            Assert.That(marked[3], Is.EqualTo(bar), "the readout");
+            Assert.That(marked[4], Is.Empty, "nothing left once the alarm is over");
+        });
+    }
+
+    [Test]
+    public void An_alarm_fills_only_its_reading_red()
+    {
+        var css = File.ReadAllText(Path.Combine(WwwRoot(), "css", "map-hud.css"));
+        var box = Regex.Match(css, @"#sprayerbox\.alarm \{([^}]*)\}").Groups[1].Value;
+        Assert.Multiple(() =>
+        {
+            Assert.That(box, Does.Contain("border-color: #ff3b3b"), "the box is framed");
+            Assert.That(box, Does.Not.Contain("background"), "the readings that are right keep their colours");
+            Assert.That(css, Does.Match(@"#sprayerbar \.spr-item\.bad[^{]*\{[^}]*background: #d32f2f; color: #fff"));
+        });
+    }
+
     private static string OverlaysPart(string from, string to)
     {
         var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "overlays.js"));
@@ -122,13 +158,32 @@ public class SprayTankPageTests
         + $"sprayerBox.querySelector = () => {(readout || tank ? "sprayerBar" : "null")};\n"
         + "syncSprayerBox(); process.stdout.write(sprayerBox.classList.list);");
 
-    private static string Readout(bool tankFilled) => Node(FakePage
+    private static string ReadoutPage(bool tankFilled) => FakePage
         + OverlaysPart("const sprayerBar = ", "// Bottom nav. Swap icons")
         + $$"""
           const SprayTank = { filled: () => {{(tankFilled ? "true" : "false")}} };
           const config = null, tick = null, lastTick = { speed: 2 };
           const statusBar = { sprayer: { pressureBar: 3.2, flowLpm: 12.4, totalLitres: 123.2, masterOn: true, sections: 31, moduleChecks: true,
             rateLha: 204, targetLha: 200, pressureNeededBar: 3.1, minPressureBar: 1.5, maxPressureBar: 5, alarms: 0 } };
+
+          """;
+
+    // What the readout marks with these alarms, then what is left of it with none.
+    private static string Alarmed(int alarms) => Node(ReadoutPage(tankFilled: true)
+        + $$"""
+          const marks = () => {
+            const item = s => { const e = sprayerBar.querySelector(s), why = e.querySelector('.spr-why').textContent; return e.classList.list + (why && ': ' + why); };
+            return [item('.spr-ip'), item('.spr-if'), sprayerBar.querySelector('.spr-msg').textContent,
+              sprayerBar.classList.list.replace('open', '').trim()];
+          };
+          statusBar.sprayer.alarms = {{alarms}}; renderSprayerBar();
+          const on = marks();
+          statusBar.sprayer.alarms = 0; renderSprayerBar();
+          process.stdout.write(on.join('|') + '|' + marks().join(''));
+          """);
+
+    private static string Readout(bool tankFilled) => Node(ReadoutPage(tankFilled)
+        + """
           renderSprayerBar();
           process.stdout.write(['.spr-r', '.spr-target', '.spr-note'].map(s => sprayerBar.querySelector(s).textContent).join('|'));
           """);
