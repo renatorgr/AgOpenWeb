@@ -180,7 +180,9 @@ The sensors:
   (PGN 237 is measured only). Over 10 s the usual wait is the median and the mean is the window over the
   count: equal when nothing is lost, the median staying at the sender's interval when packets are lost (the
   share missing is `1 - median / mean`), and falling to nothing when they come in bursts (Wi-Fi). 10 %
-  missing for 15 s is a fault, under 5 % for 15 s ends it (#922).
+  missing for 15 s is a fault, under 5 % for 15 s ends it (#922). PGN 253 has no timer of its own (a steer
+  module answers each PGN 254), so its rhythm is the control loop's: it is judged as answers against the
+  PGN 254s sent (`answers: true`, `Asked()`), or an uneven loop reads as packets lost.
 - `FixTimeSensor`: is every position newer than the one before? It reads the receiver's own time on each
   position sentence (PANDA, PAOGI, KSXT, GGA, GNS, HPR; each kind against its own last one). A position
   that comes a second time or late reads as a reverse and takes AutoSteer off; it is what a module heard on
@@ -567,10 +569,11 @@ every rule is there with its reason. The ones most easily broken:
 - `UTurnRadius` is the operator's, never filled in from the tractor.
 
 ## CI/CD
-- `build-and-release.yml` ("CI"): the tests and a compile check of every head on each push and PR
-  to `main` and `develop`.
+- `build-and-release.yml` ("CI"): the tests and a compile check of the Desktop and Android heads on
+  each push and PR to `main` and `develop`.
 - `build-deploy-bundles.yml`: packaging. A `v*` tag publishes a Release (marked prerelease); a
-  daily run refreshes the rolling `beta` when `develop` has moved.
+  daily run refreshes the rolling `beta` when `develop` has moved. Its macOS `.dmg` and the iOS
+  compile check run there only, on a Blacksmith macOS runner (`Docs/CI.md`).
 - Eleven nightly harness workflows, started by the bug report Worker (`Tools/bugreport-worker`).
 - `pr-harness.yml`: a PR's harness round, run in the author's fork; `harness-report.yml` checks its signed report
   on every PR (`Docs/HARNESS_ROUND.md`).
