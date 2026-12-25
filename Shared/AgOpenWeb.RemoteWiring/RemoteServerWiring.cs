@@ -121,6 +121,8 @@ public static partial class RemoteServerWiring
                     // the Config frame, and the delete command comes here. A rig without the service has none.
                     var machinePictures = services.GetService<AgOpenWeb.Services.MachinePictures.MachinePictureService>();
                     server.MachinePictures = machinePictures;
+                    // A recorded day read back for Replay a Day (fork only). A rig without the service has none.
+                    server.DayReplay = services.GetService<AgOpenWeb.Services.Replay.DayReplayService>();
                     // The ground left to paint, the job's pace and the area looked at (fork only).
                     var fieldProgress = services.GetRequiredService<AgOpenWeb.Services.Fields.FieldProgressService>();
                     // The painted area fixed by hand there (fork only; a rig may have none): its commands and the change

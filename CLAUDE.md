@@ -4350,6 +4350,37 @@ Two example packs (made up, CC BY 4.0) and their generator: `Docs/machine-pictur
 Tests: `MachinePictureInfoTests` (Models), `MachinePictureServiceTests`, `MachinePictureFrameTests` (RemoteServer: the
 recoder, the routes, the frame and `transport.js`, the page in node, the example packs).
 
+## Replay a day
+File / Application Menu › Help & Info › *Replay a Day* (`#dayreplay`, `js/day-replay.js`; fork only; Renato, 25 Dec 2026: the
+day of his slope test was replayed with scripts outside the app, and he chose to have it in the app, the plan small at the
+left and the measured data large). It only reads the records the app already keeps: `DayLogs/gps_<day>.csv` with
+`log_<day>.txt` (Fork Extras › *Whole day's logs*, off by definition) and `ImplementGps/ImplementGps_<day>.csv` (*Implement
+GPS* on), either alone or both. **It changes nothing**: no command is sent (the test holds `js/day-replay.js` to no
+`transport`), nothing is written and the live state is not touched.
+- **The host** is `DayReplayService` (`Services/Replay`, registered in `BackendServices`, not the view model; its class
+  comment states its thread: the web server's, one read at a time, the last day's index kept while its files have the same
+  size and time). `RemoteServerHost.ReplayPart` serves `/replay/days`, `/replay/day/<day>` (its pieces) and
+  `/replay/run/<day>/<id>` (one piece: columns of whole numbers, metres from its first place, never where on the earth it
+  is), JSON not kept by the browser; 404 for what is not there, 409 while AutoSteer is on, as reading a day of some 100 MB
+  keeps a processor busy for a second or more. A new day's column is read by its name (`ReplayCsv`), so a file with other
+  columns still reads; a line still being written waits for the next look.
+- **A piece** (`ReplayStretchFinder`) ends at a break in the recording over 60 s, a stop over 5 min, the simulator going on
+  or off, or another plane; under 30 s or 20 m driven it is left out. More than 24 000 rows (40 min at 10 Hz) are sent
+  every second, third ... one; its passes are worked out from them all.
+- **The passes** (`ReplayAnalysis`, pure): both the tractor and the implement are measured from the pass itself, + right of
+  the way driven, not from the line moved for the implement (`off` = `xte_cm` + `line_shift_cm`). The records do not hold
+  the pass's line, so it is made from the tractor's places less their distance from it. A pass counts from where the
+  tractor first came within 30 cm and 25 m on (`SettleM`: the implement swinging in), with AutoSteer on, only the way in
+  work where the WORK input is known, by metres driven: the average, the furthest, the share within 5 cm, the mean rolls.
+- **The field** is the one the day's log says was open; with no log, the one whose origin the places fit ("may be a copy":
+  two copies have one origin). Its boundary is today's, not that day's.
+- **The page** draws nothing of the map while it is open (`js/frame.js`). On the screen in control it does not open, and
+  closes by itself with a toast, with AutoSteer on or the tractor over 2 km/h (the simulator does not count); a screen that
+  only looks may open it any time AutoSteer is off. No key reaches the map or the simulator while it is open. Its charts
+  show the pass the cursor is on, 5 minutes or everything (over 10 minutes, each pass only as it is counted).
+Official develop has nothing like it. Tests: `DayReplayServiceTests` (Services), `DayReplayPageTests` (RemoteServer: the routes,
+and the page in node on the host's own answers for a day made up there).
+
 ## Guided hand tests
 App menu › Simulator › *Hand Tests* (fork only; `Docs/HAND_TESTS.md`): the tester's list of tests still to do by hand,
 loaded as a pack file (`HandTestPack`, `Models/HandTests`: JSON, `format` `agopenweb-hand-tests`, version 1 words
