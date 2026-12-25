@@ -174,8 +174,8 @@ function skFrame(ts) {
   noteCameraMs(performance.now() - _now);
   rollFrame++;               // every frame, the map drawn or not: an implement's wheels roll from the frame before only (fork)
   // Under a full card drawer the map isn't seen, so it isn't drawn (a tablet's battery); the
-  // first frame after it opens draws from the latest state.
-  const mapDrawn = !!skSurface && !CardPane.coversMap;
+  // first frame after it opens draws from the latest state. The same under a day being replayed (fork only).
+  const mapDrawn = !!skSurface && !CardPane.coversMap && !DayReplay.open;
   if (mapDrawn) {
     const _t0 = performance.now();
     try { renderSkia(skSurface.getCanvas(), rp); skSurface.flush(); noteDrawMs(performance.now() - _t0); }
@@ -208,6 +208,7 @@ function skFrame(ts) {
     renderRollCorr();
     renderTractorTurn();
     renderOffsetFix();
+    DayReplay.tick(_now); // a recorded day played over again (fork only); nothing while it is closed
   } catch (e) {
     const msg = String(e && e.message || e);
     if (msg !== _overlayError) { _overlayError = msg; console.error('[frame] overlay error', e); }

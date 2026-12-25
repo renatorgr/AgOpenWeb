@@ -1538,6 +1538,7 @@
     <div class="fo-grid">
       <button class="fo-btn" id="fm-help">Help</button>
       <button class="fo-btn" id="fm-about">About</button>
+      <button class="fo-btn" id="fm-replay">Replay a Day</button>
       <button class="fo-btn" id="fm-bugreport">Bug Report Dump</button>
     </div>
   </div>
@@ -2530,6 +2531,73 @@
       </div>
     </div>
   </div>
+  <!-- Replay a Day (fork only, js/day-replay.js): a recorded day played over again, with its charts, on a screen of its
+       own over the map. The list of days and pieces first, then the piece chosen. It reads only. -->
+  <div id="dayreplay" role="dialog" aria-label="Replay a Day">
+    <div id="dr-list">
+      <div class="dr-head">
+        <span class="dr-title">Replay a Day</span>
+        <span class="dr-grow"></span>
+        <button class="dr-btn" id="dr-close1">Close</button>
+      </div>
+      <div class="dr-note" id="dr-msg"></div>
+      <div class="dr-cols" id="dr-cols">
+        <div class="dr-col"><div class="dr-colhead">Days recorded</div><div class="dr-rows" id="dr-days"></div></div>
+        <div class="dr-col dr-wide"><div class="dr-colhead" id="dr-runshead"></div><div class="dr-rows" id="dr-runs"></div></div>
+      </div>
+    </div>
+    <div id="dr-show">
+      <div class="dr-map">
+        <canvas id="dr-plan"></canvas>
+        <div class="dr-chips"><span id="dr-speed"></span><span id="dr-hdg"></span><span id="dr-fix"></span></div>
+        <div class="dr-chips dr-second"><span id="dr-steer"></span><span id="dr-xte"></span><span id="dr-shift"></span></div>
+        <div class="dr-told" id="dr-toldnow"></div>
+        <div class="dr-zoom">
+          <button class="dr-btn" id="dr-zin" title="Zoom in">+</button>
+          <button class="dr-btn" id="dr-zout" title="Zoom out">−</button>
+          <button class="dr-btn" id="dr-whole">Whole</button>
+        </div>
+      </div>
+      <div class="dr-side">
+        <div class="dr-head">
+          <span class="dr-badge">REPLAY</span>
+          <span class="dr-title" id="dr-name"></span>
+          <span class="dr-grow"></span>
+          <span class="dr-pass" id="dr-pass"></span>
+          <button class="dr-btn" id="dr-back">Days</button>
+          <button class="dr-btn" id="dr-close2">Close</button>
+        </div>
+        <div class="dr-cards" id="dr-cards"></div>
+        <div class="dr-body" id="dr-body">
+          <div class="dr-card">
+            <div class="dr-cardhead"><b id="dr-h1"></b><span class="dr-sub" id="dr-s1"></span><span class="dr-grow"></span>
+              <span class="dr-seg" id="dr-win"><button data-w="pass">This pass</button><button data-w="5">5 min</button><button data-w="all">All</button></span></div>
+            <canvas class="dr-chart" id="dr-c1"></canvas>
+          </div>
+          <div class="dr-card">
+            <div class="dr-cardhead"><b>Roll</b><span class="dr-sub">+ right side down</span><span class="dr-grow"></span><span class="dr-legend" id="dr-legend"></span></div>
+            <canvas class="dr-chart dr-low" id="dr-c2"></canvas>
+          </div>
+          <div class="dr-card">
+            <div class="dr-cardhead"><b>Results of each pass</b><span class="dr-sub" id="dr-h3"></span></div>
+            <table class="dr-table"><thead id="dr-th"></thead><tbody id="dr-tb"></tbody></table>
+            <div class="dr-foot" id="dr-foot"></div>
+          </div>
+          <div class="dr-card" id="dr-toldcard">
+            <div class="dr-cardhead"><b>What the screen said</b></div>
+            <div class="dr-rows" id="dr-tolds"></div>
+          </div>
+        </div>
+        <div class="dr-play">
+          <button class="dr-btn" id="dr-pp" aria-label="Play">▶</button>
+          <span class="dr-seg" id="dr-spd"></span>
+          <canvas id="dr-time"></canvas>
+          <span class="dr-clock" id="dr-clock"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Hand Tests (fork only, js/hand-tests.js): one window over the map. Opened from the app menu, it lists the
        tester's pack of tests still to do; a test started takes the list's place, step by step, until it ends. It
        stays when the map is tapped or a menu is opened (a step may need one) and folds to its top line when it is
@@ -2818,6 +2886,7 @@
   <script src="/js/exit-box.js"></script>
   <script src="/js/update-check.js"></script>
   <script src="/js/hand-tests.js"></script>
+  <script src="/js/day-replay.js"></script>
   <script src="/js/fork-extras.js"></script>
   <script src="/js/bar-buttons.js"></script>
   <script src="/js/machine-pictures.js"></script>

@@ -26,6 +26,7 @@ namespace AgOpenWeb.Services.Implement;
 public sealed class ImplementGpsLog : IDisposable
 {
     public const string FolderName = "ImplementGps";
+    public const string FilePrefix = "ImplementGps_";
     public const long DefaultMaxFileBytes = 512L * 1024 * 1024;
     private const int QueueSize = 3000;   // 5 minutes at 10 Hz
 
@@ -207,9 +208,9 @@ public sealed class ImplementGpsLog : IDisposable
     /// file). Every one is looked at, the last too: a build of other columns makes one file a day.</summary>
     private string FileOfDay(string day)
     {
-        string path = Path.Combine(_folder, "ImplementGps_" + day + ".csv");
+        string path = Path.Combine(_folder, FilePrefix + day + ".csv");
         for (int k = 2; HasOtherColumns(path); k++)
-            path = Path.Combine(_folder, string.Create(CultureInfo.InvariantCulture, $"ImplementGps_{day}_{k}.csv"));
+            path = Path.Combine(_folder, string.Create(CultureInfo.InvariantCulture, $"{FilePrefix}{day}_{k}.csv"));
         return path;
     }
 

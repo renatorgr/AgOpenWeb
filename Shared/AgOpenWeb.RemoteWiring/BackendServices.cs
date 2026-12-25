@@ -280,6 +280,19 @@ public static class BackendServices
             sp.GetRequiredService<IPictureRecoder>(),
             sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()));
 
+        // A recorded day read back for File › Replay a Day (fork only; it only reads, asked by RemoteServerHost's /replay
+        // routes, and not while AutoSteer is on).
+        services.AddSingleton(sp =>
+        {
+            var pipeline = sp.GetRequiredService<IGpsPipelineService>();
+            return new AgOpenWeb.Services.Replay.DayReplayService(
+                AgOpenWeb.Services.AppDataRoot.Documents,
+                sp.GetRequiredService<IFieldService>(),
+                sp.GetRequiredService<ISettingsService>(),
+                () => pipeline.IsAutoSteerEngaged,
+                sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>());
+        });
+
         // The Fork Extras page's switches: saved per computer, put in force at the start (fork only).
         services.AddSingleton<AgOpenWeb.Services.Extras.ForkExtrasService>();
 

@@ -353,6 +353,97 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 .xb-btn.xb-keep b { font-size: 22px; }
 #xb-left { color: var(--text); font: 800 64px/1.1 system-ui, sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
 
+/* ===== Replay a Day (js/day-replay.js) =====
+   A screen of its own over the map: the plan at the left (a third of it), what was measured at the right. The two
+   series' colours are one hue each, picked apart for a colour-blind reader, by day and by night; words stay in the
+   text colours. */
+#dayreplay {
+  --dr-tractor: #4c93ea; --dr-implement: #e06a24; --dr-steer: #2f9e5f;
+  --dr-ground: #20301f; --dr-worked: #3c5a36; --dr-turn: rgba(255,255,255,0.07);
+  position: fixed; inset: 0; z-index: 45; display: none; background: var(--bg-raised); color: var(--text);
+  padding: var(--sat) var(--win-sar) var(--sab) var(--win-sal); font: 500 14px system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none; }
+[data-theme="day"] #dayreplay {
+  --dr-tractor: #1f6fd0; --dr-implement: #d9560f; --dr-steer: #2e9e52;
+  --dr-ground: #dfe8d6; --dr-worked: #b3cfa0; --dr-turn: rgba(20,40,70,0.07); }
+#dayreplay.open { display: block; }
+#dayreplay [hidden] { display: none !important; }
+#dayreplay button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.dr-grow { flex: 1; }
+.dr-sub { color: var(--text-muted); font-weight: 500; }
+.dr-title { font: 700 17px system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-head { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.dr-btn { min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); font-weight: 600; }
+#dayreplay .dr-btn.on { background: var(--sel); }
+.dr-note { padding: 14px 4px; color: var(--text-2); font-size: 15px; }
+
+/* The days and their pieces. */
+#dr-list { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; box-sizing: border-box; }
+.dr-cols { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.dr-col { flex: 0 0 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.dr-col.dr-wide { flex: 1; }
+.dr-colhead { color: var(--text-2); font-weight: 700; min-height: 20px; }
+.dr-colhead::first-letter { text-transform: uppercase; }
+.dr-rows { display: flex; flex-direction: column; gap: 8px; }
+.dr-col > .dr-rows { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+#dayreplay .dr-row { flex: none; display: flex; flex-direction: column; gap: 3px; min-height: 56px; justify-content: center; padding: 8px 14px; text-align: left;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--panel); }
+#dayreplay .dr-row.on { background: var(--sel); }
+.dr-row b { font: 700 16px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.dr-line { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+
+/* One piece. */
+#dr-show { height: 100%; display: flex; }
+.dr-map { position: relative; flex: 0 0 34%; min-width: 0; overflow: hidden; border-right: 1px solid var(--border); }
+#dr-plan { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dr-chips { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.dr-chips.dr-second { top: 46px; }
+.dr-chips span { padding: 5px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border); font: 700 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dr-second span { font-size: 13px; font-weight: 600; }
+.dr-chips .good::before, .dr-chips .fair::before, .dr-chips .bad::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #2e9e52; }
+.dr-chips .fair::before { background: #d08a00; }
+.dr-chips .bad::before { background: #c62f2f; }
+.dr-told { position: absolute; left: 10px; right: 10px; bottom: 74px; padding: 8px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border); font-size: 13px; pointer-events: none; }
+.dr-zoom { position: absolute; right: 8px; bottom: 10px; display: flex; gap: 6px; }
+
+.dr-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; }
+.dr-badge { flex: none; padding: 4px 9px; border-radius: 6px; background: var(--text); color: var(--panel); font: 800 12px system-ui, sans-serif; letter-spacing: 0.06em; }
+.dr-pass { flex: none; font: 800 20px system-ui, sans-serif; white-space: nowrap; }
+.dr-cards { display: flex; gap: 8px; }
+.dr-card { flex: none; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); }
+.dr-cards .dr-card { flex: 1; }
+.dr-cardhead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dr-num .dr-cardhead { color: var(--text-2); font-size: 13px; }
+.dr-cardhead b { font: 700 15px system-ui, sans-serif; white-space: nowrap; }
+.dr-cardhead .dr-sub { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-dash { flex: none; display: inline-block; width: 16px; height: 4px; border-radius: 2px; }
+.dr-dash.tractor { background: var(--dr-tractor); }
+.dr-dash.implement { background: var(--dr-implement); }
+.dr-val { display: flex; align-items: baseline; gap: 7px; min-height: 40px; white-space: nowrap; }
+.dr-val b { font: 700 33px/40px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.dr-val span { color: var(--text-2); font-size: 15px; font-weight: 600; }
+.dr-body { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: 8px; }
+.dr-chart { display: block; width: 100%; height: 168px; margin-top: 4px; touch-action: none; }
+.dr-chart.dr-low { height: 118px; }
+.dr-legend { display: flex; gap: 14px; }
+.dr-legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.dr-seg { flex: none; display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+#dayreplay .dr-seg button { min-width: 44px; min-height: 40px; padding: 0 10px; border: 0; border-right: 1px solid var(--border); background: transparent; font-weight: 600; font-size: 13px; }
+#dayreplay .dr-seg button:last-child { border-right: 0; }
+#dayreplay .dr-seg button.on { background: var(--sel); }
+.dr-table { width: 100%; margin-top: 6px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.dr-table th { padding: 5px 8px; text-align: right; color: var(--text-muted); font-size: 12.5px; font-weight: 600; border-bottom: 1px solid var(--border); }
+.dr-table td { height: 40px; padding: 0 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.dr-table th:first-child, .dr-table td:first-child { text-align: left; font-weight: 700; }
+.dr-table tbody tr { cursor: pointer; }
+.dr-table tr.on td { background: var(--sel); }
+.dr-foot { padding-top: 8px; color: var(--text-muted); font-size: 12.5px; }
+#dr-tolds { margin-top: 6px; gap: 4px; }
+#dayreplay .dr-row.dr-one { flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; min-height: 44px; padding: 4px 10px; background: transparent; }
+.dr-play { flex: none; display: flex; align-items: center; gap: 10px; }
+#dr-time { flex: 1; min-width: 0; height: 44px; touch-action: none; }
+.dr-clock { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 /* The job's report (fork): Fields and Jobs › Job Report (js/job-report.js). */
 #jobreport .jr-name { font: 700 14px system-ui, sans-serif; color: var(--text); margin: 6px 0 2px; }
 #jobreport .jr-rows { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
