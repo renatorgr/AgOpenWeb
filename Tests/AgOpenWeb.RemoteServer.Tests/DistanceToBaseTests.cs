@@ -23,8 +23,11 @@ namespace AgOpenWeb.RemoteServer.Tests;
 [TestFixture]
 public class DistanceToBaseTests
 {
-    /// <summary>The Status frame's tail bytes this adds, last of all.</summary>
+    /// <summary>The Status frame's tail bytes this adds.</summary>
     public const int TailBytes = 4 + 1 + 1;
+
+    /// <summary>The bytes written after it: the painted area fixed by hand (<see cref="CoverageHandEditFrameTests"/>).</summary>
+    public const int After = CoverageHandEditFrameTests.TailBytes;
 
     private static readonly RtcmBasePosition Station = new(7, 39.5, -8.0, false), OwnRadioBase = new(1, 39.59, -8.0, false);
 
@@ -100,13 +103,13 @@ public class DistanceToBaseTests
         Assert.Multiple(() =>
         {
             Assert.That(near.Length, Is.EqualTo(none.Length), "always written");
-            Assert.That(near[..^TailBytes], Is.EqualTo(none[..^TailBytes]), "every byte before it as before");
+            Assert.That(near[..^(TailBytes + After)], Is.EqualTo(none[..^(TailBytes + After)]), "every byte before it as before");
             Assert.That(RunTransport(near), Does.Match(@"^111\d\d\.\d+ false false$"));
             Assert.That(RunTransport(isVirtual), Does.EndWith(" true false"));
             Assert.That(RunTransport(none), Is.EqualTo("NaN false false"));
             Assert.That(RunTransport(off), Is.EqualTo("NaN false false"), "NTRIP not running");
-            Assert.That(RunTransport(near[..^TailBytes]), Is.EqualTo("NaN false false"), "a host from before it");
-            Assert.That(RunTransport(near[..^1]), Is.EqualTo(RunTransport(near)), "a host from before the radio's");
+            Assert.That(RunTransport(near[..^(TailBytes + After)]), Is.EqualTo("NaN false false"), "a host from before it");
+            Assert.That(RunTransport(near[..^(1 + After)]), Is.EqualTo(RunTransport(near)), "a host from before the radio's");
             Assert.That(RunTransport(radio), Does.Match(@"^111\d\.\d+ false true$"));
         });
     }

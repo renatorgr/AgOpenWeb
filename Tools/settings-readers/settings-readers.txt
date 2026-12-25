@@ -2472,6 +2472,7 @@ units
   app      AutoSteerRules.FormatSpeed
   app      ConfigurationViewModel.CalculatedTotalWidthText
   app      ConfigurationViewModel.DefaultSectionWidthDisplay
+  app      CoverageHandEditService.AreaText
   app      GuidanceStep.NudgeAmount
   app      GuidanceStep.NudgeUnits
   app      LineNudgeQuestionService.Amount
