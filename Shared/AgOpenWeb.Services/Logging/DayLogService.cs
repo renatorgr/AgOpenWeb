@@ -29,7 +29,7 @@ namespace AgOpenWeb.Services.Logging;
 /// implement's GPS file (<c>ImplementGps/</c>) too, so a report at the end of a job holds the whole job.
 ///
 /// <para>Nothing is added to the GPS cycle: the recorder already keeps each cycle in its ring (on the host loop), and
-/// the writer takes what is new from it once a second, copied under the recorder's lock into an array of its own made
+/// the writer takes what is new from it at 1 Hz, copied under the recorder's lock into an array of its own made
 /// once, and the log store's new lines the same way. The ring holds 5 minutes, so only a disk slow for that long loses
 /// rows, and they are counted. A day's file stops at <see cref="DefaultMaxDayFileBytes"/>; the folder is kept under
 /// <see cref="DefaultMaxFolderBytes"/> by deleting whole days, the oldest first, never today's; nothing is written
@@ -60,7 +60,7 @@ public sealed class DayLogService
     public const string RangesEntry = ReportFolder + "ranges.txt";
     public const string ReadmeEntry = ReportFolder + "README.txt";
 
-    /// <summary>A day's file stops here: 10 GPS rows a second make about 150 MB in 24 h, and a flood of log lines must
+    /// <summary>A day's file stops here: GPS rows at 10 Hz make about 150 MB in 24 h, and a flood of log lines must
     /// not fill the tablet.</summary>
     public const long DefaultMaxDayFileBytes = 256L * 1024 * 1024;
     /// <summary>The folder is kept under this: some 30 working days of 10 hours.</summary>
@@ -68,7 +68,7 @@ public sealed class DayLogService
     /// <summary>Nothing is written while the disk has less than this free.</summary>
     public const long DefaultMinFreeBytes = 512L * 1024 * 1024;
     /// <summary>What one report takes of the log and of the implement's GPS at most, the newest, before the zip packs
-    /// them; the tractor's GPS rows twice that, some 14 hours at 10 a second (170 bytes a row). The zip packs the rows to
+    /// them; the tractor's GPS rows twice that, some 14 hours at 10 Hz (170 bytes a row). The zip packs the rows to
     /// about 30 %, the log lines to 9 % and the implement's rows to 13 % (Renato's reports of 5 Dec 2026), so a report
     /// with all three full is some 40 MB, under the 50 MB the report service takes.</summary>
     public const long DefaultReportBytesPerKind = 48L * 1024 * 1024;

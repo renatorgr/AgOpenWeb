@@ -89,11 +89,11 @@ public class DataQualityTests
         Run(60, lost: n => n % 5 == 0);
 
         Assert.That(_told, Has.Count.EqualTo(1), "told once");
-        Assert.That(_told[0], Does.Match(@"^GPS positions: arriving with gaps, about (19|20|21)% missing \(8(\.\d)? of 10 a second\)\. "));
+        Assert.That(_told[0], Does.Match(@"^GPS positions: arriving with gaps, about (19|20|21)% missing \(8(\.\d)? Hz of 10 Hz\)\. "));
         Assert.That(_told[0], Does.Contain("Check the network cable to the modules"));
         Assert.That(_vm.DataQuality[0].Faulty, Is.True);
         Assert.That(_vm.DataQuality[4].Faulty, Is.False, "the steer module's stream is judged by itself");
-        Assert.That(_vm.DataQuality[2].Finding, Is.EqualTo(DataFinding.AtRate), "the receiver still sends at 10 a second: what is lost is the link's");
+        Assert.That(_vm.DataQuality[2].Finding, Is.EqualTo(DataFinding.AtRate), "the receiver still sends at 10 Hz: what is lost is the link's");
 
         Run(60);
 
@@ -132,8 +132,8 @@ public class DataQualityTests
 
         string report = _vm.DataQualityReport();
 
-        Assert.That(report, Does.Match(@"  GPS positions: FAULT, gaps, 8(\.\d)? of 10 a second, (19|20|21)(\.\d)?% missing, longest wait 200 ms; worst (19|20|21)(\.\d)?% missing, faults 1"));
-        Assert.That(report, Does.Contain("  Steer module data (PGN 253): even, 25 of 25 a second, 0% missing, longest wait 40 ms; worst 0% missing, faults 0"));
+        Assert.That(report, Does.Match(@"  GPS positions: FAULT, gaps, 8(\.\d)? Hz of 10 Hz, (19|20|21)(\.\d)?% missing, longest wait 200 ms; worst (19|20|21)(\.\d)?% missing, faults 1"));
+        Assert.That(report, Does.Contain("  Steer module data (PGN 253): even, 25 Hz of 25 Hz, 0% missing, longest wait 40 ms; worst 0% missing, faults 0"));
     }
 
     [Test]
@@ -172,9 +172,9 @@ public class DataQualityTests
         // 5 fixes a second, evenly: nothing is lost, so how they arrive is "even".
         Run(60, lost: n => n % 2 == 0);
 
-        Assert.That(_told, Is.EqualTo(new[] { "GPS position rate: only 5 a second, 10 expected. Set the GPS receiver to send its positions at that rate" }));
+        Assert.That(_told, Is.EqualTo(new[] { "GPS position rate: only 5 Hz, 10 Hz expected. Set the GPS receiver to send its positions at that rate" }));
         Assert.That(_vm.DataQuality[0].Finding, Is.EqualTo(DataFinding.Even));
-        Assert.That(_vm.DataQualityReport(), Does.Contain("  GPS position rate: FAULT, slow, sent at 5 a second, 10 expected, faults 1"));
+        Assert.That(_vm.DataQualityReport(), Does.Contain("  GPS position rate: FAULT, slow, sent at 5 Hz, 10 Hz expected, faults 1"));
 
         ConfigurationStore.Instance.Connections.GpsUpdateRate = 5;   // the app set up for it
         Run(30, lost: n => n % 2 == 0);

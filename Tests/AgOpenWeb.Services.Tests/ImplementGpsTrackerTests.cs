@@ -851,7 +851,7 @@ public class ImplementGpsTrackerTests
     public void Fixes_the_app_never_takes_are_counted_as_lost_not_kept_for_ever()
     {
         using var r = new ImplementGpsReceiver();
-        // 15 s at 10 a second with the host loop stopped
+        // 15 s at 10 Hz with the host loop stopped
         for (int i = 0; i < 150; i++)
             r.Take(Datagram("10" + (15 + i / 600).ToString("00", CultureInfo.InvariantCulture) + (i / 10 % 60).ToString("00", CultureInfo.InvariantCulture) + "." + (i % 10 * 10).ToString("00", CultureInfo.InvariantCulture)), i * 100L);
         int taken = 0;

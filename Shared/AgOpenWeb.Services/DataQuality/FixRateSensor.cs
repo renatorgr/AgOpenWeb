@@ -108,16 +108,16 @@ public sealed class FixRateSensor : IDataSensor
     }
 
     public string Describe() =>
-        string.Create(CultureInfo.InvariantCulture, $"only {_rate:0.#} a second, {_expected:0.#} expected");
+        string.Create(CultureInfo.InvariantCulture, $"only {_rate:0.#} Hz, {_expected:0.#} Hz expected");
 
     public string Figures()
     {
         var inv = CultureInfo.InvariantCulture;
         return _finding switch
         {
-            DataFinding.NoData => string.Create(inv, $"not judged; {_expected:0.#} a second expected"),
-            DataFinding.Slow => string.Create(inv, $"slow, sent at {_rate:0.#} a second, {_expected:0.#} expected"),
-            _ => string.Create(inv, $"sent at {_rate:0.#} a second, {_expected:0.#} expected"),
+            DataFinding.NoData => string.Create(inv, $"not judged; {_expected:0.#} Hz expected"),
+            DataFinding.Slow => string.Create(inv, $"slow, sent at {_rate:0.#} Hz, {_expected:0.#} Hz expected"),
+            _ => string.Create(inv, $"sent at {_rate:0.#} Hz, {_expected:0.#} Hz expected"),
         };
     }
 

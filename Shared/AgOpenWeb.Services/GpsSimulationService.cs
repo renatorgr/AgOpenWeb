@@ -26,7 +26,7 @@ namespace AgOpenWeb.Services
     /// the tractor ran 2.8 m wide of it in the field. With the configuration, the point simulated is the rear
     /// axle (the pivot) and it turns on Vehicle &gt; Wheelbase (<see cref="Wheelbase"/>) at the true angle, the
     /// wheels turn no faster than AutoSteer &gt; wheel speed (<see cref="WheelSpeed"/>: measured by Tune steering,
-    /// else the 15 degrees a second the U-turn warning assumes), and the fix it sends is where Vehicle &gt; Antenna
+    /// else the 15°/s the U-turn warning assumes), and the fix it sends is where Vehicle &gt; Antenna
     /// puts the antenna on that tractor (<see cref="AntennaAt"/>), which the GPS cycle takes back to the pivot.
     /// Without one, everything is CSim's, as before (the tests that compare the steering with AgOpenGPS's).</para>
     /// </summary>

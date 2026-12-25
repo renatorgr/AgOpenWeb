@@ -37,7 +37,7 @@ public enum PowerLook
 ///   <see cref="MostGapS"/> s apart (the computer slept) start it again from nothing.</item>
 ///   <item><see cref="Keep"/> leaves the computer on until the power has been back.</item>
 /// </list>
-/// Looked at once a second on the launcher window's thread, as every member.
+/// Looked at, at 1 Hz, on the launcher window's thread, as every member.
 /// </summary>
 public sealed class PowerGone
 {

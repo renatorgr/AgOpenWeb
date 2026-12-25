@@ -15,7 +15,7 @@ namespace AgOpenWeb.Services.Tests;
 
 /// <summary>
 /// The machine module counts as present when it answers the hello (PGN 123) or sends one of
-/// its own messages: PGN 237 (every machine module, five times a second on Sprayer_ESP32), or a
+/// its own messages: PGN 237 (every machine module, at 5 Hz on Sprayer_ESP32), or a
 /// sprayer's 160 / 161. Over Wi-Fi the hello and its reply are broadcasts nothing resends, so on
 /// the hello alone the Modules dot went amber for seconds with the module working.
 /// </summary>

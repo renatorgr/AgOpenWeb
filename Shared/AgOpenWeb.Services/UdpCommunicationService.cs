@@ -128,8 +128,8 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
 
     private const int HELLO_TIMEOUT_MS = 3000; // 3 seconds for hello response (tolerates Wi-Fi jitter)
     private const int DATA_TIMEOUT_STEER_MACHINE_MS = 1500; // 50Hz data, allow 1500ms for Wi-Fi latency jitter
-    // The machine module's own messages (PGN 237 five times a second or more; a sprayer's 160 and
-    // 161 once a second) count in the same window as its hello reply.
+    // The machine module's own messages (PGN 237 at 5 Hz or more; a sprayer's 160 and
+    // 161 at 1 Hz) count in the same window as its hello reply.
     private const int DATA_TIMEOUT_MACHINE_MS = HELLO_TIMEOUT_MS;
     private const int DATA_TIMEOUT_IMU_MS = 1500; // 10Hz data, allow 1500ms for Wi-Fi latency jitter
 
@@ -550,7 +550,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
         {
             _twoLinks.Clear();
             // The one detector, read once: no copy of the sockets' list made on every call (the
-            // host loop asks ten times a second), and none read while a start or stop changes it.
+            // host loop asks at 10 Hz), and none read while a start or stop changes it.
             var detector = _linkDetector;
             if (detector.Any()) detector.AddTo(_twoLinks, Environment.TickCount64);
             if (_twoLinks.Count == 0) return Array.Empty<AgOpenWeb.Models.State.SecondLink>();

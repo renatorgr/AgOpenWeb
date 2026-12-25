@@ -103,7 +103,7 @@ let _frameLast = 0, _fullRateUntil = 0;
 // drawing (FRAME_REST): at least a quarter of the time is left for the rest, at any rate (also
 // while the map is handled). The host's frames take a millisecond or less each. As long again,
 // as it was, halved the frame rate of every screen whose map takes 17 to 33 ms: a tablet's 28 ms
-// frames came every 67 ms, 15 a second where 20 fit (a tester's Surface, 3 Dec 2026).
+// frames came every 67 ms, 15 Hz where 20 Hz fit (a tester's Surface, 3 Dec 2026).
 const FRAME_REST = 1 / 3;
 let _frameEnd = 0, _frameCost = 0;
 function noteInput(e) {

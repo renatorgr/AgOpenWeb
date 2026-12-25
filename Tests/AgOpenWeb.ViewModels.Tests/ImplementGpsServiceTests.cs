@@ -572,7 +572,7 @@ public class ImplementGpsServiceTests
         byte sum = 0;
         foreach (char ch in body) sum ^= (byte)ch;
         _service.Hear(Encoding.ASCII.GetBytes("$" + body + "*" + sum.ToString("X2", CultureInfo.InvariantCulture) + "\r\n"),
-            _arrivedBase + (heardAtTenths ?? tenths) * 100L);   // 10 a second, as a board sends them (more than 50 are refused)
+            _arrivedBase + (heardAtTenths ?? tenths) * 100L);   // 10 Hz, as a board sends them (above 50 Hz they are refused)
     }
 
     // Sourcery on fork #655: a fix of the board's that comes after a newer one (a copy by a second link, which the

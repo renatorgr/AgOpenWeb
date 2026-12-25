@@ -85,7 +85,7 @@ public class TwoLinkDetectorTests
     /// tester's (22 Nov 2026, 10 minutes, a listener on port 9999 asking for each datagram's link):
     /// the cable has every datagram as sent; the Wi-Fi gets <paramref name="perBeacon"/> of them
     /// every <paramref name="everyMs"/>, at most <paramref name="waiting"/> wait and the rest are
-    /// dropped. With 80 datagrams a second, 8 every 205 ms and 60 waiting, the copies are 1.5 s
+    /// dropped. With datagrams at 80 Hz, 8 every 205 ms and 60 waiting, the copies are 1.5 s
     /// late and half of them never come. The cable is plugged in at <paramref name="cableFromMs"/>
     /// and pulled out at <paramref name="cableUntilMs"/>.
     /// </summary>
@@ -114,7 +114,7 @@ public class TwoLinkDetectorTests
         for (int tenths = 0; tenths < seconds * 10; tenths++)
         {
             // Each tenth of a second: the position's four sentences, and the same PGN four times
-            // (a module answering 20 hellos a second with two PGNs, nothing in them changing).
+            // (a module answering hellos at 20 Hz with two PGNs, nothing in them changing).
             long t = tenths * 100L;
             Send(FixAt(tenths), t);
             Send(WithFix("GNVTG", tenths), t + 1);
@@ -426,7 +426,7 @@ public class TwoLinkDetectorTests
     [NonParallelizable] // real sockets on the module and GPS ports
     public async Task The_app_reports_no_module_on_two_links_without_allocating()
     {
-        // Asked ten times a second by the host loop. Checked on a service that listens: the same
+        // Asked at 10 Hz by the host loop. Checked on a service that listens: the same
         // empty list was returned while a copy of the sockets' list was made on every call.
         var idle = new UdpCommunicationService(new Loopback());
         Assert.That(idle.GetSecondLinks(), Is.Empty, "not started");

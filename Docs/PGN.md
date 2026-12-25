@@ -1128,7 +1128,7 @@ line; AgOpenWeb sends none.
 
 ## Sprayer readout
 
-From a sprayer's machine module once a second, to port 9999 (the module subnet broadcast).
+From a sprayer's machine module at 1 Hz, to port 9999 (the module subnet broadcast).
 AgOpenWeb shows it in a strip above the section buttons. The module checks the sprayer with
 the settings on its own web page (target rate, nozzles, pressure limits, flow tolerance) and
 sends its rate, target and alarms in PGN 161 below; AgOpenWeb has no sprayer settings of its

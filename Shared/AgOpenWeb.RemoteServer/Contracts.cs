@@ -457,7 +457,7 @@ public sealed record SteerTrimDto(bool Splits, bool HasValidTrim, int WorkSample
 /// <summary>A GPS on a trailed implement, for Network IO › Implement GPS (fork only, <c>ImplementGpsView</c>).</summary>
 /// <param name="Why">Why no implement is drawn, as a short name the page puts into words ("no_fix", "silent" ...); "" when one is.</param>
 /// <param name="LogFile">The day's file inside the data folder (never the whole path: every browser reads this).</param>
-/// <param name="Lost">Fixes heard and not written (too many a second, the app busy, the disk).</param>
+/// <param name="Lost">Fixes heard and not written (sent above 50 Hz, the app busy, the disk).</param>
 /// <param name="OtherSender">A second address sending positions, not used; "" none.</param>
 /// <param name="WorkInput">The board's WORK input on its last sentence heard: 0 not known (not sent, nothing heard),
 /// 1 open, 2 closed to ground (<c>ImplementWorkInput</c>).</param>

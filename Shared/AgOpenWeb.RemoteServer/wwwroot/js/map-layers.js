@@ -318,7 +318,7 @@ function drawCoverageSk(canvas) {
 // a strip there, from EDGE_CLIP_IN inside the swept edge (under the band's solid middle) to a cell and
 // EDGE_CLIP_OUT past it, and the band draws the edge. The strip is a path in field metres, clipped through
 // the ground's projection as the cells are drawn. Seen from above it is made again only when the lines or
-// the cell size change (the lines come about twice a second). Tilted, a point behind the near plane
+// the cell size change (the lines come at about 2 Hz). Tilted, a point behind the near plane
 // projects to a flipped place and would turn the clip inside out, so the strips are cut at the plane as the
 // band's lines are (drawCoverageEdgeSk), and made again every frame. The clip is not anti-aliased: where it
 // starts the band lies over it, and where it ends nothing is painted.
@@ -643,7 +643,7 @@ function drawCoverageWorkSk(canvas, minE, minN, maxE, maxN) {
 // perimeter: the painted area's own cut (drawCoverageSharpSk) keeps their edge sharp, a CPU screen's feathers.
 // One mesh, not a stroke per line: Skia strokes an anti-aliased path through a CPU
 // mask the size of its box on the screen, every frame, and the edge of a job painted live
-// grows with the job: a tester's sprayer in an olive grove had 7 to 3 frames a second with
+// grows with the job: a tester's sprayer in an olive grove drew at 7 to 3 Hz with
 // much of the field painted (4 Dec 2026), and 1,000 edges of 18 m drawn in pieces took the
 // frame to 233 ms in 3D (SwiftShader, 2,000 pieces, each its own mask). The band is now one
 // triangle mesh in screen pixels: the 0.6 m are laid on the ground on each side of the line

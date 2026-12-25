@@ -17,7 +17,7 @@ namespace AgOpenWeb.Services.Fields;
 /// <summary>
 /// The job's report (fork only): what a day's work was, in the app. A tester wrote his day reports by hand from the
 /// logs and the files (Dec 2026); Renato chose the report from the list of 25 Dec 2026. While a job is open this
-/// service counts, ten times a second, what the job keeps no count of: the way driven, the U-turns, the time moving and
+/// service counts, at 10 Hz, what the job keeps no count of: the way driven, the U-turns, the time moving and
 /// how much of it RTK fixed or float and with AutoSteer on, AutoSteer going off and why, the NTRIP stream lost, the
 /// work switch's changes and its short drops (a sensor that lets go: on a slope a tester's drill sensor did, 11 and 16
 /// Dec), and the litres the sprayer's module counts. It keeps them in the job (<see cref="Job.Report"/>, one object

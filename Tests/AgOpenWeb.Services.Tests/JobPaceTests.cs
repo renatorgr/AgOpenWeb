@@ -15,7 +15,7 @@ namespace AgOpenWeb.Services.Tests;
 [TestFixture]
 public class JobPaceTests
 {
-    /// <summary>A 12 m boom at 8 km/h paints 26.7 m² a second.</summary>
+    /// <summary>A 12 m boom at 8 km/h paints 26.7 m²/s.</summary>
     private const double Boom = 12, Speed = 8 / 3.6;
 
     [Test]
@@ -329,7 +329,7 @@ public class JobPaceTests
             Assert.That(s.PaintedSqM, Is.EqualTo(30), "the ground painted once, overlap left out");
             Assert.That(s.Plus(-5, -100, -100), Is.SameAs(s), "a step down (the job started again) takes nothing away");
             Assert.That(s.Plus(double.NaN, double.PositiveInfinity, double.NaN), Is.SameAs(s), "nor does a step that is no number");
-            Assert.That(s.Plus(0, 0, 0), Is.SameAs(s), "nothing added: the same object, not a new one a second");
+            Assert.That(s.Plus(0, 0, 0), Is.SameAs(s), "nothing added: the same object, not a new one at every sample");
         });
     }
 

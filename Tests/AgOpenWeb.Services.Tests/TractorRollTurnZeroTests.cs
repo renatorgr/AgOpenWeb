@@ -1039,7 +1039,7 @@ public class TractorRollTurnZeroTests
     [Test]
     public void Zero_Now_takes_every_fix_of_the_last_second_however_many_come()
     {
-        // Sourcery on fork #674: 128 rolls were kept, so above 128 fixes a second the level was taken from the newest part
+        // Sourcery on fork #674: 128 rolls were kept, so with fixes above 128 Hz the level was taken from the newest part
         // of the second. They are added up by when they were measured now: 200 fixes 4 ms apart, 60 at 2° then 140 at 0°.
         _step.IsActive = false;
         for (int i = 0; i < 200; i++)

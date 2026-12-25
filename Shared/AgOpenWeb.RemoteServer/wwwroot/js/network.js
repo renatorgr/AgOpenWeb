@@ -361,7 +361,7 @@ function renderImplementGps(s) {
   const num = (v, d) => Number.isFinite(v) ? v.toFixed(d) : '—';
   const lines = [];
   if (g.heard) {
-    lines.push(tr('From {ip}: {sentence}, {rate} a second, {fix}, {sats} satellites, correction age {age} s', {
+    lines.push(tr('From {ip}: {sentence}, {rate} Hz, {fix}, {sats} satellites, correction age {age} s', {
       ip: g.sender || '—', sentence: '$' + g.sentence, rate: num(g.rateHz, 0), fix: implGpsFixName(g.fixQuality), sats: g.sats, age: num(g.age, 1) }));
     const noTractor = g.why === 'no_tractor_fix' || g.why === 'tractor_fix_missing';
     if (noTractor) {
@@ -389,7 +389,7 @@ function renderImplementGps(s) {
   if (g.refused > 0) lines.push(tr('{n} sentences refused (checksum, or not a position)', { n: g.refused }));
   if (g.otherSender) lines.push(tr('A second sender, {ip}, is not used ({n} positions): only one board in the Implement role', { ip: g.otherSender, n: g.fromOthers }));
   if (g.repeated > 0) lines.push(tr('{n} positions came twice and were taken once', { n: g.repeated }));
-  if (g.lost > 0) lines.push(tr('{n} positions not written (too many a second, the app busy, or the disk)', { n: g.lost }));
+  if (g.lost > 0) lines.push(tr('{n} positions not written (sent above 50 Hz, the app busy, or the disk)', { n: g.lost }));
   if (g.logFile) lines.push(tr('Written to {file} in the data folder ({n} rows)', { file: g.logFile, n: g.logRows }));
   document.getElementById('nio-impl-lines').textContent = lines.join('\n');
   if (document.activeElement !== nioImplH) nioImplH.value = num(g.antennaHeight, 2);

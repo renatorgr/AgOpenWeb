@@ -116,7 +116,7 @@ internal sealed class TwoLinkDetector
             s.LastMs = nowMs;
 
             // A run of datagrams goes up to Repeats and stays there: an int counted on for ever
-            // turns negative after 2^31 datagrams (248 days at 100 a second; Sourcery on fork #328).
+            // turns negative after 2^31 datagrams (248 days at 100 Hz; Sourcery on fork #328).
             ref Heard h = ref Slot(s, link);
             h.Run = h.Link == link && h.Run > 0 && nowMs - h.LastMs <= GapMs ? Math.Min(h.Run + 1, Repeats) : 1;
             h.Link = link;

@@ -27,7 +27,7 @@ public sealed class JobPace
     public const double MaxStepSeconds = 5;
 
     /// <summary>More ground than this per second between two samples is a job's coverage loading or
-    /// another job's, not work: no implement paints 1000 m² a second (36 m at 100 km/h).</summary>
+    /// another job's, not work: no implement paints 1000 m²/s (36 m at 100 km/h).</summary>
     public const double MaxPaintSqMPerSecond = 1000;
 
     /// <summary>The pace is used once the job has this much work behind it; before, the time left comes

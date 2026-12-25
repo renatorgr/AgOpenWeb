@@ -45,7 +45,7 @@ public static class ImplementSectionPlacement
     public const double RateDegPerM = 3.0;
 
     /// <summary>One fix moves it by no more than this many metres driven allow, however far the tractor came since the fix
-    /// before (fixes lost, the host held up). At 10 fixes a second a fix is this far apart only above 36 km/h.</summary>
+    /// before (fixes lost, the host held up). With fixes at 10 Hz a fix is this far apart only above 36 km/h.</summary>
     public const double RateStepM = 1.0;
 
     /// <summary>Below this speed (m/s) the tractor stands, and the way between two fixes is the receivers' noise, not a
