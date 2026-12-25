@@ -128,6 +128,10 @@ init, a seed of runs along each row (one entry a cell made a 40 ha job one 77 MB
 incremental cell deltas, and smaller frames for dialogs, prompts, sounds and toasts.
 Position between ticks is extrapolated client-side (`RENDER_DELAY`); the pose estimator on the
 host does the same for the 100 Hz control loop.
+The whole `Scene` is sent again at each U-turn laid out, so it is kept small (the host-loop budget, 160 KB a broadcast; fork
+only, 25 Dec 2026): a tram line goes without the points that add nothing to it (`TramLinesProjection.Drawn`, 2 mm), a
+headland segment's edit line is made once until it changes (`HeadlandSegsProjection`), and the frame is written in a buffer
+that is kept (`WireCodec.TakeBuffer`).
 Long lines cost the most to draw: Skia strokes a bent, anti-aliased path through a CPU mask the
 size of the path on the screen, so a curve that goes round the field costs a screen-sized mask.
 Lines from the `Scene` are drawn with `strokeFixedPtsSk` (`js/map-draw.js`: a copy without the

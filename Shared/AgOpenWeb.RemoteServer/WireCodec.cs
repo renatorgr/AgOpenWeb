@@ -29,6 +29,23 @@ public static class WireCodec
         HandTests = 100, // fork only: kept clear of the numbers the official frames take next
         RestorePoints = 101; // fork only: File › Restore Settings
 
+    // The buffer the biggest frames are written in (the Scene at every U-turn laid out, App Info at every line logged),
+    // kept from one frame to the next: a new one each time, doubled as it grew, left behind up to three times the frame.
+    // One for the process; a frame written on another thread at the same moment gets one of its own.
+    private const int MostKeptBytes = 1 << 20;
+    private static MemoryStream? _keptBuffer;
+
+    private static MemoryStream TakeBuffer() => Interlocked.Exchange(ref _keptBuffer, null) ?? new MemoryStream(16 * 1024);
+
+    // The frame written in a buffer from TakeBuffer, which is given back (one grown out of size is let go).
+    private static byte[] FrameIn(MemoryStream ms)
+    {
+        byte[] frame = ms.ToArray();
+        ms.SetLength(0);
+        if (ms.Capacity <= MostKeptBytes) Volatile.Write(ref _keptBuffer, ms);
+        return frame;
+    }
+
     /// <summary>One-shot alert: tells the client to play sound effect
     /// <paramref name="effectId"/> (the <c>SoundEffect</c> enum value). Pushed
     /// event-driven, not part of the periodic tick.</summary>
@@ -189,12 +206,8 @@ public static class WireCodec
 
     public static byte[] EncodeAppInfo(AppInfoDto a)
     {
-        // Room for the whole frame from the start: doubled as it grew, the buffer left behind twice the frame at
-        // every line logged.
-        int room = 4096;
-        foreach (var lg in a.Logs) room += lg.Message.Length + 24;
-        using var ms = new MemoryStream(room);
-        using var w = new BinaryWriter(ms);
+        var ms = TakeBuffer();
+        var w = new BinaryWriter(ms);
         w.Write(AppInfo);
         WriteStr(w, a.Version);
         WriteStr(w, a.GitHash);
@@ -210,7 +223,7 @@ public static class WireCodec
         WriteStr(w, a.BugReportStatus);
         WriteStr(w, a.BugReportSendStatus);
         WriteStr(w, a.Platform); // the tail (fork only)
-        return ms.ToArray();
+        return FrameIn(ms);
     }
 
     public static byte[] EncodeAgShare(AgShareDto a)
@@ -642,8 +655,8 @@ public static class WireCodec
 
     public static byte[] EncodeScene(SceneDto s)
     {
-        using var ms = new MemoryStream();
-        using var w = new BinaryWriter(ms);
+        var ms = TakeBuffer();
+        var w = new BinaryWriter(ms);
         w.Write(Scene);
         w.Write(s.Version);          // i64
         w.Write(s.OriginLat);        // f64
@@ -753,7 +766,7 @@ public static class WireCodec
         w.Write((byte)(s.OnTramPass ? 1 : 0));
         w.Write(s.TramEvery);
 
-        return ms.ToArray();
+        return FrameIn(ms);
     }
 
     public static byte[] EncodeTick(TickDto t)
