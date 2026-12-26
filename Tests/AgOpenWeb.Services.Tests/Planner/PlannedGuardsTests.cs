@@ -137,6 +137,79 @@ public class PlannedGuardsTests
         Assert.That(rig.Turns[0].To, Is.EqualTo(0), "the way round, back onto pass 0");
     }
 
+    [TestCase(1, false)]
+    [TestCase(150, true)]
+    public void A_way_round_that_ends_beside_a_hard_obstacle_leaves_autosteer_on_for_the_next_one(int fixesToAnswer, bool stillAsking)
+    {
+        // Pass 0 (a 3 m implement) has a tree on it at 100 m and another at 160 m, both driven round, and a hard hedge
+        // beside it from 113 m, 3 m from its line: the pass fits, but the tractor is inside the hedge's turn line there
+        // (the distance from boundary and half the implement). The way round the first tree ends at 111 m with the
+        // tractor still 17 degrees off the pass, pointing at the hedge. On that fix the planner has no place to look
+        // from, and this method's own look took the next way round, laid out on the same fix, for none before the
+        // hedge: AutoSteer went off between the two (a farm job, 26 Dec 2026). The same while the planner is still
+        // asked for it: it is waited for from the next fix on, as anywhere else.
+        const double x = 101.5;
+        var hedge = new List<Vec2> { new(x - 7, 113), new(x - 3, 113), new(x - 3, 133), new(x - 7, 133) };
+        var fence = new List<Vec2> { new(0, 0), new(200, 0), new(200, FenceN), new(0, FenceN) };
+        var field = new CorpusField("Two trees and a hedge", fence, new List<IReadOnlyList<Vec2>> { Tree(x, 100), hedge, Tree(x, 160) },
+            new List<(string, IReadOnlyList<Vec3>)> { ("AB", new List<Vec3> { new(100, 10, 0), new(100, 290, 0) }) });
+        using var rig = new PlannedTurnRig(new CorpusCase(field, 0, PlannerCorpus.Rigs.Single(r => r.Name == "3m-r6"), false,
+            new TurnMode(TurnOrder.Normal), "normal"));
+        Choose(rig, ObstacleAction.Turn, hard: true);
+        Assert.That(PassEasting(rig), Is.EqualTo(x).Within(0.01), "pass 0 runs through both trees");
+        int asked = 0; // the first way round is answered at once, the next as the case says
+        rig.Service.FixesToAnswer = _ => asked++ == 0 ? 1 : fixesToAnswer;
+        rig.PutOn(0, rig.Planner!.Stretches(0)[0].Entry(Along.WithTrack) + 5, Along.WithTrack);
+        Assert.That(rig.DriveUntil(r => r.YouTurn?.IsExecuting == true, 800), Is.True, "the way round the first tree begins");
+
+        var last = rig.Last!;
+        double nearest = double.MaxValue;
+        for (int i = 0; i < 400 && last.YouTurn?.IsExecuting == true; i++)
+        {
+            last = rig.Fix();
+            nearest = Math.Min(nearest, rig.ObstacleDistance);
+        }
+        Assert.That(last.DisengageReason, Is.Null, "nothing took AutoSteer off as the way round ended");
+        Assert.That(rig.AutoSteerOn, Is.True, "AutoSteer on as the way round ends");
+        Assert.That(rig.Pipeline.PlannerDrive!.End, Is.EqualTo(stillAsking ? EndOutcome.Asking : EndOutcome.Turn), "the next way round on that fix");
+        for (int i = 0; i < 600 && rig.Turns.Count < 2; i++)
+        {
+            var r = rig.Fix();
+            nearest = Math.Min(nearest, rig.ObstacleDistance);
+            Assert.That(rig.AutoSteerOn, Is.True, $"AutoSteer on at {rig.Position.Northing:F1} m: {r.DisengageReason}");
+        }
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Turns.Select(t => t.To), Is.EqualTo(new[] { 0, 0 }), "both trees driven round, back onto pass 0");
+            Assert.That(rig.Position.Northing, Is.GreaterThan(160), "past the second tree");
+            Assert.That(nearest, Is.GreaterThan(2), "the tractor clear of the trees and the hedge all the way");
+        });
+    }
+
+    [Test]
+    public void A_way_round_that_ends_beside_a_hard_obstacle_with_no_turn_before_the_next_takes_autosteer_off()
+    {
+        // The same with the second tree 45 m past the first: the planner has no way round it, so the look on the fix the
+        // first way round ends on is this method's, as before, and AutoSteer goes off.
+        const double x = 101.5;
+        var hedge = new List<Vec2> { new(x - 7, 112), new(x - 3.4, 112), new(x - 3.4, 132), new(x - 7, 132) };
+        var fence = new List<Vec2> { new(0, 0), new(200, 0), new(200, FenceN), new(0, FenceN) };
+        var field = new CorpusField("Two trees and a hedge", fence, new List<IReadOnlyList<Vec2>> { Tree(x, 100), hedge, Tree(x, 145) },
+            new List<(string, IReadOnlyList<Vec3>)> { ("AB", new List<Vec3> { new(100, 10, 0), new(100, 290, 0) }) });
+        using var rig = new PlannedTurnRig(new CorpusCase(field, 0, PlannerCorpus.Rigs.Single(r => r.Name == "3m-r6"), false,
+            new TurnMode(TurnOrder.Normal), "normal"));
+        Choose(rig, ObstacleAction.Turn, hard: true);
+        rig.PutOn(0, rig.Planner!.Stretches(0)[0].Entry(Along.WithTrack) + 5, Along.WithTrack);
+        Assert.That(rig.DriveUntil(r => r.YouTurn?.IsExecuting == true, 800), Is.True, "the way round the first tree begins");
+        Assert.That(rig.DriveUntil(r => r.YouTurn?.IsExecuting != true, 400), Is.True, "and ends");
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Pipeline.PlannerDrive!.End, Is.EqualTo(EndOutcome.NoTurn), "no way round the second tree");
+            Assert.That(rig.AutoSteerOn, Is.False, "AutoSteer off on that fix");
+            Assert.That(rig.Last!.DisengageReason, Is.EqualTo("AutoSteer off: Inner 2 ahead and no U-turn before it. Steer by hand."));
+        });
+    }
+
     [Test]
     public void A_soft_obstacle_ahead_while_the_planner_never_answers_takes_autosteer_off_after_its_answer_time()
     {

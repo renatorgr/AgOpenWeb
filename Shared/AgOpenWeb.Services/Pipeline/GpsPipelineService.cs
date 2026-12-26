@@ -2099,7 +2099,15 @@ public sealed class GpsPipelineService : IGpsPipelineService
             // a turn was being driven as the fix began), so this method's look is made for that fix, as it was before
             // that fix counted for the planner (Sourcery's third review of fork #679); the passes stay unbent.
             bool plannerLooks = plannersLook && _uTurnStep.HerePlanner != null;
-            int inner = !plannerLooks
+            // That only where the planner has no turn before the end of the stretch ahead (PlannerSaysNoTurn): its next turn
+            // laid out on that fix, or still asked for, the next fix has the planner's look (and its wait), and the hard
+            // obstacle guard looks on this one too. This method's look took a planned turn for none where the tractor came
+            // out of a way round inside the turn line of a hard obstacle beside the pass (half the implement wider than the
+            // planner keeps the tractor), still at an angle and pointing at it: AutoSteer went off between two ways round,
+            // on the fix the next one was laid out (a farm job, 26 Dec 2026).
+            bool leftToThePlanner = plannersLook && !plannerLooks && _uTurnStep.TurnsByTheDrive && !PlannerSaysNoTurn;
+            int inner = leftToThePlanner ? -1
+                : !plannerLooks
                 ? (_poseStep.IsReverse ? -1
                     : _youTurnStateMachine.ObstacleAheadWithoutTurn(in tickCtx, _uTurnStep.Working, reach, _goAround.CurrentBlocked))
                 : PlannerObstacleWithoutTurn(boundary, track, reach, driftedEasting, driftedNorthing, headingRad, pos.Speed, config);
@@ -2140,8 +2148,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
             // the planner has no turn before is the planner's look's (PlannerObstacleWithoutTurn, above); a hard one the
             // implement heads into, the hard obstacle guard's. On the fix one of the planner's turns ends on its look has
             // no place to look from (plannerLooks, above), so the net still runs then, the off-line measured from the
-            // unbent pass the turn has just handed back to (Sourcery on fork #679).
-            else if (!plannerLooks && !_uTurnStep.IsExecuting && Math.Abs(_guidance.LastLineXte) > GoAroundOffLine)
+            // unbent pass the turn has just handed back to (Sourcery on fork #679), where the planner has no turn
+            // (leftToThePlanner, above).
+            else if (!plannerLooks && !leftToThePlanner && !_uTurnStep.IsExecuting && Math.Abs(_guidance.LastLineXte) > GoAroundOffLine)
             {
                 int round = _goAround.ObstacleAhead(boundary, driftedEasting, driftedNorthing, headingRad, reach);
                 if (round >= 0)
