@@ -143,6 +143,10 @@ public class HandTestPassRunnerTests
             Assert.That(_tests.Running!.Step, Is.EqualTo(2));
             Assert.That(_tests.Running.Marks[1], Is.EqualTo(HandTestMark.AsExpected), "driven again, and it counts");
             Assert.That(_sent[^1], Does.Contain("The pass is good"));
+            Assert.That(_sent[^1], Does.Contain("AutoSteer is still ON"));
+            _fix = _fix with { AutoSteer = false };
+            _runner.Look();
+            Assert.That(_sent[^1], Does.Contain("The pass is good").And.Not.Contain("AutoSteer"));
         });
     }
 

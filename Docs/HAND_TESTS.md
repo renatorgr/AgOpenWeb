@@ -167,8 +167,9 @@ U-turn alarm for a warning or a bad pass), 1 second before its place, so they ar
 with AutoSteer on, RTK fixed (a loss of up to 1 second is let go), the settings as asked, and the implement lowered in its
 place (3 m of slack) and kept down. The step is then marked *As Expected* by itself, else *Not as Expected*, and the next
 step is shown once the implement is up: the tractor is already on its way to the next pass, and the operator does not
-leave the wheel. The step after the passes says which are still to be driven (*Still to drive: 2L*); **◀ Back** to that
-step and the pass is followed again from nothing, and the ones that count already are not shown again.
+leave the wheel. The step after the passes says which are still to be driven (*Still to drive: 2L*), and that AutoSteer
+is still on (it would go on into the next U-turn); **◀ Back** to that step and the pass is followed again from nothing,
+and the ones that count already are not shown again.
 
 A step with `settings` and no pass (a check before starting) says what to put right, or that all is as it should be.
 

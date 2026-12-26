@@ -95,7 +95,13 @@ internal sealed class HandTestPassRunner
     internal void Look()
     {
         if (_on is not { } on || _step is not { } step || _tests.Running is not { } run) { _timer.Stop(); return; }
-        if (!step.Guided) { Show(Left(Passes(run))); return; }
+        if (!step.Guided)
+        {
+            // After the last pass AutoSteer goes on into the next U-turn, onto ground the test has no pass on.
+            var left = Left(Passes(run));
+            Show(_read().AutoSteer ? left with { Text = left.Text + ". AutoSteer is still ON" } : left);
+            return;
+        }
         var toFix = step.Settings.Where(w => !w.Is(_setting(w.Setting))).Select(w => w.Fix(_setting(w.Setting))).ToList();
         if (_guide is not { } guide)
         {
