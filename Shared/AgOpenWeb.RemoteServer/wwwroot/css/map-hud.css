@@ -456,9 +456,11 @@ body.maptap #ck { cursor: crosshair; }
 /* Hand Tests (fork only, js/hand-tests.js): one window over the map at the right, under the menu panels and
    dialogs, the list or the test being done; folded it is its top line only. Big buttons: it is used with a
    finger on a moving tractor. Its top is under the next U-turn's arrow (#uturn-indicator): the arrow's tap swaps the
-   turn's side, and took the taps on the window's top line. */
+   turn's side, and took the taps on the window's top line. It ends above the camera pad's zoom buttons (--ht-clear,
+   testsAboveZoom in js/skia-setup.js). */
 #ht-win { position: fixed; top: calc(var(--bar-bottom) + 106px); right: calc(var(--sar) + 81px); width: 380px;
-  max-height: calc(100 * var(--vh) - var(--bar-bottom) - 206px - var(--sab)); overflow-y: auto; z-index: 12;
+  max-height: calc(100 * var(--vh) - var(--bar-bottom) - 106px - max(100px + var(--sab), var(--ht-clear, 0px) + 24px)); /* 24: its own padding and border */
+  overflow-y: auto; z-index: 12;
   background: var(--panel); color: var(--text); border: 2px solid #3498DB; border-radius: 10px; padding: 10px 12px;
   box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
 #ht-win[hidden], #ht-win [hidden] { display: none; }

@@ -98,6 +98,17 @@ function placeCorner() {
   }
   underSideCard(lr);
   coveredBySideCard(lr, clock);
+  testsAboveZoom();
+}
+// The Hand Tests window (css/map-hud.css) ends above the camera pad: it hung over its zoom buttons, and the tester could
+// not zoom in during a test (26 Dec 2026). Where that would leave it too short to use, it keeps its own height. Fork only.
+const TESTS_LEAST_PX = 260;
+function testsAboveZoom() {
+  const pad = document.getElementById('campad'), win = document.getElementById('ht-win');
+  if (!pad || !win) return;
+  const p = zoomRect(pad), top = zoomRect(win).top;   // 0 while it is hidden: placed again as it shows
+  const fits = p.height > 0 && top > 0 && p.top - 8 * uiZoom - top >= TESTS_LEAST_PX * uiZoom;
+  document.documentElement.style.setProperty('--ht-clear', fits ? `${(innerHeight - p.top) / uiZoom + 8}px` : '0px');
 }
 // The field data card and the area panel open beside the right nav, under the U-turn arrows
 // (css/map-hud.css). At a big UI size or on a short screen they reached down over the roll gauge
@@ -143,6 +154,8 @@ if (window.ResizeObserver) {
   ro.observe(document.getElementById('bottomstack'));
   ro.observe(document.getElementById('sb-fieldcard')); // a card opening, closing or growing
   ro.observe(document.getElementById('area-panel'));
+  ro.observe(document.getElementById('campad'));       // the pad unfolding, and the Hand Tests window over it
+  ro.observe(document.getElementById('ht-win'));
 }
 addEventListener('resize', placeCorner);
 addEventListener('maparea', placeCorner);

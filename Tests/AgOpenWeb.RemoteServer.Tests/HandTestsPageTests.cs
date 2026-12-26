@@ -82,6 +82,37 @@ public class HandTestsPageTests
     }
 
     [Test]
+    public void The_window_ends_above_the_zoom_buttons_where_that_leaves_it_long_enough()
+    {
+        // It hung over them, and the tester could not zoom in during a test (26 Dec 2026).
+        var setup = File.ReadAllText(Path.Combine(WwwRoot(), "js", "skia-setup.js"));
+        int from = setup.IndexOf("const TESTS_LEAST_PX", StringComparison.Ordinal);
+        int to = setup.IndexOf("\n}\n", from, StringComparison.Ordinal) + 3;
+        var r = RunPage("""
+            let clear = '', innerHeight = 912, uiZoom = 1, rects = {};
+            document.documentElement = { style: { setProperty(k, v) { clear = k + ' ' + v; } } };
+            const zoomRect = e => rects[e === document.getElementById('campad') ? 'campad' : 'ht-win'];
+            """ + setup[from..to] + """
+
+            const seen = [];
+            const at = (padTop, padHeight, winTop) => { rects = { campad: { top: padTop, height: padHeight }, 'ht-win': { top: winTop, height: 600 } }; testsAboveZoom(); seen.push(clear); };
+            at(796, 44, 152); at(704, 136, 152);   // the pad folded, then open
+            at(796, 44, 0);                        // the window hidden
+            at(400, 136, 152);                     // a short screen: 240 px left
+            uiZoom = 2; at(796, 88, 152);
+            out(seen);
+            """);
+        Assert.Multiple(() =>
+        {
+            Assert.That(r, Does.Contain("--ht-clear 124px").And.Contain("--ht-clear 216px").And.Contain("--ht-clear 66px"));
+            Assert.That(System.Text.RegularExpressions.Regex.Matches(r, "--ht-clear 0px"), Has.Count.EqualTo(2), "hidden, or too short: its own height");
+            Assert.That(setup, Does.Contain("ro.observe(document.getElementById('campad'));"));
+            Assert.That(setup, Does.Contain("ro.observe(document.getElementById('ht-win'));"));
+            Assert.That(File.ReadAllText(Path.Combine(WwwRoot(), "css", "map-hud.css")), Does.Contain("var(--ht-clear, 0px)"));
+        });
+    }
+
+    [Test]
     public void Every_element_the_window_s_script_reaches_is_in_the_page()
     {
         var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
