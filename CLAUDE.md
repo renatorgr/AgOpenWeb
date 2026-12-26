@@ -1798,7 +1798,10 @@ cuts there in every look).
 **The painted area ends at the implement's edge** (official #1162, #1163): a cell the implement painted in part showed up to
 most of a cell past the swept edge, soft bumps outside the crisp edge. The host sends each edge line with the unworked side on
 its left, and the page cuts the painted cells off past it (`clipOutsideCoverageEdges`, a clip kept while the lines are the
-same). The fork's texture is drawn inside the same clip. Tests: `CoverageEdgeClipTests`, `CoveragePerimeterTests`.
+same). The fork's texture is drawn inside the same clip. `drawCoverageSk` saves the canvas before the clip, so it goes with
+the cells: with no save it stayed on for the rest of the frame, and cut the lines, the implement, its sections and the
+tractor out along the edge of ground painted since the job was opened (an installer's video, 26 Dec 2026; official develop
+the same). Tests: `CoverageEdgeClipTests`, `CoveragePerimeterTests`.
 **The frame rate test** (`js/fps-test.js`, started by `js/frame.js` only with `?fpstest` in the address, `http://<host>:5174/?fpstest`; fork only): a panel with Start; the camera is moved through seven views (top at 40, 12 and 4 px/m, the whole painted area, tilted 60° and 65°, zooming 2-60 px/m) and each is drawn in the three looks for 5 s, the frame cap off, then the table (fps and draw time per view and look, frames over 50 ms, texture against plain) on the screen, in the log as `[Browser] ... page: FPS test:` lines (`diag.page`, observers too) and as a text file. The look is changed on that page only (a copy of `config`), the camera put back; any screen, a tablet's browser on another machine's host too.
 
 ## Technology Stack

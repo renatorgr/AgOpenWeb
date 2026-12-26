@@ -295,6 +295,7 @@ function drawCoverageSk(canvas) {
   const minE = cov.originE, minN = cov.originN;
   const maxE = cov.originE + cov.width * cs, maxN = cov.originN + cov.height * cs;
   const saves = canvas.getSaveCount();
+  canvas.save(); // before the clip: with no save, restoreToCount leaves it on for all that is drawn after the cells
   try {
     clipOutsideCoverageEdges(canvas);
     if (drawCoverageWorkSk(canvas, minE, minN, maxE, maxN)) return;
