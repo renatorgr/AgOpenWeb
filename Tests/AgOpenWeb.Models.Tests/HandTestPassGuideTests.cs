@@ -59,10 +59,34 @@ public class HandTestPassGuideTests
     public void A_late_pass_says_to_keep_it_up_until_its_place()
     {
         var d = new Drive(Pass(late: true)).Go(5, 20, n => At(n, false));
-        Assert.That(d.Line.Text, Does.StartWith("Keep the drill UP. Lower it in 20 m"));
+        Assert.That(d.Line.Text, Is.EqualTo("Keep the drill UP"));
+        Assert.That(d.Line.Count!.Value.What, Is.EqualTo("LOWER IN"));
+        Assert.That(d.Line.Count!.Value.Metres, Is.EqualTo(20).Within(0.5));
         d.Go(20, 150, n => At(n, n is > 41 and < 122));
         Assert.That(d.Guide.Counts, Is.True, d.Guide.Why);
         Assert.That(d.Told[0], Is.EqualTo("Lower at 38: Lower the drill now"));
+    }
+
+    [Test]
+    public void The_metres_to_what_is_to_be_done_are_counted_down()
+    {
+        // Each run of one countdown: its words, the first and the last metres; it never goes up.
+        var runs = new List<(string What, double First, double Last)>();
+        var guide = new HandTestPassGuide(Pass(late: true), "the drill");
+        for (double n = 5; n < 150; n += Kmh / 3.6 * Dt)
+        {
+            if (guide.Step(At(n, n is > 41 and < 122), Dt).Count is not { } c) continue;
+            if (runs.Count == 0 || runs[^1].What != c.What) runs.Add((c.What, c.Metres, c.Metres));
+            Assert.That(c.Metres, Is.LessThanOrEqualTo(runs[^1].Last));
+            runs[^1] = runs[^1] with { Last = c.Metres };
+        }
+        Assert.That(runs.Select(r => (r.What, Math.Round(r.First), Math.Round(r.Last))), Is.EqualTo(new[]
+        {
+            ("LOWER IN", 35.0, 2.0),    // up to the second before its place, when it is told
+            ("LOWER WITHIN", 8.0, 4.0), // until it is down
+            ("LIFT IN", 78.0, 0.0),
+            ("LIFT WITHIN", 18.0, 11.0), // until it is known to be up
+        }));
     }
 
     [Test]
@@ -83,7 +107,9 @@ public class HandTestPassGuideTests
     public void The_drill_still_turned_after_the_turn_is_waited_for()
     {
         var d = new Drive(Pass()).Go(2, 8, n => At(n, false, angle: -24));
-        Assert.That(d.Line.Text, Is.EqualTo("Wait: the drill is still turned 24°. Lower it when it is straighter, in 14 m at the most"));
+        Assert.That(d.Line.Text, Is.EqualTo("Wait: the drill is still turned 24°. Lower it when it is straighter"));
+        Assert.That(d.Line.Count!.Value.What, Is.EqualTo("LOWER WITHIN"));
+        Assert.That(d.Line.Count!.Value.Metres, Is.EqualTo(14).Within(0.5));
         // The end of the U-turn: it swings through straight to the other side, growing, and is not told yet.
         d.Go(8, 9, n => At(n, false, angle: 24 - 16 * (n - 8), heading: 12));
         d.Go(9, 11, n => At(n, false, angle: 8 + 5 * (n - 9)));
@@ -134,6 +160,27 @@ public class HandTestPassGuideTests
     {
         var d = new Drive(Pass()).Go(2, 125, n => At(n, n > 10 && n is not (> 60 and < 61), rtk: n is > 80 and < 81.5 ? "the tractor" : ""));
         Assert.That(d.Guide.Counts, Is.True, d.Guide.Why);
+    }
+
+    // A tester's drill, 24 Dec 2026: its sensor went on and off as the drill came down (12:49:19), and with the discs down
+    // it dropped out for 0.9, 0.5 and 0.6 s in a row (13:35:26) and for 1.5 s (13:29:22), the drill's antenna no higher.
+    [Test]
+    public void A_sensor_at_the_edge_of_its_reach_neither_spoils_the_pass_nor_moves_the_place_it_was_lowered()
+    {
+        static bool Down(double n)
+        {
+            double s = n / (Kmh / 3.6), down = 10 / (Kmh / 3.6), drop = 60 / (Kmh / 3.6);
+            if (s < down || n > 124) return false;
+            if (s < down + 2.6) return s - down is < 0.4 or (> 1.0 and < 1.3) or (> 1.8 and < 2.2);
+            return !((s - drop) is (> 0 and < 0.9) or (> 1.2 and < 1.7) or (> 2.7 and < 3.3) or (> 9 and < 10.5));
+        }
+        var d = new Drive(Pass()).Go(2, 150, n => At(n, Down(n)));
+        Assert.Multiple(() =>
+        {
+            Assert.That(d.Guide.Counts, Is.True, d.Guide.Why);
+            Assert.That(d.Guide.Finished, Is.True);
+            Assert.That(d.Guide.LoweredAt, Is.EqualTo(10).Within(0.5));
+        });
     }
 
     [Test]

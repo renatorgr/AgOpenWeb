@@ -155,11 +155,16 @@ window, shown also when the window is folded, says **what to do next**:
   on it» ON*), where the pass is (*Pass 1L is 3.0 m to your left*), another pass taken for it (*This is not pass 1L: it
   is 9 m to your left*).
 - **On the pass**: AutoSteer off, no RTK fixed (the tractor, or the implement with Implement GPS on), *Keep the implement
-  UP. Lower it in 20 m*, *Wait: the implement is still turned 24°* (more than 15° to the tractor: lowered then, the discs
+  UP*, *Wait: the implement is still turned 24°* (more than 15° to the tractor: lowered then, the discs
   are dragged sideways; it is told to lower once it is within that and coming straighter, as after a U-turn it swings
-  through straight to the other side first), *LOWER the implement now, in 12 m at the most*, *✓ The implement is down. Lift it in 45 m*, and
+  through straight to the other side first), *LOWER the implement now*, *✓ The implement is down*, and
   the U-turn planned to the wrong side while there is time to swap it (*The next U-turn must go RIGHT: tap its arrow*).
 - **At its end**: *✓ Pass 1L is good. LIFT the implement now*, or *✗ Pass 1L does not count*, and why.
+
+Under it the metres to what is to be done are **counted down**, in the largest figures of the window, with a bar that
+empties over the last 30 m (Renato, 26 Dec 2026: "baixar a alfaia daqui a x m"). **IN** is to the place itself (*LOWER IN
+12 m*, *LIFT IN 45 m*), **WITHIN** to the furthest it may be done (*LOWER WITHIN 9 m*, *LIFT WITHIN 18 m*). The next
+U-turn has the app's own countdown, under its arrow on the map.
 
 What is to be done now is also told once with a toast and a sound (the lift's own sounds for lower and for a good pass, the
 U-turn alarm for a warning or a bad pass), 1 second before its place, so they are in *Seen by the app* too.
@@ -176,8 +181,9 @@ A step with `settings` and no pass (a check before starting) says what to put ri
 
 The app **only looks**: it lowers and lifts nothing, steers nothing and changes no setting. The implement is taken as in
 work by the work switch, as the sections take it (Tool › Switches, or the implement board's WORK input; not heard is
-said), and by the sections with no work switch, as in the simulator. A change of the switch counts once it has lasted
-0.8 seconds. An app older than this reads the same pack and shows the words only.
+said), and by the sections with no work switch, as in the simulator. Down counts once the switch has said so for
+0.8 seconds, up for 3: a sensor at the edge of its reach drops out for a second or so with the implement down. The place is
+where it first said so. An app older than this reads the same pack and shows the words only.
 
 ## Where things are kept
 
