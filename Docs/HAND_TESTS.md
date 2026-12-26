@@ -7,7 +7,9 @@ each step (what to do, what should happen); he says how each step went, and the 
 Version 1 of the pack is **words only**: the window shows the steps and records what the operator says. Version 2
 adds, for a test that asks for it, a **setup**: what the app prepares before the steps (the profiles, a field or a
 copy of it with the test's ditch, trees and lines drawn in it, the track), shown first and done when the operator
-says so ([What the app prepares](#what-the-app-prepares-version-2)). Either way the app never turns on AutoSteer,
+says so ([What the app prepares](#what-the-app-prepares-version-2)). A step of version 2 can also name the **pass** it is
+driven on and the **settings** it needs: the app follows it and says what to do next, and whether the pass counts
+([A pass the app follows](#a-pass-the-app-follows-version-2)). Either way the app never turns on AutoSteer,
 sections, Bench or Free Drive, never switches the simulator and never changes a steering setting; the operator
 drives and does every step himself.
 
@@ -140,6 +142,42 @@ left alone.
 Obstacles are kept to the field as an obstacle drawn on the map is: a ditch drawn past the fence keeps the part
 inside. One wholly outside the field, or a tree (a circle) not wholly inside it, stops the setup and no copy is
 made.
+
+## A pass the app follows (version 2)
+
+A test that measures something on a pass is spoilt by small things: an option left as it was, the implement lowered too
+soon, the U-turn to the wrong side. With a `pass` and `settings` in a step, the app watches for them while the operator
+drives (Renato, 26 Dec 2026: "quero que saia tudo bem à primeira, para não andar a ter de repetir porque falhei em
+algo", a slope test of 16 passes with an option on or off and the drill lowered early or late). A box at the top of the
+window, shown also when the window is folded, says **what to do next**:
+
+- **Before the pass**: a setting that is not as the step asks (*Before pass 1L: turn «Move the line so the implement stays
+  on it» ON*), where the pass is (*Pass 1L is 3.0 m to your left*), another pass taken for it (*This is not pass 1L: it
+  is 9 m to your left*).
+- **On the pass**: AutoSteer off, no RTK fixed (the tractor, or the implement with Implement GPS on), *Keep the implement
+  UP. Lower it in 20 m*, *Wait: the implement is still turned 24°* (more than 15° to the tractor: lowered then, the discs
+  are dragged sideways; it is told to lower once it is within that and coming straighter, as after a U-turn it swings
+  through straight to the other side first), *LOWER the implement now, in 12 m at the most*, *✓ The implement is down. Lift it in 45 m*, and
+  the U-turn planned to the wrong side while there is time to swap it (*The next U-turn must go RIGHT: tap its arrow*).
+- **At its end**: *✓ Pass 1L is good. LIFT the implement now*, or *✗ Pass 1L does not count*, and why.
+
+What is to be done now is also told once with a toast and a sound (the lift's own sounds for lower and for a good pass, the
+U-turn alarm for a warning or a bad pass), 1 second before its place, so they are in *Seen by the app* too.
+
+**A pass counts** when it was driven from before its measured part to the end of it, on the pass (within 1 m and 20°),
+with AutoSteer on, RTK fixed (a loss of up to 1 second is let go), the settings as asked, and the implement lowered in its
+place (3 m of slack) and kept down. The step is then marked *As Expected* by itself, else *Not as Expected*, and the next
+step is shown once the implement is up: the tractor is already on its way to the next pass, and the operator does not
+leave the wheel. The step after the passes says which are still to be driven (*Still to drive: 2L*), and that AutoSteer
+is still on (it would go on into the next U-turn); **◀ Back** to that step and the pass is followed again from nothing,
+and the ones that count already are not shown again.
+
+A step with `settings` and no pass (a check before starting) says what to put right, or that all is as it should be.
+
+The app **only looks**: it lowers and lifts nothing, steers nothing and changes no setting. The implement is taken as in
+work by the work switch, as the sections take it (Tool › Switches, or the implement board's WORK input; not heard is
+said), and by the sections with no work switch, as in the simulator. A change of the switch counts once it has lasted
+0.8 seconds. An app older than this reads the same pack and shows the words only.
 
 ## Where things are kept
 
@@ -277,6 +315,8 @@ written as one line of `hand_tests.txt`. A step's `do` and `should` may have sev
 | `tests[].steps` | required | 1 to 30 steps. |
 | `steps[].do` | required | What the operator does, up to 2000 characters. |
 | `steps[].should` | | What should happen, up to 2000 characters. |
+| `steps[].settings` | | Version 2: the settings the step needs, checked and never changed, below. |
+| `steps[].pass` | | Version 2: the pass the step is driven on, followed by the app, below. |
 | `tests[].setup` | | Version 2: what the app prepares, below. |
 
 The `setup` (every field may be left out):
@@ -301,6 +341,27 @@ later app prepares, and the steps would say it was done. The points are field me
 north of the field's origin, the numbers the field's own plane uses (a field's `field.geojson` gives its origin; an
 obstacle drawn on the map and read back from the copy shows where a point lands).
 
+A step's `settings` and `pass` (see [A pass the app follows](#a-pass-the-app-follows-version-2)):
+
+```json
+{ "do": "Pass 2L, the option off. Lower the drill by the yellow flag.",
+  "settings": { "moveLineForImplement": false, "autoUTurn": true, "uTurnRadius": 8 },
+  "pass": { "name": "2L", "path": [[-60.1, 340.2], [40.5, 478.9]], "lower": [0, 27], "measure": [45, 123],
+            "liftBy": 141, "nextTurn": "right" } }
+```
+
+| Field | |
+|---|---|
+| `settings` | `true` or `false` for `implementGps`, `implementWorkSwitch` (its WORK input is the work switch, and the work switch on), `moveLineForImplement`, `autoUTurn`, `headland`; a number for `uTurnRadius`, `uTurnDistance`, `settlingDistance` (metres) and `skipRows` (in the Normal mode). |
+| `pass.name` | The pass as the screen names it on this track (`2L`). |
+| `pass.path` | 2 to 500 points, `[east, north]` in field metres, in the way it is driven: the way of the tractor's own point (the rear axle), begun before the place the implement may be lowered at. |
+| `pass.lower` | `[from, by]`: where the implement may go down and the furthest it may be, metres along `path`. |
+| `pass.measure` | `[from, to]`: the part that is measured; the implement is lifted after it. |
+| `pass.liftBy` | The furthest it may be when it is lifted. |
+| `pass.nextTurn` | `left` or `right`: the side of the U-turn to the next pass; left out when it does not matter. |
+
+As in a `setup`, a setting or a key of a pass that the app does not know is refused.
+
 A pack with anything wrong in it is refused whole, and the toast says what and where (*Test 73: step 2 says
 nothing to do, or too much*), so a pack is used as written or not at all. A refused pack leaves the one in use.
 
@@ -310,6 +371,9 @@ nothing to do, or too much*), so a pack is used as written or not at all. A refu
 |---|---|
 | `Models/HandTests/HandTestPack.cs` | The pack and its reading (`HandTestPack.Parse`) |
 | `Models/HandTests/HandTestSetup.cs` | A test's setup (version 2) and its reading |
+| `Models/HandTests/HandTestPass.cs` | A step's pass and settings, their reading, and where a point is along a pass |
+| `Models/HandTests/HandTestPassGuide.cs` | What is said as the pass is driven, and whether it counts: pure, given what is read at 5 Hz |
+| `RemoteWiring/HandTestPassRunner.cs` | Follows the step shown (5 Hz, the host loop, only while a step with a pass or settings is shown): reads the tractor, the implement and the settings, sends the line (`HandTestGuide`, frame 105, fork only), the toast and the sound, marks the step and shows the next one |
 | `Models/HandTests/HandTestSetupRules.cs` | The setup's rules that need no app: when it holds off (`HoldFor`), the new job's name and whether a job is the one asked for (`IsTheJobAsked`) |
 | `Services/HandTests/HandTestFieldCopy.cs` | The test's copy of a field: made once, marked, built aside and moved into place |
 | `RemoteWiring/HandTestSetupRunner.cs` | Prepare: the checks, the profiles, the copy, the field opened (with a new job), the U-turn skip, the track chosen, the simulator put at the start; the profiles (and the skip, when not kept per field) put back when the test ends. Host loop, by the paths a screen uses (`ProfilePicker`, `field.openOnly`, `field.startJob`, the skip buttons' commands, `SelectTrackAt`, `SetSimulatorCoordinates`) |
@@ -320,7 +384,8 @@ nothing to do, or too much*), so a pack is used as written or not at all. A refu
 | `WireCodec.EncodeHandTests`, `MapBroadcaster.HandTestsProvider` | The HandTests frame (type 100, fork only): the service's state as one JSON object, in the seed and again when it changes |
 | `wwwroot/js/hand-tests.js`, `#ht-win` in `index.html`, `map-hud.css` | The window |
 
-Tests: `HandTestPackTests`, `HandTestSetupTests`, `HandTestSetupRulesTests` (Models), `HandTestServiceTests`,
+Tests: `HandTestPackTests`, `HandTestSetupTests`, `HandTestSetupRulesTests`, `HandTestPassGuideTests` (Models),
+`HandTestPassRunnerTests` (ViewModels), `HandTestServiceTests`,
 `HandTestFieldCopyTests`, `HandTestSharedFolderTests` (Services), `HandTestsPageTests` (RemoteServer: also that the setup reads AutoSteer and the
 simulator and never switches them, waits for the field to finish opening and asks again before each change),
 `OperatorMessageLogTests` (its `Told` event).

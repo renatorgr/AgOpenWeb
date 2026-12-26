@@ -30,7 +30,8 @@ public static class WireCodec
         RestorePoints = 101, // fork only: File › Restore Settings
         JobReport = 102, // fork only: Fields and Jobs › Job Report
         Treatment = 103, // fork only: Fields and Jobs › Treatment Record
-        SprayTank = 104; // fork only: the sprayer's tank
+        SprayTank = 104, // fork only: the sprayer's tank
+        HandTestGuide = 105; // fork only: what the hand test's guide says now
 
     // The buffer the biggest frames are written in (the Scene at every U-turn laid out, App Info at every line logged),
     // kept from one frame to the next: a new one each time, doubled as it grew, left behind up to three times the frame.
@@ -303,6 +304,17 @@ public static class WireCodec
         using var ms = new MemoryStream();
         using var w = new BinaryWriter(ms);
         w.Write(HandTests);
+        WriteStr(w, json);
+        return ms.ToArray();
+    }
+
+    /// <summary>What the guide of the hand test being done says now (fork only, <c>HandTestPassRunner</c>): {"text", "cue"},
+    /// apart from the hand tests' own frame, which carries the whole pack: [u8 105] str json.</summary>
+    public static byte[] EncodeHandTestGuide(string json)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(HandTestGuide);
         WriteStr(w, json);
         return ms.ToArray();
     }
