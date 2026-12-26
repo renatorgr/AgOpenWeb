@@ -22,6 +22,7 @@ const HandTests = (() => {
   let noteOpen = false;
   let lastRunId = null;    // the test shown: another one starts unfolded, its note box closed
   let syncEditOpen = false; // the shared folder's path box shown
+  let said = null;         // what the app says to do now on a step it follows: { text, cue } (HandTestPassRunner)
 
   // This screen's choices in the browser; a browser that keeps nothing (private mode) keeps them for the page only.
   const SEE_KEY = 'agopenweb.handTestsSee', FOLDED_KEY = 'agopenweb.handTestsFolded';
@@ -229,8 +230,19 @@ const HandTests = (() => {
     $('ht-seen').replaceChildren(...seen.slice(-3).map(x => el('li', null, clock(x.t) + ' · ' + x.what)));
   }
 
+  // The guide's line, over the step and also with the window folded: the operator reads it from the seat. The host's
+  // words, as the setup's are; textContent, as every text here.
+  function renderGuide() {
+    const box = $('ht-guide'), on = !!running() && !!said && !!said.text;
+    box.hidden = !on;
+    if (!on) return;
+    box.className = 'ht-' + (['do', 'warn', 'good', 'bad'].includes(said.cue) ? said.cue : 'info');
+    box.textContent = said.text;
+  }
+
   function render() {
     const win = $('ht-win'), run = running();
+    renderGuide();
     win.hidden = !(open || run);
     if (win.hidden) return;
     // Results the disk refused: kept on the host and saved with the next one, lost if the app stops before.
@@ -576,6 +588,7 @@ const HandTests = (() => {
   wire();
 
   return {
+    guide(g) { said = g; renderGuide(); },
     set(s) {
       state = s;
       const id = s && s.run ? s.run.id : null;

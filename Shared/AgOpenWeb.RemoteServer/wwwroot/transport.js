@@ -83,7 +83,7 @@ window.RemoteTransport = {
     window.addEventListener('offline', () => note('the device is offline'));
     window.addEventListener('online', () => note('the device is online'));
 
-    const TYPE = { SCENE: 1, TICK: 2, COVERAGE_INIT: 3, COVERAGE_CELLS: 4, STATUS: 5, CONTROL_STATE: 6, HELLO: 7, CONFIG: 8, PROFILES: 9, WIZARD: 10, NTRIP_PROFILES: 11, FIELD_OPS: 12, AGSHARE: 13, APP_INFO: 14, FIELD_TOOLS: 15, RECORDED_PATH: 16, BOUNDARY: 17, SOUND: 18, PONG: 19, COVERAGE_EDGE: 20, VIEW_PREFS: 21, PROMPT: 22, TOAST: 23, DRIVE_PICK: 24, HW_MSG: 25, VT: 26, VT_IMAGE: 27, NTRIP_MOUNTPOINTS: 28, WEB_CARDS: 29, COVERAGE_RUNS: 30, HAND_TESTS: 100 /* fork only */, RESTORE_POINTS: 101 /* fork only */, JOB_REPORT: 102 /* fork only */, TREATMENT: 103 /* fork only */, SPRAY_TANK: 104 /* fork only */ };
+    const TYPE = { SCENE: 1, TICK: 2, COVERAGE_INIT: 3, COVERAGE_CELLS: 4, STATUS: 5, CONTROL_STATE: 6, HELLO: 7, CONFIG: 8, PROFILES: 9, WIZARD: 10, NTRIP_PROFILES: 11, FIELD_OPS: 12, AGSHARE: 13, APP_INFO: 14, FIELD_TOOLS: 15, RECORDED_PATH: 16, BOUNDARY: 17, SOUND: 18, PONG: 19, COVERAGE_EDGE: 20, VIEW_PREFS: 21, PROMPT: 22, TOAST: 23, DRIVE_PICK: 24, HW_MSG: 25, VT: 26, VT_IMAGE: 27, NTRIP_MOUNTPOINTS: 28, WEB_CARDS: 29, COVERAGE_RUNS: 30, HAND_TESTS: 100 /* fork only */, RESTORE_POINTS: 101 /* fork only */, JOB_REPORT: 102 /* fork only */, TREATMENT: 103 /* fork only */, SPRAY_TANK: 104 /* fork only */, HAND_TEST_GUIDE: 105 /* fork only */ };
     const td = new TextDecoder();
 
     function decode(buffer) {
@@ -521,6 +521,12 @@ window.RemoteTransport = {
           let ht = null;
           try { ht = JSON.parse(str()); } catch (e) { console.warn('hand tests frame', e); }
           if (ht) handlers.onHandTests && handlers.onHandTests(ht);
+          break;
+        }
+        case TYPE.HAND_TEST_GUIDE: { // fork only: what the hand test's guide says now (HandTestPassRunner)
+          let hg = null;
+          try { hg = JSON.parse(str()); } catch (e) { console.warn('hand test guide frame', e); }
+          if (hg) handlers.onHandTestGuide && handlers.onHandTestGuide(hg);
           break;
         }
         case TYPE.JOB_REPORT: { // fork only: Fields and Jobs › Job Report, one JSON object (JobReportService)

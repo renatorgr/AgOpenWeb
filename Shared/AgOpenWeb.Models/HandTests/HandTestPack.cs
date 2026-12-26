@@ -5,13 +5,29 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 
 namespace AgOpenWeb.Models.HandTests;
 
-/// <summary>One step of a hand test: what the operator does, and what should happen.</summary>
-public sealed record HandTestStep(string Do, string Should);
+/// <summary>One step of a hand test: what the operator does, and what should happen; from pack version 2, the pass it is
+/// driven on and the settings it needs, which the app follows and tells the operator (<see cref="HandTestPassGuide"/>).</summary>
+public sealed record HandTestStep(string Do, string Should)
+{
+    /// <summary>The pass driven in this step, or null.</summary>
+    public HandTestPass? Pass { get; init; }
+
+    /// <summary>The settings this step needs: read by the app and said when one is not so, never changed.</summary>
+    public IReadOnlyList<HandTestWant> Settings { get; init; } = Array.Empty<HandTestWant>();
+
+    /// <summary>The app follows this step: it has a pass or settings to check.</summary>
+    public bool Guided => Pass is not null || Settings.Count > 0;
+
+    /// <summary>The same step: its words, its pass and its settings.</summary>
+    public bool SameAs(HandTestStep o) => Do == o.Do && Should == o.Should && Settings.SequenceEqual(o.Settings)
+        && (Pass is null ? o.Pass is null : o.Pass is not null && Pass.SameAs(o.Pass));
+}
 
 /// <summary>
 /// A test the operator does by hand (on the tractor, a bench or the simulator), guided step by step: its number
@@ -32,7 +48,7 @@ public sealed record HandTest(int Id, string Title, string Group, int Minutes, s
     {
         if (Id != other.Id || Steps.Count != other.Steps.Count) return false;
         for (int i = 0; i < Steps.Count; i++)
-            if (Steps[i] != other.Steps[i]) return false;
+            if (!Steps[i].SameAs(other.Steps[i])) return false;
         return Setup is null ? other.Setup is null : other.Setup is not null && Setup.SameAs(other.Setup);
     }
 }
@@ -167,7 +183,21 @@ public sealed record HandTestPack(string Name, string Made, IReadOnlyList<HandTe
                 return (null, Of(string.Create(CultureInfo.InvariantCulture, $"step {n} says nothing to do, or too much")));
             if (!Text(s, "should", MaxText, required: false, out var should))
                 return (null, Of(string.Create(CultureInfo.InvariantCulture, $"step {n}'s result is too long")));
-            list.Add(new HandTestStep(todo, should));
+            HandTestPass? pass = null;
+            if (s.TryGetProperty("pass", out var pe) && pe.ValueKind != JsonValueKind.Null)
+            {
+                if (version < 2) return (null, Of("a pass to follow needs a version 2 pack"));
+                (pass, var why) = HandTestPass.Read(pe);
+                if (pass is null) return (null, Of(string.Create(CultureInfo.InvariantCulture, $"step {n} has {why}")));
+            }
+            IReadOnlyList<HandTestWant>? wants = Array.Empty<HandTestWant>();
+            if (s.TryGetProperty("settings", out var we) && we.ValueKind != JsonValueKind.Null)
+            {
+                if (version < 2) return (null, Of("settings to check need a version 2 pack"));
+                (wants, var why) = HandTestWant.Read(we);
+                if (wants is null) return (null, Of(string.Create(CultureInfo.InvariantCulture, $"step {n} has {why}")));
+            }
+            list.Add(new HandTestStep(todo, should) { Pass = pass, Settings = wants });
         }
         HandTestSetup? setup = null;
         if (t.TryGetProperty("setup", out var se) && se.ValueKind != JsonValueKind.Null)

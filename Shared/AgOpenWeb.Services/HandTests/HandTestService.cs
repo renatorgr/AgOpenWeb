@@ -182,6 +182,10 @@ public sealed class HandTestService
     /// puts back the profiles it loaded (<see cref="HandTestRun.RestoreVehicle"/>).</summary>
     public event Action<HandTestRun>? Ended;
 
+    /// <summary>Raised on the host loop after every change of the state: a step shown, a mark, the pack
+    /// (<c>HandTestPassRunner</c> follows the step shown).</summary>
+    public event Action? StateChanged;
+
     /// <summary>The last <see cref="ResultsKept"/> results, oldest first.</summary>
     public IReadOnlyList<HandTestResult> Results => _results;
 
@@ -945,8 +949,8 @@ public sealed class HandTestService
 
     private static string Clip(string s, int max) => s.Length <= max ? s : s[..max] + "...";
 
-    // The steps are shown once the setup is done or left to the operator (or the test has none).
-    private static bool StepsShown(HandTestRun run) =>
+    /// <summary>The steps are shown once the setup is done or left to the operator (or the test has none).</summary>
+    public static bool StepsShown(HandTestRun run) =>
         run.Setup is HandTestSetupStage.None or HandTestSetupStage.Ready or HandTestSetupStage.ByHand;
 
     private void Keep(HandTestResult r)
@@ -965,6 +969,7 @@ public sealed class HandTestService
     {
         _version++;
         _snapshot = new HandTestSnapshot(_version, BuildJson());
+        StateChanged?.Invoke();
     }
 
     // The page's view: the pack whole (the steps' words), the run, and the results newest last.

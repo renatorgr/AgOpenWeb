@@ -41,6 +41,21 @@ public class HandTestsPageTests
     }
 
     [Test]
+    public void The_guide_s_line_is_a_frame_of_its_own_shown_with_the_window_folded_too()
+    {
+        // Apart from the hand tests' frame, which carries the whole pack: the guide's line changes as the tractor drives.
+        var frame = WireCodec.EncodeHandTestGuide("{}");
+        Assert.That((frame[0], frame.Length), Is.EqualTo((WireCodec.HandTestGuide, 7)));
+        var transport = File.ReadAllText(Path.Combine(WwwRoot(), "transport.js"));
+        Assert.That(transport, Does.Contain("HAND_TEST_GUIDE: " + WireCodec.HandTestGuide + " "));
+        Assert.That(transport, Does.Contain("handlers.onHandTestGuide(hg)"));
+        Assert.That(File.ReadAllText(Path.Combine(WwwRoot(), "js", "core.js")), Does.Contain("onHandTestGuide(g) { HandTests.guide(g); }"));
+        // The folded window hides #ht-body: the line is before it.
+        var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+        Assert.That(html.IndexOf("id=\"ht-guide\"", StringComparison.Ordinal), Is.LessThan(html.IndexOf("id=\"ht-body\"", StringComparison.Ordinal)));
+    }
+
+    [Test]
     public void Every_element_the_window_s_script_reaches_is_in_the_page()
     {
         var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));

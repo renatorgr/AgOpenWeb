@@ -4438,7 +4438,13 @@ standing (`start`, `SetSimulatorCoordinates`); nothing while AutoSteer is on or 
 (`handtest.byHand`). The steps are refused until it is prepared or set up by hand; the result says which (`setup` in
 `results.jsonl`). **Seen by the app**: while the steps are shown, every `[Screen]` line (`OperatorMessageLog.Told`) and
 AutoSteer on and off are noted with the test (`HandTestService.Seen`, posted to the host loop), shown under the step and
-kept in the result (`seen`), `hand_tests.txt` and a failed test's bug report. **The window see-through and its groups
+kept in the result (`seen`), `hand_tests.txt` and a failed test's bug report. **A pass the app follows** (version 2, a
+step's `pass` and `settings`; Renato, 26 Dec 2026, a slope test he wants right the first time): `HandTestPassRunner`
+(`RemoteWiring`, host loop, 5 Hz, only while such a step is shown) reads the tractor, the implement and the settings and
+`HandTestPassGuide` (Models, pure) says what to do next (a setting to put right, lower, lift, the next U-turn's side)
+and whether the pass counts; shown in `#ht-guide` (frame HandTestGuide, 105, fork only), what is to be done now also a
+toast and a sound; a pass driven marks its step and shows the next. It only reads: a setting not as asked is told, never
+changed. The window's top is under `#uturn-indicator`, whose tap swaps the turn's side. **The window see-through and its groups
 folded** (Renato, 19 Dec 2026): ◐ on its top line (`#ht-see`) puts its ground and buttons at 25 % with the words outlined
 (`#ht-win.ht-see` in `map-hud.css`), in the list and during a test; each group's header (`.ht-group`) folds its tests
 (▸ / ▾); both are the browser's (`localStorage`, `agopenweb.handTestsSee`, `agopenweb.handTestsFolded`), never sent.
@@ -4451,7 +4457,8 @@ when the list opens with no test being done); the choice is this computer's (`Ha
 time) loads the folder's newest `.json` with `hand-tests` in its name when it is not the pack in use (one made before it
 left; during a test it waits for the end, `End` looks again), and copies `results.jsonl` there whole as
 `hand-test-results-<computer>.jsonl` when not the same already; what it did is the snapshot's `sync` and a line under
-*Shared folder*. Tests: `HandTestPackTests`, `HandTestSetupTests`, `HandTestServiceTests`, `HandTestFieldCopyTests`,
+*Shared folder*. Tests: `HandTestPackTests`, `HandTestSetupTests`, `HandTestPassGuideTests`, `HandTestPassRunnerTests`,
+`HandTestServiceTests`, `HandTestFieldCopyTests`,
 `HandTestSharedFolderTests`, `HandTestsPageTests`.
 
 ## CI/CD

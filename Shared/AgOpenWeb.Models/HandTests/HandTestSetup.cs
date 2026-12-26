@@ -343,7 +343,7 @@ public sealed record HandTestSetup(
         return value != "." && value != "..";
     }
 
-    private static bool Numbers(JsonElement a, int count, out double[] values)
+    internal static bool Numbers(JsonElement a, int count, out double[] values)
     {
         values = new double[count];
         if (a.ValueKind != JsonValueKind.Array || a.GetArrayLength() != count) return false;
@@ -358,7 +358,7 @@ public sealed record HandTestSetup(
 
     private static bool Near(double e, double n) => Math.Abs(e) <= MaxReach && Math.Abs(n) <= MaxReach;
 
-    private static bool Points(JsonElement a, int min, int max, out IReadOnlyList<(double, double)> points)
+    internal static bool Points(JsonElement a, int min, int max, out IReadOnlyList<(double, double)> points)
     {
         points = Array.Empty<(double, double)>();
         if (a.ValueKind != JsonValueKind.Array || a.GetArrayLength() < min || a.GetArrayLength() > max) return false;
