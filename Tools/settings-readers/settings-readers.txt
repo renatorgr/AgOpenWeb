@@ -729,6 +729,7 @@ conn.implementGpsEnabled
 conn.implementGpsRollInvert
   writes   ConnectionConfig.ImplementGpsRollInvert
   app      ImplementGpsService.FittingNow
+  app      ImplementGpsService.LevelRollZero
   app      ImplementGpsService.PublishView
   app      ImplementGpsService.RollZeroTurn
   app      ImplementGpsService.StopTurnIfItsSettingsChanged
@@ -737,6 +738,7 @@ conn.implementGpsRollInvert
 conn.implementGpsRollZero
   writes   ConnectionConfig.ImplementGpsRollZero
   app      ImplementGpsService.FittingNow
+  app      ImplementGpsService.LevelRollZero
   app      ImplementGpsService.PublishView
   app      ImplementGpsService.RollZeroTurn
   app      ImplementGpsService.StopTurnIfItsSettingsChanged

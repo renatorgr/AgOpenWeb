@@ -41,7 +41,8 @@ public static partial class RemoteServerWiring
     /// (<c>start</c>, <c>second</c>, <c>cancel</c>) to its service, and a <c>config.set</c> of a setting the roll zero by
     /// turning round goes by (the zero, <i>Antenna right of centre</i>, <i>Invert roll</i>) refused while it is under way,
     /// from any screen (the page's own button waits too, but another screen, or a set sent before the run began, does
-    /// not): its end would put its own zero over the one set, or work the two ways out with different measures. True when
+    /// not): its end would put its own zero over the one set, or work the two ways out with different measures.
+    /// With none under way the zero goes to <see cref="AgOpenWeb.Services.Implement.ImplementGpsService.LevelRollZero"/>. True when
     /// the command was taken here; <paramref name="refused"/> is what the operator is told. A door of its own so a test
     /// goes through what a screen's command reaches (Sourcery on fork #651). On the host loop.</summary>
     internal static bool ApplyImplementGpsCommand(AgOpenWeb.Services.Implement.ImplementGpsService implementGps,
@@ -68,6 +69,12 @@ public static partial class RemoteServerWiring
                         return false;
                 }
             }
+            // Zero roll (on level ground): refused moving, told, logged and kept in the calibration history
+            case "config.set" when arg.StartsWith("conn.implementGpsRollZero:", StringComparison.Ordinal):
+                if (double.TryParse(arg.AsSpan(arg.IndexOf(':') + 1), System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out double zero) && double.IsFinite(zero))
+                    refused = implementGps.LevelRollZero(zero);
+                return true;
             default:
                 return false;
         }

@@ -268,6 +268,37 @@ public class ImplementRollTurnZeroFrameTests
     }
 
     [Test]
+    public void The_zero_on_level_ground_is_asked_first_and_never_taken_by_a_finger_that_scrolls()
+    {
+        // it took the roll of a U-turn as level at a touch in a slope test, -0.06° to -3.9°, and the implement was placed
+        // 14 cm off (26 Dec 2026)
+        string shown = RunNetwork("""
+            const zero = el('nio-impl-zero');
+            const click = () => { asked = ''; yes = null; (zero.listeners.click ?? []).forEach(f => f({ stopPropagation() {} })); };
+            const tell = what => { out(what + ': ' + (asked || 'not asked') + ' / ' + (sent.join(',') || 'nothing') + '\n'); sent.length = 0; };
+            out('touched: ' + (zero.listeners.pointerdown ?? []).length + ' handlers\n');
+            statusBar = { implementGps: { turnStep: 0, rollRaw: 3.791, rollInvert: true, rollZero: -0.056 } };
+            click(); tell('clicked');
+            yes(); tell('confirmed');
+            statusBar = { implementGps: { turnStep: 2, rollRaw: 1.234, rollZero: 0 } }; click(); tell('turning round');
+            statusBar = { implementGps: { turnStep: 0, rollRaw: NaN, rollZero: 0 } }; click(); tell('no roll');
+            iHoldControl = false;
+            statusBar = { implementGps: { turnStep: 0, rollRaw: 1.234, rollZero: 0 } }; click(); tell('looking');
+            """);
+        const string asks = "Zero the implement's roll? Only with the implement standing still on level ground: the roll it reads now "
+            + "becomes level. The zero goes from -0.06° to -3.79°.";
+        Assert.That(shown.Split('\n', StringSplitOptions.RemoveEmptyEntries), Is.EqualTo(new[]
+        {
+            "touched: 0 handlers",
+            $"clicked: {asks} / nothing",
+            $"confirmed: {asks} / config.set|conn.implementGpsRollZero:-3.79",
+            "turning round: not asked / nothing",             // the zero on level ground waits while it is under way
+            "no roll: not asked / nothing",
+            "looking: not asked / nothing",
+        }).AsCollection);
+    }
+
+    [Test]
     public void The_button_starts_then_measures_the_second_way()
     {
         // the handlers network.js puts on the card's buttons, pressed (Sourcery on fork #651: a pattern in the file was
@@ -279,7 +310,6 @@ public class ImplementRollTurnZeroFrameTests
             press('nio-impl-turn'); tell('Network IO');
             for (const step of [0, 1, 2, 3]) { statusBar = { implementGps: { turnStep: step } }; press('rt-go'); tell('step ' + step); }
             press('rt-cancel'); tell('Cancel');
-            for (const step of [2, 0]) { statusBar = { implementGps: { turnStep: step, rollRaw: 1.234 } }; press('nio-impl-zero'); tell('level, step ' + step); }
             statusBar = { implementGps: null }; press('rt-go'); tell('Implement GPS off');
             press('rt-back'); tell('Back'); press('rt-x'); tell('Close');
             iHoldControl = false;
@@ -300,8 +330,6 @@ public class ImplementRollTurnZeroFrameTests
                 "step 2: implGps.rollZeroTurn|second",            // turned round
                 "step 3: nothing",                                // measuring the second way
                 "Cancel: implGps.rollZeroTurn|cancel",
-                "level, step 2: nothing",                         // the zero on level ground waits while it is under way
-                "level, step 0: config.set|conn.implementGpsRollZero:1.23",
                 "Implement GPS off: nothing",
                 "Back: open networkio",
                 "Close: close all",
@@ -423,6 +451,9 @@ public class ImplementRollTurnZeroFrameTests
             // the card drawn as it opens; Network IO's own drawing is not these tests'
             const lnOpen = (id, nav, onOpen) => { sent.push('open ' + id); if (id === 'rollturn') onOpen(); };
             const lnCloseAll = () => sent.push('close all');
+            // the shared question: what it asks, and its Confirm in yes
+            let asked = '', yes = null;
+            const showConfirm = (title, text, ok) => { asked = title + ' ' + text; yes = ok; };
             let iHoldControl = true, statusBar = null;
 
             """);
