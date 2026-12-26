@@ -2134,7 +2134,7 @@ tool.picture
   app      ImplementWorkSide.Shift
   page     SceneProjector.BuildConfig -> Picture
   page     SceneProjector.ConfigFingerprint
-  js       picture: fps-test.js, map-draw.js, map-layers.js; shown in config-panels.js, index.html
+  js       picture: fps-test.js, map-draw.js, map-layers.js, spray-tank.js; shown in config-panels.js, index.html
   save     ToolProfileJsonService
 
 tool.pictureColor
