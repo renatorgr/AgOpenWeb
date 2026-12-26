@@ -15,7 +15,7 @@ using AgOpenWeb.Services.Interfaces;
 
 namespace AgOpenWeb.RemoteServer;
 
-public sealed class SceneProjector : System.IDisposable
+public sealed partial class SceneProjector : System.IDisposable
 {
     /// <summary>Set in a ring's <see cref="SceneDto.BoundaryKind"/> for a low obstacle (a ditch), drawn
     /// differently on the map (fork only).</summary>
@@ -194,6 +194,12 @@ public sealed class SceneProjector : System.IDisposable
         var dl = _state.Guidance.DisplayLine?.ToArray();
         if (dl is { Length: >= 2 })
             guidanceLine = dl.Select(p => new Vec2Dto(p.Easting, p.Northing)).ToList();
+        // A line given a zone (fork only): with AutoSteer off the line shown and its band are cut to the zone's length,
+        // and its other passes always; the line AutoSteer follows is drawn whole (SceneProjector.LineZones.cs).
+        var zoneInUse = ZoneOfTheLineInUse();
+        bool cutTheLineShown = zoneInUse != null && !_state.Operation.IsAutoSteerEngaged;
+        if (cutTheLineShown && dl is { Length: >= 2 })
+            guidanceLine = LongestPieceInZone(zoneInUse!, dl);
 
         // Tool/section layout — static spans (PositionLeft/Right, offsets from the
         // tool centerline). The pose is per-Tick; the client transforms these by it.
@@ -284,15 +290,22 @@ public sealed class SceneProjector : System.IDisposable
 
         // A curve's extra guidelines: the passes either side, built on the host from the
         // reference like the pass itself, so they keep its shape at corners (#450).
-        var guideLines = (_state.Guidance.GuideLines ?? System.Array.Empty<IReadOnlyList<AgOpenWeb.Models.Base.Vec3>>())
+        var guideSource = _state.Guidance.GuideLines ?? System.Array.Empty<IReadOnlyList<AgOpenWeb.Models.Base.Vec3>>();
+        var guideLines = zoneInUse != null ? CutToZone(zoneInUse, guideSource) : guideSource
             .Select(l => (IReadOnlyList<Vec2Dto>)l.Select(p => new Vec2Dto(p.Easting, p.Northing)).ToList())
             .ToList();
 
         // The tram passes highlighted near the pass shown (fork only; Tool > Tram > Highlight tram passes).
         var tram = TramPassesNow();
-        var tramPasses = tram?.Lines
+        var tramPasses = tram == null ? null : zoneInUse != null ? CutToZone(zoneInUse, tram.Lines) : tram.Lines
             .Select(l => (IReadOnlyList<Vec2Dto>)l.Select(p => new Vec2Dto(p.Easting, p.Northing)).ToList())
             .ToList();
+
+        // Where the tool runs on the pass shown, cut as the line shown is.
+        var toolPassSource = _state.Guidance.ToolPass?.ToArray();
+        IReadOnlyList<Vec2Dto>? toolPass = toolPassSource == null ? null
+            : cutTheLineShown && toolPassSource.Length >= 2 ? LongestPieceInZone(zoneInUse!, toolPassSource)
+            : toolPassSource.Select(p => new Vec2Dto(p.Easting, p.Northing)).ToList();
 
         return new SceneDto(
             version,
@@ -319,13 +332,14 @@ public sealed class SceneProjector : System.IDisposable
             contourRef,
             _state.Operation.IsContourOn && _state.Operation.IsContourLocked,
             guideLines,
-            _state.Guidance.ToolPass?.Select(p => new Vec2Dto(p.Easting, p.Northing)).ToList(),
+            toolPass,
             HeadlandCanUndoProvider?.Invoke() ?? false,
             _state.Operation.LineEntryPath?.ToArray() is { } entry
                 ? WhereTheToolGoes(entry).Select(p => new Vec2Dto(p.Easting, p.Northing)).ToList() : null,
             _state.Operation.LineEntryPath != null ? _state.Operation.LineEntryOfferPass : null,
             _state.FieldTools.AreaSelection?.Select(p => new Vec2Dto(p.Easting, p.Northing)).ToList(),
-            tramPasses, tram?.OnPassShown ?? false, tram?.Every ?? 0);
+            tramPasses, tram?.OnPassShown ?? false, tram?.Every ?? 0,
+            BuildTrackZones(f.Tracks.ToArray()));
     }
 
     /// <summary>The simulator's wheel angle as it is driven: held to the tractor's lock (Vehicle &gt; Max Steer
@@ -1330,6 +1344,7 @@ public sealed class SceneProjector : System.IDisposable
         // The tram passes highlighted (fork only): a new object per pass, or when a setting changes.
         var tpl = TramPassesNow();
         h = h * 31 + (tpl is null ? -1 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(tpl));
+        h = FoldLineZones(h); // each line's zone (fork only)
 
         // Section layout — re-send on count or a span change (tool/section config).
         int nSec = _sections.NumSections;

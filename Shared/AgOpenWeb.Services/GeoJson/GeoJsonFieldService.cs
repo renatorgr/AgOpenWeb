@@ -54,6 +54,7 @@ public partial class GeoJsonFieldService
         FieldPropertyKeys.Role, FieldPropertyKeys.Name, FieldPropertyKeys.TrackType, FieldPropertyKeys.IsClosed,
         FieldPropertyKeys.NoPassOffset, FieldPropertyKeys.NudgeDistance, FieldPropertyKeys.IsVisible,
         FieldPropertyKeys.PassWidth, FieldPropertyKeys.Nudge,
+        FieldPropertyKeys.ZoneLeft, FieldPropertyKeys.ZoneRight, FieldPropertyKeys.ZonePastEnds, FieldPropertyKeys.ZoneWidth,
     };
     private static readonly HashSet<string> FlagKeys = new()
     {
@@ -517,6 +518,14 @@ public partial class GeoJsonFieldService
         // and the nudge in it (TrackPassPosition: one number cannot hold a nudge of half a pass or more)
         if (TrackPassPosition.IsKeptWidth(track.PassWidth) && track.Nudge is double nudge && TrackPassPosition.IsKeptNudge(nudge))
             props[FieldPropertyKeys.Nudge] = nudge;
+        // the part of the field it is worked in (fork only: TrackZone), the four together
+        if (track.Zone is { IsValid: true } zone)
+        {
+            props[FieldPropertyKeys.ZoneLeft] = zone.PassesLeft;
+            props[FieldPropertyKeys.ZoneRight] = zone.PassesRight;
+            props[FieldPropertyKeys.ZonePastEnds] = zone.PastEndsM;
+            props[FieldPropertyKeys.ZoneWidth] = zone.PassWidthM;
+        }
         return new GeoJsonFeature
         {
             Geometry = new GeoJsonGeometry
@@ -691,9 +700,27 @@ public partial class GeoJsonFieldService
             NudgeDistance = GetDoubleProp(feature, FieldPropertyKeys.NudgeDistance),
             PassWidth = passWidth,
             Nudge = nudge,
+            Zone = ReadZone(feature),
             IsVisible = GetBoolPropDefault(feature, FieldPropertyKeys.IsVisible, true),
             UnknownProperties = Unknown(feature, TrackKeys),
         };
+    }
+
+    // A track's zone (fork only: TrackZone), read only with its four keys, the counts whole numbers, and kept only if it
+    // can be (TrackZone.IsValid): anything else is no zone, the line drawn everywhere as before.
+    private static TrackZone? ReadZone(GeoJsonFeature feature)
+    {
+        if (!HasProp(feature, FieldPropertyKeys.ZoneLeft) || !HasProp(feature, FieldPropertyKeys.ZoneRight)
+            || !HasProp(feature, FieldPropertyKeys.ZonePastEnds) || !HasProp(feature, FieldPropertyKeys.ZoneWidth))
+            return null;
+        double left = GetDoubleProp(feature, FieldPropertyKeys.ZoneLeft);
+        double right = GetDoubleProp(feature, FieldPropertyKeys.ZoneRight);
+        if (left is < 0 or > TrackZone.MostPasses || right is < 0 or > TrackZone.MostPasses
+            || left != Math.Floor(left) || right != Math.Floor(right))
+            return null;
+        var zone = new TrackZone((int)left, (int)right, GetDoubleProp(feature, FieldPropertyKeys.ZonePastEnds),
+            GetDoubleProp(feature, FieldPropertyKeys.ZoneWidth));
+        return zone.IsValid ? zone : null;
     }
 
     private static Flag? ReadFlag(Projection geo, GeoJsonFeature feature)

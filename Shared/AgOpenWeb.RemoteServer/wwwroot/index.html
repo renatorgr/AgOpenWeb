@@ -2836,12 +2836,26 @@
         <button class="trk-tool" id="trk-rename" data-t2 title="Rename selected track"><img src="/icons/FileEditName.png" alt="Rename"></button>
         <button class="trk-tool" id="trk-swap" data-t2 title="Swap A and B points"><img src="/icons/ABSwapPoints.png" alt="Swap"></button>
         <button class="trk-tool" id="trk-activate" data-t2 title="Activate selected track"><img src="/icons/TrackOn.png" alt="Activate"></button>
+        <button class="trk-tool" id="trk-zone" data-t2 data-fx="lineZones" title="Zone of the selected line: where its passes are drawn"><img src="/icons/TrackZone.png" alt="Zone"></button>
         <span class="trk-sep"></span>
         <button class="trk-tool" id="trk-import" title="Import tracks from another field"><img src="/icons/FileOpen.png" alt="Import"></button>
         <button class="trk-tool" id="trk-recpaths" data-t2 title="Toggle recorded-path display"><img src="/icons/RecPath.png" alt="Rec paths"></button>
       </div>
       <div class="trk-head"><span>Track</span><span>Type</span><span>Active</span></div>
       <div id="trk-list" class="trk-list"></div>
+      <!-- A line's zone (fork only: Fork Extras › A zone for each line, js/tracks.js). -->
+      <div id="trk-zone-ed" class="trk-zone-ed" data-fx="lineZones" hidden>
+        <div class="trk-zone-top">
+          <span id="trk-zone-title" class="trk-zone-title">Zone</span>
+          <div class="ln-seg"><button id="trk-zone-off" class="ln-segbtn">Off</button><button id="trk-zone-on" class="ln-segbtn">On</button></div>
+        </div>
+        <div id="trk-zone-rows">
+          <div class="as-valrow"><span class="trk-zone-lbl">Passes left</span><button class="as-nudge" data-zone="left" data-step="-1">−</button><span id="trk-zone-left" class="as-valbox">—</span><button class="as-nudge" data-zone="left" data-step="1">+</button></div>
+          <div class="as-valrow"><span class="trk-zone-lbl">Passes right</span><button class="as-nudge" data-zone="right" data-step="-1">−</button><span id="trk-zone-right" class="as-valbox">—</span><button class="as-nudge" data-zone="right" data-step="1">+</button></div>
+          <div class="as-valrow"><span class="trk-zone-lbl">Past the ends</span><button class="as-nudge" data-zone="past" data-step="-1">−</button><span id="trk-zone-past" class="as-valbox">—</span><button class="as-nudge" data-zone="past" data-step="1">+</button></div>
+        </div>
+        <div id="trk-zone-hint" class="trk-zone-hint"></div>
+      </div>
       <div class="dlg-buttons"><button id="dlg-tracks-close" class="dlg-btn dlg-cancel">Close</button></div>
     </div>
     <!-- Flag list — colour/rename/locate/delete. -->

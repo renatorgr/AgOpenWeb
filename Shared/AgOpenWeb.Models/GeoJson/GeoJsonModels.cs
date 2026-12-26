@@ -94,6 +94,15 @@ public static class FieldPropertyKeys
     public const string PassWidth = "passWidth";
     /// <summary>The nudge a track's <see cref="NudgeDistance"/> holds, m, written with <see cref="PassWidth"/> (fork only).</summary>
     public const string Nudge = "nudge";
+    /// <summary>A track's zone (<see cref="Track.TrackZone"/>): passes left of A to B, a whole number (fork only).
+    /// The four zone keys are written together, and read only together.</summary>
+    public const string ZoneLeft = "zoneLeft";
+    /// <summary>A track's zone: passes right of A to B, a whole number (fork only).</summary>
+    public const string ZoneRight = "zoneRight";
+    /// <summary>A track's zone: metres past the line's two ends (fork only).</summary>
+    public const string ZonePastEnds = "zonePastEnds";
+    /// <summary>A track's zone: the pass width (m) its passes are counted in (fork only).</summary>
+    public const string ZoneWidth = "zoneWidth";
     public const string IsVisible = "isVisible";
     public const string IsDriveThrough = "isDriveThrough";
     public const string IsHard = "isHard";

@@ -303,6 +303,47 @@ function drawTramPassShownSk(canvas) {
   if (!scene || !scene.onTramPass || !scene.guidanceLine) return;
   strokeFixedPtsSk(canvas, extendAbLine(scene.guidanceLine), false, SKP.tramPassShown);
 }
+// Each line's zone (fork only; Fork Extras › A zone for each line, TrackZone on the host). The host cuts the line in use,
+// its passes and its tram passes to its zone; here the other lines are drawn in theirs: a pale fill inside a dashed edge,
+// the line itself and its passes faint (the passes only with the extra guidelines on, and not when closer than 3 px).
+// The zone of the line in use gets its dashed edge only. The fill only where every corner is in front of the camera (a
+// tilted view near a zone leaves the edge alone).
+function drawTrackZonesSk(canvas) {
+  const zones = scene && scene.trackZones;
+  if (!zones || !zones.length || !extraOn(FX.LINE_ZONES)) return;
+  const d = config && config.display, w = toolWidthM();
+  const passes = !!(d && d.extraGuidelines) && w * pxPerM >= 3;
+  const fills = [], edges = [], inUse = [], lines = [], passCmds = [];
+  for (const z of zones) {
+    if (!z.set || !z.outline || z.outline.length < 3) continue;
+    if (z.active) { lineCmds(drawnPts(z.outline), true, inUse); continue; }
+    zoneFillCmds(z.outline, fills);
+    lineCmds(drawnPts(z.outline), true, edges);
+    if (z.line && z.line.length >= 2) lineCmds(drawnPts(z.line), false, lines);
+    if (passes) for (const p of z.passes || []) if (p && p.length >= 2) lineCmds(drawnPts(p), false, passCmds);
+  }
+  if (fills.length) {
+    const path = CK.Path.MakeFromCmds(fills);
+    if (path) { canvas.drawPath(path, SKP.zoneFill); path.delete(); }
+  }
+  strokeCmdsSk(canvas, passCmds, SKP.zonePass);
+  strokeCmdsSk(canvas, lines, SKP.zoneLine);
+  strokeCmdsSk(canvas, edges, SKP.zoneEdge);
+  strokeCmdsSk(canvas, inUse, SKP.zoneEdgeInUse);
+}
+function zoneFillCmds(ring, cmds) {
+  const pts = drawnPts(ring);
+  for (const p of pts) if (pw(p.e, p.n) < 1.0) return;
+  pts.forEach((p, k) => { const xy = w2s(p.e, p.n); cmds.push(k ? CK.LINE_VERB : CK.MOVE_VERB, xy[0], xy[1]); });
+  cmds.push(CK.CLOSE_VERB);
+}
+// The zone of the line in use from the Scene (fork only), or null: its line is drawn as the reference, within the zone.
+function zoneOfLineInUse() {
+  const zones = scene && scene.trackZones;
+  if (!zones || !extraOn(FX.LINE_ZONES)) return null;
+  for (const z of zones) if (z.set && z.active && z.line && z.line.length >= 2) return z;
+  return null;
+}
 // The field's outer boundary ring from the Scene, or null with none (the inner rings follow it).
 function outerBoundary() {
   const b = scene && scene.boundaries;
@@ -721,6 +762,7 @@ function updateLineWidths() {
   SKP.track.setStrokeWidth(w(1.5));      // saved tracks ~ active weight
   SKP.extraGuide.setStrokeWidth(w(0.9)); // extra guide 0.3 × 3
   SKP.extraGuideShadow.setStrokeWidth(w(1.2));
+  SKP.zoneLine.setStrokeWidth(w(0.9)); SKP.zonePass.setStrokeWidth(w(0.6)); // another line's, in its zone (fork only)
   SKP.recPath.setStrokeWidth(2 * k); SKP.contourStrip.setStrokeWidth(2 * k);
 }
 // Screen & Alerts › Smoothing (AgOpenGPS isLineSmooth → GL LineSmooth): anti-aliased

@@ -1339,7 +1339,18 @@ internal sealed class GuidanceStep
         return _toolPass = line;
     }
 
-    private (Models.Track.Track Track, List<Vec3> Points, int Pass, double Width, double Nudge, double Shift, bool Extend, int Count, int? Target) _guideKey;
+    /// <summary>
+    /// The passes of <paramref name="track"/>'s zone (<see cref="Models.Track.TrackZone.Passes"/>), or every pass when it
+    /// has none or Fork Extras › <i>A zone for each line</i> is off: the pass shown with AutoSteer off is one of them, and
+    /// the extra guidelines and the tram passes highlighted are drawn only for them. The pass AutoSteer is steering on is
+    /// never moved by it. Fork only.
+    /// </summary>
+    private (int First, int Last) ZonePasses(Models.Track.Track track, double widthMinusOverlap) =>
+        Models.Track.TrackZone.Of(track, _configStore.ForkExtras.IsOn(Models.ForkExtra.LineZones)) is { } zone
+            ? zone.Passes(widthMinusOverlap) : (int.MinValue, int.MaxValue);
+
+    private (Models.Track.Track Track, List<Vec3> Points, int Pass, double Width, double Nudge, double Shift, bool Extend, int Count, int? Target,
+        (int, int) Zone) _guideKey;
     private IReadOnlyList<IReadOnlyList<Vec3>>? _guideLines;
 
     /// <summary>
@@ -1403,13 +1414,18 @@ internal sealed class GuidanceStep
         double nudge, double toolShift, bool extend, int count, int? turnTarget)
     {
         if (track.IsPivot) return Array.Empty<IReadOnlyList<Vec3>>();
-        var key = (track, track.Points, pass, widthMinusOverlap, nudge, toolShift, extend, count, turnTarget);
+        var zone = ZonePasses(track, widthMinusOverlap);
+        var key = (track, track.Points, pass, widthMinusOverlap, nudge, toolShift, extend, count, turnTarget, zone);
         if (_guideLines != null && _guideKey.Equals(key)) return _guideLines;
 
         var lines = new List<IReadOnlyList<Vec3>>(2 * count);
         for (int k = 1; k <= count; k++)
             foreach (int side in new[] { -1, 1 })
-                AddPassLines(lines, track, pass + side * k, pass, widthMinusOverlap, nudge, toolShift, extend, turnTarget);
+            {
+                long q = (long)pass + side * k;
+                if (q >= zone.First && q <= zone.Last) // only the passes of the line's zone (fork only)
+                    AddPassLines(lines, track, (int)q, pass, widthMinusOverlap, nudge, toolShift, extend, turnTarget);
+            }
         _guideKey = key;
         return _guideLines = lines;
     }
@@ -1448,7 +1464,7 @@ internal sealed class GuidanceStep
     }
 
     private (Models.Track.Track Track, List<Vec3> Points, int Pass, double Width, double Nudge, double Shift, bool Extend,
-        int? Target, int First, int Every) _tramKey;
+        int? Target, int First, int Every, (int, int) Zone) _tramKey;
     private TramPassLines? _tramLines;
     private readonly List<int> _tramNear = new();
 
@@ -1471,13 +1487,15 @@ internal sealed class GuidanceStep
         int every = TramPassRule.Every(tram.TramWidth, widthMinusOverlap);
         if (every == 0) return null;
         int first = tram.HighlightFirstPass;
-        var key = (track, track.Points, pass, widthMinusOverlap, nudge, toolShift, extend, turnTarget, first, every);
+        var zone = ZonePasses(track, widthMinusOverlap);
+        var key = (track, track.Points, pass, widthMinusOverlap, nudge, toolShift, extend, turnTarget, first, every, zone);
         if (_tramLines != null && _tramKey.Equals(key)) return _tramLines;
 
         TramPassRule.Near(pass, first, every, _tramNear);
         var lines = new List<IReadOnlyList<Vec3>>(_tramNear.Count);
         foreach (int q in _tramNear)
-            AddPassLines(lines, track, q, pass, widthMinusOverlap, nudge, toolShift, extend, turnTarget);
+            if (q >= zone.First && q <= zone.Last) // only the passes of the line's zone (fork only)
+                AddPassLines(lines, track, q, pass, widthMinusOverlap, nudge, toolShift, extend, turnTarget);
         _tramKey = key;
         return _tramLines = new TramPassLines(lines, TramPassRule.IsTramPass(pass, first, every), every);
     }
@@ -1587,6 +1605,9 @@ internal sealed class GuidanceStep
                     p => Models.Track.PassGeometry.Offset(track, p, widthMinusOverlap, nudgeOffset, toolShift));
         }
         else nearestPass = passNumber;
+        // Only a pass in the line's zone, its nearest when the tractor is outside it (fork only: TrackZone).
+        var (zoneFirst, zoneLast) = ZonePasses(track, widthMinusOverlap);
+        nearestPass = Math.Clamp(nearestPass, zoneFirst, zoneLast);
         double distAway = Models.Track.PassGeometry.Offset(track, nearestPass, widthMinusOverlap, nudgeOffset, toolShift);
 
         // An open curve's pass is extended straight past A and B like the line the tractor steers,

@@ -1767,9 +1767,9 @@ public partial class MainViewModel
             _pendingInitialPathsAway = -State.Guidance.HowManyPathsAway + mirror;
             _pendingInitialNudgeOffset = -State.Guidance.NudgeOffset;
         }
-        // the same pair as stored on the track (pass, nudge), in the width it was counted in; the nudge kept beside
-        // the number is mirrored with it (TrackPassPosition.Mirror)
+        // the pair as stored (pass, nudge) in its width, the nudge kept beside the number too (TrackPassPosition.Mirror)
         (track.NudgeDistance, track.PassWidth, track.Nudge) = TrackPassPosition.Mirror(track, mirror, width);
+        track.Zone = track.Zone?.Mirrored(); // its zone's left and right change places with A and B (fork only)
 
         // The mirror still holds the pre-swap pair until that snapshot lands, so the save
         // keeps the NudgeDistance just set rather than recomputing it from the mirror.

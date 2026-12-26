@@ -88,6 +88,9 @@ body.fx-off-uTurnExtras [data-fx="uTurnExtras"] { display: none !important; }
 /* The field tools, switched off: Move the field instead, Along the Passes, Unpainted in an area and its panel. */
 body.fx-off-fieldTools [data-fx="fieldTools"] { display: none !important; }
 
+/* A zone for each line, switched off: the Tracks list's Zone button and its editor (a zone set is kept). */
+body.fx-off-lineZones [data-fx="lineZones"] { display: none !important; }
+
 /* The steering tests, switched off: Tune on Line (its button and panel) and the sim bar's Bench. */
 body.fx-off-steerTests [data-fx="steerTests"] { display: none !important; }
 
@@ -497,3 +500,17 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 #area-panel #ap-erase:not(:disabled) { color: #e74c3c; }
 #area-panel .ap-btns button { white-space: nowrap; padding: 0 8px; }
 #area-panel #ap-undo { flex: 1 1 auto; } /* as wide as its words: the panel grows for them */
+
+/* A line's zone in the Tracks manager (fork only: Fork Extras › A zone for each line, js/tracks.js). Under the list,
+   shown by the Zone button; − / + only, no number box (a tablet's keyboard covers the dialog). */
+#trk-zone.active { background: var(--sel); border-color: #4A90D9; }
+.trk-zone-ed { margin-top: 10px; padding: 10px 12px 4px; border: 1px solid var(--border); border-radius: 8px;
+  background: rgba(var(--ov),0.04); }
+.trk-zone-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.trk-zone-title { color: var(--text); font: 700 14px system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; min-width: 0; }
+.trk-zone-ed .as-valrow { margin-bottom: 8px; }
+.trk-zone-ed .trk-zone-lbl { flex: 1; min-width: 0; color: var(--text-2); font: 600 13px system-ui, sans-serif; }
+.trk-zone-ed .as-valbox { min-width: 64px; padding: 6px 10px; font-size: 16px; }
+#trk-zone-rows.off { opacity: 0.4; pointer-events: none; }
+.trk-zone-hint { color: var(--text-muted); font: 500 12px system-ui, sans-serif; margin: 2px 0 6px; }

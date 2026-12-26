@@ -668,6 +668,12 @@ public static partial class RemoteServerWiring
                                     }
                                     return;
                                 }
+                                case "track.zone": // Tracks manager › Zone (fork only; Fork Extras › A zone for each line,
+                                    // which refuses it at its door when off). arg = "index,passes left,passes right,metres
+                                    // past the ends" in the pass width in use now, or "index,off".
+                                    ApplyTrackZone(vm, commandStore, arg,
+                                        services.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger("Tracks"));
+                                    return;
                                 case "headland.fromMapPoints": // Field Builder stage 2. arg =
                                 {                              // "<line|curve>,offset,e1,n1,e2,n2"
                                     var hp = arg.Split(',');   // (m). Host snaps to boundary +
