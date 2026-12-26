@@ -55,6 +55,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/network.js` | Network IO, NTRIP profiles and settings |
 | `js/fields.js` | Field Operations (fields and jobs), AgShare |
 | `js/app-menu.js` | The application menu: settings and tools, language, About, bug report |
+| `js/view-settings.js` | File / Application Menu › View All Settings: every setting of the Config frame by group, in readable words and the operator's units, one column on a narrow screen and more side by side on a wide one (never a sideways scroll), a search and a button per group; Copy Image, Save Image (PNG) and Save Values (text), saved in the data folder's `AllSettings/` (`/all-settings/...`; fork only) |
 | `js/exit-box.js` | The Windows app window's box on closing (Exit, Switch Off the Computer, Cancel), the count when the power goes, and its choice in App Settings; the window's own message channel, so no other browser has it (fork only) |
 | `js/update-check.js` | Help › Check for Updates: asks GitHub whether the fork's beta is newer than this build and offers its file; asks every 6 hours by itself too, a newer beta putting a green dot on the File menu, Help and the button (`UpdateCheck`; fork only) |
 | `js/hand-tests.js` | The guided hand tests' window: the pack's list, then the test being done step by step (fork only, `Docs/HAND_TESTS.md`) |

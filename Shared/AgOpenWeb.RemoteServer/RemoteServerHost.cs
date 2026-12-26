@@ -717,6 +717,13 @@ public sealed class RemoteServerHost
         // read, so any screen may ask; read on a worker thread, as a day's files take a while.
         server.MapGetPrefix("/replay/", path => Task.Run(() => ReplayPart(path)));
 
+        // View All Settings saved as a picture or as text (fork only, AllSettingsFiles): written from the screen holding
+        // control (observers change nothing, #397) into the data folder's AllSettings folder, and served back by name
+        // to any screen, as a download.
+        server.MapPost("/all-settings/save", AgOpenWeb.Services.AllSettings.AllSettingsFiles.MaxBytes,
+            req => Task.Run(() => SaveAllSettings(req, authority, AgOpenWeb.Services.AppDataRoot.Documents)));
+        server.MapGetPrefix("/all-settings/", file => AllSettingsFile(file, AgOpenWeb.Services.AppDataRoot.Documents));
+
         await server.StartAsync().ConfigureAwait(false);
         _broadcaster.Start(BroadcastLoop);
         _server = server;
@@ -739,6 +746,35 @@ public sealed class RemoteServerHost
         };
         return json is null ? SimpleWebServer.Response.NotFound
             : SimpleWebServer.Response.Bytes(json, "application/json", new[] { ("Cache-Control", "no-store") });
+    }
+
+    // POST /all-settings/save?name=&client=, the picture or the text as the body: the screen holding control only.
+    // Replies {file, refusal}: the name it was saved by (another than asked when that one was taken), or why not.
+    internal static SimpleWebServer.Response SaveAllSettings(SimpleWebServer.PostRequest req, ControlAuthority authority, string root)
+    {
+        string Q(string k) => req.Query.TryGetValue(k, out var v) ? v : "";
+        if (!Guid.TryParse(Q("client"), out var client) || !authority.HoldsFresh(client))
+            return new SimpleWebServer.Response(403, "text/plain", "view only"u8.ToArray());
+        (AgOpenWeb.Services.AllSettings.AllSettingsFiles.Refusal Refusal, string? File) saved;
+        try { saved = AgOpenWeb.Services.AllSettings.AllSettingsFiles.Save(root, Q("name"), req.Body); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            saved = (AgOpenWeb.Services.AllSettings.AllSettingsFiles.Refusal.Failed, null);
+        }
+        var reply = new { file = saved.File, refusal = saved.Refusal.ToString() };
+        return SimpleWebServer.Response.Text(System.Text.Json.JsonSerializer.Serialize(reply), "application/json",
+            new[] { ("Cache-Control", "no-store") });
+    }
+
+    // GET /all-settings/<file> (the server has unescaped it): a file View All Settings saved, as a download (the name
+    // only, nothing outside the folder).
+    internal static SimpleWebServer.Response AllSettingsFile(string file, string root)
+    {
+        var path = AgOpenWeb.Services.AllSettings.AllSettingsFiles.PathOf(root, file);
+        if (path is null) return SimpleWebServer.Response.NotFound;
+        string type = path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "text/plain; charset=utf-8";
+        return SimpleWebServer.Response.Bytes(File.ReadAllBytes(path), type,
+            new[] { ("Content-Disposition", "attachment"), ("Cache-Control", "no-store") });
     }
 
     // POST /machine-pictures/import?client=, the .zip as the body: the screen holding control only. Replies
