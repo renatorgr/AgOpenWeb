@@ -495,7 +495,8 @@ public sealed partial class SceneProjector : System.IDisposable
             _state.YouTurn.NextUTurnDirectionLeftOverride ?? _state.YouTurn.IsTurnLeft,
             _state.YouTurn.DistanceToTrigger,
             _state.Field.ActiveTrack?.IsClosed == true,
-            _state.Vehicle.Roll,
+            // The simulated tractor never rolls: with the real wheels steering it, the real IMU's roll is shown (fork only).
+            _state.Simulator.WheelsAreReal && _autoSteer.RollNowDeg is { } realRoll ? realRoll : _state.Vehicle.Roll,
             // Bottom-nav field-tools (Phase 8). Toggle states from the FieldTools
             // mirror; tram mode straight from config (no VM mirror needed).
             _state.FieldTools.IsHeadlandOn,
@@ -596,7 +597,7 @@ public sealed partial class SceneProjector : System.IDisposable
             v.Hdop,
             _state.Simulator.IsEnabled,
             _state.Simulator.SpeedKph,
-            SimulatorWheels(),
+            _state.Simulator.WheelsAreReal ? SimulatorWheelsTurned() : SimulatorWheels(), // the real wheels' on the sim bar (fork only)
             _state.Simulator.Is10x,
             // AutoSteer live telemetry: smoothed wheel angle + WAS position + free-drive
             // state for the AutoSteer panel's steering-sensor / test-mode tabs. In free
@@ -656,7 +657,8 @@ public sealed partial class SceneProjector : System.IDisposable
             loopHz, loopTargetHz, loopWorstMs, loopStalled,
             InstallerLockProvider?.Invoke(),
             BuildBaseDistance(rtcm, v),
-            HandEditProvider?.Invoke());
+            HandEditProvider?.Invoke(),
+            _state.Simulator.WheelsAreReal);
     }
 
     // What Smart WAS learned of the implement's angle in work, and what is added now (fork only).

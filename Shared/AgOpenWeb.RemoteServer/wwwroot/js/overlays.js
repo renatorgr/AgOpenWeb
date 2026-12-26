@@ -856,6 +856,9 @@ function renderSimBar() {
   // The host drops the choice when either ends, so it is never on while hidden.
   SIM.drive.classList.toggle('show', !!s.simEnabled && !!s.autoSteerOk);
   SIM.drive.classList.toggle('on', !!s.simDrivesSteering);
+  // The real wheels steering the simulated tractor (fork only): there with Bench, or while on (to turn it off).
+  SIM.wheel.classList.toggle('show', !!s.simEnabled && (!!s.autoSteerOk || !!s.simRealWheels));
+  SIM.wheel.classList.toggle('on', !!s.simRealWheels);
   // Steer: reflect the host value unless the user is mid-drag (don't fight them).
   if (!_steerDragging) {
     const lock = applySimSteerLock(), deg = Math.max(-lock, Math.min(lock, s.simSteerAngle || 0));

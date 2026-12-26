@@ -134,6 +134,8 @@ public static partial class RemoteServerWiring
                             var (kind, sqM) = handEdit.UndoView();
                             return new AgOpenWeb.RemoteServer.CoverageHandEditDto(kind, sqM);
                         };
+                    // The simulated tractor steered by the real wheels (fork only; a rig may have none): its command.
+                    var realWheels = services.GetService<AgOpenWeb.Services.Simulation.RealWheelsService>();
                     // A GPS on a trailed implement, UDP 9990 (fork only): Network IO's numbers, the Tick's implement and
                     // its roll zero by turning round (implGps.rollZeroTurn, told by its own toast).
                     var implementGps = services.GetRequiredService<AgOpenWeb.Services.Implement.ImplementGpsService>();
@@ -191,6 +193,7 @@ public static partial class RemoteServerWiring
                                     {
                                         if (vm.LineTuneViewModel is { Active: true } tuning) tuning.StopCommand.Execute(null);
                                         vm.IsSimulatorDrivingSteering = false;
+                                        realWheels?.Request(false);
                                     }
                                     return;
                                 case "buttons.hide": // the Bar Buttons page (fork only)
@@ -249,6 +252,9 @@ public static partial class RemoteServerWiring
                                 case "sim.driveSteering": // arg = 1|0: the simulator moves the real
                                     // steering (a bench test). Not hardware-safe: only what is asked.
                                     vm.RequestSimulatorDrivesSteering(arg == "1"); return;
+                                case "sim.realWheels": // arg = 1|0: the simulated tractor steered by the real wheels (fork only)
+                                    if (realWheels?.Request(arg == "1") is { } whyNot) server.ShowToast(whyNot);
+                                    return;
                                 case "sim.togglePanel": // show/hide the sim panel; persisted across runs
                                 {
                                     var ps = services.GetRequiredService<IPersistentStateService>();

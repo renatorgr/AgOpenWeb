@@ -429,7 +429,9 @@ public record StatusDto(
     // The way to the corrections' base (fork only), by NTRIP or by radio.
     BaseDistanceDto? BaseDistance = null,
     // The painted area fixed by hand (fork only): the change that can be taken back; ends the frame's tail.
-    CoverageHandEditDto? HandEdit = null);
+    CoverageHandEditDto? HandEdit = null,
+    // The simulated tractor steered by the real wheels (fork only, RealWheelsService): the sim bar's Wheel. The tail's last.
+    bool SimRealWheels = false);
 
 /// <summary>The installer lock (fork only; File › Installer Lock, <c>InstallerLockService</c>): the Status frame's tail,
 /// last.</summary>

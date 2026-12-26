@@ -458,6 +458,9 @@ public class AutoSteerService : IAutoSteerService
         return roll;
     }
 
+    /// <inheritdoc/>
+    public double? RollNowDeg => FixRoll(RollClock(), out bool read, out _, out _) is var roll && read ? roll : null;
+
     // The roll the fix being published carries, from the parse this thread has just made (receive thread, under
     // _gpsIngestLock), put down whole with its time (fork, Sourcery's nineteenth review).
     private void PutFixRoll(long publishedMs)
@@ -1110,7 +1113,11 @@ public class AutoSteerService : IAutoSteerService
                     }
                     if (simulatorIsSource)
                     {
-                        if (probe.FixQuality <= 0) continue;
+                        if (probe.FixQuality <= 0)
+                        {   // no place for the tractor, but its IMU's roll is one (indoors; fork only, RollNowDeg)
+                            if (probe.RollValid) SetImuRoll(probe.RollSent);
+                            continue;
+                        }
                         _state = probe;
                     }
                     // The receiver's own time on this fix's position sentence, set for every fix (none

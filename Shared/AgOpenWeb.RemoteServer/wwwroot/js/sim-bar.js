@@ -13,7 +13,7 @@ const SIM = {
   enable: document.getElementById('sim-enable'), tenx: document.getElementById('sim-10x'),
   steer: document.getElementById('sim-steer'), steerVal: document.getElementById('sim-steerval'),
   speedVal: document.getElementById('sim-speedval'), gps: document.getElementById('sim-gps'),
-  drive: document.getElementById('sim-drive'),
+  drive: document.getElementById('sim-drive'), wheel: document.getElementById('sim-wheel'),
 };
 let _steerDragging = false;     // suppress state→slider sync while the user drags
 // The steer slider stops at the tractor's lock (AutoSteer > Max Steer Angle), as the host's simulator does
@@ -55,6 +55,11 @@ SIM.drive.addEventListener('pointerdown', e => {
   showConfirm(tr('Move the real steering?'),
     tr('With this on, AutoSteer on the simulator makes the steer module turn the real wheels or motor. Use it for a bench test only, never on a tractor with the engine running. It goes off by itself when the simulator is turned off.'),
     () => transport.send('sim.driveSteering|1'));
+});
+// The real wheels steer the simulated tractor (fork only): it moves nothing real, so it is not asked.
+SIM.wheel.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  transport.send('sim.realWheels|' + (statusBar && statusBar.simRealWheels ? 0 : 1));
 });
 // Steer slider → command-with-arg; optimistic local readout while dragging.
 SIM.steer.addEventListener('input', () => {

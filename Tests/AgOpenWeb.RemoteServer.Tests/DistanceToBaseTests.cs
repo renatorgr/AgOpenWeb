@@ -27,7 +27,7 @@ public class DistanceToBaseTests
     public const int TailBytes = 4 + 1 + 1;
 
     /// <summary>The bytes written after it: the painted area fixed by hand (<see cref="CoverageHandEditFrameTests"/>).</summary>
-    public const int After = CoverageHandEditFrameTests.TailBytes;
+    public const int After = CoverageHandEditFrameTests.TailBytes + CoverageHandEditFrameTests.After;
 
     private static readonly RtcmBasePosition Station = new(7, 39.5, -8.0, false), OwnRadioBase = new(1, 39.59, -8.0, false);
 

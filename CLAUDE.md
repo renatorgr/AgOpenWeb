@@ -299,6 +299,24 @@ answering then (`MainViewModel.RequestSimulatorDrivesSteering`). Never saved; dr
 is turned off and when the steer module goes silent; a change takes AutoSteer off first. The web client
 harness reads PGN 254 on the simulator, so its rig makes this choice (`WebClientRig`). Fork only.
 
+**The real wheels steer the simulated tractor** (the sim bar's *Wheel*, beside Bench; `sim.realWheels|1|0`; fork only; an
+installer, 26 Dec 2026: a Keya motor on a stand at an indoor show, no GPS, the wheels on the screen to move as the steering
+wheel is turned, and the IMU's roll to show). On, the simulator's wheels are the angle the steer module sends (PGN 253, any
+firmware), held to Max Steer Angle and put on at once (`IGpsSimulationService.RealWheels`, asked at each step; the angle the
+slider or the guidance asks is not used); the front wheels drawn, the sim bar's number and the tractor's path follow. Alone it
+moves nothing real; with Bench too, AutoSteer turns the real motor and the simulated tractor follows the line only as well as
+the motor does (tried with a pretend module: 0.5 m off the line, on it in 4 s). The roll shown (`tick.roll`) is then the real
+IMU's (`IAutoSteerService.RollNowDeg`: PGN 211 or 253, or the sentence of a receiver with no fix, whose roll is kept while
+the simulator is the source); shown only, no fix is moved by it, as the simulated tractor never rolls. All of it is
+`RealWheelsService` (`Services/Simulation`, registered in `BackendServices`, host loop, its class comment states the
+thread; the view model has no part in it): refused with the simulator off, 10x on or no steer module heard in the last 2 s,
+never saved, and off again by itself in those cases (a toast). The Status frame's tail ends with it (u8). A Keya with no wheel
+angle sensor: renatorgr/Boards' firmware blocks autosteer until its wheel zero is set (*The wheels are straight now* on the
+module's page). Goes with Fork Extras › *Steering tests*, as Bench. The sim bar goes on a second row where it would run
+under the side bars (`#simbar` in `css/map-hud.css`, the map's width less 144 px, a card pane counted; at UI size 150 % on a
+1280 px tablet its ✕ was off the screen; official develop the same, a port ready; `PanelFitTests`). Tests: `RealWheelsServiceTests`,
+`SimulatorRealWheelsPageTests` (RemoteServer), `RealWheelsCommandTests` (ViewModels).
+
 ### The steer module's switch
 With the steer switch / button set (`AutoSteer.ExternalEnable`), PGN 253's steer bit turns AutoSteer on and off
 (`ModuleCommunicationService.CheckSwitches`, as AgOpenGPS). The module's bit also follows the engage the app sends
@@ -365,7 +383,7 @@ work time since the app was opened (f64, f64: *The field card's Session row*, be
 control loop's delivered rate (f32, f32, f32, u8: official #1074's fields, the dev line's TICK; official writes them right
 after `DataQuality`), then the installer lock (u8, u32, f32, f32: *The installer lock*, below), then the
 way to the base (f32, u8 virtual, u8 by radio: *RTCM forwarding*, below), then the painted area's change by hand that can be
-taken back (u8, f32: *The painted area fixed by hand*, below). **The Config frame has a tail too**
+taken back (u8, f32: *The painted area fixed by hand*, below), then the simulator steered by the real wheels (u8, below). **The Config frame has a tail too**
 (5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
@@ -2369,9 +2387,9 @@ an old page or a second screen can't reach them. Switched off, the area being lo
 headland.
 *Steering tests: Tune steering, Tune on Line, Bench* (`steerTests`, switched only with AutoSteer off): off, the Steer
 Wizard leaves out its Tune steering step (`TuneSteeringStepViewModel.ShouldSkip`), the page hides Tune on Line (its button
-and panel) and the sim bar's Bench, and `ForkExtras.OwnerOf` refuses `linetune.start`, `linetune.accept` and
-`sim.driveSteering` (stop and discard are still taken). Switched off, a line tune running stops and Bench goes off (the
-wiring's `extras.set`). Tests: `SteerTestsExtraTests` (ViewModels).
+and panel) and the sim bar's Bench and Wheel, and `ForkExtras.OwnerOf` refuses `linetune.start`, `linetune.accept`,
+`sim.driveSteering` and `sim.realWheels` (stop and discard are still taken). Switched off, a line tune running stops, and
+Bench and Wheel go off (the wiring's `extras.set`). Tests: `SteerTestsExtraTests` (ViewModels).
 *Map drawings: implement pictures, colours, texture, wheels and lights* (`mapDrawings`, the page, and one door on the
 host for the green path): off, the map is
 drawn as official's: `implementPictureSk` draws no picture (the section bars and the hitch line, no links of its own),

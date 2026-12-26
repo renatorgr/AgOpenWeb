@@ -96,8 +96,9 @@ public enum ForkExtra : uint
     /// <summary>
     /// The fork's steering tests: the Steer Wizard's Tune steering step (<c>TuneSteeringStepViewModel</c>), the AutoSteer
     /// page's Tune on Line (<c>linetune.*</c>) and the sim bar's Bench (<c>sim.driveSteering</c>: the simulator moves the
-    /// real steering). Off, as official has none of them: the step is left out of the wizard, the page hides the two
-    /// buttons, the host takes no start of either, and a line tune running stops and Bench goes off. Switched only with
+    /// real steering) and Wheel (<c>sim.realWheels</c>: the real wheels steer the simulated tractor). Off, as official has
+    /// none of them: the step is left out of the wizard, the page hides the three buttons, the host takes no start of any,
+    /// and a line tune running stops, and Bench and Wheel go off. Switched only with
     /// AutoSteer off.
     /// </summary>
     SteerTests = 131072,
@@ -297,7 +298,7 @@ public static class ForkExtras
     {
         "field.move" or "headland.alongPasses" or "area.select"
             or "coverage.paint" or "coverage.erase" or "coverage.undo" => ForkExtra.FieldTools,
-        "linetune.start" or "linetune.accept" or "sim.driveSteering" => ForkExtra.SteerTests,
+        "linetune.start" or "linetune.accept" or "sim.driveSteering" or "sim.realWheels" => ForkExtra.SteerTests,
         // The obstacle tools (round obstacles, one drawn on the map) and the fork's two choices. U-turn, drive through,
         // hard, soft and deleting are the official app's and are taken with the extra off.
         "boundary.circle.add" or "boundary.circle.diameter" or "boundary.circle.diameterAll" or "boundary.circle.move"

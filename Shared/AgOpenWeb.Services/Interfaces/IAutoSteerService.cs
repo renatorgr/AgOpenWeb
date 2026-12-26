@@ -194,6 +194,12 @@ public interface IAutoSteerService
     /// with a fix takes over as before.</summary>
     void SetSimulatorIsSource(bool on);
 
+    /// <summary>The roll the tractor's IMU or receiver sends now (degrees, + right side down, after Invert roll and Roll
+    /// zero), null when none came in the last second. With the simulator as the GPS source that is the real one all the
+    /// same, a receiver with no fix too, for the roll shown while the real wheels steer the simulated tractor
+    /// (<c>RealWheelsService</c>; fork only). Any thread.</summary>
+    double? RollNowDeg => null;
+
     /// <summary>Reverse state for the deadzone, which is off in reverse (#110).</summary>
     void SetReverse(bool isReverse);
 

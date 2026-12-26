@@ -170,6 +170,11 @@ public static class BackendServices
                 sp, state.Field, state.Vehicle, state.Guidance);
         });
 
+        // The simulated tractor steered by the real wheels (fork only): given the simulator's part of the state, not the
+        // whole application state (ThreadingModelTests).
+        services.AddSingleton(sp => ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Simulation.RealWheelsService>(
+            sp, sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>().Simulator));
+
         // A job's plant-protection treatment record (fork only): kept in its job.json, a season's table in the data folder
         services.AddSingleton<AgOpenWeb.Services.Fields.TreatmentRecordService>();
 

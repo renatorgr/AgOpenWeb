@@ -145,6 +145,9 @@ namespace AgOpenWeb.Services
         /// <inheritdoc/>
         public double WheelsDeg => System.Threading.Volatile.Read(ref _wheelsDeg);
 
+        /// <inheritdoc/>
+        public Func<double>? RealWheels { get; set; }
+
         public bool IsAcceleratingForward
         {
             get => _isAcceleratingForward;
@@ -223,7 +226,12 @@ namespace AgOpenWeb.Services
                 ? steerAngleDegrees
                 : LimitSteerAngle(steerAngleDegrees, _config.Vehicle.MaxSteerAngle);
 
-            if (_config == null)
+            if (RealWheels is { } real && real() is var degrees && double.IsFinite(degrees))
+            {
+                // A real steering's wheels are where they are: nothing is smoothed, only held to the lock (fork only).
+                _steerAngleAverage = LimitSteerAngle(degrees, _config?.Vehicle.MaxSteerAngle ?? double.NaN);
+            }
+            else if (_config == null)
             {
                 // Smooth the steer angle (original algorithm from CSim.DoSimTick)
                 SmoothSteerAngle();

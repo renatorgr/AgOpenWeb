@@ -514,3 +514,8 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 .trk-zone-ed .as-valbox { min-width: 64px; padding: 6px 10px; font-size: 16px; }
 #trk-zone-rows.off { opacity: 0.4; pointer-events: none; }
 .trk-zone-hint { color: var(--text-muted); font: 500 12px system-ui, sans-serif; margin: 2px 0 6px; }
+
+/* The sim bar's Wheel: the real wheels steer the simulated tractor. Shown as Bench is; green while on (.sim-toggle.on), as
+   it moves nothing real. */
+.sim-wheel { display: none; padding: 0 8px; }
+.sim-wheel.show { display: inline-block; }
