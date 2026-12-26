@@ -1208,6 +1208,37 @@ public sealed class ImplementGpsService : IDisposable
         PublishView(now);
     }
 
+    /// <summary>Network IO › Implement GPS › <i>Zero roll (on level ground)</i>: the roll it reads now taken as level, only
+    /// with the implement standing still, saved, told, logged and in the calibration history (fork only). A tester's zero
+    /// went from -0.06° to the -3.9° of that moment in a U-turn of a slope test, with nothing said or logged: the implement
+    /// was placed 14 cm off and the line moved by as much (26 Dec 2026). What the operator is told when it is refused, or
+    /// null. The host loop.</summary>
+    public string? LevelRollZero(double zeroDeg)
+    {
+        OwnerThread.Assert(_dispatcher, "The implement GPS's roll zero");
+        var c = _configStore.Connections;
+        double before = c.ImplementGpsRollZero;
+        if (_liveFixMs == 0 || Environment.TickCount64 - _liveFixMs >= 2000)
+            return "The implement's GPS is not heard: its roll zero is not changed.";
+        if (!RollTurnZero.IsStill(_liveFix))
+            return "Stop the tractor first: the implement's roll zero is only set standing still on level ground. It is not changed.";
+        c.ImplementGpsRollZero = zeroDeg;
+        string F(double v) => v.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+        string say = $"Implement roll zero {F(zeroDeg)}° kept (was {F(before)}°).";
+        if (_configService?.TrySaveAppSettings() != true)
+            say += " It could not be saved: it is lost when AgOpenWeb closes.";
+        _logger.LogInformation("[ImplementGps] Zero roll (on level ground): {Say}", say);
+        Notice?.Invoke(say);
+        _configStore.Calibrations.Add(new CalibrationRecord(CalibrationKinds.ImplementRollZero, CalibrationOutcomes.Set, say)
+        {
+            Vehicle = _configStore.ActiveVehicleProfileName ?? "",
+        }
+            .Value("zeroDeg", zeroDeg).Value("zeroBeforeDeg", before).Value("rollInvert", c.ImplementGpsRollInvert)
+            .Note("Zero roll (on level ground)")
+            .Note("Tool profile: " + (_configStore.ActiveToolProfileName ?? "")));
+        return null;
+    }
+
     /// <summary>The settings both ways of the roll zero by turning round are worked out with, or the zero its end replaces,
     /// changed under it (the wiring refuses the screens' change; a settings reset does not ask): the two ways would be
     /// put right with different measures, or the zero set meanwhile lost, so it stops (Sourcery on fork #651). Another
