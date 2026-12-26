@@ -1390,6 +1390,13 @@ track was set at once and its pass and nudge only at the next cycle's start, so 
 steered and reported in that cycle with the last track's pass and nudge, and the view model then took that pair as the
 new track's (official develop the same). Tests: `TrackPushedMidCycleTests`; `TrackPassWidthTests` mirror the cycle
 through `ApplyGpsCycleResult`, not by writing `State.Guidance`.
+**A line left keeps its pass and nudge** (26 Dec 2026): a nudge reached the track only at a save (`SaveTracksToFile`),
+and Cycle Lines and a line picked in the Tracks list (`CycleTrack`, `SelectTrackAt`) choose the next line with no save,
+so a nudge made since the last save was lost when the line was left, and the line chosen again opened with the last
+save's (official develop the same; AgOpenGPS keeps the nudge on each track, `CTrk.nudgeDistance`). When another line is
+chosen, the `SelectedTrack` setter has the line left keep the pass and nudge it is driven on (`KeepWhereDriven`,
+`TrackPassPosition.Driven`: from the cycle's mirror, only while the mirror is that line's, the #107 guard the save uses
+too); a line deactivated, hidden or deleted with no other chosen is left as before. Tests: `TrackLeftKeepsItsNudgeTests`.
 **A line whose width is not known is asked about** (7 Dec 2026): where `CountedWidth` finds none (the tool profile that
 made the line is not in the data folder), the remainder is still read as a nudge, and the next save keeps it as the
 operator's. A tester copied his fields to a tablet with only the drill's profile: a line left 2 passes of his 8 m boom
