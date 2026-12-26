@@ -91,36 +91,7 @@ function renderLanguage() {
   }
 }
 
-// View All Settings — read-only tree rendered from the config frame the client already has.
-function renderViewSettings() {
-  const box = document.getElementById('vs-tree'); box.innerHTML = '';
-  if (!config) { box.textContent = tr('Loading…'); return; }
-  const groups = { Vehicle: config.vehicle, GPS: config.gps, Roll: config.roll, Tool: config.tool, 'U-Turn': config.uturn, Tram: config.tram, Machine: config.machine, Display: config.display, AutoSteer: config.autosteer };
-  for (const name in groups) {
-    const obj = groups[name]; if (!obj) continue;
-    const sec = document.createElement('div'); sec.className = 'vs-section';
-    const h = document.createElement('div'); h.className = 'vs-group'; h.textContent = name; sec.appendChild(h);
-    // Nested objects and arrays (sections, pins, …) are flattened into path keys
-    // ("sections[0].width"); a list of plain values stays on one row (#112).
-    const addRow = (k, v) => {
-      const r = document.createElement('div'); r.className = 'vs-row';
-      r.innerHTML = '<span class="vs-k"></span><span class="vs-v"></span>';
-      r.querySelector('.vs-k').textContent = k; r.querySelector('.vs-v').textContent = String(v);
-      sec.appendChild(r);
-    };
-    const walk = (prefix, v) => {
-      if (v === null || typeof v !== 'object') { addRow(prefix, v); return; }
-      if (Array.isArray(v)) {
-        if (v.every(x => x === null || typeof x !== 'object')) { addRow(prefix, v.join(', ')); return; }
-        v.forEach((x, i) => walk(prefix + '[' + i + ']', x));
-        return;
-      }
-      for (const k in v) walk(prefix ? prefix + '.' + k : k, v[k]);
-    };
-    walk('', obj);
-    box.appendChild(sec);
-  }
-}
+// View All Settings: js/view-settings.js (fork only: the list, its search and its exports).
 
 // Log Viewer — filter + list (from AppInfo).
 let logFilter = 0;

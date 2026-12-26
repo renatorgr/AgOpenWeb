@@ -421,10 +421,43 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
    zip, then the download), so the official Download, which renderBugReport shows after Create, is not shown. */
 #br-download { display: none !important; }
 .fm-wide { width: 560px; }
-/* View All Settings fills the tablet viewport so every setting shows for a screenshot. */
+/* View All Settings fills the tablet viewport. Fork: a bar (search, the exports), a button per group, then the groups
+   in columns that fill the width and scroll down only. In columns of a fixed height they ran off to the right, and a
+   tablet had to be scrolled both ways (Renato, 26 Dec 2026). js/view-settings.js. */
 .fm-full { width: calc(100 * var(--vw) - 110px); height: calc(100 * var(--vh) - 84px); box-sizing: border-box; }
-.fm-full .vs-tree { max-height: calc(100 * var(--vh) - 150px); columns: 280px; column-gap: 22px; }
+#viewsettings.open { display: flex; flex-direction: column; overflow: hidden; }
+#viewsettings .ln-hdr { margin-bottom: 8px; }
+.vs-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.vs-search { flex: 1 1 220px; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--bg-input); color: var(--text); font: 500 14px system-ui, sans-serif; }
+.vs-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.vs-btn { min-height: 36px; font-weight: 600; white-space: nowrap; }
+.vs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.vs-chip { min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 16px; background: rgba(var(--ov),0.06);
+  color: var(--text-2); cursor: pointer; font: 600 12px system-ui, sans-serif; }
+.vs-chip:hover { background: rgba(var(--ov),0.14); }
+.vs-chip:disabled { opacity: 0.35; cursor: default; }
+.vs-info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 22px; margin-bottom: 6px; }
+.vs-head { color: var(--text-muted); font: 500 12px system-ui, sans-serif; }
+.vs-status { flex: 1; color: var(--text-2); font: 600 12px system-ui, sans-serif; text-align: right; }
+#vs-download { min-height: 30px; padding: 4px 10px; }
+.fm-full .vs-tree { flex: 1 1 auto; min-height: 0; max-height: none; overflow-x: hidden; overflow-y: auto; }
+.vs-cols { columns: 250px; column-gap: 20px; }
 .vs-section { break-inside: avoid; -webkit-column-break-inside: avoid; margin-bottom: 12px; }
+/* Every group's name at the top of its column alike (a margin is kept above the first column's only), and a darker
+   green on the day theme's light panel, where the night's was hard to read. */
+.vs-section > .vs-group { margin-top: 0; }
+:root[data-theme="day"] .vs-group { color: #1f7a33; }
+.vs-none { color: var(--text-muted); font: 500 13px system-ui, sans-serif; padding: 12px 4px; }
+.vs-sw { display: inline-block; width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(var(--ov),0.35);
+  border-radius: 2px; }
+/* The picture saved or copied: day colours, four columns, off the screen while html-to-image draws it. */
+.vs-shot { position: fixed; left: -100000px; top: 0; width: 1500px; padding: 18px 22px; box-sizing: border-box;
+  background: #ffffff; color: #1b1f24; --text: #1b1f24; --text-2: #2c333b; --ov: 0,0,0; }
+.vs-shot-title { font: 700 20px system-ui, sans-serif; }
+.vs-shot-sub { color: #55606c; font: 500 13px system-ui, sans-serif; margin: 2px 0 12px; }
+.vs-shot .vs-cols { columns: 4; }
+.vs-shot .vs-group { color: #1f7a33; }
 .as-dirs { display: flex; flex-direction: column; gap: 6px; }
 .as-dir { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
 .as-dirname { color: var(--text-2); font: 600 12px system-ui, sans-serif; }
@@ -436,9 +469,11 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
 .lang-btn.active { background: #1f6fb2; border-color: #4A90D9; color: #fff; }
 .vs-tree { max-height: 460px; overflow: auto; }
 .vs-group { color: #39FF6A; font: 700 13px system-ui, sans-serif; margin: 10px 0 4px; }
-.vs-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 3px 4px; border-bottom: 1px solid rgba(var(--ov),0.04); }
-.vs-k { color: var(--text-2); font: 500 12px system-ui, sans-serif; }
-.vs-v { color: var(--text); font: 600 12px ui-monospace, monospace; }
+/* Fork: a long value (the section widths, the pins) goes onto more lines beside its name, never past the column. */
+.vs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: 10px; padding: 3px 4px;
+  border-bottom: 1px solid rgba(var(--ov),0.08); }
+.vs-k { color: var(--text-2); font: 500 12px system-ui, sans-serif; overflow-wrap: anywhere; }
+.vs-v { color: var(--text); font: 600 12px ui-monospace, monospace; text-align: right; overflow-wrap: anywhere; max-width: 22ch; }
 .log-filts { display: flex; gap: 4px; margin-bottom: 8px; }
 .log-filt { flex: 1; padding: 6px 4px; border: 1px solid var(--border); border-radius: 6px; background: rgba(var(--ov),0.06);
   color: var(--text-muted); cursor: pointer; font: 600 11px system-ui, sans-serif; }

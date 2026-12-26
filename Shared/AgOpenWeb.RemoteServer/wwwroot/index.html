@@ -2119,9 +2119,20 @@
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Language</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div id="lang-list" class="lang-list"></div>
   </div>
-  <!-- View All Settings (read-only). -->
+  <!-- View All Settings (read-only). Fork only: a box to search, a button per group, the picture and the text saved
+       or the picture copied, as AgOpenGPS's, and the groups in columns that scroll down only (js/view-settings.js). -->
   <div id="viewsettings" class="ln-panel fm-full">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">View All Settings</span><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div class="vs-bar">
+      <input id="vs-search" class="vs-search" type="search" placeholder="Search settings" autocomplete="off" spellcheck="false">
+      <div class="vs-acts">
+        <button class="cfg-act vs-btn" id="vs-copyimg" title="Copy the list as a picture, to paste in a message">Copy Image</button>
+        <button class="cfg-act vs-btn" id="vs-saveimg" title="Save the list as a picture (PNG) in AgOpenWeb's AllSettings folder">Save Image</button>
+        <button class="cfg-act vs-btn" id="vs-savetxt" title="Save the list as text in AgOpenWeb's AllSettings folder">Save Values</button>
+      </div>
+    </div>
+    <div id="vs-chips" class="vs-chips"></div>
+    <div class="vs-info"><span id="vs-head" class="vs-head"></span><span id="vs-status" class="vs-status"></span><button class="cfg-act vs-btn" id="vs-download" hidden>Download</button></div>
     <div id="vs-tree" class="vs-tree"></div>
   </div>
   <!-- Log Viewer. -->
@@ -2903,6 +2914,7 @@
   <script src="/js/network.js"></script>
   <script src="/js/fields.js"></script>
   <script src="/js/app-menu.js"></script>
+  <script src="/js/view-settings.js"></script>
   <script src="/js/exit-box.js"></script>
   <script src="/js/update-check.js"></script>
   <script src="/js/hand-tests.js"></script>

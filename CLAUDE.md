@@ -4425,6 +4425,20 @@ Two example packs (made up, CC BY 4.0) and their generator: `Docs/machine-pictur
 Tests: `MachinePictureInfoTests` (Models), `MachinePictureServiceTests`, `MachinePictureFrameTests` (RemoteServer: the
 recoder, the routes, the frame and `transport.js`, the page in node, the example packs).
 
+## View All Settings
+File / Application Menu › *View All Settings* (fork only; Renato, 26 Dec 2026: the window had to be scrolled both ways,
+and AgOpenGPS's FormAllSettings copies its picture and saves it as a PNG). `js/view-settings.js` lists every setting of
+the Config frame by group (`VS_GROUPS`: a name for each key, its unit and how to show it, in the operator's units; a key
+of the frame with no row is shown under its own name, so nothing is ever left out), in columns as wide as the panel
+allows, one on a narrow screen, never a sideways scroll; a search (name or value) and a button per group. *Copy Image*
+copies a picture of the whole list (`htmlToImage` on an off-screen copy, 1500 px wide, four columns) for a message;
+*Save Image* and *Save Values* write it as `AllSettings_<vehicle>_<tool>_<date>.png` / `.txt` in the data folder's
+`AllSettings/` (`POST /all-settings/save?name=&client=`, the screen in control only; `AllSettingsFiles` in
+`Services/AllSettings`: the name made safe, a PNG checked by its signature, 16 MB at most, never written over, `_2` after
+it), and *Download* gets it back (`GET /all-settings/<file>`, only a name the folder holds). It reads the Config frame and
+sends no command. Official develop has the window as it was. Tests: `AllSettingsFilesTests`, `ViewAllSettingsPageTests`
+(RemoteServer: the routes, the real Config frame read by `transport.js` in node, every key named).
+
 ## Replay a day
 File / Application Menu › Help & Info › *Replay a Day* (`#dayreplay`, `js/day-replay.js`; fork only; Renato, 25 Dec 2026: the
 day of his slope test was replayed with scripts outside the app, and he chose to have it in the app, the plan small at the

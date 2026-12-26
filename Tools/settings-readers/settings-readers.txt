@@ -1504,7 +1504,7 @@ tool.defaultSectionWidth
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   routing  RemoteServerWiring.ApplyConfigSet  (via ConfigurationStore.ApplySectionCount)
   js       defaultSectionWidth: used by no script; shown in index.html
-  js       numSections: overlays.js; shown in config-panels.js, index.html
+  js       numSections: overlays.js, view-settings.js; shown in config-panels.js, index.html
   js       totalWidth: core.js, machine-pictures.js, map-draw.js; shown in config-panels.js
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
@@ -1639,7 +1639,7 @@ tool.length
   page     SceneProjector.BuildConfig -> Length
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       length: alerts.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, day-replay.js, field-builder.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, vt.js, web-cards.js, wizards.js, work-textures.js; shown in cfg-controls.js, index.html
+  js       length: alerts.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, day-replay.js, field-builder.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, view-settings.js, vt.js, web-cards.js, wizards.js, work-textures.js; shown in cfg-controls.js, index.html
   save     ToolProfileJsonService, ToolProfileService
 
 tool.lookAheadOff
@@ -1867,7 +1867,7 @@ tool.numSections
   report   DebugDumpService.BuildConfigSnapshot
   report   DebugDumpService.BuildConfigSnapshot  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
-  js       numSections: overlays.js; shown in config-panels.js, index.html
+  js       numSections: overlays.js, view-settings.js; shown in config-panels.js, index.html
   js       totalWidth: core.js, machine-pictures.js, map-draw.js; shown in config-panels.js
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
 
@@ -2431,7 +2431,7 @@ tool.zones
   app      ModuleCommunicationService.RemoteZones
   page     SceneProjector.BuildConfig -> Zones
   page     SceneProjector.ConfigFingerprint
-  js       zones: overlays.js; shown in config-panels.js, index.html
+  js       zones: overlays.js, view-settings.js; shown in config-panels.js, index.html
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tram.display
@@ -2748,7 +2748,7 @@ uturn.style
   page     SceneProjector.BuildConfig -> Style
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       style: alerts.js, app-menu.js, card-pane.js, control.js, core.js, fields.js, fps-test.js, hand-tests.js, hud-tools.js, map-input.js, network.js, overlays.js, skia-setup.js, spray-tank.js, tracks.js, vt.js, web-cards.js, wizards.js, xte-filter.js; shown in config-panels.js, index.html, settings-panels.js
+  js       style: alerts.js, app-menu.js, card-pane.js, control.js, core.js, fields.js, fps-test.js, hand-tests.js, hud-tools.js, map-input.js, network.js, overlays.js, skia-setup.js, spray-tank.js, tracks.js, view-settings.js, vt.js, web-cards.js, wizards.js, xte-filter.js; shown in config-panels.js, index.html, settings-panels.js
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 uturn.teardrop
@@ -3036,7 +3036,7 @@ vehicle.type
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
-  js       type: day-replay.js, field-builder.js, fields.js, fps-test.js, frame.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, osk.js, tracks.js, treatment.js, vt.js, wizards.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
+  js       type: day-replay.js, field-builder.js, fields.js, fps-test.js, frame.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, osk.js, tracks.js, treatment.js, view-settings.js, vt.js, wizards.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, VehicleProfileJsonService
 
 vehicle.wheelbase
