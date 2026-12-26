@@ -57,9 +57,9 @@ public sealed class HandTestPassGuide
     /// <summary>The most the implement may be turned to the tractor when it is lowered, degrees: some is fine, as round
     /// a tree; more scrapes discs sideways.</summary>
     public const double LowerMaxAngleDeg = 15;
-    /// <summary>The operator is told to lower it once it was that straight for this long, seconds, with the tractor facing
-    /// along the pass (<see cref="StraightDeg"/>): after a U-turn it swings through straight to the other side first.</summary>
-    public const double StraightS = 1.5;
+    /// <summary>... and it must have been coming straighter for this long, seconds, with the tractor facing along the pass
+    /// (<see cref="StraightDeg"/>): after a U-turn it swings through straight to the other side first.</summary>
+    public const double ComingStraightS = 0.6;
     /// <summary>The tractor's own heading off the pass that is still along it, degrees.</summary>
     public const double StraightDeg = 8;
     /// <summary>Once told to lower it, only an implement turned more than this is waited for again, degrees.</summary>
@@ -80,7 +80,7 @@ public sealed class HandTestPassGuide
     private string _toldWarn = "";
     private readonly HashSet<string> _kinds = new();
     private bool? _work, _workNext;             // the implement in work now, and what the switch says while it is held
-    private double _workFor, _workFrom, _changedAt, _loweredAt, _rtkFor, _straightFor;
+    private double _workFor, _workFrom, _changedAt, _loweredAt, _rtkFor, _straightFor, _turnedWas = double.NaN;
 
     /// <param name="pass">The pass.</param>
     /// <param name="implement">What the implement is called ("the drill").</param>
@@ -126,7 +126,9 @@ public sealed class HandTestPassGuide
         }
 
         double turned = Math.Abs(Turn(f.ImplementAngleDeg));
-        _straightFor = turned <= LowerMaxAngleDeg && off <= StraightDeg ? _straightFor + dt : 0;
+        // Half a degree more at a look is the heading's own noise.
+        _straightFor = off <= StraightDeg && turned <= _turnedWas + 0.5 ? _straightFor + dt : 0;
+        _turnedWas = turned;
 
         if (along < _pass.To) Look(f, along, on, dt);
         else
@@ -192,7 +194,7 @@ public sealed class HandTestPassGuide
         if (turned > (_toldLower ? LowerStopAngleDeg : LowerMaxAngleDeg) && left > lead)
             return new(HandTestCue.Do, string.Create(CultureInfo.InvariantCulture,
                 $"Wait: {_implement} is still turned {turned:0}°. Lower it when it is straighter, in {Metres(left)} at the most"));
-        if (!_toldLower && _straightFor < StraightS && left > lead)
+        if (!_toldLower && _straightFor < ComingStraightS && left > lead)
             return new(HandTestCue.Do, $"Get ready to lower {_implement}, in {Metres(left)} at the most");
         string text = left > 0 ? $"LOWER {_implement} now, in {Metres(left)} at the most" : $"LOWER {_implement} now";
         if (_toldLower) return new(HandTestCue.Do, text);
@@ -277,6 +279,7 @@ public sealed class HandTestPassGuide
         _started = _verdict = _lowered = _toldLower = Finished = false;
         _toldWarn = "";
         _rtkFor = _straightFor = 0;
+        _turnedWas = double.NaN;
     }
 
     private string At(double along) => $"{Metres(Math.Max(0, along - _pass.From))} into the measured part";

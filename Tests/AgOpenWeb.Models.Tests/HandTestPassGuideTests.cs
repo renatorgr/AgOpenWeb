@@ -50,7 +50,7 @@ public class HandTestPassGuideTests
             Assert.That(d.Guide.LoweredAt, Is.EqualTo(10).Within(0.5));
             Assert.That(d.Told, Is.EqualTo(new[]
             {
-                "Lower at 5: Lower the drill now", "Good at 120: ✓ Pass 2L is good. Lift the drill now",
+                "Lower at 3: Lower the drill now", "Good at 120: ✓ Pass 2L is good. Lift the drill now",
             }));
         });
     }
@@ -84,14 +84,14 @@ public class HandTestPassGuideTests
     {
         var d = new Drive(Pass()).Go(2, 8, n => At(n, false, angle: -24));
         Assert.That(d.Line.Text, Is.EqualTo("Wait: the drill is still turned 24°. Lower it when it is straighter, in 14 m at the most"));
-        d.Go(8, 9, n => At(n, false, angle: -14));
-        Assert.That(d.Line.Text, Does.StartWith("Get ready to lower the drill, in 13 m"));
-        // It swings through straight to the other side: not told yet.
-        d.Go(9, 10, n => At(n, false, angle: 17));
-        Assert.That(d.Line.Text, Does.StartWith("Wait: the drill is still turned 17°"));
+        // The end of the U-turn: it swings through straight to the other side, growing, and is not told yet.
+        d.Go(8, 9, n => At(n, false, angle: 24 - 16 * (n - 8), heading: 12));
+        d.Go(9, 11, n => At(n, false, angle: 8 + 5 * (n - 9)));
+        Assert.That(d.Line.Text, Does.StartWith("Wait: the drill is still turned 1"));
         Assert.That(d.Told, Is.Empty);
-        d.Go(10, 14, n => At(n, false, angle: 12));
-        Assert.That(d.Line.Text, Does.StartWith("LOWER the drill now, in 8 m"));
+        // Coming straighter: told as it is within 15 degrees.
+        d.Go(11, 14, n => At(n, false, angle: 19 - 4 * (n - 11)));
+        Assert.That(d.Told, Is.EqualTo(new[] { "Lower at 12: Lower the drill now" }));
         // Told: a little more does not take it back.
         d.Go(14, 15, n => At(n, false, angle: 17));
         Assert.That(d.Line.Text, Does.StartWith("LOWER the drill now"));
@@ -163,7 +163,7 @@ public class HandTestPassGuideTests
         var d = new Drive(pass).Go(2, 60, n => At(n, n > 10, turnLeft: n < 20 ? null : true));
         Assert.That(d.Told, Is.EqualTo(new[]
         {
-            "Lower at 5: Lower the drill now", "Warn at 20: The next U-turn must go RIGHT: tap its arrow, at the top right of the map",
+            "Lower at 3: Lower the drill now", "Warn at 20: The next U-turn must go RIGHT: tap its arrow, at the top right of the map",
         }));
         d.Go(60, 150, n => At(n, n < 124, turnLeft: false));
         Assert.That(d.Guide.Counts, Is.True, d.Guide.Why);
