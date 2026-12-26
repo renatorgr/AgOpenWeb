@@ -177,7 +177,7 @@ for (const t of vcTyres) {
 }
 // Zero Now captures the current roll as the offset, like AgOpenGPS Zero Roll and
 // Tools › Roll Correction; it used to clear the offset (that's Remove Offset, #111).
-document.getElementById('vc-rollzero').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); transport.send('roll.zeroCalibrate'); });
+document.getElementById('vc-rollzero').addEventListener('click', e => askRollZero(e));   // asked first, as Roll Correction's
 // Populate every control from the config frame. force (on open) fills all; otherwise
 // skip the focused number input so we don't clobber what the user is typing.
 function populateVehicleCfg(force) {

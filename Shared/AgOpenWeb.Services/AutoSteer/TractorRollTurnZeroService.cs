@@ -144,6 +144,7 @@ public sealed class TractorRollTurnZeroService
     private long _cardUntilMs;                // the card is taken as open until then: written by the host loop under the gate (OnFix reads it)
     private bool _cardWatches;                // host loop: the card was open at the last look
     private int _tellPosted;                  // 1 while a post to tell what waits has not run
+    private long _movedMs = long.MinValue / 2;    // when the tractor's last fix that was not standing still was heard
     private readonly object _rollsGate = new();   // the last fixes' rolls as sent: the receive thread adds, the host loop reads
     private readonly long[] _rollsStretch = new long[LevelRollStretches];   // the stretch each place holds (its start / StretchMs)
     private readonly double[] _rollsSum = new double[LevelRollStretches];   // the rolls as sent measured in it, added up
@@ -421,7 +422,8 @@ public sealed class TractorRollTurnZeroService
     /// roll the screen shows (official's), so a double tap, a command sent again, a roll the screen read with the zero or
     /// <i>Invert roll</i> before a change, or a fix calibrated with the settings before it all give the same zero, never one
     /// added twice; and a press with no roll heard in the last second (the GPS or the IMU silent, none yet) is refused
-    /// (Sourcery on fork #674). A zero by turning round found by its last fix and not yet told is told first (the
+    /// (Sourcery on fork #674), as is one with the tractor moving in it (<see cref="MovingNow"/>; the page asks first too:
+    /// the implement's zero was changed at a touch in a U-turn, 26 Dec 2026). A zero by turning round found by its last fix and not yet told is told first (the
     /// operator's last word), and one under way is not put over (its end would put its own zero over this one): nothing is
     /// changed then, as the steer wizard's Zero Roll waits; its calibration record is kept (every value a calibration
     /// measures); and it says when the zero was not saved (a newer build's vehicle profile, a save that failed). What the
@@ -438,6 +440,12 @@ public sealed class TractorRollTurnZeroService
         // refusal or a stop told first keeps none, and the zero asked for is set after it (Sourcery on fork #674: it was
         // dropped then, with nothing said)
         if (kept) return null;
+        // the roll of a tractor on its way is no level ground: its last second is what the zero is taken from
+        if (NowMs() - Interlocked.Read(ref _movedMs) < LevelRollWindowMs)
+        {
+            _logger.LogInformation("[Roll zero] Zero Now not taken: the tractor moved in the last {Ms} ms", LevelRollWindowMs);
+            return MovingNow;
+        }
         if (!TryLevelRoll(out double sent, out int readings))
         {
             _logger.LogInformation("[Roll zero] Zero Now not taken: no roll heard from the GPS or the IMU in the last {Ms} ms",
@@ -449,6 +457,9 @@ public sealed class TractorRollTurnZeroService
         return say;
     }
 
+    /// <summary>What Zero Roll and Zero Now say with the tractor moving (or stopped less than
+    /// <see cref="LevelRollWindowMs"/> ago).</summary>
+    public const string MovingNow = "Stop the tractor first: the roll zero is only set standing still on level ground. It is not changed.";
     /// <summary>What Zero Roll and Zero Now say when no roll was heard in the last second.</summary>
     public const string NoRollHeard = "No roll heard from the GPS or the IMU in the last second: the roll zero is not changed.";
 
@@ -574,6 +585,8 @@ public sealed class TractorRollTurnZeroService
     private void OnGpsData(object? sender, GpsData data)
     {
         long now = NowMs();
+        // a speed that is no number is not standing still (RollTurnZero.IsStill)
+        if (!RollTurnZero.IsStill(FixOf(data, 0))) Interlocked.Exchange(ref _movedMs, now);
         KeepRollSent(data, now);
         TrackDrive(data, now);
         if (_watching) OnFix(data, now);

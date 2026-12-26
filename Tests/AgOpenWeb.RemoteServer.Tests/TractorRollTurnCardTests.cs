@@ -158,6 +158,34 @@ public class TractorRollTurnCardTests
     }
 
     [Test]
+    public void Zero_Roll_and_Zero_Now_ask_first_and_are_never_taken_by_a_finger_that_scrolls()
+    {
+        // the implement's own button took the roll of a U-turn as level at a touch in a slope test (26 Dec 2026)
+        string Page(string file) => File.ReadAllText(Path.Combine(WwwRoot(), "js", file)).Replace("\r\n", "\n");
+        string nav = Page("left-nav.js"), panels = Page("settings-panels.js");
+        string Line(string js, string id) => js.Split('\n').Single(l => l.StartsWith($"document.getElementById('{id}').addEventListener("));
+        string run = Node("""
+            const out = s => process.stdout.write(s), listeners = {}, sent = [];
+            const document = { getElementById: id => ({ addEventListener: (kind, f) => (listeners[id] = { kind, f }) }) };
+            const transport = { send: c => sent.push(c) }, cfgGet = key => key === 'roll.rollZero' ? -2.124 : undefined;
+            const tr = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+            let tick = { roll: 5.31 }, asked = '', yes = null;
+            const showConfirm = (title, text, ok) => { asked = title + ' ' + text; yes = ok; };
+
+            """ + Slice(nav, "function askRollZero(", "\n}\n") + Line(nav, "rc-zero") + "\n" + Line(panels, "vc-rollzero") + """
+
+            for (const id of ['rc-zero', 'vc-rollzero']) {
+              listeners[id].f({ stopPropagation() {} });
+              out(id + ' ' + listeners[id].kind + ': ' + asked + ' / ' + (sent.join() || 'nothing'));
+              yes(); out(' / ' + sent.join() + '\n'); sent.length = 0;
+            }
+            """);
+        const string asks = "Zero the tractor's roll? Only with the tractor standing still on level ground: the roll it reads now "
+            + "becomes level. The zero goes from -2.12° to about 3.2°. / nothing / roll.zeroCalibrate";
+        Assert.That(run, Is.EqualTo($"rc-zero click: {asks}\nvc-rollzero click: {asks}\n"));
+    }
+
+    [Test]
     public void While_open_it_tells_the_host_about_every_second_and_once_when_it_closes()
     {
         string run = RunCard("""
