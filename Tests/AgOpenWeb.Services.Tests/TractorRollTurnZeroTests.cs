@@ -869,6 +869,7 @@ public class TractorRollTurnZeroTests
             // the tractor moved: the first way refused on the receive thread, not told yet
             _gps.GpsDataUpdated += Raise.Event<EventHandler<GpsData>>(_gps, Fix(0, 0, 95, Ground + Mount, speedMps: 1));
             Assert.That(held.Waiting, Is.GreaterThan(0), "the refusal found, not told yet");
+            Rolls(Ground + Mount);   // stopped again for the second a zero needs (MovedLately)
             // the level: the rolls the last second's fixes carried as sent, standing where the run was refused
             if (card) Assert.That(_service.ZeroNow(), Is.Null, "set and saved: nothing more said, as before");
             else
@@ -1204,6 +1205,20 @@ public class TractorRollTurnZeroTests
         Assert.That(_step.RollZero, Is.EqualTo(1.2).Within(1e-9));
         Press("ZeroRoll");
         Assert.That(_step.RollZero, Is.EqualTo(7.2).Within(1e-9), "taken on the second press");
+    }
+
+    [Test]
+    public void Zero_Roll_in_the_steer_wizard_takes_no_roll_from_a_tractor_on_its_way()
+    {
+        Rolls(1.2);
+        _now += 100;
+        _gps.GpsDataUpdated += Raise.Event<EventHandler<GpsData>>(_gps, Fix(0, 0, 95, -3.8, speedMps: 1.9));
+        Press("ZeroRoll");
+        Assert.That(_step.TestResult, Is.EqualTo(TractorRollTurnZeroService.MovingNow));
+        Assert.That(_store.Ahrs.RollZero, Is.EqualTo(-0.4), "not changed");
+        Rolls(1.2);   // standing for the second the zero is taken from
+        Press("ZeroRoll");
+        Assert.That(_step.RollZero, Is.EqualTo(1.2).Within(1e-9));
     }
 
     [Test]

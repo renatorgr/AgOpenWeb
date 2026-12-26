@@ -70,6 +70,13 @@ document.getElementById('wz-next').addEventListener('pointerdown', e => {
   if (wizard && wizard.isLast) { transport.send('wizard.finish'); wzClose(false); }
   else transport.send('wizard.next');
 });
+// The zeros are asked first, on a click, as on their own cards: a finger that scrolls the step never takes one.
+const WZ_ASKED = { ZeroRoll: (e, send) => askRollZero(e, send), ZeroWas: (e, send) => askZeroWas(e, send) };
+wzContent.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'), ask = el && WZ_ASKED[el.dataset.act]; if (!ask || !iHoldControl) return;
+  const cmd = 'wizard.action|' + el.dataset.act;
+  ask(e, () => rnSend(cmd));
+});
 // Delegated content events: data-cfg="key:val" (config.set), data-hw="n" (hardware
 // level), data-act="Cmd" (gated wizard.action), data-wzset="Property:val" (gated
 // wizard.set on the step), data-tgl="key" (toggle), data-cfgnum (number input) on change.
@@ -79,6 +86,7 @@ wzContent.addEventListener('pointerdown', e => {
   if (el.dataset.cfg) { const i = el.dataset.cfg.indexOf(':'); cfgSend(el.dataset.cfg.slice(0, i), el.dataset.cfg.slice(i + 1)); }
   else if (el.dataset.hw != null) transport.send('wizard.hw|' + el.dataset.hw);
   else if (el.dataset.act) {
+    if (WZ_ASKED[el.dataset.act]) return;   // on its click, below
     // A button that appeared a moment ago where another was (Stop, then Continue or Use these
     // values) gets the tap meant for the old one: not taken. Stop is always taken.
     if (el.dataset.stage && el.dataset.act !== 'StopTest' && performance.now() - _wzStageAt < 700) return;

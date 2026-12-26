@@ -441,7 +441,7 @@ public sealed class TractorRollTurnZeroService
         // dropped then, with nothing said)
         if (kept) return null;
         // the roll of a tractor on its way is no level ground: its last second is what the zero is taken from
-        if (NowMs() - Interlocked.Read(ref _movedMs) < LevelRollWindowMs)
+        if (MovedLately)
         {
             _logger.LogInformation("[Roll zero] Zero Now not taken: the tractor moved in the last {Ms} ms", LevelRollWindowMs);
             return MovingNow;
@@ -456,6 +456,10 @@ public sealed class TractorRollTurnZeroService
         ZeroNowSet?.Invoke(_store.Ahrs.RollZero);
         return say;
     }
+
+    /// <summary>A fix not standing still was heard in the last <see cref="LevelRollWindowMs"/>: the roll of a tractor on its
+    /// way is not its level, so Zero Roll and Zero Now, the steer wizard's too, take none (<see cref="MovingNow"/>).</summary>
+    public bool MovedLately => NowMs() - Interlocked.Read(ref _movedMs) < LevelRollWindowMs;
 
     /// <summary>What Zero Roll and Zero Now say with the tractor moving (or stopped less than
     /// <see cref="LevelRollWindowMs"/> ago).</summary>

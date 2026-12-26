@@ -442,8 +442,17 @@ document.getElementById('bp-antennatool').addEventListener('pointerdown', e => {
 document.getElementById('bp-stop').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.stop'); transport.send('boundary.refresh'); lnOpen('boundarymenu', 'ln-fieldtools', renderBoundaryMenu); });
 document.getElementById('bp-record').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.toggleRecording'); });
 // Offset Fix D-pad (argless commands).
-for (const b of document.querySelectorAll('#offsetfix .of-btn'))
+for (const b of document.querySelectorAll('#offsetfix .of-btn[data-cmd]'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); transport.send(b.dataset.cmd); });
+// The 0 sits between N, S, E and W: a finger that misses one of them would lose the offset found. Asked first, on a click.
+document.getElementById('of-z').addEventListener('click', e => {
+  e.stopPropagation();
+  const move = moveInWords((statusBar && statusBar.driftEasting) || 0, (statusBar && statusBar.driftNorthing) || 0);
+  if (!move) { transport.send('offset.zero'); return; }   // less than half a centimetre: nothing to lose
+  showConfirm(tr('Set the GPS offset to 0?'),
+    tr('The offset now is {move}. At 0 the tractor goes back by that on the map.', { move }),
+    () => transport.send('offset.zero'));
+});
 // Manual Easting/Northing entry → absolute set (offset.set|E,N).
 function sendOffsetSet() {
   const ns = readUnitInput(document.getElementById('of-ns-in'));

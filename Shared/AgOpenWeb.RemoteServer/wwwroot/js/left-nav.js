@@ -141,15 +141,16 @@ document.getElementById('rc-invert').addEventListener('pointerdown', e => {
 // Zero Roll, and Vehicle › Roll's Zero Now: asked first, with both zeros, on a click. At a touch, a finger that scrolled the
 // list, or a slip in a U-turn, took the roll of that moment as level and said nothing: the implement's own button did, in a
 // slope test (26 Dec 2026). The host refuses it moving.
-function askRollZero(e) {
+// `send` is the steer wizard's own command.
+function askRollZero(e, send) {
   e.stopPropagation();
   const was = Number(cfgGet('roll.rollZero')) || 0, now = tick && Number.isFinite(tick.roll) ? tick.roll : 0;
   showConfirm(tr('Zero the tractor\'s roll?'),
     tr('Only with the tractor standing still on level ground: the roll it reads now becomes level. The zero goes from {was}° to about {v}°.',
       { was: was.toFixed(2), v: (was + now).toFixed(1) }),
-    () => transport.send('roll.zeroCalibrate'));
+    send || (() => transport.send('roll.zeroCalibrate')));
 }
-document.getElementById('rc-zero').addEventListener('click', askRollZero);
+document.getElementById('rc-zero').addEventListener('click', e => askRollZero(e));
 for (const b of document.querySelectorAll('.tl-chartbtn'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); toggleChart(b.dataset.chart); });
 for (const b of document.querySelectorAll('.chart-x'))
