@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using AgOpenWeb.Models;
@@ -1135,6 +1134,6 @@ public sealed class HandTestService
     // A note or a step's words on one log line (InMemoryLogger writes a line break as \n anyway; this keeps them short).
     private static string OneLine(string s) => s.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ').Trim();
 
-    private static readonly string Build =
-        typeof(HandTestService).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
+    // The app's build ("26.8.1+<commit>"), the head's, as the bug report's Build Info: this library's own is 1.0.0.
+    private static readonly string Build = AppBuild.ForReport().Build;
 }

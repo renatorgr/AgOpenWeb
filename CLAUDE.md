@@ -2550,10 +2550,19 @@ scenario harnesses open more pages an hour than GitHub answers).
 
 **About's version on Android and iOS** (19 Dec 2026; Renato's tablet: "Version" with nothing after it): About read the
 version from the process's entry assembly, which an Android app does not have (no managed `Main`), and the Android and iOS
-heads' assemblies were 1.0.0. `AppBuild` (`Shared/AgOpenWeb.RemoteServer`, from `SceneProjector.BuildAppInfo`) takes the
-entry assembly, or with none the loaded head by its name (`HeadNames`), and cuts a commit written whole (the 40 characters
+heads' assemblies were 1.0.0. `AppBuild` (`Shared/AgOpenWeb.Services`, from `SceneProjector.BuildAppInfo`) takes the
+entry assembly when it is a head, else the loaded head by its name (`HeadNames`), and cuts a commit written whole (the 40 characters
 the .NET build adds) to 7; the two heads' csprojs give the assembly the app's version (`<Version>$(ApplicationDisplayVersion)</Version>`,
 in a group of its own). Official develop the same. Tests: `AppBuildTests`.
+**The bug report's version** (26 Dec 2026; Renato: the issue a report opens did not give the app's real version): the
+report's `system_info.txt` read its own library's assembly, 1.0.0 in every build, so every report and the issue it opened
+said `App Version: 1.0.0.0` and `Build Info: 1.0.0+<commit>` (the commit was right, the version was not). `DebugDumpService`,
+the report sent (`BugReportOutbox`'s `version`) and the hand tests' build (`HandTestService`) now take the head's, as About
+does (`AppBuild.ForReport`: `App Version: 26.8.1`, `Build Info: 26.8.1+<commit>`, the commit as the head carries it: git's
+short one on the desktop, with `-dirty` for a build with local changes, which the report service turns away as not a published
+build; the whole one on Android and iOS). With no head loaded (a test, a harness rig) the version is `unknown` and the build
+the library's, whose commit is still the build's. An entry assembly that is no head (a test runner) is not the app (About
+too). Official develop the same. Tests: `BugReportAppVersionTests`, `AppBuildTests`.
 
 **The Android app is an app of its own** (17 Dec 2026): `ApplicationId` `com.agopenweb.android.fork` and `ApplicationTitle`
 `AgOpenWeb (fork)`, in a `PropertyGroup` of their own after the official one in `AgOpenWeb.Android.csproj` (MSBuild takes
