@@ -2202,6 +2202,12 @@ near the tractor, the branch walked is a piece clearly more along the tractor's 
 (`ObstacleAlongLine`: the nearest piece, on the other branch, was walked, and an obstacle on the tractor's way missed).
 After its nineteenth review: backing up, the look laps keep (this method's own) is not made either, as the planner's
 (it looks along the way the tractor faces: on a lap a tractor backing away from an obstacle in front of it was stopped).
+On the fix one of the planner's turns ends on, its look has no place to look from and the look of the method before it is
+made for that fix; since 26 Dec 2026 only where the planner has no turn (`leftToThePlanner`): with its next turn laid out
+on that fix, or still asked for, the next fix has the planner's look and its wait. Coming out of a way round inside the turn
+line of a hard obstacle beside the pass, still at an angle and pointing at it, the old look said "ahead and no U-turn
+before it" of a turn just laid out, and AutoSteer went off between two trees (a farm job on the mini, 79.9 to 29.0 %).
+Official develop has no such guard.
 Tests:
 `PlannedGuardsTests` (a soft obstacle with no turn, one the planner turns at, U-turns off; engaged facing the fence with no
 turn, while the planner still asks, where it has a turn, a planner that never answers, U-turns switched off while it asks; a
@@ -2217,7 +2223,8 @@ facing the fence and in the headland band with the line joined again at every fi
 track width under 0; a line or an obstacle with a point that is no number, a manual turn refused on a pass with no stretch;
 a point that is no number behind the tractor or past the reach, a receiver's noise with a speed read over 0.1 m/s, a turn
 laid out at every other fix; a pass that ends on a point of the walk or between two, looked at no further than the reach;
-speeds that change within each half metre, a line with its points at one place or its end repeated; a question asked or
+speeds that change within each half metre, a line with its points at one place or its end repeated;
+a way round that ends beside a hard obstacle, the next one laid out, still asked for, or none; a question asked or
 a turn laid out part way through a half metre, a line that crosses itself at the tractor),
 `PointInPolygonTests` (`An_outline_with_a_corner_that_is_no_number_...`),
 `ClosedLapGoAroundTests` (`With_the_search_planner_making_the_turns_...`, `On_a_lap_backing_away_...`).
