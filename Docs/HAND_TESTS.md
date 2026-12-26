@@ -156,7 +156,8 @@ window, shown also when the window is folded, says **what to do next**:
   is 9 m to your left*).
 - **On the pass**: AutoSteer off, no RTK fixed (the tractor, or the implement with Implement GPS on), *Keep the implement
   UP. Lower it in 20 m*, *Wait: the implement is still turned 24°* (more than 15° to the tractor: lowered then, the discs
-  are dragged sideways), *LOWER the implement now, in 12 m at the most*, *✓ The implement is down. Lift it in 45 m*, and
+  are dragged sideways; it is told to lower once it was straight for 1.5 seconds, as after a U-turn it swings to the other
+  side first), *LOWER the implement now, in 12 m at the most*, *✓ The implement is down. Lift it in 45 m*, and
   the U-turn planned to the wrong side while there is time to swap it (*The next U-turn must go RIGHT: tap its arrow*).
 - **At its end**: *✓ Pass 1L is good. LIFT the implement now*, or *✗ Pass 1L does not count*, and why.
 

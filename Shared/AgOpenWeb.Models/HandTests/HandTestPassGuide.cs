@@ -57,6 +57,13 @@ public sealed class HandTestPassGuide
     /// <summary>The most the implement may be turned to the tractor when it is lowered, degrees: some is fine, as round
     /// a tree; more scrapes discs sideways.</summary>
     public const double LowerMaxAngleDeg = 15;
+    /// <summary>The operator is told to lower it once it was that straight for this long, seconds, with the tractor facing
+    /// along the pass (<see cref="StraightDeg"/>): after a U-turn it swings through straight to the other side first.</summary>
+    public const double StraightS = 1.5;
+    /// <summary>The tractor's own heading off the pass that is still along it, degrees.</summary>
+    public const double StraightDeg = 8;
+    /// <summary>Once told to lower it, only an implement turned more than this is waited for again, degrees.</summary>
+    public const double LowerStopAngleDeg = 20;
     /// <summary>The work switch must say the other thing for this long to count: a sensor drops out for a moment.</summary>
     public const double WorkHoldS = 0.8;
     /// <summary>The operator is told this long before the place, for the lever and the hydraulics.</summary>
@@ -73,7 +80,7 @@ public sealed class HandTestPassGuide
     private string _toldWarn = "";
     private readonly HashSet<string> _kinds = new();
     private bool? _work, _workNext;             // the implement in work now, and what the switch says while it is held
-    private double _workFor, _workFrom, _changedAt, _loweredAt, _rtkFor;
+    private double _workFor, _workFrom, _changedAt, _loweredAt, _rtkFor, _straightFor;
 
     /// <param name="pass">The pass.</param>
     /// <param name="implement">What the implement is called ("the drill").</param>
@@ -118,6 +125,9 @@ public sealed class HandTestPassGuide
             _started = true;
         }
 
+        double turned = Math.Abs(Turn(f.ImplementAngleDeg));
+        _straightFor = turned <= LowerMaxAngleDeg && off <= StraightDeg ? _straightFor + dt : 0;
+
         if (along < _pass.To) Look(f, along, on, dt);
         else
         {
@@ -130,7 +140,7 @@ public sealed class HandTestPassGuide
         if (f.ToFix.Length > 0) return Warned($"Pass {_pass.Name}: {f.ToFix}");
         if (!f.AutoSteer) return Warned("Turn AutoSteer on");
         if (f.Rtk.Length > 0) return Warned($"No RTK fixed on {f.Rtk}: stop and wait for it");
-        var line = Implement(f, along, lead);
+        var line = Implement(turned, along, lead);
         // The wrong side takes the tractor to another pass: said while there is time to swap it, but never in the place of
         // what is to be done with the implement now.
         if (line.Cue == HandTestCue.Info && _pass.NextTurnLeft is { } side && f.TurnLeft is { } planned && planned != side)
@@ -162,7 +172,7 @@ public sealed class HandTestPassGuide
     }
 
     // On the pass, up to the end of its measured part: lower, keep down, get ready to lift.
-    private HandTestGuideLine Implement(in HandTestPassFix f, double along, double lead)
+    private HandTestGuideLine Implement(double turned, double along, double lead)
     {
         double toLower = _pass.LowerFrom - along;
         if (_work is null)
@@ -178,11 +188,12 @@ public sealed class HandTestPassGuide
         }
         if (toLower > lead)
             return new(toLower < 15 ? HandTestCue.Do : HandTestCue.Info, $"Keep {_implement} UP. Lower it in {Metres(toLower)}");
-        double turned = Math.Abs(Turn(f.ImplementAngleDeg));
         double left = _pass.LowerBy - along;
-        if (turned > LowerMaxAngleDeg && left > lead)
+        if (turned > (_toldLower ? LowerStopAngleDeg : LowerMaxAngleDeg) && left > lead)
             return new(HandTestCue.Do, string.Create(CultureInfo.InvariantCulture,
                 $"Wait: {_implement} is still turned {turned:0}°. Lower it when it is straighter, in {Metres(left)} at the most"));
+        if (!_toldLower && _straightFor < StraightS && left > lead)
+            return new(HandTestCue.Do, $"Get ready to lower {_implement}, in {Metres(left)} at the most");
         string text = left > 0 ? $"LOWER {_implement} now, in {Metres(left)} at the most" : $"LOWER {_implement} now";
         if (_toldLower) return new(HandTestCue.Do, text);
         _toldLower = true;
@@ -265,7 +276,7 @@ public sealed class HandTestPassGuide
         _kinds.Clear();
         _started = _verdict = _lowered = _toldLower = Finished = false;
         _toldWarn = "";
-        _rtkFor = 0;
+        _rtkFor = _straightFor = 0;
     }
 
     private string At(double along) => $"{Metres(Math.Max(0, along - _pass.From))} into the measured part";

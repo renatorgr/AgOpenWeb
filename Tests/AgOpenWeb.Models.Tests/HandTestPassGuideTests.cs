@@ -50,7 +50,7 @@ public class HandTestPassGuideTests
             Assert.That(d.Guide.LoweredAt, Is.EqualTo(10).Within(0.5));
             Assert.That(d.Told, Is.EqualTo(new[]
             {
-                "Lower at 3: Lower the drill now", "Good at 120: ✓ Pass 2L is good. Lift the drill now",
+                "Lower at 5: Lower the drill now", "Good at 120: ✓ Pass 2L is good. Lift the drill now",
             }));
         });
     }
@@ -85,7 +85,19 @@ public class HandTestPassGuideTests
         var d = new Drive(Pass()).Go(2, 8, n => At(n, false, angle: -24));
         Assert.That(d.Line.Text, Is.EqualTo("Wait: the drill is still turned 24°. Lower it when it is straighter, in 14 m at the most"));
         d.Go(8, 9, n => At(n, false, angle: -14));
-        Assert.That(d.Line.Text, Does.StartWith("LOWER the drill now, in 13 m"));
+        Assert.That(d.Line.Text, Does.StartWith("Get ready to lower the drill, in 13 m"));
+        // It swings through straight to the other side: not told yet.
+        d.Go(9, 10, n => At(n, false, angle: 17));
+        Assert.That(d.Line.Text, Does.StartWith("Wait: the drill is still turned 17°"));
+        Assert.That(d.Told, Is.Empty);
+        d.Go(10, 14, n => At(n, false, angle: 12));
+        Assert.That(d.Line.Text, Does.StartWith("LOWER the drill now, in 8 m"));
+        // Told: a little more does not take it back.
+        d.Go(14, 15, n => At(n, false, angle: 17));
+        Assert.That(d.Line.Text, Does.StartWith("LOWER the drill now"));
+        Assert.That(d.Told, Has.Count.EqualTo(1));
+        // Not straight by the last place it may go down: told all the same.
+        Assert.That(new Drive(Pass()).Go(2, 21, n => At(n, false, angle: 24)).Told, Is.EqualTo(new[] { "Lower at 20: Lower the drill now" }));
     }
 
     [Test]
@@ -151,7 +163,7 @@ public class HandTestPassGuideTests
         var d = new Drive(pass).Go(2, 60, n => At(n, n > 10, turnLeft: n < 20 ? null : true));
         Assert.That(d.Told, Is.EqualTo(new[]
         {
-            "Lower at 3: Lower the drill now", "Warn at 20: The next U-turn must go RIGHT: tap its arrow, at the top right of the map",
+            "Lower at 5: Lower the drill now", "Warn at 20: The next U-turn must go RIGHT: tap its arrow, at the top right of the map",
         }));
         d.Go(60, 150, n => At(n, n < 124, turnLeft: false));
         Assert.That(d.Guide.Counts, Is.True, d.Guide.Why);
