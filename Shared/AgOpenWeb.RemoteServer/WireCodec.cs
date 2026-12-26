@@ -1333,6 +1333,7 @@ public static class WireCodec
         // (0 none, 1 painted, 2 erased) and its ground in m².
         w.Write(s.HandEdit?.Kind ?? (byte)0);
         w.Write((float)(s.HandEdit?.AreaSqM ?? 0));
+        w.Write((byte)(s.SimRealWheels ? 1 : 0)); // the simulated tractor steered by the real wheels (fork only; the tail's last)
         return ms.ToArray();
     }
 

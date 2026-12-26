@@ -487,6 +487,9 @@ window.RemoteTransport = {
           // 1 an area marked as painted, 2 an area's painting erased) and its ground (m²); none from a host from before it.
           let handEdit = { kind: 0, areaSqM: 0 };
           if (o + 5 <= dv.byteLength) handEdit = { kind: u8(), areaSqM: f32() };
+          // The simulated tractor steered by the real wheels, the sim bar's Wheel (fork only; the frame's tail, last).
+          let simRealWheels = false;
+          if (o < dv.byteLength) simRealWheels = !!u8();
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -501,7 +504,7 @@ window.RemoteTransport = {
             gpsLost, isobus, fieldData, sendCorrectedPosition, scanReplySubnet, ntripSession, simDrivesSteering, sprayer,
             lineTune, onTwoLinks, secondLinks, dataQuality, implementGps,
             controlLoopHz, controlLoopTargetHz, controlLoopWorstMs, controlLoopStalled, installerLock,
-            baseDistanceM, baseIsVirtual, baseByRadio, handEdit,
+            baseDistanceM, baseIsVirtual, baseByRadio, handEdit, simRealWheels,
           });
           break;
         }

@@ -64,6 +64,13 @@ namespace AgOpenWeb.Services.Interfaces
         double WheelsDeg => SteerAngleAverage;
 
         /// <summary>
+        /// A real steering's wheels in place of the simulated ones (fork only, <c>RealWheelsService</c>): asked at each step
+        /// for their angle now (degrees, + right), which is held to the tractor's lock and put on at once, whatever angle the
+        /// step is given. Null: the simulator's own. Set and asked on the thread that steps the simulator.
+        /// </summary>
+        Func<double>? RealWheels { get => null; set { } }
+
+        /// <summary>
         /// Whether accelerating forward
         /// </summary>
         bool IsAcceleratingForward { get; set; }

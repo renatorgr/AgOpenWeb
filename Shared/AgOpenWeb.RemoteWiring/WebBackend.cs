@@ -162,6 +162,8 @@ public sealed class WebBackend
             sprayTank.Notice += vm.ReportFailure;
             sprayTank.Start();
         }
+        if (sp.GetService<Services.Simulation.RealWheelsService>() is { } realWheels)
+            realWheels.Notice += vm.ReportFailure; // the simulator steered by the real wheels, ended by itself (fork only)
         if (sp.GetService<Services.Headland.PerImplementService>() is { } perImplement)
         {   // each implement's own headland, skip and line in a field (fork only): told as a toast, asked in the view
             // model's dialog, read again by the view model when another implement's are put in the field's files, a
@@ -251,6 +253,11 @@ public sealed class WebBackend
         {   // the tank as it is now on the disk (fork only)
             sprayTank.Stop();
             sprayTank.Notice -= vm.ReportFailure;
+        }
+        if (sp.GetService<Services.Simulation.RealWheelsService>() is { } realWheels)
+        {   // the simulator's own wheels again (fork only)
+            realWheels.Stop();
+            realWheels.Notice -= vm.ReportFailure;
         }
         if (sp.GetService<Services.Track.LineNudgeQuestionService>() is { } lineNudge)
         {   // let go of this view model, which StartServices joined it to

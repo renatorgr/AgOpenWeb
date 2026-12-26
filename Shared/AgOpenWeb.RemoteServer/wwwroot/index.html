@@ -2382,6 +2382,8 @@
            default), the module is never asked to steer on the simulator. Shown only with the
            simulator on and a steer module answering; asked before it goes on. -->
       <button id="sim-drive" class="sim-toggle sim-drive" data-fx="steerTests" title="Bench test: the simulator moves the real steering">Bench</button>
+      <!-- Fork only: the simulated tractor steered by the real wheels, the angle the steer module sends. It moves nothing. -->
+      <button id="sim-wheel" class="sim-toggle sim-wheel" data-fx="steerTests" title="The real wheels steer the simulated tractor">Wheel</button>
       <span class="sim-sep"></span>
       <button id="sim-reverse" class="sim-btn" data-cmd="sim.reverseDir" title="Reverse direction (flip 180°)">⇅</button>
       <button id="sim-close" class="sim-btn sim-closebtn" title="Close">✕</button>

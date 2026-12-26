@@ -35,4 +35,9 @@ public sealed class SimulatorState
     /// (MainViewModel.IsSimulatorDrivingSteering). Off, the steer module is not asked to steer
     /// and the wheels that follow AutoSteer are the simulator's.</summary>
     public bool SteersModule { get; set; }
+
+    private volatile bool _wheelsAreReal;
+    /// <summary>The simulated tractor is steered by the real wheels, the angle the steer module sends (fork only; the sim
+    /// bar's Wheel). Written by the host loop (<c>RealWheelsService</c>), read by the projector.</summary>
+    public bool WheelsAreReal { get => _wheelsAreReal; set => _wheelsAreReal = value; }
 }

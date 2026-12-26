@@ -194,7 +194,7 @@ public class ForkExtrasTests
     [Test]
     public void The_steering_tests_are_not_started_with_their_extra_off_and_can_still_be_stopped()
     {
-        foreach (var cmd in new[] { "linetune.start", "linetune.accept", "sim.driveSteering" })
+        foreach (var cmd in new[] { "linetune.start", "linetune.accept", "sim.driveSteering", "sim.realWheels" })
         {
             Assert.That(ForkExtras.OwnerOf(cmd), Is.EqualTo(ForkExtra.SteerTests), cmd);
             Assert.That(ForkExtras.Takes(cmd, ForkExtra.SteerTests), Is.False, cmd);

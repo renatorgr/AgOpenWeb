@@ -514,3 +514,11 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 .trk-zone-ed .as-valbox { min-width: 64px; padding: 6px 10px; font-size: 16px; }
 #trk-zone-rows.off { opacity: 0.4; pointer-events: none; }
 .trk-zone-hint { color: var(--text-muted); font: 500 12px system-ui, sans-serif; margin: 2px 0 6px; }
+
+/* The sim bar's Wheel: the real wheels steer the simulated tractor. Shown as Bench is; green while on (.sim-toggle.on), as
+   it moves nothing real. */
+.sim-wheel { display: none; padding: 0 8px; }
+.sim-wheel.show { display: inline-block; }
+/* The simulator bar keeps clear of the left bar: on a 1280 px tablet at UI size 130 % its SIM button was under it, and at
+   150 % the close button was off the screen as well. Too wide, it goes on a second row. */
+#simbar { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100 * var(--vw) - 144px); }

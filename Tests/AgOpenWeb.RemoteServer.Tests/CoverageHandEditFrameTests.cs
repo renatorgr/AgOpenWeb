@@ -16,15 +16,18 @@ using NUnit.Framework;
 namespace AgOpenWeb.RemoteServer.Tests;
 
 /// <summary>
-/// The painted area fixed by hand on the page (fork only): the change that can be taken back ends the Status frame's tail
+/// The painted area fixed by hand on the page (fork only): the change that can be taken back is in the Status frame's tail
 /// (u8 kind, f32 m²), <c>transport.js</c> reads it only when the frame has it, the area panel holds the buttons, and a
 /// strip is drawn as wide as the implement, centred on the line between its two ends.
 /// </summary>
 [TestFixture]
 public class CoverageHandEditFrameTests
 {
-    /// <summary>The Status frame's tail bytes this adds, last of all.</summary>
+    /// <summary>The Status frame's tail bytes this adds.</summary>
     public const int TailBytes = 1 + 4;
+
+    /// <summary>The bytes of the tail after it: the simulator steered by the real wheels.</summary>
+    public const int After = SimulatorRealWheelsPageTests.TailBytes;
 
     private static StatusDto Status(CoverageHandEditDto? edit)
     {
@@ -45,7 +48,7 @@ public class CoverageHandEditFrameTests
     }
 
     [Test]
-    public void It_ends_the_Status_frame_and_the_page_reads_it_only_when_it_is_there()
+    public void It_is_in_the_Status_frames_tail_and_the_page_reads_it_only_when_it_is_there()
     {
         byte[] painted = WireCodec.EncodeStatus(Status(new CoverageHandEditDto(1, 3100))),
             erased = WireCodec.EncodeStatus(Status(new CoverageHandEditDto(2, 12.5))),
@@ -53,14 +56,14 @@ public class CoverageHandEditFrameTests
         Assert.Multiple(() =>
         {
             Assert.That(painted.Length, Is.EqualTo(none.Length), "always written");
-            Assert.That(painted[..^TailBytes], Is.EqualTo(none[..^TailBytes]), "every byte before it as before");
-            Assert.That(painted[^TailBytes], Is.EqualTo(1));
-            Assert.That(BitConverter.ToSingle(painted, painted.Length - 4), Is.EqualTo(3100f));
-            Assert.That(none[^TailBytes..], Is.All.EqualTo(0), "nothing to take back");
+            Assert.That(painted[..^(TailBytes + After)], Is.EqualTo(none[..^(TailBytes + After)]), "every byte before it as before");
+            Assert.That(painted[^(TailBytes + After)], Is.EqualTo(1));
+            Assert.That(BitConverter.ToSingle(painted, painted.Length - After - 4), Is.EqualTo(3100f));
+            Assert.That(none[^(TailBytes + After)..], Is.All.EqualTo(0), "nothing to take back");
             Assert.That(RunTransport(painted), Is.EqualTo("1 3100"));
             Assert.That(RunTransport(erased), Is.EqualTo("2 12.5"));
             Assert.That(RunTransport(none), Is.EqualTo("0 0"));
-            Assert.That(RunTransport(painted[..^TailBytes]), Is.EqualTo("0 0"), "a host from before it");
+            Assert.That(RunTransport(painted[..^(TailBytes + After)]), Is.EqualTo("0 0"), "a host from before it");
         });
     }
 
