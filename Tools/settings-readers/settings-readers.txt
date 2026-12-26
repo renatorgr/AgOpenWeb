@@ -1263,7 +1263,7 @@ roll.rollZero
   app      TractorRollTurnZeroService.ZeroNow
   page     SceneProjector.BuildConfig -> RollZero
   page     SceneProjector.ConfigFingerprint
-  js       rollZero: hud-tools.js, network.js, wizards.js; shown in index.html
+  js       rollZero: hud-tools.js, left-nav.js, network.js, wizards.js; shown in index.html, settings-panels.js
   save     VehicleProfileJsonService
 
 roll.setZero
@@ -1280,7 +1280,7 @@ roll.setZero
   app      TractorRollTurnZeroService.ZeroNow
   page     SceneProjector.BuildConfig -> RollZero
   page     SceneProjector.ConfigFingerprint
-  js       rollZero: hud-tools.js, network.js, wizards.js; shown in index.html
+  js       rollZero: hud-tools.js, left-nav.js, network.js, wizards.js; shown in index.html, settings-panels.js
   save     VehicleProfileJsonService
 
 tool.coverageMargin

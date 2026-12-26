@@ -230,6 +230,11 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
         int readings = 0;
         if (RollTurn != null)
         {
+            if (RollTurn.MovedLately)
+            {
+                TestResult = TractorRollTurnZeroService.MovingNow;
+                return;
+            }
             if (!RollTurn.TryLevelRoll(out sent, out readings))
             {
                 TestResult = "No roll heard from the GPS or the IMU in the last second.";

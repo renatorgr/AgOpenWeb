@@ -103,13 +103,17 @@ public class TractorRollZeroCardWiringTests
 
     // A second of the tractor's fixes at 10 Hz, its roll sent as sentRoll: Zero Now takes the level from the last second's
     // (TractorRollTurnZeroService.TryLevelRoll).
-    private void Rolls(double sentRoll)
+    private void Rolls(double sentRoll, double speedMps = 0)
     {
         for (int i = 0; i < 10; i++)
         {
             _now += 100;
             _gps.GpsDataUpdated += Raise.Event<EventHandler<GpsData>>(_gps,
-                new GpsData { RollRead = true, RollSent = sentRoll, ImuRoll = sentRoll - _store.Ahrs.RollZero });
+                new GpsData
+                {
+                    RollRead = true, RollSent = sentRoll, ImuRoll = sentRoll - _store.Ahrs.RollZero,
+                    CurrentPosition = new Position { Speed = speedMps },
+                });
         }
     }
 
@@ -281,6 +285,25 @@ public class TractorRollZeroCardWiringTests
             _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<ProfilesSaveOutcome>());
             Assert.That(_store.HasUnsavedChanges, Is.False);
         });
+    }
+
+    [TestCase(1.9, TestName = "Zero_Now_on_the_way_changes_nothing(7 km/h)")]
+    [TestCase(double.NaN, TestName = "Zero_Now_on_the_way_changes_nothing(no speed read)")]
+    public void Zero_Now_on_the_way_changes_nothing(double speedMps)
+    {
+        // the implement's own button took the roll of a U-turn as level at a touch in a slope test (26 Dec 2026)
+        _store.Ahrs.RollZero = 0.3;
+        Rolls(-3.8, speedMps);
+        Assert.That(Roll("roll.zeroCalibrate"), Is.EqualTo(TractorRollTurnZeroService.MovingNow));
+        Assert.Multiple(() =>
+        {
+            Assert.That(_store.Ahrs.RollZero, Is.EqualTo(0.3), "not changed");
+            Assert.That(_store.Calibrations.Latest(CalibrationKinds.RollZero), Is.Null, "nothing recorded");
+            _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<ProfilesSaveOutcome>());
+        });
+        Rolls(0.9);   // standing for the second the zero is taken from
+        Assert.That(Roll("roll.zeroCalibrate"), Is.Null);
+        Assert.That(_store.Ahrs.RollZero, Is.EqualTo(0.9).Within(1e-9));
     }
 
     [Test]

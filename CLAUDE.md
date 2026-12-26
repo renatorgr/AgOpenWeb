@@ -615,7 +615,10 @@ once (`IConfigurationService.SaveProfiles`, injected, as *Zero Now* saves, on th
 a toast (`Ended` with its `Place`); one started in the wizard is saved when the wizard ends, and the wizard's step takes a
 zero kept on the card into its own, so its end never puts the older one back. The record says where (`onTheCard`). Roll
 Correction's *Zero Roll* and Vehicle's *Zero Now* (`roll.zeroCalibrate`, `TractorRollTurnZeroService.ZeroNow`: commands
-stay thin; both commands go through one door, `ApplyRollCommand`, which the tests drive through the wiring's handler; a
+stay thin; the page asks first on a click, `askRollZero`, and the host refuses it with the tractor moving in the last second,
+`MovingNow`, the wizard's step too (`MovedLately`): the implement's zero was changed at a touch in a U-turn, 26 Dec 2026, so
+every button that zeroes a calibration asks first and never acts at a touch: *Zero WAS* (`askZeroWas`), the wizard's two
+(`WZ_ASKED`), *Remove Offset* and GPS Offset Fix's *0* (`ZeroButtonsAskFirstTests`); both commands go through one door, `ApplyRollCommand`, which the tests drive through the wiring's handler; a
 backend without the service, a rig's own, refuses them, `RemoteServerWiring.NoRollZeroService`, as nothing there hears the
 roll as sent) wait for a run under way, as the wizard's does (a zero found by the last fix is
 told first, one under way is not put over), and now keep a calibration record (`ZeroNowRecord`: the roll read, the zero
