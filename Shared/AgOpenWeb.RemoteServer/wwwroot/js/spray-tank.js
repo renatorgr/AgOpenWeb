@@ -38,9 +38,19 @@ function tankRunOut(line, tool, metres, ring, offMost) {
   return null;
 }
 
+// Whether Tool › Type shows Sprayer Tank… for the tool in use. Hidden only when its picture says it is an implement that
+// does not spray (`row`, its row of IMPLEMENT_PICTURES: a work other than 'sprayed'): a manure spreader showed it
+// (Renato, 26 Dec 2026). Shown for a sprayer, with no picture chosen (Sections only: nothing says what it is), with the
+// pictures switched off (`drawingsOn`, Fork Extras › Map drawings: the operator can't choose one), and while the tool has
+// a tank size (`sizeL`), so a size given by mistake can still be taken away. The sprayer's box over the bottom bar opens
+// the panel too, whatever this says.
+function tankRowShown(row, drawingsOn, sizeL) {
+  return !drawingsOn || sizeL > 0 || !row || row.work === 'sprayed';
+}
+
 const SprayTank = (() => {
   const $ = id => document.getElementById(id);
-  const bar = $('tankbar'), panel = $('spraytank');
+  const bar = $('tankbar'), panel = $('spraytank'), toolRow = $('tc-tankrow');
   const num = x => typeof x === 'number' && isFinite(x);
   let view = null;     // the host's last answer
   let shown = '';      // the box's text, so it is written only when it changes
@@ -56,8 +66,18 @@ const SprayTank = (() => {
   }
   function litres(v) { return (view.by === 'ground' ? '≈ ' : '') + Math.round(v) + ' L'; }
 
+  // Tool › Type's row, from the Tool page's refresh and from each SprayTank frame (the tank's size comes only there).
+  function syncToolRow() {
+    const t = config && config.tool;
+    if (!t) return;
+    const row = IMPLEMENT_PICTURES.find(q => q.id === (t.picture | 0));
+    const hide = !tankRowShown(row, extraOn(FX.MAP_DRAWINGS), view ? view.sizeL : 0);
+    if (toolRow.hidden !== hide) toolRow.hidden = hide;
+  }
+
   // Its part of the box: with a field open and a tank followed.
   function render() {
+    syncToolRow();
     const on = !!(view && view.sizeL > 0 && scene && scene.hasField);
     bar.classList.toggle('open', on);
     syncSprayerBox();
@@ -140,6 +160,7 @@ const SprayTank = (() => {
 
   return {
     set(v) { view = v; render(); },
+    syncToolRow,
     filled: () => !!(view && view.sizeL > 0 && view.filled && scene && scene.hasField), // what is left stands in the box
     render,
     // On the map: the bar across the pass, as wide as the implement, and the ring.

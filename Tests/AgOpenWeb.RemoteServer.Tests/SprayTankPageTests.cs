@@ -48,6 +48,49 @@ public class SprayTankPageTests
         });
     }
 
+    // Tool › Type shows Sprayer Tank… unless the tool's picture is an implement that does not spray (Renato, 26 Dec 2026:
+    // his manure spreader showed it). The picture's row: its work, or none (Sections only).
+    [TestCase("{ work: 'manure' }", true, 0, false, TestName = "A_manure_spreader_has_no_tank")]
+    [TestCase("{ work: 'seeded' }", true, 0, false, TestName = "A_seed_drill_has_no_tank")]
+    [TestCase("{ work: null }", true, 0, false, TestName = "A_combines_header_has_no_tank")]
+    [TestCase("{ work: 'sprayed' }", true, 0, true, TestName = "A_sprayer_has_its_tank")]
+    [TestCase("undefined", true, 0, true, TestName = "With_no_picture_nothing_says_it_is_not_a_sprayer")]
+    [TestCase("{ work: 'manure' }", false, 0, true, TestName = "With_the_pictures_switched_off_it_is_shown_as_before")]
+    [TestCase("{ work: 'manure' }", true, 600, true, TestName = "A_tank_size_given_can_still_be_taken_away")]
+    public void Sprayer_Tank_is_shown_for_a_tool_that_may_spray(string row, bool drawingsOn, double sizeL, bool shown)
+    {
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "spray-tank.js"));
+        var c = System.Globalization.CultureInfo.InvariantCulture;
+        var said = Node(js[..js.IndexOf("const SprayTank", StringComparison.Ordinal)]
+            + $"process.stdout.write(String(tankRowShown({row}, {(drawingsOn ? "true" : "false")}, {sizeL.ToString("R", c)})));");
+        Assert.That(said, Is.EqualTo(shown ? "true" : "false"));
+    }
+
+    [Test]
+    public void Every_sprayer_picture_and_no_other_does_the_work_sprayed()
+    {
+        var draw = File.ReadAllText(Path.Combine(WwwRoot(), "js", "map-draw.js"));
+        var rows = Regex.Matches(draw, @"\{ id: (\d+), type: \d, vehicles: \[[\d, ]*\], work: (null|'(\w+)')")
+            .ToDictionary(m => int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), m => m.Groups[3].Value);
+        var pictures = Enum.GetValues<AgOpenWeb.Models.Configuration.ToolPicture>()
+            .Where(p => p != AgOpenWeb.Models.Configuration.ToolPicture.None).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(pictures.Where(p => p.ToString().Contains("Sprayer")), Is.Not.Empty);
+            foreach (var p in pictures)
+            {
+                Assert.That(rows.ContainsKey((int)p), Is.True, $"{p} has a row in IMPLEMENT_PICTURES");
+                Assert.That(rows.GetValueOrDefault((int)p) == "sprayed", Is.EqualTo(p.ToString().Contains("Sprayer")),
+                    $"{p}: Tool › Type shows Sprayer Tank… for a sprayer only");
+            }
+            Assert.That(File.ReadAllText(Path.Combine(WwwRoot(), "js", "config-panels.js")), Does.Contain("SprayTank.syncToolRow();"),
+                "the Tool page asks at each refresh");
+            Assert.That(Regex.IsMatch(File.ReadAllText(Path.Combine(WwwRoot(), "index.html")),
+                "<div id=\"tc-tankrow\">\\s*<div class=\"cfg-label\">Sprayer tank</div>\\s*<div class=\"fo-grid\"><button class=\"fo-btn\" id=\"tc-tank\">"),
+                Is.True, "the label and the button are hidden together");
+        });
+    }
+
     [Test]
     public void The_page_has_the_strip_the_panel_and_the_commands()
     {

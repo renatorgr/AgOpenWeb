@@ -989,7 +989,9 @@ takes it out of job.json. Always hectares and litres, as product labels. `js/tre
 has none. Tests: `TreatmentRecordServiceTests`, `TreatmentPageTests` (RemoteServer), `DebugDumpContentTests`.
 
 **The sprayer's tank** (its part of the sprayer's box over the bottom bar and its panel, opened there or from Tool › Type › *Sprayer Tank…*;
-fork only; Renato, 25 Dec 2026: 600 L, *Tank Full* at each fill): nothing shows until a tank size is given
+fork only; Renato, 25 Dec 2026: 600 L, *Tank Full* at each fill; Tool › Type's row is hidden when the tool's picture is an
+implement that does not spray, shown with no picture, with the pictures switched off or with a tank size given:
+`tankRowShown` in `js/spray-tank.js`, a manure spreader showed it, 26 Dec 2026): nothing shows until a tank size is given
 (`ToolConfig.TankLitres`, `TankUnusableLitres`, `TankPlannedLha`, saved with the tool profile, 0 by definition; sent by
 `tank.setup|size,unusable,lha`, not in the Config frame). `tank.fill|` (full) or `tank.fill|litres` starts the count, and
 `SprayTankState.Step` (`Models/Sprayer`, pure) takes off the sprayer module's litres (`SprayerStatus.TotalLitres`: its
