@@ -476,6 +476,9 @@ body.maptap #ck { cursor: crosshair; }
 #ht-count { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 6px; }
 #ht-what { font: 700 17px system-ui, sans-serif; opacity: 0.85; }
 #ht-m { font: 800 46px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* To be done at once: a filled box, never taken for the metres to wait for. */
+#ht-count.ht-now { background: #f1c40f; color: #1b1b1b; border-radius: 8px; padding: 6px 10px; }
+#ht-count.ht-now #ht-what { font-size: 24px; opacity: 1; }
 #ht-bar { height: 12px; margin-top: 8px; border-radius: 6px; background: rgba(128,128,128,0.35); overflow: hidden; }
 #ht-left { display: block; height: 100%; border-radius: 6px; background: #3498DB; }
 .ht-do #ht-left { background: #f1c40f; }

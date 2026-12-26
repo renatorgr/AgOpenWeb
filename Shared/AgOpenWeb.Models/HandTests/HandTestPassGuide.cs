@@ -31,9 +31,14 @@ public enum HandTestCue { Info, Do, Warn, Good, Bad }
 public enum HandTestTell { None, Lower, Warn, Good, Bad }
 
 /// <summary>The metres still to go to something to be done, counted down on the screen (Renato, 26 Dec 2026: "baixar a
-/// alfaia daqui a x m"): <paramref name="What"/> says what and whether it is there ("LOWER IN") or by there ("LOWER
-/// WITHIN").</summary>
-public readonly record struct HandTestCount(string What, double Metres);
+/// alfaia daqui a x m"): <paramref name="What"/> says what ("LOWER IN"). At zero it is NOW (<see cref="Now"/>), so metres
+/// on the screen always mean wait: with the metres of leeway shown under "LOWER now" he waited for their zero (the same
+/// day, in the field).</summary>
+public readonly record struct HandTestCount(string What, double Metres)
+{
+    /// <summary>To be done at once: NOW is shown in the place of the metres (none, NaN).</summary>
+    public static HandTestCount Now(string what) => new(what, double.NaN);
+}
 
 /// <summary>The guide's line now, what is told once with it (<paramref name="TellText"/>), and the metres counted down
 /// under it, when there are any.</summary>
@@ -151,7 +156,7 @@ public sealed class HandTestPassGuide
             _verdict = true;
             // One toast for both: a second one would take its place at once.
             string told = Verdict + (_work == true ? $" Lift {_implement} now" : "");
-            return new(VerdictCue, Verdict + LiftText, _why.Count == 0 ? HandTestTell.Good : HandTestTell.Bad, told, LiftCount(along));
+            return new(VerdictCue, Verdict + LiftText, _why.Count == 0 ? HandTestTell.Good : HandTestTell.Bad, told, LiftNow);
         }
 
         if (f.ToFix.Length > 0) return Warned($"Pass {_pass.Name}: {f.ToFix}");
@@ -197,27 +202,27 @@ public sealed class HandTestPassGuide
             return new(HandTestCue.Warn, $"{Capital(_implement)}'s work switch is not heard", Count: toLower > lead ? lowerIn : liftIn);
         if (_work == true)
             return _lowered || along >= _pass.LowerFrom - SlackM
-                ? new(HandTestCue.Info, $"✓ {Capital(_implement)} is down.{(liftIn.Metres < ReadyM ? " Get ready to lift" : "")}", Count: liftIn)
+                ? new(HandTestCue.Info, $"✓ {Capital(_implement)} is down.{(liftIn.Metres < ReadyM ? " Get ready, but keep it DOWN until NOW shows" : " Keep it DOWN")}", Count: liftIn)
                 : new(HandTestCue.Info, $"Lift {_implement}: it is too soon to lower it", Count: lowerIn);
         if (toLower > lead)
-            return new(toLower < ReadyM ? HandTestCue.Do : HandTestCue.Info, $"Keep {_implement} UP", Count: lowerIn);
+            return new(toLower < ReadyM ? HandTestCue.Do : HandTestCue.Info, $"Keep {_implement} UP until NOW shows", Count: lowerIn);
         double left = _pass.LowerBy - along;
-        var by = left > 0 ? new HandTestCount("LOWER WITHIN", left) : (HandTestCount?)null;
         if (turned > (_toldLower ? LowerStopAngleDeg : LowerMaxAngleDeg) && left > lead)
             return new(HandTestCue.Do, string.Create(CultureInfo.InvariantCulture,
-                $"Wait: {_implement} is still turned {turned:0}°. Lower it when it is straighter"), Count: by);
+                $"Keep {_implement} UP until NOW shows: it is still turned {turned:0}°"));
         if (!_toldLower && _straightFor < ComingStraightS && left > lead)
-            return new(HandTestCue.Do, $"Get ready to lower {_implement}", Count: by);
-        string text = $"LOWER {_implement} now";
-        if (_toldLower) return new(HandTestCue.Do, text, Count: by);
+            return new(HandTestCue.Do, $"Get ready, but keep {_implement} UP until NOW shows");
+        string text = $"LOWER {_implement} at once";
+        var now = HandTestCount.Now("LOWER");
+        if (_toldLower) return new(HandTestCue.Do, text, Count: now);
         _toldLower = true;
-        return new(HandTestCue.Do, text, HandTestTell.Lower, $"Lower {_implement} now", by);
+        return new(HandTestCue.Do, text, HandTestTell.Lower, $"Lower {_implement} now", now);
     }
 
     private HandTestGuideLine AfterVerdict(double along, bool on)
     {
         if (_work != true || along > _pass.LiftBy + SlackM || !on) Finished = true;
-        if (!Finished) return new(VerdictCue, Verdict + LiftText, Count: LiftCount(along));
+        if (!Finished) return new(VerdictCue, Verdict + LiftText, Count: LiftNow);
         return new(VerdictCue, Verdict);
     }
 
@@ -226,10 +231,9 @@ public sealed class HandTestPassGuide
     private string Verdict => _why.Count == 0 ? $"✓ Pass {_pass.Name} is good."
         : $"✗ Pass {_pass.Name} does not count: {Why}. Go on, and drive it again at the end.";
 
-    private string LiftText => _work == true ? $" LIFT {_implement} now" : "";
+    private string LiftText => _work == true ? $" LIFT {_implement} at once" : "";
 
-    private HandTestCount? LiftCount(double along) =>
-        _work == true && along < _pass.LiftBy ? new HandTestCount("LIFT WITHIN", _pass.LiftBy - along) : null;
+    private HandTestCount? LiftNow => _work == true ? HandTestCount.Now("LIFT") : null;
 
     // What spoils the pass, kept from the first metre it matters.
     private void Look(in HandTestPassFix f, double along, bool on, double dt)
