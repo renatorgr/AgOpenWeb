@@ -8,14 +8,14 @@
 // ones), what the fork does with it on, and what the app does with it off: the official app's way at that point.
 // The host keeps the choice in AppSettings and sends the extras switched off at the end of the Config frame
 // (config.forkExtrasOff); each extra asks extraOn() at its one door. The page shows them in groups (FX_GROUPS).
-// 1073741824 is free: the official app took that extra (#1110) and does it always.
+// 1073741824 was the Android app's full screen button, which the official app took (#1110): a zone for each line since.
 const FX = { VT: 1, WEB_CARDS: 2, AGSHARE: 4, FIELD_CARD: 8, RATE: 16, FIELD_LEFT: 32, GO_AROUND_SLOW: 64, KMH: 128, UTURN_SLOW: 256,
   FRONT_BENDS: 512, SIDE_STEP: 1024, TIME_LAPSE: 2048, SKIP_PER_FIELD: 4096, DIAG_LINE: 8192,
   OBSTACLES: 16384, UTURN_EXTRAS: 32768, FIELD_TOOLS: 65536,
   STEER_TESTS: 131072, MAP_DRAWINGS: 262144, BUG_REPORT: 524288, SIM_BUTTON: 1048576,
   CAMERA_PAD: 2097152, BAR_BUTTONS: 4194304, PER_IMPLEMENT: 8388608, FIELD_CARD_LOOK: 16777216,
   UTURN_PLANNER: 33554432, DAY_LOGS: 67108864, STEER_TRIM: 134217728, XTE_FILTER: 268435456,
-  START_DIRECTION: 536870912, STEER_RESPONSE_COLOURS: 2147483648 };
+  START_DIRECTION: 536870912, LINE_ZONES: 1073741824, STEER_RESPONSE_COLOURS: 2147483648 };
 // The page's groups, in the page's order, each folded until it is tapped (all folded when the page is opened from the
 // menu). Every extra's row names its group, and the rows of a group come together, in this order: ForkExtras.All
 // lists the extras in the same order (ForkExtrasPageTests). A new extra goes in the group it belongs to.
@@ -73,6 +73,9 @@ const FORK_EXTRAS = [
   { key: 'perImplement', bit: FX.PER_IMPLEMENT, group: 'field', name: tr('Headland, U-turn skip and line kept per implement'),
     on: tr('Each implement keeps its own headland, U-turn skip and chosen line in each field: loading another implement puts its own in the field. One with no headland of its own yet keeps the one in use and is offered one in whole passes of its width.'),
     off: tr('The field has one headland, one U-turn skip and one chosen line, whatever the implement.') },
+  { key: 'lineZones', bit: FX.LINE_ZONES, group: 'field', name: tr('A zone for each line'),
+    on: tr('A line given a zone in the Tracks list has its passes shown only in its part of the field, the other lines with a zone are shown faintly in theirs, and Auto track picks the line whose zone the tractor is in. The line AutoSteer follows is always shown whole.'),
+    off: tr('Every line\'s passes are shown everywhere, as before. A zone already set is kept for when it is switched on again.') },
   { key: 'fieldCard', bit: FX.FIELD_CARD, group: 'fieldCard', name: tr('Field card beside the buttons'),
     on: tr('The field data card opens beside the buttons on the right, clear of the map ahead of the tractor.'),
     off: tr('It opens under the fix readout, over the map.') },

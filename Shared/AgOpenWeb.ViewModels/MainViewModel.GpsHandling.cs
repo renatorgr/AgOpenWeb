@@ -281,7 +281,7 @@ public partial class MainViewModel
         var vehiclePos = new Models.Base.Vec2(position.Easting, position.Northing);
 
         var closest = Services.Track.AutoTrackSelectionService.FindClosestTrack(
-            tracks, vehiclePos, headingRadians);
+            tracks, vehiclePos, headingRadians, ConfigStore.ForkExtras.IsOn(Models.ForkExtra.LineZones));
 
         if (closest != null && !ReferenceEquals(closest, SelectedTrack))
         {

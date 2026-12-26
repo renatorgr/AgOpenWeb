@@ -131,6 +131,13 @@ public class Track : INotifyPropertyChanged
     public double? Nudge { get; set; }
 
     /// <summary>
+    /// The part of the field this line is worked in (<see cref="TrackZone"/>: passes each side and metres past its
+    /// ends), or null for none: its passes drawn everywhere, as before. Used only with Fork Extras › <i>A zone for each
+    /// line</i> on (<see cref="TrackZone.Of"/>). Fork only.
+    /// </summary>
+    public TrackZone? Zone { get; set; }
+
+    /// <summary>
     /// Set of path numbers that have been worked (driven with sections on).
     /// Used by skip-and-fill mode to find the next unworked path.
     /// </summary>

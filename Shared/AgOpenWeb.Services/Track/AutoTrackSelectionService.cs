@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using AgOpenWeb.Models.Base;
+using AgOpenWeb.Models.Track;
 using TrackModel = AgOpenWeb.Models.Track.Track;
 
 namespace AgOpenWeb.Services.Track;
@@ -24,22 +25,35 @@ public static class AutoTrackSelectionService
     /// <param name="tracks">Available tracks</param>
     /// <param name="position">Vehicle position (easting, northing)</param>
     /// <param name="headingRadians">Vehicle heading in radians</param>
+    /// <param name="zonesOn">Each line's zone counts (fork only; Fork Extras › <i>A zone for each line</i>,
+    /// <see cref="TrackZone"/>): a line whose zone holds the vehicle comes first, the nearer line where two zones
+    /// overlap; held by a zone whose line is not aligned, the vehicle keeps the line it has (null). In no zone, a line
+    /// with a zone is as far as the vehicle is from its zone, the others as before.</param>
     /// <returns>The closest track, or null if none is aligned</returns>
     public static TrackModel? FindClosestTrack(
         IReadOnlyList<TrackModel> tracks,
         Vec2 position,
-        double headingRadians)
+        double headingRadians,
+        bool zonesOn = false)
     {
         if (tracks.Count == 0) return null;
 
         TrackModel? closest = null;
         double minDistance = double.MaxValue;
+        TrackModel? inZone = null;
+        double inZoneDistance = double.MaxValue;
+        bool heldByAZone = false;
 
         for (int i = 0; i < tracks.Count; i++)
         {
             var track = tracks[i];
             if (!track.IsVisible || !track.IsGuidanceTrack || track.Points.Count < 2)
                 continue;
+
+            var zone = zonesOn ? TrackZone.Of(track, on: true) : null;
+            var shape = zone == null ? null : new TrackZoneShape(track.Points, zone);
+            bool holds = shape != null && shape.Contains(position.Easting, position.Northing);
+            heldByAZone |= holds;
 
             // Heading alignment check for AB lines (curves skip this)
             if (track.IsABLine)
@@ -58,7 +72,13 @@ public static class AutoTrackSelectionService
                     continue;
             }
 
-            double distance = CalculateDistanceToTrack(track, position);
+            double toLine = CalculateDistanceToTrack(track, position);
+            if (holds && toLine < inZoneDistance)
+            {
+                inZoneDistance = toLine;
+                inZone = track;
+            }
+            double distance = shape == null ? toLine : shape.DistanceOutside(position.Easting, position.Northing);
             if (distance < minDistance)
             {
                 minDistance = distance;
@@ -66,6 +86,7 @@ public static class AutoTrackSelectionService
             }
         }
 
+        if (heldByAZone) return inZone;
         return closest;
     }
 

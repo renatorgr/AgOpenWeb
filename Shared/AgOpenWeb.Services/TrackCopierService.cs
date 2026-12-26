@@ -95,6 +95,7 @@ public sealed class TrackCopierService : ITrackCopierService
             NudgeDistance = source.NudgeDistance,
             PassWidth = source.PassWidth,
             Nudge = source.Nudge,
+            Zone = source.Zone, // the part of the field it is worked in, a record: shared, never changed (fork only)
             IsVisible = true, // Copied tracks should be visible by default
             Points = convertedPoints,
             // Reset worked paths — they're meaningless in the new field's coordinate system

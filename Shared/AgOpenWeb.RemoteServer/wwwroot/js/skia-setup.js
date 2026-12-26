@@ -249,6 +249,12 @@ function buildSkPaints() {
     // (px), and a wide orange glow under the line followed when it is one.
     tramPass: mk('rgba(255,138,31,0.95)', 5), tramPassShadow: mk('rgba(0,0,0,0.45)', 8),
     tramPassShown: mk('rgba(255,138,31,0.55)', 26),
+    // Each line's zone (fork only; Fork Extras › A zone for each line): another line's zone a pale fill inside a dashed
+    // white edge, its line and passes faint; the zone of the line in use only a thin dashed edge. Edges in px, the
+    // lines' widths set per frame in updateLineWidths.
+    zoneFill: fill('rgba(255,255,255,0.07)'), zoneEdge: mk('rgba(255,255,255,0.6)', 2, [10, 8]),
+    zoneEdgeInUse: mk('rgba(180,100,255,0.7)', 1.5, [10, 8]),
+    zoneLine: mk('rgba(180,100,255,0.45)', 1, [9, 7]), zonePass: mk('rgba(51,153,50,0.35)', 1),
     // The sprayer's tank (fork only, js/spray-tank.js): a red bar where it runs out, a blue ring where spraying stopped.
     tankOut: mk('rgb(255,59,48)', 7), tankStop: mk('rgb(41,121,255)', 6), tankEdge: mk('rgba(255,255,255,0.9)', 11),
     // AgOpenGPS's shadow on the current line: where the tool will land. Lighter than its 20 %

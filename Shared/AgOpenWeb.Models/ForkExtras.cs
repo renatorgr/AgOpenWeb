@@ -199,12 +199,18 @@ public enum ForkExtra : uint
     /// Its bit was the background behind the light bar's number, which the official app took (#1107, 20 Dec 2026) and
     /// does always: a key saved for that one, <c>xteBackground</c>, is no key of this one. </summary>
     StartDirection = 536870912,
-    // 1073741824 was the Android app's full screen button: the official app took it (#1110, 20 Dec 2026) and does it
-    // always, so its switch went. That bit is free; a key saved for it is left out on reading (FromKeys).
+    /// <summary> A zone for each line (Tracks › Zone, <c>Track.Zone</c>): a line given one has its passes drawn and
+    /// picked only in its part of the field (passes left and right of A to B, metres past its ends), the other lines
+    /// with a zone are drawn faintly in theirs, and Auto track picks the line whose zone the tractor is in (Renato,
+    /// 26 Dec 2026). The line AutoSteer follows is always drawn whole. Off, as official: a zone set is kept and not
+    /// used, every line drawn and picked everywhere. Its bit was the Android app's full screen button, which the official
+    /// app took (#1110, 20 Dec 2026) and does always: a key saved for that one, <c>androidBars</c>, is no key of this
+    /// one. </summary>
+    LineZones = 1073741824,
     /// <summary> Coloured bands under AutoSteer Configuration's Steer Response slider (the look-ahead hold): red from 1 to
     /// 2, too aggressive; green from 2 to 3.5, the values most used; orange from 3.5 to 10, too slow (an installer, 19 Dec
     /// 2026: "numbers are often confusing to some"). A guide only. Off by definition, as official: the slider alone. The
-    /// page only. The last of the 32 bits: a next extra takes the free bit above, then the list is made wider. </summary>
+    /// page only. The last of the 32 bits, with every other taken: a next extra makes the list wider. </summary>
     SteerResponseColours = 2147483648,
 }
 
@@ -248,6 +254,7 @@ public static class ForkExtras
         new ForkExtraInfo(ForkExtra.GoAroundSlowDownWarning, "goAroundSlowDown", "Slow down before a Go around bend"),
         new ForkExtraInfo(ForkExtra.FieldTools, "fieldTools", "Field tools: move the field, Along the Passes, an area on the map"),
         new ForkExtraInfo(ForkExtra.PerImplement, "perImplement", "Headland, U-turn skip and line kept per implement"),
+        new ForkExtraInfo(ForkExtra.LineZones, "lineZones", "A zone for each line"),
         // Field card
         new ForkExtraInfo(ForkExtra.FieldCardBesideButtons, "fieldCard", "Field card beside the buttons"),
         new ForkExtraInfo(ForkExtra.FieldCardSeeThrough, "fieldCardLook", "Field card see-through and compact"),
@@ -300,6 +307,8 @@ public static class ForkExtras
         "boundary.level" when ChoiceOf(arg) == ObstacleLevelNames.Low => ForkExtra.Obstacles,
         // The machine pictures users import (their import route asks the same of the store).
         "machinePictures.delete" => ForkExtra.MapDrawings,
+        // A line's zone set or taken away (a zone already set is kept, and not used, with the extra off).
+        "track.zone" => ForkExtra.LineZones,
         _ => ForkExtra.None,
     };
 

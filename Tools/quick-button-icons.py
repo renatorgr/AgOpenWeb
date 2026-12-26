@@ -13,6 +13,8 @@ ABDrawStraight.png: ABDraw.png (a pencil drawing a curve, for a curve drawn on t
 straight line drawn on the map; read from the icons folder, its size kept.
 TramPassHere.png: the pass shown made a tram pass (the passes grey as in ABTrackAB.png, the tram pass orange as on the
 map, an arrow on it). 128 x 128, transparent.
+TrackZone.png: a line's zone, for the Tracks manager's Zone button (the zone dashed purple, the line green in it, its
+passes grey, and grey passes outside it cut short). 128 x 128, transparent.
 out_dir defaults to the web client's icons folder.
 """
 import math
@@ -24,6 +26,7 @@ from PIL import Image, ImageDraw
 SIZE, K = 128, 4  # drawn 4 times larger, then scaled down for smooth edges
 RED, GREEN, ORANGE = (230, 32, 32, 255), (34, 139, 34, 255), (245, 150, 30, 255)
 GREY = (160, 160, 160, 255)
+PURPLE = (150, 70, 230, 255)
 
 
 def dashed(d, pts, width, dash, gap, colour):
@@ -95,6 +98,18 @@ def tram_pass_here(path):
     done(im, path)
 
 
+def track_zone(path):
+    im, d = canvas()
+    dashed(d, scaled([(26, 8), (102, 8), (102, 120), (26, 120)]), 6 * K, 12 * K, 7 * K, PURPLE)
+    for x in (44, 84):
+        d.line(scaled([(x, 22), (x, 106)]), fill=GREY, width=6 * K)
+    d.line(scaled([(64, 18), (64, 110)]), fill=GREEN, width=12 * K)
+    for x in (8, 120):
+        for y in range(30, 100, 14):
+            d.line(scaled([(x, y), (x, y + 6)]), fill=GREY, width=5 * K)
+    done(im, path)
+
+
 def draw_straight(source, path):
     """ABDraw.png with its blue line taken out and a straight one drawn from the pencil's tip."""
     im = Image.open(source).convert('RGBA')
@@ -143,4 +158,5 @@ if __name__ == '__main__':
     boundary_curve(os.path.join(out, 'ABTrackBoundaryCurve.png'))
     longest_edge(os.path.join(out, 'ABTrackLongestEdge.png'))
     tram_pass_here(os.path.join(out, 'TramPassHere.png'))
+    track_zone(os.path.join(out, 'TrackZone.png'))
     draw_straight(os.path.join(icons, 'ABDraw.png'), os.path.join(out, 'ABDrawStraight.png'))

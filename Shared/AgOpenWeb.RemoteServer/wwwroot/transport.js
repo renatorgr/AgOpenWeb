@@ -157,11 +157,24 @@ window.RemoteTransport = {
             for (let k = 0; k < tpc; k++) tramPasses[k] = pts();
             onTramPass = !!u8(); tramEvery = i32();
           }
+          // Each line's zone (fork only; Fork Extras > A zone for each line), read only when the frame has them.
+          let trackZones = [];
+          if (o + 4 <= dv.byteLength) {
+            const tzc = i32(); trackZones = new Array(tzc);
+            for (let k = 0; k < tzc; k++) {
+              const index = i32(), flags = u8();
+              const z = { index, set: !!(flags & 1), active: !!(flags & 2), left: i32(), right: i32(), pastEnds: f64(), zoneWidth: f64(), widthNow: f64() };
+              z.outline = optPts(); z.line = optPts();
+              const zpc = i32(); z.passes = new Array(zpc);
+              for (let q = 0; q < zpc; q++) z.passes[q] = pts();
+              trackZones[k] = z;
+            }
+          }
           handlers.onScene && handlers.onScene({
             version, originLat, originLon, fieldName, hasField, boundaries, boundaryInner, boundaryKind, boundaryLow, tracks,
             headland, guidanceLine, toolSections, uTurnPath, nextTrack, flags, imagery, trackList,
             headlandSegs, tramSystems, tramLines, recordedPaths, contourStrips, contourRef, contourLocked,
-            guideLines, toolPass, headlandCanUndo, entryPath, entryOffer, areaSelection, tramPasses, onTramPass, tramEvery,
+            guideLines, toolPass, headlandCanUndo, entryPath, entryOffer, areaSelection, tramPasses, onTramPass, tramEvery, trackZones,
           });
           break;
         }

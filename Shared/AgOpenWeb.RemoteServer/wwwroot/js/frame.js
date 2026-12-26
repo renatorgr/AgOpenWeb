@@ -33,6 +33,7 @@ function renderSkia(canvas, rp) {
     // Headland line shows only when the headland is ON (the bottom-nav headland button).
     if (scene.headland && tick && tick.tools && tick.tools.headlandOn)
       strokeFixedPtsSk(canvas, scene.headland, true, SKP.headland);
+    drawTrackZonesSk(canvas); // the other lines in their zones, faint (fork only)
     drawExtraGuidelinesSk(canvas); // faint adjacent passes (under the bold lines)
     drawTramPassesSk(canvas); // the tram passes highlighted, orange (fork only)
     for (const l of scene.recordedPaths || []) strokeFixedPtsSk(canvas, l, false, SKP.recPath);   // #110
@@ -50,9 +51,11 @@ function renderSkia(canvas, rp) {
     // itself (boundary-follow) puts the magenta guidance on top of it, and then just the one
     // line shows. Matches the host's baseTrack = (display track is the reference) ? null : track.
     drawToolBandSk(canvas); // where the tool will land, under the lines
+    // A line with a zone (fork only) is drawn within its zone, not across the field.
     const _onRef = scene.guidanceLine && scene.tracks.some(t => onPolyline(scene.guidanceLine, t.points));
+    const _zoneInUse = zoneOfLineInUse();
     if (!_onRef) for (const tr of scene.tracks)
-      strokeFixedPtsSk(canvas, extendAbLine(tr.points), false, SKP.reference);
+      strokeFixedPtsSk(canvas, _zoneInUse ? _zoneInUse.line : extendAbLine(tr.points), false, SKP.reference);
     // Magenta current pass, extended across the field. The host's DisplayLine is only ~track
     // length (a 2-point offset AB); extendAbLine spans it full-field, so an offset pass isn't a
     // short stub. Curves are >2 points and already host-extended, so they pass through unchanged.

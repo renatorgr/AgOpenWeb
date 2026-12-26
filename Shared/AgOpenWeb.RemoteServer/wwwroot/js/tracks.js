@@ -716,15 +716,16 @@ document.getElementById('dlg-qab-cancel').addEventListener('pointerdown', e => {
 // AgOpenGPS waits for Use; Activate on the active track turns guidance off. Delete / Swap act
 // on the highlighted row (#109).
 let trkSel = -1; // index into scene.trackList, or -1
-function openTracksManager() { trkSel = -1; renderTracksList(); openDialog('dlg-tracks'); }
+function openTracksManager() { trkSel = -1; zoneEditorClose(); renderTracksList(); openDialog('dlg-tracks'); }
 function renderTracksList() {
   // Dim the guidance-affecting actions when we're not the operator. Delete/swap/activate
   // change the active line (every action needs control, #397; these are dimmed).
-  for (const id of ['trk-delete', 'trk-swap', 'trk-activate', 'trk-rename'])
+  for (const id of ['trk-delete', 'trk-swap', 'trk-activate', 'trk-rename', 'trk-zone'])
     document.getElementById(id).classList.toggle('disabled', !iHoldControl);
   const list = document.getElementById('trk-list');
   const tl = (scene && scene.trackList) || [];
   if (trkSel >= tl.length) trkSel = -1;
+  renderZoneEditor();
   if (!tl.length) { list.innerHTML = '<div class="trk-empty">No tracks in this field</div>'; return; }
   list.innerHTML = '';
   tl.forEach((t, i) => {
@@ -744,6 +745,7 @@ function renderTracksList() {
       if (e.target.classList.contains('trk-vis')) return; // let the checkbox handle it
       e.stopPropagation();
       trkSel = t.visible ? i : -1;
+      if (zoneEd && zoneEd.index !== t.index) zoneEditorFor(t); // the zone editor follows the row picked
       if (!t.visible) showToast(tr('Hidden track: tick it in Tracks to use it'));
       else if (iHoldControl) transport.send('track.select|' + t.index);
       renderTracksList();
@@ -806,3 +808,111 @@ document.getElementById('trk-new').addEventListener('pointerdown', e => {
 document.getElementById('trk-recpaths').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); transport.send('track.toggleRecPaths'); });
 document.getElementById('trk-import').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); closeDialog(); lnOpen('importtracks'); });
 document.getElementById('dlg-tracks-close').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); closeDialog(); });
+
+// ---- A line's zone (fork only: Fork Extras › A zone for each line; TrackZone on the host) ----
+// So many passes left and right of A to B and so many metres past the line's ends: its passes are drawn only there, the
+// pass shown is one of them, and Auto track picks the line whose zone holds the tractor. The counts are shown and sent in
+// the pass width in use now; a zone kept in another implement's width is shown in this one's (the same ground). A change
+// is sent once the buttons have rested ZONE_SEND_MS, so a run of taps writes the field's file once.
+const ZONE_MOST_PASSES = 200, ZONE_MOST_PAST_M = 1000, ZONE_PAST_STEP_M = 10, ZONE_SEND_MS = 600;
+let zoneEd = null;      // { index, name, on, left, right, past, widthNow } while the editor is open
+let zoneSendTimer = 0;  // a change waiting to be sent, and its command
+let zonePendingCmd = '';
+let zoneSentAt = 0;     // when the last change went: the host's answer is waited for before the Scene is read again
+function zoneEntry(index) { return ((scene && scene.trackZones) || []).find(z => z.index === index) || null; }
+// The editor's values for line t, as the host has its zone now.
+function zoneFromScene(t) {
+  const z = zoneEntry(t.index);
+  if (!z) return null;
+  const w = z.widthNow > 0 ? z.widthNow : 1;
+  const ed = { index: t.index, name: t.name, on: !!z.set, left: 2, right: 2, past: z.pastEnds, widthNow: w };
+  if (z.set) {
+    const clampPasses = n => Math.max(0, Math.min(ZONE_MOST_PASSES, n));
+    ed.left = clampPasses(Math.round(z.left * z.zoneWidth / w));
+    ed.right = clampPasses(Math.round(z.right * z.zoneWidth / w));
+    if (ed.left + ed.right < 1) ed.right = 1;
+  }
+  return ed;
+}
+function zoneEditorFor(t) {
+  zoneSendNow();
+  const ed = zoneFromScene(t);
+  if (!ed) { zoneEditorClose(); showToast(tr("'{name}' can't have a zone: only an open line or curve can", { name: t.name })); return; }
+  zoneEd = ed;
+  renderZoneEditor();
+}
+function zoneEditorClose() { zoneSendNow(); zoneEd = null; renderZoneEditor(); }
+function zoneCommand(ed) { return 'track.zone|' + ed.index + ',' + (ed.on ? ed.left + ',' + ed.right + ',' + ed.past : 'off'); }
+function zoneSendLater() {
+  clearTimeout(zoneSendTimer);
+  zonePendingCmd = zoneCommand(zoneEd);
+  zoneSendTimer = setTimeout(zoneSendNow, ZONE_SEND_MS);
+}
+function zoneSendNow() {
+  if (!zoneSendTimer) return;
+  clearTimeout(zoneSendTimer);
+  const cmd = zonePendingCmd; zoneSendTimer = 0; zonePendingCmd = '';
+  if (cmd) { transport.send(cmd); zoneSentAt = performance.now(); }
+}
+// The words under the buttons: where the zone reaches, in the units shown.
+function zoneHint(ed) {
+  if (!ed.on) return tr('No zone: the passes are drawn across the whole field, as without zones.');
+  return tr('From {left} left to {right} right of the line, {past} past its ends.', {
+    left: fmtUnit(ed.left * ed.widthNow, 'm', 1), right: fmtUnit(ed.right * ed.widthNow, 'm', 1), past: fmtUnit(ed.past, 'm', 0) });
+}
+function renderZoneEditor() {
+  const box = document.getElementById('trk-zone-ed');
+  if (zoneEd) {
+    const t = ((scene && scene.trackList) || []).find(x => x.index === zoneEd.index);
+    if (!t || t.name !== zoneEd.name) { zoneSendNow(); zoneEd = null; } // deleted, or another line took its place
+    else if (!zoneSendTimer) {
+      // The host's zone, once it has the change sent (or 1.5 s after it, refused): another screen's change shows too.
+      const now = zoneFromScene(t);
+      if (!now) zoneEd = null;
+      else if (zoneCommand(now) === zoneCommand(zoneEd) || performance.now() - zoneSentAt > 1500) zoneEd = now;
+    }
+  }
+  document.getElementById('trk-zone').classList.toggle('active', !!zoneEd);
+  box.hidden = !zoneEd;
+  if (!zoneEd) return;
+  document.getElementById('trk-zone-title').textContent = tr('Zone of {name}', { name: zoneEd.name });
+  document.getElementById('trk-zone-off').classList.toggle('active', !zoneEd.on);
+  document.getElementById('trk-zone-on').classList.toggle('active', zoneEd.on);
+  document.getElementById('trk-zone-rows').classList.toggle('off', !zoneEd.on);
+  document.getElementById('trk-zone-left').textContent = String(zoneEd.left);
+  document.getElementById('trk-zone-right').textContent = String(zoneEd.right);
+  document.getElementById('trk-zone-past').textContent = fmtUnit(zoneEd.past, 'm', 0);
+  document.getElementById('trk-zone-hint').textContent = zoneHint(zoneEd);
+}
+// One step of a − / + button: passes one at a time (never both sides at 0), metres 10 at a time.
+function zoneStep(ed, what, step) {
+  const next = Object.assign({}, ed);
+  if (what === 'past') next.past = Math.max(0, Math.min(ZONE_MOST_PAST_M, Math.round((ed.past + step * ZONE_PAST_STEP_M) / ZONE_PAST_STEP_M) * ZONE_PAST_STEP_M));
+  else {
+    next[what] = Math.max(0, Math.min(ZONE_MOST_PASSES, ed[what] + step));
+    if (next.left + next.right < 1) return ed;
+  }
+  return next;
+}
+document.getElementById('trk-zone').addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  if (!iHoldControl) return;
+  if (zoneEd) { zoneEditorClose(); return; }
+  const t = (scene && scene.trackList || [])[trkSel];
+  if (!t) { showToast(tr('Select a track first')); return; }
+  zoneEditorFor(t);
+});
+for (const [id, on] of [['trk-zone-off', false], ['trk-zone-on', true]])
+  document.getElementById(id).addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (!iHoldControl || !zoneEd || zoneEd.on === on) return;
+    zoneEd.on = on; zoneSendLater(); renderZoneEditor();
+  });
+for (const b of document.querySelectorAll('#trk-zone-rows .as-nudge'))
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (!iHoldControl || !zoneEd || !zoneEd.on) return;
+    const next = zoneStep(zoneEd, b.dataset.zone, Number(b.dataset.step));
+    if (next === zoneEd) return;
+    zoneEd = next; zoneSendLater(); renderZoneEditor();
+  });

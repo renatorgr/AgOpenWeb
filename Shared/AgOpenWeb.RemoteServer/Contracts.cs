@@ -69,7 +69,30 @@ public record SceneDto(
     IReadOnlyList<Vec2Dto>? AreaSelection = null, // the area selected on the map to see what is left to paint in it (fork only)
     IReadOnlyList<IReadOnlyList<Vec2Dto>>? TramPasses = null, // the tram passes highlighted near the pass shown (fork only, TramPassLines)
     bool OnTramPass = false, // the pass shown is one of them
-    int TramEvery = 0); // one pass in how many is (0: none highlighted)
+    int TramEvery = 0, // one pass in how many is (0: none highlighted)
+    IReadOnlyList<TrackZoneDto>? TrackZones = null); // each line's zone (fork only; Fork Extras › A zone for each line)
+
+/// <summary>
+/// A line's zone (fork only; Fork Extras › <i>A zone for each line</i>, <see cref="AgOpenWeb.Models.Track.TrackZone"/>), for
+/// every line that can have one while the extra is on. <paramref name="Index"/> is the line's place in the field's track
+/// list (<see cref="TrackInfoDto.Index"/>). With a zone <paramref name="Set"/>: its passes each side counted in passes of
+/// <paramref name="ZoneWidthM"/>, its metres past the ends, its outline, the line itself within the zone's length
+/// (<paramref name="Line"/>, drawn in place of the line run on across the field) and, for a line not in use, its passes
+/// in the zone in passes of <paramref name="WidthNowM"/> (<paramref name="Passes"/>, drawn faintly; none past
+/// <c>MostFaintPasses</c>). <paramref name="WidthNowM"/> is the pass width in use, which the line's menu counts in.
+/// </summary>
+public record TrackZoneDto(
+    int Index,
+    bool Set,
+    bool Active,
+    int PassesLeft,
+    int PassesRight,
+    double PastEndsM,
+    double ZoneWidthM,
+    double WidthNowM,
+    IReadOnlyList<Vec2Dto>? Outline,
+    IReadOnlyList<Vec2Dto>? Line,
+    IReadOnlyList<IReadOnlyList<Vec2Dto>>? Passes);
 
 /// <summary>A field flag marker: field-local position (m) + display colour hex + name.</summary>
 public record FlagDto(double E, double N, string ColorHex, string Name);

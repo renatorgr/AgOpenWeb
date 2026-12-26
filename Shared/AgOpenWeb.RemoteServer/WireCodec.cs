@@ -822,6 +822,27 @@ public static class WireCodec
         foreach (var line in tram) WritePts(w, line);
         w.Write((byte)(s.OnTramPass ? 1 : 0));
         w.Write(s.TramEvery);
+        // Each line's zone (fork only; Fork Extras › A zone for each line): i32 count, then for each the line's index (i32),
+        // u8 flags (1 a zone set, 2 the line in use), its passes left and right (i32 each), its metres past the ends, its pass
+        // width and the pass width in use (f64 each), its outline and its line (optional points each), and its passes drawn
+        // faintly (i32 count and each one's points).
+        var zones = s.TrackZones ?? Array.Empty<TrackZoneDto>();
+        w.Write(zones.Count);
+        foreach (var z in zones)
+        {
+            w.Write(z.Index);
+            w.Write((byte)((z.Set ? 1 : 0) | (z.Active ? 2 : 0)));
+            w.Write(z.PassesLeft);
+            w.Write(z.PassesRight);
+            w.Write(z.PastEndsM);
+            w.Write(z.ZoneWidthM);
+            w.Write(z.WidthNowM);
+            WriteOptPts(w, z.Outline);
+            WriteOptPts(w, z.Line);
+            var passes = z.Passes ?? Array.Empty<IReadOnlyList<Vec2Dto>>();
+            w.Write(passes.Count);
+            foreach (var line in passes) WritePts(w, line);
+        }
 
         return FrameIn(ms);
     }

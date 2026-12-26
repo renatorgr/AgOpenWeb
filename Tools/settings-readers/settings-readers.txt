@@ -1407,6 +1407,8 @@ tool.defaultSectionWidth
   app      ProfilePicker.Apply  (via VehicleToolLimits.ImplementWidthAfter > VehicleToolLimits.Check)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth > VehicleToolLimits.Check)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via VehicleToolLimits.ImplementWidthAfter > VehicleToolLimits.Check)
+  app      RemoteServerWiring.ApplyTrackZone  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      RemoteServerWiring.ApplyTrackZone  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      RenderPose.OnRenderPullTick  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      RenderPose.OnRenderPullTick  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      SectionControlService.NumSections  (via ConfigurationStore.NumSections)
@@ -1492,6 +1494,8 @@ tool.defaultSectionWidth
   page     SceneProjector.ConfigFingerprint  (via ConfigurationStore.NumSections)
   page     SceneProjector.ConfigFingerprint  (via ToolConfig.GetSectionWidth)
   page     SceneProjector.ConfigFingerprint  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
+  page     SceneProjector.PassWidthNow  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  page     SceneProjector.PassWidthNow  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   report   DebugDumpService.BuildConfigSnapshot
   report   DebugDumpService.BuildConfigSnapshot  (via ConfigurationStore.NumSections)
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
@@ -1775,6 +1779,8 @@ tool.numSections
   app      ProfilePicker.Apply  (via VehicleToolLimits.ImplementWidthAfter > VehicleToolLimits.Check)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth > VehicleToolLimits.Check)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via VehicleToolLimits.ImplementWidthAfter > VehicleToolLimits.Check)
+  app      RemoteServerWiring.ApplyTrackZone  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
+  app      RemoteServerWiring.ApplyTrackZone  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      RenderPose.OnRenderPullTick  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      RenderPose.OnRenderPullTick  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      SectionControlService.NumSections
@@ -1854,6 +1860,8 @@ tool.numSections
   page     SceneProjector.BuildTick  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   page     SceneProjector.ConfigFingerprint
   page     SceneProjector.ConfigFingerprint  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
+  page     SceneProjector.PassWidthNow  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
+  page     SceneProjector.PassWidthNow  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   report   DebugDumpService.BuildConfigSnapshot
   report   DebugDumpService.BuildConfigSnapshot  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
@@ -1984,6 +1992,7 @@ tool.overlap
   app      PlannerInputsFromApp.Build
   app      ProfilePicker.Apply  (via VehicleToolLimits.Check)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via VehicleToolLimits.Check)
+  app      RemoteServerWiring.ApplyTrackZone
   app      ToolProfilePassWidths.Read
   app      UTurnPlannerLink.KeyOf
   app      UTurnStep.OnTrack
@@ -2012,6 +2021,7 @@ tool.overlap
   app      YouTurnStateMachine.RunAfterLanding
   page     SceneProjector.BuildConfig -> Overlap
   page     SceneProjector.ConfigFingerprint
+  page     SceneProjector.PassWidthNow
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   js       overlap: fps-test.js, map-layers.js, overlays.js, spray-tank.js, tracks.js; shown in config-panels.js, index.html
@@ -2052,6 +2062,7 @@ tool.overlapSide
   app      PlannerInputsFromApp.Build
   app      ProfilePicker.Apply  (via VehicleToolLimits.Check)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via VehicleToolLimits.Check)
+  app      RemoteServerWiring.ApplyTrackZone
   app      ToolProfilePassWidths.Read
   app      UTurnPlannerLink.KeyOf
   app      UTurnStep.OnTrack
@@ -2080,6 +2091,7 @@ tool.overlapSide
   app      YouTurnStateMachine.RunAfterLanding
   page     SceneProjector.BuildConfig -> Overlap
   page     SceneProjector.ConfigFingerprint
+  page     SceneProjector.PassWidthNow
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   js       overlap: fps-test.js, map-layers.js, overlays.js, spray-tank.js, tracks.js; shown in config-panels.js, index.html
@@ -2207,6 +2219,7 @@ tool.sectionWidth
   app      PlannerInputsFromApp.Build  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      ProfilePicker.Apply  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth > VehicleToolLimits.Check)
   app      RemoteServerWiring.ApplyCheckedConfigSet  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth > VehicleToolLimits.Check)
+  app      RemoteServerWiring.ApplyTrackZone  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      RenderPose.OnRenderPullTick  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      SectionControlService.RecalculateSectionPositions  (via ToolConfig.GetSectionWidth)
   app      SprayerService.OnUdpDataReceived  (via ToolConfig.GetSectionWidth)
@@ -2247,6 +2260,7 @@ tool.sectionWidth
   page     SceneProjector.BuildConfig -> TotalWidth  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   page     SceneProjector.BuildTick  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   page     SceneProjector.ConfigFingerprint  (via ToolConfig.GetSectionWidth)
+  page     SceneProjector.PassWidthNow  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig.SectionWidths)
   js       totalWidth: core.js, machine-pictures.js, map-draw.js; shown in config-panels.js
@@ -2465,7 +2479,7 @@ tram.passes
   app      MainViewModel.ctor
   page     SceneProjector.BuildConfig -> Passes
   page     SceneProjector.ConfigFingerprint
-  js       passes: day-replay.js, map-layers.js, work-textures.js
+  js       passes: day-replay.js, map-draw.js, map-layers.js, work-textures.js
   save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tram.width
