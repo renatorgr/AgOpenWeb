@@ -519,6 +519,3 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
    it moves nothing real. */
 .sim-wheel { display: none; padding: 0 8px; }
 .sim-wheel.show { display: inline-block; }
-/* The simulator bar keeps clear of the left bar: on a 1280 px tablet at UI size 130 % its SIM button was under it, and at
-   150 % the close button was off the screen as well. Too wide, it goes on a second row. */
-#simbar { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100 * var(--vw) - 144px); }

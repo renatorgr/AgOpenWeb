@@ -313,7 +313,8 @@ thread; the view model has no part in it): refused with the simulator off, 10x o
 never saved, and off again by itself in those cases (a toast). The Status frame's tail ends with it (u8). A Keya with no wheel
 angle sensor: renatorgr/Boards' firmware blocks autosteer until its wheel zero is set (*The wheels are straight now* on the
 module's page). Goes with Fork Extras › *Steering tests*, as Bench. The sim bar goes on a second row where it would run
-under the left bar (`css/fork-extras.css`: at UI size 150 % on a 1280 px tablet its ✕ was off the screen). Tests: `RealWheelsServiceTests`,
+under the side bars (`#simbar` in `css/map-hud.css`, the map's width less 144 px, a card pane counted; at UI size 150 % on a
+1280 px tablet its ✕ was off the screen; official develop the same, a port ready; `PanelFitTests`). Tests: `RealWheelsServiceTests`,
 `SimulatorRealWheelsPageTests` (RemoteServer), `RealWheelsCommandTests` (ViewModels).
 
 ### The steer module's switch
