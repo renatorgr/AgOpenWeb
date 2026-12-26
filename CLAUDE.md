@@ -1413,6 +1413,34 @@ asked about, and it is at the first GPS cycle with AutoSteer off (`IGpsPipelineS
 the cycle's thread). After Sourcery's review of fork #649 (7 Dec 2026): a line chosen with AutoSteer on was marked asked
 and never was. A safety fix: no Fork Extras switch. Official develop reads every line so (it keeps no width). Tests:
 `LineNudgeQuestionTests` (the service, and through the view model).
+**Each line in its own zone** (26 Dec 2026; fork only; Renato: the map divided into zones by the planned lines, each line
+drawn only where it is to be worked, never beside the tractor in another line's zone; he chose passes each side and metres
+past the ends). A line (an open AB line or curve; not a closed track, a pivot or one with no pass offset) may have a zone
+(`Track.Zone`, `TrackZone` in `Models/Track`: `PassesLeft`, `PassesRight` of A to B, 0 to 200 each and at least 1
+together, `PastEndsM` 0 to 1000, and `PassWidthM`, the pass width it was set in, so another implement keeps its metres;
+`TrackZoneShape`: the band from that far left to that far right of the line, the nudge left out, and along it from that
+far before A to as far past B; a pass is in it when its middle is, `Passes`; `field.geojson`'s `zoneLeft`, `zoneRight`,
+`zonePastEnds`, `zoneWidth`, the four or none; copied with the track, mirrored by Swap A/B). No zone is as before. With
+Fork Extras › *A zone for each line* (`lineZones`, `1u << 30`, on by definition: nothing changes until a line has a zone;
+off, a zone is kept and not used): the pass shown with AutoSteer off is held to the zone's passes, and the extra
+guidelines and the tram passes highlighted are made only for them (`GuidanceStep.ZonePasses`); the Scene cuts the line
+shown and the tool's band along to the zone with AutoSteer off (`SceneProjector.CutToZone`) and its guidelines and tram
+passes always; **the line AutoSteer follows is never cut or moved**. The Scene ends with every open line's zone
+(`TrackZoneDto`, `SceneProjector.LineZones.cs`: index, set and in use, left, right, past the ends, the width it was set in
+and the width now, its outline, its line and its passes cut to it; after the tram passes, read only when the frame has it),
+and the page draws the other lines' zones pale inside a dashed edge with their line and passes faint, the line in use's
+zone its dashed edge only (`drawTrackZonesSk` in `js/map-draw.js`, before the extra guidelines). Auto track picks the
+line whose zone holds the tractor, the nearer line where two overlap; held by a zone whose line it is not going along, it
+keeps the line it has (`AutoTrackSelectionService.FindClosestTrack`'s `zonesOn`). Set in the Tracks manager's Zone
+button and box (`#trk-zone`, `#trk-zone-ed`, `js/tracks.js`: Off / On, Passes left, Passes right, Past the ends in 10 m
+steps, a line in metres; 2 and 2 and 30 m when switched on), `track.zone|index,left,right,pastEnds` or
+`track.zone|index,off` (`RemoteServerWiring.ApplyTrackZone`, the passes counted in the width in use, the field saved;
+refused with the extra off, `ForkExtras.OwnerOf`). U-turns are not changed: a zone's edge is no turn limit (the U-turn
+planner's, Chris's). Official develop has nothing like it; Chris's paused route planning (official #19,
+`Plans/Ideas/PRE_COMPUTED_ROUTE_PLANNING.md`, its cells and blocks) is the nearest. Tests: `TrackZoneTests` (Models),
+`AutoTrackZoneTests`, `LineZonePassesTests`, `GeoJsonFieldServiceTests` (`SaveAndLoad_ALinesZone_...`),
+`LineZoneCommandTests` (ViewModels), `LineZoneFrameTests` (RemoteServer: the Scene, the frame and `transport.js`, the
+editor in node).
 
 **Single guidance service** (`TrackGuidanceService`) handles both Pure Pursuit and Stanley algorithms for all track types. This replaced 4 separate guidance services and reduced ~2,100 lines of duplicated code.
 
@@ -2404,7 +2432,7 @@ by definition are hidden too (`fork-extras.js` adds their `fx-off-` classes as i
 (19 Dec 2026, an installer's asks) until the official app took both (#1107, #1110, the sync of 20 Dec 2026): official
 draws the background always (`#lb .lb-core::after` in `css/map-hud.css`) and the Android app's ⛶ always shows and hides
 Android's bars (`inAndroidApp`, `androidBarsIcon` in `js/overlays.js`, `html.android-bars` in `css/base.css`,
-`MainActivity.ShowSystemBars`, `WebScreenBridge`), so their switches went. Their bits were `1u << 29` (now *Forwards or reverse known at the start*) and `1u << 30` (free),
+`MainActivity.ShowSystemBars`, `WebScreenBridge`), so their switches went. Their bits were `1u << 29` (now *Forwards or reverse known at the start*) and `1u << 30` (now *A zone for each line*),
 and a saved key of theirs is left out on reading. Tests: `XteReadoutBackgroundTests`, `AndroidBarsButtonTests` (official's),
 `ForkExtrasTests` (`The_extras_the_official_app_took_...`).
 *Colours on the Steer Response slider* (`steerResponseColours`, **off by default**, the page only; the same installer, 19 Dec
@@ -2417,8 +2445,8 @@ of it, under the thumb's travel (the − button, the gap, the slider's margin an
 it). Fast and Slow above it lose their green and red while it shows. A guide only: the value stays the operator's,
 nothing is refused or moved. The bands are the installer's from AgOpenGPS, whose Look Ahead Hold is this same number
 (`GoalPointLookAheadHold`, 3 by definition in both): 0 to 1.5 too aggressive, 2 to 3.5 usable, 3.5 to 5 very slow. It is
-the **last of the 32 bits** (`1u << 31`): the next extra takes the one bit left free above (`1u << 30`),
-then `ForkExtra` and the Config frame's field are made wider. Official develop the same (the slider alone). Tests:
+the **last of the 32 bits** (`1u << 31`), and *A zone for each line* took the last one free (`1u << 30`): the next extra
+makes `ForkExtra` and the Config frame's field wider first. Official develop the same (the slider alone). Tests:
 `SteerResponseColoursTests`.
 *U-turns by the search planner* (`uTurnPlanner`, on by default, at the next start): off, the U-turn method before the
 official search planner, with its settings and the U-turn tab's extras (*Features switched off*, above). Its row says when

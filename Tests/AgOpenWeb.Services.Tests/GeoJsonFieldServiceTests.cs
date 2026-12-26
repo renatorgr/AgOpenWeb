@@ -211,6 +211,41 @@ public class GeoJsonFieldServiceTests
     }
 
     [Test]
+    public void SaveAndLoad_ALinesZone_IsKept_AndOneThatDoesNotReadIsNone()
+    {
+        // fork only: each line drawn in its own zone of the field (TrackZone, Renato 26 Dec 2026)
+        var field = CreateTestField();
+        var tracks = new List<MTrack>
+        {
+            new() { Name = "Zoned", Type = MTrackType.ABLine, Points = new List<Vec3> { new(0, 0, 0), new(0, 100, 0) },
+                Zone = new AgOpenWeb.Models.Track.TrackZone(2, 3, 20, 3) },
+            new() { Name = "Whole field", Type = MTrackType.ABLine, Points = new List<Vec3> { new(5, 0, 0), new(5, 100, 0) } },
+            new() { Name = "Half a pass", Type = MTrackType.ABLine, Points = new List<Vec3> { new(10, 0, 0), new(10, 100, 0) },
+                Zone = new AgOpenWeb.Models.Track.TrackZone(1, 1, 20, 3) },
+        };
+
+        GeoJsonFieldService.Save(field, tracks);
+        string path = Path.Combine(_tempDir, "field.geojson");
+        string text = File.ReadAllText(path);
+        Assert.That(System.Text.RegularExpressions.Regex.Matches(text, "\"zoneLeft\"").Count, Is.EqualTo(2),
+            "written only for a line with a zone");
+        // a hand-edited file: half a pass is no number of passes
+        int third = text.LastIndexOf("\"zoneLeft\"", StringComparison.Ordinal);
+        int colon = text.IndexOf(':', third);
+        int end = text.IndexOfAny(new[] { ',', '}' }, colon);
+        File.WriteAllText(path, text[..(colon + 1)] + " 1.5" + text[end..]);
+
+        var (_, loaded) = GeoJsonFieldService.Load(_tempDir);
+        Assert.Multiple(() =>
+        {
+            Assert.That(loaded[0].Zone, Is.EqualTo(new AgOpenWeb.Models.Track.TrackZone(2, 3, 20, 3)));
+            Assert.That(loaded[0].UnknownProperties, Is.Null.Or.Empty, "a key the app reads is never kept as unknown");
+            Assert.That(loaded[1].Zone, Is.Null);
+            Assert.That(loaded[2].Zone, Is.Null, "a zone that does not read is none: the line is drawn across the field");
+        });
+    }
+
+    [Test]
     public void SaveAndLoad_APassWidthOrANudgeOfAKilometreOrMore_IsNeitherWrittenNorRead()
     {
         // Sourcery on fork #615: what is written is what is read. A number typed wrong is left out both ways, and the

@@ -197,6 +197,7 @@
   vm.State.Field.Tracks[0].Type = ABLine
   vm.State.Field.Tracks[0].UnknownProperties = null
   vm.State.Field.Tracks[0].WorkedPaths = count 0 #00000011
+  vm.State.Field.Tracks[0].Zone = null
   vm.State.Field.Tracks[1].Heading = 0.133
   vm.State.Field.Tracks[1].HeadingDegrees = 7.593
   vm.State.Field.Tracks[1].IsABLine = False
@@ -219,6 +220,7 @@
   vm.State.Field.Tracks[1].Type = Curve
   vm.State.Field.Tracks[1].UnknownProperties = null
   vm.State.Field.Tracks[1].WorkedPaths = count 0 #00000011
+  vm.State.Field.Tracks[1].Zone = null
   vm.State.Field.Tracks[2].Heading = 1.422
   vm.State.Field.Tracks[2].HeadingDegrees = 81.469
   vm.State.Field.Tracks[2].IsABLine = True
@@ -241,6 +243,7 @@
   vm.State.Field.Tracks[2].Type = ABLine
   vm.State.Field.Tracks[2].UnknownProperties = null
   vm.State.Field.Tracks[2].WorkedPaths = count 0 #00000011
+  vm.State.Field.Tracks[2].Zone = null
   vm.State.UI.BusyMessage = Loading coverage...
   vm.StatusMessage = Opened field: <field>
   vm.StatusStripRotatingLine = Field: <field>
@@ -472,6 +475,7 @@
   vm.State.Field.Tracks[0].Type = (gone)
   vm.State.Field.Tracks[0].UnknownProperties = (gone)
   vm.State.Field.Tracks[0].WorkedPaths = (gone)
+  vm.State.Field.Tracks[0].Zone = (gone)
   vm.State.Field.Tracks[1].Heading = (gone)
   vm.State.Field.Tracks[1].HeadingDegrees = (gone)
   vm.State.Field.Tracks[1].IsABLine = (gone)
@@ -494,6 +498,7 @@
   vm.State.Field.Tracks[1].Type = (gone)
   vm.State.Field.Tracks[1].UnknownProperties = (gone)
   vm.State.Field.Tracks[1].WorkedPaths = (gone)
+  vm.State.Field.Tracks[1].Zone = (gone)
   vm.State.Field.Tracks[2].Heading = (gone)
   vm.State.Field.Tracks[2].HeadingDegrees = (gone)
   vm.State.Field.Tracks[2].IsABLine = (gone)
@@ -516,6 +521,7 @@
   vm.State.Field.Tracks[2].Type = (gone)
   vm.State.Field.Tracks[2].UnknownProperties = (gone)
   vm.State.Field.Tracks[2].WorkedPaths = (gone)
+  vm.State.Field.Tracks[2].Zone = (gone)
   vm.State.UI.BusyMessage = Saving field...
   vm.StatusStripRotatingLine = No field
   files: TramConfig.json#cc8c5326 field.geojson#92e47ad4
@@ -680,6 +686,7 @@
   vm.State.Field.Tracks[0].Type = ABLine
   vm.State.Field.Tracks[0].UnknownProperties = null
   vm.State.Field.Tracks[0].WorkedPaths = count 0 #00000011
+  vm.State.Field.Tracks[0].Zone = null
   vm.State.Field.Tracks[1].Heading = 0.133
   vm.State.Field.Tracks[1].HeadingDegrees = 7.593
   vm.State.Field.Tracks[1].IsABLine = False
@@ -702,6 +709,7 @@
   vm.State.Field.Tracks[1].Type = Curve
   vm.State.Field.Tracks[1].UnknownProperties = null
   vm.State.Field.Tracks[1].WorkedPaths = count 0 #00000011
+  vm.State.Field.Tracks[1].Zone = null
   vm.State.Field.Tracks[2].Heading = 1.422
   vm.State.Field.Tracks[2].HeadingDegrees = 81.469
   vm.State.Field.Tracks[2].IsABLine = True
@@ -724,6 +732,7 @@
   vm.State.Field.Tracks[2].Type = ABLine
   vm.State.Field.Tracks[2].UnknownProperties = null
   vm.State.Field.Tracks[2].WorkedPaths = count 0 #00000011
+  vm.State.Field.Tracks[2].Zone = null
   vm.State.UI.BusyMessage = Loading coverage...
   vm.StatusMessage = Opened field: <field>
   vm.StatusStripRotatingLine = Field: <field>
@@ -979,6 +988,7 @@
   vm.State.Field.Tracks[0].Type = (gone)
   vm.State.Field.Tracks[0].UnknownProperties = (gone)
   vm.State.Field.Tracks[0].WorkedPaths = (gone)
+  vm.State.Field.Tracks[0].Zone = (gone)
   vm.State.Field.Tracks[1].Heading = (gone)
   vm.State.Field.Tracks[1].HeadingDegrees = (gone)
   vm.State.Field.Tracks[1].IsABLine = (gone)
@@ -1001,6 +1011,7 @@
   vm.State.Field.Tracks[1].Type = (gone)
   vm.State.Field.Tracks[1].UnknownProperties = (gone)
   vm.State.Field.Tracks[1].WorkedPaths = (gone)
+  vm.State.Field.Tracks[1].Zone = (gone)
   vm.State.Field.Tracks[2].Heading = (gone)
   vm.State.Field.Tracks[2].HeadingDegrees = (gone)
   vm.State.Field.Tracks[2].IsABLine = (gone)
@@ -1023,6 +1034,7 @@
   vm.State.Field.Tracks[2].Type = (gone)
   vm.State.Field.Tracks[2].UnknownProperties = (gone)
   vm.State.Field.Tracks[2].WorkedPaths = (gone)
+  vm.State.Field.Tracks[2].Zone = (gone)
   vm.State.UI.BusyMessage = Saving field...
   vm.StatusStripRotatingLine = No field
 == open it again
@@ -1215,6 +1227,7 @@
   vm.State.Field.Tracks[0].Type = ABLine
   vm.State.Field.Tracks[0].UnknownProperties = null
   vm.State.Field.Tracks[0].WorkedPaths = count 0 #00000011
+  vm.State.Field.Tracks[0].Zone = null
   vm.State.Field.Tracks[1].Heading = 0.133
   vm.State.Field.Tracks[1].HeadingDegrees = 7.593
   vm.State.Field.Tracks[1].IsABLine = False
@@ -1237,6 +1250,7 @@
   vm.State.Field.Tracks[1].Type = Curve
   vm.State.Field.Tracks[1].UnknownProperties = null
   vm.State.Field.Tracks[1].WorkedPaths = count 0 #00000011
+  vm.State.Field.Tracks[1].Zone = null
   vm.State.Field.Tracks[2].Heading = 1.422
   vm.State.Field.Tracks[2].HeadingDegrees = 81.469
   vm.State.Field.Tracks[2].IsABLine = True
@@ -1259,6 +1273,7 @@
   vm.State.Field.Tracks[2].Type = ABLine
   vm.State.Field.Tracks[2].UnknownProperties = null
   vm.State.Field.Tracks[2].WorkedPaths = count 0 #00000011
+  vm.State.Field.Tracks[2].Zone = null
   vm.State.UI.BusyMessage = Loading coverage...
   vm.StatusMessage = Opened field: <field>
   vm.StatusStripRotatingLine = Field: <field>
