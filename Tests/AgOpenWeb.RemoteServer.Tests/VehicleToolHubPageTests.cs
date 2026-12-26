@@ -173,6 +173,30 @@ public class VehicleToolHubPageTests
             """), Is.EqualTo("[5][][][]profile.new|tool\tPlain"), "a tool with no implement chosen is made as before");
     }
 
+    // Renato (26 Dec 2026): the list was back on its first row and the name box still said "Seed drill" beside the manure
+    // spreader in use. He pressed Configure Tool…, which opened the spreader's page, chose the seed drill's picture there
+    // and saved it on the spreader. The name an implement put in the box goes when the implement is let go.
+    [Test]
+    public void The_name_an_implement_put_in_the_box_goes_with_it_and_a_name_typed_over_it_stays()
+    {
+        Assert.That(Run("""
+            const box = () => out(`[${HUB.toolName.value}]`);
+            open(); implement(1); close(); open(); box();
+            implement(1); pick('tool', 'Boom'); box();
+            implement(5); vehicleType = 1; settingsFrame(); box();
+            vehicleType = 0; settingsFrame(); implement(5); type('tool', 'Muck'); close(); open(); box();
+            pick('tool', 'Drill'); implement(5); frame({ activeTool: 'Boom' }); box();
+            """), Is.EqualTo("[Drill][Boom][Boom][Muck][Boom]"), "back on the tool the list shows, the one picked or the one in use");
+    }
+
+    [Test]
+    public void New_with_the_implement_let_go_copies_the_tool_in_use_under_its_own_name()
+    {
+        Assert.That(Run("""
+            open(); implement(1); close(); open(); press('new', 'tool'); out(sent.join(','));
+            """), Is.EqualTo("profile.new|tool\tDrill"), "the host refuses a name a tool has: nothing is made under the implement's name");
+    }
+
     // An installer (26 Dec 2026): the implement chosen here, then Configure Tool… pressed without New, opened the page of
     // the tool in the list above, and he chose the implement again there, on the other tool's profile.
     [Test]

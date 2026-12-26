@@ -567,7 +567,7 @@ const hubNameFromList = new Set();
 function hubNameFollows(box, now) { if (hubNameFromList.has(box)) box.value = now; }
 function hubNameFromPick(box, list) { box.value = list.value; hubNameFromList.add(box); hubUpdatePreviews(); }
 HUB.vehList.addEventListener('change', () => hubNameFromPick(HUB.vehName, HUB.vehList));
-HUB.toolList.addEventListener('change', () => { HUB.implement.value = ''; hubToolButton(); hubNameFromPick(HUB.toolName, HUB.toolList); });
+HUB.toolList.addEventListener('change', () => { HUB.implement.value = ''; hubImplementName = ''; hubToolButton(); hubNameFromPick(HUB.toolName, HUB.toolList); });
 for (const box of [HUB.vehName, HUB.toolName]) box.addEventListener('input', () => hubNameFromList.delete(box));
 // A new tool by its implement (fork only; an installer's idea, 24 Dec 2026): the list above the tool's name box holds
 // the implements the map has a picture of for the vehicle in use, under the tool type each is made for. The one chosen
@@ -598,6 +598,14 @@ function fillHubImplements(startAgain) {
   });
   HUB.implement.value = chosen;
   if (HUB.implement.value !== chosen) HUB.implement.value = '';   // not made for this vehicle
+  // The implement let go, the name it put in the box goes with it: the box follows the tool list again. Left there, it
+  // named the tool in use's copy (New) and stood beside Configure Tool…, which opens the tool in use: Renato read
+  // "Seed drill" there, chose the seed drill's picture on that page and saved it on his manure spreader (26 Dec 2026).
+  // A name typed over it is the operator's and is kept.
+  if (!HUB.implement.value && hubImplementName) {
+    if (HUB.toolName.value.trim() === hubImplementName) { HUB.toolName.value = HUB.toolList.value; hubNameFromList.add(HUB.toolName); }
+    hubImplementName = '';
+  }
   hubToolButton();
 }
 function hubImplement() {
