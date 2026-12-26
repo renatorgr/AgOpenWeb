@@ -73,7 +73,7 @@ public class ImplementRollTurnZeroServiceTests
     // fixes for it), or not at all (look false: a host loop held up). From the fix floatFrom on the receiver is RTK
     // float, and the dual's roll reads 0. From from (null: not looked at).
     private void Stand(long fromMs, double roll, double heading, int floatFrom = int.MaxValue, IPAddress? from = null,
-        int fixes = 101, bool look = true)
+        int fixes = 101, bool look = true, double speedKmh = 0)
     {
         for (int i = 0; i < fixes; i++)
         {
@@ -83,7 +83,7 @@ public class ImplementRollTurnZeroServiceTests
             int h = t / 36000, m = t / 600 % 60;
             double s = t % 600 / 10.0;
             string body = string.Create(CultureInfo.InvariantCulture,
-                $"PAOGI,{h:00}{m:00}{s:00.00},4000.0000000,N,00800.0000000,W,{quality},30,0.5,85.1,0.8,0.0,{heading:0.00},{r:0.000},0.0,0,W0");
+                $"PAOGI,{h:00}{m:00}{s:00.00},4000.0000000,N,00800.0000000,W,{quality},30,0.5,85.1,0.8,{speedKmh / 1.852:0.00},{heading:0.00},{r:0.000},0.0,0,W0");
             byte sum = 0;
             foreach (char ch in body) sum ^= (byte)ch;
             _service.Hear(Encoding.ASCII.GetBytes("$" + body + "*" + sum.ToString("X2", CultureInfo.InvariantCulture) + "\r\n"),
@@ -409,7 +409,7 @@ public class ImplementRollTurnZeroServiceTests
         bool Send(string cmd, string arg, out string? note) =>
             AgOpenWeb.RemoteWiring.RemoteServerWiring.ApplyImplementGpsCommand(_service, cmd, arg, out note);
 
-        Assert.That(Send("config.set", "conn.implementGpsRollZero:1.5", out _), Is.False, "nothing under way: the switch sets it");
+        Assert.That(Send("config.set", "conn.implementGpsAntennaRight:0.3", out _), Is.False, "nothing under way: the switch sets it");
         Assert.That(Send("implGps.rollZeroTurn", "start", out var started), Is.True);
         Assert.Multiple(() =>
         {
@@ -428,7 +428,50 @@ public class ImplementRollTurnZeroServiceTests
         {
             Assert.That(_service.View.TurnStep, Is.EqualTo(RollTurnStep.Idle));
             Assert.That(_notices[^1], Does.StartWith("Roll zero by turning round stopped"));
-            Assert.That(Send("config.set", "conn.implementGpsRollZero:1.5", out _), Is.False, "ended: the switch sets it again");
+            Assert.That(Send("config.set", "conn.implementGpsAntennaRight:0.3", out _), Is.False, "ended: the switch sets it again");
+        });
+    }
+
+    [Test]
+    public void The_zero_on_level_ground_is_refused_moving_and_kept_told_and_in_the_history_standing_still()
+    {
+        // a touch in a U-turn at 7 km/h took -3.9° as level, with nothing told or logged (a slope test, 26 Dec 2026)
+        string? Zero(string v)
+        {
+            Assert.That(AgOpenWeb.RemoteWiring.RemoteServerWiring.ApplyImplementGpsCommand(_service, "config.set",
+                "conn.implementGpsRollZero:" + v, out var note), Is.True);
+            return note;
+        }
+
+        string? silent = Zero("-3.79");
+        Stand(Environment.TickCount64, roll: -3.79, heading: 10, fixes: 10, speedKmh: 7);
+        _service.StatusTick();
+        string? moving = Zero("-3.79");
+        Assert.Multiple(() =>
+        {
+            Assert.That(silent, Does.Contain("not heard").And.Contain("not changed"));
+            Assert.That(moving, Does.StartWith("Stop the tractor first").And.Contain("not changed"));
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the zero as it was");
+            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null);
+            Assert.That(_notices, Is.Empty);
+        });
+        _configService.DidNotReceive().TrySaveAppSettings();
+
+        Stand(Environment.TickCount64, roll: -0.4, heading: 10, fixes: 10);
+        _service.StatusTick();
+        string? still = Zero("-0.40");
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(still, Is.Null);
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(-0.4));
+            _configService.Received(1).TrySaveAppSettings();
+            Assert.That(_notices, Is.EqualTo(new[] { "Implement roll zero -0.40° kept (was 0.13°)." }).AsCollection);
+            Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Set));
+            Assert.That(rec.Get("zeroDeg"), Is.EqualTo(-0.4));
+            Assert.That(rec.Get("zeroBeforeDeg"), Is.EqualTo(0.13));
+            Assert.That(Zero("nonsense"), Is.Null, "not a number: nothing done");
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(-0.4));
         });
     }
 

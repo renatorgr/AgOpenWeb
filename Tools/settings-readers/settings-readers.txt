@@ -729,6 +729,7 @@ conn.implementGpsEnabled
 conn.implementGpsRollInvert
   writes   ConnectionConfig.ImplementGpsRollInvert
   app      ImplementGpsService.FittingNow
+  app      ImplementGpsService.LevelRollZero
   app      ImplementGpsService.PublishView
   app      ImplementGpsService.RollZeroTurn
   app      ImplementGpsService.StopTurnIfItsSettingsChanged
@@ -737,6 +738,7 @@ conn.implementGpsRollInvert
 conn.implementGpsRollZero
   writes   ConnectionConfig.ImplementGpsRollZero
   app      ImplementGpsService.FittingNow
+  app      ImplementGpsService.LevelRollZero
   app      ImplementGpsService.PublishView
   app      ImplementGpsService.RollZeroTurn
   app      ImplementGpsService.StopTurnIfItsSettingsChanged
@@ -1261,7 +1263,7 @@ roll.rollZero
   app      TractorRollTurnZeroService.ZeroNow
   page     SceneProjector.BuildConfig -> RollZero
   page     SceneProjector.ConfigFingerprint
-  js       rollZero: hud-tools.js, network.js, wizards.js; shown in index.html
+  js       rollZero: hud-tools.js, left-nav.js, network.js, wizards.js; shown in index.html
   save     VehicleProfileJsonService
 
 roll.setZero
@@ -1278,7 +1280,7 @@ roll.setZero
   app      TractorRollTurnZeroService.ZeroNow
   page     SceneProjector.BuildConfig -> RollZero
   page     SceneProjector.ConfigFingerprint
-  js       rollZero: hud-tools.js, network.js, wizards.js; shown in index.html
+  js       rollZero: hud-tools.js, left-nav.js, network.js, wizards.js; shown in index.html
   save     VehicleProfileJsonService
 
 tool.coverageMargin

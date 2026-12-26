@@ -112,13 +112,19 @@ function renderNetworkIo() {
 const nioImplH = document.getElementById('nio-impl-h'), nioImplR = document.getElementById('nio-impl-r');
 for (const [el, key] of [[nioImplH, 'conn.implementGpsAntennaHeight'], [nioImplR, 'conn.implementGpsAntennaRight']])
   el.addEventListener('change', () => { const v = parseFloat(el.value); if (Number.isFinite(v)) cfgSend(key, String(v)); });
-document.getElementById('nio-impl-zero').addEventListener('pointerdown', e => {
+// A click, not a press: a finger that scrolls the list by this button never clicks it. Then it asks, with both zeros in the
+// question: a touch on it in a U-turn moved a tester's implement 14 cm (26 Dec 2026). The host refuses it moving.
+document.getElementById('nio-impl-zero').addEventListener('click', e => {
   e.stopPropagation();
   const g = statusBar && statusBar.implementGps;
   // not while the zero by turning round is under way: its end would put its own zero over this one
   if (!iHoldControl || !g || g.turnStep || !Number.isFinite(g.rollRaw)) return;
   // the roll it reads now is "level": as the host uses it (turned round if set), before the zero
-  cfgSend('conn.implementGpsRollZero', (g.rollInvert ? -g.rollRaw : g.rollRaw).toFixed(2));
+  const zero = (g.rollInvert ? -g.rollRaw : g.rollRaw).toFixed(2);
+  showConfirm(tr('Zero the implement\'s roll?'),
+    tr('Only with the implement standing still on level ground: the roll it reads now becomes level. The zero goes from {was}° to {v}°.',
+      { was: (Number.isFinite(g.rollZero) ? g.rollZero : 0).toFixed(2), v: zero }),
+    () => cfgSend('conn.implementGpsRollZero', zero));
 });
 // The roll zero by turning round (ImplementGpsService.RollZeroTurn) has its own card (#rollturn, below): this button
 // opens it, any screen (one that only looks sees the checks and the turn too).
