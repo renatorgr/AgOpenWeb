@@ -161,6 +161,8 @@ function populateToolCfg(force) {
       : cur ? cur.hint()
       : tr('Pick the implement to see it on the map, drawn to scale at its hitch points.');
   }
+  // Sprayer Tank… only for a tool that may spray, by its picture (js/spray-tank.js).
+  SprayTank.syncToolRow();
   // Its colour: shown with a picture chosen; the list is made again unless it is open, as the picture list (its names
   // follow the language).
   document.getElementById('tc-piccolrow').hidden = !(t.picture | 0);

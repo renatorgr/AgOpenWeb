@@ -634,9 +634,12 @@
           </select>
           <div class="sa-hint" id="tc-painthint"></div>
         </div>
-        <!-- The sprayer's tank (fork only, js/spray-tank.js): its size and rate, saved with the tool profile. -->
-        <div class="cfg-label">Sprayer tank</div>
-        <div class="fo-grid"><button class="fo-btn" id="tc-tank">Sprayer Tank…</button></div>
+        <!-- The sprayer's tank (fork only, js/spray-tank.js): its size and rate, saved with the tool profile. Hidden for a
+             tool whose picture is an implement that does not spray (tankRowShown in js/spray-tank.js). -->
+        <div id="tc-tankrow">
+          <div class="cfg-label">Sprayer tank</div>
+          <div class="fo-grid"><button class="fo-btn" id="tc-tank">Sprayer Tank…</button></div>
+        </div>
         <!-- A mounted implement high above the ground (a sprayer's boom) may pass over obstacles marked Low, a
              ditch; saved with the tool profile, off by definition. Only for a front- or rear-fixed tool (fork only). -->
         <div class="cfg-label" data-show="rigid" data-fx="obstacles">Low obstacles (ditches)</div>
