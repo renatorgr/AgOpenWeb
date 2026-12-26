@@ -1,385 +1,497 @@
-# Fork PRs and the official sprint each one would go into
+# Fork PRs by official sprint
 
-*Fork only (renatorgr/AgOpenWeb). Made on 26 Dec 2026 from the 709 merged PRs of this fork (#1 to #770) and official develop at 4715b5e.*
+*Fork only (renatorgr/AgOpenWeb). The 709 merged PRs of this fork (#1 to #770), sorted on 26 Dec 2026 against official develop at 4715b5e.*
 
-Renato asked for the list of the fork's PRs and the "run" each one would go into. A run is read here as one of the official sprints after Release 1 (`Plans/SPRINTS_AFTER_R1_PLAN.md`, proposed on 29 Nov 2026; official develop has the same file today). What the official app does not have yet goes to:
+Each fork PR that the official app does not have yet, in the official sprint after Release 1 it would go into (`Plans/SPRINTS_AFTER_R1_PLAN.md`). In each sprint the PRs are grouped by what they do, and the mark says how far each group is on the official side:
 
-- **Before Release 1**: the fix of a defect the official app still has. Until Release 1 only defect fixes are merged (`CONTRIBUTING.md`).
-- **Sprint 1 to 6**: an enhancement. It waits for its sprint, which reviews its open PRs as one package. A new PR needs an accepted issue first and, from the first sprint on, a signed harness round (`Docs/HARNESS_ROUND.md`).
-- **Not a sprint yet**: the implement's own GPS and the front implement's steering. Chris's research plan for them (`Plans/Ideas/IMPLEMENT_STEERING_PLAN.md` on official develop) builds nothing before Release 1 and has no sprint yet.
+- 🟢 **In an open official PR**: it waits for its sprint's review.
+- 🟡 **An official issue is open**: the PR is made when the sprint opens.
+- ⚪ **No official issue yet**: an issue first, then the PR.
 
-The rest is already in the official app, replaced by Chris's U-turn planner, kept in the fork only, or never meant to be carried over (syncs, CI, docs, the fork's harness work).
-
-**How it was sorted.** Where an official PR or issue exists, it names the sprint (the plan's lists, or the PR's own words: [official #1007] says "a feature for Sprint 5"). Where there is neither, the sprint is the one the change fits best: Chris decides when that sprint opens. The official project board was not read; the plan file was. A review fix (Sourcery's review, a follow-up) is in the row of the PR it fixes, after a "+". Numbers alone are this fork's PRs; "official" numbers are PRs and issues of AgOpenGPS-Official/AgOpenWeb.
+A review fix (Sourcery's review, a follow-up) is beside the PR it fixes, after a "+". Fork numbers link to this fork's PRs; "official" numbers to AgOpenGPS-Official/AgOpenWeb.
 
 ## In short
 
-| Where | Merged fork PRs |
-|---|---|
-| Before Release 1, open official PR | 6 |
-| Before Release 1, not sent yet | 9 |
-| Sprint 1: Cab screen | 25 |
-| Sprint 2: Turns and coverage | 23 |
-| Sprint 3: Obstacles | 58 |
-| Sprint 4: Implement and jobs | 20 |
-| Sprint 5: Tractor and steering | 82 |
-| Sprint 6: Add-ons | 9 |
-| Not a sprint yet (implement GPS, front implement steering) | 28 |
-| Already in the official app | 155 |
-| Replaced by the U-turn planner | 75 |
-| Fork only | 67 |
-| Not carried over (syncs, CI, docs, harness work) | 152 |
-| **All** | **709** |
-
-The fork also has 19 open PRs, all drafts: review copies of official PRs, kept for Sourcery's review (#620 to #641). Fork PRs closed without a merge are not listed.
+| Where | PRs | 🟢 | 🟡 | ⚪ |
+|---|---|---|---|---|
+| [Before Release 1](#before-release-1) | 15 | 6 | | 9 |
+| [Sprint 1: Cab screen](#sprint-1-cab-screen) | 25 | 4 | 3 | 18 |
+| [Sprint 2: Turns and coverage](#sprint-2-turns-and-coverage) | 23 | 1 | 9 | 13 |
+| [Sprint 3: Obstacles](#sprint-3-obstacles) | 58 | 33 | 7 | 18 |
+| [Sprint 4: Implement and jobs](#sprint-4-implement-and-jobs) | 20 |  | 17 | 3 |
+| [Sprint 5: Tractor and steering](#sprint-5-tractor-and-steering) | 82 | 56 | 9 | 17 |
+| [Sprint 6: Add-ons](#sprint-6-add-ons) | 9 | 2 | 3 | 4 |
+| [Not a sprint yet](#not-a-sprint-yet): implement GPS, front implement steering | 28 | | | 28 |
+| Already in the official app ([at the end](#the-rest)) | 155 | | | |
+| Replaced by the U-turn planner ([at the end](#the-rest)) | 75 | | | |
+| Fork only ([at the end](#the-rest)) | 67 | | | |
+| Not carried over: syncs, CI, docs, harness work ([at the end](#the-rest)) | 152 | | | |
+| **All** | **709** | | | |
 
 ## Before Release 1
 
-### With an official PR open
+Fixes of defects the official app still has. Until Release 1 only defect fixes are merged.
 
-Chris accepted the bug; the PR waits for his review.
+🟢 **In an open official PR** · *Chris accepted each bug*
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#760] | U-turn planner: a question put as a search ends keeps the GPS cycle | [official #1185] | accepted bug [official #1182] |
-| [#744] | Read the painted map as one whole while its grid grows | [official #1186] | accepted bug [official #1167] |
-| [#750] | Save a field file another program holds for a moment | [official #1187] | accepted bug [official #1168] |
-| [#749] | Help: a gap between the buttons | [official #1188] | accepted bug [official #1165] |
-| [#759] | Sync implements-extras with official develop 84529fd (#1170-#1180) | [official #1190] | a sync; its map-frame fix (tram lines without the points that add nothing) is accepted bug [official #1181] |
-| [#701] | Steering wheel on the AutoSteer Configuration button | [official #1191] | accepted bug [official #1104] |
+- [#760] U-turn planner: a question put as a search ends keeps the GPS cycle · [official PR #1185][o1185], bug [official issue #1182][o1182]
+- [#744] Read the painted map as one whole while its grid grows · [official PR #1186][o1186], bug [official issue #1167][o1167]
+- [#750] Save a field file another program holds for a moment · [official PR #1187][o1187], bug [official issue #1168][o1168]
+- [#749] Help: a gap between the buttons · [official PR #1188][o1188], bug [official issue #1165][o1165]
+- [#759] Sync implements-extras with official develop 84529fd (#1170-#1180) · [official PR #1190][o1190], bug [official issue #1181][o1181] (a sync; its tram line fix is the bug)
+- [#701] Steering wheel on the AutoSteer Configuration button · [official PR #1191][o1191], bug [official issue #1104][o1104]
 
-### Not sent yet
+⚪ **Not sent yet** · *each waits for the reason beside it*
 
-Defects the official app still has. Each waits for the reason in its row.
-
-| Fork PR | What | Why it waits |
-|---|---|---|
-| [#432] | Snake end with no turn: log, sound and message once | parked: the snake-end log line once (official writes it every cycle); goes in an official PR about U-turn log lines |
-| [#441] | Snake end log: keep the last few ends | goes with [#432] |
-| [#458] | Rig reach: fix doc example, pin fence-tip stop | parked: PassEnd.cs comment numbers; add to an official PR touching that file |
-| [#487] (+ [#526], [#560]) | AutoSteer: a runaway after good steering is not the wiring | parked until hand test 214 |
-| [#504] (+ [#569]) | Name a steer module stop that answers the reverse pause | parked until hand test 217 |
-| [#644] | Pipeline: a track pushed mid-cycle gets its own nudge | found in the review of the copy of [official #1043]: official develop still gives a track pushed while a GPS cycle runs the last track's pass and nudge in that cycle |
+- [#432] Snake end with no turn: log, sound and message once · *goes in an official PR about the U-turn log lines*
+- [#441] Snake end log: keep the last few ends · *goes with [#432]*
+- [#458] Rig reach: fix doc example, pin fence-tip stop · *goes in an official PR that touches PassEnd.cs*
+- [#487] (+ [#526], [#560]) AutoSteer: a runaway after good steering is not the wiring · *waits for hand test 214*
+- [#504] (+ [#569]) Name a steer module stop that answers the reverse pause · *waits for hand test 217*
+- [#644] Pipeline: a track pushed mid-cycle gets its own nudge · *found in the review of [official issue #1043][o1043]: a track pushed mid-cycle still gets the last track's pass and nudge*
 
 ## Sprint 1: Cab screen
 
-Official PRs in the sprint's list: [official #826], [official #824], [official #823].
+25 PRs: the screens, the bug report, the logs, the bar buttons.
 
-### In an open official PR
+🟢 **Bug report: the field's image and Take Screenshot** · [official PR #823][o823], [official PR #824][o824]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#222] | Enter in a new field's name box creates the field | [official #826] |  |
-| [#218] | Bug report: Take Screenshot without the panel | [official #824] |  |
-| [#217] | Bug report: background image left out unless ticked | [official #823] |  |
-| [#643] | Bug report and page boxes: Sourcery on official PRs | [official #823] [official #824] [official #826] | review fixes of those PRs; its box part is official ([official #1033]) |
+- [#217] Bug report: background image left out unless ticked · *[official PR #823][o823]*
+- [#218] Bug report: Take Screenshot without the panel · *[official PR #824][o824]*
+- [#643] Bug report and page boxes: Sourcery on official PRs · *Sourcery's points on [official PR #823][o823], [official PR #824][o824] and [official PR #826][o826]; its box part is official ([official PR #1033][o1033])*
 
-### With an official issue
+🟢 **New field: Enter in the name box creates it** · [official PR #826][o826]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#746] | Check for Updates says if there is a newer beta | [official #1169] |  |
-| [#751] | A green dot when a newer beta is out | [official #1169] |  |
-| [#757] | Closing box: exit, switch the computer off, or cancel | [official #1196] |  |
+- [#222] Enter in a new field's name box creates the field
 
-### No official issue yet
+🟡 **Check for Updates: a newer beta** · [official issue #1169][o1169]
 
-An issue first, then the PR when the sprint opens.
+- [#746] Check for Updates says if there is a newer beta
+- [#751] A green dot when a newer beta is out
 
-| Fork PR | What | Topic |
-|---|---|---|
-| [#748] | Android: open AgOpenWeb when the tablet is switched on | Android start with the tablet |
-| [#754] | Start with the Tablet: sooner, never on an empty folder | Android start with the tablet |
-| [#649] | Ask before keeping a nudge nobody may have made | ask about a nudge nobody may have made |
-| [#427] (+ [#429], [#502]) | Bar Buttons page: hide the bar buttons you never use | Bar Buttons page |
-| [#282] (+ [#587]) | Bug report: log what the operator was told | bug report log |
-| [#645] (+ [#646]) | Logs: the whole day's GPS and log, sent with a report | day logs |
-| [#708] | Whole day's logs off by definition | day logs |
-| [#225] | Log which network link changed when the modules go quiet | logging |
-| [#479] (+ [#601]) | Log and tell every line nudge; longer bug report log | nudge notices |
-| [#720] | Quick buttons on the bottom bar: up to 5, picked on Bar Buttons | quick buttons |
-| [#608] | Reload a page whose host is another build | reload a page after an update of the host |
-| [#699] | Fork Extras: XTE display filter (off by definition) | XTE display filter |
-| [#715] | XTE display filter: sliders with − and +, not number boxes | XTE display filter |
+🟡 **Closing box: exit, switch the computer off, or cancel** · [official issue #1196][o1196]
+
+- [#757] Closing box: exit, switch the computer off, or cancel
+
+⚪ **What the log and the bug report say**
+
+- [#282] (+ [#587]) Bug report: log what the operator was told
+- [#479] (+ [#601]) Log and tell every line nudge; longer bug report log
+- [#225] Log which network link changed when the modules go quiet
+
+⚪ **The whole day's logs**
+
+- [#645] (+ [#646]) Logs: the whole day's GPS and log, sent with a report
+- [#708] Whole day's logs off by definition
+
+⚪ **Bar buttons hidden, quick buttons on the bottom bar**
+
+- [#427] (+ [#429], [#502]) Bar Buttons page: hide the bar buttons you never use
+- [#720] Quick buttons on the bottom bar: up to 5, picked on Bar Buttons
+
+⚪ **XTE display filter**
+
+- [#699] Fork Extras: XTE display filter (off by definition)
+- [#715] XTE display filter: sliders with − and +, not number boxes
+
+⚪ **Android: start with the tablet**
+
+- [#748] Android: open AgOpenWeb when the tablet is switched on
+- [#754] Start with the Tablet: sooner, never on an empty folder
+
+⚪ **A nudge nobody may have made is asked about**
+
+- [#649] Ask before keeping a nudge nobody may have made
+
+⚪ **A page left open over an update of the host reloads**
+
+- [#608] Reload a page whose host is another build
 
 ## Sprint 2: Turns and coverage
 
-Official PRs in the sprint's list: [official #806].
+23 PRs: U-turns, joining a line, the headland, the painted area.
 
-### In an open official PR
+🟢 **U-turn skip kept per field** · [official PR #806][o806]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#195] | U-turn skip: each field keeps its own mode after a restart | [official #806] |  |
+- [#195] U-turn skip: each field keeps its own mode after a restart
 
-### With an official issue
+🟡 **Snake order and the end of a pass** · [official issue #815][o815]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#201] | Snake U-turns: a pass left short of this end is still to do there | [official #815] | old snake order; the planner may make it moot |
-| [#233] | End of the pass: seen on a pass bent round trees too | [official #815] |  |
-| [#234] | Snake: a pass is worked by the map, not by a section on it | [official #815] |  |
-| [#207] | Cut a closed lap where it does not fit across a neck | [official #864] | boundary curve laps (Chris's issue [official #864]) |
-| [#366] | U-turn: plan the turn for a front implement's centre | [official #869] | implement-centred U-turn; rebuild on the planner |
-| [#367] | Map: U-turn path drawn where a trailed implement works | [official #869] | implement-centred U-turn; rebuild on the planner |
-| [#368] | U-turn: exit swung wide for a trailed implement | [official #869] | implement-centred U-turn; rebuild on the planner |
-| [#371] | U-turn: the whole turn sized for a trailed implement | [official #869] | implement-centred U-turn; rebuild on the planner |
-| [#761] | Fix the painted area by hand: mark, erase, undo, strips | [official #1192] |  |
+- [#201] Snake U-turns: a pass left short of this end is still to do there · *old snake order; the planner may make it moot*
+- [#233] End of the pass: seen on a pass bent round trees too
+- [#234] Snake: a pass is worked by the map, not by a section on it
 
-### No official issue yet
+🟡 **Fix the painted area by hand** · [official issue #1192][o1192]
 
-An issue first, then the PR when the sprint opens.
+- [#761] Fix the painted area by hand: mark, erase, undo, strips
 
-| Fork PR | What | Topic |
-|---|---|---|
-| [#355] | Cycle button onto a closed track and back: U-turns back | goes with [#319] |
-| [#245] | Field Builder: headland along the passes | headland along the passes |
-| [#198] | Join a new line at the pass start through the headland | line entry; rebuild on the planner |
-| [#226] | AutoSteer engaged in the headland joins the nearest clean pass | line entry; rebuild on the planner |
-| [#668] | Lined up on a headland pass: AutoSteer keeps it | line entry; rebuild on the planner |
-| [#684] | Lined up on a pass in the headland: AutoSteer keeps it | line entry; rebuild on the planner |
-| [#480] (+ [#596]) | Keep a headland per implement in each field | per implement |
-| [#481] | Keep the U-turn skip and chosen line per implement | per implement |
-| [#319] | U-turns back on after leaving a closed track | U-turns back after a closed track |
-| [#297] (+ [#590]) | Tell when automatic U-turns are switched off | when automatic U-turns are switched off |
-| [#299] | Drive the headland to the turn line with U-turns off | when automatic U-turns are switched off |
+🟡 **U-turns planned for the implement, not the tractor** · [official issue #869][o869] · *to be made again on the planner*
+
+- [#366] U-turn: plan the turn for a front implement's centre
+- [#367] Map: U-turn path drawn where a trailed implement works
+- [#368] U-turn: exit swung wide for a trailed implement
+- [#371] U-turn: the whole turn sized for a trailed implement
+
+🟡 **A boundary curve's lap across a neck** · [official issue #864][o864]
+
+- [#207] Cut a closed lap where it does not fit across a neck
+
+⚪ **Joining a line from the headland** · *to be made again on the planner*
+
+- [#198] Join a new line at the pass start through the headland
+- [#226] AutoSteer engaged in the headland joins the nearest clean pass
+- [#668] Lined up on a headland pass: AutoSteer keeps it
+- [#684] Lined up on a pass in the headland: AutoSteer keeps it
+
+⚪ **Headland, U-turn skip and line kept per implement**
+
+- [#480] (+ [#596]) Keep a headland per implement in each field
+- [#481] Keep the U-turn skip and chosen line per implement
+
+⚪ **Headland along the passes**
+
+- [#245] Field Builder: headland along the passes
+
+⚪ **Automatic U-turns switched off: told, and back after a closed track**
+
+- [#297] (+ [#590]) Tell when automatic U-turns are switched off
+- [#299] Drive the headland to the turn line with U-turns off
+- [#319] U-turns back on after leaving a closed track
+- [#355] Cycle button onto a closed track and back: U-turns back
 
 ## Sprint 3: Obstacles
 
-Official PRs in the sprint's list: [official #613], [official #623], [official #624], [official #620].
+58 PRs: choosing per obstacle, going around, low obstacles, the fence and obstacle guards.
 
-### In an open official PR
+🟢 **Choose per obstacle; a U-turn before an obstacle** · [official PR #613][o613]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#56] | Choose per obstacle: U-turn, go round or drive through | [official #613] |  |
-| [#58] (+ [#59]) | U-turn at obstacles chosen as U-turn | [official #613] |  |
-| [#60] | Round obstacles: place, edit and make round circles in the boundary list | [official #613] | round obstacles |
-| [#85] | Obstacle scenarios on real fields: three fixes and the real-field rig | [official #613] | three obstacle fixes + the real-field rig |
-| [#143] | U-turn obstacles: hard reach from the sections' width; name the obstacle when no turn fits | [official #613] |  |
-| [#221] | Round all: only obstacles up to 10 m across | [official #613] |  |
-| [#231] | Boundary list: Size all gives every tree circle one diameter | [official #613] | round obstacles |
-| [#288] (+ [#589]) | Obstacles: the rest of Sourcery's review of #613 | [official #613] | review fixes of [official #613] |
-| [#607] | Round obstacles: Move and diameter keep their circle | [official #613] | round obstacles |
-| [#62] | Go around obstacles: bend the pass round each Go around obstacle | [official #623] |  |
-| [#63] | Go around settings: two columns with pictures | [official #623] |  |
-| [#66] | Go around: add a trailed implement's cut-in to the safety margin | [official #623] |  |
-| [#179] | Go around: pass the curve pass's new end flags through (official #763), so pulverizador builds again | [official #623] | build fix for Go around after a sync |
-| [#230] | Front boom: back on the line after a Go-around bend | [official #623] |  |
-| [#264] | Keep a front boom on a Go around bend round a tree | [official #623] |  |
-| [#265] (+ [#266]) | U-turn from a Go around bend; say why none fits | [official #623] |  |
-| [#318] (+ [#593]) | Bend boundary curve laps round Go around obstacles | [official #623] |  |
-| [#321] (+ [#585]) | Warn to slow down before a Go around bend | [official #623] |  |
-| [#364] | Go around: one bend for the line steered and the U-turn | [official #623] |  |
-| [#369] | Go around: let a passed obstacle's side go on other passes | [official #623] |  |
-| [#378] | Go around: group obstacles only when their bends meet | [official #623] |  |
-| [#533] (+ [#563]) | Go around: next pass keeps only pins on its side | [official #623] |  |
-| [#236] | Boundary list: tick obstacles and delete them together | [official #624] |  |
-| [#240] | + Polygon: double tap closes, drawing goes on | [official #624] |  |
-| [#337] | Obstacle drawn past the fence: keep the field part | [official #624] |  |
-| [#70] | U-turn: drive on across a narrow headland gap instead of turning there | [official #620] |  |
-| [#111] | U-turn: drive on across a narrow headland gap (bico), on the new obstacle code | [official #620] | headland gap on the obstacle code |
+- [#56] Choose per obstacle: U-turn, go round or drive through
+- [#58] (+ [#59]) U-turn at obstacles chosen as U-turn
+- [#143] U-turn obstacles: hard reach from the sections' width; name the obstacle when no turn fits
+- [#85] Obstacle scenarios on real fields: three fixes and the real-field rig · *three obstacle fixes and the real-field rig*
+- [#288] (+ [#589]) Obstacles: the rest of Sourcery's review of #613 · *the rest of Sourcery's review of [official PR #613][o613]*
 
-### With an official issue
+🟢 **Round obstacles (tree circles)** · [official PR #613][o613]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#395] (+ [#460]) | Mark an obstacle as low (a ditch) | [official #1009] | low obstacles |
-| [#396] (+ [#473]) | Let a mounted implement pass over low obstacles | [official #1009] | low obstacles |
-| [#397] | Keep only the tractor clear of a ditch the boom passes | [official #1009] | low obstacles |
-| [#402] (+ [#453]) | Low obstacles: state and logic in a service | [official #1009] | low obstacles as a service |
+- [#60] Round obstacles: place, edit and make round circles in the boundary list
+- [#221] Round all: only obstacles up to 10 m across
+- [#231] Boundary list: Size all gives every tree circle one diameter
+- [#607] Round obstacles: Move and diameter keep their circle
 
-### No official issue yet
+🟢 **Going around obstacles** · [official PR #623][o623]
 
-An issue first, then the PR when the sprint opens.
+- [#62] Go around obstacles: bend the pass round each Go around obstacle
+- [#63] Go around settings: two columns with pictures
+- [#66] Go around: add a trailed implement's cut-in to the safety margin
+- [#364] Go around: one bend for the line steered and the U-turn
+- [#369] Go around: let a passed obstacle's side go on other passes
+- [#378] Go around: group obstacles only when their bends meet
+- [#533] (+ [#563]) Go around: next pass keeps only pins on its side
+- [#179] Go around: pass the curve pass's new end flags through (official #763), so pulverizador builds again · *a build fix after a sync*
 
-| Fork PR | What | Topic |
-|---|---|---|
-| [#686] | Fence guard: stop a U-turn driven wide over a hard fence | fence guard |
-| [#733] | Fence guard: look ahead from the wheels the tractor drives | fence guard |
-| [#216] | First lap by a hard fence: guard on bends, module answer, no line outside | fence guard on bends; its module-echo fix is for Renato's firmware only |
-| [#681] | Fence guard: stop the look only at a turn the tractor can join | fence guard with the planner |
-| [#677] | Planner turns: no Go around bend beside them | Go around with the planner |
-| [#678] | Guards read the planner's answer: stop where it has no turn | guards with the planner |
-| [#679] | Keep a planner turn's last fix the planner's | guards with the planner |
-| [#197] | AutoSteer off entering the headland with no U-turn (hard fence) | hard fence guard family |
-| [#252] | AutoSteer off outside a hard fence, line staying out | hard fence guard family |
-| [#259] | Fence guard: also up to a U-turn planned ahead | hard fence guard family |
-| [#308] | AutoSteer off: implement in a hard obstacle by the pass | hard obstacle guard family |
-| [#315] | Off the line: implement in a hard obstacle, at a crawl | hard obstacle guard family |
-| [#317] | Near the line: implement in a hard Go around obstacle | hard obstacle guard family |
-| [#291] (+ [#582]) | AutoSteer off before the boom enters a hard obstacle | hard obstacle guard; its part 2 was pushed to [official #613] |
-| [#202] | AutoSteer in the headland facing out of the field: turn round or say so | needs the fork's hard fence guard |
-| [#325] | AutoSteer in the headland: refuse only with the fence near | needs the fork's hard fence guard |
-| [#696] | Take AutoSteer off with the tractor in an obstacle | obstacle guard |
+🟢 **Going around with a front boom** · [official PR #623][o623]
+
+- [#230] Front boom: back on the line after a Go-around bend
+- [#264] Keep a front boom on a Go around bend round a tree
+
+🟢 **Going around: U-turns, a boundary curve's laps, slowing down** · [official PR #623][o623]
+
+- [#265] (+ [#266]) U-turn from a Go around bend; say why none fits
+- [#318] (+ [#593]) Bend boundary curve laps round Go around obstacles
+- [#321] (+ [#585]) Warn to slow down before a Go around bend
+
+🟢 **Drawing and deleting obstacles** · [official PR #624][o624]
+
+- [#236] Boundary list: tick obstacles and delete them together
+- [#240] + Polygon: double tap closes, drawing goes on
+- [#337] Obstacle drawn past the fence: keep the field part
+
+🟢 **Drive on across a narrow headland gap** · [official PR #620][o620]
+
+- [#70] U-turn: drive on across a narrow headland gap instead of turning there
+- [#111] U-turn: drive on across a narrow headland gap (bico), on the new obstacle code · *on the obstacle code*
+
+🟡 **Low obstacles: a ditch the boom passes over** · [official issue #1009][o1009]
+
+- [#395] (+ [#460]) Mark an obstacle as low (a ditch)
+- [#396] (+ [#473]) Let a mounted implement pass over low obstacles
+- [#397] Keep only the tractor clear of a ditch the boom passes
+- [#402] (+ [#453]) Low obstacles: state and logic in a service
+
+⚪ **Hard fence guard**
+
+- [#197] AutoSteer off entering the headland with no U-turn (hard fence)
+- [#252] AutoSteer off outside a hard fence, line staying out
+- [#259] Fence guard: also up to a U-turn planned ahead
+- [#216] First lap by a hard fence: guard on bends, module answer, no line outside · *its module answer part is for Renato's firmware only*
+- [#686] Fence guard: stop a U-turn driven wide over a hard fence
+- [#733] Fence guard: look ahead from the wheels the tractor drives
+
+⚪ **Hard obstacle guard**
+
+- [#291] (+ [#582]) AutoSteer off before the boom enters a hard obstacle · *its part 2 was pushed to [official PR #613][o613]*
+- [#308] AutoSteer off: implement in a hard obstacle by the pass
+- [#315] Off the line: implement in a hard obstacle, at a crawl
+- [#317] Near the line: implement in a hard Go around obstacle
+- [#696] Take AutoSteer off with the tractor in an obstacle
+
+⚪ **AutoSteer engaged in the headland facing out of the field**
+
+- [#202] AutoSteer in the headland facing out of the field: turn round or say so
+- [#325] AutoSteer in the headland: refuse only with the fence near
+
+⚪ **The guards with the U-turn planner**
+
+- [#677] Planner turns: no Go around bend beside them
+- [#678] Guards read the planner's answer: stop where it has no turn
+- [#679] Keep a planner turn's last fix the planner's
+- [#681] Fence guard: stop the look only at a turn the tractor can join
 
 ## Sprint 4: Implement and jobs
 
-### With an official issue
+20 PRs: the field card, the job's work type, report and treatment record, tram passes.
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#298] | Field card: Rate counts only the sections that are on | [official #542] | work rate |
-| [#326] (+ [#583]) | Field stats: left unpainted, time left at job pace | [official #542] | its Left % fix is official ([official #932]) |
-| [#327] | Map tool: unpainted ground in a selected area | [official #542] | area tool |
-| [#559] (+ [#567]) | Field progress: a service of its own, out of MainViewModel | [official #542] | field progress as a service: the base of a PR for issue [official #542] |
-| [#561] | Job pace: the simulator's 10x gets its pace | [official #542] |  |
-| [#568] (+ [#571]) | Field card: work time, see-through background, compact | [official #542] | work time; see-through card |
-| [#671] | Field card: Session row and a card as wide as its rows | [official #542] | session row |
-| [#766] | Field card: Rate is the mean of the last 30 s of work | [official #542] | work rate |
-| [#469] (+ [#516]) | Resume Job: show each job's work type | [official #1000] | work type in Resume Job |
-| [#687] | Fields and Jobs: set a job's work type after the start | [official #1096] |  |
-| [#762] | The job's report: what a day's work was, in the app | [official #1193] | its job.json totals are bug [official #1195] (before Release 1) |
-| [#769] | Job report: moving time at 10x, 1 time | [official #1193] | fix to [#762] |
-| [#763] | The treatment record: what was sprayed, kept with the job | [official #1194] |  |
+🟡 **Field card: work rate, ground and time left, work time** · [official issue #542][o542]
 
-### No official issue yet
+- [#559] (+ [#567]) Field progress: a service of its own, out of MainViewModel · *the base of a PR for the issue*
+- [#561] Job pace: the simulator's 10x gets its pace
+- [#298] Field card: Rate counts only the sections that are on
+- [#766] Field card: Rate is the mean of the last 30 s of work
+- [#326] (+ [#583]) Field stats: left unpainted, time left at job pace · *its Left % fix is official (#932)*
+- [#568] (+ [#571]) Field card: work time, see-through background, compact
+- [#671] Field card: Session row and a card as wide as its rows
 
-An issue first, then the PR when the sprint opens.
+🟡 **Unpainted ground in an area** · [official issue #542][o542]
 
-| Fork PR | What | Topic |
-|---|---|---|
-| [#765] | The boards' own log lines in the app's log | boards' log lines; send after hand test 286 on real boards |
-| [#719] | Highlight tram passes: one pass in N on the map | tram passes (a Tool setting) |
-| [#753] | Quick button: tram pass here | tram passes (a Tool setting) |
+- [#327] Map tool: unpainted ground in a selected area
+
+🟡 **A job's work type** · [official issue #1000][o1000], [official issue #1096][o1096]
+
+- [#469] (+ [#516]) Resume Job: show each job's work type · *[official issue #1000][o1000]*
+- [#687] Fields and Jobs: set a job's work type after the start · *[official issue #1096][o1096]*
+
+🟡 **The job's report** · [official issue #1193][o1193]
+
+- [#762] The job's report: what a day's work was, in the app · *its job.json totals are bug [official issue #1195][o1195], before Release 1*
+- [#769] Job report: moving time at 10x, 1 time · *a fix to [#762]*
+
+🟡 **The treatment record** · [official issue #1194][o1194]
+
+- [#763] The treatment record: what was sprayed, kept with the job
+
+⚪ **Tram passes highlighted**
+
+- [#719] Highlight tram passes: one pass in N on the map
+- [#753] Quick button: tram pass here
+
+⚪ **The boards' own log lines in the app's log**
+
+- [#765] The boards' own log lines in the app's log · *send after hand test 286 on real boards*
 
 ## Sprint 5: Tractor and steering
 
-Official PRs in the sprint's list: [official #765], [official #805], [official #936], [official #945]. [official #1007] is not on the list (it came after the plan) and names Sprint 5 itself.
+82 PRs: steer wizard, Tune on Line, left and right, roll zero, installer lock, the map's machines.
 
-### In an open official PR
+🟢 **Steer wizard: a step that tunes the wheels** · [official PR #765][o765]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#181] | Steer Wizard: a step that tunes the wheels by itself | [official #765] |  |
-| [#275] (+ [#584]) | Tune steering: Max Limit at the knee, never above yours | [official #765] |  |
-| [#191] | Tune on Line: tune Steer Response or the Stanley gains on the line | [official #805] |  |
-| [#284] (+ [#592]) | Tune on the line: fixes from two tractor runs | [official #805] |  |
-| [#541] (+ [#565]) | Tune on the Line: try both modes, suggest the better | [official #805] | follow-up |
-| [#333] (+ [#498], [#535]) | Vehicle colours by maker, and headers for combines | [official #936] | the combine headers are fork only |
-| [#334] (+ [#495]) | Keep the tyres black on a coloured vehicle; add JCB | [official #936] |  |
-| [#344] | Colour rows: keep the button level with the list | [official #936] |  |
-| [#348] | Draw dual wheels on the tractor, combine and articulated | [official #936] | dual wheels, listed in the comment on [official #936] |
-| [#351] | Dual wheels: soil between every pair, spacer under tyres | [official #936] |  |
-| [#357] | Map: rolling wheels, the tread moving as the wheels roll | [official #936] | rolling wheels, listed in the comment on [official #936] |
-| [#363] | Tail lights on the mudguards, brake lights, 3-point links | [official #936] | lights and links, listed in the comment on [official #936] |
-| [#438] (+ [#500], [#536]) | Vehicle > Wheels: tractor tyres drawn at their size | [official #936] | tyre sizes, listed in the comment on [official #936] |
-| [#539] | Map: the tractor's GPS antennas from its settings | [official #936] | GPS antennas, listed in the comment on [official #936] |
-| [#542] | Vehicle > Cab roof: the tractor's roof drawn to size | [official #936] | cab roof, listed in the comment on [official #936] |
-| [#581] | Combines: New Holland yellow, header in the combine's colour | [official #936] |  |
-| [#606] (+ [#617]) | Map tyres: same look rolling or still, lugs forward | [official #936] |  |
-| [#331] (+ [#496], [#534]) | Draw the implement's picture at its real hitch points | [official #945] |  |
-| [#332] (+ [#493]) | List the implement pictures made for the tool type | [official #945] |  |
-| [#339] | Draw eleven more implements on the map | [official #945] |  |
-| [#340] | Draw five hay rakes on the map | [official #945] |  |
-| [#341] | Draw two air seeders and two planters on the map | [official #945] |  |
-| [#342] | Let the implement's colour on the map be chosen | [official #945] |  |
-| [#345] | Implement colour: one colour for every picture, red by default | [official #945] |  |
-| [#350] | Painted area: a texture for each implement's work | [official #945] | work textures, listed in the comment on [official #945] |
-| [#435] | Seed drill picture: links at the balls, antennas on the rail | [official #945] |  |
-| [#436] (+ [#494], [#532]) | Seed drill picture: wheels further in, rolling when lifted | [official #945] |  |
-| [#439] (+ [#491]) | Hold a trailed implement at its largest angle | [official #945] | trailed largest angle, listed in the comment on [official #945] |
-| [#579] (+ [#604]) | Implement pictures: drawbar, header, tramlines, rakes | [official #945] |  |
-| [#580] | Ploughs and mower conditioner paint where they work | [official #945] | plough and mower work side, listed in the comment on [official #945] |
-| [#697] | Import machine pictures drawn by users (phase 1) | [official #945] | imported pictures, listed in the comment on [official #936] |
-| [#722] | Seven more implement pictures: harrow, mowers, tedder... | [official #945] |  |
-| [#724] | A new tool profile starts with Sections only | [official #945] |  |
-| [#755] | A new tool profile gets its implement's name | [official #945] |  |
-| [#407] (+ [#464], [#513]) | Steer wizard: each side its own Min To Move and speed | [official #1007] |  |
-| [#410] (+ [#448]) | AutoSteer: Minimum To Move Right and Left | [official #1007] |  |
-| [#642] | Steering: Sourcery's points on official #1007 #765 #805 | [official #1007] [official #765] [official #805] | review fixes for those PRs |
+- [#181] Steer Wizard: a step that tunes the wheels by itself
+- [#275] (+ [#584]) Tune steering: Max Limit at the knee, never above yours
 
-### With an official issue
+🟢 **Tune on the line** · [official PR #805][o805]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#215] | Simulator 10x runs time faster, not the tractor | [official #726] |  |
-| [#656] | Steer wizard Roll: zero by turning round | [official #1059] |  |
-| [#674] | Roll zero by turning round in Roll Correction + Vehicle | [official #1059] |  |
-| [#727] | Roll zero by turning round with one antenna | [official #1059] |  |
-| [#736] | Roll zero by turning round: the spot drawn, held closer | [official #1059] |  |
-| [#704] | Installer lock: a PIN hides and refuses chosen parts | [official #1108] |  |
-| [#716] | Installer Lock: a part's button reads Not locked, not Free | [official #1108] |  |
-| [#705] | Restore points: keep the settings and put them back | [official #1109] |  |
-| [#738] | One antenna: forwards or reverse known at the start | [official #1143] | after Release 1 (Chris) |
+- [#191] Tune on Line: tune Steer Response or the Stanley gains on the line
+- [#284] (+ [#592]) Tune on the line: fixes from two tractor runs
+- [#541] (+ [#565]) Tune on the Line: try both modes, suggest the better
 
-### No official issue yet
+🟢 **Each side its own: Minimum To Move right and left** · [official PR #1007][o1007]
 
-An issue first, then the PR when the sprint opens.
+- [#407] (+ [#464], [#513]) Steer wizard: each side its own Min To Move and speed
+- [#410] (+ [#448]) AutoSteer: Minimum To Move Right and Left
 
-| Fork PR | What | Topic |
-|---|---|---|
-| [#193] | Hold the line when RTK is lost | after a tractor test |
-| [#422] (+ [#492], [#530], [#570]) | Keep every value a calibration measures, per vehicle | calibration history |
-| [#737] | Show the distance to the RTK base | distance to the RTK base |
-| [#752] | The distance to the RTK base with the radio too | distance to the RTK base |
-| [#434] (+ [#490], [#528]) | Simulator: wheels stop at the tractor's Max Steer Angle | simulator |
-| [#573] (+ [#575]) | Simulator drives the tractor in the vehicle profile | simulator |
-| [#662] | Each implement's own steer angle in work | steer angle per implement |
-| [#279] | Max angle test: say what to check when wheels stop short | steer wizard; goes with [official #765] |
-| [#287] (+ [#588]) | Steer wizard: the tests' results go to the log | steer wizard; goes with [official #765] |
-| [#652] | Steer wizard: left / right check by the module's PWM | steer wizard; goes with [official #765] and [official #1007] |
+🟢 **Sourcery's points on the three steering PRs** · [official PR #1007][o1007], [official PR #765][o765], [official PR #805][o805]
+
+- [#642] Steering: Sourcery's points on official #1007 #765 #805
+
+🟢 **Vehicles on the map: colours, wheels, tyres, lights, antennas, roof** · [official PR #936][o936] · *"in the comment": added since the PR, listed in Renato's comment on it (21 Dec 2026)*
+
+- [#333] (+ [#498], [#535]) Vehicle colours by maker, and headers for combines · *the combine headers are fork only*
+- [#334] (+ [#495]) Keep the tyres black on a coloured vehicle; add JCB
+- [#344] Colour rows: keep the button level with the list
+- [#581] Combines: New Holland yellow, header in the combine's colour
+- [#348] Draw dual wheels on the tractor, combine and articulated · *in the comment*
+- [#351] Dual wheels: soil between every pair, spacer under tyres
+- [#438] (+ [#500], [#536]) Vehicle > Wheels: tractor tyres drawn at their size · *in the comment*
+- [#606] (+ [#617]) Map tyres: same look rolling or still, lugs forward
+- [#357] Map: rolling wheels, the tread moving as the wheels roll · *in the comment*
+- [#363] Tail lights on the mudguards, brake lights, 3-point links · *in the comment*
+- [#539] Map: the tractor's GPS antennas from its settings · *in the comment*
+- [#542] Vehicle > Cab roof: the tractor's roof drawn to size · *in the comment*
+
+🟢 **Machine pictures drawn by users** · [official PR #936][o936]
+
+- [#697] Import machine pictures drawn by users (phase 1) · *in the comment on [official PR #936][o936]*
+
+🟢 **Implements on the map: the pictures** · [official PR #945][o945]
+
+- [#331] (+ [#496], [#534]) Draw the implement's picture at its real hitch points
+- [#332] (+ [#493]) List the implement pictures made for the tool type
+- [#339] Draw eleven more implements on the map
+- [#340] Draw five hay rakes on the map
+- [#341] Draw two air seeders and two planters on the map
+- [#722] Seven more implement pictures: harrow, mowers, tedder...
+- [#579] (+ [#604]) Implement pictures: drawbar, header, tramlines, rakes
+- [#435] Seed drill picture: links at the balls, antennas on the rail
+- [#436] (+ [#494], [#532]) Seed drill picture: wheels further in, rolling when lifted
+- [#342] Let the implement's colour on the map be chosen
+- [#345] Implement colour: one colour for every picture, red by default
+
+🟢 **Implements: work textures, work side, largest angle** · [official PR #945][o945] · *added since the PR, listed in Renato's comment on it (21 Dec 2026)*
+
+- [#350] Painted area: a texture for each implement's work
+- [#580] Ploughs and mower conditioner paint where they work
+- [#439] (+ [#491]) Hold a trailed implement at its largest angle
+
+🟢 **A new tool profile: Sections only, the implement's name** · [official PR #945][o945]
+
+- [#724] A new tool profile starts with Sections only
+- [#755] A new tool profile gets its implement's name
+
+🟡 **Roll zero by turning round** · [official issue #1059][o1059]
+
+- [#656] Steer wizard Roll: zero by turning round
+- [#674] Roll zero by turning round in Roll Correction + Vehicle
+- [#727] Roll zero by turning round with one antenna
+- [#736] Roll zero by turning round: the spot drawn, held closer
+
+🟡 **Installer lock** · [official issue #1108][o1108]
+
+- [#704] Installer lock: a PIN hides and refuses chosen parts
+- [#716] Installer Lock: a part's button reads Not locked, not Free
+
+🟡 **Restore points** · [official issue #1109][o1109]
+
+- [#705] Restore points: keep the settings and put them back
+
+🟡 **The simulator's 10x as a time-lapse** · [official issue #726][o726]
+
+- [#215] Simulator 10x runs time faster, not the tractor
+
+🟡 **One antenna: forwards or reverse known at the start** · [official issue #1143][o1143] · *Chris: after Release 1*
+
+- [#738] One antenna: forwards or reverse known at the start
+
+⚪ **Steer wizard: more from its tests** · *goes with [official PR #765][o765]*
+
+- [#279] Max angle test: say what to check when wheels stop short
+- [#287] (+ [#588]) Steer wizard: the tests' results go to the log
+- [#652] Steer wizard: left / right check by the module's PWM · *and [official PR #1007][o1007]*
+
+⚪ **Every value a calibration measures is kept**
+
+- [#422] (+ [#492], [#530], [#570]) Keep every value a calibration measures, per vehicle
+
+⚪ **The simulator drives the tractor as it is set up**
+
+- [#434] (+ [#490], [#528]) Simulator: wheels stop at the tractor's Max Steer Angle
+- [#573] (+ [#575]) Simulator drives the tractor in the vehicle profile
+
+⚪ **Each implement's own steer angle in work**
+
+- [#662] Each implement's own steer angle in work
+
+⚪ **Hold the line when RTK is lost** · *after a tractor test*
+
+- [#193] Hold the line when RTK is lost
+
+⚪ **The distance to the RTK base**
+
+- [#737] Show the distance to the RTK base
+- [#752] The distance to the RTK base with the radio too
 
 ## Sprint 6: Add-ons
 
-Official PRs in the sprint's list: [official #540], [official #545].
+9 PRs: VT and web cards, the card pane.
 
-### In an open official PR
+🟢 **Card header buttons a finger's size** · [official PR #540][o540]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#39] | VT and web cards: finger-sized header buttons | [official #540] |  |
-| [#42] | Web cards: a card opened with ＋ comes on top | [official #545] |  |
+- [#39] VT and web cards: finger-sized header buttons
 
-### With an official issue
+🟢 **A card opened with ＋ comes on top** · [official PR #545][o545]
 
-| Fork PR | What | Official | Note |
-|---|---|---|---|
-| [#49] | Web cards: Search the network asks by mDNS first | [official #774] | mDNS search of the network |
-| [#183] | Web cards search: find Wi-Fi modules by their mDNS name | [official #774] |  |
+- [#42] Web cards: a card opened with ＋ comes on top
 
-### No official issue yet
+🟡 **Search the network for web pages** · [official issue #774][o774]
 
-An issue first, then the PR when the sprint opens.
+- [#45] Web cards: Search the network for pages to add as bookmarks · *its official PR ([official PR #543][o543]) was closed*
+- [#49] Web cards: Search the network asks by mDNS first
+- [#183] Web cards search: find Wi-Fi modules by their mDNS name
 
-| Fork PR | What | Official | Topic |
-|---|---|---|---|
-| [#610] | Card pane: a card keeps inside it when its header wraps |  | card pane |
-| [#758] | Keep the ISOBUS conversation for the bug report |  | ISOBUS in the bug report (VT cards are off in official) |
-| [#45] | Web cards: Search the network for pages to add as bookmarks | [official #543], closed | its official PR ([official #543]) was closed |
-| [#41] | Web cards: page zoom |  | page zoom; goes after [official #540] |
-| [#257] | Web card zoom: open dropdown lists at the control |  | web card zoom |
+⚪ **Web card page zoom** · *send after [official PR #540][o540]*
+
+- [#41] Web cards: page zoom
+- [#257] Web card zoom: open dropdown lists at the control
+
+⚪ **Card pane: a card stays inside it**
+
+- [#610] Card pane: a card keeps inside it when its header wraps
+
+⚪ **The ISOBUS conversation in the bug report** · *VT cards are switched off in the official app*
+
+- [#758] Keep the ISOBUS conversation for the bug report
 
 ## Not a sprint yet
 
-The implement's own GPS (the drill's board: drawn, recorded, its WORK input, the line moved, sections where it really is, its roll) and the front implement's steering. Chris's plan keeps both until after Release 1, with no sprint; it compares the fork's way with two other forks. No official issue or PR.
+28 PRs. The implement's own GPS (the drill's board) and the front implement's steering. Chris's research plan for them (`Plans/Ideas/IMPLEMENT_STEERING_PLAN.md` on official develop) builds nothing before Release 1 and has no sprint yet; no official issue or PR.
 
-| Fork PR | What | Topic |
-|---|---|---|
-| [#209] (+ [#451]) | Drive an S onto a line beside a hard fence | front implement steering |
-| [#210] | Steer inside bends so a front implement runs on the line | front implement steering |
-| [#360] | Front implement: follow the bend where it starts and ends | front implement steering |
-| [#365] | Map: green path drawn where the front implement goes | front implement steering |
-| [#380] | Implement GPS: draw and record the real trailed drill | implement GPS |
-| [#398] (+ [#444], [#503]) | Implement GPS: the board's WORK input as the work switch | implement GPS |
-| [#401] | Implement GPS: read the WORK input with no position | implement GPS |
-| [#467] (+ [#597]) | Implement GPS: keep tractor fixes with late corrections | implement GPS |
-| [#477] | Implement GPS: write cross-track and pass to the log | implement GPS |
-| [#648] | Show the drill's roll on the roll gauge | implement GPS |
-| [#655] | Draw the implement only when its GPS has RTK | implement GPS |
-| [#734] | Implement GPS: log whether the line is moved | implement GPS |
-| [#400] | Architecture budgets: take the implement GPS work input | implement GPS (architecture budgets) |
-| [#404] | Implement GPS: its state and logic in a service | implement GPS as a service |
-| [#476] (+ [#521], [#553]) | Bug report: carry the implement GPS and largest angle | implement GPS in the bug report |
-| [#484] (+ [#524], [#557]) | Move the tractor's line so the drill stays on its pass | implement GPS line shift |
-| [#756] | Move the line: the swing out of a U-turn is no slip | implement GPS line shift |
-| [#651] | Zero the drill roll by turning round, no level ground | implement GPS roll zero |
-| [#653] | Implement roll zero: a card with the live turn and spot | implement GPS roll zero |
-| [#654] | Implement GPS: sections and painting where the drill is | implement GPS sections |
+**Front implement steering**
 
-## Already in the official app
+- [#210] Steer inside bends so a front implement runs on the line
+- [#360] Front implement: follow the bend where it starts and ends
+- [#365] Map: green path drawn where the front implement goes
+- [#209] (+ [#451]) Drive an S onto a line beside a hard fence
 
-The official PR named in the row has the change (merged), or Chris made the same change himself. Where only part of it went in, the note says which part stayed in the fork.
+**Implement GPS: drawn and written down**
+
+- [#380] Implement GPS: draw and record the real trailed drill
+- [#655] Draw the implement only when its GPS has RTK
+- [#477] Implement GPS: write cross-track and pass to the log
+- [#734] Implement GPS: log whether the line is moved
+- [#476] (+ [#521], [#553]) Bug report: carry the implement GPS and largest angle
+- [#467] (+ [#597]) Implement GPS: keep tractor fixes with late corrections
+
+**Implement GPS: its WORK input as the work switch**
+
+- [#398] (+ [#444], [#503]) Implement GPS: the board's WORK input as the work switch
+- [#401] Implement GPS: read the WORK input with no position
+
+**Implement GPS as a service**
+
+- [#404] Implement GPS: its state and logic in a service
+- [#400] Architecture budgets: take the implement GPS work input
+
+**The line moved so the drill stays on its pass**
+
+- [#484] (+ [#524], [#557]) Move the tractor's line so the drill stays on its pass
+- [#756] Move the line: the swing out of a U-turn is no slip
+
+**Sections and painting where the drill really is**
+
+- [#654] Implement GPS: sections and painting where the drill is
+
+**The drill's roll: on the gauge, zero by turning round**
+
+- [#648] Show the drill's roll on the roll gauge
+- [#651] Zero the drill roll by turning round, no level ground
+- [#653] Implement roll zero: a card with the live turn and spot
+
+## The rest
+
+Not waiting for a sprint. Tap a line to open it.
+
+<details>
+<summary><b>Already in the official app (155)</b></summary>
+
+The official PR named in the row has the change, or Chris made the same change himself. Where only part of it went in, the note says which part stayed in the fork.
 
 | Fork PR | What | Official | Note |
 |---|---|---|---|
@@ -531,9 +643,12 @@ The official PR named in the row has the change (merged), or Chris made the same
 | [#741] | AutoSteer off when the U-turn switch drops a turn | [official #1149] | Chris's own rule ([official #1149]) |
 | [#742] | U-turns switched off in a turn: finish the turn first | [official #1149] | Chris's own rule ([official #1149]) |
 
-## Replaced by the U-turn planner
+</details>
 
-Changes to the U-turn method before Chris's search planner, which makes the turns since official #1078 (13 Dec 2026); the old method is to be deleted. By Renato's rule of 5 Dec 2026 the fork adds no U-turn shapes of its own: a case the planner should handle goes to Chris as a test (issue [official #1031]).
+<details>
+<summary><b>Replaced by the U-turn planner (75)</b></summary>
+
+Changes to the U-turn method before Chris's search planner, which makes the turns since official #1078 (13 Dec 2026). By Renato's rule of 5 Dec 2026 the fork adds no U-turn shapes of its own: a case the planner should handle goes to Chris as a test (issue [official #1031]).
 
 | Fork PR | What | Official | Note |
 |---|---|---|---|
@@ -580,7 +695,10 @@ Changes to the U-turn method before Chris's search planner, which makes the turn
 | [#547] (+ [#566]) | Snake: no pass beside where a turn landed before |  |  |
 | [#572] (+ [#574]) | Refuse a U-turn tighter than AutoSteer steers | [official #1031] | a radius tighter than the steering: a case for issue [official #1031] |
 
-## Fork only
+</details>
+
+<details>
+<summary><b>Fork only (67)</b></summary>
 
 Kept in the fork on purpose: Chris chose another way, the change is about this fork itself (its name, its bug reports, its Android app, its beta), or Renato chose not to send it.
 
@@ -644,10 +762,13 @@ Kept in the fork on purpose: Chris chose another way, the change is about this f
 | [#328] (+ [#591]) | Modules on two network links: stop, as official #900 | [official #900], closed | two network links: Chris chose [official #944] |
 | [#770] | Write data rates in Hz |  | wording (Hz) |
 
-## Not carried over
+</details>
+
+<details>
+<summary><b>Not carried over: syncs, CI, docs, harness work (152)</b></summary>
 
 - **Syncs with official develop** (100): [#2], [#7], [#9], [#11], [#12], [#18], [#19], [#20], [#24], [#25], [#26], [#27], [#28], [#29], [#32], [#33], [#34], [#35], [#36], [#37], [#40], [#43], [#44], [#48], [#50], [#52], [#53], [#61], [#64], [#65], [#71], [#76], [#86], [#87], [#88], [#89], [#104], [#119], [#134], [#139], [#149], [#155], [#156], [#172], [#173], [#176], [#186], [#187], [#188], [#194], [#203], [#214], [#227], [#239], [#248], [#249], [#251], [#253], [#255], [#256], [#258], [#261], [#263], [#276], [#289], [#295], [#305], [#314], [#320], [#330], [#338], [#361], [#372], [#381], [#390], [#416], [#442], [#457], [#482], [#527], [#578], [#611], [#650], [#665], [#667], [#669], [#670], [#676], [#680], [#683], [#685], [#692], [#695], [#698], [#700], [#714], [#723], [#732], [#739], [#743].
-- **Harness work for the fork only (the harnesses themselves are official, above)** (18): [#103], [#147], [#169], [#238], [#283], [#322], [#373], [#374], [#384], [#387], [#388], [#391], [#428], [#446], [#447], [#485] (+ [#523]), [#747].
+- **Harness work for the fork only (the harnesses themselves are official)** (18): [#103], [#147], [#169], [#238], [#283], [#322], [#373], [#374], [#384], [#387], [#388], [#391], [#428], [#446], [#447], [#485] (+ [#523]), [#747].
 - **CI and workflows** (7): [#102], [#136], [#142], [#199], [#204], [#306], [#307].
 - **Docs and notes** (7): [#8], [#180], [#323], [#346], [#358], [#546], [#666].
 - **Other** (20):
@@ -671,6 +792,15 @@ Kept in the fork on purpose: Chris chose another way, the change is about this f
   - [#554] Planner: issue 1031 field cases as tests (not for merge): field cases for [official #1031] as planner tests, on the fork's develop branch only.
   - [#664] Sync develop with official, fix planner case tests: on the fork's develop branch only.
   - [#718] Panels: the Back arrow gap as official #1117: lines made equal to [official #1117].
+
+</details>
+
+<details>
+<summary><b>How it was sorted</b></summary>
+
+Where an official PR or issue exists, it names the sprint (the plan's lists, or the PR's own words: [official #1007] says "a feature for Sprint 5"). Where there is neither, the sprint is the one the change fits best: Chris decides when that sprint opens. The official project board was not read; the plan file was. The fork also has 19 open PRs, all drafts: review copies of official PRs kept for Sourcery's review. Fork PRs closed without a merge are not listed.
+
+</details>
 
 <!-- Links -->
 [#1]: https://github.com/renatorgr/AgOpenWeb/pull/1
@@ -1392,15 +1522,8 @@ Kept in the fork on purpose: Chris chose another way, the change is about this f
 [official #461]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/461
 [official #507]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/507
 [official #510]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/510
-[official #540]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/540
-[official #542]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/542
-[official #543]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/543
-[official #545]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/545
 [official #603]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/603
-[official #613]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/613
 [official #615]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/615
-[official #620]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/620
-[official #623]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/623
 [official #624]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/624
 [official #640]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/640
 [official #641]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/641
@@ -1438,7 +1561,6 @@ Kept in the fork on purpose: Chris chose another way, the change is about this f
 [official #719]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/719
 [official #722]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/722
 [official #725]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/725
-[official #726]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/726
 [official #729]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/729
 [official #734]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/734
 [official #740]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/740
@@ -1450,31 +1572,21 @@ Kept in the fork on purpose: Chris chose another way, the change is about this f
 [official #754]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/754
 [official #756]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/756
 [official #760]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/760
-[official #765]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/765
 [official #773]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/773
-[official #774]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/774
 [official #775]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/775
 [official #791]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/791
 [official #798]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/798
 [official #799]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/799
 [official #804]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/804
-[official #805]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/805
-[official #806]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/806
 [official #807]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/807
-[official #815]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/815
 [official #818]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/818
 [official #819]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/819
 [official #821]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/821
-[official #823]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/823
-[official #824]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/824
-[official #826]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/826
 [official #827]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/827
 [official #828]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/828
 [official #844]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/844
 [official #845]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/845
 [official #847]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/847
-[official #864]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/864
-[official #869]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/869
 [official #876]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/876
 [official #881]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/881
 [official #882]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/882
@@ -1500,11 +1612,9 @@ Kept in the fork on purpose: Chris chose another way, the change is about this f
 [official #917]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/917
 [official #920]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/920
 [official #924]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/924
-[official #932]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/932
 [official #936]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/936
 [official #942]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/942
 [official #944]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/944
-[official #945]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/945
 [official #946]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/946
 [official #947]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/947
 [official #949]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/949
@@ -1517,11 +1627,9 @@ Kept in the fork on purpose: Chris chose another way, the change is about this f
 [official #994]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/994
 [official #996]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/996
 [official #999]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/999
-[official #1000]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1000
 [official #1002]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1002
 [official #1007]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1007
 [official #1008]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1008
-[official #1009]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1009
 [official #1017]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1017
 [official #1019]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1019
 [official #1020]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1020
@@ -1533,21 +1641,16 @@ Kept in the fork on purpose: Chris chose another way, the change is about this f
 [official #1043]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1043
 [official #1051]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1051
 [official #1053]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1053
-[official #1059]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1059
 [official #1060]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1060
 [official #1069]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1069
 [official #1078]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1078
 [official #1083]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1083
 [official #1087]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1087
 [official #1095]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1095
-[official #1096]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1096
 [official #1097]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1097
 [official #1099]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1099
-[official #1104]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1104
 [official #1106]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1106
 [official #1107]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1107
-[official #1108]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1108
-[official #1109]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1109
 [official #1110]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1110
 [official #1111]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1111
 [official #1112]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1112
@@ -1563,20 +1666,52 @@ Kept in the fork on purpose: Chris chose another way, the change is about this f
 [official #1149]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1149
 [official #1150]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1150
 [official #1152]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1152
-[official #1165]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1165
-[official #1167]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1167
-[official #1168]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1168
-[official #1169]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1169
-[official #1181]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1181
-[official #1182]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1182
-[official #1185]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1185
-[official #1186]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1186
-[official #1187]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1187
-[official #1188]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1188
-[official #1190]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1190
-[official #1191]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1191
-[official #1192]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1192
-[official #1193]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1193
-[official #1194]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1194
-[official #1195]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1195
-[official #1196]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1196
+[o540]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/540
+[o542]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/542
+[o543]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/543
+[o545]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/545
+[o613]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/613
+[o620]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/620
+[o623]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/623
+[o624]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/624
+[o726]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/726
+[o765]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/765
+[o774]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/774
+[o805]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/805
+[o806]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/806
+[o815]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/815
+[o823]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/823
+[o824]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/824
+[o826]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/826
+[o864]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/864
+[o869]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/869
+[o936]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/936
+[o945]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/945
+[o1000]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1000
+[o1007]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/1007
+[o1009]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1009
+[o1033]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/1033
+[o1043]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1043
+[o1059]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1059
+[o1096]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1096
+[o1104]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1104
+[o1108]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1108
+[o1109]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1109
+[o1143]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1143
+[o1165]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1165
+[o1167]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1167
+[o1168]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1168
+[o1169]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1169
+[o1181]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1181
+[o1182]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1182
+[o1185]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/1185
+[o1186]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/1186
+[o1187]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/1187
+[o1188]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/1188
+[o1190]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/1190
+[o1191]: https://github.com/AgOpenGPS-Official/AgOpenWeb/pull/1191
+[o1192]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1192
+[o1193]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1193
+[o1194]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1194
+[o1195]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1195
+[o1196]: https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1196
