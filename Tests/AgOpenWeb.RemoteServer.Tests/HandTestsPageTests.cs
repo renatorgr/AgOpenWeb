@@ -61,11 +61,11 @@ public class HandTestsPageTests
         var r = RunPage("""
             HandTests.set(frame(run(62, 0, [], '')));
             const seen = [];
-            const show = g => { HandTests.guide(g); seen.push([$('ht-say').textContent, $('ht-count').hidden, $('ht-bar').hidden, $('ht-what').textContent, $('ht-m').textContent, $('ht-left').style.width, $('ht-count').className].join('|')); };
+            const show = g => { HandTests.guide(g); seen.push([$('ht-say').textContent, $('ht-count').hidden, $('ht-bar').hidden, $('ht-what').textContent, $('ht-m').textContent, $('ht-left').style.width].join('|')); };
             show({ text: 'Keep it UP', cue: 'info', count: { what: 'LOWER IN', m: 44.2 } });
             show({ text: 'Keep it UP', cue: 'do', count: { what: 'LOWER IN', m: 11.9 } });
             show({ text: 'Keep it UP', cue: 'do', count: { what: 'LOWER IN', m: -0.3 } });
-            show({ text: 'LOWER it at once', cue: 'do', count: { what: 'LOWER', m: null } });
+            show({ text: 'LOWER it now', cue: 'do', count: { what: 'LOWER IN', m: 0 } });
             show({ text: 'Turn AutoSteer on', cue: 'warn', count: null });
             out(seen);
             """);
@@ -75,8 +75,7 @@ public class HandTestsPageTests
             Assert.That(r, Does.Contain("Keep it UP|false|false|LOWER IN|45 m|100%"));
             Assert.That(r, Does.Match(@"LOWER IN\|12 m\|39\.6\d*%"));
             Assert.That(r, Does.Contain("Keep it UP|false|false|LOWER IN|0 m|0%"));
-            // To be done at once: NOW in a filled box, no metres and no bar to wait for.
-            Assert.That(r, Does.Match(@"LOWER it at once\|false\|true\|LOWER\|NOW\|[^|]*\|ht-now"));
+            Assert.That(r, Does.Contain("LOWER it now|false|false|LOWER IN|0 m|0%"));
             Assert.That(r, Does.Contain("Turn AutoSteer on|true|true"));
         });
     }
