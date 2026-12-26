@@ -117,6 +117,18 @@ public class VehicleToolHubPageTests
     }
 
     [Test]
+    public void New_says_whether_the_tool_is_a_copy_of_the_one_in_use()
+    {
+        // An installer's rake had the 2.8 m offset of the side mower in use when it was made, and nothing said so.
+        Assert.That(Run("""
+            open(); implement(5); press('new', 'tool'); out(HUB.status.textContent + ' | ');
+            implement(''); type('tool', 'Drill, narrow'); press('new', 'tool'); out(HUB.status.textContent + ' | ');
+            type('veh', 'Old Joe'); press('new', 'vehicle'); out(HUB.status.textContent);
+            """), Is.EqualTo("Creating Manure spreader… Set its width, sections and hitch in Configure Tool | "
+                + "Creating Drill, narrow, a copy of Drill: check its width, offset and overlap | Creating Old Joe…"));
+    }
+
+    [Test]
     public void The_name_an_implement_gives_can_be_changed_and_a_name_already_typed_is_kept()
     {
         Assert.That(Run("""

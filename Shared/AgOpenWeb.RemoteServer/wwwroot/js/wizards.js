@@ -562,8 +562,10 @@ for (const box of [HUB.vehName, HUB.toolName]) box.addEventListener('input', () 
 // A new tool by its implement (fork only; an installer's idea, 24 Dec 2026): the list above the tool's name box holds
 // the implements the map has a picture of for the vehicle in use, under the tool type each is made for. The one chosen
 // puts its name in the box, for the operator to change or not, and New then makes the tool with that picture and that
-// type (profile.new's last two fields). A name the operator typed is left as it is. The list goes back to its first
-// row when the hub opens, when a profile is picked and when another tool is in use (the one just made).
+// type (profile.new's last two fields) and the app's own first values: nothing of the tool in use. With no implement
+// chosen New copies the tool in use, and the status says so, as its offset and overlap come with it (an installer's
+// rake had his side mower's 2.8 m offset, 26 Dec 2026). A name the operator typed is left as it is. The list goes back
+// to its first row when the hub opens, when a profile is picked and when another tool is in use (the one just made).
 const HUB_TOOL_TYPES = [['front', () => tr('Front Fixed')], ['rear', () => tr('Rear Fixed')],
   ['tbt', () => tr('TBT')], ['trailing', () => tr('Trailing')]];   // by the type of a row of IMPLEMENT_PICTURES
 let hubImplementsFor = null;   // the vehicle type the list was filled for
@@ -620,7 +622,9 @@ for (const b of document.querySelectorAll('#vehtoolhub .hub-cbtn'))
       if (!nm) { HUB.status.textContent = tr('Type a name, then New'); return; }
       const q = kind === 'tool' ? hubImplement() : undefined;
       hubSend('profile.new', kind + '\t' + nm + (q ? '\t' + q.id + '\t' + HUB_TOOL_TYPES[q.type][0] : ''));
-      HUB.status.textContent = q ? tr('Creating {name}… Set its width and hitch in Configure Tool', { name: nm })
+      HUB.status.textContent = q ? tr('Creating {name}… Set its width, sections and hitch in Configure Tool', { name: nm })
+        : kind === 'tool' && profiles ? tr('Creating {name}, a copy of {tool}: check its width, offset and overlap',
+          { name: nm, tool: profiles.activeTool })
         : tr('Creating {name}…', { name: nm });
     } else if (act === 'delete') {
       const nm = list.value;

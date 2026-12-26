@@ -1167,11 +1167,18 @@ holds the rows of `IMPLEMENT_PICTURES` for the vehicle type in use, under the to
 puts its name in the box (`implementProfileName`: up to the first comma or bracket, nothing a file name can't hold, a number
 after it when a tool has that name), for the operator to change; a name typed before is left. New then sends
 `profile.new|tool\t<name>\t<picture>\t<type>` and `ProfilePicker` makes the tool with that picture and that type (an
-implement there is not, or one behind a combine, is refused and nothing changes); its measures are the tool in use's, as
-for any new tool, and the status says to set its width and hitch. With nothing chosen, New is as before. The list goes back to
-its first row when the hub opens, a profile is picked or another tool is in use; hidden with Fork Extras › *Map drawings* off
-and with New locked by the installer lock. Tests: `ProfilePickerTests` (`New_tool_made_for_an_implement_...`,
-`New_tool_for_...`), `VehicleToolHubPageTests` (the page in node; every implement's name in every language can name a profile).
+implement there is not, or one behind a combine, is refused and nothing changes). Its measures are the app's own first
+values (`ToolProfileService.SetFirstValues`, every setting a tool profile keeps, which a Reset of the tool gives too),
+nothing of the tool in use, and the status says to set its width, sections and hitch: a rake made with a side mower in use
+kept the mower's 2.8 m offset, seen only because the picture stood beside the tractor (the same installer, 26 Dec 2026); a
+10 cm one would have put every pass 10 cm off. What was changed in the tool in use and not saved is saved in it first, as
+when another is loaded. **With nothing chosen, New copies the tool in use** but for its picture, as AgOpenGPS's and
+official's New (how a second set-up of one implement is made), and the status says so and to check its width, offset and
+overlap. A setting added to the tool profile goes in `SetFirstValues` too (`Nothing_a_tool_profile_keeps_is_left_...` fails
+without it). The list goes back to its first row when the hub opens, a profile is picked or another tool is in use; hidden
+with Fork Extras › *Map drawings* off and with New locked by the installer lock. Tests: `ProfilePickerTests`
+(`New_tool_made_for_an_implement_...`, `New_tool_for_...`, `New_tool_by_its_name_alone_...`), `VehicleToolHubPageTests` (the
+page in node; every implement's name in every language can name a profile).
 
 ### A recorded path played back, on the map
 The way from the tractor to a recorded path being played (the Dubins approach, `State.RecordedPath.DubinsApproachPath`
@@ -1582,7 +1589,8 @@ an articulated tractor pulls big implements, the trailed disc harrow, the plough
 and the trailed planter only so far.
 A tool profile made with the picker's New, no implement chosen (*A new tool by its implement*), starts with *Sections only* and no imported drawing (`ProfilePicker`'s
 `profile.new`): New copies the tool in use, and a manure spreader made with the seed drill in use was drawn as the
-drill, both trailed (Renato, 21 Dec 2026). Its other measures are still copied as a start.
+drill, both trailed (Renato, 21 Dec 2026). Its other measures are still copied as a start; one made for an implement of
+the list copies nothing.
 Tests: `ToolPictureProfileTests`, `ImplementPictureListTests` (one row per `ToolPicture` value, RemoteServer),
 `ProfilePickerTests` (`New_tool_starts_with_sections_only_...`).
 

@@ -104,6 +104,21 @@ public class ToolProfileService : IToolProfileService
 
     public void CreateDefaultProfile(string profileName, ConfigurationStore store)
     {
+        SetFirstValues(store);
+
+        store.ActiveToolProfileName = profileName;
+        store.ActiveToolProfilePath = Path.Combine(ToolsDirectory, $"{profileName}.json");
+
+        Save(profileName, store);
+    }
+
+    /// <summary>
+    /// The app's own first values in every setting a tool profile keeps (ToolProfileJsonService), so nothing of the
+    /// tool in use is left in a default profile, nor in one made for an implement of the picker's list (fork only).
+    /// The names and files of the profiles in use are left as they are.
+    /// </summary>
+    public static void SetFirstValues(ConfigurationStore store)
+    {
         // Tool defaults (mirrors VehicleProfileService.CreateDefaultProfile but
         // only for tool/section state).
         store.Tool.Width = 6.0;
@@ -133,7 +148,26 @@ public class ToolProfileService : IToolProfileService
         store.Tool.IsSectionOffWhenOut = true;
         store.Tool.IsHeadlandSectionControl = true;
 
-        store.NumSections = 1;
+        // The settings with no value of their own here: a Reset left the last tool's switches, zones and section
+        // width in the default profile.
+        var dt = new Models.Configuration.ToolConfig();
+        store.Tool.Length = dt.Length;
+        store.Tool.HitchType = dt.HitchType;
+        store.Tool.SlowSpeedCutoff = dt.SlowSpeedCutoff;
+        store.Tool.CoverageMargin = dt.CoverageMargin;
+        store.Tool.SingleCoverageColor = dt.SingleCoverageColor;
+        store.Tool.SectionColors = dt.SectionColors;
+        store.Tool.IsSectionsNotZones = dt.IsSectionsNotZones;
+        store.Tool.Zones = dt.Zones;
+        store.Tool.ZoneRanges = dt.ZoneRanges;
+        store.Tool.IsWorkSwitchEnabled = dt.IsWorkSwitchEnabled;
+        store.Tool.IsWorkSwitchActiveLow = dt.IsWorkSwitchActiveLow;
+        store.Tool.IsWorkSwitchManualSections = dt.IsWorkSwitchManualSections;
+        store.Tool.IsSteerSwitchEnabled = dt.IsSteerSwitchEnabled;
+        store.Tool.IsSteerSwitchManualSections = dt.IsSteerSwitchManualSections;
+
+        store.Tool.DefaultSectionWidth = dt.DefaultSectionWidth;
+        store.ApplySectionCount(1);
         var sectionPositions = new double[17];
         sectionPositions[0] = -3.0;
         sectionPositions[1] = 3.0;
@@ -177,10 +211,5 @@ public class ToolProfileService : IToolProfileService
         store.Tram.IsOuterInverted = false;
         store.Tram.HighlightPasses = false;
         store.Tram.HighlightFirstPass = new TramConfig().HighlightFirstPass;
-
-        store.ActiveToolProfileName = profileName;
-        store.ActiveToolProfilePath = Path.Combine(ToolsDirectory, $"{profileName}.json");
-
-        Save(profileName, store);
     }
 }

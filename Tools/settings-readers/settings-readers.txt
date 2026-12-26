@@ -1289,7 +1289,7 @@ tool.coverageMargin
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       coverageMargin: used by no script; shown in index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.defaultSectionWidth
   writes   ToolConfig.DefaultSectionWidth, ToolConfig.SectionWidths
@@ -1504,7 +1504,7 @@ tool.defaultSectionWidth
   js       defaultSectionWidth: used by no script; shown in index.html
   js       numSections: overlays.js; shown in config-panels.js, index.html
   js       totalWidth: core.js, machine-pictures.js, map-draw.js; shown in config-panels.js
-  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.hitchType
   writes   ToolConfig.HitchType
@@ -1513,7 +1513,7 @@ tool.hitchType
   page     SceneProjector.BuildConfig -> HitchType
   page     SceneProjector.ConfigFingerprint
   js       hitchType: used by no script; shown in config-panels.js, index.html, settings-panels.js
-  save     ToolProfileJsonService
+  save     ToolProfileJsonService, ToolProfileService
 
 tool.importedPicture
   writes   ToolConfig.ImportedPicture
@@ -1564,7 +1564,7 @@ tool.isSectionsNotZones
   page     SceneProjector.BuildConfig -> IsSectionsNotZones
   page     SceneProjector.ConfigFingerprint
   js       isSectionsNotZones: overlays.js; shown in config-panels.js, index.html
-  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.isSteerSwitchEnabled
   writes   ToolConfig.IsSteerSwitchEnabled
@@ -1573,7 +1573,7 @@ tool.isSteerSwitchEnabled
   page     SceneProjector.BuildConfig -> IsSteerSwitchEnabled
   page     SceneProjector.ConfigFingerprint
   js       isSteerSwitchEnabled: used by no script; shown in config-panels.js, index.html
-  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.isSteerSwitchManualSections
   writes   ToolConfig.IsSteerSwitchManualSections
@@ -1581,7 +1581,7 @@ tool.isSteerSwitchManualSections
   page     SceneProjector.BuildConfig -> IsSteerSwitchManualSections
   page     SceneProjector.ConfigFingerprint
   js       isSteerSwitchManualSections: used by no script; shown in index.html
-  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.isWorkSwitchActiveLow
   writes   ToolConfig.IsWorkSwitchActiveLow
@@ -1598,7 +1598,7 @@ tool.isWorkSwitchActiveLow
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       isWorkSwitchActiveLow: used by no script; shown in config-panels.js, index.html
-  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.isWorkSwitchEnabled
   writes   ToolConfig.IsWorkSwitchEnabled
@@ -1617,7 +1617,7 @@ tool.isWorkSwitchEnabled
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       isWorkSwitchEnabled: used by no script; shown in config-panels.js, index.html
-  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.isWorkSwitchManualSections
   writes   ToolConfig.IsWorkSwitchManualSections
@@ -1626,7 +1626,7 @@ tool.isWorkSwitchManualSections
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       isWorkSwitchManualSections: used by no script; shown in index.html
-  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.length
   writes   ToolConfig.Length
@@ -1638,7 +1638,7 @@ tool.length
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       length: alerts.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, day-replay.js, field-builder.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, vt.js, web-cards.js, wizards.js, work-textures.js; shown in cfg-controls.js, index.html
-  save     ToolProfileJsonService
+  save     ToolProfileJsonService, ToolProfileService
 
 tool.lookAheadOff
   writes   ToolConfig.LookAheadOffSetting
@@ -2164,7 +2164,7 @@ tool.sectionColor
   app      CoverageMapService.GetZoneColorRgb565  (via ToolConfig.GetSectionColor)
   page     SceneProjector.BuildConfig  (via ToolConfig.GetSectionColor)
   page     SceneProjector.ConfigFingerprint  (via ToolConfig.GetSectionColor)
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.sectionWidth
   writes   ToolConfig._sectionWidths
@@ -2275,7 +2275,7 @@ tool.singleCoverageColor
   page     SceneProjector.BuildConfig -> SingleCoverageColor
   page     SceneProjector.ConfigFingerprint
   js       singleCoverageColor: used by no script; shown in config-panels.js
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.slowSpeedCutoff
   writes   ToolConfig.SlowSpeedCutoff
@@ -2284,7 +2284,7 @@ tool.slowSpeedCutoff
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       slowSpeedCutoff: used by no script; shown in index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.steerTrimInWork
   writes   ToolConfig.SteerTrimInWork
@@ -2421,7 +2421,7 @@ tool.zoneEnd
   app      ModuleCommunicationService.RemoteZones  (via ToolConfig.ZoneRanges)
   page     SceneProjector.BuildConfig  (via ToolConfig.GetZoneEndSection)
   page     SceneProjector.ConfigFingerprint  (via ToolConfig.GetZoneEndSection)
-  save     AgOpenGpsSettings (initializer), ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings (initializer), ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.zones
   writes   ToolConfig.Zones
@@ -2430,7 +2430,7 @@ tool.zones
   page     SceneProjector.BuildConfig -> Zones
   page     SceneProjector.ConfigFingerprint
   js       zones: overlays.js; shown in config-panels.js, index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tram.display
   writes   GuidanceConfig.TramDisplay
