@@ -1167,11 +1167,23 @@ holds the rows of `IMPLEMENT_PICTURES` for the vehicle type in use, under the to
 puts its name in the box (`implementProfileName`: up to the first comma or bracket, nothing a file name can't hold, a number
 after it when a tool has that name), for the operator to change; a name typed before is left. New then sends
 `profile.new|tool\t<name>\t<picture>\t<type>` and `ProfilePicker` makes the tool with that picture and that type (an
-implement there is not, or one behind a combine, is refused and nothing changes); its measures are the tool in use's, as
-for any new tool, and the status says to set its width and hitch. With nothing chosen, New is as before. The list goes back to
-its first row when the hub opens, a profile is picked or another tool is in use; hidden with Fork Extras › *Map drawings* off
-and with New locked by the installer lock. Tests: `ProfilePickerTests` (`New_tool_made_for_an_implement_...`,
-`New_tool_for_...`), `VehicleToolHubPageTests` (the page in node; every implement's name in every language can name a profile).
+implement there is not, or one behind a combine, is refused and nothing changes). Its measures are the app's own first
+values (`ToolProfileService.SetFirstValues`, every setting a tool profile keeps, which a Reset of the tool gives too),
+nothing of the tool in use, and the status says to set its width, sections and hitch: a rake made with a side mower in use
+kept the mower's 2.8 m offset, seen only because the picture stood beside the tractor (the same installer, 26 Dec 2026); a
+10 cm one would have put every pass 10 cm off. What was changed in the tool in use and not saved is saved in it first, as
+when another is loaded. **With nothing chosen, New copies the tool in use** but for its picture, as AgOpenGPS's and
+official's New (how a second set-up of one implement is made), and the status says so and to check its width, offset and
+overlap. **Made and opened in one press**: with an implement chosen, *Configure Tool…* reads *Create and Configure…*
+(`hubToolButton`) and makes the tool as New does, then opens its page once a profiles frame shows it in use
+(`hubNewAndConfigure`, `hubConfigureNew`), never another tool's page; New then this button, or a double tap, makes one tool,
+and a name refused opens nothing. The installer chose the implement and pressed Configure Tool… without New, which opened the
+tool picked in the list above, and chose the implement again there, on that tool's own profile (26 Dec 2026). A setting
+added to the tool profile goes in `SetFirstValues` too (`Nothing_a_tool_profile_keeps_is_left_...` fails without it). The
+list goes back to its first row when the hub opens, a profile is picked or another tool is in use; hidden with Fork Extras
+› *Map drawings* off and with New locked by the installer lock. Tests: `ProfilePickerTests`
+(`New_tool_made_for_an_implement_...`, `New_tool_for_...`, `New_tool_by_its_name_alone_...`), `VehicleToolHubPageTests`
+(the page in node; every implement's name in every language can name a profile).
 
 ### A recorded path played back, on the map
 The way from the tractor to a recorded path being played (the Dubins approach, `State.RecordedPath.DubinsApproachPath`
@@ -1567,7 +1579,9 @@ otherwise, and with *Sections only* (the default), the map is as before. The set
 the tool type chosen (`IMPLEMENT_PICTURES` in `js/map-draw.js`, one row per picture: its type, draw function, name and
 note), so a type with several implements lists them all; a new picture is a `ToolPicture` value, its icons, its draw
 function and a row there. Over a picture the sections are a thin strip
-where it works (`implementStrip`). Drawing: `implementPictureSk` in `js/map-draw.js`, the strip in `toolFootprintSk`
+where it works (`implementStrip`), never under 10 px deep on the screen (`sectionStripHalf` in `js/map-layers.js`, a
+tilted map let for; at most the 2 m of the bars with no picture): with a 32 m sprayer fitted to the screen the strip was
+3 px, all of it the black outline, and which sections were on could not be seen (an installer, 26 Dec 2026). Drawing: `implementPictureSk` in `js/map-draw.js`, the strip in `toolFootprintSk`
 (`js/map-layers.js`); the pictures are `icons/DrillBody.png`, `DrillHeadstock.png`, `SprayerBoom.png` and
 `SprayerTank.png` (200 px per metre, each one's extent in metres in its draw call). Another user's build drew its
 implements over the rear tyres; these two are a tester's own machines, drawn from their measures and photos
@@ -1580,7 +1594,8 @@ an articulated tractor pulls big implements, the trailed disc harrow, the plough
 and the trailed planter only so far.
 A tool profile made with the picker's New, no implement chosen (*A new tool by its implement*), starts with *Sections only* and no imported drawing (`ProfilePicker`'s
 `profile.new`): New copies the tool in use, and a manure spreader made with the seed drill in use was drawn as the
-drill, both trailed (Renato, 21 Dec 2026). Its other measures are still copied as a start.
+drill, both trailed (Renato, 21 Dec 2026). Its other measures are still copied as a start; one made for an implement of
+the list copies nothing.
 Tests: `ToolPictureProfileTests`, `ImplementPictureListTests` (one row per `ToolPicture` value, RemoteServer),
 `ProfilePickerTests` (`New_tool_starts_with_sections_only_...`).
 
@@ -1798,7 +1813,10 @@ cuts there in every look).
 **The painted area ends at the implement's edge** (official #1162, #1163): a cell the implement painted in part showed up to
 most of a cell past the swept edge, soft bumps outside the crisp edge. The host sends each edge line with the unworked side on
 its left, and the page cuts the painted cells off past it (`clipOutsideCoverageEdges`, a clip kept while the lines are the
-same). The fork's texture is drawn inside the same clip. Tests: `CoverageEdgeClipTests`, `CoveragePerimeterTests`.
+same). The fork's texture is drawn inside the same clip. `drawCoverageSk` saves the canvas before the clip, so it goes with
+the cells: with no save it stayed on for the rest of the frame, and cut the lines, the implement, its sections and the
+tractor out along the edge of ground painted since the job was opened (an installer's video, 26 Dec 2026; official develop
+the same). Tests: `CoverageEdgeClipTests`, `CoveragePerimeterTests`.
 **The frame rate test** (`js/fps-test.js`, started by `js/frame.js` only with `?fpstest` in the address, `http://<host>:5174/?fpstest`; fork only): a panel with Start; the camera is moved through seven views (top at 40, 12 and 4 px/m, the whole painted area, tilted 60° and 65°, zooming 2-60 px/m) and each is drawn in the three looks for 5 s, the frame cap off, then the table (fps and draw time per view and look, frames over 50 ms, texture against plain) on the screen, in the log as `[Browser] ... page: FPS test:` lines (`diag.page`, observers too) and as a text file. The look is changed on that page only (a copy of `config`), the camera put back; any screen, a tablet's browser on another machine's host too.
 
 ## Technology Stack
