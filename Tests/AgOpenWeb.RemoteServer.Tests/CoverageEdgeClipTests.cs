@@ -109,6 +109,47 @@ public class CoverageEdgeClipTests
         Assert.That(r, Is.EqualTo("done"));
     }
 
+    /// <summary>The clip is for the painted cells alone. Left on, it cut everything drawn after them in the frame
+    /// (the lines, the implement and its sections, the tractor) out along the edge of the ground being painted.
+    /// <c>restoreToCount</c> takes a clip off only when the canvas was saved before it was set.</summary>
+    [TestCase("sharp", TestName = "The_clip_is_off_after_the_cells_drawn_with_the_sharp_edge")]
+    [TestCase("image", TestName = "The_clip_is_off_after_the_cells_drawn_as_the_plain_image")]
+    [TestCase("throws", TestName = "The_clip_is_off_after_a_draw_that_throws")]
+    public void The_clip_is_off_once_the_cells_are_drawn(string draw)
+    {
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "map-layers.js"));
+        var drawCoverage = Regex.Match(js, @"\nfunction drawCoverageSk\(canvas\) \{.*?\n\}\n", RegexOptions.Singleline);
+        Assert.That(drawCoverage.Success, "drawCoverageSk in js/map-layers.js");
+        var r = JsonDocument.Parse(Node(Script(StraightPass, Cell, $$"""
+            const DRAW = '{{draw}}', RENDER_DELAY = 0, COV_REBUILD_MS = 0;
+            let under = -1;
+            Object.assign(cov, { surface: {}, pending: [], dirty: false, skImg: {}, originE: 0, originN: 0, width: 80, height: 80 });
+            CK.FilterMode = { Linear: 0 }; CK.MipmapMode = { None: 0 };
+            // The clips and the matrix go with the save they were set in, as in Skia; the last one is never taken off.
+            const canvas = { stack: [{ clips: 0, moved: 0 }],
+              get top() { return this.stack[this.stack.length - 1]; },
+              getSaveCount() { return this.stack.length; },
+              save() { return this.stack.push({ ...this.top }) - 1; },
+              restoreToCount(n) { while (this.stack.length > Math.max(1, n)) this.stack.pop(); },
+              concat() { this.top.moved++; }, clipPath() { this.top.clips++; } };
+            function drawCoverageSharpSk(c) { if (DRAW === 'sharp') under = c.top.clips; return DRAW === 'sharp'; }
+            function drawImageWorldSk(c) { under = c.top.clips; if (DRAW === 'throws') throw new Error('lost'); }
+            canvas.save(); // the frame's own, as renderSkia's
+            let threw = false;
+            try { drawCoverageSk(canvas); } catch (e) { threw = e.message === 'lost'; if (!threw) throw e; }
+            out(JSON.stringify({ under, left: canvas.top.clips, moved: canvas.top.moved, saves: canvas.getSaveCount(), threw }));
+            """ + drawCoverage.Value))).RootElement;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(r.GetProperty("under").GetInt32(), Is.EqualTo(1), "the cells are drawn under the clip");
+            Assert.That(r.GetProperty("left").GetInt32(), Is.Zero, "nothing drawn after them is");
+            Assert.That(r.GetProperty("moved").GetInt32(), Is.Zero, "the frame's matrix is as it was");
+            Assert.That(r.GetProperty("saves").GetInt32(), Is.EqualTo(2), "the frame's own save is still there");
+            Assert.That(r.GetProperty("threw").GetBoolean(), Is.EqualTo(draw == "throws"));
+        });
+    }
+
     [Test]
     public void Tilted_the_strips_are_cut_in_front_of_the_camera()
     {
