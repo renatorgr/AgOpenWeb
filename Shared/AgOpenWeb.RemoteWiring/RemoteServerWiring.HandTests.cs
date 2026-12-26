@@ -44,9 +44,20 @@ public static partial class RemoteServerWiring
             ui.Post(() => tests.Seen(what, at));
         };
 
+        // A step with a pass or settings to check is followed as it is driven: it reads, and changes nothing.
+        var store = services.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>();
+        var implementGps = services.GetService<AgOpenWeb.Services.Implement.ImplementGpsService>();
+        var modules = services.GetRequiredService<IModuleCommunicationService>();
+        var toolPosition = services.GetRequiredService<IToolPositionService>();
+        var sections = services.GetRequiredService<ISectionControlService>();
+        _ = new HandTestPassRunner(tests,
+            () => HandTestPassRunner.Read(vm.State, store, vm.IsAutoSteerEngaged, implementGps, modules, toolPosition, sections),
+            s => HandTestPassRunner.Setting(s, vm.State, store),
+            server.SendHandTestGuide, server.ShowToast, server.PlaySound, services.GetRequiredService<IUiTimerFactory>());
+
         var settings = services.GetRequiredService<ISettingsService>();
         return new HandTestSetupRunner(tests, vm,
-            services.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>(),
+            store,
             services.GetRequiredService<IConfigurationService>(),
             services.GetRequiredService<AgOpenWeb.Services.IFieldService>(),
             () => HandTestSetupRunner.FieldsRoot(settings),

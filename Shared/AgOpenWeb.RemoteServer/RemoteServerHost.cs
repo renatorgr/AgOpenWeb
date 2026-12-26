@@ -78,6 +78,9 @@ public sealed class RemoteServerHost
         _ = _ws?.BroadcastAsync(WireCodec.EncodeToast(message));
     }
 
+    /// <summary>What the hand test's guide says now to every screen (fork only, <c>HandTestPassRunner</c>).</summary>
+    public void SendHandTestGuide(string json) => _ = _ws?.BroadcastAsync(WireCodec.EncodeHandTestGuide(json));
+
     /// <summary>A job's report, one JSON object, to every screen (fork only): the one that asked shows it, the others
     /// leave it.</summary>
     public void SendJobReport(AgOpenWeb.Services.Fields.JobReportView view) => _ = _ws?.BroadcastAsync(WireCodec.EncodeJobReport(view));

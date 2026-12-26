@@ -455,15 +455,22 @@ body.maptap #ck { cursor: crosshair; }
 
 /* Hand Tests (fork only, js/hand-tests.js): one window over the map at the right, under the menu panels and
    dialogs, the list or the test being done; folded it is its top line only. Big buttons: it is used with a
-   finger on a moving tractor. */
-#ht-win { position: fixed; top: calc(var(--bar-bottom) + 70px); right: calc(var(--sar) + 81px); width: 380px;
-  max-height: calc(100 * var(--vh) - var(--bar-bottom) - 170px - var(--sab)); overflow-y: auto; z-index: 12;
+   finger on a moving tractor. Its top is under the next U-turn's arrow (#uturn-indicator): the arrow's tap swaps the
+   turn's side, and took the taps on the window's top line. */
+#ht-win { position: fixed; top: calc(var(--bar-bottom) + 106px); right: calc(var(--sar) + 81px); width: 380px;
+  max-height: calc(100 * var(--vh) - var(--bar-bottom) - 206px - var(--sab)); overflow-y: auto; z-index: 12;
   background: var(--panel); color: var(--text); border: 2px solid #3498DB; border-radius: 10px; padding: 10px 12px;
   box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
 #ht-win[hidden], #ht-win [hidden] { display: none; }
 #ht-win .ht-top { display: flex; align-items: center; gap: 8px; color: #3498DB; font: 700 14px system-ui, sans-serif; }
 #ht-win .ht-top span { flex: 1; }
 #ht-win.ht-folded #ht-body { display: none; }
+#ht-guide { margin-top: 8px; padding: 10px 12px; border-radius: 8px; border-left: 6px solid #3498DB; white-space: pre-line;
+  background: var(--bg-sunken); color: var(--text); font: 700 20px/1.25 system-ui, sans-serif; overflow-wrap: anywhere; }
+#ht-guide.ht-do { border-color: #f1c40f; }
+#ht-guide.ht-warn { border-color: #e67e22; background: #7a3d0c; color: #fff; }
+#ht-guide.ht-good { border-color: #2ecc71; background: #2c6e3f; color: #fff; }
+#ht-guide.ht-bad { border-color: #e74c3c; background: #8a2f2f; color: #fff; }
 #ht-title { font: 700 15px system-ui, sans-serif; margin: 6px 0 4px; }
 #ht-win .ht-lbl { color: var(--text-muted); font: 700 12px system-ui, sans-serif; margin-top: 8px; text-transform: uppercase; }
 #ht-do, #ht-should { font: 500 14px/1.35 system-ui, sans-serif; white-space: pre-wrap; margin-top: 2px; }

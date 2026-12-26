@@ -717,6 +717,7 @@ conn.implementGpsAntennaRight
 
 conn.implementGpsEnabled
   writes   ConnectionConfig.ImplementGpsEnabled
+  app      HandTestPassRunner.Setting
   app      ImplementGpsService.OwnsWorkSwitch
   app      ImplementGpsService.PublishSectionsView
   app      ImplementGpsService.SectionsOn
@@ -751,6 +752,7 @@ conn.implementGpsSections
 
 conn.implementGpsSteer
   writes   ConnectionConfig.ImplementGpsSteer
+  app      HandTestPassRunner.Setting
   app      ImplementGpsService.NoteLineSteer
   app      ImplementGpsService.PublishView
   app      ImplementGpsService.StepLineShift
@@ -758,6 +760,7 @@ conn.implementGpsSteer
 
 conn.implementGpsWorkSwitch
   writes   ConnectionConfig.ImplementGpsWorkSwitch
+  app      HandTestPassRunner.Setting
   app      ImplementGpsService.OwnsWorkSwitch
   app      ImplementGpsService.PublishView
   app      SmartWasCalibrationService.SetupNow
@@ -1578,6 +1581,7 @@ tool.isSteerSwitchManualSections
 
 tool.isWorkSwitchActiveLow
   writes   ToolConfig.IsWorkSwitchActiveLow
+  app      HandTestPassRunner.Read
   app      ImplementGpsService.Drain
   app      ImplementGpsService.PublishView
   app      ImplementGpsService.WorkSwitchHigh
@@ -1594,6 +1598,8 @@ tool.isWorkSwitchActiveLow
 
 tool.isWorkSwitchEnabled
   writes   ToolConfig.IsWorkSwitchEnabled
+  app      HandTestPassRunner.Read
+  app      HandTestPassRunner.Setting
   app      ImplementGpsService.PublishView
   app      ImplementGpsService.StatusTick
   app      ImplementGpsService.WorkSwitchHigh
@@ -2526,6 +2532,7 @@ uturn.distanceFromBoundary
   writes   GuidanceConfig.UTurnDistanceFromBoundary
   app      GpsPipelineService.UpdateHeadlandWay
   app      GuidanceStep.CheckUTurnSpeed
+  app      HandTestPassRunner.Setting
   app      PerImplementService.Offer
   app      PlannerInputsFromApp.Build
   app      UTurnPlannerLink.KeyOf
@@ -2581,6 +2588,7 @@ uturn.entryStraight
 
 uturn.extension
   writes   GuidanceConfig.UTurnExtension
+  app      HandTestPassRunner.Setting
   app      PlannerInputsFromApp.Build
   app      UTurnPlannerLink.KeyOf
   app      YouTurnCreationService.BuildCreationInput
@@ -2662,6 +2670,7 @@ uturn.radius
   app      GuidanceStep.Run
   app      GuidanceStep.ToolPass
   app      GuidanceStep.UpdateDisplayTrack
+  app      HandTestPassRunner.Setting
   app      MainViewModel.LoadDefaultVehicleProfile
   app      MainViewModel.RecalculateDubinsPreview
   app      MainViewModel.StartDrivingRecordedPath
