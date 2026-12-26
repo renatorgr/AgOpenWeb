@@ -304,8 +304,11 @@ body.maptap #ck { cursor: crosshair; }
 #bottomstack { position: fixed; bottom: var(--sab); left: calc(50% + var(--map-dx)); transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   pointer-events: none; z-index: 10; }
-/* Simulator bar — a single horizontal bar. Hidden until launched. */
+/* Simulator bar — a single horizontal bar, hidden until launched. It keeps between the side bars (72px a side) and
+   goes on another row when the UI size leaves it no room: at 150 % on a 1280 px screen it ran under both of them. */
 #simbar { display: none; align-items: center; gap: 4px; padding: 6px 8px; box-sizing: border-box;
+  flex-wrap: wrap; justify-content: center; width: max-content;
+  max-width: max(200px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 144px));
   background: var(--float-bg2); border: 1px solid var(--border); border-radius: 12px;
   box-shadow: 0 6px 20px rgba(0,0,0,0.5); touch-action: manipulation; pointer-events: auto;
   -webkit-user-select: none; user-select: none; }

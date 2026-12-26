@@ -76,6 +76,21 @@ public class PanelFitTests
         Assert.That(Decls(css, "#help > .fo-btn ~ .fo-btn"), Does.Contain("margin-top: 6px"), "Help's gap is the same");
     }
 
+    /// <summary>
+    /// The simulator bar is one row as wide as its buttons: at 150 % on a 1280 px screen it was wider than the
+    /// screen, SIM and GPS under the left bar and Close at the screen's edge under the right one. It keeps between
+    /// the side bars, on the map's own width with a card pane open, and goes on another row instead.
+    /// </summary>
+    [Test]
+    public void The_simulator_bar_keeps_between_the_side_bars()
+    {
+        Assert.That(Decls(Css("map-hud.css"), "#simbar"), Is.SupersetOf(new[]
+        {
+            "flex-wrap: wrap", "width: max-content",
+            "max-width: max(200px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 144px))",
+        }));
+    }
+
     /// <summary>Declarations of every rule whose selector list names <paramref name="selector"/> exactly.</summary>
     private static List<string> Decls(string css, string selector)
     {
