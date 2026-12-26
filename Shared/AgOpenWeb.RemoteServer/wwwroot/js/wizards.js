@@ -515,7 +515,7 @@ const HUB = {
   vehPrev: document.getElementById('vth-vehprev'), toolPrev: document.getElementById('vth-toolprev'),
   vehName: document.getElementById('vth-vehname'), toolName: document.getElementById('vth-toolname'),
   status: document.getElementById('vth-status'), load: document.getElementById('vth-load'),
-  implement: document.getElementById('vth-implement'),
+  implement: document.getElementById('vth-implement'), toolConfig: document.getElementById('vth-toolconfig'),
 };
 function hubSend(cmd, arg) { transport.send(arg == null ? cmd : cmd + '|' + arg); }
 // keepPick: the name picked stays picked (a profiles frame while the hub is open); otherwise the list
@@ -558,6 +558,8 @@ function refreshHub(keepPick) {
   hubNameFollows(HUB.toolName, HUB.toolList.value);
   hubUpdatePreviews();
   fillHubImplements(!keepTool);
+  if (keepPick !== true) hubConfigureNew = '';   // the picker opened again: nothing waits from before
+  else if (hubConfigureNew && profiles.activeTool === hubConfigureNew) { hubConfigureNew = ''; hubOpenToolCfg(); }
 }
 // A name box filled by a pick follows the list when the list moves, as New and Rename read it; once
 // the operator types in it, what is there is theirs and is left as it is, even the same name.
@@ -565,7 +567,7 @@ const hubNameFromList = new Set();
 function hubNameFollows(box, now) { if (hubNameFromList.has(box)) box.value = now; }
 function hubNameFromPick(box, list) { box.value = list.value; hubNameFromList.add(box); hubUpdatePreviews(); }
 HUB.vehList.addEventListener('change', () => hubNameFromPick(HUB.vehName, HUB.vehList));
-HUB.toolList.addEventListener('change', () => { HUB.implement.value = ''; hubNameFromPick(HUB.toolName, HUB.toolList); });
+HUB.toolList.addEventListener('change', () => { HUB.implement.value = ''; hubToolButton(); hubNameFromPick(HUB.toolName, HUB.toolList); });
 for (const box of [HUB.vehName, HUB.toolName]) box.addEventListener('input', () => hubNameFromList.delete(box));
 // A new tool by its implement (fork only; an installer's idea, 24 Dec 2026): the list above the tool's name box holds
 // the implements the map has a picture of for the vehicle in use, under the tool type each is made for. The one chosen
@@ -596,6 +598,7 @@ function fillHubImplements(startAgain) {
   });
   HUB.implement.value = chosen;
   if (HUB.implement.value !== chosen) HUB.implement.value = '';   // not made for this vehicle
+  hubToolButton();
 }
 function hubImplement() {
   return extraOn(FX.MAP_DRAWINGS) ? IMPLEMENT_PICTURES.find(q => String(q.id) === HUB.implement.value) : undefined;
@@ -617,8 +620,40 @@ HUB.implement.addEventListener('change', () => {
   const ours = !now || now === hubImplementName || hubNameFromList.has(box) || tools.includes(now);
   hubImplementName = q && ours ? implementProfileName(q, tools) : '';
   if (ours) { box.value = hubImplementName; hubNameFromList.delete(box); }
-  HUB.status.textContent = q ? tr('Change the name if you like, then New') : '';
+  hubToolButton();
+  HUB.status.textContent = q ? tr('Change the name if you like, then New, or Create and Configure') : '';
 });
+// With an implement chosen, Configure Tool… is Create and Configure…: it makes the tool as New does and opens its
+// page once it is the tool in use (a refusal leaves the picker as it is, the host saying why). It opened the page of the
+// tool in the list above, with that one's picture: an installer chose the implement, pressed it, and had to choose the
+// implement again there, which changed the other tool (26 Dec 2026). Fork only.
+let hubConfigureNew = '';                  // the tool being made whose page is to open, '' none
+let hubNewSent = { name: '', at: 0 };      // the last tool asked for with New, so a second press does not ask again
+function hubToolButton() {
+  HUB.toolConfig.textContent = hubImplement() ? tr('Create and Configure…') : tr('Configure Tool…');
+}
+function hubOpenToolCfg() { lnOpen('toolcfg', 'ln-vehicle', () => populateToolCfg(true)); }
+// New: the name asked for, or '' with none typed (nothing is sent).
+function hubNew(kind) {
+  const nm = ((kind === 'vehicle' ? HUB.vehName : HUB.toolName).value || '').trim();
+  if (!nm) { HUB.status.textContent = tr('Type a name, then New'); return ''; }
+  const q = kind === 'tool' ? hubImplement() : undefined;
+  if (kind === 'tool') { hubConfigureNew = ''; hubNewSent = { name: nm, at: performance.now() }; }
+  hubSend('profile.new', kind + '\t' + nm + (q ? '\t' + q.id + '\t' + HUB_TOOL_TYPES[q.type][0] : ''));
+  HUB.status.textContent = q ? tr('Creating {name}… Set its width, sections and hitch in Configure Tool', { name: nm })
+    : kind === 'tool' && profiles ? tr('Creating {name}, a copy of {tool}: check its width, offset and overlap',
+      { name: nm, tool: profiles.activeTool })
+    : tr('Creating {name}…', { name: nm });
+  return nm;
+}
+function hubNewAndConfigure() {
+  const nm = HUB.toolName.value.trim();
+  // Asked for a moment ago (New, then this; or a double tap): one tool is made, and its page opens when it comes.
+  if (nm && nm === hubNewSent.name && performance.now() - hubNewSent.at < 2000) { hubConfigureNew = nm; return; }
+  // A name a tool has already is refused by the host: that tool's page is not to open for it.
+  const taken = !!profiles && profiles.tools.some(t => t.name.toLowerCase() === nm.toLowerCase());
+  hubConfigureNew = hubNew('tool') && !taken ? nm : '';
+}
 for (const b of document.querySelectorAll('#vehtoolhub .hub-cbtn'))
   b.addEventListener('pointerdown', e => {
     e.stopPropagation();
@@ -626,14 +661,7 @@ for (const b of document.querySelectorAll('#vehtoolhub .hub-cbtn'))
     const list = kind === 'vehicle' ? HUB.vehList : HUB.toolList;
     const nameInput = kind === 'vehicle' ? HUB.vehName : HUB.toolName;
     if (act === 'new') {
-      const nm = (nameInput.value || '').trim();
-      if (!nm) { HUB.status.textContent = tr('Type a name, then New'); return; }
-      const q = kind === 'tool' ? hubImplement() : undefined;
-      hubSend('profile.new', kind + '\t' + nm + (q ? '\t' + q.id + '\t' + HUB_TOOL_TYPES[q.type][0] : ''));
-      HUB.status.textContent = q ? tr('Creating {name}… Set its width, sections and hitch in Configure Tool', { name: nm })
-        : kind === 'tool' && profiles ? tr('Creating {name}, a copy of {tool}: check its width, offset and overlap',
-          { name: nm, tool: profiles.activeTool })
-        : tr('Creating {name}…', { name: nm });
+      hubNew(kind);
     } else if (act === 'delete') {
       const nm = list.value;
       if (nm) showConfirm(tr('Delete Profile'), tr("Delete {kind} profile '{name}'?", { kind, name: nm }),
@@ -657,8 +685,9 @@ document.getElementById('vth-vehconfig').addEventListener('pointerdown', e => {
   if (HUB.vehList.value) hubSend('profile.configureVehicle', HUB.vehList.value);
   lnOpen('vehiclecfg', 'ln-vehicle', () => populateVehicleCfg(true));
 });
-document.getElementById('vth-toolconfig').addEventListener('pointerdown', e => {
+HUB.toolConfig.addEventListener('pointerdown', e => {
   e.stopPropagation();
+  if (hubImplement()) { hubNewAndConfigure(); return; }
   if (HUB.toolList.value) hubSend('profile.configureTool', HUB.toolList.value);
-  lnOpen('toolcfg', 'ln-vehicle', () => populateToolCfg(true));
+  hubOpenToolCfg();
 });

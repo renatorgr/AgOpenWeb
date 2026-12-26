@@ -173,6 +173,61 @@ public class VehicleToolHubPageTests
             """), Is.EqualTo("[5][][][]profile.new|tool\tPlain"), "a tool with no implement chosen is made as before");
     }
 
+    // An installer (26 Dec 2026): the implement chosen here, then Configure Tool… pressed without New, opened the page of
+    // the tool in the list above, and he chose the implement again there, on the other tool's profile.
+    [Test]
+    public void With_an_implement_chosen_Configure_makes_the_tool_and_opens_its_page_once_it_is_in_use()
+    {
+        Assert.That(Run("""
+            const label = () => out(document.getElementById('vth-toolconfig').textContent + ' ');
+            open(); label(); implement(5); label(); configure('tool'); out(` opened=[${opened}]`);
+            frame(); out(`[${opened}]`);
+            frame({ activeTool: 'Manure spreader', tools: ['Drill', 'Boom', 'Manure spreader'] }); out(`[${opened}] `);
+            open(); label(); frame(); out(`[${opened}]`);
+            """), Is.EqualTo("Configure Tool… Create and Configure…  sent=profile.new|tool\tManure spreader\t5\ttrailing"
+                + " opened=[][][toolcfg] Configure Tool… [toolcfg]"), "opened once, for the new tool and no other");
+    }
+
+    [Test]
+    public void New_then_Configure_or_a_double_tap_makes_one_tool_and_opens_its_page()
+    {
+        Assert.That(Run("""
+            open(); implement(5); press('new', 'tool'); configure('tool'); configure('tool');
+            frame({ activeTool: 'Manure spreader', tools: ['Drill', 'Boom', 'Manure spreader'] }); out(` [${opened}] ${sent.length}`);
+            """), Does.EndWith(" [toolcfg] 1"));
+    }
+
+    [Test]
+    public void A_new_tool_the_host_refuses_or_with_no_name_opens_no_page()
+    {
+        Assert.That(Run("""
+            open(); implement(5); type('tool', ' '); configure('tool'); out(` [${opened}] ${HUB.status.textContent} | `);
+            sent.length = 0; type('tool', 'boom'); configure('tool'); frame(); out(` [${opened}] `);
+            frame({ activeTool: 'Boom' }); out(`[${opened}]`);
+            """), Is.EqualTo(" sent= [] Type a name, then New |  sent=profile.new|tool\tboom\t5\ttrailing [] []"),
+            "a name a tool has is the host's to refuse, and that tool's page is not opened for it");
+    }
+
+    [Test]
+    public void The_picker_closed_before_the_tool_is_made_opens_no_page_later()
+    {
+        Assert.That(Run("""
+            open(); implement(5); configure('tool'); close();
+            frame({ activeTool: 'Manure spreader', tools: ['Drill', 'Boom', 'Manure spreader'] });
+            open(); frame(); out(` [${opened}]`);
+            """), Does.EndWith(" []"));
+    }
+
+    [Test]
+    public void A_tool_picked_after_the_implement_or_the_map_drawings_off_has_Configure_as_before()
+    {
+        Assert.That(Run("""
+            open(); implement(5); pick('tool', 'Boom'); out(document.getElementById('vth-toolconfig').textContent);
+            configure('tool'); out(` [${opened}] | `);
+            sent.length = 0; open(); implement(5); drawings = false; configure('tool'); out(` [${opened}]`);
+            """), Is.EqualTo("Configure Tool… sent=profile.configureTool|Boom [toolcfg] |  sent=profile.configureTool|Drill [toolcfg,toolcfg]"));
+    }
+
     [Test]
     public void The_implements_are_those_of_the_vehicle_in_use()
     {
@@ -283,7 +338,8 @@ public class VehicleToolHubPageTests
             };
             globalThis.tr = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v && k in v ? v[k] : '');
             globalThis.transport = { send: m => sent.push(m) };
-            globalThis.lnOpen = () => {};
+            const opened = [];   // the panels opened, as lnOpen opens one: the picker closes for it
+            globalThis.lnOpen = id => { opened.push(id); elements.vehtoolhub.classList.open = id === 'vehtoolhub'; };
             globalThis.lnCloseAll = () => {};
             globalThis.showConfirm = () => {};
             const named = names => names.map(n => ({ name: n, preview: n }));
@@ -334,7 +390,7 @@ public class VehicleToolHubPageTests
     private static string HubCode()
     {
         var m = Regex.Match(Js("wizards.js"),
-            @"\n// ---- Vehicle & Tool picker hub ----\n.*?populateToolCfg\(true\)\);\n\}\);", RegexOptions.Singleline);
+            @"\n// ---- Vehicle & Tool picker hub ----\n.*?hubOpenToolCfg\(\);\n\}\);", RegexOptions.Singleline);
         Assert.That(m.Success, Is.True, "the picker's code is in js/wizards.js");
         return m.Value;
     }

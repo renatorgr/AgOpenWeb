@@ -1180,11 +1180,16 @@ kept the mower's 2.8 m offset, seen only because the picture stood beside the tr
 10 cm one would have put every pass 10 cm off. What was changed in the tool in use and not saved is saved in it first, as
 when another is loaded. **With nothing chosen, New copies the tool in use** but for its picture, as AgOpenGPS's and
 official's New (how a second set-up of one implement is made), and the status says so and to check its width, offset and
-overlap. A setting added to the tool profile goes in `SetFirstValues` too (`Nothing_a_tool_profile_keeps_is_left_...` fails
-without it). The list goes back to its first row when the hub opens, a profile is picked or another tool is in use; hidden
-with Fork Extras › *Map drawings* off and with New locked by the installer lock. Tests: `ProfilePickerTests`
-(`New_tool_made_for_an_implement_...`, `New_tool_for_...`, `New_tool_by_its_name_alone_...`), `VehicleToolHubPageTests` (the
-page in node; every implement's name in every language can name a profile).
+overlap. **Made and opened in one press**: with an implement chosen, *Configure Tool…* reads *Create and Configure…*
+(`hubToolButton`) and makes the tool as New does, then opens its page once a profiles frame shows it in use
+(`hubNewAndConfigure`, `hubConfigureNew`), never another tool's page; New then this button, or a double tap, makes one tool,
+and a name refused opens nothing. The installer chose the implement and pressed Configure Tool… without New, which opened the
+tool picked in the list above, and chose the implement again there, on that tool's own profile (26 Dec 2026). A setting
+added to the tool profile goes in `SetFirstValues` too (`Nothing_a_tool_profile_keeps_is_left_...` fails without it). The
+list goes back to its first row when the hub opens, a profile is picked or another tool is in use; hidden with Fork Extras
+› *Map drawings* off and with New locked by the installer lock. Tests: `ProfilePickerTests`
+(`New_tool_made_for_an_implement_...`, `New_tool_for_...`, `New_tool_by_its_name_alone_...`), `VehicleToolHubPageTests`
+(the page in node; every implement's name in every language can name a profile).
 
 ### A recorded path played back, on the map
 The way from the tractor to a recorded path being played (the Dubins approach, `State.RecordedPath.DubinsApproachPath`
