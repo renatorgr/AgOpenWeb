@@ -4500,7 +4500,7 @@ kept in the result (`seen`), `hand_tests.txt` and a failed test's bug report. **
 step's `pass` and `settings`; Renato, 26 Dec 2026, a slope test he wants right the first time): `HandTestPassRunner`
 (`RemoteWiring`, host loop, 5 Hz, only while such a step is shown) reads the tractor, the implement and the settings and
 `HandTestPassGuide` (Models, pure) says what to do next (a setting to put right, lower, lift, the next U-turn's side)
-and whether the pass counts, with the metres to it counted down (`HandTestCount`: figures and a bar that empties over 30 m);
+and whether the pass counts, with the metres to it counted down (`HandTestCount`: figures and a bar that empties over 30 m; metres always mean wait, and at zero they give way to NOW with neither);
 shown in `#ht-guide` (frame HandTestGuide, 105, fork only), what is to be done now also a
 toast and a sound; a pass driven marks its step and shows the next. It only reads: a setting not as asked is told, never
 changed. The window's top is under `#uturn-indicator`, whose tap swaps the turn's side. **The window see-through and its groups

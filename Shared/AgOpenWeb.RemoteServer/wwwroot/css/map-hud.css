@@ -456,9 +456,11 @@ body.maptap #ck { cursor: crosshair; }
 /* Hand Tests (fork only, js/hand-tests.js): one window over the map at the right, under the menu panels and
    dialogs, the list or the test being done; folded it is its top line only. Big buttons: it is used with a
    finger on a moving tractor. Its top is under the next U-turn's arrow (#uturn-indicator): the arrow's tap swaps the
-   turn's side, and took the taps on the window's top line. */
+   turn's side, and took the taps on the window's top line. It ends above the camera pad's zoom buttons (--ht-clear,
+   testsAboveZoom in js/skia-setup.js). */
 #ht-win { position: fixed; top: calc(var(--bar-bottom) + 106px); right: calc(var(--sar) + 81px); width: 380px;
-  max-height: calc(100 * var(--vh) - var(--bar-bottom) - 206px - var(--sab)); overflow-y: auto; z-index: 12;
+  max-height: calc(100 * var(--vh) - var(--bar-bottom) - 106px - max(100px + var(--sab), var(--ht-clear, 0px) + 24px)); /* 24: its own padding and border */
+  overflow-y: auto; z-index: 12;
   background: var(--panel); color: var(--text); border: 2px solid #3498DB; border-radius: 10px; padding: 10px 12px;
   box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
 #ht-win[hidden], #ht-win [hidden] { display: none; }
@@ -476,6 +478,9 @@ body.maptap #ck { cursor: crosshair; }
 #ht-count { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 6px; }
 #ht-what { font: 700 17px system-ui, sans-serif; opacity: 0.85; }
 #ht-m { font: 800 46px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* To be done at once: a filled box, never taken for the metres to wait for. */
+#ht-count.ht-now { background: #f1c40f; color: #1b1b1b; border-radius: 8px; padding: 6px 10px; }
+#ht-count.ht-now #ht-what { font-size: 24px; opacity: 1; }
 #ht-bar { height: 12px; margin-top: 8px; border-radius: 6px; background: rgba(128,128,128,0.35); overflow: hidden; }
 #ht-left { display: block; height: 100%; border-radius: 6px; background: #3498DB; }
 .ht-do #ht-left { background: #f1c40f; }

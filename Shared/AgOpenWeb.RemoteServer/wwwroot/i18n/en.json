@@ -1211,6 +1211,7 @@
   "Nothing is kept: a report has the last 5 minutes of GPS positions and the last lines of the log.": "Nothing is kept: a report has the last 5 minutes of GPS positions and the last lines of the log.",
   "Nothing to highlight: the tram width is less than two passes ({tram} ÷ {pass}).": "Nothing to highlight: the tram width is less than two passes ({tram} ÷ {pass}).",
   "Nothing: the settings in use are the same as this copy.": "Nothing: the settings in use are the same as this copy.",
+  "NOW": "NOW",
   "Now": "Now",
   "Now tap the other end of the strip": "Now tap the other end of the strip",
   "NTRIP": "NTRIP",

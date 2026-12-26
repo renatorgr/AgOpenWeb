@@ -61,10 +61,11 @@ public class HandTestsPageTests
         var r = RunPage("""
             HandTests.set(frame(run(62, 0, [], '')));
             const seen = [];
-            const show = g => { HandTests.guide(g); seen.push([$('ht-say').textContent, $('ht-count').hidden, $('ht-bar').hidden, $('ht-what').textContent, $('ht-m').textContent, $('ht-left').style.width].join('|')); };
+            const show = g => { HandTests.guide(g); seen.push([$('ht-say').textContent, $('ht-count').hidden, $('ht-bar').hidden, $('ht-what').textContent, $('ht-m').textContent, $('ht-left').style.width, $('ht-count').className].join('|')); };
             show({ text: 'Keep it UP', cue: 'info', count: { what: 'LOWER IN', m: 44.2 } });
             show({ text: 'Keep it UP', cue: 'do', count: { what: 'LOWER IN', m: 11.9 } });
-            show({ text: 'LOWER it now', cue: 'do', count: { what: 'LOWER WITHIN', m: -0.3 } });
+            show({ text: 'Keep it UP', cue: 'do', count: { what: 'LOWER IN', m: -0.3 } });
+            show({ text: 'LOWER it at once', cue: 'do', count: { what: 'LOWER', m: null } });
             show({ text: 'Turn AutoSteer on', cue: 'warn', count: null });
             out(seen);
             """);
@@ -73,8 +74,41 @@ public class HandTestsPageTests
             // The bar is always the same 30 m: full further away than that.
             Assert.That(r, Does.Contain("Keep it UP|false|false|LOWER IN|45 m|100%"));
             Assert.That(r, Does.Match(@"LOWER IN\|12 m\|39\.6\d*%"));
-            Assert.That(r, Does.Contain("LOWER it now|false|false|LOWER WITHIN|0 m|0%"));
+            Assert.That(r, Does.Contain("Keep it UP|false|false|LOWER IN|0 m|0%"));
+            // To be done at once: NOW in a filled box, no metres and no bar to wait for.
+            Assert.That(r, Does.Match(@"LOWER it at once\|false\|true\|LOWER\|NOW\|[^|]*\|ht-now"));
             Assert.That(r, Does.Contain("Turn AutoSteer on|true|true"));
+        });
+    }
+
+    [Test]
+    public void The_window_ends_above_the_zoom_buttons_where_that_leaves_it_long_enough()
+    {
+        // It hung over them, and the tester could not zoom in during a test (26 Dec 2026).
+        var setup = File.ReadAllText(Path.Combine(WwwRoot(), "js", "skia-setup.js"));
+        int from = setup.IndexOf("const TESTS_LEAST_PX", StringComparison.Ordinal);
+        int to = setup.IndexOf("\n}\n", from, StringComparison.Ordinal) + 3;
+        var r = RunPage("""
+            let clear = '', innerHeight = 912, uiZoom = 1, rects = {};
+            document.documentElement = { style: { setProperty(k, v) { clear = k + ' ' + v; } } };
+            const zoomRect = e => rects[e === document.getElementById('campad') ? 'campad' : 'ht-win'];
+            """ + setup[from..to] + """
+
+            const seen = [];
+            const at = (padTop, padHeight, winTop) => { rects = { campad: { top: padTop, height: padHeight }, 'ht-win': { top: winTop, height: 600 } }; testsAboveZoom(); seen.push(clear); };
+            at(796, 44, 152); at(704, 136, 152);   // the pad folded, then open
+            at(796, 44, 0);                        // the window hidden
+            at(400, 136, 152);                     // a short screen: 240 px left
+            uiZoom = 2; at(796, 88, 152);
+            out(seen);
+            """);
+        Assert.Multiple(() =>
+        {
+            Assert.That(r, Does.Contain("--ht-clear 124px").And.Contain("--ht-clear 216px").And.Contain("--ht-clear 66px"));
+            Assert.That(System.Text.RegularExpressions.Regex.Matches(r, "--ht-clear 0px"), Has.Count.EqualTo(2), "hidden, or too short: its own height");
+            Assert.That(setup, Does.Contain("ro.observe(document.getElementById('campad'));"));
+            Assert.That(setup, Does.Contain("ro.observe(document.getElementById('ht-win'));"));
+            Assert.That(File.ReadAllText(Path.Combine(WwwRoot(), "css", "map-hud.css")), Does.Contain("var(--ht-clear, 0px)"));
         });
     }
 
