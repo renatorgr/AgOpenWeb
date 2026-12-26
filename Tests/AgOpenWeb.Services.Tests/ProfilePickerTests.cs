@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services;
@@ -139,6 +141,117 @@ public class ProfilePickerTests
         Assert.That(_store.Tool.IsToolFrontFixed, Is.False);
         Assert.That(_store.Tool.Picture, Is.EqualTo(ToolPicture.ManureSpreader));
         Assert.That(_store.Tool.ImportedPicture, Is.Empty);
+    }
+
+    [Test]
+    public void New_tool_made_for_an_implement_does_not_keep_the_offset_of_the_tool_in_use()
+    {
+        // An installer's rake, made with his side mower in use: the mower's 2.8 m offset was still there.
+        _store.Tool.Offset = 2.8;
+        _store.Tool.Overlap = 0.10;
+        _store.ApplyDefaultSectionWidth(300);
+        _store.Tool.IsWorkSwitchEnabled = true;
+
+        Assert.That(Send("profile.new", "tool\tTwo-rotor rake\t" + (int)ToolPicture.RakeTwinCentre + "\ttrailing"), Is.Null);
+
+        Assert.That(_store.Tool.Offset, Is.Zero);
+        Assert.That(_store.Tool.Overlap, Is.Zero);
+        Assert.That(_store.ActualToolWidth, Is.EqualTo(1.0), "the app's first width, not the mower's");
+        Assert.That(_store.Tool.IsWorkSwitchEnabled, Is.False);
+        Assert.That(_settings.LastUsedToolProfile, Is.EqualTo("Two-rotor rake"));
+        // The mower keeps what was set in it, saved or not when the rake was made.
+        Assume.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
+        Assert.That(_store.Tool.Offset, Is.EqualTo(2.8));
+        Assert.That(_store.Tool.Overlap, Is.EqualTo(0.10));
+        Assert.That(_store.ActualToolWidth, Is.EqualTo(3.0));
+        Assert.That(_store.Tool.IsWorkSwitchEnabled, Is.True);
+        // And the rake's file has none of it.
+        Assume.That(_cfg.LoadProfiles("Puma", "Two-rotor rake"), Is.True);
+        Assert.That(_store.Tool.Offset, Is.Zero);
+        Assert.That(_store.Tool.Picture, Is.EqualTo(ToolPicture.RakeTwinCentre));
+        Assert.That(_store.Tool.IsToolTrailing, Is.True);
+    }
+
+    [Test]
+    public void New_tool_by_its_name_alone_is_a_copy_of_the_tool_in_use()
+    {
+        // How a second set-up of one implement is made, as in AgOpenGPS; the page says so.
+        _store.Tool.Offset = 0.10;
+        _store.Tool.Overlap = 0.05;
+
+        Assert.That(Send("profile.new", "tool\tSprayer, one side"), Is.Null);
+
+        Assume.That(_cfg.LoadProfiles("Puma", "Sprayer, one side"), Is.True);
+        Assert.That(_store.Tool.Offset, Is.EqualTo(0.10));
+        Assert.That(_store.Tool.Overlap, Is.EqualTo(0.05));
+    }
+
+    [TestCase("profile.new", "tool\tFirst values\t9\trear", "First values")]
+    [TestCase("profile.reset", "tool", "Default")]
+    public void Nothing_a_tool_profile_keeps_is_left_from_the_tool_in_use(string cmd, string arg, string name)
+    {
+        // Every setting in the tool in use's file is changed; the tool made is the same as one made with none changed.
+        // A setting added to the profile and not to ToolProfileService.SetFirstValues fails here.
+        Assume.That(Send(cmd, arg), Is.Null);
+        var expected = ToolFile(name);
+        File.Delete(Path.Combine(_tools, name + ".json"));
+        Assume.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
+
+        var changed = ToolFile("Sprayer");
+        ChangeEveryValue(changed);
+        changed["sections"]!["widths"]!.AsArray().Add(250.0); // a section more, so a width more
+        File.WriteAllText(Path.Combine(_tools, "Sprayer.json"), changed.ToJsonString());
+        Assume.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
+        _cfg.SaveProfiles("Puma", "Sprayer");
+        var used = Leaves(ToolFile("Sprayer"));
+        var first = Leaves(expected);
+        // What the tool in use has now is not the first value, setting by setting; else the test would show nothing.
+        Assert.That(used.Where(l => first.TryGetValue(l.Key, out var was) && was == l.Value).Select(l => l.Key),
+            Is.SubsetOf(new[] { "formatVersion" }), "settings the test did not change");
+
+        Assert.That(Send(cmd, arg), Is.Null);
+
+        Assert.That(Leaves(ToolFile(name)), Is.EquivalentTo(first));
+    }
+
+    private JsonNode ToolFile(string tool) => JsonNode.Parse(File.ReadAllText(Path.Combine(_tools, tool + ".json")))!;
+
+    /// <summary>Another value, still one its setting takes, in every place of a profile file but its format.</summary>
+    private static void ChangeEveryValue(JsonNode node)
+    {
+        if (node is JsonArray list)
+        {
+            for (int i = 0; i < list.Count; i++)
+                if (list[i] is JsonValue v) list[i] = Another(v);
+            return;
+        }
+        foreach (var (key, value) in node.AsObject().ToList())
+        {
+            if (key == "formatVersion") continue;
+            if (value is JsonValue v) node[key] = Another(v);
+            else if (value is not null) ChangeEveryValue(value);
+        }
+    }
+
+    private static JsonNode Another(JsonValue v) => v.GetValueKind() switch
+    {
+        JsonValueKind.True => false,
+        JsonValueKind.False => true,
+        JsonValueKind.String => "0123456789abcdef",
+        _ => v.TryGetValue(out int whole) ? whole + 1 : v.GetValue<double>() + 0.5,
+    };
+
+    private static Dictionary<string, string> Leaves(JsonNode node)
+    {
+        var found = new Dictionary<string, string>();
+        void Walk(JsonNode? n, string at)
+        {
+            if (n is JsonObject o) foreach (var (key, value) in o) Walk(value, at.Length == 0 ? key : at + "." + key);
+            else if (n is JsonArray a) for (int i = 0; i < a.Count; i++) Walk(a[i], $"{at}[{i}]");
+            else found[at] = n?.ToJsonString() ?? "null";
+        }
+        Walk(node, "");
+        return found;
     }
 
     [TestCase("tool\tNew one\t0\ttrailing")]

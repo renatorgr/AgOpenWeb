@@ -15,9 +15,9 @@ namespace AgOpenWeb.Services.Profile;
 
 /// <summary>
 /// The Vehicle &amp; Tool picker (the web client's profile hub): load a vehicle and tool pair,
-/// New (the live settings under a new name, which becomes the one in use; a tool can be made for
-/// an implement of the picker's list, with its picture and its type), Delete, Rename and
-/// Reset. Every refusal says why: the picker used to drop a delete of the profile in use, a
+/// New (the live settings under a new name, which becomes the one in use; a tool made for an
+/// implement of the picker's list starts with the app's own first values instead, with that
+/// implement's picture and type), Delete, Rename and Reset. Every refusal says why: the picker used to drop a delete of the profile in use, a
 /// rename onto another profile or a load of a missing one without a word, write
 /// <c>Puma 180/CVX</c> into a sub-folder and <c>../x</c> outside the Vehicles folder, and New
 /// kept the old profile in use, so the next measurements went into it.
@@ -95,7 +95,7 @@ public static class ProfilePicker
                 return a.Length == 2 ? Load(a[0], a[1]) : null;
             // <kind>\t<name>: the live settings under a new name, which becomes the active one. A tool made for an
             // implement chosen in the picker's list has two more, <picture>\t<type> (fork only): the implement's
-            // picture (ToolPicture) and the tool type it is drawn for.
+            // picture (ToolPicture) and the tool type it is drawn for. It takes nothing from the tool in use.
             case "profile.new":
             {
                 bool ofImplement = kind == "tool" && a.Length == 4;
@@ -118,11 +118,20 @@ public static class ProfilePicker
                 if (kind == "vehicle") cfg.SaveProfilesAs(name, store.ActiveToolProfileName);
                 else
                 {
-                    // A new tool profile is another implement: it keeps the measures in use as a start, but
-                    // not the picture drawn for the one before (fork only). A manure spreader made new with
-                    // the seed drill in use was drawn as the seed drill, both being trailed (12-21). Made for an
-                    // implement chosen in the list, it has that one's picture, and its type.
-                    if (ofImplement) store.Tool.SetToolType(a[3]);
+                    // Made for an implement chosen in the list, it is another implement, and starts with the app's
+                    // own first values and that one's picture and type (fork only): a rake made with a side mower
+                    // in use kept the mower's 2.8 m offset, seen only because the picture stood beside the
+                    // tractor (12-26); 10 cm would have put every pass 10 cm off with nothing to show it. What
+                    // was changed in the tool in use and not saved is saved in it first, as when another is loaded.
+                    // By its name alone it is a copy of the tool in use, as in AgOpenGPS (how a second set-up of
+                    // one implement is made), without the picture drawn for the one before: a manure spreader made
+                    // new with the seed drill in use was drawn as the seed drill, both being trailed (12-21).
+                    if (ofImplement)
+                    {
+                        cfg.SaveProfiles(store.ActiveVehicleProfileName, store.ActiveToolProfileName);
+                        ToolProfileService.SetFirstValues(store);
+                        store.Tool.SetToolType(a[3]);
+                    }
                     store.Tool.Picture = picture;
                     store.Tool.ImportedPicture = "";
                     cfg.SaveProfilesAs(store.ActiveVehicleProfileName, name);
