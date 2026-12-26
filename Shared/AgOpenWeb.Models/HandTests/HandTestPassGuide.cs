@@ -30,8 +30,15 @@ public enum HandTestCue { Info, Do, Warn, Good, Bad }
 /// <summary>What the operator is told once, with a toast and a sound.</summary>
 public enum HandTestTell { None, Lower, Warn, Good, Bad }
 
-/// <summary>The guide's line now, and what is told once with it (<paramref name="TellText"/>).</summary>
-public readonly record struct HandTestGuideLine(HandTestCue Cue, string Text, HandTestTell Tell = HandTestTell.None, string TellText = "");
+/// <summary>The metres still to go to something to be done, counted down on the screen (Renato, 26 Dec 2026: "baixar a
+/// alfaia daqui a x m"): <paramref name="What"/> says what and whether it is there ("LOWER IN") or by there ("LOWER
+/// WITHIN").</summary>
+public readonly record struct HandTestCount(string What, double Metres);
+
+/// <summary>The guide's line now, what is told once with it (<paramref name="TellText"/>), and the metres counted down
+/// under it, when there are any.</summary>
+public readonly record struct HandTestGuideLine(HandTestCue Cue, string Text, HandTestTell Tell = HandTestTell.None, string TellText = "",
+    HandTestCount? Count = null);
 
 /// <summary>
 /// Follows one pass of a hand test (<see cref="HandTestPass"/>) as the tractor drives it, and says what to do next: a
@@ -64,12 +71,20 @@ public sealed class HandTestPassGuide
     public const double StraightDeg = 8;
     /// <summary>Once told to lower it, only an implement turned more than this is waited for again, degrees.</summary>
     public const double LowerStopAngleDeg = 20;
-    /// <summary>The work switch must say the other thing for this long to count: a sensor drops out for a moment.</summary>
-    public const double WorkHoldS = 0.8;
+    /// <summary>The work switch must say the implement is down for this long to count.</summary>
+    public const double DownHoldS = 0.8;
+    /// <summary>... and that it is up for this long: a sensor at the edge of its reach drops out with the implement down
+    /// (up to 1.5 s in a tester's log of 24 Dec 2026, and 25 s or more each time it was really lifted).</summary>
+    public const double UpHoldS = 3;
+    /// <summary>The switch goes on and off as the implement comes down (2 to 5 s in the same log): the place it changed is
+    /// where it first said so, unless it went back for longer than this, seconds.</summary>
+    public const double SameAgainS = 2;
     /// <summary>The operator is told this long before the place, for the lever and the hydraulics.</summary>
     public const double LeadS = 1.0;
     /// <summary>How far past its place a lowering or a lifting still counts, metres.</summary>
     public const double SlackM = 3;
+    /// <summary>This near the place, metres, the operator is told to get ready.</summary>
+    public const double ReadyM = 15;
     /// <summary>RTK lost for longer than this on the measured part spoils the pass.</summary>
     public const double RtkLostS = 1.0;
 
@@ -80,7 +95,7 @@ public sealed class HandTestPassGuide
     private string _toldWarn = "";
     private readonly HashSet<string> _kinds = new();
     private bool? _work, _workNext;             // the implement in work now, and what the switch says while it is held
-    private double _workFor, _workFrom, _changedAt, _loweredAt, _rtkFor, _straightFor, _turnedWas = double.NaN;
+    private double _workFor, _workSame = SameAgainS, _workFrom, _changedAt, _loweredAt, _rtkFor, _straightFor, _turnedWas = double.NaN;
 
     /// <param name="pass">The pass.</param>
     /// <param name="implement">What the implement is called ("the drill").</param>
@@ -136,7 +151,7 @@ public sealed class HandTestPassGuide
             _verdict = true;
             // One toast for both: a second one would take its place at once.
             string told = Verdict + (_work == true ? $" Lift {_implement} now" : "");
-            return new(VerdictCue, Verdict + LiftText(along), _why.Count == 0 ? HandTestTell.Good : HandTestTell.Bad, told);
+            return new(VerdictCue, Verdict + LiftText, _why.Count == 0 ? HandTestTell.Good : HandTestTell.Bad, told, LiftCount(along));
         }
 
         if (f.ToFix.Length > 0) return Warned($"Pass {_pass.Name}: {f.ToFix}");
@@ -146,7 +161,7 @@ public sealed class HandTestPassGuide
         // The wrong side takes the tractor to another pass: said while there is time to swap it, but never in the place of
         // what is to be done with the implement now.
         if (line.Cue == HandTestCue.Info && _pass.NextTurnLeft is { } side && f.TurnLeft is { } planned && planned != side)
-            return Warned($"The next U-turn must go {(side ? "LEFT" : "RIGHT")}: tap its arrow, at the top right of the map");
+            return Warned($"The next U-turn must go {(side ? "LEFT" : "RIGHT")}: tap its arrow, at the top right of the map") with { Count = line.Count };
         if (line.Cue == HandTestCue.Info) _toldWarn = "";
         return line;
     }
@@ -177,35 +192,32 @@ public sealed class HandTestPassGuide
     private HandTestGuideLine Implement(double turned, double along, double lead)
     {
         double toLower = _pass.LowerFrom - along;
+        HandTestCount lowerIn = new("LOWER IN", toLower), liftIn = new("LIFT IN", _pass.To - along);
         if (_work is null)
-            return new(HandTestCue.Warn, toLower > lead
-                ? $"{Capital(_implement)}'s work switch is not heard. Lower it in {Metres(toLower)}"
-                : $"{Capital(_implement)}'s work switch is not heard. {Capital(_implement)} down until {Metres(_pass.To - along)} from here");
+            return new(HandTestCue.Warn, $"{Capital(_implement)}'s work switch is not heard", Count: toLower > lead ? lowerIn : liftIn);
         if (_work == true)
-        {
-            double toLift = _pass.To - along;
-            return new(HandTestCue.Info, _lowered || along >= _pass.LowerFrom - SlackM
-                ? $"✓ {Capital(_implement)} is down. {(toLift < 15 ? "Get ready to lift in" : "Lift it in")} {Metres(toLift)}"
-                : $"Lift {_implement}: lower it only in {Metres(toLower)}");
-        }
+            return _lowered || along >= _pass.LowerFrom - SlackM
+                ? new(HandTestCue.Info, $"✓ {Capital(_implement)} is down.{(liftIn.Metres < ReadyM ? " Get ready to lift" : "")}", Count: liftIn)
+                : new(HandTestCue.Info, $"Lift {_implement}: it is too soon to lower it", Count: lowerIn);
         if (toLower > lead)
-            return new(toLower < 15 ? HandTestCue.Do : HandTestCue.Info, $"Keep {_implement} UP. Lower it in {Metres(toLower)}");
+            return new(toLower < ReadyM ? HandTestCue.Do : HandTestCue.Info, $"Keep {_implement} UP", Count: lowerIn);
         double left = _pass.LowerBy - along;
+        var by = left > 0 ? new HandTestCount("LOWER WITHIN", left) : (HandTestCount?)null;
         if (turned > (_toldLower ? LowerStopAngleDeg : LowerMaxAngleDeg) && left > lead)
             return new(HandTestCue.Do, string.Create(CultureInfo.InvariantCulture,
-                $"Wait: {_implement} is still turned {turned:0}°. Lower it when it is straighter, in {Metres(left)} at the most"));
+                $"Wait: {_implement} is still turned {turned:0}°. Lower it when it is straighter"), Count: by);
         if (!_toldLower && _straightFor < ComingStraightS && left > lead)
-            return new(HandTestCue.Do, $"Get ready to lower {_implement}, in {Metres(left)} at the most");
-        string text = left > 0 ? $"LOWER {_implement} now, in {Metres(left)} at the most" : $"LOWER {_implement} now";
-        if (_toldLower) return new(HandTestCue.Do, text);
+            return new(HandTestCue.Do, $"Get ready to lower {_implement}", Count: by);
+        string text = $"LOWER {_implement} now";
+        if (_toldLower) return new(HandTestCue.Do, text, Count: by);
         _toldLower = true;
-        return new(HandTestCue.Do, text, HandTestTell.Lower, $"Lower {_implement} now");
+        return new(HandTestCue.Do, text, HandTestTell.Lower, $"Lower {_implement} now", by);
     }
 
     private HandTestGuideLine AfterVerdict(double along, bool on)
     {
         if (_work != true || along > _pass.LiftBy + SlackM || !on) Finished = true;
-        if (!Finished) return new(VerdictCue, Verdict + LiftText(along));
+        if (!Finished) return new(VerdictCue, Verdict + LiftText, Count: LiftCount(along));
         return new(VerdictCue, Verdict);
     }
 
@@ -214,8 +226,10 @@ public sealed class HandTestPassGuide
     private string Verdict => _why.Count == 0 ? $"✓ Pass {_pass.Name} is good."
         : $"✗ Pass {_pass.Name} does not count: {Why}. Go on, and drive it again at the end.";
 
-    private string LiftText(double along) => _work != true ? ""
-        : along >= _pass.LiftBy ? $" LIFT {_implement} now" : $" LIFT {_implement} now, in {Metres(_pass.LiftBy - along)} at the most";
+    private string LiftText => _work == true ? $" LIFT {_implement} now" : "";
+
+    private HandTestCount? LiftCount(double along) =>
+        _work == true && along < _pass.LiftBy ? new HandTestCount("LIFT WITHIN", _pass.LiftBy - along) : null;
 
     // What spoils the pass, kept from the first metre it matters.
     private void Look(in HandTestPassFix f, double along, bool on, double dt)
@@ -250,16 +264,25 @@ public sealed class HandTestPassGuide
         if (_kinds.Add(kind)) _why.Add(why);
     }
 
-    // The implement's state, taken over once it was the same for WorkHoldS, from the place it began.
+    // The implement's state, taken over once the switch said the same for long enough, from the place it first said so.
     private void Work(bool? now, double along, double dt)
     {
-        if (now == _work) { _workFor = 0; return; }
-        if (_workFor == 0 || now != _workNext) { _workNext = now; _workFor = 0; _workFrom = along; }
+        if (now == _work)
+        {
+            _workFor = 0;
+            _workSame += dt;
+            return;
+        }
+        if (now != _workNext || _workSame >= SameAgainS) _workFrom = along;
+        if (now != _workNext) _workFor = 0;
+        _workNext = now;
+        _workSame = 0;
         _workFor += dt;
-        if (_workFor < WorkHoldS) return;
+        if (_workFor < (_work == true ? UpHoldS : DownHoldS)) return;
         _work = now;
         _changedAt = _workFrom;
         _workFor = 0;
+        _workSame = SameAgainS;
     }
 
     // The same warning is told once, and again only after a line without one; told in other words where the line's own

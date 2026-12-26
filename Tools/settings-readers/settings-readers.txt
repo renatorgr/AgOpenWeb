@@ -2493,7 +2493,7 @@ tram.width
   app      TramLineService.GenerateParallelTramLines
   page     SceneProjector.BuildConfig -> Width
   page     SceneProjector.ConfigFingerprint
-  js       width: alerts.js, app-menu.js, card-pane.js, core.js, day-replay.js, field-builder.js, fps-test.js, frame.js, hud-tools.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, overlays.js, skia-setup.js, spray-tank.js, vt.js, wizards.js, work-textures.js; shown in cfg-controls.js, config-panels.js, index.html
+  js       width: alerts.js, app-menu.js, card-pane.js, core.js, day-replay.js, field-builder.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, overlays.js, skia-setup.js, spray-tank.js, vt.js, wizards.js, work-textures.js; shown in cfg-controls.js, config-panels.js, index.html
   save     AgOpenGpsSettings, ToolProfileJsonService, ToolProfileService
 
 units
@@ -2746,7 +2746,7 @@ uturn.style
   page     SceneProjector.BuildConfig -> Style
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       style: alerts.js, app-menu.js, card-pane.js, control.js, core.js, fields.js, fps-test.js, hud-tools.js, map-input.js, network.js, overlays.js, skia-setup.js, spray-tank.js, tracks.js, vt.js, web-cards.js, wizards.js, xte-filter.js; shown in config-panels.js, index.html, settings-panels.js
+  js       style: alerts.js, app-menu.js, card-pane.js, control.js, core.js, fields.js, fps-test.js, hand-tests.js, hud-tools.js, map-input.js, network.js, overlays.js, skia-setup.js, spray-tank.js, tracks.js, vt.js, web-cards.js, wizards.js, xte-filter.js; shown in config-panels.js, index.html, settings-panels.js
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 uturn.teardrop

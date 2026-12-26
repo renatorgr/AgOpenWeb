@@ -80,7 +80,7 @@ public class HandTestPassRunnerTests
         _runner.Look();
         _tests.Begin(8);
         Assert.That(_running, Is.False, "a test of words alone");
-        Assert.That(_sent[^1], Is.EqualTo("{\"text\":\"\",\"cue\":\"\"}"), "its line goes off the window");
+        Assert.That(_sent[^1], Is.EqualTo("{\"text\":\"\",\"cue\":\"\",\"count\":null}"), "its line goes off the window");
         _tests.Begin(7);
         Assert.That(_running, Is.True);
         _tests.Stop();

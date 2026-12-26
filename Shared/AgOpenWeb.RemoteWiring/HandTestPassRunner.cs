@@ -150,8 +150,13 @@ internal sealed class HandTestPassRunner
 
     private void Show(HandTestGuideLine? line)
     {
-        string json = JsonSerializer.Serialize(line is not { } l ? new { text = "", cue = "" }
-            : new { text = l.Text, cue = l.Cue.ToString().ToLowerInvariant() });
+        string json = JsonSerializer.Serialize(new
+        {
+            text = line?.Text ?? "",
+            cue = line?.Cue.ToString().ToLowerInvariant() ?? "",
+            // What is counted down and its metres, to the decimetre: the page's bar moves with them.
+            count = line?.Count is { } c ? new { what = c.What, m = Math.Round(c.Metres, 1) } : null,
+        });
         if (json == _sent && ++_same < SendAgainEvery) return;
         _sent = json;
         _same = 0;

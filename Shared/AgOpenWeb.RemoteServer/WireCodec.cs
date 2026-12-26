@@ -308,7 +308,7 @@ public static class WireCodec
         return ms.ToArray();
     }
 
-    /// <summary>What the guide of the hand test being done says now (fork only, <c>HandTestPassRunner</c>): {"text", "cue"},
+    /// <summary>What the guide of the hand test being done says now (fork only, <c>HandTestPassRunner</c>): {"text", "cue", "count"},
     /// apart from the hand tests' own frame, which carries the whole pack: [u8 105] str json.</summary>
     public static byte[] EncodeHandTestGuide(string json)
     {

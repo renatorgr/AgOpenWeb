@@ -22,7 +22,7 @@ const HandTests = (() => {
   let noteOpen = false;
   let lastRunId = null;    // the test shown: another one starts unfolded, its note box closed
   let syncEditOpen = false; // the shared folder's path box shown
-  let said = null;         // what the app says to do now on a step it follows: { text, cue } (HandTestPassRunner)
+  let said = null;         // what the app says to do now on a step it follows: { text, cue, count } (HandTestPassRunner)
 
   // This screen's choices in the browser; a browser that keeps nothing (private mode) keeps them for the page only.
   const SEE_KEY = 'agopenweb.handTestsSee', FOLDED_KEY = 'agopenweb.handTestsFolded';
@@ -230,6 +230,8 @@ const HandTests = (() => {
     $('ht-seen').replaceChildren(...seen.slice(-3).map(x => el('li', null, clock(x.t) + ' · ' + x.what)));
   }
 
+  const BAR_M = 30;        // the countdown's whole bar, metres
+
   // The guide's line, over the step and also with the window folded: the operator reads it from the seat. The host's
   // words, as the setup's are; textContent, as every text here.
   function renderGuide() {
@@ -237,7 +239,15 @@ const HandTests = (() => {
     box.hidden = !on;
     if (!on) return;
     box.className = 'ht-' + (['do', 'warn', 'good', 'bad'].includes(said.cue) ? said.cue : 'info');
-    box.textContent = said.text;
+    $('ht-say').textContent = said.text;
+    // The metres to what is to be done, counted down. The bar is always the same length of ground, so it empties at the
+    // same pace whatever the place it began at.
+    const c = said.count;
+    $('ht-count').hidden = $('ht-bar').hidden = !c;
+    if (!c) return;
+    $('ht-what').textContent = c.what;
+    $('ht-m').textContent = Math.max(0, Math.ceil(c.m)) + ' m';
+    $('ht-left').style.width = Math.max(0, Math.min(1, c.m / BAR_M)) * 100 + '%';
   }
 
   function render() {
