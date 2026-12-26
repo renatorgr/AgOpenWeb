@@ -1186,7 +1186,10 @@ overlap. **Made and opened in one press**: with an implement chosen, *Configure 
 and a name refused opens nothing. The installer chose the implement and pressed Configure Tool… without New, which opened the
 tool picked in the list above, and chose the implement again there, on that tool's own profile (26 Dec 2026). A setting
 added to the tool profile goes in `SetFirstValues` too (`Nothing_a_tool_profile_keeps_is_left_...` fails without it). The
-list goes back to its first row when the hub opens, a profile is picked or another tool is in use; hidden with Fork Extras
+list goes back to its first row when the hub opens, a profile is picked or another tool is in use, and the name the
+implement put in the box goes with it, the box showing the tool the list shows again (a name typed over it stays): left
+there, Renato read *Seed drill* beside his manure spreader, pressed Configure Tool…, chose the seed drill's picture on the
+spreader's page and saved it (26 Dec 2026, fork #790). Hidden with Fork Extras
 › *Map drawings* off and with New locked by the installer lock. Tests: `ProfilePickerTests`
 (`New_tool_made_for_an_implement_...`, `New_tool_for_...`, `New_tool_by_its_name_alone_...`), `VehicleToolHubPageTests`
 (the page in node; every implement's name in every language can name a profile).
