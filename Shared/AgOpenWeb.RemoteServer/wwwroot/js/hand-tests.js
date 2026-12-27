@@ -12,9 +12,10 @@
 // the Boundary menu) leaves it where it is; it folds to its top line. The pack's words are the tester's data:
 // always put in with textContent, never as HTML.
 // This screen's own choices, kept in the browser (localStorage), never sent: the groups of the list folded on their ▸,
-// and the window see-through (◐: its ground at 25 % so the map shows under it, kept as a test starts and ends). The
-// shared folder is the host's (HandTestService.SyncFolder): a cloud drive's folder the pack is read from and the
-// results are written to; opened from the menu with no test being done, the window asks the host to look at it.
+// the window see-through (◐: its ground at 25 % so the map shows under it, kept as a test starts and ends), and how far
+// down the list was: a test that ends or is stopped gives the list back where it was, not at its top. The shared
+// folder is the host's (HandTestService.SyncFolder): a cloud drive's folder the pack is read from and the results are
+// written to; opened from the menu with no test being done, the window asks the host to look at it.
 const HandTests = (() => {
   let state = null;        // the frame: { refusal, pack, run, results }
   let open = false;        // the window shown on this screen (always while a test is being done)
@@ -25,11 +26,18 @@ const HandTests = (() => {
   let said = null;         // what the app says to do now on a step it follows: { text, cue, count } (HandTestPassRunner)
 
   // This screen's choices in the browser; a browser that keeps nothing (private mode) keeps them for the page only.
-  const SEE_KEY = 'agopenweb.handTestsSee', FOLDED_KEY = 'agopenweb.handTestsFolded';
+  const SEE_KEY = 'agopenweb.handTestsSee', FOLDED_KEY = 'agopenweb.handTestsFolded', TOP_KEY = 'agopenweb.handTestsTop';
   const stored = (key, fallback) => { try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch (_) { return fallback; } };
   const store = (key, value) => { try { localStorage.setItem(key, value); } catch (_) { /* kept for this page only */ } };
   let see = stored(SEE_KEY, '0') === '1';
   const foldedGroups = new Set((() => { try { const a = JSON.parse(stored(FOLDED_KEY, '[]')); return Array.isArray(a) ? a.map(String) : []; } catch (_) { return []; } })());
+
+  // How far down the list is. The window (#ht-win) scrolls whatever it shows, so a test, shorter than the list, or the
+  // window folded took the list's place away (Renato, 27 Dec 2026: back at the top of 80 tests after each one). Read
+  // before what is shown changes, put back whenever the tests are what the window shows. With no pack yet (the page
+  // just loaded) there is nothing to scroll, and its 0 is not a place the tester chose.
+  let listTop = Math.max(0, Number(stored(TOP_KEY, '0')) || 0);
+  let listShown = false;   // the pack's tests are what the window shows: not a test, not folded, not closed
 
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -250,10 +258,20 @@ const HandTests = (() => {
     $('ht-left').style.width = Math.max(0, Math.min(1, c.m / BAR_M)) * 100 + '%';
   }
 
+  function keepListTop() {
+    if (!listShown) return;
+    const top = $('ht-win').scrollTop;
+    if (top === listTop) return;
+    listTop = top;
+    store(TOP_KEY, String(top));
+  }
+
   function render() {
     const win = $('ht-win'), run = running();
+    keepListTop();
     renderGuide();
     win.hidden = !(open || run);
+    listShown = !win.hidden && !folded && !run && !!(state && state.pack);
     if (win.hidden) return;
     // Results the disk refused: kept on the host and saved with the next one, lost if the app stops before.
     const unsaved = state && state.unsaved;
@@ -271,6 +289,7 @@ const HandTests = (() => {
     $('ht-testview').hidden = !run;
     if (run) renderTest(run);
     else { $('ht-head').textContent = tr('Hand Tests'); renderList(); }
+    if (listShown) win.scrollTop = listTop;
   }
 
   // A command that changes the test being done, and what its frame will show once the host took it. A report asked
@@ -508,6 +527,7 @@ const HandTests = (() => {
     const t = test(run.id), note = saveNote();
     transport.send('handtest.finish|' + (passed ? 'passed' : 'failed'));
     noteOpen = false;
+    open = true;           // the list is back on the screen the test was ended on, also when its page was loaded during it
     if (passed) { showToast(tr('Test {n} passed', { n: t.id })); return; }
     showConfirm(tr('Test {n} failed', { n: t.id }),
       tr('Make a bug report now? The last minutes of the log are in it, with this test and its steps.'),
@@ -589,6 +609,7 @@ const HandTests = (() => {
       showConfirm(tr('Stop test {n}?', { n: run().id }), tr('It is written as stopped, with no result.'), () => {
         saveNote();
         noteOpen = false;
+        open = true;
         transport.send('handtest.stop');
       });
     });
@@ -602,8 +623,10 @@ const HandTests = (() => {
     set(s) {
       state = s;
       const id = s && s.run ? s.run.id : null;
-      if (id !== lastRunId) { lastRunId = id; folded = false; noteOpen = false; }
+      const another = id !== lastRunId;
+      if (another) { lastRunId = id; folded = false; noteOpen = false; }
       render();
+      if (another && running()) $('ht-win').scrollTop = 0; // a test starts at its first line, however far down its row was
       followReport();
       const caughtUp = settled();
       if (createHeld !== null) { if (runOf(running()) !== heldIn) giveUpHold(true); else if (caughtUp) letCreateGo(); }

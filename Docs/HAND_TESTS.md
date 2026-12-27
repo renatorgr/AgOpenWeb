@@ -22,7 +22,8 @@ drives and does every step himself.
 - A tap on a test asks to start it. The window then shows that test: *Test N · step x of y*, **Do** and
   **Should**, and **As Expected** (on to the next step), **Not as Expected** (opens the note box), **◀ Back**,
   **Note…** and **Stop Test**. When the last step is said, or a step went wrong, it asks *Passed* or *Failed*
-  (or *Next Step* to go on after a step that went wrong). The list is back when the test ends.
+  (or *Next Step* to go on after a step that went wrong). The list is back when the test ends, where it was when the
+  test was started, not at its top (kept by the browser, so also after the app or the page was closed during the test).
 - **Failed** offers a bug report with the title and the description already written: the test, the step it failed
   at (the first said *Not as Expected*), the note, and each step with what was said of it. These texts are in
   English whatever the screen's language, as the dump's files and the log: the report is read by whoever fixes the app. The report has the last minutes of the log, so the
