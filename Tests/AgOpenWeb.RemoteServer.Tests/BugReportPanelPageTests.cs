@@ -163,6 +163,31 @@ public class BugReportPanelPageTests
         Assert.That(r, Is.EqualTo(expected), "the map's dpr (2) on a 3x screen; no map drawn under a full drawer, and no failure");
     }
 
+    // A report that went (sent as an issue, or taken by the service with the issue still to come) is shown in a green
+    // box (send-ok in css/fork-extras.css, the same as the day's work sent); waiting, queued or refused is not (Renato,
+    // 27 Dec 2026: the plain line was easy to miss).
+    [TestCase("sent|805|https://github.com/renatorgr/AgOpenWeb/issues/805", "Sent as issue #{n}. Thank you!|true|https://github.com/renatorgr/AgOpenWeb/issues/805")]
+    [TestCase("accepted", "Sent. Thank you! The GitHub issue opens shortly.|true|")]
+    [TestCase("sending", "Sending…|false|")]
+    [TestCase("queued", "No connection: the report sends by itself when the device is back online.|false|")]
+    [TestCase("rejected|too large", "Not sent: {reason}|false|")]
+    [TestCase("", "|false|")]
+    public void A_report_that_went_is_shown_in_the_green_box(string status, string expected)
+    {
+        var r = Run($$"""
+            const s = brSendShown('{{status}}');
+            out(s.text + '|' + s.ok + '|' + s.issueUrl);
+            """);
+        Assert.That(r, Is.EqualTo(expected));
+        var css = File.ReadAllText(Path.Combine(WwwRoot(), "css", "fork-extras.css"));
+        var menu = File.ReadAllText(Path.Combine(WwwRoot(), "js", "app-menu.js"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(css, Does.Contain(".sa-hint.send-ok, .ds-status.send-ok {"), "the green box's rule");
+            Assert.That(menu, Does.Contain("line.classList.toggle('send-ok', ok);"), "the panel puts the line in it");
+        });
+    }
+
     private static string Run(string body)
     {
         var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "app-menu.js"));
@@ -191,7 +216,7 @@ public class BugReportPanelPageTests
             const brOne = id => document.getElementById(id).value.replace(/\t/g, ' ').trim();
 
             """);
-        foreach (var name in new[] { "brSetAttaching", "brUpdateSend", "brMissing", "brSend", "brDetach", "brChangeFiles", "brScreenshot" })
+        foreach (var name in new[] { "brSetAttaching", "brUpdateSend", "brMissing", "brSend", "brDetach", "brChangeFiles", "brScreenshot", "brSendShown" })
             script.AppendLine(Definition(js, name));
         script.AppendLine("const out = v => process.stdout.write(String(v));");
         script.AppendLine(body);

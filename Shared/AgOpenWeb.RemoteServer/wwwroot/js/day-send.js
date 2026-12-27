@@ -26,6 +26,7 @@ const DaySend = (() => {
     $('ds-daylogs').hidden = typeof extraOn !== 'function' || extraOn(FX.DAY_LOGS);
     $('ds-status').textContent = s.status || '';
     $('ds-status').classList.toggle('ds-bad', /^Not sent|^No shared folder/.test(s.status || ''));
+    $('ds-status').classList.toggle('send-ok', /^Sent /.test(s.status || '')); // a send that went: the green box
     const last = s.last;
     $('ds-last').textContent = last
       ? tr('Last sent {at}: {day}, {files}', { at: last.at, day: last.day, files: (last.names || []).join(', ') })

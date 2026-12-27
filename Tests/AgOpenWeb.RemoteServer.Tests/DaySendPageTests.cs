@@ -41,7 +41,7 @@ public class DaySendPageTests
             Assert.That(box["ds-find"], Is.EqualTo("hidden"), "the folder is found: no Find button");
             Assert.That(box["ds-now"], Is.EqualTo("Send Today's Work Now|enabled"));
             Assert.That(box["ds-daylogs"], Is.EqualTo("hidden"), "the whole day's logs are on");
-            Assert.That(box["ds-status"], Is.EqualTo("Sent 18:00: 2026-12-27 (5 files, 3.1 MB)|"));
+            Assert.That(box["ds-status"], Is.EqualTo("Sent 18:00: 2026-12-27 (5 files, 3.1 MB)|send-ok"), "a send that went: the green box");
             Assert.That(box["ds-last"], Is.EqualTo("Last sent 2026-12-27 18:00: 2026-12-27, gps_2026-12-27_SURFACE4.zip, day_2026-12-27_SURFACE4.txt"));
         });
     }
@@ -59,7 +59,7 @@ public class DaySendPageTests
             Assert.That(box["ds-find"], Is.EqualTo("shown"));
             Assert.That(box["ds-now"], Is.EqualTo("Send Today's Work Now|disabled"));
             Assert.That(box["ds-daylogs"], Is.EqualTo("shown"), "the whole day's logs off: said, as only the implement's GPS and the jobs go");
-            Assert.That(box["ds-status"], Does.EndWith("|ds-bad"));
+            Assert.That(box["ds-status"], Does.EndWith("|ds-bad"), "not sent: red, never the green box");
             Assert.That(box["ds-last"], Is.Empty);
         });
     }

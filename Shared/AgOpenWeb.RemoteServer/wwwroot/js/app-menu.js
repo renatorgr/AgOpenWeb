@@ -166,6 +166,20 @@ function renderAbout() {
 }
 
 // Bug Report
+// Send Report state, as BugReportRemote codes it: sending, queued, sent|n|url, accepted, rejected|msg. A report that went
+// (sent, accepted) is shown in a green box (send-ok, css/fork-extras.css; fork only, Renato 27 Dec 2026: the plain line
+// was easy to miss).
+function brSendShown(ss) {
+  const bar = ss.indexOf('|'), kind = bar < 0 ? ss : ss.slice(0, bar), rest = bar < 0 ? '' : ss.slice(bar + 1);
+  const text =
+    kind === 'sending' ? tr('Sending…')
+    : kind === 'queued' ? tr('No connection: the report sends by itself when the device is back online.')
+    : kind === 'sent' ? tr('Sent as issue #{n}. Thank you!', { n: rest.split('|')[0] })
+    : kind === 'accepted' ? tr('Sent. Thank you! The GitHub issue opens shortly.')
+    : kind === 'rejected' ? tr('Not sent: {reason}', { reason: rest })
+    : '';
+  return { kind, text, ok: kind === 'sent' || kind === 'accepted', issueUrl: kind === 'sent' ? rest.slice(rest.indexOf('|') + 1) : '' };
+}
 // The report is a zip on the host. Download fetches it through the system browser, which saves
 // it to this device's Downloads: inside an app shell the web view itself can't save a file.
 let brFile = null;
@@ -176,17 +190,10 @@ function renderBugReport() {
   brFile = m ? m[1] : null;
   for (const id of ['br-sendbox', 'br-download'])
     document.getElementById(id).style.display = brFile ? '' : 'none';
-  // Send Report state, as BugReportRemote codes it: sending, queued, sent|n|url, accepted, rejected|msg.
-  const ss = appInfo ? (appInfo.bugReportSendStatus || '') : '';
-  const bar = ss.indexOf('|'), kind = bar < 0 ? ss : ss.slice(0, bar), rest = bar < 0 ? '' : ss.slice(bar + 1);
-  const issueUrl = kind === 'sent' ? rest.slice(rest.indexOf('|') + 1) : '';
-  document.getElementById('br-sendstatus').textContent =
-    kind === 'sending' ? tr('Sending…')
-    : kind === 'queued' ? tr('No connection: the report sends by itself when the device is back online.')
-    : kind === 'sent' ? tr('Sent as issue #{n}. Thank you!', { n: rest.split('|')[0] })
-    : kind === 'accepted' ? tr('Sent. Thank you! The GitHub issue opens shortly.')
-    : kind === 'rejected' ? tr('Not sent: {reason}', { reason: rest })
-    : '';
+  const { kind, text, ok, issueUrl } = brSendShown(appInfo ? (appInfo.bugReportSendStatus || '') : '');
+  const line = document.getElementById('br-sendstatus');
+  line.textContent = text;
+  line.classList.toggle('send-ok', ok);
   brIssueUrl = issueUrl || null;
   document.getElementById('br-openissue').style.display = brIssueUrl ? '' : 'none';
   brSendKind = kind;
