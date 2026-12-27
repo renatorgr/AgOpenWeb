@@ -1522,7 +1522,7 @@ tool.importedPicture
   page     SceneProjector.BuildConfig -> ImportedPicture
   page     SceneProjector.ConfigFingerprint
   js       importedPicture: machine-pictures.js
-  save     ToolProfileJsonService
+  save     ToolProfileJsonService, ToolProfileService
 
 tool.isHeadlandSectionControl
   writes   ToolConfig.IsHeadlandSectionControl
@@ -1537,7 +1537,7 @@ tool.isHeadlandSectionControl
   page     SceneProjector.ConfigFingerprint
   js       isHeadlandSectionControl: used by no script; shown in index.html
   js       sectionInHeadland: overlays.js
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.isMultiColoredSections
   writes   ToolConfig.IsMultiColoredSections
@@ -1547,7 +1547,7 @@ tool.isMultiColoredSections
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       isMultiColoredSections: used by no script; shown in config-panels.js, index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.isSectionOffWhenOut
   writes   ToolConfig.IsSectionOffWhenOut
@@ -1555,7 +1555,7 @@ tool.isSectionOffWhenOut
   page     SceneProjector.BuildConfig -> IsSectionOffWhenOut
   page     SceneProjector.ConfigFingerprint
   js       isSectionOffWhenOut: used by no script; shown in index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.isSectionsNotZones
   writes   ToolConfig.IsSectionsNotZones
@@ -1652,7 +1652,7 @@ tool.lookAheadOff
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       lookAheadOff: overlays.js; shown in index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.lookAheadOn
   writes   ToolConfig.LookAheadOnSetting
@@ -1662,7 +1662,7 @@ tool.lookAheadOn
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       lookAheadOn: used by no script; shown in index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.minCoverage
   writes   ToolConfig.MinCoverage
@@ -1671,7 +1671,7 @@ tool.minCoverage
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       minCoverage: used by no script; shown in index.html
-  save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
+  save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.numSections
   writes   ConfigurationStore.NumSections, ToolConfig.SectionWidths
@@ -1869,7 +1869,7 @@ tool.numSections
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   js       numSections: overlays.js, view-settings.js; shown in config-panels.js, index.html
   js       totalWidth: core.js, machine-pictures.js, map-draw.js; shown in config-panels.js
-  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.offset
   writes   ToolConfig.Offset
@@ -1913,7 +1913,7 @@ tool.offset
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   js       offset: field-builder.js, map-draw.js, map-layers.js, tracks.js, vt.js; shown in index.html
-  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.offsetSide
   writes   ToolConfig.Offset
@@ -1957,7 +1957,7 @@ tool.offsetSide
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   js       offset: field-builder.js, map-draw.js, map-layers.js, tracks.js, vt.js; shown in index.html
-  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.overlap
   writes   ToolConfig.Overlap
@@ -2027,7 +2027,7 @@ tool.overlap
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   js       overlap: fps-test.js, map-layers.js, overlays.js, spray-tank.js, tracks.js; shown in config-panels.js, index.html
-  save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
+  save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.overlapSide
   writes   ToolConfig.Overlap
@@ -2097,14 +2097,14 @@ tool.overlapSide
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   js       overlap: fps-test.js, map-layers.js, overlays.js, spray-tank.js, tracks.js; shown in config-panels.js, index.html
-  save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
+  save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.paintedArea
   writes   ToolConfig.PaintedArea
   page     SceneProjector.BuildConfig -> PaintedArea
   page     SceneProjector.ConfigFingerprint
   js       paintedArea: fps-test.js, map-layers.js; shown in config-panels.js, index.html
-  save     ToolProfileJsonService
+  save     ToolProfileJsonService, ToolProfileService
 
 tool.passesOverLow
   writes   ToolConfig.PassesOverLowObstacles
@@ -2127,7 +2127,7 @@ tool.passesOverLow
   page     SceneProjector.BuildConfig -> PassesOverLow
   page     SceneProjector.ConfigFingerprint
   js       passesOverLow: used by no script; shown in cfg-controls.js, index.html
-  save     ToolProfileJsonService
+  save     ToolProfileJsonService, ToolProfileService
 
 tool.picture
   writes   ToolConfig.Picture
@@ -2135,14 +2135,14 @@ tool.picture
   page     SceneProjector.BuildConfig -> Picture
   page     SceneProjector.ConfigFingerprint
   js       picture: fps-test.js, map-draw.js, map-layers.js, spray-tank.js; shown in config-panels.js, index.html
-  save     ToolProfileJsonService
+  save     ToolProfileJsonService, ToolProfileService
 
 tool.pictureColor
   writes   ToolConfig.PictureColor
   page     SceneProjector.BuildConfig -> PictureColor
   page     SceneProjector.ConfigFingerprint
   js       pictureColor: map-draw.js; shown in config-panels.js
-  save     ToolProfileJsonService
+  save     ToolProfileJsonService, ToolProfileService
 
 tool.pivotSide
   writes   ToolConfig.TrailingToolToPivotLength
@@ -2158,7 +2158,7 @@ tool.pivotSide
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   js       trailingToolToPivotLength: machine-pictures.js, map-draw.js; shown in cfg-controls.js, index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.sectionColor
   writes   ToolConfig._sectionColors
@@ -2266,7 +2266,7 @@ tool.sectionWidth
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig.SectionWidths)
   js       totalWidth: core.js, machine-pictures.js, map-draw.js; shown in config-panels.js
-  save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService
+  save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.singleCoverageColor
   writes   ToolConfig.SingleCoverageColor
@@ -2298,7 +2298,7 @@ tool.steerTrimInWork
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       steerTrimInWork: used by no script; shown in config-panels.js, index.html
-  save     ToolProfileJsonService
+  save     ToolProfileJsonService, ToolProfileService
 
 tool.tankTrailingHitchLength
   writes   ToolConfig.TankTrailingHitchLength
@@ -2316,7 +2316,7 @@ tool.tankTrailingHitchLength
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       tankTrailingHitchLength: used by no script; shown in index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.trailingHitchLength
   writes   ToolConfig.TrailingHitchLength
@@ -2338,7 +2338,7 @@ tool.trailingHitchLength
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       trailingHitchLength: machine-pictures.js, map-draw.js; shown in index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.trailingMaxAngle
   writes   ToolConfig.TrailingMaxAngle
@@ -2349,7 +2349,7 @@ tool.trailingMaxAngle
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       trailingMaxAngle: used by no script; shown in index.html
-  save     ToolProfileJsonService
+  save     ToolProfileJsonService, ToolProfileService
 
 tool.trailingToolToPivotLength
   writes   ToolConfig.TrailingToolToPivotLength
@@ -2365,7 +2365,7 @@ tool.trailingToolToPivotLength
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   js       trailingToolToPivotLength: machine-pictures.js, map-draw.js; shown in cfg-controls.js, index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.turnOffDelay
   writes   ToolConfig.TurnOffDelay
@@ -2375,7 +2375,7 @@ tool.turnOffDelay
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       turnOffDelay: used by no script; shown in index.html
-  save     ProfileJsonServiceV1, ToolProfileJsonService
+  save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.type
   writes   ToolConfig.IsToolFrontFixed, ToolConfig.IsToolRearFixed, ToolConfig.IsToolTBT, ToolConfig.IsToolTrailing
@@ -2403,7 +2403,7 @@ tool.type
   app      YouTurnStateMachine.EndKey  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnStateMachine.ObstacleTurnedAt  (via ToolConfig.MayPassOverLowObstacles)
   report   DebugDumpService.BuildConfigSnapshot
-  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService
+  save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.workingPointFromHitch
   writes   ToolConfig.WorkingPointFromHitch
@@ -2415,7 +2415,7 @@ tool.workingPointFromHitch
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       workingPointFromHitch: machine-pictures.js, map-draw.js; shown in config-panels.js, index.html
-  save     HitchMigration, ToolProfileJsonService
+  save     HitchMigration, ToolProfileJsonService, ToolProfileService
 
 tool.zoneEnd
   writes   ToolConfig._zoneRanges
@@ -3037,7 +3037,7 @@ vehicle.type
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   js       type: day-replay.js, field-builder.js, fields.js, fps-test.js, frame.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, osk.js, tracks.js, treatment.js, view-settings.js, vt.js, wizards.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
-  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, VehicleProfileJsonService
+  save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService, VehicleProfileJsonService
 
 vehicle.wheelbase
   writes   VehicleConfig.Wheelbase

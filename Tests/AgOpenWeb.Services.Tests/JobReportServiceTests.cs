@@ -102,7 +102,7 @@ public class JobReportServiceTests
             Assert.That(r.RtkFloatSeconds, Is.EqualTo(5).Within(0.2));
             Assert.That(r.AutoSteerSeconds, Is.EqualTo(10).Within(0.2));
             Assert.That(r.DistanceM, Is.EqualTo(30).Within(0.5));
-            Assert.That(_job.DistanceTraveledMeters, Is.EqualTo(r.DistanceM), "the job's own number, that was always 0");
+            Assert.That(_job.DistanceTraveledMeters, Is.Zero, "the job's own number is the job service's to count (#1195)");
             Assert.That(r.FirstMovingAt, Is.Not.Null);
             Assert.That(r.LastMovingAt, Is.GreaterThan(r.FirstMovingAt));
         });
@@ -232,7 +232,7 @@ public class JobReportServiceTests
         Assert.Multiple(() =>
         {
             Assert.That(r.UTurns, Is.EqualTo(1));
-            Assert.That(_job.UTurnCount, Is.EqualTo(1));
+            Assert.That(_job.UTurnCount, Is.Zero, "the job service's to count");
             Assert.That(r.NtripDrops, Is.EqualTo(1));
             Assert.That(r.Litres, Is.EqualTo(12.5 + 3).Within(1e-9), "a step down is the module started again");
         });
@@ -279,7 +279,7 @@ public class JobReportServiceTests
             Assert.That(view.WorkSeconds, Is.EqualTo(3600));
             Assert.That(view.CoveredSqM, Is.EqualTo(20_000));
             Assert.That(view.Report.WorkedSqM, Is.EqualTo(21_000));
-            Assert.That(_job.AreaWorkedHectares, Is.EqualTo(2.1).Within(1e-9));
+            Assert.That(_job.AreaWorkedHectares, Is.Zero, "the job service's to write");
         });
         var text = JobReportService.TextOf(view, metric: true, new DateTime(2026, 12, 25, 18, 0, 0));
         Assert.Multiple(() =>
@@ -305,7 +305,7 @@ public class JobReportServiceTests
         Directory.CreateDirectory(dir);
         try
         {
-            var job = new Job { FieldName = "Couto", TaskName = "Sow",
+            var job = new Job { FieldName = "Couto", TaskName = "Sow", UTurnCount = 11, DistanceTraveledMeters = 1230,
                 Report = JobReport.None.WithOff("AutoSteer off: GPS data lost") with { DistanceM = 1234.5, UTurns = 12, Litres = 80 } };
             JobJsonService.Save(job, dir);
             var back = JobJsonService.Load(dir, "Sow")!;
@@ -313,8 +313,9 @@ public class JobReportServiceTests
             {
                 Assert.That(back.Report!.DistanceM, Is.EqualTo(1234.5));
                 Assert.That(back.Report.OffReasons, Is.EqualTo(job.Report.OffReasons));
-                Assert.That(back.UTurnCount, Is.EqualTo(12), "the job's own number written from the report");
-                Assert.That(back.DistanceTraveledMeters, Is.EqualTo(1234.5));
+                Assert.That(back.Report.UTurns, Is.EqualTo(12));
+                Assert.That(back.UTurnCount, Is.EqualTo(11), "the job's own number, not the report's");
+                Assert.That(back.DistanceTraveledMeters, Is.EqualTo(1230));
             });
 
             var path = JobJsonService.JobFilePath(dir, "Sow");

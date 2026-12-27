@@ -355,9 +355,6 @@ public sealed class JobReportService
         var job = _job;
         if (job == null || ReferenceEquals(job.Report, _report)) return;
         job.Report = _report;
-        job.DistanceTraveledMeters = _report.DistanceM;
-        job.UTurnCount = _report.UTurns;
-        job.AreaWorkedHectares = _report.WorkedSqM / 10_000;
     }
 
     /// <summary>A job's first look: what is on now is not a change.</summary>

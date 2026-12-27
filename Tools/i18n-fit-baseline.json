@@ -2,6 +2,7 @@
  "bg": [
   "Field Texture",
   "Right",
+  "Smart WAS",
   "Steer Wizard"
  ],
  "cs": [
@@ -10,26 +11,38 @@
  ],
  "de": [
   "AgShare Download",
+  "Coupling type",
   "Delete Applied Area",
   "Drive In",
   "First pass",
+  "Implement length",
   "Lat/Lon + Heading",
   "Latitude (−90 to 90)",
   "Longest Edge",
+  "Manual turns speed",
+  "Max steer speed",
+  "Min steer speed",
   "Next Boundary Dist",
   "Off",
   "Place on Map",
-  "Remove Offset",
   "Rename",
   "Reset All Settings",
   "Resume Last Job",
   "Right",
   "Save to Job",
+  "Send+Save",
   "✎ Edit",
   "＋ Add"
  ],
+ "es": [
+  "Send+Save",
+  "Smart WAS"
+ ],
  "fi": [
   "Right"
+ ],
+ "fr": [
+  "Smart WAS"
  ],
  "hr": [
   "Off",
@@ -37,30 +50,46 @@
  ],
  "hu": [
   "Coupling type",
-  "Delete All"
+  "Defaults",
+  "Delete All",
+  "Send+Save",
+  "Smart WAS",
+  "Tank trailing hitch",
+  "Trailing hitch"
+ ],
+ "it": [
+  "Smart WAS"
  ],
  "ja": [
   "Field Texture",
   "Off",
-  "Remove Offset",
   "Steer Response"
  ],
  "lt": [
   "Coupling type",
   "Drive AB",
-  "First pass"
+  "First pass",
+  "Pure Pursuit",
+  "Send+Save"
  ],
  "lv": [
   "Coupling type",
+  "Defaults",
   "First pass",
-  "Latitude (−90 to 90)"
+  "Latitude (−90 to 90)",
+  "Send+Save",
+  "Trailing hitch"
  ],
  "nl": [
   "Coupling type",
+  "Defaults",
+  "Implement length",
   "Latitude (−90 to 90)",
   "Place on Map",
   "Playback",
   "Right",
+  "Send+Save",
+  "Tank trailing hitch",
   "✎ Edit"
  ],
  "pl": [
@@ -70,12 +99,18 @@
   "First pass",
   "Latitude (−90 to 90)",
   "Right",
-  "Steer Chart"
+  "Send+Save",
+  "Steer Chart",
+  "Tank trailing hitch"
  ],
  "pt": [
   "Coupling type",
   "First pass",
-  "Latitude (−90 to 90)"
+  "Implement length",
+  "Latitude (−90 to 90)",
+  "Max steer speed",
+  "Send+Save",
+  "Smart WAS"
  ],
  "ru": [
   "App Settings",
@@ -83,7 +118,9 @@
   "Offset Fix",
   "Reset All Settings",
   "Resume Job",
-  "Right"
+  "Right",
+  "Send+Save",
+  "Smart WAS"
  ],
  "sr": [
   "Off",
@@ -93,6 +130,7 @@
   "Right"
  ],
  "ta": [
-  "Off"
+  "Off",
+  "Smart WAS"
  ]
 }

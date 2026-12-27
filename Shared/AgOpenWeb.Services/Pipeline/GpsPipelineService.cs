@@ -634,11 +634,10 @@ public sealed class GpsPipelineService : IGpsPipelineService
     // What the host loop changed in the cycle's own state, taken by the next cycle at its start.
     // Under _stateLock.
     private (Models.Track.Track? Track, int PassNumber, double NudgeOffset, string? Chosen)? _pendingTrack;
-    // The track whose pass and nudge the cycle took last (TakeHostChanges): the cycle reads this one, not the track
-    // last pushed. Read after the pair was taken, a track pushed between the two was steered, and named in the
-    // result, with the last track's pass and nudge; the view model, taking that for the new track's own pair, pushed
-    // it back (a U-turn completed then, or any push before the next cycle), and the new line opened on the old one's
-    // pass (fork only; Sourcery on the review copy of official #1043). Cycle thread, under _stateLock.
+    // The track whose pass and nudge the cycle took last (TakeHostChanges): the cycle reads this one, not the
+    // track last pushed. Read after the pair was taken, a track pushed between the two was steered, and named in
+    // the result, with the last track's pass and nudge; the view model, taking that for the new track's own pair,
+    // pushed it back, and the new line opened on the old one's pass. Cycle thread, under _stateLock.
     private Models.Track.Track? _cycleTrack;
     private bool _steeringResetPending;
     private bool _fieldOpenedPending;

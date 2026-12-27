@@ -1,5 +1,5 @@
 // AgOpenWeb
-// Copyright (C) 2026 AgOpenWeb Contributors
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
@@ -30,7 +30,7 @@ namespace AgOpenWeb.Services.Tests.Pipeline;
 /// and nudge at its start and read the track a little later, so a track pushed between the two was steered, and
 /// named in the result, with the last track's pass and nudge; the view model took that for the new track's own pair
 /// and pushed it back (a U-turn completed in that cycle, or any push before the next one), and the new line opened
-/// on the old one's pass and nudge. Fork only; Sourcery on the review copy of official #1043.
+/// on the old one's pass and nudge (issue #1199).
 /// </summary>
 [TestFixture]
 [NonParallelizable] // ConfigurationStore is a singleton.
@@ -147,7 +147,7 @@ public class TrackPushedMidCycleTests
         var b = North("B", -31.4);
         _pipeline.SetActiveTrack(a, passNumber: 3, nudgeOffset: 0.2);
         var first = Cycle(24.2, 40);
-        Assert.That(first.ActiveTrack, Is.SameAs(a));
+        Assert.That(first.ActiveTrack?.Name, Is.EqualTo("A"));
 
         // B chosen just after a cycle took the host's changes: that cycle finishes on A, and says so.
         _intents.OnDrain = () => _pipeline.SetActiveTrack(b, passNumber: 7, nudgeOffset: -0.4);
@@ -156,9 +156,9 @@ public class TrackPushedMidCycleTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(during.ActiveTrack, Is.SameAs(a), "the cycle under way names the track whose pass and nudge it carries");
+            Assert.That(during.ActiveTrack?.Name, Is.EqualTo("A"), "the cycle under way names the track whose pass and nudge it carries");
             Assert.That(during.NudgeOffset, Is.EqualTo(0.2).Within(1e-9));
-            Assert.That(next.ActiveTrack, Is.SameAs(b));
+            Assert.That(next.ActiveTrack?.Name, Is.EqualTo("B"));
             Assert.That(next.HowManyPathsAway, Is.EqualTo(7));
             Assert.That(next.NudgeOffset, Is.EqualTo(-0.4).Within(1e-9));
         });

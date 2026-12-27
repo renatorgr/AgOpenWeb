@@ -138,9 +138,9 @@ document.getElementById('rc-back').addEventListener('pointerdown', e => {
 document.getElementById('rc-invert').addEventListener('pointerdown', e => {
   e.stopPropagation(); cfgSend('roll.isRollInvert', cfgGet('roll.isRollInvert') ? '0' : '1');
 });
-// Zero Roll, and Vehicle › Roll's Zero Now: asked first, with both zeros, on a click. At a touch, a finger that scrolled the
-// list, or a slip in a U-turn, took the roll of that moment as level and said nothing: the implement's own button did, in a
-// slope test (26 Dec 2026). The host refuses it moving.
+// Zero Roll, Vehicle › Roll's Zero Now and the steer wizard's: asked first, with both zeros, on a click. At a touch, a
+// finger that scrolled the panel or slipped took the roll of that moment as level, at any speed, and nothing said so (the
+// implement's own button did, in a slope test, 26 Dec 2026). Fork only: the host refuses it with the tractor moving.
 // `send` is the steer wizard's own command.
 function askRollZero(e, send) {
   e.stopPropagation();

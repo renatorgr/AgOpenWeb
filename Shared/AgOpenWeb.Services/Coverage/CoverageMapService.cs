@@ -81,10 +81,10 @@ public partial class CoverageMapService : ICoverageMapService
     // 582ha @ 0.1m = 582M cells / 8 = 72MB (much better than HashSet at high coverage)
     private byte[]? _detectionBits;
 
-    // The same bits with their place, as the threads that take no lock read them (the GPS cycle's
-    // U-turn step, the display alpha): one object replaced whole, once a new grid has the worked
-    // area copied in, so a read never pairs the old bits with a new grid's origin and size. Null
-    // with no field bounds. Written under _coverageLock; everything that paints uses the fields.
+    // The same bits with their place, as the threads that take no lock read them (the 100 Hz section
+    // control, the GPS cycle's U-turn step, the display alpha; fork only: the way through the headland, DetectionBits): one
+    // object replaced whole, once a new grid has the worked area copied in, so a read never pairs the old bits with a new
+    // grid's origin and size. Null with no field bounds. Written under _coverageLock; everything that paints uses the fields.
     private volatile CoverageBits? _readGrid;
 
     // Newly covered cells since the web server's CoverageProjector last drained them
@@ -215,17 +215,36 @@ public partial class CoverageMapService : ICoverageMapService
     // ---- Vector perimeter (server-fed crisp edge) ----
     // The swept tool-edge ribbon per mapping run, as distance-gated (left,right) pairs.
     // GetCoveragePerimeter() walks these and keeps only vertices whose OUTWARD side is
-    // unworked — the true worked-area boundary — which self-prunes as adjacent passes fill
-    // in, so it stays bounded by perimeter length, not worked area. Live-only: a reloaded
-    // field's coverage has no ribbons; the client's cut of the painted area keeps its edge sharp.
-    // All of this is mutated/read under _coverageLock.
-    private sealed class EdgeRun { public readonly List<Vec2> Left = new(); public readonly List<Vec2> Right = new(); }
+    // unworked — the true worked-area boundary. A vertex found with worked ground outside it
+    // stays inside (coverage only grows until it is cleared, and every clear drops the ribbons; fork only: an erase
+    // by hand leaves out the vertices let go before it, and the client's cut keeps that edge sharp),
+    // so the walk drops it: each walk probes only the vertices still on the perimeter, bounded
+    // by perimeter length, not worked area. Probing every vertex ever laid, twice a second under
+    // the lock the control tick paints with, cost the tick rate more as a big field was worked.
+    // Live-only: a reloaded field's coverage has no ribbons; the client's cut of the painted
+    // area keeps its edge sharp. All of this is mutated/read under _coverageLock.
+    private readonly record struct EdgeVertex(int Index, Vec2 Edge, Vec2 Other);
+    private sealed class EdgeRun
+    {
+        // The vertices of each side that may still be on the perimeter, in the order laid; the
+        // other side's vertex of the pair goes with each (the outward direction).
+        public readonly List<EdgeVertex> LeftSide = new(), RightSide = new();
+        public int Count;
+        public Vec2 LastLeft;
+        public void Add(Vec2 left, Vec2 right)
+        {
+            LeftSide.Add(new EdgeVertex(Count, left, right));
+            RightSide.Add(new EdgeVertex(Count, right, left));
+            LastLeft = left;
+            Count++;
+        }
+    }
     private readonly Dictionary<int, EdgeRun> _edgeRunByZone = new();
     private readonly List<EdgeRun> _edgeRuns = new();
     private readonly Dictionary<int, (double E, double N)> _edgeGateLast = new();
-    private int _edgePointCount;
+    private int _edgeVertexCount;                  // side vertices held (two a pair), less those found inside
     private const double EDGE_GATE = 2.0;          // metres between committed edge vertex pairs
-    private const int EDGE_MAX_POINTS = 200_000;   // safety cap on total accumulated points
+    private const int EDGE_MAX_VERTICES = 400_000; // safety cap on the side vertices held
     private const double EDGE_STROKE_WIDTH = 0.6;  // metres; the stroke in js/map-layers.js drawCoverageEdgeSk
 
     private void ClearEdges()
@@ -233,7 +252,7 @@ public partial class CoverageMapService : ICoverageMapService
         _edgeRunByZone.Clear();
         _edgeRuns.Clear();
         _edgeGateLast.Clear();
-        _edgePointCount = 0;
+        _edgeVertexCount = 0;
     }
 
     public void StartMapping(int zoneIndex, Vec2 leftEdge, Vec2 rightEdge, CoverageColor? color = null)
@@ -249,15 +268,15 @@ public partial class CoverageMapService : ICoverageMapService
                 (rightEdge.Easting, rightEdge.Northing));
 
             // Open a fresh edge ribbon for this run, seeded with the first pair.
-            if (_edgePointCount < EDGE_MAX_POINTS)
+            if (_edgeVertexCount < EDGE_MAX_VERTICES)
             {
                 var run = new EdgeRun();
-                run.Left.Add(leftEdge); run.Right.Add(rightEdge);
+                run.Add(leftEdge, rightEdge);
                 _edgeRunByZone[zoneIndex] = run;
                 _edgeRuns.Add(run);
                 _edgeGateLast[zoneIndex] =
                     ((leftEdge.Easting + rightEdge.Easting) * 0.5, (leftEdge.Northing + rightEdge.Northing) * 0.5);
-                _edgePointCount++;
+                _edgeVertexCount += 2;
             }
         }
     }
@@ -379,7 +398,7 @@ public partial class CoverageMapService : ICoverageMapService
     // Only reached for an actively-mapping zone (AddCoveragePoint gates on _activeSections).
     private void AccumulateEdge(int zoneIndex, Vec2 leftEdge, Vec2 rightEdge)
     {
-        if (_edgePointCount >= EDGE_MAX_POINTS) return;
+        if (_edgeVertexCount >= EDGE_MAX_VERTICES) return;
         if (!_edgeRunByZone.TryGetValue(zoneIndex, out var run))
         {
             // The zone is actively mapping but has no open ribbon. This happens when ClearEdges
@@ -389,12 +408,12 @@ public partial class CoverageMapService : ICoverageMapService
             // off→on edge), so the crisp worked-area perimeter would silently never appear for the
             // rest of the run. Re-open the ribbon here so the perimeter keeps building.
             run = new EdgeRun();
-            run.Left.Add(leftEdge); run.Right.Add(rightEdge);
+            run.Add(leftEdge, rightEdge);
             _edgeRunByZone[zoneIndex] = run;
             _edgeRuns.Add(run);
             _edgeGateLast[zoneIndex] = ((leftEdge.Easting + rightEdge.Easting) * 0.5,
                                         (leftEdge.Northing + rightEdge.Northing) * 0.5);
-            _edgePointCount++;
+            _edgeVertexCount += 2;
             return;
         }
         double cx = (leftEdge.Easting + rightEdge.Easting) * 0.5;
@@ -404,32 +423,38 @@ public partial class CoverageMapService : ICoverageMapService
             double dx = cx - last.E, dy = cy - last.N;
             if (dx * dx + dy * dy < EDGE_GATE * EDGE_GATE) return;
         }
-        run.Left.Add(leftEdge); run.Right.Add(rightEdge);
+        run.Add(leftEdge, rightEdge);
         _edgeGateLast[zoneIndex] = (cx, cy);
-        _edgePointCount++;
+        _edgeVertexCount += 2;
     }
 
     /// <summary>
     /// Worked-area perimeter as polylines for the crisp vector edge. Walks the accumulated
     /// swept tool-edge ribbons and keeps only vertices whose OUTWARD side is unworked (probed
     /// against the detection grid), so interior pass-to-pass seams are dropped and only the
-    /// true boundary remains — bounded by perimeter length, not worked area. Live-only (a
-    /// reloaded field has no ribbons). Cheap O(1) probes; safe to call off the control thread.
+    /// true boundary remains. A vertex found inside is let go (it stays inside), so a walk probes
+    /// only what was on the perimeter at the last one: bounded by perimeter length, not worked
+    /// area. Live-only (a reloaded field has no ribbons). Safe to call off the control thread.
     /// </summary>
     public IReadOnlyList<IReadOnlyList<Vec2>> GetCoveragePerimeter()
     {
         var result = new List<IReadOnlyList<Vec2>>();
         lock (_coverageLock)
         {
-            foreach (var run in _edgeRuns)
+            int kept = 0;
+            for (int r = 0; r < _edgeRuns.Count; r++)
             {
+                var run = _edgeRuns[r];
                 // A section still painting: its ribbon keeps a pair every EDGE_GATE, so its line
                 // also goes on to the implement's edge now (#1162).
                 Vec2? liveLeft = null, liveRight = null;
-                foreach (var (zone, open) in _edgeRunByZone)
+                bool open = false;
+                foreach (var (zone, openRun) in _edgeRunByZone)
                 {
-                    if (!ReferenceEquals(open, run) || !_lastEdgesPerSection.TryGetValue(zone, out var now)) continue;
-                    var last = run.Left[^1];
+                    if (!ReferenceEquals(openRun, run)) continue;
+                    open = true;
+                    if (!_lastEdgesPerSection.TryGetValue(zone, out var now)) break;
+                    var last = run.LastLeft;
                     double dE = now.Left.E - last.Easting, dN = now.Left.N - last.Northing;
                     if (dE * dE + dN * dN > 0.01 * 0.01)
                     {
@@ -438,33 +463,47 @@ public partial class CoverageMapService : ICoverageMapService
                     }
                     break;
                 }
-                EmitPerimeterSide(run.Left, run.Right, liveLeft, liveRight, result);
-                EmitPerimeterSide(run.Right, run.Left, liveRight, liveLeft, result);
+                EmitPerimeterSide(run.LeftSide, run.Count, liveLeft, liveRight, result);
+                EmitPerimeterSide(run.RightSide, run.Count, liveRight, liveLeft, result);
+                // A closed run with nothing left on the perimeter is done with.
+                if (open || run.LeftSide.Count + run.RightSide.Count > 0) _edgeRuns[kept++] = run;
             }
+            _edgeRuns.RemoveRange(kept, _edgeRuns.Count - kept);
         }
         return result;
     }
 
-    // Emit contiguous runs of `edge` vertices whose outward side (away from `other`) is
-    // unworked — those are on the worked-area boundary. 0.2 m probe ≈ 2 detection cells out.
+    // Emit contiguous runs of `side` vertices whose outward side (away from the other edge of the
+    // pair) is unworked — those are on the worked-area boundary — and drop the rest from `side`
+    // (worked ground does not become unworked). 0.2 m probe ≈ 2 detection cells out. `count`:
+    // the pairs laid; a vertex dropped earlier breaks the line as one found inside now does.
     // `liveEdge`/`liveOther`: the implement's edges now, after the last pair (null: none).
     // Each line goes out with the unworked side on its left (the page takes the painted cells off
     // a strip there, #1162): one walked the other way is reversed.
-    private void EmitPerimeterSide(List<Vec2> edge, List<Vec2> other, Vec2? liveEdge, Vec2? liveOther,
+    private void EmitPerimeterSide(List<EdgeVertex> side, int count, Vec2? liveEdge, Vec2? liveOther,
         List<IReadOnlyList<Vec2>> result)
     {
         List<Vec2>? cur = null;
         double leftward = 0; // the outward side's share on the left of the line, summed over its steps
-        int n = Math.Min(edge.Count, other.Count);
-        int count = liveEdge is not null && liveOther is not null ? n + 1 : n;
-        for (int i = 0; i < count; i++)
+        int prevIndex = -2, kept = 0;
+        int n = side.Count;
+        int total = liveEdge is not null && liveOther is not null ? n + 1 : n;
+        for (int i = 0; i < total; i++)
         {
-            Vec2 e = i < n ? edge[i] : liveEdge!.Value, o = i < n ? other[i] : liveOther!.Value;
+            bool live = i == n;
+            var v = live ? new EdgeVertex(count, liveEdge!.Value, liveOther!.Value) : side[i];
+            if (cur != null && v.Index != prevIndex + 1) { AddPerimeterLine(cur, leftward, result); cur = null; leftward = 0; }
+            Vec2 e = v.Edge, o = v.Other;
             double ox = e.Easting - o.Easting;
             double oy = e.Northing - o.Northing;
             double len = Math.Sqrt(ox * ox + oy * oy);
             bool perim = len > 1e-6 &&
                 !IsPointCovered(e.Easting + ox / len * 0.2, e.Northing + oy / len * 0.2);
+            // A pair with no width has no outward side: it is kept, as it may yet open out (never
+            // when the probe found worked ground, which stays worked).
+            if (!live && (perim || len <= 1e-6)) side[kept++] = v;
+            else if (!live) _edgeVertexCount--;
+            prevIndex = v.Index;
             if (perim)
             {
                 // The client strokes this line EDGE_STROKE_WIDTH wide, centred on it. Move it
@@ -484,6 +523,7 @@ public partial class CoverageMapService : ICoverageMapService
             else if (cur != null) { AddPerimeterLine(cur, leftward, result); cur = null; leftward = 0; }
         }
         if (cur != null) AddPerimeterLine(cur, leftward, result);
+        side.RemoveRange(kept, n - kept);
     }
 
     private static void AddPerimeterLine(List<Vec2> line, double leftward, List<IReadOnlyList<Vec2>> result)
@@ -1158,7 +1198,7 @@ public partial class CoverageMapService : ICoverageMapService
             int band = attempt >= 3 ? dyMax - dyMin + 1 : Math.Max(1, PaintedCellsBandPixels / Math.Max(1, cols));
             var copy = new ushort[(long)Math.Min(band, dyMax - dyMin + 1) * cols];
             bool changed = false;
-            DetectionView view = default;
+            CoverageBits? view = null;
             for (int y0 = dyMin; y0 <= dyMax && !changed; y0 += band)
             {
                 int y1 = (int)Math.Min((long)y0 + band - 1, dyMax);
@@ -1170,7 +1210,7 @@ public partial class CoverageMapService : ICoverageMapService
                     // The detection grid as one consistent view (array, origin, size): the alpha
                     // is counted from it outside the lock. Read field by field there, an
                     // expansion could pair the new width with the old array and index past it.
-                    view = new DetectionView(_detectionBits, _bitmapOriginE, _bitmapOriginN, _bitmapWidth, _bitmapHeight);
+                    view = _readGrid;
                 }
                 for (int dy = y0; dy <= y1; dy++)
                 {
@@ -1218,30 +1258,18 @@ public partial class CoverageMapService : ICoverageMapService
     /// <inheritdoc/>
     public int TimesCleared => System.Threading.Volatile.Read(ref _timesCleared);
 
-    /// <summary>The detection grid as read together under the lock.</summary>
-    private readonly record struct DetectionView(byte[]? Bits, int OriginE, int OriginN, int Width, int Height);
-
-    /// <summary><see cref="GetDisplayCellAlpha255"/> on a <see cref="DetectionView"/> and a display
+    /// <summary><see cref="GetDisplayCellAlpha255"/> on a <see cref="CoverageBits"/> and a display
     /// cell given absolutely: the same count, from values that belong together.</summary>
-    private static int Alpha255(in DetectionView v, int displayAbsX, int displayAbsY, double displayCell)
+    private static int Alpha255(CoverageBits? v, int displayAbsX, int displayAbsY, double displayCell)
     {
-        if (v.Bits == null) return 255;
+        if (v == null) return 255;
         var (ce0, ce1) = DetectionRange(displayAbsX, displayCell);
         var (cn0, cn1) = DetectionRange(displayAbsY, displayCell);
         int covered = 0, total = (ce1 - ce0) * (cn1 - cn0);
         if (total <= 0) return 255;
         for (int cn = cn0; cn < cn1; cn++)
-        {
-            int ln = cn - v.OriginN;
-            if (ln < 0 || ln >= v.Height) continue;
             for (int ce = ce0; ce < ce1; ce++)
-            {
-                int le = ce - v.OriginE;
-                if (le < 0 || le >= v.Width) continue;
-                long bit = (long)ln * v.Width + le;
-                if ((v.Bits[(int)(bit / 8)] & (1 << (int)(bit % 8))) != 0) covered++;
-            }
-        }
+                if (v.IsCellCovered(ce, cn)) covered++;
         const double FULL = 0.75;
         double frac = (double)covered / total;
         return frac >= FULL ? 255 : (int)(frac / FULL * 255.0);
@@ -2208,6 +2236,9 @@ public partial class CoverageMapService : ICoverageMapService
             // pre-tile and Sections.txt imports write without the lock) starts again.
             _coverageGeneration++;
             Interlocked.Increment(ref _workedGeneration);
+            // The ribbons were laid over the coverage the load replaced: the perimeter walk lets
+            // go of a vertex once worked ground is outside it, which holds only while coverage grows.
+            ClearEdges();
             // Without display tiles (lost, or never written) draw the worked area from detection.
             if (hasDetectionBits && !hasSectionDisplay)
             {

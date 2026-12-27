@@ -298,6 +298,29 @@ public class CoverageHandEditTests
         Assert.That(points.Any(p => p.Northing < -8), Is.True);
     }
 
+    // The walk lets go of an edge vertex with worked ground outside it (#1205); an erase cuts what is left, and a section
+    // painting through it goes on with its edge past the ground erased.
+    [Test]
+    public void Erased_under_a_section_still_painting_its_edge_goes_on_past_the_area()
+    {
+        var svc = Map();
+        PaintStrip(svc, -4, 2, -20, 20, zone: 1); // the pass beside: the strip's right side is inside it
+        svc.StartMapping(0, new Vec2(-10, -20), new Vec2(-4, -20));
+        for (double n = -19; n <= 0; n += 1) svc.AddCoveragePoint(0, new Vec2(-10, n), new Vec2(-4, n));
+        Assume.That(svc.GetCoveragePerimeter().SelectMany(l => l).Any(p => p.Easting is > -10.1 and < -9 && p.Northing > -3), Is.True);
+
+        svc.EditByHand(Box(-20, -5, -4.5, 5), null, paint: false);
+        for (double n = 1; n <= 20; n += 1) svc.AddCoveragePoint(0, new Vec2(-10, n), new Vec2(-4, n));
+
+        var lines = svc.GetCoveragePerimeter().Select(l => l.Where(p => p.Easting < -9).ToList()).Where(l => l.Count > 1).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines, Has.Count.EqualTo(2), "one before the ground erased, one after it");
+            Assert.That(lines.Any(l => l.All(p => p.Northing < -5)), Is.True);
+            Assert.That(lines.Any(l => l.All(p => p.Northing > 0) && l.Max(p => p.Northing) > 19.9), Is.True, "to the implement's edge now");
+        });
+    }
+
     [Test]
     public void With_no_grid_yet_an_erase_changes_nothing_and_painting_makes_one()
     {

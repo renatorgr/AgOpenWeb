@@ -9,12 +9,11 @@ using AgOpenWeb.Services.Coverage;
 namespace AgOpenWeb.Services.Tests;
 
 /// <summary>
-/// The GPS cycle asks the coverage map what is painted (the worked passes, the U-turn's landing)
-/// with no lock, while the control tick paints. Painting within 50 m of the grid's edge makes a
-/// larger grid, and its origin, size and bits were put in place one after the other: a cycle that
-/// read in between looked in the old bits with the new grid's place, so ground painted before read
-/// as not painted, or the read ran past the end of the bits and the cycle was lost (the beta robot
-/// on the simulator, 23 Dec 2026: IndexOutOfRangeException in the U-turn step).
+/// The section control (100 Hz) and the GPS cycle's U-turn step ask the coverage map what is painted
+/// with no lock. Painting within 50 m of the grid's edge, or an edit of the boundary, makes a larger
+/// grid, and its origin, size and bits were put in place one after the other: a read in between found
+/// ground painted before as not painted (a section in Auto told on over it), or ran past the end of the
+/// bits and the GPS cycle was lost (IndexOutOfRangeException in the U-turn step).
 /// </summary>
 [TestFixture, NonParallelizable]
 public class CoverageReadWhileGrowingTests
@@ -93,7 +92,7 @@ public class CoverageReadWhileGrowingTests
 
         svc.ClearFieldBounds();
         Assert.That(svc.IsPointCovered(0.05, 0.05), Is.False, "the field closed");
-        Assert.That(svc.DetectionBits(), Is.Null);
+        Assert.That(svc.DetectionBits(), Is.Null); // fork only
         svc.SetFieldBounds(-300, 300, -300, 300);
         Assert.That(svc.IsPointCovered(0.05, 0.05), Is.False, "another field starts empty");
     }

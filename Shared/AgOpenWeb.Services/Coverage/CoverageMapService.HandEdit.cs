@@ -330,42 +330,31 @@ public partial class CoverageMapService
         }
     }
 
-    /// <summary>The crisp edge lines' points inside an area erased taken out, each line cut there: the edge drawn
-    /// round ground no longer painted. A zone still painting whose last point went starts a line of its own at its next
-    /// point (<see cref="AccumulateEdge"/>). Caller holds _coverageLock.</summary>
+    /// <summary>The crisp edge lines' vertices inside an area erased taken out: the edge drawn round ground no longer
+    /// painted. A vertex missing breaks its line there (<see cref="EmitPerimeterSide"/>), and a zone still painting whose
+    /// last pair went lays its next one at once (<see cref="AccumulateEdge"/>). A vertex the walk had let go, with worked
+    /// ground outside it, does not come back when that ground is erased: the page's cut keeps that edge sharp, as in a
+    /// job opened again. Caller holds _coverageLock.</summary>
     private void PruneEdgesInside(IReadOnlyList<IReadOnlyList<Vec2>> area)
     {
-        if (_edgeRuns.Count == 0) return;
-        var kept = new List<EdgeRun>();
-        var openOf = new Dictionary<EdgeRun, int>();
-        foreach (var (zone, run) in _edgeRunByZone) openOf[run] = zone;
-        _edgeRunByZone.Clear();
-        int points = 0;
+        bool Inside(EdgeVertex v) =>
+            InsideRings(area, (v.Edge.Easting + v.Other.Easting) * 0.5, (v.Edge.Northing + v.Other.Northing) * 0.5)
+            || InsideRings(area, v.Edge.Easting, v.Edge.Northing) || InsideRings(area, v.Other.Easting, v.Other.Northing);
+
+        var open = new Dictionary<EdgeRun, int>();
+        foreach (var (zone, run) in _edgeRunByZone) open[run] = zone;
+        int vertices = 0;
         foreach (var run in _edgeRuns)
         {
-            EdgeRun? piece = null;
-            int n = Math.Min(run.Left.Count, run.Right.Count);
-            bool lastKept = false;
-            for (int k = 0; k < n; k++)
-            {
-                var l = run.Left[k];
-                var r = run.Right[k];
-                bool inside = InsideRings(area, (l.Easting + r.Easting) * 0.5, (l.Northing + r.Northing) * 0.5)
-                    || InsideRings(area, l.Easting, l.Northing) || InsideRings(area, r.Easting, r.Northing);
-                if (inside) { piece = null; lastKept = false; continue; }
-                if (piece == null) { piece = new EdgeRun(); kept.Add(piece); }
-                piece.Left.Add(l); piece.Right.Add(r);
-                points++;
-                lastKept = k == n - 1;
-            }
-            if (openOf.TryGetValue(run, out int openZone) && lastKept && piece != null)
-                _edgeRunByZone[openZone] = piece;
-            else if (openOf.ContainsKey(run))
-                _edgeGateLast.Remove(openZone);
+            int gone = run.LeftSide.RemoveAll(Inside) + run.RightSide.RemoveAll(Inside);
+            vertices += run.LeftSide.Count + run.RightSide.Count;
+            if (gone > 0 && open.TryGetValue(run, out int zone)
+                && !(run.LeftSide.Count > 0 && run.LeftSide[^1].Index == run.Count - 1)
+                && !(run.RightSide.Count > 0 && run.RightSide[^1].Index == run.Count - 1))
+                _edgeGateLast.Remove(zone);
         }
-        _edgeRuns.Clear();
-        _edgeRuns.AddRange(kept);
-        _edgePointCount = points;
+        _edgeRuns.RemoveAll(run => run.LeftSide.Count + run.RightSide.Count == 0 && !open.ContainsKey(run));
+        _edgeVertexCount = vertices;
     }
 
     /// <summary>Inside the rings, even-odd: a hole's ring inside the outer one is outside.</summary>
