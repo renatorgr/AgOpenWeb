@@ -239,10 +239,12 @@ public class YouTurnTrackSwitchTests
     [Test]
     public void AnotherImplementOffset_LeavesATurnBeingDrivenAlone()
     {
-        // A turn being driven is not planned again (as for a changed obstacle). In this fixture
-        // the tractor is past the three-point path, so the turn is driven to its end in the
-        // cycle: onto pass -1. Dropped, it stayed "being driven" with no path, on pass 0.
+        // A turn being driven is not planned again (as for a changed obstacle). Here the tractor
+        // is 6 m past the path's end, on the way it ends in, so the turn is driven to its end in
+        // the cycle: onto pass -1. Dropped, it stayed "being driven" with no path, on pass 0.
+        // (Far from a path anywhere else the turn is lost: PlannedTurnLostTests.)
         var turn = PlannedOnTrackA();
+        turn.TurnPath = new List<Vec3> { new(3, -20, 0), new(0, -10, 0), new(0, -6, 0) };
         turn.IsTriggered = turn.IsExecuting = true;
         ConfigurationStore.Instance.Tool.Offset = 1.5;
         _gpsService.UpdateGpsData(ValidFix());
@@ -251,6 +253,7 @@ public class YouTurnTrackSwitchTests
         {
             Assert.That(turn.IsExecuting, Is.False, "the turn ended by being driven");
             Assert.That(Last.Guidance!.HowManyPathsAway, Is.EqualTo(-1), "onto the pass it was made for");
+            Assert.That(_pipeline.IsAutoSteerEngaged, Is.True, "past the end of its turn, not off it");
         });
     }
 
