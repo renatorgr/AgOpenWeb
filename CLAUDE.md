@@ -2562,7 +2562,10 @@ does (`AppBuild.ForReport`: `App Version: 26.8.1`, `Build Info: 26.8.1+<commit>`
 short one on the desktop, with `-dirty` for a build with local changes, which the report service turns away as not a published
 build; the whole one on Android and iOS). With no head loaded (a test, a harness rig) the version is `unknown` and the build
 the library's, whose commit is still the build's. An entry assembly that is no head (a test runner) is not the app (About
-too). Official develop the same. Tests: `BugReportAppVersionTests`, `AppBuildTests`.
+too). A head is told by the start of its full name, never by `GetName()`, which made a new name for each loaded
+assembly: About's version goes in the App Info frame, sent again with every new log line, and some 45 KB a look put a
+broadcast at a U-turn past the host loop's budget (`HostLoopBudgetTests`). Official develop the same. Tests:
+`BugReportAppVersionTests`, `AppBuildTests` (`Looking_for_the_head_allocates_next_to_nothing`).
 
 **The Android app is an app of its own** (17 Dec 2026): `ApplicationId` `com.agopenweb.android.fork` and `ApplicationTitle`
 `AgOpenWeb (fork)`, in a `PropertyGroup` of their own after the official one in `AgOpenWeb.Android.csproj` (MSBuild takes
