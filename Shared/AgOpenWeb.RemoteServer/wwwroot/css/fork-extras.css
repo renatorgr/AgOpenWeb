@@ -342,8 +342,10 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 .xb-step.on { visibility: visible; }
 .xb-title { color: var(--text); font: 700 20px system-ui, sans-serif; text-align: center; margin-bottom: 8px; }
 .xb-msg { color: var(--text-2); font: 500 15px/1.4 system-ui, sans-serif; text-align: center; margin-bottom: auto; }
+/* A press on a button is never a drag of the box: a finger or a pen that moves a little while pressed still presses it
+   (js/exit-box.js answers on the release; with panning allowed the browser cancelled such a press). */
 .xb-btn { flex: none; min-height: 64px; margin-top: 14px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; touch-action: none;
   background: rgba(var(--ov), 0.10); color: var(--text); font: 500 13px system-ui, sans-serif; }
 .xb-btn b { font: 700 17px system-ui, sans-serif; }
 .xb-btn span { color: var(--text-2); }

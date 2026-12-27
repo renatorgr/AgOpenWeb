@@ -10,9 +10,20 @@
 // A button is only pressed by a press and a release on it, the press at least XB_DEAD_MS after what is shown changed: a
 // second tap of the finger that got here, or one meant for what was under the box, does nothing. Escape is Cancel; every
 // other key is kept from the page behind it.
+//
+// The press is the pointer's own, finger, pen or mouse, answered on its release, not on the click the browser may make
+// of it. On the Panasonic FZ-G1 (27 Dec 2026, fork issue #805) none of the three buttons did anything: in Chrome a
+// finger or a pen that moves a few millimetres while pressed is taken for dragging the box (pointercancel, and no click
+// at all), and a press that was not the "primary" pointer was refused, which in Chromium on Windows is every pen press
+// once a pen pointer was kept from an earlier one (a pen's release is sent as hovering), and a finger with a hand
+// resting on the screen. So the buttons take no gesture of the browser's (touch-action: none, css/fork-extras.css), a
+// long press opens no menu, the first pointer down on a button decides whatever else touches the screen, and a click
+// on the button still answers when its release was never seen. Each press not taken says why in AgOpenWeb's log ("[Browser] … page: exit box: …"), and so
+// does each answer sent.
 const appWindow = window.external && typeof window.external.sendMessage === 'function'
   && typeof window.external.receiveMessage === 'function' ? window.external : null;
 const XB_DEAD_MS = 700;
+const XB_HELD_MS = 3000; // held longer, a press is a hand resting there or a release the system lost: another pointer may press
 
 if (appWindow) {
   const box = document.getElementById('exitbox');
@@ -21,7 +32,9 @@ if (appWindow) {
   const steps = [...box.querySelectorAll('.xb-step')];
   let step = null;     // the step shown, null while the box is not
   let since = 0;       // when it came up
-  let pressed = null;  // the button the finger is on
+  let pressed = null;  // the button the finger, pen or mouse is on
+  let pressedBy = null; // and that pointer
+  let pressedAt = 0;
   let toSay = false;   // shown, and the window not told yet
 
   function show(name) {
@@ -37,6 +50,7 @@ if (appWindow) {
   function release() {
     if (pressed) pressed.classList.remove('down');
     pressed = null;
+    pressedBy = null;
   }
 
   // Only what is in sight counts as shown: with the window behind the taskbar, the count stands still.
@@ -73,22 +87,54 @@ if (appWindow) {
     } else if (arg === 'gone') { toSay = false; show(null); }
   });
 
+  // A line in AgOpenWeb's log, through the page's own link to the host. Never more than one for a press.
+  const logLine = what => {
+    try { transport.send('diag.page|exit box: ' + what); } catch { /* no link: nothing to tell */ }
+  };
+  const nameOf = btn => (btn.querySelector('b') || btn).textContent.trim();
+  const by = e => ' (' + (e.pointerType || 'pointer') + (e.isPrimary === false ? ', not primary' : '') + ')';
+
+  const answer = (btn, how) => {
+    release();
+    logLine(nameOf(btn) + ' pressed' + how);
+    appWindow.sendMessage(btn.dataset.send);
+  };
+
   box.addEventListener('pointerdown', e => {
     e.stopPropagation();
+    // Another finger, the palm or the pen while one is held: the first one decides.
+    if (pressed && e.pointerId !== pressedBy && performance.now() - pressedAt < XB_HELD_MS) return;
     release();
-    if (!e.isPrimary || e.button !== 0 || performance.now() - since < XB_DEAD_MS) return;
-    pressed = e.target.closest('.xb-btn');
-    if (pressed) pressed.classList.add('down');
+    const btn = e.target.closest('.xb-btn');
+    if (!btn) return;
+    if (e.button > 0) { logLine(nameOf(btn) + ': not the main button' + by(e)); return; }
+    if (performance.now() - since < XB_DEAD_MS) { logLine(nameOf(btn) + ': pressed too soon after the box changed' + by(e)); return; }
+    pressed = btn;
+    pressedBy = e.pointerId;
+    pressedAt = performance.now();
+    pressed.classList.add('down');
   });
-  box.addEventListener('pointercancel', release);
-  // A click comes to the button only when the release was on it too.
+  // Where the pointer is let go, looked at there: a finger's release is sent to where it went down, wherever it is now.
+  window.addEventListener('pointerup', e => {
+    if (!pressed || e.pointerId !== pressedBy) return;
+    const btn = pressed;
+    const at = document.elementFromPoint(e.clientX, e.clientY);
+    if (at && at.closest('.xb-btn') === btn) { answer(btn, by(e)); return; }
+    release();
+    logLine(nameOf(btn) + ': let go off the button' + by(e));
+  }, true);
+  window.addEventListener('pointercancel', e => {
+    if (!pressed || e.pointerId !== pressedBy) return;
+    logLine(nameOf(pressed) + ': the system took the press' + by(e));
+    release();
+  }, true);
+  // The release never seen (a pen whose lift the system kept): the click on the same button answers.
   box.addEventListener('click', e => {
     e.stopPropagation();
     const btn = e.target.closest('.xb-btn');
-    const ok = btn && btn === pressed;
-    release();
-    if (ok) appWindow.sendMessage(btn.dataset.send);
+    if (btn && btn === pressed) answer(btn, ' (click)');
   });
+  box.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
   window.addEventListener('keydown', e => {
     if (!step) return;
     e.preventDefault();

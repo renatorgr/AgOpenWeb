@@ -63,22 +63,111 @@ public class ExitBoxPageTests
             say('exit|ask'); sent.length = 0;
             wait(699); tap('exit|canoff');                  log('meant for what was under the box');
             wait(1);
-            down('exit|cancel'); wait(50); click('exit|close');    log('pressed on one, let go on another');
+            down('exit|cancel'); wait(50); up('exit|close'); click('exit|close'); log('pressed on one, let go on another');
+            down('exit|cancel'); up(null);                  log('let go off every button');
             click('exit|close');                            log('no press on it');
-            down('exit|close'); cancelled(); click('exit|close');  log('the system took the touch');
-            down('exit|close', { isPrimary: false }); click('exit|close'); log('a second finger');
-            down('exit|close', { button: 2 }); click('exit|close');        log('the right button');
+            down('exit|close'); cancelled(); up('exit|close'); click('exit|close'); log('the system took the touch');
+            down('exit|close', { button: 2 }); up('exit|close'); click('exit|close'); log('the right button');
+            down('exit|close', { pointerType: 'pen', button: 5 }); up('exit|close'); log("the pen's eraser");
             tap('exit|canoff');                             log('a tap');
             say('exit|confirm');
             wait(300); tap('exit|off');                     log('the double tap, on the next box');
-            down('exit|off'); wait(700); click('exit|off'); log('held since before');
+            down('exit|off'); wait(700); up('exit|off'); click('exit|off'); log('held since before');
             tap('exit|off');                                log('a tap on it');
             """), Is.EqualTo(new[]
         {
-            "meant for what was under the box ask []", "pressed on one, let go on another ask []", "no press on it ask []",
-            "the system took the touch ask []", "a second finger ask []", "the right button ask []", "a tap ask [exit|canoff]",
+            "meant for what was under the box ask []", "pressed on one, let go on another ask []",
+            "let go off every button ask []", "no press on it ask []",
+            "the system took the touch ask []", "the right button ask []", "the pen's eraser ask []", "a tap ask [exit|canoff]",
             "the double tap, on the next box sure []", "held since before sure []", "a tap on it sure [exit|off]",
         }));
+    }
+
+    // Panasonic FZ-G1, 27 Dec 2026 (fork issue #805): none of the three buttons did anything. A press that moved a few
+    // millimetres made no click (the browser took it for a drag), and a press not "primary" was refused: in Chromium on
+    // Windows a pen pointer kept from an earlier press makes every later pen press not primary.
+    [Test]
+    public void A_press_is_answered_on_its_release_by_finger_pen_or_mouse_with_or_without_a_click()
+    {
+        Assert.That(Run("""
+            const again = () => { say('exit|ask'); sent.length = 0; };
+            again(); wait(700);
+            down('exit|cancel'); up('exit|cancel');                         log('a finger whose press made no click');
+            again();
+            down('exit|cancel', { pointerType: 'pen', isPrimary: false }); up('exit|cancel', { pointerType: 'pen' });
+            log('a pen press that is not primary');
+            again();
+            down('exit|cancel', { pointerType: 'pen' }); wait(1500); up('exit|cancel', { pointerType: 'pen' });
+            log('a pen held a while');
+            again();
+            down('exit|cancel', { isPrimary: false, pointerId: 7 }); up('exit|cancel', { pointerId: 7 });
+            log('a finger with a hand resting on the screen');
+            again();
+            down('exit|cancel', { pointerType: 'mouse' }); click('exit|cancel'); log('a click, its release never seen');
+            again();
+            tap('exit|cancel'); click('exit|cancel');                       log('a tap and its click: one answer');
+            """), Is.EqualTo(new[]
+        {
+            "a finger whose press made no click ask [exit|cancel]", "a pen press that is not primary ask [exit|cancel]",
+            "a pen held a while ask [exit|cancel]", "a finger with a hand resting on the screen ask [exit|cancel]",
+            "a click, its release never seen ask [exit|cancel]", "a tap and its click: one answer ask [exit|cancel]",
+        }));
+    }
+
+    [Test]
+    public void The_first_pointer_on_a_button_decides_until_it_has_been_held_3_s()
+    {
+        Assert.That(Run("""
+            say('exit|ask'); sent.length = 0;
+            wait(700);
+            down('exit|close');
+            down('exit|cancel', { pointerId: 2 }); up('exit|cancel', { pointerId: 2 }); log('a second finger on Cancel');
+            up('exit|close');                                                 log('the first one let go on Exit');
+            say('exit|gone'); say('exit|ask'); sent.length = 0; wait(700);
+            down('exit|close'); wait(3000);
+            down('exit|cancel', { pointerId: 2 }); up('exit|cancel', { pointerId: 2 }); log('Exit held 3 s, its release lost');
+            """), Is.EqualTo(new[]
+        {
+            "a second finger on Cancel ask []", "the first one let go on Exit ask [exit|close]",
+            "Exit held 3 s, its release lost ask [exit|cancel]",
+        }));
+    }
+
+    [Test]
+    public void Each_answer_and_each_press_not_taken_says_so_in_the_log()
+    {
+        Assert.That(Run("""
+            say('exit|ask'); notes.length = 0;
+            tap('exit|close'); logged();
+            wait(700);
+            down('exit|close', { pointerType: 'pen' }); up(null, { pointerType: 'pen' }); logged();
+            down('exit|close', { pointerType: 'mouse', button: 2 }); logged();
+            down('exit|canoff'); cancelled(); logged();
+            down('exit|close', { pointerType: 'pen', isPrimary: false }); up('exit|close', { pointerType: 'pen' }); logged();
+            """), Is.EqualTo(new[]
+        {
+            "diag.page|exit box: Exit: pressed too soon after the box changed (touch)",
+            "diag.page|exit box: Exit: let go off the button (pen)",
+            "diag.page|exit box: Exit: not the main button (mouse)",
+            "diag.page|exit box: Switch Off the Computer: the system took the press (touch)",
+            "diag.page|exit box: Exit pressed (pen)",
+        }), "the release's own pointer is named: a pen's release does not say whether its press was primary");
+    }
+
+    [Test]
+    public void The_buttons_take_no_drag_and_a_long_press_opens_no_menu()
+    {
+        var css = File.ReadAllText(Path.Combine(WwwRoot(), "css", "fork-extras.css"));
+        var rule = Regex.Match(css, @"\n\.xb-btn \{[^}]*\}").Value;
+        Assert.Multiple(() =>
+        {
+            Assert.That(rule, Does.Contain("touch-action: none"), "a press that moves a little is not taken for a drag");
+            Assert.That(Run("""
+                let kept = false;
+                el.exitbox.fire('contextmenu', { preventDefault() { kept = true; } });
+                text(kept ? 'no menu' : 'menu');
+                """), Is.EqualTo(new[] { "no menu" }));
+        });
     }
 
     [Test]
@@ -216,9 +305,14 @@ public class ExitBoxPageTests
               addEventListener(type, f) { (this.on[type] = this.on[type] || []).push(f); }
               fire(type, e = {}) { for (const f of this.on[type] || []) f({ type, stopPropagation() {}, ...e }); }
               closest() { return this.dataset.send ? this : null; }
+              querySelector() { return { textContent: names[this.dataset.send] || '' }; }
               querySelectorAll() { return steps; }
             }
-            const el = {}, steps = [], buttons = {}, listeners = [], sent = [], lines = [], sounds = [];
+            const el = {}, steps = [], buttons = {}, listeners = [], sent = [], lines = [], sounds = [], notes = [];
+            const names = { 'exit|close': 'Exit', 'exit|canoff': 'Switch Off the Computer', 'exit|cancel': 'Cancel',
+              'exit|back': 'Back', 'exit|off': 'Switch Off', 'exit|keep': 'Keep It On' };
+            const transport = { send: m => { notes.push(m); } };
+            let under = null; // what is under the pointer where it is let go
             for (const id of ['exitbox', 'xb-off', 'xb-left', 'xb-saving', 'as-power', 'as-power-btn']) el[id] = new El();
             el.exitbox.hidden = el['as-power'].hidden = true;
             el['xb-off'].textContent = 'AgOpenWeb saves and closes first';
@@ -228,7 +322,7 @@ public class ExitBoxPageTests
             }
             const page = new El(), win = new El();
             const document = { getElementById: id => el[id], visibilityState: 'visible', activeElement: null,
-              addEventListener: (t, f) => page.addEventListener(t, f) };
+              addEventListener: (t, f) => page.addEventListener(t, f), elementFromPoint: () => under };
             const window = { addEventListener: (t, f) => win.addEventListener(t, f),
               external: {{(browser ? "{ AddSearchProvider() {} }" : "{ receiveMessage: f => { listeners.push(f); }, sendMessage: m => { sent.push(m); } }")}} };
             let now = 5000;
@@ -238,10 +332,13 @@ public class ExitBoxPageTests
 
             const say = m => { for (const f of listeners) f(m); };
             const wait = ms => { now += ms; };
-            const down = (b, e = {}) => el.exitbox.fire('pointerdown', { target: buttons[b], isPrimary: true, button: 0, ...e });
+            const down = (b, e = {}) => el.exitbox.fire('pointerdown',
+              { target: buttons[b], isPrimary: true, button: 0, pointerId: 1, pointerType: 'touch', ...e });
+            // Let go over b (null: over the box's card, off every button); the release goes to the window.
+            const up = (b, e = {}) => { under = b ? buttons[b] : null; win.fire('pointerup', { pointerId: 1, pointerType: 'touch', ...e }); };
             const click = b => el.exitbox.fire('click', { target: buttons[b] });
-            const tap = b => { down(b); click(b); };
-            const cancelled = () => el.exitbox.fire('pointercancel');
+            const tap = b => { down(b); up(b); click(b); };
+            const cancelled = (e = {}) => win.fire('pointercancel', { pointerId: 1, pointerType: 'touch', ...e });
             const visible = on => { document.visibilityState = on ? 'visible' : 'hidden'; page.fire('visibilitychange'); };
             const key = (k, e = {}) => {
               let kept = false;
@@ -254,6 +351,7 @@ public class ExitBoxPageTests
               lines.push((words ? words + ' ' : '') + state);
               sent.length = 0;
             };
+            const logged = () => { lines.push(...notes.splice(0)); };
             const text = words => { lines.push(words); };
 
             """ + File.ReadAllText(Path.Combine(WwwRoot(), "js", "exit-box.js")) + "\nconst atLoad = sent.splice(0).join();\n" + body

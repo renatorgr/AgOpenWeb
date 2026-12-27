@@ -38,6 +38,10 @@ public interface IExitWindow
 
     /// <summary>Closes the window: <see cref="WindowExit.OnClosing"/> is asked again and lets it go.</summary>
     void Close();
+
+    /// <summary>A line in AgOpenWeb's log: each step of the closing and each answer, taken or not, so a bug report says
+    /// what the box did (on the FZ-G1 its buttons did nothing, and nothing in the log said so).</summary>
+    void Log(string line);
 }
 
 /// <summary>
@@ -71,6 +75,7 @@ public sealed class WindowExit
     private Step _step;
     private bool _shown;
     private int _asked; // which time it asked: a wait of an earlier one does nothing
+    private long _askedAt; // when, for the log
 
     public WindowExit(IExitWindow window) => _window = window;
 
@@ -78,7 +83,13 @@ public sealed class WindowExit
     public bool OnClosing()
     {
         if (_step == Step.Closed) return false;
-        if (_step is Step.Stopping or Step.AskingNatively) return true;
+        if (_step is Step.Stopping or Step.AskingNatively)
+        {
+            _window.Log($"Closing asked again while {Doing(_step)}: nothing more to do");
+            return true;
+        }
+        _window.Log(_step == Step.Open ? "Closing asked (the window's X, Alt+F4 or the taskbar): the box asks"
+            : $"Closing asked again while {Doing(_step)}: the first box asks again");
         // Somebody is there: the count is over, and what they press decides.
         if (_step == Step.Counting) _power.Keep();
         Ask();
@@ -92,8 +103,11 @@ public sealed class WindowExit
         switch (message)
         {
             case "exit|shown":
+                if (!_shown && _step is Step.Asking or Step.AskingNatively)
+                    _window.Log($"The page shows the box, {Stopwatch.GetElapsedTime(_askedAt).TotalSeconds:0.0} s after it was asked"
+                        + (_step == Step.AskingNatively ? ": too late, the system's own box asks" : ""));
                 _shown = true;
-                break;
+                return true;
             case "exit|cancel" when _step is Step.Asking or Step.Confirming:
                 Stay();
                 break;
@@ -115,9 +129,25 @@ public sealed class WindowExit
                 _power.Keep();
                 Stay();
                 break;
+            default:
+                _window.Log($"The page answered {message} while {Doing(_step)}: no box of that answer is up, nothing done");
+                return true;
         }
+        _window.Log($"The page answered {message}: {Doing(_step)}");
         return true;
     }
+
+    // What the window is doing, for the log.
+    private static string Doing(Step step) => step switch
+    {
+        Step.Open => "no box up",
+        Step.Asking => "the first box is up (Exit, Switch Off the Computer, Cancel)",
+        Step.Confirming => "the second box is up (Back, Switch Off)",
+        Step.AskingNatively => "the system's own box asks",
+        Step.Counting => "the power-gone count is up",
+        Step.Stopping => "saving and closing",
+        _ => "closed",
+    };
 
     /// <summary>One look at the power, at 1 Hz while the operator has that switched on (<see cref="PowerGone.Look"/>).</summary>
     public void OnPowerLook(double nowS, bool? onPower)
@@ -127,15 +157,21 @@ public sealed class WindowExit
         {
             case PowerLook.Count:
                 // It takes the place of a box left up: nobody answered it.
-                if (_step != Step.Counting) _window.Raise();
+                if (_step != Step.Counting)
+                {
+                    _window.Log($"The power has been gone {PowerGone.WaitS:0} s: the count of {PowerGone.CountS} s starts");
+                    _window.Raise();
+                }
                 _step = Step.Counting;
                 _shown = false;
                 _window.Send($"exit|power|{_power.Left}");
                 break;
             case PowerLook.Stopped when _step == Step.Counting:
+                _window.Log("The power-gone count stopped (the power back, AutoSteer on, the tractor moving or a gap in the readings)");
                 Stay();
                 break;
             case PowerLook.SwitchOff:
+                _window.Log("The power-gone count ended");
                 Stop(switchOff: true);
                 break;
         }
@@ -145,6 +181,7 @@ public sealed class WindowExit
     {
         _step = Step.Asking;
         _shown = false;
+        _askedAt = Stopwatch.GetTimestamp();
         int asked = ++_asked;
         _window.Raise();
         _window.Send("exit|ask");
@@ -152,8 +189,11 @@ public sealed class WindowExit
         {
             if (_step != Step.Asking || _shown || asked != _asked) return;
             _step = Step.AskingNatively;
+            _window.Log($"The page did not say it showed the box in {PageAnswers.TotalSeconds:0.0} s: the system's own box asks (Yes / No)");
             _window.Send("exit|gone"); // one that comes to later does not show the box too
-            if (_window.AskNatively()) Stop(switchOff: false);
+            bool yes = _window.AskNatively();
+            _window.Log(yes ? "The system's box: Yes" : "The system's box: No, AgOpenWeb stays open");
+            if (yes) Stop(switchOff: false);
             else _step = Step.Open;
         });
     }
@@ -162,6 +202,7 @@ public sealed class WindowExit
     {
         var hold = _window.Hold();
         if (hold == SwitchOffHold.None) return false;
+        _window.Log(hold == SwitchOffHold.AutoSteer ? "Switch off refused: AutoSteer is on" : "Switch off refused: the tractor is moving");
         _step = Step.Asking;
         _window.Send(hold == SwitchOffHold.AutoSteer ? "exit|blocked|autosteer" : "exit|blocked|moving");
         return true;

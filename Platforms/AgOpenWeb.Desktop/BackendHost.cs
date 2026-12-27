@@ -13,6 +13,7 @@ using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace AgOpenWeb.Desktop;
 
@@ -46,6 +47,17 @@ internal sealed class BackendHost
     public bool WorkSaved { get; private set; }
 
     private Func<SwitchOffHold>? _switchOffHold;
+    private ILogger? _exitLog;
+
+    /// <summary>A line in AgOpenWeb's log from the window's closing (fork only, <c>LauncherExit</c>), under "Exit"; false
+    /// before the backend is up and once it has stopped, when there is no log to write it in.</summary>
+    public bool LogExit(string line)
+    {
+        var log = _exitLog;
+        if (log == null) return false;
+        try { log.LogInformation("{Line}", line); return true; }
+        catch (Exception) { return false; } // the log closing as the host stops: never a fault of the closing
+    }
 
     /// <summary>What holds back switching the computer off now (fork only): AutoSteer on, or the tractor moving. Read on
     /// the launcher window's thread, from the pipeline's own answer and the state's last values.</summary>
@@ -144,6 +156,7 @@ internal sealed class BackendHost
         var state = sp.GetRequiredService<ApplicationState>();
         _switchOffHold = () => SwitchOffComputer.HoldFor(
             pipeline.IsAutoSteerEngaged, state.Connections.IsGpsDataOk, state.Vehicle.Speed);
+        _exitLog = sp.GetService<ILoggerFactory>()?.CreateLogger("Exit");
         IsRunning = true;
     }
 
@@ -159,6 +172,7 @@ internal sealed class BackendHost
         if (_host is { } host)
         {
             try { await host.StopAsync(); } catch { /* a stop fault must not wedge the caller */ }
+            _exitLog = null; // the log goes with the host
             host.Dispose();
         }
         _hostLoop?.Dispose();

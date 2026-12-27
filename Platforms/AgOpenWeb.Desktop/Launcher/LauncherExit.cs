@@ -136,9 +136,9 @@ internal sealed class LauncherExit : IExitWindow
             var stop = _backend.StopAsync();
             stopped = await Task.WhenAny(stop, Task.Delay(most)) == stop;
             if (stopped) await stop;
-            else Console.WriteLine($"[launcher] backend still stopping after {most.TotalSeconds} s; closing anyway");
+            else Log($"The backend is still stopping after {most.TotalSeconds} s: closing anyway");
         }
-        catch (Exception ex) { Console.WriteLine($"[launcher] backend stop failed: {ex.Message}"); }
+        catch (Exception ex) { Log($"The backend's stop failed: {ex.Message}"); }
         bool saved = stopped && _backend.WorkSaved;
         OnWindow(() => done(stopped, saved));
     });
@@ -149,4 +149,10 @@ internal sealed class LauncherExit : IExitWindow
         _window.ShowMessage("The computer is still on", why, PhotinoDialogButtons.Ok, PhotinoDialogIcon.Warning);
 
     public void Close() => _window.Close();
+
+    // In AgOpenWeb's log while the backend runs; the console only once it has stopped (a box of the system's then).
+    public void Log(string line)
+    {
+        if (!_backend.LogExit(line)) Console.WriteLine($"[launcher] {line}");
+    }
 }
