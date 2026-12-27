@@ -325,6 +325,7 @@ public class CodePathContinuityTests
         "handtest.json", // marks a field folder as a hand test's copy, made by the app, so a field of the operator's is never written (fork only, Docs/HAND_TESTS.md)
         "handtest-building.json", // marks a hand test's copy while it is built, so a folder of the operator's of that name is never deleted (fork only, Sourcery on #405)
         "putback.json", // the profiles to put back while a hand test that loaded others runs, kept for an app stopped during it (fork only, Sourcery on #406)
+        "work-trail.bin", // where the implement went while it worked, beside its job.json, for the work's pattern on the map (WorkTrail; fork only, Docs/FIELD_FILE_FORMATS.md)
         "report.txt", // a job's report as text beside its job.json, saved by the operator (JobReportService; fork only)
         "SprayTank.json", // what each sprayer's tank holds since it was filled, in the data folder (SprayTankService; fork only)
         "treatment.txt", // a job's plant-protection treatment record as text beside its job.json (TreatmentRecordService; fork only); the season's tables are Treatments/treatments_<year>.csv in the data folder

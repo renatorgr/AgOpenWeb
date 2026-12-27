@@ -27,10 +27,12 @@ namespace AgOpenWeb.Services.Coverage;
 public partial class CoverageMapService : ICoverageMapService
 {
     private readonly ConfigurationStore _configStore;
+    private readonly WorkTrail? _workTrail; // where the implement went over the painted area (fork only)
 
-    public CoverageMapService(ConfigurationStore configStore)
+    public CoverageMapService(ConfigurationStore configStore, WorkTrail? workTrail = null)
     {
         _configStore = configStore;
+        _workTrail = workTrail;
     }
 
     // ========== DETECTION LAYER ==========
@@ -253,6 +255,7 @@ public partial class CoverageMapService : ICoverageMapService
         _edgeRuns.Clear();
         _edgeGateLast.Clear();
         _edgeVertexCount = 0;
+        _workTrail?.Clear(); // the painted area it was laid over is gone, or another one takes its place (fork only)
     }
 
     public void StartMapping(int zoneIndex, Vec2 leftEdge, Vec2 rightEdge, CoverageColor? color = null)
@@ -1992,6 +1995,7 @@ public partial class CoverageMapService : ICoverageMapService
             var store = new CoverageTileStore(dir);
             if (store.IsNewerFormat)
                 return; // a newer build's coverage: this build would replace its manifest and tiles
+            SaveWorkTrail(dir); // fork only: also when the pass went over ground painted before
             TileSave save;
             lock (_coverageLock)
             {
@@ -2230,6 +2234,7 @@ public partial class CoverageMapService : ICoverageMapService
             }
         }
 
+        var workTrail = _workTrail != null ? WorkTrailFile.Read(dir) : null; // fork only
         lock (_coverageLock)
         {
             // Every load path ends here: a snapshot walk that overlapped the reload (the
@@ -2239,6 +2244,7 @@ public partial class CoverageMapService : ICoverageMapService
             // The ribbons were laid over the coverage the load replaced: the perimeter walk lets
             // go of a vertex once worked ground is outside it, which holds only while coverage grows.
             ClearEdges();
+            LoadWorkTrail(dir, workTrail); // fork only
             // Without display tiles (lost, or never written) draw the worked area from detection.
             if (hasDetectionBits && !hasSectionDisplay)
             {

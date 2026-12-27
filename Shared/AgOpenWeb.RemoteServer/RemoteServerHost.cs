@@ -279,6 +279,14 @@ public sealed class RemoteServerHost
     }
     private Func<(long Version, string Json)?>? _daySendProvider;
 
+    /// <summary>Where the implement went over the painted area, for the work's pattern on the map (fork only).</summary>
+    public AgOpenWeb.Services.Coverage.WorkTrail? WorkTrail
+    {
+        get => _broadcaster?.WorkTrail;
+        set { _workTrail = value; if (_broadcaster is not null) _broadcaster.WorkTrail = value; }
+    }
+    private AgOpenWeb.Services.Coverage.WorkTrail? _workTrail;
+
     /// <summary>Host-supplied persisted web-camera view (pitch radians, zoom px/m).
     /// Read once per connection and sent in the seed so the client restores its last
     /// tilt+zoom (issue #35). Set after <see cref="StartAsync"/>.</summary>
@@ -554,6 +562,7 @@ public sealed class RemoteServerHost
         _broadcaster.RestorePointsProvider = _restorePointsProvider;
         _broadcaster.SprayTankProvider = _sprayTankProvider;
         _broadcaster.DaySendProvider = _daySendProvider;
+        _broadcaster.WorkTrail = _workTrail;
         _broadcaster.ViewPrefsProvider = _viewPrefsProvider;
         _broadcaster.Projector.HeadlandSegsProvider = _headlandSegsProvider;
         _broadcaster.Projector.HeadlandCanUndoProvider = _headlandCanUndoProvider;

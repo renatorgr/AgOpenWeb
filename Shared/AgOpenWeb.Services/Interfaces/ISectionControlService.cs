@@ -67,6 +67,12 @@ public interface ISectionControlService
     double WorkSideShift { get; set; }
 
     /// <summary>
+    /// The pass is being driven from B to A (fork only): set each GPS cycle by the pipeline, false with no line. For the
+    /// drawing of the work's pattern only (<see cref="Coverage.WorkTrail"/>: a roller's light and dark stripes).
+    /// </summary>
+    bool DrivenBtoA { get; set; }
+
+    /// <summary>
     /// True while the machine module that works the valves has stopped answering (set by the
     /// module check). The sections keep their state and their bits still go out, so the
     /// valves work again as soon as the module hears them, but nothing is painted: the module

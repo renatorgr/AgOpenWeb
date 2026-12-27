@@ -2786,6 +2786,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             _uTurnStep.IsExecuting, nextUTurnDirectionOverride ?? _uTurnStep.Working.IsTurnLeft,
             config.ActualToolWidth, data.IsValid && Math.Abs(pos.Speed) > HardFenceGuard.MovingSpeed, committedLocalPlane);
         _sectionControlService.WorkSideShift = ImplementWorkSide.Shift(config, workLeft);
+        _sectionControlService.DrivenBtoA = hasTrack && !labelSameWay; // the way a roller's stripe lies (drawing only)
 
         // ── Step 12: the sections, the headland and the lift, the machine state ──
         // SectionControlService.Update is now driven by the host control

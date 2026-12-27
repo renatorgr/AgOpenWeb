@@ -108,6 +108,7 @@ public static partial class RemoteServerWiring
                     // The day's work sent to the hand tests' shared folder (fork only): its commands and frame.
                     var daySend = services.GetService<AgOpenWeb.Services.DaySend.DaySendService>();
                     WireDaySend(server, daySend);
+                    server.WorkTrail = services.GetService<AgOpenWeb.Services.Coverage.WorkTrail>(); // the work's pattern (fork only)
                     // The Fork Extras page's switches (fork only): their own service, not the view model.
                     var forkExtras = services.GetService<AgOpenWeb.Services.Extras.ForkExtrasService>();
                     // The installer lock (fork only): its commands, its gate (below) and its state in the Status frame.

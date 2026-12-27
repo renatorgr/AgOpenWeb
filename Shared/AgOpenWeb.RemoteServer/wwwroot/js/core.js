@@ -422,6 +422,7 @@ const transport = RemoteTransport.create({
         if (cov.covPaint) cov.covPaint.delete();
       }
       cov = null; covCells = 0; coverageEdges = null;
+      WorkTrails.clear(); // fork only
       return;
     }
     // Grid GROWTH at the same cell size (host bounds-expansion, reset=false): the added ground is
@@ -460,6 +461,7 @@ const transport = RemoteTransport.create({
     cov.pending.push({ cells: msg.runs, stride: 4, t: performance.now() });
   },
   onCoverageEdge(polylines) { coverageEdges = polylines; }, // crisp worked-area perimeter (~2 Hz)
+  onWorkTrail(msg) { WorkTrails.onFrame(msg); }, // where the implement went over it (fork only, js/work-trail.js)
   onStatusBar(s) { statusBar = s; renderSprayerBar(); syncUnits(); if (typeof applySimBarVisible === 'function') applySimBarVisible(); syncUnsavedCov(); syncDualHeadingWarning(s); syncGpsLost(s);
     if (typeof InstallerLockPage !== 'undefined') InstallerLockPage.onStatus(); // the installer lock (fork only, js/installer-lock.js)
     if (typeof RestorePointsPage !== 'undefined') RestorePointsPage.onStatus(); }, // what the lock lets the restore page do (fork only)

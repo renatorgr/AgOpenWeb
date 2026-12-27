@@ -1818,7 +1818,7 @@ meet without a seam (a triple mower's three swaths one behind each of its mowers
 Renato, 20 Dec 2026: they are gathered later by another implement). `drawCoverageWorkSk` (`js/map-layers.js`) draws the coverage image through an SkSL RuntimeEffect
 with two children, the coverage (its alpha; its colour for the pattern) and the tile (Repeat, mipmapped: zoomed out the
 field fades to the work's mean colour), laid along the passes of the line in use (`scene.toolPass`; on a curve from its
-first point to its furthest, so the pattern keeps one direction), its edge on a pass edge. The crisp edge along
+first point to its furthest, so the pattern keeps one direction: a job from before the texture followed the implement, below), its edge on a pass edge. The crisp edge along
 each side of a pass (`drawCoverageEdgeSk`, 0.6 m) carries the same tile, taken to the screen by the ground's projection
 (perspM's x, y and w rows): in a plain colour it hid the texture on more than half of a 2 m pass. Tilted, the band is
 0.6 m on the ground everywhere, each side laid on the ground and then projected. The stroke it was before had 0.6 m
@@ -1829,6 +1829,30 @@ on SwiftShader the texture cost a fifth of the frame rate with the painted area 
 Tapada da Casa, the whole field the same), on a GPU it is two lookups a pixel. The texture is the tool's now, for the
 whole job (a job is one work). Asked by the tester (25 Nov 2026) after the ploughs' pictures. Tests:
 `ToolPictureProfileTests`, `ImplementPictureListTests` (every work a texture, every texture a work).
+**The texture follows the implement** (fork only; an installer, 27 Dec 2026: on a curve and in a U-turn a rake's or a mower's
+swaths ran on straight, across the way it had gone): one tile laid along one direction over the whole field is right on an AB
+line only. The host keeps where the implement went while it painted: `WorkTrail` (`Services/Coverage`, a singleton with its
+own lock, registered in `BackendServices`; the optional last parameter of `SectionControlService`, which steps it on the
+control tick with the sections that are painting, `StepWorkTrail`, and of `CoverageMapService`, which clears, loads and saves
+it with the painted area). A **run** is a group of painting sections side by side (left and right of the middle of all the
+sections, m) and the places it went by: easting, northing, heading and the way driven, a point every 5 m straight on, or
+every 2° turned (over 0.3 m at least), so the outer end of a 9 m implement in an 8 m turn is within 5 cm of where it went; its
+kind says driven B to A (the roller's shades) and working to the left (a plough turned over). Sections off, a jump over 5 m, a
+place that is no number end it; 500 000 points at most. In the job's folder it is `work-trail.bin` (`WorkTrailFile`,
+Docs/FIELD_FILE_FORMATS.md; damaged or missing is no trail). Ground erased by hand takes its pieces out (whole pieces;
+the erase undone brings the painted ground back, not them). The WorkTrail frame (107, `WireCodec.EncodeWorkTrail`; all of it
+to a screen that connects or when it starts over, then the points added, and where the implement is now, at 10 Hz) goes to
+`js/work-trail.js` (`WorkTrails`), which keeps the strips as meshes of 256 rows, made once, each with the tile laid along
+its way (the way driven is the tile's place along, so the pattern runs on through a bend), and draws the ones on the screen
+after the crisp edge (`drawWorkTrailSk`), at the map's RENDER_DELAY as the painted cells. Under them the painted area is one
+colour, cut sharp as ever: the tile's mean (or the coverage's own, for the colour with the pattern), the edge band too, so
+ground with no strip (painted by hand, painted before the trail was kept) reads as the same work. A job with no trail at all
+keeps the straight tile (`drawCoverageWorkSk`). A pass under 8 device pixels wide draws no strips, only that colour
+(`LEAST_PASS_PX`). Drawing only: coverage, sections and guidance read none of it. Measured in the cloud's SwiftShader (19 ha
+painted, 1280 × 800; a tablet's GPU is far quicker, `?fpstest` tells): 63 to 66 ms a frame against 24 to 44 with the straight
+tile, 1 to 4 ms of it the page's own. Tests: `WorkTrailTests` (Services: the points, the sections, saved, erased),
+`WorkTrailPageTests` (RemoteServer: the frame, `transport.js` and the strips in node), `PaintedAreaEdgeTests`
+(`With_the_way_the_implement_went_...`).
 **A sharp edge on the painted area** (`drawCoverageSharpSk` and the cut in `COV_WORK_SKSL`, `js/map-layers.js`; official since #1087 in a shader of its own, `COV_SHARP_SKSL`, the fork's cut kept in `COV_WORK_SKSL` at the sync of 15 Dec 2026, with official's fallback below): each
 cell of the coverage image holds the share of it painted as its alpha (`GetDisplayCellAlpha255`: an edge cell under 1, one
 75 % painted whole), and drawn with bilinear sampling the painted area faded out over one to two cells along every edge. The
