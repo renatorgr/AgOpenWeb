@@ -430,8 +430,10 @@ public record StatusDto(
     BaseDistanceDto? BaseDistance = null,
     // The painted area fixed by hand (fork only): the change that can be taken back; ends the frame's tail.
     CoverageHandEditDto? HandEdit = null,
-    // The simulated tractor steered by the real wheels (fork only, RealWheelsService): the sim bar's Wheel. The tail's last.
-    bool SimRealWheels = false);
+    // The simulated tractor steered by the real wheels (fork only, RealWheelsService): the sim bar's Wheel.
+    bool SimRealWheels = false,
+    // The battery of the device AgOpenWeb runs on (fork only, IBatteryService): the status bar's sign. The tail's last.
+    AgOpenWeb.Models.BatteryStatus Battery = default);
 
 /// <summary>The installer lock (fork only; File › Installer Lock, <c>InstallerLockService</c>): the Status frame's tail,
 /// last.</summary>

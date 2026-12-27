@@ -383,7 +383,8 @@ work time since the app was opened (f64, f64: *The field card's Session row*, be
 control loop's delivered rate (f32, f32, f32, u8: official #1074's fields, the dev line's TICK; official writes them right
 after `DataQuality`), then the installer lock (u8, u32, f32, f32: *The installer lock*, below), then the
 way to the base (f32, u8 virtual, u8 by radio: *RTCM forwarding*, below), then the painted area's change by hand that can be
-taken back (u8, f32: *The painted area fixed by hand*, below), then the simulator steered by the real wheels (u8, below). **The Config frame has a tail too**
+taken back (u8, f32: *The painted area fixed by hand*, below), then the simulator steered by the real wheels (u8, below), then the battery of the device AgOpenWeb runs on (u8, u8:
+*The battery on the status bar*, below). **The Config frame has a tail too**
 (5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
@@ -2754,6 +2755,25 @@ is fetched from its release, checked by SHA-256, and is not in the repo; `Isobus
 its letters' pixels on or off came out beaded), and the AutoSteer page's gauge tab with them; that page's three 72 × 48 tab
 pictures are cropped to their 38 px square (`.as-tabrow .cfg-tab img`, `css/panels.css`), and the Steer Wizard button's
 is 30 px: fitted whole their drawings were some 20 px tall beside the 38 px bar icons. The bar icons still dark on the night theme's buttons (dark greens, reds and blues, Contour off's greys: Section Master, the U-turn button, ISOBUS SC, Headland sections, B++ / B--, ...) are brighter at night only (`filter: brightness(1.45) saturate(1.15)` in `css/base.css`; no halo, which blurs their edges), as are the Track menu's and quick buttons' pictures, Auto Track, AutoSteer on and the nudge arrows; the skip button's grey lines take `brightness(1.8)` (their white halo of the same day is gone); the grey AutoSteer wheel is left as drawn, as grey says it can't be used. Official since #1123, #1124, #1125, #1138 and #1191 but for the fork's own icons, kept at a sync: `ABDrawStraight.png` (`Tools/hires-bar-icons.py`) and the two quick buttons' pictures, brighter at night by `css/fork-extras.css`. Drawing only. Tests: `IconSharpnessTests`, `VehicleDecalTests`, `AutoSteerConfigIconTests`.
+
+## The battery on the status bar
+The battery of the device AgOpenWeb runs on, at the bar's far right beside the full screen button (`#sb-batt`,
+`js/battery-sign.js`, drawn by `renderBatterySign` from `renderStatusBar`; fork only; an installer asked to see on the main
+screen that the tablet is charging, 27 Dec 2026): how full it is and in per cent, green with a bolt while the charger is
+there, all of it red with no bolt while it is not, so a plug shaken loose in the cab shows before the tablet goes off.
+Hidden with no battery. It is the host's battery on every screen, a second tablet's browser too (its title says so). No
+setting. The Status frame's tail ends with it (`StatusDto.Battery`, `SceneProjector.BatteryProvider`, wired in
+`RemoteServerWiring` from each head's `IBatteryService`; u8 per cent, 255 none, u8 the charger there); `transport.js` reads
+it only when the frame has it (`statusBar.battery`, null with none). **Whether the charger is there, not whether the battery
+takes charge**: a battery that is full, or that the system holds at 80 or 85 % to spare it, takes none with the charger in,
+and three heads read it as not charging (red with the plug in). `ChargerReading` (`Services/Battery`, pure) reads what each
+system says: Android `EXTRA_PLUGGED` (`EXTRA_STATUS` only when that is not told), macOS anything but "discharging" or
+'Battery Power', Linux any status but Discharging; Windows `ACLineStatus`, 0 only on the battery. The desktop head looks every 3 s (macOS, where
+each look starts a process, 15 s). On a bar with no room left (UI size 150 %) the age and the rate of the fixes are cut short
+(`.sb-row1` in `css/fork-extras.css`): they ran on over the sign. `.force_battery` in the data folder (`BatteryForceMarker`)
+gives a pretend battery of 65 % on the charger, to look at it on a computer with none. Official develop reads the battery in
+the heads the same way as before this and shows it nowhere. Tests: `BatterySignTests` (RemoteServer: the frame,
+`transport.js`, the sign in node), `ChargerReadingTests`.
 
 ## The installer lock
 File / Application Menu › *Installer Lock* (fork only; Derek, an installer, 19 Dec 2026: "the amount of people that press

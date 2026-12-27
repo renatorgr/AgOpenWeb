@@ -14,7 +14,8 @@ using AgOpenWeb.Services.Interfaces;
 namespace AgOpenWeb.Desktop.Services;
 
 /// <summary>
-/// Desktop battery reader. Polls every 15 s on a background timer.
+/// Desktop battery reader. Polls every 3 s on a background timer, so a charger pulled out or put in shows on the screen
+/// at once; every 15 s on macOS, where each look starts a process.
 ///
 /// <list type="bullet">
 ///   <item>Windows: <c>GetSystemPowerStatus</c> P/Invoke.</item>
@@ -28,7 +29,7 @@ namespace AgOpenWeb.Desktop.Services;
 /// </summary>
 public sealed class DesktopBatteryService : IBatteryService, IDisposable
 {
-    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(OperatingSystem.IsMacOS() ? 15 : 3);
 
     private Timer? _timer;
     private BatteryStatus _current = BatteryStatus.Unavailable;
@@ -47,7 +48,7 @@ public sealed class DesktopBatteryService : IBatteryService, IDisposable
     public void Start()
     {
         if (_timer is not null) return;
-        // Fire immediately, then on a 15 s cadence.
+        // Fire immediately, then at its interval.
         _timer = new Timer(_ => Poll(), null, TimeSpan.Zero, PollInterval);
     }
 
@@ -124,7 +125,7 @@ public sealed class DesktopBatteryService : IBatteryService, IDisposable
         {
             IsAvailable = true,
             Level = s.BatteryLifePercent / 100.0,
-            IsCharging = s.ACLineStatus == 1,
+            IsCharging = s.ACLineStatus != 0, // 0 on the battery, 1 on the charger, 255 not told
         };
     }
 
@@ -153,14 +154,11 @@ public sealed class DesktopBatteryService : IBatteryService, IDisposable
         if (!double.TryParse(pctText, NumberStyles.Float, CultureInfo.InvariantCulture, out var pct))
             return BatteryStatus.Unavailable;
 
-        bool charging = output.Contains("charging", StringComparison.OrdinalIgnoreCase)
-                     && !output.Contains("discharging", StringComparison.OrdinalIgnoreCase);
-
         return new BatteryStatus
         {
             IsAvailable = true,
             Level = Math.Clamp(pct / 100.0, 0.0, 1.0),
-            IsCharging = charging,
+            IsCharging = AgOpenWeb.Services.Battery.ChargerReading.FromPmset(output),
         };
     }
 
@@ -182,19 +180,12 @@ public sealed class DesktopBatteryService : IBatteryService, IDisposable
             if (!int.TryParse(capacityText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var cap))
                 continue;
 
-            bool charging = false;
-            if (File.Exists(statusPath))
-            {
-                var statusText = File.ReadAllText(statusPath).Trim();
-                charging = statusText.Equals("Charging", StringComparison.OrdinalIgnoreCase)
-                        || statusText.Equals("Full", StringComparison.OrdinalIgnoreCase);
-            }
-
             return new BatteryStatus
             {
                 IsAvailable = true,
                 Level = Math.Clamp(cap / 100.0, 0.0, 1.0),
-                IsCharging = charging,
+                IsCharging = AgOpenWeb.Services.Battery.ChargerReading.FromLinuxStatus(
+                    File.Exists(statusPath) ? File.ReadAllText(statusPath) : null),
             };
         }
         return BatteryStatus.Unavailable;
