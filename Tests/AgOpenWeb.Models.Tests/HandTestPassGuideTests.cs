@@ -59,7 +59,7 @@ public class HandTestPassGuideTests
     public void A_late_pass_says_to_keep_it_up_until_its_place()
     {
         var d = new Drive(Pass(late: true)).Go(5, 20, n => At(n, false));
-        Assert.That(d.Line.Text, Is.EqualTo("Keep the drill UP until NOW shows"));
+        Assert.That(d.Line.Text, Is.EqualTo("Keep the drill UP"));
         Assert.That(d.Line.Count!.Value.What, Is.EqualTo("LOWER IN"));
         Assert.That(d.Line.Count!.Value.Metres, Is.EqualTo(20).Within(0.5));
         d.Go(20, 150, n => At(n, n is > 41 and < 122));
@@ -70,24 +70,22 @@ public class HandTestPassGuideTests
     [Test]
     public void The_metres_to_what_is_to_be_done_are_counted_down()
     {
-        // Each run of one countdown: its words, the first and the last metres; it never goes up. Metres always mean wait:
-        // what is to be done at once has none (NaN), as the tester waited for the zero of the leeway shown under "LOWER
-        // now" (26 Dec 2026).
+        // Each run of one countdown: its words, the first and the last metres; it never goes up.
         var runs = new List<(string What, double First, double Last)>();
         var guide = new HandTestPassGuide(Pass(late: true), "the drill");
         for (double n = 5; n < 150; n += Kmh / 3.6 * Dt)
         {
             if (guide.Step(At(n, n is > 41 and < 122), Dt).Count is not { } c) continue;
             if (runs.Count == 0 || runs[^1].What != c.What) runs.Add((c.What, c.Metres, c.Metres));
-            Assert.That(c.Metres, double.IsNaN(runs[^1].Last) ? Is.NaN : Is.LessThanOrEqualTo(runs[^1].Last));
+            Assert.That(c.Metres, Is.LessThanOrEqualTo(runs[^1].Last));
             runs[^1] = runs[^1] with { Last = c.Metres };
         }
         Assert.That(runs.Select(r => (r.What, Math.Round(r.First), Math.Round(r.Last))), Is.EqualTo(new[]
         {
             ("LOWER IN", 35.0, 2.0),    // up to the second before its place, when it is told
-            ("LOWER", double.NaN, double.NaN), // until it is down
+            ("LOWER WITHIN", 8.0, 4.0), // until it is down
             ("LIFT IN", 78.0, 0.0),
-            ("LIFT", double.NaN, double.NaN), // until it is known to be up
+            ("LIFT WITHIN", 18.0, 11.0), // until it is known to be up
         }));
     }
 
@@ -109,19 +107,20 @@ public class HandTestPassGuideTests
     public void The_drill_still_turned_after_the_turn_is_waited_for()
     {
         var d = new Drive(Pass()).Go(2, 8, n => At(n, false, angle: -24));
-        Assert.That(d.Line.Text, Is.EqualTo("Keep the drill UP until NOW shows: it is still turned 24°"));
-        Assert.That(d.Line.Count, Is.Null, "no metres to wait for: it is told when it is straight");
+        Assert.That(d.Line.Text, Is.EqualTo("Wait: the drill is still turned 24°. Lower it when it is straighter"));
+        Assert.That(d.Line.Count!.Value.What, Is.EqualTo("LOWER WITHIN"));
+        Assert.That(d.Line.Count!.Value.Metres, Is.EqualTo(14).Within(0.5));
         // The end of the U-turn: it swings through straight to the other side, growing, and is not told yet.
         d.Go(8, 9, n => At(n, false, angle: 24 - 16 * (n - 8), heading: 12));
         d.Go(9, 11, n => At(n, false, angle: 8 + 5 * (n - 9)));
-        Assert.That(d.Line.Text, Does.StartWith("Keep the drill UP until NOW shows: it is still turned 1"));
+        Assert.That(d.Line.Text, Does.StartWith("Wait: the drill is still turned 1"));
         Assert.That(d.Told, Is.Empty);
         // Coming straighter: told as it is within 15 degrees.
         d.Go(11, 14, n => At(n, false, angle: 19 - 4 * (n - 11)));
         Assert.That(d.Told, Is.EqualTo(new[] { "Lower at 12: Lower the drill now" }));
         // Told: a little more does not take it back.
         d.Go(14, 15, n => At(n, false, angle: 17));
-        Assert.That(d.Line.Text, Does.StartWith("LOWER the drill at once"));
+        Assert.That(d.Line.Text, Does.StartWith("LOWER the drill now"));
         Assert.That(d.Told, Has.Count.EqualTo(1));
         // Not straight by the last place it may go down: told all the same.
         Assert.That(new Drive(Pass()).Go(2, 21, n => At(n, false, angle: 24)).Told, Is.EqualTo(new[] { "Lower at 20: Lower the drill now" }));
@@ -217,7 +216,7 @@ public class HandTestPassGuideTests
         Assert.That(d.Guide.Counts, Is.True, d.Guide.Why);
 
         // Not in the place of what is to be done with the implement.
-        Assert.That(new Drive(pass).Go(2, 8, n => At(n, false, turnLeft: true)).Line.Text, Does.StartWith("LOWER the drill at once"));
+        Assert.That(new Drive(pass).Go(2, 8, n => At(n, false, turnLeft: true)).Line.Text, Does.StartWith("LOWER the drill now"));
         Assert.That(new Drive(Pass()).Go(2, 60, n => At(n, n > 10, turnLeft: true)).Told, Has.Count.EqualTo(1));
     }
 

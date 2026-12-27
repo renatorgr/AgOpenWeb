@@ -241,15 +241,11 @@ const HandTests = (() => {
     box.className = 'ht-' + (['do', 'warn', 'good', 'bad'].includes(said.cue) ? said.cue : 'info');
     $('ht-say').textContent = said.text;
     // The metres to what is to be done, counted down. The bar is always the same length of ground, so it empties at the
-    // same pace whatever the place it began at. To be done at once, it is NOW with no metres and no bar (c.m null): metres
-    // on the screen always mean wait.
-    const c = said.count, now = !!c && c.m == null;
-    $('ht-count').hidden = !c;
-    $('ht-count').className = now ? 'ht-now' : '';
-    $('ht-bar').hidden = !c || now;
+    // same pace whatever the place it began at.
+    const c = said.count;
+    $('ht-count').hidden = $('ht-bar').hidden = !c;
     if (!c) return;
     $('ht-what').textContent = c.what;
-    if (now) { $('ht-m').textContent = tr('NOW'); return; }
     $('ht-m').textContent = Math.max(0, Math.ceil(c.m)) + ' m';
     $('ht-left').style.width = Math.max(0, Math.min(1, c.m / BAR_M)) * 100 + '%';
   }

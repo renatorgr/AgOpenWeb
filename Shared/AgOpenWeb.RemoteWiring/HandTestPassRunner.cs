@@ -154,9 +154,8 @@ internal sealed class HandTestPassRunner
         {
             text = line?.Text ?? "",
             cue = line?.Cue.ToString().ToLowerInvariant() ?? "",
-            // What is counted down and its metres, to the decimetre: the page's bar moves with them. No metres: now.
-            count = line?.Count is { } c
-                ? new { what = c.What, m = double.IsFinite(c.Metres) ? Math.Round(c.Metres, 1) : (double?)null } : null,
+            // What is counted down and its metres, to the decimetre: the page's bar moves with them.
+            count = line?.Count is { } c ? new { what = c.What, m = Math.Round(c.Metres, 1) } : null,
         });
         if (json == _sent && ++_same < SendAgainEvery) return;
         _sent = json;
