@@ -2566,8 +2566,12 @@ build; the whole one on Android and iOS). With no head loaded (a test, a harness
 the library's, whose commit is still the build's. An entry assembly that is no head (a test runner) is not the app (About
 too). A head is told by the start of its full name, never by `GetName()`, which made a new name for each loaded
 assembly: About's version goes in the App Info frame, sent again with every new log line, and some 45 KB a look put a
-broadcast at a U-turn past the host loop's budget (`HostLoopBudgetTests`). Official develop the same. Tests:
-`BugReportAppVersionTests`, `AppBuildTests` (`Looking_for_the_head_allocates_next_to_nothing`).
+broadcast at a U-turn past the host loop's budget (`HostLoopBudgetTests`). The ISOXML export a field's close writes names the
+app the same way, in its short form (`AppBuild.Short`: `26.8.1+<7-character commit>`, `-dirty` too; ISO 11783-10 holds
+`ManagementSoftwareVersion` to 32 characters): it wrote the view models' `1.0.0+<40-character commit>` (Chris, on accepting
+official #1217). Official develop the same. Tests: `BugReportAppVersionTests`, `AppBuildTests`
+(`Looking_for_the_head_allocates_next_to_nothing`, `The_short_build_...`), `CloseFieldIsoXmlExportTests`
+(`The_export_names_the_apps_version_in_32_characters`).
 
 **The Android app is an app of its own** (17 Dec 2026): `ApplicationId` `com.agopenweb.android.fork` and `ApplicationTitle`
 `AgOpenWeb (fork)`, in a `PropertyGroup` of their own after the official one in `AgOpenWeb.Android.csproj` (MSBuild takes
