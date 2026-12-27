@@ -1641,7 +1641,7 @@ function implementPictureSk(canvas) {
   const saves = canvas.getSaveCount(), col = implColour(tl);
   let drawn = null;
   implRecolour = pic.photo ? null : { main: col, dark: hdrShade(col, 0.55) };
-  try { drawn = pic.draw(canvas, tl, veh); }
+  try { implPartsTurn(); drawn = pic.draw(canvas, tl, veh); }
   catch (e) { if (!implPicFailed) { implPicFailed = true; console.warn('implement picture:', e); } }
   finally { canvas.restoreToCount(saves); implRecolour = null; }
   if (!drawn) { implOwnLinks = false; return false; }
@@ -1776,11 +1776,19 @@ function hdrShade(rgb, k) {
 }
 function hdrRect(canvas, l, b, r, t, paint) { canvas.drawRect(CK.LTRBRect(l, b, r, t), paint); }
 // Paths from verbs (CanvasKit 0.41 paths are immutable): segs is a list of [x0, y0, x1, y1, ...] runs.
+// Lines in one paint. A straight one goes as a pair of points: with many short ones in one path, Skia's GPU drawing leaves
+// dots of them, or nothing, on the map's plane (a wide rake's tines, a roller's teeth). Bent ones stay a path, a few in each.
+const BENT_A_PATH = 20;
 function hdrStroke(canvas, segs, paint) {
-  const cmds = [];
-  for (const g of segs) { cmds.push(CK.MOVE_VERB, g[0], g[1]); for (let i = 2; i < g.length; i += 2) cmds.push(CK.LINE_VERB, g[i], g[i + 1]); }
-  const path = cmds.length ? CK.Path.MakeFromCmds(cmds) : null;
-  if (path) { canvas.drawPath(path, paint); path.delete(); }
+  const straight = [], bent = [];
+  for (const g of segs) { if (g.length === 4) straight.push(g[0], g[1], g[2], g[3]); else bent.push(g); }
+  if (straight.length) canvas.drawPoints(CK.PointMode.Lines, straight, paint);
+  for (let at = 0; at < bent.length; at += BENT_A_PATH) {
+    const cmds = [];
+    for (const g of bent.slice(at, at + BENT_A_PATH)) { cmds.push(CK.MOVE_VERB, g[0], g[1]); for (let i = 2; i < g.length; i += 2) cmds.push(CK.LINE_VERB, g[i], g[i + 1]); }
+    const path = CK.Path.MakeFromCmds(cmds);
+    if (path) { canvas.drawPath(path, paint); path.delete(); }
+  }
 }
 function hdrPoly(canvas, pts, fill, line) {
   const cmds = [CK.MOVE_VERB, pts[0], pts[1]];
@@ -1841,8 +1849,8 @@ function grainHeaderPictureSk(canvas, tl, veh) {
   hdrRect(canvas, -w / 2, -0.04, w / 2, 0.02, P.steel);
   // The reel seen from above: its bats across, its arms along.
   const bats = hdrPaint('bat', P.lightRgb, 0.07);
-  const reel = [], arms = [], n = Math.max(2, Math.round(w / 3));
-  for (let y = 0.1; y > -1.0; y -= 0.22) reel.push([-w / 2 + 0.15, y, w / 2 - 0.15, y]);
+  const arms = [], n = Math.max(2, Math.round(w / 3));
+  const reel = iRollBars(0.55, 10).map((d) => [-w / 2 + 0.15, -0.4 - d, w / 2 - 0.15, -0.4 - d]);
   hdrStroke(canvas, reel, bats);
   for (let k = 0; k <= n; k++) { const x = -w / 2 + 0.15 + k * (w - 0.3) / n; arms.push([x, 0.15, x, -0.95]); }
   hdrStroke(canvas, arms, P.edge);
@@ -1900,6 +1908,45 @@ function ip(rgb, alpha = 1, stroke = 0) {
   return p;
 }
 const iEdge = () => ip(IC.edge, 1, 0.025);
+// The parts that turn while the implement works (fork only; asked by an installer who uses the beta, 27 Dec 2026): the
+// rakes' and tedder's rotors, the spreaders' discs, the mowers' knives and the power harrow's tines by the clock
+// (implSpin, radians), the rollers, the finger wheels and a combine's reel with the way driven (implRoll, metres). Only
+// while a section is on and the tractor moves: lifted or standing they are still, as they are with Rolling Wheels off.
+// Slower than the real ones: a rotor turned at its own speed looks still or backwards at the map's frame rate, so the
+// rotors turn at IMPL_SPIN radians per second, reached in about IMPL_SPIN_EASE seconds, and a roller goes IMPL_ROLL_SHARE
+// of the way driven. Each part reads its place from these two, and drawing them costs no more than drawing them still.
+const IMPL_SPIN = Math.PI / 2, IMPL_SPIN_EASE = 0.5, IMPL_ROLL_SHARE = 0.25, IMPL_WORK_SPEED = 0.1; // rad/s, s, -, m/s
+let implSpin = 0, implRoll = 0, implSpinRate = 0, implTurnAt = null;
+function implPartsTurn() {
+  const p = renderPose(), t = performance.now(), last = implTurnAt;
+  implTurnAt = p ? { e: p.e, n: p.n, t } : null;
+  const dt = last ? (t - last.t) / 1000 : 0, de = p && last ? p.e - last.e : 0, dn = p && last ? p.n - last.n : 0;
+  // Nothing turned over a gap (another picture, the map under the card drawer) nor over a jump (a new position).
+  if (!p || !last || !(dt < 1) || !(Math.hypot(de, dn) < 5) || !vehRolling()) { implSpinRate = 0; return; }
+  const works = implSectionOn() && Math.abs(p.speed) > IMPL_WORK_SPEED;
+  implSpinRate += ((works ? IMPL_SPIN : 0) - implSpinRate) * (1 - Math.exp(-dt / IMPL_SPIN_EASE));
+  if (!works && implSpinRate < 0.02) implSpinRate = 0;
+  implSpin = (implSpin + implSpinRate * dt) % (2 * Math.PI);
+  if (works) implRoll += (de * Math.sin(p.heading) + dn * Math.cos(p.heading)) * IMPL_ROLL_SHARE;
+}
+// A roller of radius r seen from above, n bars or teeth round it: how far each one on top is behind its axle (m), the top
+// going forward as it rolls. off: turned that share of a bar on (the next ring's teeth stand between this one's).
+function iRollBars(r, n, off = 0) {
+  const ys = [], a0 = (off + 0.5) / n - implRoll / (2 * Math.PI * r);
+  for (let k = 0; k < n; k++) {
+    let a = (a0 + k / n) % 1;                                  // turns from the top, back positive
+    if (a < 0) a += 1;
+    if (a > 0.5) a -= 1;
+    if (Math.abs(a) < 0.24) ys.push(r * Math.sin(a * 2 * Math.PI));
+  }
+  return ys;
+}
+// The teeth of a ring roller: every ring's, four round it, each second ring turned half a tooth on.
+function iRollTeeth(c, xs, y, r, half, paint) {
+  const at = [iRollBars(r, 4), iRollBars(r, 4, 0.5)], teeth = [];
+  xs.forEach((x, k) => { for (const d of at[k % 2]) teeth.push([x - half, y + d - 0.03, x + half, y + d + 0.03]); });
+  hdrStroke(c, teeth, paint);
+}
 function iRect(c, l, t, r, b, fill, line = iEdge()) {
   const R = CK.LTRBRect(l, t, r, b);
   c.drawRect(R, fill);
@@ -2109,7 +2156,10 @@ function manureSpreaderPictureSk(canvas, tl, veh) {
   iRRect(canvas, -half - 0.06, beat - 0.25, half + 0.06, beat + 0.25, 0.05, ip(IC.steel));
   for (const s of [-1, 1]) {
     iCircle(canvas, s * 0.5, beat, 0.36, ip(0x5F6469));
-    hdrStroke(canvas, [[s * 0.5, beat - 0.3, s * 0.5 + 0.21, beat - 0.21, s * 0.5 + 0.3, beat, s * 0.5 + 0.16, beat + 0.16, s * 0.5, beat + 0.2, s * 0.5 - 0.12, beat + 0.08, s * 0.5 - 0.12, beat]], ip(0xE8EAEC, 1, 0.05));
+    const ca = Math.cos(implSpin), sa = -s * Math.sin(implSpin), vane = [];                         // out behind, to its side
+    for (const [x, y] of [[0, -0.3], [0.21, -0.21], [0.3, 0], [0.16, 0.16], [0, 0.2], [-0.12, 0.08], [-0.12, 0]])
+      vane.push(s * 0.5 + x * ca - y * sa, beat + x * sa + y * ca);
+    hdrStroke(canvas, [vane], ip(0xE8EAEC, 1, 0.05));
   }
   canvas.restore();
   return { half: 0.05, ahead: 0 };
@@ -2136,7 +2186,9 @@ function mowerConditionerPictureSk(canvas, tl, veh) {
   const W = Math.max(1.5, tl.totalWidth || 3.2), half = W / 2;
   const wy = tl.trailingHitchLength, wx = Math.tan(a) * wy, cut = wy + tl.trailingToolToPivotLength;
   iRect(canvas, wx - half - 0.15, cut - 0.35, wx + half + 0.15, cut + 0.3, ip(IC.dark));            // the cutter bar
-  for (let x = wx - half + 0.2; x < wx + half - 0.05; x += 0.4) iCircle(canvas, x, cut - 0.1, 0.17, ip(IC.disc), ip(0x333333, 1, 0.015));
+  const discs = [];
+  for (let x = wx - half + 0.2; x < wx + half - 0.05; x += 0.4) { discs.push(x); iCircle(canvas, x, cut - 0.1, 0.17, ip(IC.disc), ip(0x333333, 1, 0.015)); }
+  iKnives(canvas, discs, cut - 0.1, 0.17);
   iRect(canvas, wx - half - 0.1, cut - 0.5, wx + half + 0.1, cut - 0.3, ip(IC.white), ip(IC.red, 1, 0.04)); // the front cover
   iRRect(canvas, wx - half, cut + 0.25, wx + half, cut + 1.4, 0.12, ip(IC.red), ip(IC.redD, 1, 0.03)); // the conditioner's hood
   for (const s of [-1, 1]) iRect(canvas, wx + s * half - 0.35, cut + 0.2, wx + s * half + 0.05 * s, cut + 1.45, ip(IC.grey));
@@ -2181,8 +2233,7 @@ function quickDiscHarrowPictureSk(canvas, tl, veh) {
   for (let x = -W / 2 + 0.1; x < W / 2; x += 0.2) tines.push([x, wc + 0.5, x + 0.03, wc + 0.72, x - 0.02, wc + 0.8]);
   hdrStroke(canvas, tines, ip(IC.redD, 1, 0.03));
   iRRect(canvas, -W / 2, ry - 0.28, W / 2, ry + 0.28, 0.1, ip(0x6D747B));                       // the cage roller
-  const bars = [];
-  for (let y = ry - 0.2; y < ry + 0.25; y += 0.13) bars.push([-W / 2 + 0.05, y, W / 2 - 0.05, y]);
+  const bars = iRollBars(0.26, 10).map((d) => [-W / 2 + 0.05, ry + d, W / 2 - 0.05, ry + d]);
   hdrStroke(canvas, bars, ip(0xC7CCD1, 1, 0.04));
   for (const s of [-1, 1]) iRect(canvas, s * W / 2 - 0.04, ry - 0.3, s * W / 2 + 0.04, ry + 0.3, fr, frD);
   canvas.restore();
@@ -2211,14 +2262,14 @@ function rollerPictureSk(canvas, tl, veh) {
   hdrStroke(canvas, tines, ip(0x2B2D30, 1, 0.025));
   for (const s of [-1, 1]) iRect(canvas, s * (W / 2 + 0.06) - 0.07, ry - 0.45, s * (W / 2 + 0.06) + 0.07, ry + 0.35, fr, frD);
   iRRect(canvas, -W / 2, ry - 0.28, W / 2, ry + 0.28, 0.12, ip(0x8B9198));                      // the roller's rings
-  const rings = [], spikes = [];
+  const rings = [], xs = [];
   for (let k = 1, n = Math.round(W / 0.13); k < n; k++) {
     const x = -W / 2 + k * W / n;
     rings.push([x, ry - 0.27, x, ry + 0.27]);
-    spikes.push([x - 0.05, ry - 0.2 + (k % 2) * 0.2, x + 0.05, ry - 0.1 + (k % 2) * 0.2]);
+    xs.push(x);
   }
   hdrStroke(canvas, rings, ip(0x5A6067, 1, 0.04));
-  hdrStroke(canvas, spikes, ip(0xD3D7DB, 1, 0.03));
+  iRollTeeth(canvas, xs, ry, 0.27, 0.05, ip(0xD3D7DB, 1, 0.03));
   iCircle(canvas, 0, 0, 0.1, ip(0xE0E3E6));
   canvas.restore();
   return { half: 0.05, ahead: 0 };
@@ -2425,7 +2476,8 @@ function fertiliserSpreaderPictureSk(canvas, tl, veh) {
   for (const s of [-1, 1]) {                                                                        // the two discs and their vanes
     const x = s * 0.42;
     iCircle(canvas, x, dy, 0.32, ip(0x8A9096), ip(0x2B2D30, 1, 0.02));
-    hdrStroke(canvas, [[x - 0.28, dy, x + 0.28, dy], [x, dy - 0.28, x, dy + 0.28]], ip(0x3A3D41, 1, 0.035));
+    const ux = Math.cos(implSpin) * 0.28, uy = -s * Math.sin(implSpin) * 0.28;                    // thrown out behind, to its side
+    hdrStroke(canvas, [[x - ux, dy - uy, x + ux, dy + uy], [x + uy, dy - ux, x - uy, dy + ux]], ip(0x3A3D41, 1, 0.035));
   }
   iRRect(canvas, -hw, y0, hw, y1, 0.08, ip(IC.red), ip(IC.redD, 1, 0.025));                        // the hopper
   iRRect(canvas, -hw + 0.05, y0 + 0.05, hw - 0.05, y1 - 0.05, 0.06, ip(0xB9BEC3), null);          // its extension
@@ -2469,7 +2521,7 @@ function iRakeRotor(c, x, y, r, spin) {
   const n = Math.max(8, Math.min(16, Math.round(r * 4.5))), arms = [], tines = [];
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) iTyre(c, x + sx * 0.3, y + sy * 0.3, 0.12, 0.3, null);
   for (let k = 0; k < n; k++) {
-    const a = (k + 0.5) * 2 * Math.PI / n, ca = Math.cos(a), sa = Math.sin(a), e = Math.max(0.5, r - 0.38);
+    const a = (k + 0.5) * 2 * Math.PI / n + spin * implSpin, ca = Math.cos(a), sa = Math.sin(a), e = Math.max(0.5, r - 0.38);
     const ex = x + ca * e, ey = y + sa * e, tx = -sa * spin, ty = ca * spin;    // the arm's end, the way it turns
     arms.push([x + ca * 0.25, y + sa * 0.25, ex, ey]);
     for (let j = 0; j < 4; j++) {
@@ -2607,9 +2659,9 @@ function rakeFourPictureSk(canvas, tl, veh) {
 // A finger wheel from above at (x, y), its plane along (ux, uy), r to the fingers' tips, a little tilted (m): the
 // rim and its spokes, the fingers round it.
 function iFingerWheel(c, x, y, ux, uy, r, m) {
-  const rim = [], spokes = [], fingers = [], R = r - 0.15;
+  const rim = [], spokes = [], fingers = [], R = r - 0.15, turned = Math.sign(ux) * implRoll / r; // the hay's side goes back
   for (let k = 0; k < 24; k++) {
-    const t = k * Math.PI / 12, cs = Math.cos(t), sn = Math.sin(t);
+    const t = k * Math.PI / 12 + turned, cs = Math.cos(t), sn = Math.sin(t);
     const px = x + (ux * cs - uy * sn * m) * R, py = y + (uy * cs + ux * sn * m) * R;
     const qx = x + (ux * cs - uy * sn * m) * r, qy = y + (uy * cs + ux * sn * m) * r;
     rim.push(px, py);
@@ -2865,7 +2917,7 @@ function planterTrailedPictureSk(canvas, tl, veh) {
 function iPowerHarrow(c, W, wc, ry) {
   const n = Math.max(4, Math.round(W / 0.25)), tines = [], guard = [];
   for (let k = 0; k < n; k++) {
-    const x = -W / 2 + (k + 0.5) * W / n, a = (k % 2 ? 0.35 : -0.35) + (k % 3) * 0.2, ux = Math.sin(a) * 0.21, uy = Math.cos(a) * 0.21;
+    const x = -W / 2 + (k + 0.5) * W / n, a = (k % 2 ? 0.35 : -0.35) + (k % 3) * 0.2 + (k % 2 ? implSpin : -implSpin), ux = Math.sin(a) * 0.21, uy = Math.cos(a) * 0.21;
     tines.push([x - ux, wc - uy, x + ux, wc + uy]);
     guard.push([x, wc - 0.3, x, wc - 0.12]);
   }
@@ -2882,14 +2934,14 @@ function iPowerHarrow(c, W, wc, ry) {
   if (ry != null) {
     for (const s of [-1, 1]) iRect(c, s * W / 2 - 0.05, wc + 0.05, s * W / 2 + 0.05, ry + 0.05, ip(IC.red), ip(IC.redD, 1, 0.02)); // its arms
     iRRect(c, -W / 2 + 0.06, ry - 0.24, W / 2 - 0.06, ry + 0.24, 0.1, ip(0x6D747B));             // the packer roller
-    const rings = [], teeth = [];
+    const rings = [], xs = [];
     for (let k = 1, m = Math.round(W / 0.125); k < m; k++) {
       const x = -W / 2 + k * W / m;
       rings.push([x, ry - 0.23, x, ry + 0.23]);
-      teeth.push([x - 0.03, ry - 0.12 + (k % 2) * 0.18, x + 0.03, ry - 0.06 + (k % 2) * 0.18]);
+      xs.push(x);
     }
     hdrStroke(c, rings, ip(0x454A50, 1, 0.035));
-    hdrStroke(c, teeth, ip(0xD3D7DB, 1, 0.025));
+    iRollTeeth(c, xs, ry, 0.23, 0.03, ip(0xD3D7DB, 1, 0.025));
     iBar(c, -W / 2 + 0.05, ry + 0.3, W / 2 - 0.05, ry + 0.3, IC.redD, 0.04, false);               // its scrapers' bar
   }
   iRRect(c, -0.32, wc - 0.5, 0.32, wc + 0.06, 0.06, ip(IC.grey), ip(0x44484D, 1, 0.025));         // the main gearbox
@@ -2994,14 +3046,24 @@ function mountedSprayerPictureSk(canvas, tl, veh) {
 // A disc mower's unit from x0 to x1, its cutter bar on the line yc (the frame set up before, y backwards): the discs
 // showing at the front, the rubber curtain behind them, the cover with its rounded ends back from there to depth from
 // just ahead of the bar, and the stiffening band along its top.
+// The knives of a cutter bar's discs (at xs, radius r), two on each, one opposite the other, each disc turning against the
+// one beside it; those behind go under the cover drawn after them.
+function iKnives(c, xs, y, r) {
+  const knives = [];
+  xs.forEach((x, k) => {
+    const a = (k % 2 ? 1 : -1) * (implSpin + Math.PI / 4), ux = Math.cos(a), uy = Math.sin(a);
+    for (const s of [-1, 1]) knives.push([x + s * ux * r * 0.6, y + s * uy * r * 0.6, x + s * ux * r * 1.2, y + s * uy * r * 1.2]);
+  });
+  hdrStroke(c, knives, ip(0x2B2D30, 1, 0.03));
+}
 function iMowerUnit(c, x0, x1, yc, depth = 1.05) {
-  const f = yc - 0.1, b = yc - 0.25 + depth, w = x1 - x0, n = Math.max(2, Math.round(w / 0.45)), knives = [];
+  const f = yc - 0.1, b = yc - 0.25 + depth, w = x1 - x0, n = Math.max(2, Math.round(w / 0.45)), xs = [];
   for (let k = 0; k < n; k++) {
     const x = x0 + (k + 0.5) * w / n;
     iCircle(c, x, yc - 0.02, 0.2, ip(IC.disc), ip(0x333333, 1, 0.015));
-    knives.push([x - 0.17, yc - 0.1, x - 0.1, yc - 0.17], [x + 0.17, yc - 0.1, x + 0.1, yc - 0.17]);
+    xs.push(x);
   }
-  hdrStroke(c, knives, ip(0x2B2D30, 1, 0.03));
+  iKnives(c, xs, yc - 0.02, 0.2);
   iRRect(c, x0 - 0.04, f, x1 + 0.04, b, 0.16, ip(IC.red), ip(IC.redD, 1, 0.03));                     // the cover
   iRect(c, x0 + 0.08, f, x1 - 0.08, f + 0.09, ip(0x1E1F21), null);                                    // the curtain
   iRect(c, x0 + 0.25, f + 0.35 * (b - f), x1 - 0.25, f + 0.58 * (b - f), ip(IC.redD), null);         // its band
@@ -3068,7 +3130,7 @@ function iTedderRotor(c, x, y, r, spin) {
   iTyre(c, x, y + 0.22, 0.13, 0.32, null);
   const arms = [], tines = [], e = Math.max(0.3, r - 0.22);
   for (let k = 0; k < 6; k++) {
-    const a = (k + (spin > 0 ? 0.25 : 0.75)) * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a), tx = -sa * spin, ty = ca * spin;
+    const a = (k + 0.25) * Math.PI / 3 + spin * implSpin, ca = Math.cos(a), sa = Math.sin(a), tx = -sa * spin, ty = ca * spin;
     const ex = x + ca * e, ey = y + sa * e;
     arms.push([x + ca * 0.12, y + sa * 0.12, ex, ey]);
     for (const j of [0, 1]) {
@@ -3117,9 +3179,10 @@ function subsoilerPictureSk(canvas, tl, veh) {
   canvas.translate(cx, 0);
   for (const s of [-1, 1]) iRect(canvas, s * (W / 2 + 0.05) - 0.05, yb, s * (W / 2 + 0.05) + 0.05, ry + 0.05, ip(IC.red), ip(IC.redD, 1, 0.02)); // the roller's arms
   iRRect(canvas, -W / 2 + 0.02, ry - 0.26, W / 2 - 0.02, ry + 0.26, 0.11, ip(0x8B9198));             // the packer roller
-  const rings = [];
-  for (let k = 1, m = Math.round(W / 0.2); k < m; k++) rings.push([-W / 2 + k * W / m, ry - 0.25, -W / 2 + k * W / m, ry + 0.25]);
+  const rings = [], xs = [];
+  for (let k = 1, m = Math.round(W / 0.2); k < m; k++) { const x = -W / 2 + k * W / m; rings.push([x, ry - 0.25, x, ry + 0.25]); xs.push(x); }
   hdrStroke(canvas, rings, ip(0x5A6067, 1, 0.04));
+  iRollTeeth(canvas, xs, ry, 0.25, 0.05, ip(0xD3D7DB, 1, 0.03));
   for (let k = 0; k < n; k++) {
     const x = -W / 2 + (k + 0.5) * W / n;
     iBar(canvas, x + 0.12, yb, x + 0.12, wc - 0.45, IC.dark, 0.04);                                 // the disc's arm
