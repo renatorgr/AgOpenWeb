@@ -1605,6 +1605,7 @@ const IMPL_SHAPES_MAX_W = 60;
 // drawn without the links in its picture (vehicleTinted's noLinks): drawn before the tractor, in the same frame.
 let implOwnLinks = false;
 let implementStrip = { half: 1.0, ahead: 0 }; // the strip's half depth and its move ahead of the tool point (m)
+let implementSprays = false; // the picture drawn is a sprayer's: its sections' strip is kept deep (toolFootprintSk)
 // The implement's colour (Tool > Type > Colour on the map, tool.pictureColor 0xRRGGBB, red by default; fork only): while a
 // picture drawn from shapes is drawn, its paint (the reds, greens and yellows of IC) is drawn in that colour and its
 // darker parts in a darker shade of it (ip). Tyres, discs, tines, tanks and frames in grey keep theirs. The pictures
@@ -1618,6 +1619,7 @@ function implColour(tl) {
 }
 function implementPictureSk(canvas) {
   implementPictureOn = false;
+  implementSprays = false;
   implOwnLinks = false;
   try { implWorkLeft(); } catch (e) { } // the way the work goes, followed with no picture shown too; never the map
   const tl = config && config.tool, veh = config && config.vehicle;
@@ -1646,6 +1648,7 @@ function implementPictureSk(canvas) {
   finally { canvas.restoreToCount(saves); implRecolour = null; }
   if (!drawn) { implOwnLinks = false; return false; }
   implementStrip = drawn;
+  implementSprays = pic.work === 'sprayed';
   implementPictureOn = true;
   return true;
 }

@@ -14,7 +14,7 @@ namespace AgOpenWeb.RemoteServer.Tests;
 /// The sections drawn as a strip over an implement's picture (<c>toolFootprintSk</c> and <c>sectionStripHalf</c> in
 /// <c>js/map-layers.js</c>, run in node): deep enough on the screen for the colour of each to be seen however far the
 /// map is zoomed out, as thin as the picture asks once that can be seen, and never deeper than the bars drawn with no
-/// picture.
+/// picture. A sprayer's strip is the deep one; over any other implement it is thin, so the machine shows.
 /// </summary>
 [TestFixture]
 public class SectionStripTests
@@ -33,6 +33,33 @@ public class SectionStripTests
     [Test]
     public void On_a_tilted_map_it_is_10_px_deep_as_seen()
         => Assert.That(Depth(Tilted(60, 30, 700), 0), Is.EqualTo(10).Within(0.3)); // the far edge is a little smaller
+
+    [TestCase(8, 0, 4, false, TestName = "Over_a_mower_zoomed_out_it_is_4_px_deep_with_no_outline")]
+    [TestCase(28, 0, 4, false, TestName = "Over_a_mower_seen_from_nearer_it_is_4_px_deep_too")]
+    [TestCase(28, 37, 4, false, TestName = "Over_a_mower_at_an_angle_across_the_screen_it_is_4_px_deep")]
+    [TestCase(60, 0, 6, false, TestName = "Over_a_mower_it_is_as_thin_as_the_picture_asks_once_that_is_more")]
+    [TestCase(150, 0, 15, true, TestName = "Over_a_mower_zoomed_in_the_sections_have_their_outline")]
+    public void Over_an_implement_that_does_not_spray(double pxPerM, double headingDeg, double depthPx, bool outlined)
+    {
+        Assert.That(Depth(TopDown(pxPerM), headingDeg, sprays: false), Is.EqualTo(depthPx).Within(0.01));
+        Assert.That(Outlined(TopDown(pxPerM), sprays: false), Is.EqualTo(outlined));
+    }
+
+    [Test]
+    public void A_sprayers_sections_and_the_bars_with_no_picture_keep_their_outline()
+    {
+        Assert.That(Outlined(TopDown(8), sprays: true));
+        Assert.That(Outlined(TopDown(8), sprays: false, picture: false));
+    }
+
+    [Test]
+    public void Only_the_sprayers_pictures_have_the_deep_strip()
+    {
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "map-draw.js"));
+        Assert.That(js.Contains("implementSprays = pic.work === 'sprayed';", StringComparison.Ordinal), "by the work of the picture drawn");
+        Assert.That(Regex.Match(js, @"\nfunction implementPictureSk\(canvas\) \{\n  implementPictureOn = false;\n  implementSprays = false;").Success,
+            "a frame starts with no sprayer");
+    }
 
     [Test]
     public void With_no_picture_the_bars_are_2_m_deep_as_before()
@@ -58,20 +85,24 @@ public class SectionStripTests
     }
 
     /// <summary>How deep the first section is drawn on the screen, across the strip (px).</summary>
-    private static double Depth(double[] perspM, double headingDeg, bool picture = true)
+    private static double Depth(double[] perspM, double headingDeg, bool picture = true, bool sprays = true)
     {
-        var p = Draw(perspM, headingDeg, picture);
+        var p = Draw(perspM, headingDeg, picture, sprays: sprays);
         double wx = p[1][0] - p[0][0], wy = p[1][1] - p[0][1], dx = p[3][0] - p[0][0], dy = p[3][1] - p[0][1];
         return Math.Abs(wx * dy - wy * dx) / Math.Sqrt(wx * wx + wy * wy);
     }
 
     /// <summary>The corners of the section drawn round the tool's point, in screen pixels.</summary>
-    private static List<double[]> Draw(double[] perspM, double headingDeg, bool picture, double ahead = 0)
-        => JsonDocument.Parse(Node(Script(perspM, headingDeg, picture, ahead) + "toolFootprintSk(canvas); out(JSON.stringify(quads[0]));"))
+    private static List<double[]> Draw(double[] perspM, double headingDeg, bool picture, double ahead = 0, bool sprays = true)
+        => JsonDocument.Parse(Node(Script(perspM, headingDeg, picture, ahead, sprays) + "toolFootprintSk(canvas); out(JSON.stringify(quads[0]));"))
             .RootElement.EnumerateArray().Select(v => new[] { v[0].GetDouble(), v[1].GetDouble() }).ToList();
 
     private static double Half(double[] perspM, double headingDeg)
-        => double.Parse(Node(Script(perspM, headingDeg, true, 0) + "out(sectionStripHalf(tool, implementStrip.half));"), CultureInfo.InvariantCulture);
+        => double.Parse(Node(Script(perspM, headingDeg, true, 0, true) + "out(sectionStripHalf(tool, implementStrip.half, SECTION_STRIP_PX).half);"), CultureInfo.InvariantCulture);
+
+    /// <summary>Whether a section is drawn with its black outline.</summary>
+    private static bool Outlined(double[] perspM, bool sprays, bool picture = true)
+        => Node(Script(perspM, 0, picture, 0, sprays) + "toolFootprintSk(canvas); out(outlines);") == "1";
 
     private static double[] TopDown(double pxPerM) => [pxPerM, 0, 0, 640, 0, -pxPerM, 0, 400, 0, 0, 1, 0, 0, 0, 0, 1];
 
@@ -85,7 +116,7 @@ public class SectionStripTests
                 0, s, 0, height * c];
     }
 
-    private static string Script(double[] perspM, double headingDeg, bool picture, double ahead)
+    private static string Script(double[] perspM, double headingDeg, bool picture, double ahead, bool sprays)
     {
         string Js(string file, string pattern)
         {
@@ -98,10 +129,12 @@ public class SectionStripTests
             const perspM = [{{string.Join(", ", perspM.Select(v => v.ToString("R", CultureInfo.InvariantCulture)))}}];
             const scene = { toolSections: [{ left: -2, right: 2 }] }, tick = { sections: [1] };
             const implementPictureOn = {{(picture ? "true" : "false")}}, implementStrip = { half: {{PictureHalf}}, ahead: {{ahead}} };
+            const implementSprays = {{(sprays ? "true" : "false")}};
+            let outlines = 0;
             const SKP = { sectionFill: ['off', 'on'], sectionOutline: 'line' }, quads = [];
             const CK = { MOVE_VERB: 0, LINE_VERB: 1, CLOSE_VERB: 5,
               Path: { MakeFromCmds(c) { const p = []; for (let i = 0; c[i] !== 5; i += 3) p.push([c[i + 1], c[i + 2]]); p.delete = () => {}; return p; } } };
-            const canvas = { drawPath(p, paint) { if (paint === 'on') quads.push(p.slice()); } };
+            const canvas = { drawPath(p, paint) { if (paint === 'on') quads.push(p.slice()); if (paint === 'line') outlines++; } };
             function renderTool() { return tool; }
             const out = v => process.stdout.write(String(v));
             """)
