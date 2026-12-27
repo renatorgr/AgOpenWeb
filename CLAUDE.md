@@ -4520,7 +4520,10 @@ loaded as a pack file (`HandTestPack`, `Models/HandTests`: JSON, `format` `agope
 only, version 2 with a test's `setup`; refused whole with the reason when anything in it is wrong, and a later version
 refused by this one). One window over the map (`#ht-win`, `js/hand-tests.js`): the list, then the test
 being done step by step (Do, Should, As Expected / Not as Expected, a note, Passed / Failed / Stop Test), then the list
-again; not a menu panel, so a tap on the map or a menu leaves it; a failed test offers a bug report with the steps
+again, where it was (the window itself scrolls, so a test, shorter than the list, or the window folded took the list's
+place away: `keepListTop` reads it before what is shown changes and `render` puts it back, kept in the browser as
+`agopenweb.handTestsTop`; a test starts at its first line; Renato, 27 Dec 2026: back at the top of 80 tests after each
+one); not a menu panel, so a tap on the map or a menu leaves it; a failed test offers a bug report with the steps
 written in, and Bug Report opened from the menu while a test is being done is written for that test at its step (a
 report made from the window's words is cleared once no test is being done; words the tester typed are left alone:
 `onBugReportOpened` in `js/hand-tests.js`; test 62's dump was named as test 61, 6 Dec 2026; after Sourcery's review of

@@ -733,6 +733,65 @@ public class HandTestsPageTests
         Assert.That(r, Is.EqualTo("true"));
     }
 
+    // Renato, 27 Dec 2026: "depois de terminar/sair de um teste, voltar à posição que estava na lista de testes, e não ao
+    // topo". The window scrolls whatever it shows, and a browser holds the place to what is shown: with a test, shorter
+    // than the list, or folded, the list's place was gone.
+
+    private const string LongList = """
+        const many = { name: 'Hand tests', made: '27 Dec', tests: Array.from({ length: 80 }, (_, i) =>
+          ({ id: i + 1, title: 'Test ' + (i + 1), group: i < 40 ? 'Tractor' : 'Simulator', steps })) };
+        const list = (run, p) => HandTests.set({ pack: p === undefined ? many : p, run: run || null, results: [] });
+        // As the browser: held to what the window shows, a row 50 px high, a test 700 px, the window 500 px.
+        let top = 0;
+        const height = () => $('ht-win').hidden ? 0 : $('ht-win').classList.contains('ht-folded') ? 30
+          : $('ht-listview').hidden ? 700 : 100 + 50 * $('ht-list').children.length;
+        const shown = () => (top = Math.max(0, Math.min(top, height() - 500)));
+        Object.defineProperty($('ht-win'), 'scrollTop', { get: shown, set: v => { top = v; shown(); } });
+        const scrollTo = v => { $('ht-win').scrollTop = v; };
+        """;
+
+    [Test]
+    public void The_list_is_back_where_it_was_when_a_test_ends_or_is_stopped()
+    {
+        var r = RunPage(LongList + """
+            list(); press('fm-handtests');
+            scrollTo(2000);
+            list(run(41, 0, [], '')); const inTest = shown();      // a test starts at its first line
+            scrollTo(150); list(run(41, 1, ['ok'], '')); const nextStep = shown();
+            $('ht-passed').click(); list(); const passed = shown();
+            scrollTo(2300); list(run(47, 0, [], '')); shown();
+            $('ht-stop').click(); list(); const stopped = shown();
+            list(); const again = shown();                         // the frame after it (the shared folder looked at)
+            out({ inTest, nextStep, passed, stopped, again });
+            """);
+        Assert.That(r, Is.EqualTo("{\"inTest\":0,\"nextStep\":150,\"passed\":2000,\"stopped\":2300,\"again\":2300}"));
+    }
+
+    [Test]
+    public void The_list_keeps_its_place_folded_closed_and_over_a_page_loaded_again()
+    {
+        var r = RunPage(LongList + """
+            list(); press('fm-handtests');
+            scrollTo(2000);
+            $('ht-fold').click(); shown(); $('ht-fold').click(); const unfolded = shown();
+            $('ht-close').click(); shown(); press('fm-handtests'); const opened = shown();
+            $('ht-list').children[0].click(); const shorter = shown();   // the first group folded: 40 rows less
+            out({ unfolded, opened, shorter, kept: (list(), localStorage.getItem('agopenweb.handTestsTop')) });
+            """);
+        Assert.That(r, Is.EqualTo("{\"unfolded\":2000,\"opened\":2000,\"shorter\":1700,\"kept\":\"1700\"}"));
+        // The page loaded again during a test (a test that restarts the app): opened before its first frame there is no
+        // list to be at the top of, and the test ended on this screen gives the list back though the menu never opened it.
+        r = RunPage(LongList + """
+            press('fm-handtests'); list(null, null); list(); const early = shown();
+            $('ht-close').click();
+            list(run(41, 0, [], '')); shown(); $('ht-passed').click(); list();
+            out({ early, hidden: $('ht-win').hidden, ended: shown() });
+            """, "localStorage.setItem('agopenweb.handTestsTop', '2000');");
+        Assert.That(r, Is.EqualTo("{\"early\":2000,\"hidden\":false,\"ended\":2000}"));
+        r = RunPage(LongList + "list(); press('fm-handtests'); out(shown());", "localStorage.setItem('agopenweb.handTestsTop', 'x');");
+        Assert.That(r, Is.EqualTo("0"), "a place that does not read is the top");
+    }
+
     [Test]
     public void The_shared_folder_is_looked_at_when_the_list_opens_and_on_its_buttons()
     {
