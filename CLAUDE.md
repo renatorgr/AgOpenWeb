@@ -4054,9 +4054,10 @@ steering (`FakeSteering`); the tuning stories of the steer wizard harness (`Tune
 tractor 17 Nov 2026 (a load-sensing valve block, standing still): Minimum To Move and the gain looked right; the Max
 Limit rules above came from it.
 
-**Each side its own** (fork only; asked by Renato 30 Nov 2026 after Travis's single-rod cylinder, official #954's
-tester). A single-rod cylinder turns the wheels faster one way at the same PWM (the rod's side holds less oil), and a
-valve can need more PWM to open one way. Two settings of the vehicle profile (`AutoSteerConfig.SideBalance`,
+**Each side its own** (fork only; asked by Renato 30 Nov 2026 after Travis, official #954's
+tester, whose tractor has two steering cylinders and still steers differently to each side). A steering can turn the
+wheels faster one way at the same PWM (a single-rod cylinder does, the rod's side holding less oil), and a valve can need
+more PWM to open one way. Two settings of the vehicle profile (`AutoSteerConfig.SideBalance`,
 `SideMinExtra`, -50 to 50, 0 by definition; the Config frame's last two i32) go to the module in PGN 251 bytes 10 and
 11, signed, where AgOpenGPS sends 0: +n the right side, -n the left. The Gain tab and the step's rows show Minimum To
 Move Right and Left (`autosteer.minPwmRight` / `minPwmLeft`, `AutoSteerConfig.SetSideMinPwm`: MinPwm is the lower, which
