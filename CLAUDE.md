@@ -4601,6 +4601,40 @@ left; during a test it waits for the end, `End` looks again), and copies `result
 `HandTestServiceTests`, `HandTestFieldCopyTests`,
 `HandTestSharedFolderTests`, `HandTestsPageTests`.
 
+## The day's work sent to the shared folder
+Fork Extras › *Send the Day's Work* (a box under the groups, not an extra: the 32 bits are used; fork only; Renato, 27 Dec
+2026: "nos extras haver um botão para fazer o envio automático para uma pasta na drive dos trabalhos feitos nesse dia, bem
+como o zip dos logs gps e ficheiros necessários", so the day's records reach Claude without a bug report or a hand copy).
+The folder is the guided hand tests' shared folder (`HandTestService.SyncFolder`, *Guided hand tests* above; the box's
+*Find Drive Folder* sends `handtest.findFolder`), and the files go to its `Work records` folder (`DaySendFiles.SubFolder`),
+never created when the shared folder is not there. `DaySendFiles` (`Services/DaySend`, no state) packs a day, each name with
+the day and the computer (`HandTestSharedFolder.ComputerPart`, so two computers never write over each other's):
+`gps_<day>_<PC>.zip` (the day logs' GPS rows), `log_<day>_<PC>.zip` (the day's log lines), `ImplementGps_<day>_<PC>.zip`,
+`jobs_<day>_<PC>.zip` (every job with a file written that day, its field's own files beside it, a field with a file of its
+own written that day, the calibrations kept that day), each `_2`, `_3` ... when one zip does not hold it, and
+`day_<day>_<PC>.txt` last, what each holds and what was left out. A zip is at most 9 MiB (`MaxZipBytes`: Google Drive's
+connector reads none over 10 MB); a file of rows is cut at a line's end and goes on in the next zip as `<name>.part2.csv`
+with its columns' line first again (`DayLogService.CopyLines`, as a bug report takes them). Each is written aside in the
+folder as `~<8 hex>_<name>.tmp` and moved into place (a cloud drive never uploads half a zip; whatever takes the files by
+their names' start never takes it), and a copy of this computer's names left by an app closed mid-send is deleted once
+10 minutes old (`RemoveLeftCopies`). The names a day had before and does not have now are deleted there, only this
+computer's (`IsOursFor`). **Never in them** (Renato's rule): `appsettings.json`, `agshare.txt`, the NTRIP casters (none of
+their files is read), a job's treatment record (`treatment.txt` left out, `job.json` read through
+`JobJsonService.ReadWithoutTreatment`), the fields' pictures, a field's file over 5 MiB (said in the list).
+`DaySendService` (`Services/DaySend`, registered in `BackendServices`, started and stopped by `WebBackend`, its `Notice`
+joined to the view model's toast; its class comment states its thread): the host loop owns the state, a send runs on a
+worker below normal priority, one at a time (a press during one runs after it). *Send Today's Work Now* (`daysend.now`)
+sends today whatever; *Automatically when a field is closed* (`daysend.auto|1`, off by definition, this computer's own in
+`DaySend/daysend.json`) sends 10 s after a field is closed (`AfterFieldClosed`: its saves are done by then), at the start
+and when switched on. Each send also takes the 3 days before (`CatchUpDays`) whose files changed since they were last sent
+(`DaySend/sent.json`, by a signature of their names, sizes and times): a day as it was is not sent again. With no shared
+folder the status and one toast say where to find it. The DaySend frame (106, one JSON object: the setting, the folder,
+whether a send runs, its status, the last day sent and its names; `WireCodec.EncodeDaySend`,
+`MapBroadcaster.DaySendProvider`) feeds the box (`js/day-send.js`, drawn again with every Config frame by
+`js/fork-extras.js`), which also says when Fork Extras › *Whole day's logs kept* is off (no GPS rows or log lines then).
+Official develop has no Fork Extras page, day logs or shared folder. Tests: `DaySendFilesTests`, `DaySendServiceTests`,
+`DaySendCommandTests` (ViewModels), `DaySendPageTests` (RemoteServer: the frame, `transport.js` and the box in node).
+
 ## CI/CD
 
 GitHub Actions workflows, split by purpose:

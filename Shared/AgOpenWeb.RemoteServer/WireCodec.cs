@@ -31,7 +31,8 @@ public static class WireCodec
         JobReport = 102, // fork only: Fields and Jobs › Job Report
         Treatment = 103, // fork only: Fields and Jobs › Treatment Record
         SprayTank = 104, // fork only: the sprayer's tank
-        HandTestGuide = 105; // fork only: what the hand test's guide says now
+        HandTestGuide = 105, // fork only: what the hand test's guide says now
+        DaySend = 106; // fork only: the day's work sent to the shared folder
 
     // The buffer the biggest frames are written in (the Scene at every U-turn laid out, App Info at every line logged),
     // kept from one frame to the next: a new one each time, doubled as it grew, left behind up to three times the frame.
@@ -326,6 +327,17 @@ public static class WireCodec
         using var ms = new MemoryStream();
         using var w = new BinaryWriter(ms);
         w.Write(SprayTank);
+        WriteStr(w, json);
+        return ms.ToArray();
+    }
+
+    /// <summary>The day's work sent to the shared folder (fork only, <c>DaySendService</c>): one JSON object, the setting,
+    /// the folder and what the last send did. Sent in the seed and again when it changes: [u8 106] str json.</summary>
+    public static byte[] EncodeDaySend(string json)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(DaySend);
         WriteStr(w, json);
         return ms.ToArray();
     }

@@ -79,6 +79,10 @@ public sealed class MapBroadcaster : IAsyncDisposable
     /// <summary>The sprayer's tank as JSON, with a number that changes with it (fork only).</summary>
     public Func<(long Version, string Json)?>? SprayTankProvider { get; set; }
     private long _lastSprayTankVersion = long.MinValue;
+
+    /// <summary>The day's work sent to the shared folder as JSON, with a number that changes with it (fork only).</summary>
+    public Func<(long Version, string Json)?>? DaySendProvider { get; set; }
+    private long _lastDaySendVersion = long.MinValue;
     private long _lastBoundaryFp = long.MinValue;
     // Host-supplied persisted web-camera view (pitch radians, zoom px/m). Read once
     // per connection and sent in the seed so the client restores its last tilt+zoom.
@@ -138,6 +142,8 @@ public sealed class MapBroadcaster : IAsyncDisposable
             frames.Add(WireCodec.EncodeRestorePoints(rp.Json));
         if (SprayTankProvider?.Invoke() is { } st)
             frames.Add(WireCodec.EncodeSprayTank(st.Json));
+        if (DaySendProvider?.Invoke() is { } ds)
+            frames.Add(WireCodec.EncodeDaySend(ds.Json));
         if (HeldToastsProvider?.Invoke() is { } held)
             frames.AddRange(held);
         if (ViewPrefsProvider?.Invoke() is { } vp)
@@ -320,6 +326,13 @@ public sealed class MapBroadcaster : IAsyncDisposable
         {
             _lastSprayTankVersion = tank.Version;
             await _ws.BroadcastAsync(WireCodec.EncodeSprayTank(tank.Json), ct).ConfigureAwait(false);
+        }
+
+        // The day's work sent to the shared folder (fork only): its setting, a send started or ended, the folder.
+        if (DaySendProvider?.Invoke() is { } daySend && daySend.Version != _lastDaySendVersion)
+        {
+            _lastDaySendVersion = daySend.Version;
+            await _ws.BroadcastAsync(WireCodec.EncodeDaySend(daySend.Json), ct).ConfigureAwait(false);
         }
 
         // Field Operations read-frame: field/job add / delete / open.

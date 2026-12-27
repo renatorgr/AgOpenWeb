@@ -519,3 +519,16 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
    it moves nothing real. */
 .sim-wheel { display: none; padding: 0 8px; }
 .sim-wheel.show { display: inline-block; }
+
+/* The day's work sent to the shared folder (js/day-send.js), on the Fork Extras page. */
+.ds-hint { max-width: 420px; }
+.ds-folder { font-size: 12px; margin: 6px 0; word-break: break-all; }
+.ds-k { color: var(--text-muted); }
+.ds-v.ds-none { color: #f59e0b; }
+.ds-auto { margin: 6px 0; }
+.ds-actions .fo-btn[hidden] { display: none; }
+.ds-warn { font-size: 11px; color: #f59e0b; margin-top: 4px; max-width: 420px; }
+.ds-warn[hidden] { display: none; }
+.ds-status { font-size: 12px; margin-top: 4px; max-width: 420px; }
+.ds-status:empty { display: none; }
+.ds-status.ds-bad { color: #ef4444; }

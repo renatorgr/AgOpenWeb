@@ -245,6 +245,11 @@ Drive). Under **Shared folder** in the list:
 The tester puts the pack in the folder from any computer (or Claude puts it in his Drive), and reads the results
 there.
 
+The same folder takes the day's work: Fork Extras › **Send the Day's Work** packs the day's GPS rows, log lines, the
+implement's GPS, the jobs worked that day with their fields and the calibrations into zips in its `Work records` folder,
+by a press or each time a field is closed (the root `CLAUDE.md`, *The day's work sent to the shared folder*). Its **Find
+Drive Folder** is this window's.
+
 ## The pack file
 
 The pack is the tester's data, like a field: it is never shipped with the app nor kept in this repository (it can

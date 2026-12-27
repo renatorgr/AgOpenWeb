@@ -52,14 +52,17 @@ public static class HandTestSharedFolder
 
     /// <summary>This computer's results file name in the folder: <c>hand-test-results-&lt;computer&gt;.jsonl</c>, the
     /// computer's name kept to letters, digits, '-' and '_' (so it is a file name everywhere).</summary>
-    public static string ResultsFileFor(string computer)
+    public static string ResultsFileFor(string computer) => ResultsPrefix + ComputerPart(computer) + ".jsonl";
+
+    /// <summary>The computer's name as it goes into a file name in the folder: letters, digits, '-' and '_' only, at most
+    /// 60 characters, "computer" when nothing is left (the day's work sent there names it the same way).</summary>
+    public static string ComputerPart(string? computer)
     {
         var sb = new StringBuilder();
         foreach (char c in computer ?? "") sb.Append(char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '_');
         var name = sb.ToString().Trim('_');
         if (name.Length == 0) name = "computer";
-        if (name.Length > 60) name = name[..60];
-        return ResultsPrefix + name + ".jsonl";
+        return name.Length > 60 ? name[..60] : name;
     }
 
     /// <summary>

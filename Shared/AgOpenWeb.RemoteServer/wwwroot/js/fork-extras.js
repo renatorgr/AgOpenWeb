@@ -247,6 +247,8 @@ const ForkExtras = (() => {
       I18n.setKph(!!(off & FX.KMH));
     }
     if (document.getElementById('forkextras').classList.contains('open')) render();
+    // The day's work box under the list says when the whole day's logs are off (js/day-send.js).
+    if (typeof DaySend !== 'undefined') DaySend.render();
   }
 
   LN_NAV_PANELS.push('forkextras');
