@@ -268,10 +268,9 @@ public static class JobJsonService
             EndedAt = j.EndedAt,
             LastOpenedAt = j.LastOpenedAt,
             Status = JsonSerializer.SerializeToElement(j.Status, SerializerOptions),
-            // The report's three, taken with it once (fork only): the host loop replaces it every second.
-            DistanceTraveledMeters = report?.DistanceM ?? j.DistanceTraveledMeters,
-            AreaWorkedHectares = report != null ? report.WorkedSqM / 10_000 : j.AreaWorkedHectares,
-            UTurnCount = report?.UTurns ?? j.UTurnCount,
+            DistanceTraveledMeters = j.DistanceTraveledMeters,
+            AreaWorkedHectares = j.AreaWorkedHectares,
+            UTurnCount = j.UTurnCount,
             WorkSeconds = work.WorkSeconds,
             WorkPaintedSqM = work.WorkPaintedSqM,
             SectionsOnSeconds = work.SectionsOnSeconds,

@@ -12,8 +12,8 @@ namespace AgOpenWeb.Services.Tests;
 /// <summary>
 /// On Windows another program (an antivirus, the search indexer) opens a file just written for a moment, and a move
 /// over it is refused meanwhile. A field made from a KML writes field.geojson and saves it again with the boundary
-/// milliseconds later: refused at the first try, the import ended with "Access to the path is denied" (the night
-/// tests on Windows, 22 and 23 Dec 2026). A folder in the file's place refuses the move the same way on every system.
+/// milliseconds later: refused at the first try, the import ended with "Access to the path is denied". A folder in
+/// the file's place refuses the move the same way on every system.
 /// </summary>
 [TestFixture]
 public class HeldFileSaveTests

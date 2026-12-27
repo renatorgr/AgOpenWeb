@@ -119,45 +119,35 @@ public class ToolProfileService : IToolProfileService
     /// </summary>
     public static void SetFirstValues(ConfigurationStore store)
     {
-        // Tool defaults (mirrors VehicleProfileService.CreateDefaultProfile but
-        // only for tool/section state).
-        store.Tool.Width = 6.0;
-        store.Tool.Overlap = 0.0;
-        store.Tool.Offset = 0.0;
-        store.Tool.Picture = Models.Configuration.ToolPicture.None;
-        store.Tool.PictureColor = Models.Configuration.ToolConfig.DefaultPictureColor;
-        store.Tool.ImportedPicture = ""; // the app's own picture (fork only)
-        store.Tool.PaintedArea = Models.Configuration.PaintedAreaLook.WorkTexture;
-        store.Tool.PassesOverLowObstacles = false; // a new implement keeps out of a ditch (fork only)
-        store.Tool.TrailingMaxAngle = 0; // no limit until it is measured (fork only)
-        store.Tool.SteerTrimInWork = 0; // nothing added in work until it is learned (fork only)
-        store.Tool.TankLitres = store.Tool.TankUnusableLitres = store.Tool.TankPlannedLha = 0; // no tank followed (fork only)
-        store.Tool.WorkingPointFromHitch = 0.0;
-        store.Tool.TrailingHitchLength = 2.5;
-        store.Tool.TankTrailingHitchLength = 3.0;
-        store.Tool.TrailingToolToPivotLength = 0.0;
-        store.Tool.IsToolTrailing = false;
-        store.Tool.IsToolTBT = false;
-        store.Tool.IsToolRearFixed = true;
-        store.Tool.IsToolFrontFixed = false;
-        store.Tool.LookAheadOnSetting = Models.Configuration.ToolConfig.DefaultLookAheadOn;
-        store.Tool.LookAheadOffSetting = Models.Configuration.ToolConfig.DefaultLookAheadOff;
-        store.Tool.TurnOffDelay = 0.0;
-        store.Tool.MinCoverage = 100;
-        store.Tool.IsMultiColoredSections = false;
-        store.Tool.IsSectionOffWhenOut = true;
-        store.Tool.IsHeadlandSectionControl = true;
-
-        // The settings with no value of their own here: a Reset left the last tool's switches, zones and section
-        // width in the default profile.
-        var dt = new Models.Configuration.ToolConfig();
+        // Tool tabs: every setting from a new ToolConfig, or the default tool keeps the last tool's (#1210).
+        var dt = new ToolConfig();
+        store.Tool.Width = dt.Width;
+        store.Tool.Overlap = dt.Overlap;
+        store.Tool.Offset = dt.Offset;
+        store.Tool.WorkingPointFromHitch = dt.WorkingPointFromHitch;
         store.Tool.Length = dt.Length;
+        store.Tool.TrailingHitchLength = dt.TrailingHitchLength;
+        store.Tool.TankTrailingHitchLength = dt.TankTrailingHitchLength;
+        store.Tool.TrailingToolToPivotLength = dt.TrailingToolToPivotLength;
         store.Tool.HitchType = dt.HitchType;
+        store.Tool.IsToolTrailing = dt.IsToolTrailing;
+        store.Tool.IsToolTBT = dt.IsToolTBT;
+        store.Tool.IsToolRearFixed = dt.IsToolRearFixed;
+        store.Tool.IsToolFrontFixed = dt.IsToolFrontFixed;
+        store.Tool.LookAheadOnSetting = dt.LookAheadOnSetting;
+        store.Tool.LookAheadOffSetting = dt.LookAheadOffSetting;
+        store.Tool.TurnOffDelay = dt.TurnOffDelay;
+        store.Tool.MinCoverage = dt.MinCoverage;
+        store.Tool.IsMultiColoredSections = dt.IsMultiColoredSections;
+        store.Tool.SectionColors = dt.SectionColors;
+        store.Tool.SingleCoverageColor = dt.SingleCoverageColor;
+        store.Tool.IsSectionOffWhenOut = dt.IsSectionOffWhenOut;
+        store.Tool.IsHeadlandSectionControl = dt.IsHeadlandSectionControl;
         store.Tool.SlowSpeedCutoff = dt.SlowSpeedCutoff;
         store.Tool.CoverageMargin = dt.CoverageMargin;
-        store.Tool.SingleCoverageColor = dt.SingleCoverageColor;
-        store.Tool.SectionColors = dt.SectionColors;
         store.Tool.IsSectionsNotZones = dt.IsSectionsNotZones;
+        store.Tool.DefaultSectionWidth = dt.DefaultSectionWidth;
+        store.Tool.SectionWidths = dt.SectionWidths;
         store.Tool.Zones = dt.Zones;
         store.Tool.ZoneRanges = dt.ZoneRanges;
         store.Tool.IsWorkSwitchEnabled = dt.IsWorkSwitchEnabled;
@@ -165,9 +155,19 @@ public class ToolProfileService : IToolProfileService
         store.Tool.IsWorkSwitchManualSections = dt.IsWorkSwitchManualSections;
         store.Tool.IsSteerSwitchEnabled = dt.IsSteerSwitchEnabled;
         store.Tool.IsSteerSwitchManualSections = dt.IsSteerSwitchManualSections;
-
-        store.Tool.DefaultSectionWidth = dt.DefaultSectionWidth;
-        store.ApplySectionCount(1);
+        // The fork's own: nothing of the last tool in the map's drawing, the ditch, the hitch's limit, the steer angle
+        // in work or the tank.
+        store.Tool.Picture = dt.Picture;
+        store.Tool.PictureColor = dt.PictureColor;
+        store.Tool.ImportedPicture = dt.ImportedPicture;
+        store.Tool.PaintedArea = dt.PaintedArea;
+        store.Tool.PassesOverLowObstacles = dt.PassesOverLowObstacles;
+        store.Tool.TrailingMaxAngle = dt.TrailingMaxAngle;
+        store.Tool.SteerTrimInWork = dt.SteerTrimInWork;
+        store.Tool.TankLitres = dt.TankLitres;
+        store.Tool.TankUnusableLitres = dt.TankUnusableLitres;
+        store.Tool.TankPlannedLha = dt.TankPlannedLha;
+        store.NumSections = 1;
         var sectionPositions = new double[17];
         sectionPositions[0] = -3.0;
         sectionPositions[1] = 3.0;

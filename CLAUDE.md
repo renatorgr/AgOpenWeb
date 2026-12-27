@@ -128,8 +128,8 @@ init, a seed of runs along each row (one entry a cell made a 40 ha job one 77 MB
 incremental cell deltas, and smaller frames for dialogs, prompts, sounds and toasts.
 Position between ticks is extrapolated client-side (`RENDER_DELAY`); the pose estimator on the
 host does the same for the 100 Hz control loop.
-The whole `Scene` is sent again at each U-turn laid out, so it is kept small (the host-loop budget, 160 KB a broadcast; fork
-only, 25 Dec 2026): a tram line goes without the points that add nothing to it (`TramLinesProjection.Drawn`, 2 mm), a
+The whole `Scene` is sent again at each U-turn laid out, so it is kept small (the host-loop budget, 160 KB a broadcast;
+25 Dec 2026, official since #1190): a tram line goes without the points that add nothing to it (`TramLinesProjection.Drawn`, 2 mm), a
 headland segment's edit line is made once until it changes (`HeadlandSegsProjection`), and the frame is written in a buffer
 that is kept (`WireCodec.TakeBuffer`).
 Long lines cost the most to draw: Skia strokes a bent, anti-aliased path through a CPU mask the
@@ -236,7 +236,7 @@ the grid as well. Tests: `CoverageBoundaryEditTests`, `DeleteFieldAndBoundaryTes
 What the threads that take no lock read (the U-turn step's worked passes, `IsPointCovered`) is one object replaced whole
 once the grown grid has the worked area in it (`_readGrid`, `CoverageBits`): read field by field, a GPS cycle in the middle of a
 growth read painted ground as not painted, or past the end of the bits, and was lost (the beta robot, simulator, 23 Dec 2026;
-official develop the same). Tests: `CoverageReadWhileGrowingTests`.
+official since #1186, its `DetectionView` the fork's `CoverageBits`: at a sync keep the fork's one). Tests: `CoverageReadWhileGrowingTests`.
 
 ### Data quality: one monitor, many sensors
 AgOpenWeb runs on many set-ups (a tablet on a cable, a board with the app on it, a phone as a second
@@ -984,8 +984,8 @@ operator's own stop; twenty rows of reasons at most, the last "Other"), the NTRI
 and its lifts under 2 s while moving (Tool › Switches › Work switch on), and the sprayer module's litres (a step down is
 the module started again). It is one object replaced whole every second (`Job.Report`, `JobReport` in `Models/Job`),
 written to job.json by the coverage autosave as `report` (read leniently: one that does not read is none), so a job opened
-again goes on counting; `distanceTraveledMeters`, `uTurnCount` and `areaWorkedHectares` are written from it (nothing filled
-them before: always 0). The page asks (`job.report|field\ttask`, again every 3 s for the job in use while the panel is open)
+again goes on counting. job.json's own `distanceTraveledMeters`, `uTurnCount` and `areaWorkedHectares` are `JobService`'s to count
+and write (official #1208), not the report's. The page asks (`job.report|field\ttask`, again every 3 s for the job in use while the panel is open)
 and the host answers in the JobReport frame (102, one JSON object, `WireCodec.EncodeJobReport`); *Save to the Job's Folder*
 (`job.reportSave`) writes it as `report.txt` beside job.json (`JobReportService.TextOf`, English, numbers with a point;
 `IJobService.JobFolder` takes names of one folder only). `js/job-report.js`, `#jobreport`. Official develop has no job
@@ -1194,7 +1194,7 @@ puts its name in the box (`implementProfileName`: up to the first comma or brack
 after it when a tool has that name), for the operator to change; a name typed before is left. New then sends
 `profile.new|tool\t<name>\t<picture>\t<type>` and `ProfilePicker` makes the tool with that picture and that type (an
 implement there is not, or one behind a combine, is refused and nothing changes). Its measures are the app's own first
-values (`ToolProfileService.SetFirstValues`, every setting a tool profile keeps, which a Reset of the tool gives too),
+values (`ToolProfileService.SetFirstValues`, every setting a tool profile keeps, which a Reset of the tool gives too; the Reset's part official since #1216),
 nothing of the tool in use, and the status says to set its width, sections and hitch: a rake made with a side mower in use
 kept the mower's 2.8 m offset, seen only because the picture stood beside the tractor (the same installer, 26 Dec 2026); a
 10 cm one would have put every pass 10 cm off. What was changed in the tool in use and not saved is saved in it first, as
@@ -1429,12 +1429,12 @@ After Sourcery's review of the copy of official #1043 (7 Dec 2026): the pipeline
 in one step, at the cycle's start (`GpsPipelineService._cycleTrack`, from `_pendingTrack` in `TakeHostChanges`). The
 track was set at once and its pass and nudge only at the next cycle's start, so a track pushed while a cycle ran was
 steered and reported in that cycle with the last track's pass and nudge, and the view model then took that pair as the
-new track's (official develop the same). Tests: `TrackPushedMidCycleTests`; `TrackPassWidthTests` mirror the cycle
+new track's (official since #1207). Tests: `TrackPushedMidCycleTests`; `TrackPassWidthTests` mirror the cycle
 through `ApplyGpsCycleResult`, not by writing `State.Guidance`.
 **A line left keeps its pass and nudge** (26 Dec 2026): a nudge reached the track only at a save (`SaveTracksToFile`),
 and Cycle Lines and a line picked in the Tracks list (`CycleTrack`, `SelectTrackAt`) choose the next line with no save,
 so a nudge made since the last save was lost when the line was left, and the line chosen again opened with the last
-save's (official develop the same; AgOpenGPS keeps the nudge on each track, `CTrk.nudgeDistance`). When another line is
+save's (official since #1203; AgOpenGPS keeps the nudge on each track, `CTrk.nudgeDistance`). When another line is
 chosen, the `SelectedTrack` setter has the line left keep the pass and nudge it is driven on (`KeepWhereDriven`,
 `TrackPassPosition.Driven`: from the cycle's mirror, only while the mirror is that line's, the #107 guard the save uses
 too); a line deactivated, hidden or deleted with no other chosen is left as before. Tests: `TrackLeftKeepsItsNudgeTests`.
@@ -1844,8 +1844,10 @@ most of a cell past the swept edge, soft bumps outside the crisp edge. The host 
 its left, and the page cuts the painted cells off past it (`clipOutsideCoverageEdges`, a clip kept while the lines are the
 same). The fork's texture is drawn inside the same clip. `drawCoverageSk` saves the canvas before the clip, so it goes with
 the cells: with no save it stayed on for the rest of the frame, and cut the lines, the implement, its sections and the
-tractor out along the edge of ground painted since the job was opened (an installer's video, 26 Dec 2026; official develop
-the same). Tests: `CoverageEdgeClipTests`, `CoveragePerimeterTests`.
+tractor out along the edge of ground painted since the job was opened (an installer's video, 26 Dec 2026; official since
+#1213). The host's walk lets go of an edge vertex once worked ground is outside it (official #1205); one let go does not come
+back when that ground is erased by hand (`PruneEdgesInside`): the page's cut keeps that edge sharp. Tests:
+`CoverageEdgeClipTests`, `CoveragePerimeterTests`, `CoverageHandEditTests`.
 **The frame rate test** (`js/fps-test.js`, started by `js/frame.js` only with `?fpstest` in the address, `http://<host>:5174/?fpstest`; fork only): a panel with Start; the camera is moved through seven views (top at 40, 12 and 4 px/m, the whole painted area, tilted 60° and 65°, zooming 2-60 px/m) and each is drawn in the three looks for 5 s, the frame cap off, then the table (fps and draw time per view and look, frames over 50 ms, texture against plain) on the screen, in the log as `[Browser] ... page: FPS test:` lines (`diag.page`, observers too) and as a text file. The look is changed on that page only (a copy of `config`), the camera put back; any screen, a tablet's browser on another machine's host too.
 
 ## Technology Stack
@@ -2647,12 +2649,13 @@ Yes / No box and nothing that switches off. Tests: `WindowExitTests`, `PowerGone
 (RemoteServer: the page's box in node). Tried in the real window on Linux with a stand-in for Windows' command; not on a
 Windows computer yet.
 
-**A steering wheel on the AutoSteer Configuration button** (19 Dec 2026; fork only): `icons/AutoSteerConf.png`, the left
+**A steering wheel on the AutoSteer Configuration button** (19 Dec 2026; official since #1191): `icons/AutoSteerConf.png`, the left
 bar's `#ln-autosteer` and the steer wizard's AutoSteer card, came from AgOpenGPS as a blank glass tile (AgOpenGPS wrote the
 steer angle over that button), so the button was a grey square an installer could not find the steering settings by. It
 is the Steer tab's wheel (`ST_SteerTab.png`) with the Settings button's small blue gear (`Settings48.png`), 64 × 64, a
-clear gap round the gear so it reads on the day and the night bar. Drawing only. At a sync keep the fork's file unless
-official gives the button a picture of its own (official develop has the same blank tile). Tests: `AutoSteerConfigIconTests`.
+clear gap round the gear so it reads on the day and the night bar. Drawing only. The angles AgOpenGPS wrote on it are in the
+status bar beside the heading, commanded over actual (*STEER*), while a steer module is heard (`renderSteerAngles` in
+`js/overlays.js`, official #1191). Tests: `AutoSteerConfigIconTests`, `SteerAnglesStatusLineTests`.
 
 **Icons sharp on big screens, and lit at night** (21 Dec 2026; Renato on a Windows screen at 150 %: blurred icons, the Steer
 Wizard button's squashed, dark ones on the night theme). The icons the page shows larger than their pixels (the steer
@@ -2669,7 +2672,7 @@ corrected until a 4 × 4 average of the result gives back the original's pixels 
 is fetched from its release, checked by SHA-256, and is not in the repo; `IsobusSectionControlIdle.png` is left as it was,
 its letters' pixels on or off came out beaded), and the AutoSteer page's gauge tab with them; that page's three 72 × 48 tab
 pictures are cropped to their 38 px square (`.as-tabrow .cfg-tab img`, `css/panels.css`), and the Steer Wizard button's
-is 30 px: fitted whole their drawings were some 20 px tall beside the 38 px bar icons. The bar icons still dark on the night theme's buttons (dark greens, reds and blues, Contour off's greys: Section Master, the U-turn button, ISOBUS SC, Headland sections, B++ / B--, ...) are brighter at night only (`filter: brightness(1.45) saturate(1.15)` in `css/base.css`; no halo, which blurs their edges), as are the Track menu's and quick buttons' pictures, Auto Track, AutoSteer on and the nudge arrows; the skip button's grey lines take `brightness(1.8)` (their white halo of the same day is gone); the grey AutoSteer wheel is left as drawn, as grey says it can't be used. Official since #1123, #1124, #1125 and #1138 but for the fork's own icons, kept at a sync: `AutoSteerConf.png` (`Tools/hires-icons.py`), `ABDrawStraight.png` (`Tools/hires-bar-icons.py`) and the two quick buttons' pictures, brighter at night by `css/fork-extras.css`. Drawing only. Tests: `IconSharpnessTests`, `VehicleDecalTests`, `AutoSteerConfigIconTests`.
+is 30 px: fitted whole their drawings were some 20 px tall beside the 38 px bar icons. The bar icons still dark on the night theme's buttons (dark greens, reds and blues, Contour off's greys: Section Master, the U-turn button, ISOBUS SC, Headland sections, B++ / B--, ...) are brighter at night only (`filter: brightness(1.45) saturate(1.15)` in `css/base.css`; no halo, which blurs their edges), as are the Track menu's and quick buttons' pictures, Auto Track, AutoSteer on and the nudge arrows; the skip button's grey lines take `brightness(1.8)` (their white halo of the same day is gone); the grey AutoSteer wheel is left as drawn, as grey says it can't be used. Official since #1123, #1124, #1125, #1138 and #1191 but for the fork's own icons, kept at a sync: `ABDrawStraight.png` (`Tools/hires-bar-icons.py`) and the two quick buttons' pictures, brighter at night by `css/fork-extras.css`. Drawing only. Tests: `IconSharpnessTests`, `VehicleDecalTests`, `AutoSteerConfigIconTests`.
 
 ## The installer lock
 File / Application Menu › *Installer Lock* (fork only; Derek, an installer, 19 Dec 2026: "the amount of people that press
