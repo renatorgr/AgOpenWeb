@@ -64,8 +64,7 @@ public class HandTestsPageTests
             const show = g => { HandTests.guide(g); seen.push([$('ht-say').textContent, $('ht-count').hidden, $('ht-bar').hidden, $('ht-what').textContent, $('ht-m').textContent, $('ht-left').style.width].join('|')); };
             show({ text: 'Keep it UP', cue: 'info', count: { what: 'LOWER IN', m: 44.2 } });
             show({ text: 'Keep it UP', cue: 'do', count: { what: 'LOWER IN', m: 11.9 } });
-            show({ text: 'Keep it UP', cue: 'do', count: { what: 'LOWER IN', m: -0.3 } });
-            show({ text: 'LOWER it now', cue: 'do', count: { what: 'LOWER IN', m: 0 } });
+            show({ text: 'LOWER it now', cue: 'do', count: { what: 'LOWER WITHIN', m: -0.3 } });
             show({ text: 'Turn AutoSteer on', cue: 'warn', count: null });
             out(seen);
             """);
@@ -74,8 +73,7 @@ public class HandTestsPageTests
             // The bar is always the same 30 m: full further away than that.
             Assert.That(r, Does.Contain("Keep it UP|false|false|LOWER IN|45 m|100%"));
             Assert.That(r, Does.Match(@"LOWER IN\|12 m\|39\.6\d*%"));
-            Assert.That(r, Does.Contain("Keep it UP|false|false|LOWER IN|0 m|0%"));
-            Assert.That(r, Does.Contain("LOWER it now|false|false|LOWER IN|0 m|0%"));
+            Assert.That(r, Does.Contain("LOWER it now|false|false|LOWER WITHIN|0 m|0%"));
             Assert.That(r, Does.Contain("Turn AutoSteer on|true|true"));
         });
     }

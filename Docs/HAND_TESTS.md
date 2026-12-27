@@ -155,18 +155,16 @@ window, shown also when the window is folded, says **what to do next**:
   on it» ON*), where the pass is (*Pass 1L is 3.0 m to your left*), another pass taken for it (*This is not pass 1L: it
   is 9 m to your left*).
 - **On the pass**: AutoSteer off, no RTK fixed (the tractor, or the implement with Implement GPS on), *Keep the implement
-  UP until the metres reach 0*, *Keep the implement UP a little longer: it is still turned 24°* (more than 15° to the
-  tractor: lowered then, the discs are dragged sideways; it is told to lower once it is within that and coming straighter,
-  as after a U-turn it swings through straight to the other side first), *LOWER the implement now*, *✓ The implement is
-  down. Keep it DOWN until the metres reach 0*, and the U-turn planned to the wrong side while there is time to swap it
-  (*The next U-turn must go RIGHT: tap its arrow*).
+  UP*, *Wait: the implement is still turned 24°* (more than 15° to the tractor: lowered then, the discs
+  are dragged sideways; it is told to lower once it is within that and coming straighter, as after a U-turn it swings
+  through straight to the other side first), *LOWER the implement now*, *✓ The implement is down*, and
+  the U-turn planned to the wrong side while there is time to swap it (*The next U-turn must go RIGHT: tap its arrow*).
 - **At its end**: *✓ Pass 1L is good. LIFT the implement now*, or *✗ Pass 1L does not count*, and why.
 
 Under it the metres to what is to be done are **counted down**, in the largest figures of the window, with a bar that
-empties over the last 30 m (Renato, 26 Dec 2026: "baixar a alfaia daqui a x m"). Metres always
-mean the same: **wait until they reach 0**, then do it (*LOWER IN 12 m*, *LIFT IN 45 m*); they stay at 0 until it is done.
-The leeway left was counted under *LOWER now* at first, and the tester waited for its zero (26 Dec 2026). The next
-U-turn has the app's own countdown, under its arrow on the map.
+empties over the last 30 m (Renato, 26 Dec 2026: "baixar a alfaia daqui a x m"). **IN** is to the place itself (*LOWER IN
+12 m*, *LIFT IN 45 m*), **WITHIN** is now, and the metres left are the furthest it may be done (*LOWER WITHIN 9 m*,
+*LIFT WITHIN 18 m*). The next U-turn has the app's own countdown, under its arrow on the map.
 
 What is to be done now is also told once with a toast and a sound (the lift's own sounds for lower and for a good pass, the
 U-turn alarm for a warning or a bad pass), 1 second before its place, so they are in *Seen by the app* too.

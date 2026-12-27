@@ -241,7 +241,7 @@ const HandTests = (() => {
     box.className = 'ht-' + (['do', 'warn', 'good', 'bad'].includes(said.cue) ? said.cue : 'info');
     $('ht-say').textContent = said.text;
     // The metres to what is to be done, counted down. The bar is always the same length of ground, so it empties at the
-    // same pace whatever the place it began at. At 0 it is done.
+    // same pace whatever the place it began at.
     const c = said.count;
     $('ht-count').hidden = $('ht-bar').hidden = !c;
     if (!c) return;

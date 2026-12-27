@@ -59,9 +59,9 @@ public class HandTestPassGuideTests
     public void A_late_pass_says_to_keep_it_up_until_its_place()
     {
         var d = new Drive(Pass(late: true)).Go(5, 20, n => At(n, false));
-        Assert.That(d.Line.Text, Is.EqualTo("Keep the drill UP until the metres reach 0"));
+        Assert.That(d.Line.Text, Is.EqualTo("Keep the drill UP"));
         Assert.That(d.Line.Count!.Value.What, Is.EqualTo("LOWER IN"));
-        Assert.That(d.Line.Count!.Value.Metres, Is.EqualTo(18).Within(0.5), "to where it is told, a second before its place");
+        Assert.That(d.Line.Count!.Value.Metres, Is.EqualTo(20).Within(0.5));
         d.Go(20, 150, n => At(n, n is > 41 and < 122));
         Assert.That(d.Guide.Counts, Is.True, d.Guide.Why);
         Assert.That(d.Told[0], Is.EqualTo("Lower at 38: Lower the drill now"));
@@ -70,23 +70,22 @@ public class HandTestPassGuideTests
     [Test]
     public void The_metres_to_what_is_to_be_done_are_counted_down()
     {
-        // Each run of one countdown: its words, the first and the last metres; it never goes up. Metres always mean wait
-        // until 0: the tester waited for the zero of the leeway shown under "LOWER now" (26 Dec 2026).
+        // Each run of one countdown: its words, the first and the last metres; it never goes up.
         var runs = new List<(string What, double First, double Last)>();
         var guide = new HandTestPassGuide(Pass(late: true), "the drill");
         for (double n = 5; n < 150; n += Kmh / 3.6 * Dt)
         {
-            var line = guide.Step(At(n, n is > 41 and < 122), Dt);
-            if (line.Count is not { } c) continue;
-            Assert.That(c.Metres <= 0, Is.EqualTo(line.Text.Contains("LOWER ") || line.Text.Contains("LIFT ")), $"{line.Text}: {c.Metres}");
+            if (guide.Step(At(n, n is > 41 and < 122), Dt).Count is not { } c) continue;
             if (runs.Count == 0 || runs[^1].What != c.What) runs.Add((c.What, c.Metres, c.Metres));
             Assert.That(c.Metres, Is.LessThanOrEqualTo(runs[^1].Last));
             runs[^1] = runs[^1] with { Last = c.Metres };
         }
         Assert.That(runs.Select(r => (r.What, Math.Round(r.First), Math.Round(r.Last))), Is.EqualTo(new[]
         {
-            ("LOWER IN", 33.0, 0.0),    // 0 until it is down
-            ("LIFT IN", 78.0, 0.0),     // and until it is known to be up
+            ("LOWER IN", 35.0, 2.0),    // up to the second before its place, when it is told
+            ("LOWER WITHIN", 8.0, 4.0), // until it is down
+            ("LIFT IN", 78.0, 0.0),
+            ("LIFT WITHIN", 18.0, 11.0), // until it is known to be up
         }));
     }
 
@@ -108,12 +107,13 @@ public class HandTestPassGuideTests
     public void The_drill_still_turned_after_the_turn_is_waited_for()
     {
         var d = new Drive(Pass()).Go(2, 8, n => At(n, false, angle: -24));
-        Assert.That(d.Line.Text, Is.EqualTo("Keep the drill UP a little longer: it is still turned 24°"));
-        Assert.That(d.Line.Count, Is.Null, "no metres to wait for: it is told when it is straight");
+        Assert.That(d.Line.Text, Is.EqualTo("Wait: the drill is still turned 24°. Lower it when it is straighter"));
+        Assert.That(d.Line.Count!.Value.What, Is.EqualTo("LOWER WITHIN"));
+        Assert.That(d.Line.Count!.Value.Metres, Is.EqualTo(14).Within(0.5));
         // The end of the U-turn: it swings through straight to the other side, growing, and is not told yet.
         d.Go(8, 9, n => At(n, false, angle: 24 - 16 * (n - 8), heading: 12));
         d.Go(9, 11, n => At(n, false, angle: 8 + 5 * (n - 9)));
-        Assert.That(d.Line.Text, Does.StartWith("Keep the drill UP a little longer: it is still turned 1"));
+        Assert.That(d.Line.Text, Does.StartWith("Wait: the drill is still turned 1"));
         Assert.That(d.Told, Is.Empty);
         // Coming straighter: told as it is within 15 degrees.
         d.Go(11, 14, n => At(n, false, angle: 19 - 4 * (n - 11)));
