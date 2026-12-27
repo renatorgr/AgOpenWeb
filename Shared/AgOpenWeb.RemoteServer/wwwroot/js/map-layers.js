@@ -845,20 +845,25 @@ function drawCoverageEdgeSk(canvas) {
 }
 
 // The half depth of the sections' strip over an implement's picture (m; fork only). It is as thin as the picture asks
-// (some 10 cm) while that can be seen, and never under SECTION_STRIP_PX on the screen: with a 32 m sprayer fitted to
-// the screen it was 3 px, all of it the black outline, and no section's colour showed (an installer, 26 Dec 2026).
-// Measured where the implement is, across the strip as it lies on the screen, so a tilted map is let for too; never
-// deeper than the bars drawn with no picture (1 m either way).
-const SECTION_STRIP_PX = 10;
-function sectionStripHalf(t, half) {
+// (some 10 cm) while that can be seen, and never under leastPx on the screen. A sprayer's strip is kept
+// SECTION_STRIP_PX deep: with a 32 m one fitted to the screen it was 3 px, all of it the black outline, and no
+// section's colour showed (an installer, 26 Dec 2026). Any other implement is a picture to look at, and that strip
+// covered it (a 9 m triple mower, a rake; the same installer, 27 Dec 2026): SECTION_STRIP_THIN_PX, and while it is
+// under SECTION_OUTLINE_PX deep it has no outline, so what is seen is the sections' colour. Measured where the
+// implement is, across the strip as it lies on the screen, so a tilted map is let for too; never deeper than the bars
+// drawn with no picture (1 m either way).
+const SECTION_STRIP_PX = 10, SECTION_STRIP_THIN_PX = 4, SECTION_OUTLINE_PX = 8;
+function sectionStripHalf(t, half, leastPx) {
   const hs = Math.sin(t.heading), hc = Math.cos(t.heading);
   const at = (across, along) => [t.e + hc * across + hs * along, t.n - hs * across + hc * along];
   const pts = [at(0, -0.5), at(0, 0.5), at(-0.5, 0), at(0.5, 0)]; // a metre along it and a metre across it
-  if (!pts.every((p) => pw(p[0], p[1]) >= 1)) return half; // beside the camera's plane
+  if (!pts.every((p) => pw(p[0], p[1]) >= 1)) return { half, outlined: true }; // beside the camera's plane
   const [b, f, l, r] = pts.map((p) => w2s(p[0], p[1]));
   const rx = r[0] - l[0], ry = r[1] - l[1], wide = Math.hypot(rx, ry);
   const pxPerMetre = wide > 0 ? Math.abs((f[0] - b[0]) * ry - (f[1] - b[1]) * rx) / wide : 0;
-  return pxPerMetre > 0 ? Math.min(1, Math.max(half, SECTION_STRIP_PX / 2 / pxPerMetre)) : half;
+  if (!(pxPerMetre > 0)) return { half, outlined: true };
+  const h = Math.min(1, Math.max(half, leastPx / 2 / pxPerMetre));
+  return { half: h, outlined: 2 * h * pxPerMetre >= SECTION_OUTLINE_PX };
 }
 
 // Tool/section footprint — section bars perpendicular to the (dead-reckoned) tool
@@ -877,7 +882,10 @@ function toolFootprintSk(canvas) {
   const hs = Math.sin(t.heading), hc = Math.cos(t.heading); // forward (depth) dir
   // toolDepth 2 m, 0.05 m gap; over an implement's picture a thin strip where it works (implementStrip), kept deep
   // enough on the screen for the sections' colours to be seen.
-  const depth = implementPictureOn ? sectionStripHalf(t, implementStrip.half) : 1.0, halfGap = 0.025;
+  const strip = implementPictureOn
+    ? sectionStripHalf(t, implementStrip.half, implementSprays ? SECTION_STRIP_PX : SECTION_STRIP_THIN_PX)
+    : { half: 1.0, outlined: true };
+  const depth = strip.half, halfGap = 0.025;
   const along = implementPictureOn ? implementStrip.ahead : 0;
   const secs = (tick && tick.sections) || [];
   const quad = (L, R) => {
@@ -898,7 +906,7 @@ function toolFootprintSk(canvas) {
     const path = quad(L, R);
     if (!path) continue;
     canvas.drawPath(path, SKP.sectionFill[secs[i]] || SKP.sectionFill[5]);
-    canvas.drawPath(path, SKP.sectionOutline);
+    if (strip.outlined) canvas.drawPath(path, SKP.sectionOutline);
     path.delete();
   }
 }

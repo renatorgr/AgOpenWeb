@@ -1626,10 +1626,13 @@ otherwise, and with *Sections only* (the default), the map is as before. The set
 the tool type chosen (`IMPLEMENT_PICTURES` in `js/map-draw.js`, one row per picture: its type, draw function, name and
 note), so a type with several implements lists them all; a new picture is a `ToolPicture` value, its icons, its draw
 function and a row there. Over a picture the sections are a thin strip
-where it works (`implementStrip`), never under 10 px deep on the screen (`sectionStripHalf` in `js/map-layers.js`, a
-tilted map let for; at most the 2 m of the bars with no picture): with a 32 m sprayer fitted to the screen the strip was
-3 px, all of it the black outline, and which sections were on could not be seen (an installer, 26 Dec 2026). Drawing: `implementPictureSk` in `js/map-draw.js`, the strip in `toolFootprintSk`
-(`js/map-layers.js`); the pictures are `icons/DrillBody.png`, `DrillHeadstock.png`, `SprayerBoom.png` and
+where it works (`implementStrip`), over a sprayer (`implementSprays`: its row's work is `sprayed`) never under 10 px deep
+on the screen (`sectionStripHalf` in `js/map-layers.js`, a tilted map let for; at most the 2 m of the bars with no
+picture): with a 32 m sprayer fitted to the screen the strip was 3 px, all of it the black outline, and which sections
+were on could not be seen (an installer, 26 Dec 2026). Over any other implement the least is 4 px, with no outline while
+it is under 8 px deep, so its colours show and so does the machine: 10 px deep, the bar covered a mower or a rake (the
+same installer, 27 Dec 2026). Tests: `SectionStripTests`. Drawing: `implementPictureSk` in `js/map-draw.js`, the strip in
+`toolFootprintSk` (`js/map-layers.js`); the pictures are `icons/DrillBody.png`, `DrillHeadstock.png`, `SprayerBoom.png` and
 `SprayerTank.png` (200 px per metre, each one's extent in metres in its draw call). Another user's build drew its
 implements over the rear tyres; these two are a tester's own machines, drawn from their measures and photos
 (24 Nov 2026). A picture is also made for vehicle types (`vehicles` in its row): the drill and the sprayer for a
