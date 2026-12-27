@@ -532,3 +532,8 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 .ds-status { font-size: 12px; margin-top: 4px; max-width: 420px; }
 .ds-status:empty { display: none; }
 .ds-status.ds-bad { color: #ef4444; }
+/* A send that went (the day's work above, the bug report's Send Report: js/app-menu.js) stands out in a green box, white
+   on green in both themes (Renato, 27 Dec 2026: the plain line was easy to miss). */
+.sa-hint.send-ok, .ds-status.send-ok { display: block; background: #15803d; color: #fff; font: 600 13px system-ui, sans-serif;
+  padding: 6px 10px; border-radius: 6px; max-width: 420px; }
+.sa-hint.send-ok::before, .ds-status.send-ok::before { content: '\2713\00a0'; }

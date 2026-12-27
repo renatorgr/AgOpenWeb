@@ -4631,7 +4631,9 @@ and when switched on. Each send also takes the 3 days before (`CatchUpDays`) who
 folder the status and one toast say where to find it. The DaySend frame (106, one JSON object: the setting, the folder,
 whether a send runs, its status, the last day sent and its names; `WireCodec.EncodeDaySend`,
 `MapBroadcaster.DaySendProvider`) feeds the box (`js/day-send.js`, drawn again with every Config frame by
-`js/fork-extras.js`), which also says when Fork Extras › *Whole day's logs kept* is off (no GPS rows or log lines then).
+`js/fork-extras.js`), which also says when Fork Extras › *Whole day's logs kept* is off (no GPS rows or log lines then). A send that went is shown in a green box (`send-ok` in
+`css/fork-extras.css`), as is the Bug Report panel's *Sent as issue #N* (`brSendShown` in `js/app-menu.js`; Renato, 27 Dec
+2026: the plain line was easy to miss).
 Official develop has no Fork Extras page, day logs or shared folder. Tests: `DaySendFilesTests`, `DaySendServiceTests`,
 `DaySendCommandTests` (ViewModels), `DaySendPageTests` (RemoteServer: the frame, `transport.js` and the box in node).
 
