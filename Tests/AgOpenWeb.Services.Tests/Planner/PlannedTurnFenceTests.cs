@@ -5,6 +5,7 @@
 using System.Reflection;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.State;
+using AgOpenWeb.Services.Pipeline;
 using AgOpenWeb.Services.YouTurn.Planner;
 
 namespace AgOpenWeb.Services.Tests.Planner;
@@ -32,18 +33,21 @@ public class PlannedTurnFenceTests
         typeof(PlannedTurnRig).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)
         ?? throw new InvalidOperationException($"PlannedTurnRig has no {name}: the tractor's pose is kept elsewhere now");
 
-    // A farm field of the corpus, its first track, the 6 m implement 1 m behind the pivot, a hard fence, the turns in
-    // order; wheels turning at most 15°/s and 10°/s. Each case also says how its run ends, so a stop for another
-    // reason before the turns that went over the fence (Sourcery on fork #681) fails it: on Baetas, Tapada da Casa and
-    // Olival the fence guard takes AutoSteer off with the implement inside the fence, where without the fix the
-    // implement was 3.86, 1.95 and 1.70 m over it first; on Quinta Torta the turns go on (at 10°/s until the planner
-    // has no turn before an obstacle).
-    [TestCase("Baetas", 15.0, FenceStop), TestCase("Tapada da Casa", 10.0, FenceStop), TestCase("Olival", 10.0, FenceStop),
-     TestCase("Quinta Torta", 15.0, NoStop), TestCase("Quinta Torta", 10.0, "no U-turn before it")]
-    public void With_slow_wheels_the_implement_never_goes_over_a_hard_fence(string fieldName, double rate, string end)
+    // A farm field of the corpus, its first track, an implement 1 m behind the pivot, a hard fence, the turns in order;
+    // wheels turning at most rate degrees a second. Each case also says how its run ends, so a stop for another reason
+    // before the turns that went over the fence (Sourcery on fork #681) fails it: on Baetas, Tapada da Casa and Olival
+    // the fence guard takes AutoSteer off with the implement inside the fence; on Quinta Torta the turns go on (at
+    // 10°/s until the planner has no turn before an obstacle). A turn lost takes AutoSteer off by itself since 27 Dec
+    // 2026, and the runs go on as if engaged again there; with that, Tapada da Casa (its rig and rate chosen again) is
+    // the one the guard's look alone keeps in: stopped at a planned turn's start whatever the turn, as before the fix,
+    // the implement is 2.22 m over the fence.
+    [TestCase("Baetas", "6m-r6", 15.0, FenceStop), TestCase("Tapada da Casa", "3m-r6", 7.5, FenceStop),
+     TestCase("Olival", "3m-r6", 12.5, FenceStop),
+     TestCase("Quinta Torta", "6m-r6", 15.0, NoStop), TestCase("Quinta Torta", "6m-r6", 10.0, "no U-turn before it")]
+    public void With_slow_wheels_the_implement_never_goes_over_a_hard_fence(string fieldName, string rigName, double rate, string end)
     {
         var field = PlannerCorpus.Farm.Single(f => f.Name == fieldName);
-        var rigCase = new CorpusCase(field, 0, PlannerCorpus.Rigs.Single(r => r.Name == "6m-r6"), true, new TurnMode(TurnOrder.Normal), "normal");
+        var rigCase = new CorpusCase(field, 0, PlannerCorpus.Rigs.Single(r => r.Name == rigName), true, new TurnMode(TurnOrder.Normal), "normal");
         using var rig = new PlannedTurnRig(rigCase);
         var judge = new TurnJudge(rigCase.Inputs);
         rig.PutOn(0, rig.Planner!.Stretches(0)[0].Entry(Along.WithTrack) + 5, Along.WithTrack);
@@ -55,6 +59,13 @@ public class PlannedTurnFenceTests
             var r = FixWithSlowWheels(rig, ref wheels, rate);
             double past = ImplementPastFence(rig, judge, rigCase.Rig.Width);
             if (past > worst) { worst = past; worstWhen = $"fix {i}, pass {r.Guidance?.HowManyPathsAway}, AutoSteer {(rig.AutoSteerOn ? "on" : "off")}"; }
+            if (!rig.AutoSteerOn && r.DisengageReason == GpsPipelineService.TurnLostReason)
+            {
+                // The turn driven wide is lost and AutoSteer goes off there (PlannedTurnLostTests). The operator puts it
+                // on again at once, so what follows is still the fence guard's: the tractor far beside its next pass.
+                rig.Pipeline.SetAutoSteerEngaged(true);
+                continue;
+            }
             if (!rig.AutoSteerOn) { off = $"fix {i}: {r.DisengageReason}"; break; }
         }
 

@@ -3235,6 +3235,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
     public const string PassDoesNotFitReason = "AutoSteer off: the field ahead is too narrow for this pass. Take another pass or steer by hand.";
     /// <summary>Why AutoSteer went off on a pass with no line (the offset left nothing of it). Fork only.</summary>
     public const string NoLineReason = "AutoSteer off: this pass has no line to steer on. Take another pass or steer by hand.";
+    /// <summary>Why AutoSteer went off in a U-turn the tractor ran wide of: more than 4 m off its path, the turn is lost
+    /// (<see cref="Models.YouTurn.YouTurnGuidanceOutput.IsTurnLost"/>). Fork only.</summary>
+    public const string TurnLostReason = "AutoSteer off: the tractor is more than 4 m off the U-turn. Finish the turn by hand, and take the next one slower.";
 
     /// <summary>
     /// The guards' look-ahead, <paramref name="look"/> metres, stopped at the start of the turn planned ahead
