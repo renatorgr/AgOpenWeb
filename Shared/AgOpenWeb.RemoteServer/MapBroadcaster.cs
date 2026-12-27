@@ -83,6 +83,11 @@ public sealed class MapBroadcaster : IAsyncDisposable
     /// <summary>The day's work sent to the shared folder as JSON, with a number that changes with it (fork only).</summary>
     public Func<(long Version, string Json)?>? DaySendProvider { get; set; }
     private long _lastDaySendVersion = long.MinValue;
+
+    /// <summary>Where the implement went over the painted area, for the work's pattern (fork only): the seed reads all of
+    /// it, the 10 Hz loop what was added since its last look.</summary>
+    public AgOpenWeb.Services.Coverage.WorkTrail? WorkTrail { get; set; }
+    private AgOpenWeb.Services.Coverage.WorkTrailReader _workTrailReader = new();
     private long _lastBoundaryFp = long.MinValue;
     // Host-supplied persisted web-camera view (pitch radians, zoom px/m). Read once
     // per connection and sent in the seed so the client restores its last tilt+zoom.
@@ -156,6 +161,8 @@ public sealed class MapBroadcaster : IAsyncDisposable
             frames.Add(WireCodec.EncodeCoverageInit(init, reset: true)); // fresh client → rebuild from the seed snapshot
             if (_coverageProjector.Snapshot() is { } snap)
                 frames.Add(WireCodec.EncodeCoverageRuns(snap));
+            if (WorkTrail?.Read(new AgOpenWeb.Services.Coverage.WorkTrailReader()) is { } trail)
+                frames.Add(WireCodec.EncodeWorkTrail(trail));
         }
         return frames;
     }
@@ -483,10 +490,15 @@ public sealed class MapBroadcaster : IAsyncDisposable
                 _coverageReload = false;
                 _lastCellSize = 0;
                 _coverageProjector.ResetSent();
+                _workTrailReader = new(); // the screens let go of the trail with the coverage
                 await _ws.BroadcastAsync(WireCodec.EncodeCoverageClear(), ct).ConfigureAwait(false);
             }
         }
         catch { /* tolerate transient coverage-layer races */ }
+
+        // Where the implement went over it, for the work's pattern (fork only): the points added, and where it is now.
+        if (_coverageInitSent && WorkTrail?.Read(_workTrailReader) is { } trail)
+            await _ws.BroadcastAsync(WireCodec.EncodeWorkTrail(trail), ct).ConfigureAwait(false);
 
         // Crisp worked-area edge: the vector perimeter (bounded by perimeter length,
         // not area). ~2 Hz — it shifts slowly as passes are laid, and the client just

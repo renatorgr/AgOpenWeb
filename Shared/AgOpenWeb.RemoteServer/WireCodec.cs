@@ -32,7 +32,8 @@ public static class WireCodec
         Treatment = 103, // fork only: Fields and Jobs › Treatment Record
         SprayTank = 104, // fork only: the sprayer's tank
         HandTestGuide = 105, // fork only: what the hand test's guide says now
-        DaySend = 106; // fork only: the day's work sent to the shared folder
+        DaySend = 106, // fork only: the day's work sent to the shared folder
+        WorkTrail = 107; // fork only: where the implement went over the painted area
 
     // The buffer the biggest frames are written in (the Scene at every U-turn laid out, App Info at every line logged),
     // kept from one frame to the next: a new one each time, doubled as it grew, left behind up to three times the frame.
@@ -1363,6 +1364,39 @@ public static class WireCodec
             foreach (var p in pl) { w.Write((float)p.Easting); w.Write((float)p.Northing); }
         }
         return ms.ToArray();
+    }
+
+    /// <summary>
+    /// Where the implement went over the painted area (fork only, <c>WorkTrail</c>), for the work's pattern: all of it to a
+    /// screen that connects or when it starts over, then what was added. A run's points go in at the number given, over
+    /// what is there, so a piece sent twice changes nothing; its "now" is where the implement is, the end of a run that is
+    /// still going on. u8 bit 0: starts over; each run's u8: its kind, bit 7 with a "now" after its points.
+    /// </summary>
+    public static byte[] EncodeWorkTrail(AgOpenWeb.Services.Coverage.WorkTrailUpdate trail)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(WorkTrail);
+        w.Write((byte)(trail.StartsOver ? 1 : 0));
+        w.Write(trail.Generation);
+        w.Write(trail.Parts.Count);
+        foreach (var part in trail.Parts)
+        {
+            w.Write(part.Run);
+            w.Write(part.Left);
+            w.Write(part.Right);
+            w.Write((byte)((byte)part.Kind | (part.Now is null ? 0 : 0x80)));
+            w.Write(part.From);
+            w.Write(part.Points.Length);
+            foreach (var p in part.Points) WritePoint(p);
+            if (part.Now is { } now) WritePoint(now);
+        }
+        return ms.ToArray();
+
+        void WritePoint(AgOpenWeb.Services.Coverage.WorkTrailPoint p)
+        {
+            w.Write(p.Easting); w.Write(p.Northing); w.Write(p.Heading); w.Write(p.Way);
+        }
     }
 
     // Persisted web-camera view, sent once per connection in the seed so the client

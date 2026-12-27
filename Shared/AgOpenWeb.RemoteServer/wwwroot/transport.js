@@ -83,7 +83,7 @@ window.RemoteTransport = {
     window.addEventListener('offline', () => note('the device is offline'));
     window.addEventListener('online', () => note('the device is online'));
 
-    const TYPE = { SCENE: 1, TICK: 2, COVERAGE_INIT: 3, COVERAGE_CELLS: 4, STATUS: 5, CONTROL_STATE: 6, HELLO: 7, CONFIG: 8, PROFILES: 9, WIZARD: 10, NTRIP_PROFILES: 11, FIELD_OPS: 12, AGSHARE: 13, APP_INFO: 14, FIELD_TOOLS: 15, RECORDED_PATH: 16, BOUNDARY: 17, SOUND: 18, PONG: 19, COVERAGE_EDGE: 20, VIEW_PREFS: 21, PROMPT: 22, TOAST: 23, DRIVE_PICK: 24, HW_MSG: 25, VT: 26, VT_IMAGE: 27, NTRIP_MOUNTPOINTS: 28, WEB_CARDS: 29, COVERAGE_RUNS: 30, HAND_TESTS: 100 /* fork only */, RESTORE_POINTS: 101 /* fork only */, JOB_REPORT: 102 /* fork only */, TREATMENT: 103 /* fork only */, SPRAY_TANK: 104 /* fork only */, HAND_TEST_GUIDE: 105 /* fork only */, DAY_SEND: 106 /* fork only */ };
+    const TYPE = { SCENE: 1, TICK: 2, COVERAGE_INIT: 3, COVERAGE_CELLS: 4, STATUS: 5, CONTROL_STATE: 6, HELLO: 7, CONFIG: 8, PROFILES: 9, WIZARD: 10, NTRIP_PROFILES: 11, FIELD_OPS: 12, AGSHARE: 13, APP_INFO: 14, FIELD_TOOLS: 15, RECORDED_PATH: 16, BOUNDARY: 17, SOUND: 18, PONG: 19, COVERAGE_EDGE: 20, VIEW_PREFS: 21, PROMPT: 22, TOAST: 23, DRIVE_PICK: 24, HW_MSG: 25, VT: 26, VT_IMAGE: 27, NTRIP_MOUNTPOINTS: 28, WEB_CARDS: 29, COVERAGE_RUNS: 30, HAND_TESTS: 100 /* fork only */, RESTORE_POINTS: 101 /* fork only */, JOB_REPORT: 102 /* fork only */, TREATMENT: 103 /* fork only */, SPRAY_TANK: 104 /* fork only */, HAND_TEST_GUIDE: 105 /* fork only */, DAY_SEND: 106 /* fork only */, WORK_TRAIL: 107 /* fork only */ };
     const td = new TextDecoder();
 
     function decode(buffer) {
@@ -555,6 +555,16 @@ window.RemoteTransport = {
           let ds = null;
           try { ds = JSON.parse(str()); } catch (e) { console.warn('day send frame', e); }
           if (ds) handlers.onDaySend && handlers.onDaySend(ds);
+          break;
+        }
+        case TYPE.WORK_TRAIL: { // fork only: where the implement went over the painted area (WorkTrail)
+          const startsOver = !!(u8() & 1), generation = i32(), count = i32(), parts = new Array(count);
+          const floats = n => { const a = new Float32Array(n); for (let k = 0; k < n; k++) a[k] = f32(); return a; };
+          for (let k = 0; k < count; k++) {
+            const run = i32(), left = f32(), right = f32(), kind = u8(), from = i32(), n = i32();
+            parts[k] = { run, left, right, kind, from, count: n, points: floats(n * 4), now: kind & 0x80 ? floats(4) : null };
+          }
+          handlers.onWorkTrail && handlers.onWorkTrail({ startsOver, generation, parts });
           break;
         }
         case TYPE.SPRAY_TANK: { // fork only: the sprayer's tank, one JSON object (SprayTankService)

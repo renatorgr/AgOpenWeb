@@ -100,6 +100,10 @@ public class SectionControlService : ISectionControlService
     // Last coverage point position per zone (for minimum distance filtering)
     private readonly Dictionary<int, Vec2> _lastCoveragePosition = new();
 
+    // The sections that painted on this tick, for the work trail (fork only): a section told to stop is mapping for
+    // MappingOffDelayTicks more and paints nothing in them, so by IsMappingOn the strip ran on past the painted area.
+    private readonly bool[] _paintedNow = new bool[ToolConfig.MaxSections];
+
     // Yaw rate tracking for curve-following coverage margin
     private double _previousHeading = double.NaN;
     private double _previousVehicleHeading = double.NaN;
@@ -157,11 +161,13 @@ public class SectionControlService : ISectionControlService
     public SectionControlService(
         IToolPositionService toolPositionService,
         ICoverageMapService coverageMapService,
-        ConfigurationStore configStore)
+        ConfigurationStore configStore,
+        Coverage.WorkTrail? workTrail = null)
     {
         _toolPositionService = toolPositionService;
         _coverageMapService = coverageMapService;
         _configStore = configStore;
+        _workTrail = workTrail;
 
         // Initialize section states
         _sectionStates = new SectionControlState[ToolConfig.MaxSections];
@@ -198,6 +204,10 @@ public class SectionControlService : ISectionControlService
     // Written by the GPS pipeline thread, read by the control loop.
     private volatile bool _isReversing;
     public bool IsReversing { get => _isReversing; set => _isReversing = value; }
+
+    private readonly Coverage.WorkTrail? _workTrail;
+    private volatile bool _drivenBtoA;
+    public bool DrivenBtoA { get => _drivenBtoA; set => _drivenBtoA = value; }
 
     // Written by the GPS pipeline thread each cycle, read by the control loop, the cycle and the map (fork only).
     private double _workSideShift;
@@ -306,6 +316,8 @@ public class SectionControlService : ISectionControlService
             UpdateSection(i, toolPosition, toolHeading, speed, workSideShift);
         }
 
+        StepWorkTrail(numSections, toolPosition, toolHeading, workSideShift); // fork only
+
         // Flush coverage updates after all sections processed (fires event once, not 16 times)
         _coverageMapService.FlushCoverageUpdate();
 
@@ -320,6 +332,40 @@ public class SectionControlService : ISectionControlService
             IsMappingOn = IsAnyMappingOn(),
             SectionBits = GetSectionBits()
         });
+    }
+
+    /// <summary>
+    /// Where the implement is on this tick and the widths of it that paint, for the work's pattern on the map
+    /// (<see cref="Coverage.WorkTrail"/>; fork only): the sections side by side that painted are one width, measured
+    /// from the middle of them all, where the sections were just painted.
+    /// </summary>
+    private void StepWorkTrail(int numSections, Vec3 toolPosition, double toolHeading, double workSideShift)
+    {
+        if (_workTrail == null || numSections <= 0) return;
+        const double Apart = 0.05; // m: sections with no more between them are side by side
+        double middle = (_sectionStates[0].PositionLeft + _sectionStates[numSections - 1].PositionRight) / 2;
+        Span<Coverage.WorkTrailSpan> working = stackalloc Coverage.WorkTrailSpan[Coverage.WorkTrail.MostSpans];
+        int count = 0;
+        double lastRight = double.NaN;
+        for (int i = 0; i < numSections; i++)
+        {
+            var section = _sectionStates[i];
+            if (!_paintedNow[i]) { lastRight = double.NaN; continue; }
+            double left = section.PositionLeft - middle, right = section.PositionRight - middle;
+            if (right <= left) continue;
+            if (Math.Abs(left - lastRight) <= Apart)
+                working[count - 1] = working[count - 1] with { Right = right };
+            else if (count < working.Length)
+                working[count++] = new Coverage.WorkTrailSpan(left, right);
+            else break;
+            lastRight = right;
+        }
+        Array.Clear(_paintedNow);
+        var kind = (DrivenBtoA ? Coverage.WorkTrailKind.DrivenBtoA : Coverage.WorkTrailKind.None)
+            | (workSideShift < 0 ? Coverage.WorkTrailKind.WorksLeft : Coverage.WorkTrailKind.None);
+        double across = toolHeading + Math.PI / 2;
+        _workTrail.Step(toolPosition.Easting + Math.Sin(across) * (middle + workSideShift),
+            toolPosition.Northing + Math.Cos(across) * (middle + workSideShift), toolHeading, working[..count], kind);
     }
 
     /// <summary>
@@ -680,6 +726,7 @@ public class SectionControlService : ISectionControlService
 
             // Each section paints its own strip, zones or not (see StopMapping).
             _coverageMapService.StartMapping(index, leftEdge, rightEdge);
+            _paintedNow[index] = true;
 
             // Record initial position for minimum distance filtering
             var center = new Vec2(
@@ -721,6 +768,7 @@ public class SectionControlService : ISectionControlService
         // margin (no hairline seams between sections or quads) and counts the worked area
         // without it, as AgOpenGPS's patches do.
         _coverageMapService.AddCoveragePoint(index, leftEdge, rightEdge);
+        _paintedNow[index] = true;
 
         // Update last position for this section (kept for any downstream readers
         // even though it's no longer used as a skip threshold).

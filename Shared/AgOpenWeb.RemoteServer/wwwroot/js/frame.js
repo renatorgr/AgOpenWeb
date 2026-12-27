@@ -17,6 +17,7 @@ function renderSkia(canvas, rp) {
   drawImagerySk(canvas); // imagery overlays the ground where present
   drawCoverageSk(canvas);
   drawCoverageEdgeSk(canvas); // crisp vector perimeter over the raster (server-fed)
+  drawWorkTrailSk(canvas); // the work's pattern along the way the implement went (fork only)
   drawGridSk(canvas);
   const outOfBounds = !!(tick && tick.op && tick.op.outOfBounds); // #494
   if (scene) {

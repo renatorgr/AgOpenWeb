@@ -33,6 +33,7 @@ A field is a folder named after the field, under the user's Fields folder (defau
 | `agshare.txt` | The AgShare field GUID this folder came from or was uploaded to | Text, one GUID | Write on download |
 | `jobs/<task>/job.json` | One job (work session) on the field | JSON | Parse and carry |
 | `jobs/<task>/coverage/` | That job's worked area | Tiles (section 5) | Carry; decode to display |
+| `jobs/<task>/work-trail.bin` | Where the implement went while it worked, for the pattern drawn on the worked area (fork only; section 5) | Binary, plane metres | Carry as an opaque file |
 
 A folder may still contain AgOpenGPS files (`Field.txt`, `Boundary.txt`, `TrackLines.txt` and so on) until AgOpenWeb next opens it, at which point they are imported and deleted. AgShare should never write them into an AgOpenWeb field folder.
 
@@ -175,11 +176,27 @@ A job's worked area is stored as square binary tiles on the field's plane grid: 
 ```text
 <field>/jobs/<task>/
   job.json
+  work-trail.bin          where the implement went (fork only)
   coverage/
     manifest.json         written last; switches the display folder
     d/<tx>_<ty>.tile      detection: 1024 x 1024 cells at 0.1 m (102.4 m square)
     s<µm>/<tx>_<ty>.tile  display: 256 x 256 RGB565 pixels at the display cell size
 ```
+
+### work-trail.bin (fork only)
+
+Where the implement went while its sections worked, so the map can lay the work's pattern (swaths, furrows, rows) along the way it was driven. Only the drawing reads it: a job without it, or with one that does not read, is drawn without the pattern following the implement, and nothing else changes. Little-endian:
+
+| Bytes | Value |
+|---|---|
+| 4 | `AOWT` |
+| 4 | i32 version (1) |
+| 4 | i32 number of runs |
+| each run | f32 left, f32 right (metres from the middle of the implement's sections, + right), i32 kind (bit 0: driven from B to A; bit 1: works to the left, a plough turned over), i32 number of points, then its points |
+| each point | f32 easting, f32 northing (the field's plane, metres), f32 heading (radians, clockwise from north), f32 way driven (metres, along the run) |
+| 4 | CRC-32 of everything before it |
+
+A file of a later version is left as it is. There is no file for a job with nothing worked.
 
 ### job.json
 
@@ -289,6 +306,7 @@ Not carried by AgShare today, and required (AgShare must carry all of them): hea
 | Elevation log | `elevation.csv` | Parse |
 | Jobs | `jobs/<task>/job.json` | Parse |
 | Coverage | `jobs/<task>/coverage/` | Carry; decode to display |
+| Where the implement went (fork only) | `jobs/<task>/work-trail.bin` | Carry as an opaque file |
 | Headland builder and tram settings | `HeadlandSegments.json`, `TramConfig.json`, `TramSystems.json` | Carry as opaque files |
 | U-turn skip mode and row count | `UTurnSkip.json` | Carry as an opaque file |
 | Each implement's own headland, U-turn skip and chosen line | `PerImplement.json` | Carry as an opaque file |
@@ -355,6 +373,7 @@ Repository: [AgOpenGPS-Official/AgOpenWeb](https://github.com/AgOpenGPS-Official
 | `Shared/AgOpenWeb.Services/ElevationLogService.cs` | `elevation.csv` |
 | `Shared/AgOpenWeb.Services/Fields/JobJsonService.cs` | `job.json` |
 | `Shared/AgOpenWeb.Services/Coverage/CoverageTileStore.cs` | Tile file format, RLE, CRC, manifest |
+| `Shared/AgOpenWeb.Services/Coverage/WorkTrailFile.cs` | `work-trail.bin` (fork only) |
 | `Shared/AgOpenWeb.Services/Coverage/CoverageMapService.cs` | Cell and tile addressing (`MarkCellCovered`, `WriteTiles`, `LoadFromFile`) |
 | `Shared/AgOpenWeb.Services/AgShare/` | AgOpenWeb's current AgShare client (upload, download) |
 | `Plans/Completed/FILE_FORMAT_MODERNIZATION_PLAN.md`, `COVERAGE_TILED_PERSISTENCE_PLAN.md` | Design history |

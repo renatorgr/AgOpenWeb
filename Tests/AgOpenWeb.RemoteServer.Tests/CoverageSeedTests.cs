@@ -97,6 +97,7 @@ public class CoverageSeedTests
         string script = """
             const RENDER_DELAY = 0, COV_DRAIN_BUDGET = 2, COV_REBUILD_MS = 0;
             let covCells = 0, covEdgeRgb = 0, colour = '';
+            const WorkTrails = { advance() {}, look: () => null }, coverageWork = () => null; // no way of the implement known (fork only)
             const rects = [];
             function drawCoverageSharpSk() { return true; }
             function drawCoverageWorkSk() { return false; } // fork only: the painted area's texture, tried first

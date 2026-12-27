@@ -205,6 +205,10 @@ public static class BackendServices
         // Coverage map service (tracks worked area as triangle strips)
         services.AddSingleton<ICoverageMapService, CoverageMapService>();
 
+        // Where the implement went over the painted area, for the work's pattern on the map (fork only): the section
+        // control adds to it, the coverage map clears, loads and saves it, the broadcaster sends it
+        services.AddSingleton<AgOpenWeb.Services.Coverage.WorkTrail>();
+
         // Section control service (automatic section on/off based on coverage, boundaries, headlands)
         services.AddSingleton<ISectionControlService, SectionControlService>();
 

@@ -217,12 +217,13 @@ function reanchorCoverage(init) {
 }
 
 function drawCoverageSk(canvas) {
-  covEdgeWork = null;
+  covEdgeWork = null; covTrailLook = null;
   if (!cov) return;
   // Only rasterize batches that have aged past RENDER_DELAY, so coverage lands on the same
   // playback timeline as the render-delayed tool (see onCoverageCells). pending is FIFO in
   // arrival time, so the first not-yet-aged batch ends the drain.
   const cutoff = performance.now() - RENDER_DELAY;
+  WorkTrails.advance(cutoff); // fork only
   if (cov.surface) {
     // GPU render target: draw only the aged pending NEW cells onto it, then snapshot (a GPU
     // texture COW — cheap). No whole-texture upload, so no regular per-rebuild stutter.
@@ -299,6 +300,9 @@ function drawCoverageSk(canvas) {
   const saves = canvas.save();
   try {
     clipOutsideCoverageEdges(canvas);
+    // Where the implement went is known (fork only): one colour here, the work's pattern over it (drawWorkTrailSk).
+    const trail = WorkTrails.look(coverageWork());
+    if (trail && drawCoverageSharpSk(canvas, minE, minN, maxE, maxN, trail.under)) { covEdgeWork = null; covTrailLook = trail; return; }
     if (drawCoverageWorkSk(canvas, minE, minN, maxE, maxN)) return;
     if (drawCoverageSharpSk(canvas, minE, minN, maxE, maxN)) return;
     // A screen that draws on the CPU, or no shader: bilinear (Linear), mip-free: smooths the
@@ -426,7 +430,8 @@ function covShaderFailure(e) {
 // The painted area in its plain colour, cut sharp (mode 2 of COV_WORK_SKSL). False when the screen draws on the CPU,
 // the shader is not there, or making or drawing it fails this frame: then the image is drawn with bilinear sampling,
 // as before.
-function drawCoverageSharpSk(canvas, minE, minN, maxE, maxN) {
+// flat: another colour than the coverage's own ([r, g, b] 0-1; the work's mean colour, under its strips; fork only).
+function drawCoverageSharpSk(canvas, minE, minN, maxE, maxN, flat = null) {
   if (drawnByCpu() || !covWorkEffect()) return false;
   const img = cov.skImg, w = img.width(), h = img.height();
   if (!covNoTex) covNoTex = CK.Shader.MakeColor(CK.Color(0, 0, 0, 0), CK.ColorSpace.SRGB);
@@ -435,10 +440,11 @@ function drawCoverageSharpSk(canvas, minE, minN, maxE, maxN) {
   // frame with renderSkia's own save still on the canvas, and skFrame draws the next frame on the same canvas (as
   // drawCoverageEdgeSk); a shader not deleted stays in CanvasKit's memory.
   const saves = canvas.getSaveCount();
-  let covSh = null, sh = null;
+  let covSh = null, sh = null, flatSh = null;
   try {
     covSh = img.makeShaderOptions(CK.TileMode.Decal, CK.TileMode.Decal, CK.FilterMode.Linear, CK.MipmapMode.None);
-    sh = covSh && covNoTex && covWorkFx.makeShaderWithChildren([2, 1, covEdgeSoftness()], [covSh, covNoTex]);
+    if (flat) flatSh = CK.Shader.MakeColor(CK.Color4f(flat[0], flat[1], flat[2], 1), CK.ColorSpace.SRGB);
+    sh = covSh && covNoTex && covWorkFx.makeShaderWithChildren([flatSh ? 0 : 2, 1, covEdgeSoftness()], [covSh, flatSh || covNoTex]);
     if (!sh) return false; // no shader this frame: a paint without one would fill the whole image
     covPlainPaint.setShader(sh);
     canvas.save();
@@ -454,6 +460,7 @@ function drawCoverageSharpSk(canvas, minE, minN, maxE, maxN) {
     covPlainPaint.setShader(null);
     if (sh) sh.delete();
     if (covSh) covSh.delete();
+    if (flatSh) flatSh.delete();
   }
 }
 
@@ -580,6 +587,13 @@ function coverageWayFlip(f, way) {
   }
   return covWay[way] || 0;
 }
+// How this frame draws the work's strips along the way the implement went (js/work-trail.js), null with none; the edge
+// band is then of the colour under them, and they are drawn over it.
+let covTrailLook = null;
+function drawWorkTrailSk(canvas) {
+  if (!covTrailLook) return;
+  try { WorkTrails.draw(canvas, covTrailLook); } catch (e) { covShaderFailure(e); } // the colour under them is drawn
+}
 // The crisp edge over a texture (drawCoverageEdgeSk): the tile laid on the ground as the painted area's (world
 // coordinates less the camera's), the look and the tile; null with the plain colour. Its 0.6 m stroke along each side
 // of a pass was a flat colour and hid the texture on more than half of a 2 m pass.
@@ -668,7 +682,8 @@ let _edgeRun = new Float64Array(2048); // one run of a line in front of the came
 function drawCoverageEdgeSk(canvas) {
   if (EDGE_OFF || !coverageEdges || !coverageEdges.length) return;
   const p = SKP.covEdge || (SKP.covEdge = new CK.Paint());
-  const c = covEdgeRgb, M = perspM;
+  const under = covTrailLook && covTrailLook.under, M = perspM;
+  const c = under ? (Math.round(under[0] * 255) << 16) | (Math.round(under[1] * 255) << 8) | Math.round(under[2] * 255) : covEdgeRgb;
   // The colour, or the work's texture: the tile's place in camera-relative metres (covEdgeWork.lm) taken to the
   // screen by the ground's projection, the 3 x 3 of perspM's x, y and w rows on the ground (z = 0).
   const col = CK.Shader.MakeColor(CK.Color((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF, 1), CK.ColorSpace.SRGB);

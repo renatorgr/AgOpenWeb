@@ -86,6 +86,7 @@ public partial class CoverageMapService
             edit = new CoverageHandEdit(paint, cells, log.Changed.ToArray(), log.Display.ToArray(), displayCell,
                 workedBefore, worked, Interlocked.Read(ref _coveredCells), Volatile.Read(ref _workedGeneration));
         }
+        if (!paint && cells > 0) EraseWorkTrail(runs);
         RaiseFullReload();
         return edit;
     }
@@ -129,6 +130,7 @@ public partial class CoverageMapService
             }
             _coverageGeneration++;
         }
+        if (edit.Painted && edit.CellsChanged > 0) EraseWorkTrail(runs);
         RaiseFullReload();
         return true;
     }

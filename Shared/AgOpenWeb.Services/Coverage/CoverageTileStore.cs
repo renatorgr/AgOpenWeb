@@ -402,7 +402,7 @@ internal sealed class CoverageTileStore
     }
 
     /// <summary>CRC-32 (IEEE 802.3), to catch torn or truncated tiles.</summary>
-    private static class Crc32
+    internal static class Crc32
     {
         private static readonly uint[] Table = BuildTable();
 

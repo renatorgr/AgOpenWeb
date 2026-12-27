@@ -101,8 +101,8 @@ public class PaintedAreaEdgeTests
         var js = MapLayersJs();
         Assert.Multiple(() =>
         {
-            Assert.That(js, Does.Contain("covWorkFx.makeShaderWithChildren([2, 1, covEdgeSoftness()]"),
-                "the plain colour is drawn through the cut (mode 2)");
+            Assert.That(js, Does.Contain("covWorkFx.makeShaderWithChildren([flatSh ? 0 : 2, 1, covEdgeSoftness()]"),
+                "the plain colour is drawn through the cut (mode 2; one colour under the strips, 0)");
             Assert.That(js, Does.Contain("covWorkFx.makeShaderWithChildren([look.mode, t.luma, covEdgeSoftness()]"),
                 "the texture is drawn through the cut");
             Assert.That(js, Does.Contain("if (drawCoverageSharpSk(canvas, minE, minN, maxE, maxN)) return;"),
@@ -143,6 +143,18 @@ public class PaintedAreaEdgeTests
     {
         Assert.That(Run("work = true; draw(); report();"), Is.EqualTo(
             "cut=true coverage=decal,decal,linear,none uniforms=0.0000,0.5000,0.1250 children=cov,tex rect=0,0,300,200 bilinear=0 saves=1 alive=0 paint=none edge=work"));
+    }
+
+    /// <summary>Where the implement went is known (js/work-trail.js): the painted area is one colour, cut as before, under the
+    /// strips; the straight tile is not drawn, and the edge band takes that colour too.</summary>
+    [Test]
+    public void With_the_way_the_implement_went_the_painted_area_is_one_colour_under_the_strips()
+    {
+        Assert.That(Run("work = true; trail = { under: [0.4, 0.6, 0.2] }; draw(); report(); out(' strips=' + (covTrailLook === trail));"), Is.EqualTo(
+            "cut=true coverage=decal,decal,linear,none uniforms=0.0000,1.0000,0.1250 children=cov,flat 0.4 0.6 0.2 1 rect=0,0,300,200 bilinear=0 saves=1 alive=0 paint=none edge=none strips=true"));
+        Assert.That(Run("work = true; trail = { under: null }; draw(); report(); out(' strips=' + (covTrailLook === trail));"), Is.EqualTo(
+            "cut=true coverage=decal,decal,linear,none uniforms=2.0000,1.0000,0.1250 children=cov,notex rect=0,0,300,200 bilinear=0 saves=1 alive=0 paint=none edge=none strips=true"),
+            "the coverage colour with the pattern");
     }
 
     [TestCase(2, "0.3333", TestName = "The_cut_is_no_softer_than_a_whole_cell_allows_zoomed_out")]
@@ -238,6 +250,8 @@ public class PaintedAreaEdgeTests
             function coverageWorkFrame() { return { e: 0, n: 0, dE: 0, dN: 1 }; }
             function coverageWorkShift() { return 0; }
             function coverageWayFlip() { return 0; }
+            let trail = null, covTrailLook = null;
+            const WorkTrails = { advance() {}, look: w => w && trail };
             let covWorkFx, covWorkPaint = null;
             function covWorkEffect() { if (covWorkFx === undefined) covWorkFx = CK.RuntimeEffect.Make(''); return covWorkFx; }
             function clipOutsideCoverageEdges() {}
@@ -245,7 +259,8 @@ public class PaintedAreaEdgeTests
             const CK = {
               TileMode: { Decal: 'decal', Repeat: 'repeat' }, FilterMode: { Linear: 'linear' }, MipmapMode: { None: 'none', Linear: 'linear' },
               ColorSpace: { SRGB: 'srgb' }, Color: () => 0,
-              Shader: { MakeColor() { return { name: 'notex' }; } },
+              Shader: { MakeColor(c) { return c ? shader('flat ' + c.join(' ')) : { name: 'notex' }; } },
+              Color4f: (...c) => c,
               RuntimeEffect: { Make(src) { return noShader ? null : {
                 makeShaderWithChildren(u, ch) {
                   log.uniforms = u.map(x => x.toFixed(4)).join(',');

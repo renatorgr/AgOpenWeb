@@ -74,6 +74,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/web-cards.js` | Web cards |
 | `js/map-draw.js` | Skia map layers: lines and tracks, previews, flags, grid, hitch, vehicle, ground, imagery |
 | `js/work-textures.js` | The painted area's textures, one per kind of work (fork only) |
+| `js/work-trail.js` | The work's texture along the way the implement went: curves and U-turns too (fork only) |
 | `js/map-layers.js` | Satellite tiles, coverage (plain or with its work's texture), tool footprint, light bar and steer bar |
 | `js/fps-test.js` | The frame rate test, started by frame.js only with `?fpstest` in the address (`startFpsTest`): views and looks of the painted area, fps and draw time (fork only) |
 | `js/frame.js` | `renderSkia`, the frame loop and its DOM updates; the start |
