@@ -164,6 +164,11 @@ public record GpsCycleResult
     /// <summary>How far the position is held off the receiver's, m (0 when not held; fork only).</summary>
     public double RtkHoldM { get; init; }
 
+    /// <summary>The front wheels' angle as the steer module's sensor last read it (PGN 253), degrees, + right; NaN when
+    /// none was heard lately, or when the simulator drives and the module's wheels are a parked tractor's (fork only).
+    /// <c>Guidance.SteerAngle</c> is the angle asked for. For the logs: what the wheels did beside what was asked.</summary>
+    public double WheelAngleDegrees { get; init; } = double.NaN;
+
     /// <summary>The receiver's time of day on this fix (UTC, hundredths of a second; -1 none): pairs a GPS on the
     /// implement with the tractor's fix of the same instant (fork only, <c>ImplementGpsService</c>).</summary>
     public int FixTimeCentiseconds { get; init; } = -1;

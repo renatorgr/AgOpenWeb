@@ -219,7 +219,9 @@ were of the same instant (`paired`, `time_diff_s`), the measures used, so it can
 tractor's own fix (`tractor_fix`, and `tractor_rtk_hold_m`: how far its position was held when RTK was lost) and, on a
 row with nothing worked out, why (`no_pose`: `no_fix`, `not_rtk`, `no_tractor_fix`, `tractor_fix_missing`, `no_plane`,
 `not_trailing`, `antenna_on_pin`). The implement is worked out and drawn only with its receiver on RTK (fixed, or float
-drawn pale): plain GPS or DGPS is metres out, and its row says `not_rtk`. Every position heard gets a row; one that could not be written is counted, and
+drawn pale): plain GPS or DGPS is metres out, and its row says `not_rtk`. `steer_angle` is the angle AutoSteer asks for;
+the last column, `wheel_angle`, is the front wheels' angle as the steer module's sensor read it (degrees, + right, at most
+0.5 s old), empty with none heard and in the simulator. Every position heard gets a row; one that could not be written is counted, and
 Network IO shows the count. It grows by about 10 MB an hour while the implement's GPS sends, and the app never deletes
 these files: turn the setting off when the measuring is done, and delete the old ones by hand. A day's file stops at
 512 MB (two days without a stop), and Network IO says so.
@@ -272,7 +274,7 @@ so it does when *Implement GPS* is switched off. Another tool that is not traili
 another tool profile, trailed too: each implement starts from its own measures. The pass, the map and the U-turns are not moved: only the line steered. The option can be switched with
 AutoSteer on: the line eases across. Network IO says how far the line is moved now, and the file has two more columns,
 `line_would_cm` (how far it would be moved, with the option off too, so a day's work shows what it would have done) and
-`line_shift_cm` (how far it was moved), then `line_steer` (1 when the option was on for that row, 0 when off; the app's log says when it was switched, so a test with it off and then on needs no notes) and, last, `slip_by_roll_cm`: the slip the tractor's roll told then, + right of the way driven, empty until enough is learned. The coverage follows the model unless the next option is on. Before using it,
+`line_shift_cm` (how far it was moved), then `line_steer` (1 when the option was on for that row, 0 when off; the app's log says when it was switched, so a test with it off and then on needs no notes) and `slip_by_roll_cm`: the slip the tractor's roll told then, + right of the way driven, empty until enough is learned. The coverage follows the model unless the next option is on. Before using it,
 check the measures:
 with the implement on flat ground and driven straight both ways, Network IO should read about 0 across; a constant
 reading there is a measure to put right (*Antenna right of centre*, *Zero roll*, Tool › Offset), not a slope.

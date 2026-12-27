@@ -126,7 +126,7 @@ public class DayLogServiceTests
         Assert.That(gps[0], Is.EqualTo(GpsDataRecorder.Header), "the columns of gps_data_log.csv first");
         Assert.That(gps, Has.Length.EqualTo(3));
         Assert.That(gps[1].Split(',')[1], Is.EqualTo("1.000"));
-        Assert.That(gps[1].Split(',')[^4..], Is.EqualTo(new[] { "2.5", "23", "0.71", "0.457" }), "diff age, satellites, HDOP, RTK hold");
+        Assert.That(gps[1].Split(',')[^5..^1], Is.EqualTo(new[] { "2.5", "23", "0.71", "0.457" }), "diff age, satellites, HDOP, RTK hold");
         var log = Lines(LogFile(Today));
         Assert.That(log, Has.Length.EqualTo(2), "the log from its first line, before the service was made too");
         Assert.That(log[0], Does.EndWith("[Information] Test: before the service"));
@@ -478,7 +478,7 @@ public class DayLogServiceTests
         Fix(1.23456, sats: 7, hdop: 1.5, age: 12.3, hold: 0);
         var row = _recorder.ExportCsv().Split('\n')[1].TrimEnd('\r').Split(',');
         Assert.That(row[1], Is.EqualTo("1.235"));
-        Assert.That(row[^4..], Is.EqualTo(new[] { "12.3", "7", "1.50", "0.000" }));
+        Assert.That(row[^5..^1], Is.EqualTo(new[] { "12.3", "7", "1.50", "0.000" }));
         var sb = new StringBuilder();
         new LogEntry { Timestamp = new DateTime(2026, 12, 7, 9, 8, 7, 6), Level = LogLevel.Warning, Category = "C", Message = "m" }.AppendTo(sb);
         Assert.That(sb.ToString(), Is.EqualTo("[09:08:07.006] [Warning] C: m"));

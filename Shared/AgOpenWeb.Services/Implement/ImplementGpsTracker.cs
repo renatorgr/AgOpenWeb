@@ -20,6 +20,8 @@ namespace AgOpenWeb.Services.Implement;
 /// null on none. A slip measured beside this fix counts only for that pass.</param>
 /// <param name="OldCorrections">The fix checks turned it down for its corrections' age alone (older than Max differential
 /// age): it is kept for the file and drawn beside, as the app steers by it, but no slip is taken from it.</param>
+/// <param name="WheelDeg">The front wheels' angle as the steer module's sensor read it, + right; NaN none heard lately.
+/// <c>SteerDeg</c> is the angle asked for.</param>
 public readonly record struct TractorEpoch(
     int TimeCentiseconds,
     double PinE, double PinN,
@@ -28,7 +30,8 @@ public readonly record struct TractorEpoch(
     double SpeedKmh, double RollDeg, double SteerDeg, double CrossTrackM,
     bool AutoSteer, string Pass,
     double DriftE, double DriftN,
-    int FixQuality = 0, double RtkHoldM = 0, object? LineKey = null, bool OldCorrections = false)
+    int FixQuality = 0, double RtkHoldM = 0, object? LineKey = null, bool OldCorrections = false,
+    double WheelDeg = double.NaN)
 {
     /// <summary>No tractor fix at all: every number empty (and no Offset Fix known: the antenna's place is as its
     /// receiver gave it).</summary>

@@ -383,7 +383,7 @@ public class ImplementGpsTrackerTests
                 ImplementGpsLog.Row(DateTime.UtcNow, s with { Fix = s.Fix with { WorkInput = w } }, Fitting).Split(',')[Array.IndexOf(cols, "impl_work_input")];
             Assert.That(Work(ImplementWorkInput.Closed), Is.EqualTo("1"));
             Assert.That(Work(ImplementWorkInput.Open), Is.EqualTo("0"));
-            Assert.That(cols[^6..], Is.EqualTo(new[] { "impl_work_input", "line_would_cm", "line_shift_cm", "tractor_checks", "line_steer", "slip_by_roll_cm" }),
+            Assert.That(cols[^7..], Is.EqualTo(new[] { "impl_work_input", "line_would_cm", "line_shift_cm", "tractor_checks", "line_steer", "slip_by_roll_cm", "wheel_angle" }),
                 "a new column goes at the end: the ones before keep their place");
             Assert.That(V("line_steer"), Is.Empty, "not told whether the line is moved: an empty cell");
             string Steer(bool on) =>
@@ -393,6 +393,10 @@ public class ImplementGpsTrackerTests
             Assert.That(V("slip_by_roll_cm"), Is.Empty, "nothing learned of the slip by roll yet: an empty cell");
             Assert.That(ImplementGpsLog.Row(DateTime.UtcNow, s, Fitting, slipByRollM: -0.0374).Split(',')[Array.IndexOf(cols, "slip_by_roll_cm")],
                 Is.EqualTo("-3.7"), "the slip the roll tells, in cm");
+            Assert.That(V("wheel_angle"), Is.Empty, "no wheel angle heard: an empty cell, not wheels straight ahead");
+            string[] steered = ImplementGpsLog.Row(DateTime.UtcNow, s with { Tractor = s.Tractor with { WheelDeg = -3.21 } }, Fitting).Split(',');
+            Assert.That(steered[Array.IndexOf(cols, "wheel_angle")], Is.EqualTo("-3.21"), "what the wheels did");
+            Assert.That(steered[Array.IndexOf(cols, "steer_angle")], Is.EqualTo("1.50"), "beside the angle asked for");
             Assert.That(V("line_would_cm"), Is.Empty, "no line shift given: empty cells");
             string[] shifted = ImplementGpsLog.Row(DateTime.UtcNow, s, Fitting, 0.083, 0.0).Split(',');
             Assert.That(shifted[Array.IndexOf(cols, "line_would_cm")], Is.EqualTo("8.3"), "the line moved for the slip, in cm");

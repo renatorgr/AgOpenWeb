@@ -257,7 +257,7 @@ public class ImplementGpsServiceTests
         SetPlane(PlaneAtTheAntenna());
         for (int t = 0; t < 3; t++)
         {
-            Cycle(TractorFix(t));
+            Cycle(TractorFix(t) with { WheelAngleDegrees = t == 2 ? 4.5 : double.NaN });
             BoardFix(t);
             _service.StatusTick();
         }
@@ -272,6 +272,9 @@ public class ImplementGpsServiceTests
             Assert.That(lines[1].Split(',').Length, Is.EqualTo(ImplementGpsLog.Header.Split(',').Length));
             int work = Array.IndexOf(ImplementGpsLog.Header.Split(','), "impl_work_input");
             Assert.That(lines[3].Split(',')[work], Is.EqualTo("1"), "the WORK input with it");
+            int wheels = Array.IndexOf(ImplementGpsLog.Header.Split(','), "wheel_angle");
+            Assert.That(lines[3].Split(',')[wheels], Is.EqualTo("4.50"), "the wheels' angle of the tractor's fix beside it");
+            Assert.That(lines[2].Split(',')[wheels], Is.Empty, "and none where none was heard");
         });
 
         _config.Connections.ImplementGpsEnabled = false;
