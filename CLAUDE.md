@@ -1175,6 +1175,20 @@ from before this does not do it, so the first update after it still needs a relo
 still goes last, for that update. Tests: `HostBuildReloadTests` (the page's `transport.js` run in node on the frames
 `WireCodec` writes).
 
+### The on-screen keyboard with a pen
+App Settings › *On-screen Kbd* (`js/osk.js`): a key never keeps the focus (fork only; a Panasonic FZ-G1 with Windows,
+27 Dec 2026: its pen typed one key and the keyboard closed, the finger was fine). Chromium gives the focus to what a tap's
+compatibility mousedown lands on unless the press's pointerdown was cancelled, and that cancel counts only for a primary
+pointer: a pen whose last contact Windows still holds as hovering is not one, and a long press focuses by the context
+menu's path. The key took the focus, the field lost it and the keyboard closed with the first letter committed. The keys
+now cancel their mousedown and context menu, take no touch action (`#osk` in `css/dialogs.css`: no pan, no stylus
+writing), and a key that takes the focus anyway gives it back to the field at once (`giveFocusBack`, from `focusout`,
+with no 'change'). Not proven on the FZ-G1 itself (a test can't make a Windows pen; its dumps logged no key): what happens
+goes to the app's log as `[Browser] ... page: On-screen keyboard: ...` lines (`diag.page`, at most 20 a page load, never a
+key typed): a key pressed by a pointer that is not the primary one, a key that took the focus, and a keyboard that closed
+by itself within 2 s of a key, with the pointer. Official develop has the same `osk.js`. Tests: `OnScreenKeyboardPenTests`
+(RemoteServer: the page in node, a press handled as Chromium handles it).
+
 ### The Vehicle & Tool picker's lists
 The picker's lists (`fillHubList`, `refreshHub` in `js/wizards.js`) start on the profiles in use each time it opens, and
 go to the one in use again when it changes while it is open (a profiles frame: another screen, a hand test's setup, New, a
