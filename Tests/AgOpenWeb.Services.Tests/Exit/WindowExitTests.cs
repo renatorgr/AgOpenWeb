@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.RegularExpressions;
 using AgOpenWeb.Services.Exit;
 using NUnit.Framework;
 
@@ -224,6 +225,52 @@ public class WindowExitTests
         Assert.That(w.Did.Last(), Does.StartWith("exit|power|"), "the count stands still");
     }
 
+    [Test]
+    public void Every_step_and_every_answer_is_in_the_log_taken_or_not()
+    {
+        var w = new FakeWindow();
+        w.Press("exit|cancel");
+        w.Exit.OnClosing();
+        w.Press("exit|shown", "exit|off", "exit|canoff", "exit|back", "exit|cancel");
+        w.Exit.OnClosing();
+        w.LetTimePass();
+        w.Press("exit|shown", "exit|close");
+        Assert.That(w.Logged.Select(l => Regex.Replace(l, @"\d+\.\d s", "n s")), Is.EqualTo(new[]
+        {
+            "The page answered exit|cancel while no box up: no box of that answer is up, nothing done",
+            "Closing asked (the window's X, Alt+F4 or the taskbar): the box asks",
+            "The page shows the box, n s after it was asked",
+            "The page answered exit|off while the first box is up (Exit, Switch Off the Computer, Cancel): no box of that answer is up, nothing done",
+            "The page answered exit|canoff: the second box is up (Back, Switch Off)",
+            "The page answered exit|back: the first box is up (Exit, Switch Off the Computer, Cancel)",
+            "The page answered exit|cancel: no box up",
+            "Closing asked (the window's X, Alt+F4 or the taskbar): the box asks",
+            "The page did not say it showed the box in n s: the system's own box asks (Yes / No)",
+            "The system's box: No, AgOpenWeb stays open",
+            "The page answered exit|close while no box up: no box of that answer is up, nothing done",
+        }), "the page's late answer after the system's box is not taken: no box of the page's is up");
+    }
+
+    [Test]
+    public void A_refused_switch_off_and_the_power_count_are_in_the_log()
+    {
+        var w = new FakeWindow { Held = SwitchOffHold.AutoSteer };
+        w.Exit.OnClosing();
+        w.Press("exit|shown", "exit|canoff");
+        Assert.That(w.Logged, Does.Contain("Switch off refused: AutoSteer is on"));
+        w.Press("exit|cancel");
+        w.Held = SwitchOffHold.None;
+        w.PowerSeconds(3, onPower: true);
+        w.PowerSeconds(12, onPower: false);
+        w.PowerSeconds(1, onPower: true);
+        Assert.That(w.Logged.TakeLast(3), Is.EqualTo(new[]
+        {
+            "The page answered exit|cancel: no box up",
+            "The power has been gone 10 s: the count of 60 s starts",
+            "The power-gone count stopped (the power back, AutoSteer on, the tractor moving or a gap in the readings)",
+        }));
+    }
+
     private static FakeWindow Counting()
     {
         var w = new FakeWindow();
@@ -281,5 +328,7 @@ public class WindowExitTests
         public int? Run(ProcessStartInfo start) { Did.Add(start.FileName.Split('\\', '/').Last()); return 0; }
         public void Tell(string why) => Did.Add("tell: " + why);
         public void Close() => Did.Add("close");
+        public void Log(string line) => Logged.Add(line);
+        public List<string> Logged { get; } = new();
     }
 }
