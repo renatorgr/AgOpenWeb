@@ -2643,7 +2643,15 @@ box (`#exitbox`, `js/exit-box.js`, `css/fork-extras.css`): *Exit* (the computer 
 nothing to switch on first. **Two answers to switch off**: the second step asks again, with *Back* where the first press
 was and *Switch Off*, red, where Cancel was, so a double tap never gets through; a step takes no press in its first 0.7 s, a
 press counts only pressed and let go on the same button, the keyboard only cancels (Escape), and the window's X pressed
-again asks again, never answers. Refused with AutoSteer on, or the tractor moving over 1 km/h with its GPS heard (the
+again asks again, never answers. **A press is taken on its release, by any pointer** (27 Dec, fork issue #805: on the
+Panasonic FZ-G1 no button answered): a finger, a pen or the mouse, primary or not (Chromium on Windows takes a pen kept
+from an earlier press as a second, not primary, pointer, and the old box ignored every pen press), with or without the
+`click` that follows (a press that slides a little was cancelled by the browser as a pan, and the page's touchend rule in
+`js/map-input.js` drops that click); `.xb-btn` has `touch-action: none` and the box no long-press menu. The first pointer on
+a button decides until it has been held 3 s (`XB_HELD_MS`), then the next press takes over. Every answer and every press not
+taken goes to the host log as `[Browser] … page: exit box: …` (`diag.page`), and every step and answer of `WindowExit`,
+taken or not, as `Exit` lines (`IExitWindow.Log`, `BackendHost.LogExit`; Console only once the host is gone), so a dump
+says what the box got. Refused with AutoSteer on, or the tractor moving over 1 km/h with its GPS heard (the
 simulator counts), looked at on both steps (`SwitchOffComputer.HoldFor`, `BackendHost.SwitchOffHold`), said on the button.
 AgOpenGPS counts 5 or 6 s and goes on by itself, its touch of the X the answer; here nothing is ever chosen by waiting.
 The rules are `WindowExit` (`Shared/AgOpenWeb.Services/Exit`, no window in it, so tested; the launcher window's thread),
