@@ -5,6 +5,7 @@
 using System.Reflection;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.State;
+using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.Pipeline;
 using AgOpenWeb.Services.YouTurn.Planner;
 
@@ -24,6 +25,17 @@ namespace AgOpenWeb.Services.Tests.Planner;
 [TestFixture]
 public class PlannedTurnFenceTests
 {
+    // The tractor's own time, a tenth of a second a fix: the pass nearest the tractor is picked again every 0.66 s
+    // (GuidanceStep), so by the computer's clock, which a run here goes ahead of, the pass taken after a turn lost hung
+    // on how busy the computer was.
+    private readonly TestClock _clock = new();
+
+    [SetUp]
+    public void TractorsTime() => Clock.Set(_clock);
+
+    [TearDown]
+    public void ComputersTime() => Clock.Reset();
+
     /// <summary>How far an end of the implement may go over a hard fence before the guard stops it (HardFenceGuard).</summary>
     private const double GuardAllowance = 0.5;
 
@@ -38,11 +50,11 @@ public class PlannedTurnFenceTests
     // before the turns that went over the fence (Sourcery on fork #681) fails it: on Baetas, Tapada da Casa and Olival
     // the fence guard takes AutoSteer off with the implement inside the fence; on Quinta Torta the turns go on (at
     // 10°/s until the planner has no turn before an obstacle). A turn lost takes AutoSteer off by itself since 27 Dec
-    // 2026, and the runs go on as if engaged again there; with that, Tapada da Casa (its rig and rate chosen again) is
-    // the one the guard's look alone keeps in: stopped at a planned turn's start whatever the turn, as before the fix,
-    // the implement is 2.22 m over the fence.
-    [TestCase("Baetas", "6m-r6", 15.0, FenceStop), TestCase("Tapada da Casa", "3m-r6", 7.5, FenceStop),
-     TestCase("Olival", "3m-r6", 12.5, FenceStop),
+    // 2026, and the runs go on as if engaged again there; with that, Olival (the rigs and rates chosen again) is the
+    // one the guard's look alone keeps in: stopped at a planned turn's start whatever the turn, as before the fix, the
+    // implement is 1.64 m over the fence.
+    [TestCase("Baetas", "6m-r6", 15.0, FenceStop), TestCase("Tapada da Casa", "21m-r8", 5.0, FenceStop),
+     TestCase("Olival", "6m-r6", 7.5, FenceStop),
      TestCase("Quinta Torta", "6m-r6", 15.0, NoStop), TestCase("Quinta Torta", "6m-r6", 10.0, "no U-turn before it")]
     public void With_slow_wheels_the_implement_never_goes_over_a_hard_fence(string fieldName, string rigName, double rate, string end)
     {
@@ -84,8 +96,9 @@ public class PlannedTurnFenceTests
     // One fix of the rig, then the tractor's step made again with the wheels turned towards the app's angle by at most
     // rate degrees a second: the rig steps the pose at the app's angle itself, so the step is made again from where the
     // tractor was, as long as the rig's own.
-    private static GpsCycleResult FixWithSlowWheels(PlannedTurnRig rig, ref double wheels, double rate)
+    private GpsCycleResult FixWithSlowWheels(PlannedTurnRig rig, ref double wheels, double rate)
     {
+        _clock.AdvanceMs(100);
         double e = rig.Position.Easting, n = rig.Position.Northing, h = rig.Heading;
         var r = rig.Fix();
         double step = Math.Sqrt(Math.Pow(rig.Position.Easting - e, 2) + Math.Pow(rig.Position.Northing - n, 2));
