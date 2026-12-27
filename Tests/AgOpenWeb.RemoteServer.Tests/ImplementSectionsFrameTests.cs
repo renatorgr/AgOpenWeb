@@ -277,6 +277,7 @@ public class ImplementSectionsFrameTests
             const transport = { send: m => sent.push(m) };
             const cfgSend = (key, v) => sent.push('config.set|' + key + ':' + v);
             let iHoldControl = true, statusBar = null;
+            const rollZeroButton = (b, words) => { b.textContent = words; };   // js/left-nav.js
 
             """);
         script.AppendLine(before);

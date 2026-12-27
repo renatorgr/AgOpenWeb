@@ -282,6 +282,9 @@ public class ImplementRollTurnZeroFrameTests
             yes(); tell('confirmed');
             statusBar = { implementGps: { turnStep: 2, rollRaw: 1.234, rollZero: 0 } }; click(); tell('turning round');
             statusBar = { implementGps: { turnStep: 0, rollRaw: NaN, rollZero: 0 } }; click(); tell('no roll');
+            moves = true;
+            statusBar = { implementGps: { turnStep: 0, rollRaw: 1.234, rollZero: 0 } }; click(); tell('moving');
+            moves = false;
             iHoldControl = false;
             statusBar = { implementGps: { turnStep: 0, rollRaw: 1.234, rollZero: 0 } }; click(); tell('looking');
             """);
@@ -294,6 +297,7 @@ public class ImplementRollTurnZeroFrameTests
             $"confirmed: {asks} / config.set|conn.implementGpsRollZero:-3.79",
             "turning round: not asked / nothing",             // the zero on level ground waits while it is under way
             "no roll: not asked / nothing",
+            "moving: not asked / nothing",                    // no question to cancel on the way (27 Dec 2026)
             "looking: not asked / nothing",
         }).AsCollection);
     }
@@ -455,6 +459,10 @@ public class ImplementRollTurnZeroFrameTests
             let asked = '', yes = null;
             const showConfirm = (title, text, ok) => { asked = title + ' ' + text; yes = ok; };
             let iHoldControl = true, statusBar = null;
+            // the roll zeros' own rule while the tractor moves (js/left-nav.js)
+            let moves = false, rollZeroAsk = null;
+            const rollZeroOff = () => moves;
+            const rollZeroButton = (b, words) => { b.disabled = moves; b.textContent = words; };
 
             """);
         script.AppendLine(js);

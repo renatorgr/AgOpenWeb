@@ -118,13 +118,13 @@ document.getElementById('nio-impl-zero').addEventListener('click', e => {
   e.stopPropagation();
   const g = statusBar && statusBar.implementGps;
   // not while the zero by turning round is under way: its end would put its own zero over this one
-  if (!iHoldControl || !g || g.turnStep || !Number.isFinite(g.rollRaw)) return;
+  if (!iHoldControl || !g || g.turnStep || !Number.isFinite(g.rollRaw) || rollZeroOff()) return;
   // the roll it reads now is "level": as the host uses it (turned round if set), before the zero
   const zero = (g.rollInvert ? -g.rollRaw : g.rollRaw).toFixed(2);
+  rollZeroAsk = () => cfgSend('conn.implementGpsRollZero', zero);
   showConfirm(tr('Zero the implement\'s roll?'),
     tr('Only with the implement standing still on level ground: the roll it reads now becomes level. The zero goes from {was}° to {v}°.',
-      { was: (Number.isFinite(g.rollZero) ? g.rollZero : 0).toFixed(2), v: zero }),
-    () => cfgSend('conn.implementGpsRollZero', zero));
+      { was: (Number.isFinite(g.rollZero) ? g.rollZero : 0).toFixed(2), v: zero }), rollZeroAsk);
 });
 // The roll zero by turning round (ImplementGpsService.RollZeroTurn) has its own card (#rollturn, below): this button
 // opens it, any screen (one that only looks sees the checks and the turn too).
@@ -403,7 +403,8 @@ function renderImplementGps(s) {
   const inv = document.getElementById('nio-impl-inv');
   if (document.activeElement !== inv) inv.checked = !!g.rollInvert;
   const levelZero = document.getElementById('nio-impl-zero');
-  levelZero.textContent = tr('Zero roll (on level ground)') + (Math.abs(g.rollZero) > 0.005 ? ' · ' + num(g.rollZero, 1) + '°' : '');
+  // off while the tractor moves, as the tractor's (js/left-nav.js)
+  rollZeroButton(levelZero, tr('Zero roll (on level ground)') + (Math.abs(g.rollZero) > 0.005 ? ' · ' + num(g.rollZero, 1) + '°' : ''));
   levelZero.classList.toggle('disabled', !iHoldControl || !!g.turnStep);
   // the card's button: where it is, while it is under way
   document.getElementById('nio-impl-turnhint').textContent = g.turnStep ? implGpsTurnTexts(g).button

@@ -391,7 +391,10 @@ function renderWizard() {
   for (const el of wzContent.querySelectorAll('[data-tglkey]')) {
     const on = !!cfgGet(el.dataset.tglkey); el.classList.toggle('on', on); el.textContent = on ? tr('On') : tr('Off');
   }
-  for (const el of wzContent.querySelectorAll('[data-act],[data-wzset]')) el.classList.toggle('disabled', !iHoldControl);
+  for (const el of wzContent.querySelectorAll('[data-act],[data-wzset]')) {
+    el.classList.toggle('disabled', !iHoldControl);
+    if (el.dataset.act === 'ZeroRoll') rollZeroButton(el, tr('Zero Roll'));   // off while the tractor moves (js/left-nav.js)
+  }
   // A step with stages (the wheel tuning): its buttons and fields show in the stages they name.
   const stage = String(w.testStage | 0);
   if (stage !== _wzStage) { _wzStage = stage; _wzStageAt = performance.now(); }
