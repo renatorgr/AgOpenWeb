@@ -250,7 +250,7 @@ public class SteerWizardTuneTests
     [Test]
     public async Task A_single_rod_cylinder_gets_a_balance_that_evens_the_two_sides()
     {
-        // Travis's steering (official #954's tester): a single-rod cylinder, the wheels 1.5 times
+        // A steering that answers differently to each side: a single-rod cylinder, the wheels 1.5 times
         // as fast to the right at the same PWM. The faster side is driven at two thirds above its
         // Minimum To Move, and the Max Limit is the one that gives the slower side the speed wanted.
         _fake.BreakawayRight = _fake.BreakawayLeft = 40;

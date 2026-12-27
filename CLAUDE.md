@@ -1814,6 +1814,18 @@ the first is right (`gpsAntennaPlaces`: side by side, the usual mount and the te
 setting for where it is, so with the first on the centre line only one is drawn. The height is not drawn (the map is
 seen from above). Drawing only.
 
+**An implement's parts turn while it works** (fork only; asked by an installer who uses the beta, 27 Dec 2026; the rakes,
+the tedder, the mowers, the power harrows, the fertiliser and the manure spreader, the rollers behind a disc harrow, a
+subsoiler or on their own, the wheel rake and a combine's grain header): `implPartsTurn` in `js/map-draw.js`, once a frame
+before the picture is drawn. What a shaft drives turns by the clock, slowly (`implSpin`, `IMPL_SPIN`, 90°/s: at its
+real speed it would be a blur or seem to stand), run up and down over half a second (`IMPL_SPIN_EASE`); what rolls on the
+ground, the finger wheels and the reel go with the way driven, a quarter of it (`implRoll`, `IMPL_ROLL_SHARE`: with all of
+it a roller's bars, 15 cm apart, pass too fast to follow). Only while it works (`implSectionOn`, over
+`IMPL_WORK_SPEED`, 0.1 m/s): lifted or standing they are still, and always with *Rolling Wheels* or Fork Extras › *Map
+drawings* off. Neighbours turn against each other (the tedder's arms mesh). A gap of a second or a jump of 5 m turns nothing.
+Many short lines are drawn as pairs of points (`hdrStroke`): in one path, Skia's GPU drawing left dots of them on the map's
+plane (a 9 m rake's tines, turning or not). Drawing only. Tests: `ImplementPartsTurnTests` (RemoteServer).
+
 **The implement's colour on the map** (Tool › Type › *Colour on the map*, shown with a picture chosen; `ToolConfig.PictureColor`
 0xRRGGBB, red by default (`ToolConfig.DefaultPictureColor`), `tool.pictureColor` as hex, saved with the tool profile, the
 Config frame's i32 after the picture; fork only): every picture drawn from shapes is drawn in it, its paint (`IC.red`,
@@ -4066,9 +4078,10 @@ steering (`FakeSteering`); the tuning stories of the steer wizard harness (`Tune
 tractor 17 Nov 2026 (a load-sensing valve block, standing still): Minimum To Move and the gain looked right; the Max
 Limit rules above came from it.
 
-**Each side its own** (fork only; asked by Renato 30 Nov 2026 after Travis's single-rod cylinder, official #954's
-tester). A single-rod cylinder turns the wheels faster one way at the same PWM (the rod's side holds less oil), and a
-valve can need more PWM to open one way. Two settings of the vehicle profile (`AutoSteerConfig.SideBalance`,
+**Each side its own** (fork only; asked by Renato 30 Nov 2026 after Travis, official #954's
+tester, whose tractor has two steering cylinders and still steers differently to each side). A steering can turn the
+wheels faster one way at the same PWM (a single-rod cylinder does, the rod's side holding less oil), and a valve can need
+more PWM to open one way. Two settings of the vehicle profile (`AutoSteerConfig.SideBalance`,
 `SideMinExtra`, -50 to 50, 0 by definition; the Config frame's last two i32) go to the module in PGN 251 bytes 10 and
 11, signed, where AgOpenGPS sends 0: +n the right side, -n the left. The Gain tab and the step's rows show Minimum To
 Move Right and Left (`autosteer.minPwmRight` / `minPwmLeft`, `AutoSteerConfig.SetSideMinPwm`: MinPwm is the lower, which
