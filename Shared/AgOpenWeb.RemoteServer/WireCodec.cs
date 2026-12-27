@@ -1345,7 +1345,12 @@ public static class WireCodec
         // (0 none, 1 painted, 2 erased) and its ground in m².
         w.Write(s.HandEdit?.Kind ?? (byte)0);
         w.Write((float)(s.HandEdit?.AreaSqM ?? 0));
-        w.Write((byte)(s.SimRealWheels ? 1 : 0)); // the simulated tractor steered by the real wheels (fork only; the tail's last)
+        w.Write((byte)(s.SimRealWheels ? 1 : 0)); // the simulated tractor steered by the real wheels (fork only)
+        // u8, u8: the battery of the device AgOpenWeb runs on (fork only; the tail's last): its charge in per cent (255 no
+        // battery, or none read) and whether the charger is there.
+        w.Write(s.Battery.IsAvailable && double.IsFinite(s.Battery.Level)
+            ? (byte)Math.Round(Math.Clamp(s.Battery.Level, 0, 1) * 100) : (byte)255);
+        w.Write((byte)(s.Battery.IsCharging ? 1 : 0));
         return ms.ToArray();
     }
 

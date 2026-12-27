@@ -144,6 +144,17 @@
         <div class="ap-btns"><button id="ap-undo">Undo</button><button id="ap-close">Close</button></div>
       </div>
     </div>
+    <!-- The battery of the device AgOpenWeb runs on (fork only, js/battery-sign.js): how full it is, a bolt while the
+         charger is there, red while it is not. Hidden on a device with no battery. -->
+    <div id="sb-batt" title="Battery of the device AgOpenWeb runs on" hidden>
+      <svg viewBox="0 0 34 18" width="34" height="18" aria-hidden="true">
+        <rect class="bt-case" x="1" y="1" width="28" height="16" rx="3.5"/>
+        <rect class="bt-cap" x="30.5" y="5.5" width="2.5" height="7" rx="1"/>
+        <rect id="sb-battfill" x="3.5" y="3.5" width="23" height="11" rx="1.5"/>
+        <path id="sb-battbolt" d="M17.5 0.5 L9.5 10 H14 L12.5 17.5 L20.5 8 H16 Z"/>
+      </svg>
+      <span id="sb-battpct">—</span>
+    </div>
     <button id="sb-fs" title="Fullscreen (hide browser bars)">⛶</button>
   </div>
   <!-- Dev diagnostics line (marker-gated by .show_dev_overlay): a second bar stacked under the
@@ -2953,6 +2964,7 @@
   <script src="/js/wizards.js"></script>
   <script src="/js/control.js"></script>
   <script src="/js/projection.js"></script>
+  <script src="/js/battery-sign.js"></script>
   <script src="/js/overlays.js"></script>
   <script src="/js/xte-filter.js"></script>
   <script src="/js/hud-tools.js"></script>

@@ -26,8 +26,8 @@ public class CoverageHandEditFrameTests
     /// <summary>The Status frame's tail bytes this adds.</summary>
     public const int TailBytes = 1 + 4;
 
-    /// <summary>The bytes of the tail after it: the simulator steered by the real wheels.</summary>
-    public const int After = SimulatorRealWheelsPageTests.TailBytes;
+    /// <summary>The bytes of the tail after it: the simulator steered by the real wheels, and what follows.</summary>
+    public const int After = SimulatorRealWheelsPageTests.TailBytes + SimulatorRealWheelsPageTests.After;
 
     private static StatusDto Status(CoverageHandEditDto? edit)
     {
@@ -59,7 +59,7 @@ public class CoverageHandEditFrameTests
             Assert.That(painted[..^(TailBytes + After)], Is.EqualTo(none[..^(TailBytes + After)]), "every byte before it as before");
             Assert.That(painted[^(TailBytes + After)], Is.EqualTo(1));
             Assert.That(BitConverter.ToSingle(painted, painted.Length - After - 4), Is.EqualTo(3100f));
-            Assert.That(none[^(TailBytes + After)..], Is.All.EqualTo(0), "nothing to take back");
+            Assert.That(none[^(TailBytes + After)..^After], Is.All.EqualTo(0), "nothing to take back");
             Assert.That(RunTransport(painted), Is.EqualTo("1 3100"));
             Assert.That(RunTransport(erased), Is.EqualTo("2 12.5"));
             Assert.That(RunTransport(none), Is.EqualTo("0 0"));

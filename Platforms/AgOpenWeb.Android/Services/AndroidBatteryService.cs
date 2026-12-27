@@ -8,9 +8,8 @@ using Android.Content;
 using Android.OS;
 
 // Android.OS.BatteryStatus collides with our AgOpenWeb.Models.BatteryStatus
-// record. Alias both so each call site can pick the right type explicitly.
+// record. An alias says which one is meant.
 using AppBatteryStatus = AgOpenWeb.Models.BatteryStatus;
-using AndroidBatteryStatusEnum = Android.OS.BatteryStatus;
 
 namespace AgOpenWeb.Android.Services;
 
@@ -71,6 +70,7 @@ public sealed class AndroidBatteryService : IBatteryService, IDisposable
             int level = intent.GetIntExtra(BatteryManager.ExtraLevel, -1);
             int scale = intent.GetIntExtra(BatteryManager.ExtraScale, -1);
             int status = intent.GetIntExtra(BatteryManager.ExtraStatus, -1);
+            int plugged = intent.GetIntExtra(BatteryManager.ExtraPlugged, -1);
 
             if (level < 0 || scale <= 0)
             {
@@ -78,13 +78,11 @@ public sealed class AndroidBatteryService : IBatteryService, IDisposable
             }
             else
             {
-                bool charging = status == (int)AndroidBatteryStatusEnum.Charging
-                             || status == (int)AndroidBatteryStatusEnum.Full;
                 next = new AppBatteryStatus
                 {
                     IsAvailable = true,
                     Level = Math.Clamp((double)level / scale, 0.0, 1.0),
-                    IsCharging = charging,
+                    IsCharging = AgOpenWeb.Services.Battery.ChargerReading.FromAndroid(plugged, status),
                 };
             }
         }

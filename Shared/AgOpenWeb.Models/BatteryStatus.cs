@@ -18,7 +18,7 @@ public readonly record struct BatteryStatus
     /// <summary>Charge fraction, 0.0 to 1.0. Undefined when <see cref="IsAvailable"/> is false.</summary>
     public double Level { get; init; }
 
-    /// <summary>True when the device is plugged in / charging.</summary>
+    /// <summary>True when the device is on its charger, whether the battery is taking charge or full.</summary>
     public bool IsCharging { get; init; }
 
     public static BatteryStatus Unavailable => default;

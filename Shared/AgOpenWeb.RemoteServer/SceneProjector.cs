@@ -85,6 +85,8 @@ public sealed partial class SceneProjector : System.IDisposable
     public System.Func<TractorRollTurnDto?>? TractorRollTurnProvider { get; set; }
     /// <summary>The installer lock (fork only), in every Status frame.</summary>
     public System.Func<InstallerLockDto?>? InstallerLockProvider { get; set; }
+    /// <summary>The battery of the device AgOpenWeb runs on (fork only), in every Status frame. None writes no battery.</summary>
+    public System.Func<AgOpenWeb.Models.BatteryStatus>? BatteryProvider { get; set; }
     /// <summary>The painted area fixed by hand (fork only): the change that can be taken back, in every Status frame.
     /// None writes nothing to take back.</summary>
     public System.Func<CoverageHandEditDto?>? HandEditProvider { get; set; }
@@ -658,7 +660,8 @@ public sealed partial class SceneProjector : System.IDisposable
             InstallerLockProvider?.Invoke(),
             BuildBaseDistance(rtcm, v),
             HandEditProvider?.Invoke(),
-            _state.Simulator.WheelsAreReal);
+            _state.Simulator.WheelsAreReal,
+            BatteryProvider?.Invoke() ?? default);
     }
 
     // What Smart WAS learned of the implement's angle in work, and what is added now (fork only).

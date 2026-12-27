@@ -17,14 +17,17 @@ namespace AgOpenWeb.RemoteServer.Tests;
 
 /// <summary>
 /// The simulated tractor steered by the real wheels, on the page (fork only, <c>RealWheelsService</c>): the wheels drawn
-/// and the sim bar's number are theirs, the roll shown is the real IMU's, the Status frame's tail ends with it (u8), read
+/// and the sim bar's number are theirs, the roll shown is the real IMU's, the Status frame's tail has it (u8), read
 /// by <c>transport.js</c> only when it is there, and the sim bar's <i>Wheel</i> shows with a steer module answering.
 /// </summary>
 [TestFixture]
 public class SimulatorRealWheelsPageTests
 {
-    /// <summary>The Status frame's tail bytes this adds, last of all.</summary>
+    /// <summary>The Status frame's tail bytes this adds.</summary>
     public const int TailBytes = 1;
+
+    /// <summary>The bytes after them: the battery of the device AgOpenWeb runs on.</summary>
+    public const int After = BatterySignTests.TailBytes;
 
     private static (SceneProjector Projector, ApplicationState State) Make(double? roll = null)
     {
@@ -50,7 +53,7 @@ public class SimulatorRealWheelsPageTests
     }
 
     [Test]
-    public void It_ends_the_Status_frame_and_the_sim_bar_shows_the_real_wheels()
+    public void It_is_in_the_Status_frame_s_tail_and_the_sim_bar_shows_the_real_wheels()
     {
         var (projector, state) = Make();
         byte[] off = WireCodec.EncodeStatus(projector.BuildStatus());
@@ -59,10 +62,10 @@ public class SimulatorRealWheelsPageTests
         Assert.Multiple(() =>
         {
             Assert.That(on, Has.Length.EqualTo(off.Length), "always written");
-            Assert.That((off[^1], on[^1]), Is.EqualTo(((byte)0, (byte)1)));
+            Assert.That((off[^(TailBytes + After)], on[^(TailBytes + After)]), Is.EqualTo(((byte)0, (byte)1)));
             Assert.That(RunTransport(off), Is.EqualTo("false 4.0"), "the angle asked, as before");
             Assert.That(RunTransport(on), Is.EqualTo("true -11.5"), "the real wheels'");
-            Assert.That(RunTransport(on[..^TailBytes]), Is.EqualTo("false -11.5"), "a host from before it");
+            Assert.That(RunTransport(on[..^(TailBytes + After)]), Is.EqualTo("false -11.5"), "a host from before it");
         });
     }
 

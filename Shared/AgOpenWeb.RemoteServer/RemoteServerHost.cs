@@ -431,6 +431,14 @@ public sealed class RemoteServerHost
     }
     private Func<InstallerLockDto?>? _installerLockProvider;
 
+    /// <summary>The battery of the device AgOpenWeb runs on (fork only), in every Status frame.</summary>
+    public Func<AgOpenWeb.Models.BatteryStatus>? BatteryProvider
+    {
+        get => _broadcaster?.Projector.BatteryProvider;
+        set { _batteryProvider = value; if (_broadcaster is not null) _broadcaster.Projector.BatteryProvider = value; }
+    }
+    private Func<AgOpenWeb.Models.BatteryStatus>? _batteryProvider;
+
     /// <summary>The painted area fixed by hand (fork only): the change that can be taken back, in every Status frame.</summary>
     public Func<CoverageHandEditDto?>? HandEditProvider
     {
@@ -574,6 +582,7 @@ public sealed class RemoteServerHost
         _broadcaster.Projector.MachinePictures = _machinePictures;
         _broadcaster.Projector.TractorRollTurnProvider = _tractorRollTurnProvider;
         _broadcaster.Projector.InstallerLockProvider = _installerLockProvider;
+        _broadcaster.Projector.BatteryProvider = _batteryProvider;
         _broadcaster.Projector.HandEditProvider = _handEditProvider;
         _broadcaster.Projector.ControlLoopProvider = _controlLoopProvider;
         _broadcaster.Projector.TramLinesProvider = _tramLinesProvider;

@@ -487,9 +487,16 @@ window.RemoteTransport = {
           // 1 an area marked as painted, 2 an area's painting erased) and its ground (m²); none from a host from before it.
           let handEdit = { kind: 0, areaSqM: 0 };
           if (o + 5 <= dv.byteLength) handEdit = { kind: u8(), areaSqM: f32() };
-          // The simulated tractor steered by the real wheels, the sim bar's Wheel (fork only; the frame's tail, last).
+          // The simulated tractor steered by the real wheels, the sim bar's Wheel (fork only).
           let simRealWheels = false;
           if (o < dv.byteLength) simRealWheels = !!u8();
+          // The battery of the device AgOpenWeb runs on (fork only; the frame's tail, last): its charge in per cent and
+          // whether the charger is there; null with no battery (255), or from a host from before it.
+          let battery = null;
+          if (o + 2 <= dv.byteLength) {
+            const percent = u8(), onCharger = !!u8();
+            if (percent <= 100) battery = { percent, onCharger };
+          }
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -504,7 +511,7 @@ window.RemoteTransport = {
             gpsLost, isobus, fieldData, sendCorrectedPosition, scanReplySubnet, ntripSession, simDrivesSteering, sprayer,
             lineTune, onTwoLinks, secondLinks, dataQuality, implementGps,
             controlLoopHz, controlLoopTargetHz, controlLoopWorstMs, controlLoopStalled, installerLock,
-            baseDistanceM, baseIsVirtual, baseByRadio, handEdit, simRealWheels,
+            baseDistanceM, baseIsVirtual, baseByRadio, handEdit, simRealWheels, battery,
           });
           break;
         }
