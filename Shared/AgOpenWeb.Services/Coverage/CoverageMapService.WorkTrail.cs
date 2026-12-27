@@ -12,6 +12,11 @@ namespace AgOpenWeb.Services.Coverage;
 /// <summary>
 /// The work trail (<see cref="WorkTrail"/>; fork only) goes with the painted area: cleared where the edge lines are
 /// (<c>ClearEdges</c>), loaded and saved with the job's coverage, and taken off the ground erased by hand.
+/// <para><b>Thread.</b> The trail guards its own state with its own lock (its class comment says who calls it). What is
+/// kept here, the folder its file is in, is under <c>_coverageLock</c>: written by the thread that loads a job (the host
+/// loop) and by the one that saves (the autosave's worker, or the host loop as a field closes, one at a time under
+/// <c>_saveLock</c>). The file is written with <c>_coverageLock</c> let go, so the 100 Hz control tick never waits for
+/// the disk.</para>
 /// </summary>
 public partial class CoverageMapService
 {
