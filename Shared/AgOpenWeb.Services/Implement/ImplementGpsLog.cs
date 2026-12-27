@@ -41,7 +41,8 @@ public sealed class ImplementGpsLog : IDisposable
     /// switched on and off reads which rows were which from the file, not from notes (a tester, 22 Dec 2026).
     /// <c>slip_by_roll_cm</c> is the slip the tractor's roll told then, as learned so far (<c>ImplementLineShift.ByRollM</c>;
     /// + right of the way driven), empty with too little learned: beside <c>across_cm</c> it shows how well the roll tells
-    /// the slip. New columns go at the end.</summary>
+    /// the slip. <c>wheel_angle</c> is the tractor's front wheels' angle as the steer module's sensor read it (degrees,
+    /// + right), empty with none heard lately; <c>steer_angle</c> is the angle asked for. New columns go at the end.</summary>
     public const string Header =
         "tablet_utc,tractor_time,implement_time,paired,time_diff_s," +
         "impl_sentence,impl_fix,impl_sats,impl_hdop,impl_age,impl_lat,impl_lon,impl_alt,impl_speed_kmh," +
@@ -50,7 +51,7 @@ public sealed class ImplementGpsLog : IDisposable
         "model_work_e,model_work_n,model_heading,across_cm,along_cm,heading_diff,receiver_heading_diff," +
         "pin_e,pin_n,pivot_e,pivot_n,tractor_heading,tractor_speed_kmh,tractor_roll,steer_angle,xte_cm,autosteer,pass," +
         "behind_pin,antenna_height,antenna_right,tractor_fix,tractor_rtk_hold_m,no_pose,impl_work_input," +
-        "line_would_cm,line_shift_cm,tractor_checks,line_steer,slip_by_roll_cm";
+        "line_would_cm,line_shift_cm,tractor_checks,line_steer,slip_by_roll_cm,wheel_angle";
 
     private readonly string _folder;
     private readonly long _maxFileBytes;
@@ -280,6 +281,7 @@ public sealed class ImplementGpsLog : IDisposable
         b.Append(','); if (t.FixQuality >= 0) b.Append(t.OldCorrections ? "old_corrections" : "ok");
         b.Append(','); if (lineSteer is bool on) b.Append(on ? '1' : '0');
         N(slipByRollM * 100, "0.0");
+        N(t.WheelDeg, "0.00");
         return b.ToString();
     }
 

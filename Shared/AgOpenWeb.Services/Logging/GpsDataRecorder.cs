@@ -111,6 +111,7 @@ public sealed class GpsDataRecorder
             Satellites = result.SatelliteCount,
             Hdop = result.Hdop,
             RtkHoldM = result.RtkHoldM,
+            WheelAngle = result.WheelAngleDegrees,
         };
 
         lock (_lock)
@@ -165,7 +166,10 @@ public sealed class GpsDataRecorder
         // Fork only: the satellites and HDOP the receiver reports, and how far the RTK hold keeps the position off the
         // receiver's (0 not held, RtkLossHold): a receiver that keeps RTK fixed for minutes on old corrections (an
         // UM982 with a 600 s RTK timeout) still shows fix 4 under trees (Renato, 7 Dec 2026).
-        "sats,hdop,rtk_hold_m";
+        "sats,hdop,rtk_hold_m," +
+        // Fork only: the wheels' angle as the steer module's sensor read it, degrees, + right; steer_angle is the one
+        // asked for. Empty with none heard lately (GpsCycleResult.WheelAngleDegrees).
+        "wheel_angle";
 
     /// <summary>One record as a row of <see cref="Header"/>, without the line's end: the dump's rows and the day's file
     /// write the same. Numbers are formatted into the builder, nothing allocated (the day's file writes every row).</summary>
@@ -241,7 +245,8 @@ public sealed class GpsDataRecorder
         sb.Append(',');
         if (r.SentenceType is not (GpsSentenceType.Inspvax or GpsSentenceType.Ksxt)) sb.Append(ci, $"{r.Hdop:F2}");
         sb.Append(',');
-        sb.Append(ci, $"{r.RtkHoldM:F3}");
+        sb.Append(ci, $"{r.RtkHoldM:F3}"); sb.Append(',');
+        if (double.IsFinite(r.WheelAngle)) sb.Append(ci, $"{r.WheelAngle:F2}");
     }
 
     /// <summary>
@@ -322,6 +327,6 @@ public sealed class GpsDataRecorder
         public bool ImuValid, IsReverse, IsDualHeadingMissing;
         public double DifferentialAge;
         public int Satellites;
-        public double Hdop, RtkHoldM;
+        public double Hdop, RtkHoldM, WheelAngle;
     }
 }

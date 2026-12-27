@@ -213,30 +213,43 @@ public class GpsDataRecorderTests
         var row = LastDataLineFields(rec);
         Assert.Multiple(() =>
         {
-            Assert.That(header[^9..^4], Is.EqualTo(new[] { "sentence", "sentence_heading", "imu_valid", "reverse", "dual_missing" }));
+            Assert.That(header[^10..^5], Is.EqualTo(new[] { "sentence", "sentence_heading", "imu_valid", "reverse", "dual_missing" }));
             Assert.That(header[26], Is.EqualTo("anti_tangent_guard_fired"), "existing columns keep their positions");
             Assert.That(row.Length, Is.EqualTo(header.Length));
-            Assert.That(row[^9..^4], Is.EqualTo(new[] { "PAOGI", "50.25", "0", "1", "0" }));
+            Assert.That(row[^10..^5], Is.EqualTo(new[] { "PAOGI", "50.25", "0", "1", "0" }));
         });
     }
 
     /// <summary>The receiver's differential age shows, beside the fix quality, whether corrections were reaching the
     /// receiver (RTCM forwarding plan). After it (fork only) the satellites, the HDOP and the RTK hold: a receiver that
-    /// keeps RTK fixed on corrections up to 10 minutes old still says fix 4 under trees (Renato, 7 Dec 2026).</summary>
+    /// keeps RTK fixed on corrections up to 10 minutes old still says fix 4 under trees (Renato, 7 Dec 2026). Last the
+    /// wheels' angle as the module read it, <c>steer_angle</c> being the one asked for (fork only).</summary>
     [Test]
-    public void Differential_age_then_satellites_hdop_and_rtk_hold_end_the_row()
+    public void Differential_age_then_satellites_hdop_rtk_hold_and_wheel_angle_end_the_row()
     {
         var rec = new GpsDataRecorder();
-        rec.Record(MakeResult(0, 0, 0, null) with { DifferentialAge = 2.46, SatelliteCount = 23, Hdop = 0.71, RtkHoldM = 0.4567 });
+        rec.Record(MakeResult(0, 0, 0, null) with { DifferentialAge = 2.46, SatelliteCount = 23, Hdop = 0.71, RtkHoldM = 0.4567, WheelAngleDegrees = -2.345 });
 
         var header = rec.ExportCsv().Split('\n')[0].TrimEnd('\r').Split(',');
         var row = LastDataLineFields(rec);
         Assert.Multiple(() =>
         {
-            Assert.That(header[^4..], Is.EqualTo(new[] { "diff_age", "sats", "hdop", "rtk_hold_m" }));
-            Assert.That(row[^4..], Is.EqualTo(new[] { "2.5", "23", "0.71", "0.457" }));
+            Assert.That(header[^5..], Is.EqualTo(new[] { "diff_age", "sats", "hdop", "rtk_hold_m", "wheel_angle" }));
+            Assert.That(row[^5..^1], Is.EqualTo(new[] { "2.5", "23", "0.71", "0.457" }));
+            Assert.That(double.Parse(row[^1], System.Globalization.CultureInfo.InvariantCulture), Is.EqualTo(-2.345).Within(0.006));
+            Assert.That(row[Array.IndexOf(header, "steer_angle")], Is.EqualTo("1.000"), "the angle asked for keeps its column");
             Assert.That(row, Has.Length.EqualTo(header.Length));
         });
+    }
+
+    /// <summary>With no wheel angle heard the cell is empty: a 0 would read as wheels straight ahead.</summary>
+    [Test]
+    public void No_wheel_angle_heard_leaves_its_cell_empty()
+    {
+        var rec = new GpsDataRecorder();
+        rec.Record(MakeResult(0, 0, 0, null));
+
+        Assert.That(LastDataLineFields(rec)[^1], Is.Empty);
     }
 
     /// <summary>A sentence that does not carry the satellites or the HDOP leaves them empty, not 0 as if the receiver
@@ -252,9 +265,9 @@ public class GpsDataRecorderTests
         }
         Assert.Multiple(() =>
         {
-            Assert.That(Last(AgOpenWeb.Models.GpsSentenceType.Ksxt)[^3..^1], Is.EqualTo(new[] { "18", "" }), "KSXT: satellites, no HDOP");
-            Assert.That(Last(AgOpenWeb.Models.GpsSentenceType.Inspvax)[^3..^1], Is.EqualTo(new[] { "", "" }), "INSPVAX: neither");
-            Assert.That(Last(AgOpenWeb.Models.GpsSentenceType.Panda)[^3..^1], Is.EqualTo(new[] { "0", "0.00" }), "PANDA carries both: 0 is the receiver's");
+            Assert.That(Last(AgOpenWeb.Models.GpsSentenceType.Ksxt)[^4..^2], Is.EqualTo(new[] { "18", "" }), "KSXT: satellites, no HDOP");
+            Assert.That(Last(AgOpenWeb.Models.GpsSentenceType.Inspvax)[^4..^2], Is.EqualTo(new[] { "", "" }), "INSPVAX: neither");
+            Assert.That(Last(AgOpenWeb.Models.GpsSentenceType.Panda)[^4..^2], Is.EqualTo(new[] { "0", "0.00" }), "PANDA carries both: 0 is the receiver's");
         });
     }
 

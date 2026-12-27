@@ -844,6 +844,19 @@ public sealed class GpsPipelineService : IGpsPipelineService
         _autoSteerService.SetSimulatorIsSource(simulator);
     }
 
+    /// <summary>A wheel angle older than this is not written beside a fix: the steer module sends at 10 Hz or more, so it
+    /// has gone silent, and its last reading stays in <see cref="IAutoSteerService.LastSteerReading"/>.</summary>
+    internal const double WheelAngleFreshMs = 500;
+
+    // The wheels' angle for the logs (GpsCycleResult.WheelAngleDegrees), by the reading's own time off its socket.
+    private double WheelAngleRead()
+    {
+        var reading = _autoSteerService.LastSteerReading;
+        return reading.ReceivedTicks != long.MinValue
+               && System.Diagnostics.Stopwatch.GetElapsedTime(reading.ReceivedTicks).TotalMilliseconds <= WheelAngleFreshMs
+            ? reading.Data.ActualSteerAngle : double.NaN;
+    }
+
     /// <summary>The headland toggle: the distance HUD and the hydraulic lift follow it (#106).</summary>
     public void SetHeadlandOn(bool on)
     {
@@ -1844,6 +1857,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         bool? nextUTurnDirectionOverride;
         LocalPlane? committedLocalPlane;
         bool simulatorEnabled;
+        bool simulatorHoldsSteering;
         bool headlandOn;
         bool resetSnake;
 
@@ -1874,6 +1888,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             hasActiveField = _hasActiveField;
             committedLocalPlane = _committedLocalPlane;
             simulatorEnabled = _simulatorEnabled;
+            simulatorHoldsSteering = _simulatorEnabled && !_simulatorSteersModule;
             headlandOn = _headlandOn;
             resetSnake = _snakeResetPending;
             _snakeResetPending = false;
@@ -2915,6 +2930,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             SlowDownNotice = _guidance.TakeSlowDownNotice(autoSteerEngaged && IsAutoSteerEngaged),
             RtkHoldNotice = rtkHoldNotice,
             RtkHoldM = _poseStep.RtkHold.OffsetM,
+            WheelAngleDegrees = simulatorHoldsSteering ? double.NaN : WheelAngleRead(),
             FixTimeCentiseconds = data.FixTimeCentiseconds,
             DriftEasting = driftE,
             DriftNorthing = driftN,

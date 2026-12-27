@@ -495,7 +495,9 @@ so it moves with it: `implementGpsSk` in `js/map-layers.js`, a dashed magenta li
 line to the pin and the antenna; paler when not paired or on RTK float, `ImplementGpsView.PoseReady`, gone when 2 s old), shown in Network IO (the Status frame's
 `ImplementGps`, after `DataQuality` and before the frame's tail; `renderImplementGps` in `js/network.js`) and written, one row per fix, to
 `<data folder>/ImplementGps/ImplementGps_yyyy-MM-dd.csv` (`ImplementGpsLog`: on a worker of its own, numbers with a
-point; the columns in `ImplementGpsLog.Header`, raw and solved, so it can be solved again with other measures; a row
+point; the columns in `ImplementGpsLog.Header`, raw and solved, so it can be solved again with other measures; `steer_angle` is the
+angle asked for and `wheel_angle`, the last, the one the steer module's sensor read, as in the GPS log: `GpsCycleResult.WheelAngleDegrees`,
+empty when older than 0.5 s and while the simulator holds the steering; a row
 counts as written once flushed, one that is not is counted and shown; a day's file stops at 512 MB; switching the
 setting off writes what was heard and lets the file go without the host loop waiting for the disk; the page gets the
 file's name in the data folder, never the whole path). Its `xte_cm` and `pass` are the cycle's guidance while it has a line (`GuidanceSnapshot.HasGuidance`):
@@ -801,7 +803,7 @@ measure count as the slip the tractor's roll tells (`ImplementSlipByRoll`, Model
 squares over the slips measured, fading over 2 km, b pulled to 0 on the flat and held to 0-2 cm a degree, nothing before 50 m
 measured; roll and slip are both + right of the way driven, so a pass driven back reads it as it is). Only while trusted fixes come. In memory only;
 forgotten with another tool, and when what it was measured with changes (`ForgetSlipByRollOfOtherMeasures`: the fitting, the
-drawbar, the tractor's antenna and roll zero). The day's file ends with `slip_by_roll_cm`. Replayed through the class on 8, 11 and 24 Dec
+drawbar, the tractor's antenna and roll zero). The day's file has it as `slip_by_roll_cm`. Replayed through the class on 8, 11 and 24 Dec
 (55 pass starts), the shift in the first 25 m was 4.6 / 3.4 / 4.4 cm from what the next 35 m needed and is 2.1 / 2.3 / 2.3;
 after them it is as before (within 0.15 cm). Not driven yet. **It cannot swing**: the slip is the real drill against the
 model's, and when the line moves both move with the tractor, so the shift does not feed back into what it is made from
