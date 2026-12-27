@@ -636,7 +636,9 @@ Correction's *Zero Roll* and Vehicle's *Zero Now* (`roll.zeroCalibrate`, `Tracto
 stay thin; the page asks first on a click, `askRollZero`, and the host refuses it with the tractor moving in the last second,
 `MovingNow`, the wizard's step too (`MovedLately`): the implement's zero was changed at a touch in a U-turn, 26 Dec 2026, so
 every button that zeroes a calibration asks first and never acts at a touch: *Zero WAS* (`askZeroWas`), the wizard's two
-(`WZ_ASKED`), *Remove Offset* and GPS Offset Fix's *0* (`ZeroButtonsAskFirstTests`); both commands go through one door, `ApplyRollCommand`, which the tests drive through the wiring's handler; a
+(`WZ_ASKED`), *Remove Offset* and GPS Offset Fix's *0* (`ZeroButtonsAskFirstTests`). On the page the four roll zeros (the implement's too)
+are off while the tractor moves, *Stop to zero the roll* on them, and a question open as it drives off closes (`rollZeroOff`,
+`rollZeroButton` in `js/left-nav.js`, the host's speed and second; 27 Dec 2026). Both commands go through one door, `ApplyRollCommand`, which the tests drive through the wiring's handler; a
 backend without the service, a rig's own, refuses them, `RemoteServerWiring.NoRollZeroService`, as nothing there hears the
 roll as sent) wait for a run under way, as the wizard's does (a zero found by the last fix is
 told first, one under way is not put over), and now keep a calibration record (`ZeroNowRecord`: the roll read, the zero

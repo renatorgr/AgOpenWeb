@@ -209,6 +209,7 @@ function skFrame(ts) {
     renderCampad();
     renderCharts();
     renderRollCorr();
+    renderRollZeros();
     renderTractorTurn();
     renderOffsetFix();
     DayReplay.tick(_now); // a recorded day played over again (fork only); nothing while it is closed

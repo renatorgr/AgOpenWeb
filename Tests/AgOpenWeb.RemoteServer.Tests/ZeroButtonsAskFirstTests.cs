@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics;
+using AgOpenWeb.Models.GPS;
+using AgOpenWeb.Services.AutoSteer;
 using NUnit.Framework;
 
 namespace AgOpenWeb.RemoteServer.Tests;
@@ -27,6 +29,8 @@ public class ZeroButtonsAskFirstTests
         const fmtUnit = (v, u, d) => v.toFixed(d) + ' ' + u;
         let iHoldControl = true, tick = { roll: 5.31 }, yes = null;
         let statusBar = { actualSteerAngle: 3.42, driftEasting: 0.12, driftNorthing: -0.04 };
+        let ms = 1e6;   // the page's clock
+        const performance = { now: () => ms };
         const showConfirm = (title, text, ok) => { out.push('  ' + title + ' ' + text); yes = ok; };
         const told = () => sent.splice(0).join() || 'nothing';
         // a finger that rests on the button, or scrolls by it: a touch and no click; then a tap, then the question's Confirm
@@ -111,13 +115,16 @@ public class ZeroButtonsAskFirstTests
     {
         string js = Js("wizards.js");
         string run = Node(Page + """
-            const performance = { now: () => 1e6 }, _wzStageAt = 0;
+            const _wzStageAt = 0;
             const wzContent = node('wizard'), button = act => ({ closest: () => ({ dataset: { act } }) });
 
-            """ + Slice(Js("left-nav.js"), "function askRollZero(", "\n}\n") + Slice(Js("config-panels.js"), "function askZeroWas(", "\n}\n")
+            """ + RollZeros() + Slice(Js("config-panels.js"), "function askZeroWas(", "\n}\n")
             + Slice(js, "const WZ_ASKED = ", "\n});\n") + Slice(js, "wzContent.addEventListener('pointerdown'", "\n});\n") + """
 
             for (const act of ['ZeroRoll', 'ZeroWas', 'StopTest']) press('wizard', button(act));
+            rollZeroSample({ speed: 2, t: ms });
+            press('wizard', button('ZeroRoll'));
+            ms += 1000;
             iHoldControl = false;
             press('wizard', button('ZeroRoll'));
             process.stdout.write(out.join('\n'));
@@ -139,7 +146,100 @@ public class ZeroButtonsAskFirstTests
             wizard
               touch: nothing
               tap: nothing
+            wizard
+              touch: nothing
+              tap: nothing
             """.Replace("\r\n", "\n")));
+    }
+
+    [Test]
+    public void The_roll_zeros_are_off_while_the_tractor_moves_and_a_second_after_it_and_say_why()
+    {
+        // a touch by mistake on the way still opened the question, to be cancelled (a tester, 27 Dec 2026)
+        string run = Node(Page + """
+            const els = { 'rc-zero': { textContent: 'Zero Roll' }, 'vc-rollzero': { textContent: 'Zero Now' } };
+            document.getElementById = id => Object.assign(els[id] ??= {}, node(id));
+            let _confirmCb = null;
+            const closeDialog = () => out.push('closed'), showToast = text => out.push(text);
+
+            """ + RollZeros() + Line(Js("left-nav.js"), "rc-zero") + """
+
+            const at = (what, speed, wait) => {
+              ms += wait;
+              rollZeroSample({ speed, t: ms });
+              renderRollZeros();
+              out.push(what + ': ' + ['rc-zero', 'vc-rollzero'].map(id => els[id].textContent + (els[id].disabled ? ' (off)' : '')).join(', '));
+            };
+            at('standing', 0, 0);
+            at('receiver noise', 0.13, 100);
+            at('driving', 2, 100);
+            press('rc-zero');
+            at('reverse', -1, 5000);
+            at('no speed', NaN, 5000);
+            at('stopped', 0, 900);
+            at('a second later', 0, 100);
+            press('rc-zero');
+            process.stdout.write(out.join('\n'));
+            """);
+        Assert.That(run, Is.EqualTo("""
+            standing: Zero Roll, Zero Now
+            receiver noise: Zero Roll, Zero Now
+            driving: Stop to zero the roll (off), Stop to zero the roll (off)
+            rc-zero
+              touch: nothing
+              tap: nothing
+            reverse: Stop to zero the roll (off), Stop to zero the roll (off)
+            no speed: Stop to zero the roll (off), Stop to zero the roll (off)
+            stopped: Stop to zero the roll (off), Stop to zero the roll (off)
+            a second later: Zero Roll, Zero Now
+            rc-zero
+              touch: nothing
+              Zero the tractor's roll? Only with the tractor standing still on level ground: the roll it reads now becomes level. The zero goes from -2.12° to about 3.2°.
+              tap: nothing
+              confirmed: roll.zeroCalibrate
+            """.Replace("\r\n", "\n")));
+    }
+
+    [Test]
+    public void The_roll_zeros_question_closes_as_the_tractor_drives_off_and_no_other_question_does()
+    {
+        string run = Node(Page + """
+            let _confirmCb = null;
+            const closeDialog = () => { _confirmCb = null; out.push('closed'); }, showToast = text => out.push(text);
+
+            """ + RollZeros() + """
+
+            document.getElementById = () => ({});
+            const drive = (what, speed) => { out.push(what); rollZeroSample({ speed, t: ms += 100 }); renderRollZeros(); };
+            const e = { stopPropagation() {} };
+            askRollZero(e); _confirmCb = rollZeroAsk;
+            drive('standing', 0); drive('driving off', 2); drive('driving on', 2);
+            ms += 5000; askRollZero(e); _confirmCb = () => {};
+            drive('another question open', 2);
+            process.stdout.write(out.filter(l => !l.startsWith(' ')).join('\n') + '\nsent: ' + told());
+            """);
+        Assert.That(run, Is.EqualTo("""
+            standing
+            driving off
+            closed
+            The tractor is moving: the roll zero is not changed
+            driving on
+            another question open
+            sent: nothing
+            """.Replace("\r\n", "\n")));
+    }
+
+    [Test]
+    public void The_page_calls_the_tractor_moving_as_the_host_does()
+    {
+        string still = FormattableString.Invariant(
+            $"const ROLL_STILL_KMH = {RollTurnZero.MaxSpeedKmh}, ROLL_STILL_MS = {TractorRollTurnZeroService.LevelRollWindowMs};");
+        Assert.That(Js("left-nav.js").Contains(still), Is.True, $"left-nav.js without: {still}");
+        // from every Tick, drawn every frame, the wizard's and the implement's with their own cards
+        Assert.That(Js("core.js").Contains("rollZeroSample(lastTick);"), Is.True, "core.js: rollZeroSample");
+        Assert.That(Js("frame.js").Contains("    renderRollZeros();\n"), Is.True, "frame.js: renderRollZeros");
+        Assert.That(Js("wizards.js").Contains("if (el.dataset.act === 'ZeroRoll') rollZeroButton(el, "), Is.True, "wizards.js: rollZeroButton");
+        Assert.That(Js("network.js").Contains("rollZeroButton(levelZero, "), Is.True, "network.js: rollZeroButton");
     }
 
     [Test]
@@ -149,6 +249,9 @@ public class ZeroButtonsAskFirstTests
         string html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
         Assert.That(html, Does.Not.Match("data-(cmd|key)=\"(autosteer\\.zeroWas|offset\\.zero|roll\\.setZero|roll\\.zeroCalibrate|conn\\.implementGpsRollZero)\""));
     }
+
+    // askRollZero and the rule that turns the roll zeros off while the tractor moves
+    private static string RollZeros() => Slice(Js("left-nav.js"), "function askRollZero(", "roll zero is not changed'));\n  }\n}\n");
 
     private static string Js(string file) => File.ReadAllText(Path.Combine(WwwRoot(), "js", file)).Replace("\r\n", "\n");
 

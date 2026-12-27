@@ -144,11 +144,37 @@ document.getElementById('rc-invert').addEventListener('pointerdown', e => {
 // `send` is the steer wizard's own command.
 function askRollZero(e, send) {
   e.stopPropagation();
+  if (rollZeroOff()) return;
   const was = Number(cfgGet('roll.rollZero')) || 0, now = tick && Number.isFinite(tick.roll) ? tick.roll : 0;
+  rollZeroAsk = send || (() => transport.send('roll.zeroCalibrate'));
   showConfirm(tr('Zero the tractor\'s roll?'),
     tr('Only with the tractor standing still on level ground: the roll it reads now becomes level. The zero goes from {was}° to about {v}°.',
-      { was: was.toFixed(2), v: (was + now).toFixed(1) }),
-    send || (() => transport.send('roll.zeroCalibrate')));
+      { was: was.toFixed(2), v: (was + now).toFixed(1) }), rollZeroAsk);
+}
+// The roll zeros are off while the tractor moves, and say why: Zero Roll, Zero Now, the steer wizard's and the implement's
+// (js/network.js). A touch by mistake on the way still had its question to cancel (a tester, 27 Dec 2026). Moving is as the
+// host has it, which still refuses the command: a fix at RollTurnZero.MaxSpeedKmh or more in the last
+// TractorRollTurnZeroService.LevelRollWindowMs. A question open as the tractor drives off closes by itself.
+const ROLL_STILL_KMH = 0.5, ROLL_STILL_MS = 1000;
+let rollMovedAt = -Infinity, rollZeroAsk = null, rollZeroDrawnOff = false;
+function rollZeroSample(t) { if (!(Math.abs(t.speed) * 3.6 < ROLL_STILL_KMH)) rollMovedAt = t.t; }   // from every Tick
+function rollZeroOff() { return performance.now() - rollMovedAt < ROLL_STILL_MS; }
+function rollZeroButton(b, words) {
+  const off = rollZeroOff(), text = off ? tr('Stop to zero the roll') : words;
+  b.disabled = off;
+  if (b.textContent !== text) b.textContent = text;
+}
+function renderRollZeros() {
+  const off = rollZeroOff();
+  if (off !== rollZeroDrawnOff) {
+    rollZeroDrawnOff = off;
+    rollZeroButton(document.getElementById('rc-zero'), tr('Zero Roll'));
+    rollZeroButton(document.getElementById('vc-rollzero'), tr('Zero Now'));
+  }
+  if (off && rollZeroAsk && _confirmCb === rollZeroAsk) {
+    closeDialog();
+    showToast(tr('The tractor is moving: the roll zero is not changed'));
+  }
 }
 document.getElementById('rc-zero').addEventListener('click', e => askRollZero(e));
 for (const b of document.querySelectorAll('.tl-chartbtn'))

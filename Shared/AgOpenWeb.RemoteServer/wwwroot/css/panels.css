@@ -546,7 +546,7 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
 .wz-live .lbl { color: var(--text-dim); font: 500 12px system-ui, sans-serif; }
 .wz-testbtn { padding: 12px 28px; border: 0; border-radius: 8px; background: #2f6fb0; color: #fff;
   font: 700 15px system-ui, sans-serif; cursor: pointer; }
-.wz-testbtn.disabled { opacity: 0.4; pointer-events: none; }
+.wz-testbtn.disabled, .wz-testbtn:disabled { opacity: 0.4; pointer-events: none; }
 .wz-testbtn.stop { background: #b54430; }
 .wz-testbtn.alt { background: rgba(var(--ov),0.14); color: var(--text); }
 .wz-seg button.disabled { opacity: 0.4; pointer-events: none; }

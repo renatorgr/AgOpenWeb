@@ -169,7 +169,8 @@ public class TractorRollTurnCardTests
             const document = { getElementById: id => ({ addEventListener: (kind, f) => (listeners[id] = { kind, f }) }) };
             const transport = { send: c => sent.push(c) }, cfgGet = key => key === 'roll.rollZero' ? -2.124 : undefined;
             const tr = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k]);
-            let tick = { roll: 5.31 }, asked = '', yes = null;
+            let tick = { roll: 5.31 }, asked = '', yes = null, rollZeroAsk = null;
+            const rollZeroOff = () => false;   // standing still; moving is ZeroButtonsAskFirstTests'
             const showConfirm = (title, text, ok) => { asked = title + ' ' + text; yes = ok; };
 
             """ + Slice(nav, "function askRollZero(", "\n}\n") + Line(nav, "rc-zero") + "\n" + Line(panels, "vc-rollzero") + """
