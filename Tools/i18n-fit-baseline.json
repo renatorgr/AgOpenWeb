@@ -10,9 +10,12 @@
   "Off"
  ],
  "de": [
+  "AgShare Download",
+  "Coupling type",
   "Delete Applied Area",
   "Drive In",
   "First pass",
+  "Implement length",
   "Lat/Lon + Heading",
   "Latitude (−90 to 90)",
   "Longest Edge",
@@ -22,7 +25,6 @@
   "Next Boundary Dist",
   "Off",
   "Place on Map",
-  "Remove Offset",
   "Rename",
   "Reset All Settings",
   "Resume Last Job",
@@ -51,7 +53,9 @@
   "Defaults",
   "Delete All",
   "Send+Save",
-  "Smart WAS"
+  "Smart WAS",
+  "Tank trailing hitch",
+  "Trailing hitch"
  ],
  "it": [
   "Smart WAS"
@@ -59,7 +63,6 @@
  "ja": [
   "Field Texture",
   "Off",
-  "Remove Offset",
   "Steer Response"
  ],
  "lt": [
@@ -71,17 +74,22 @@
  ],
  "lv": [
   "Coupling type",
+  "Defaults",
   "First pass",
   "Latitude (−90 to 90)",
-  "Send+Save"
+  "Send+Save",
+  "Trailing hitch"
  ],
  "nl": [
   "Coupling type",
+  "Defaults",
+  "Implement length",
   "Latitude (−90 to 90)",
   "Place on Map",
   "Playback",
   "Right",
   "Send+Save",
+  "Tank trailing hitch",
   "✎ Edit"
  ],
  "pl": [
@@ -91,12 +99,17 @@
   "First pass",
   "Latitude (−90 to 90)",
   "Right",
-  "Steer Chart"
+  "Send+Save",
+  "Steer Chart",
+  "Tank trailing hitch"
  ],
  "pt": [
   "Coupling type",
   "First pass",
+  "Implement length",
   "Latitude (−90 to 90)",
+  "Max steer speed",
+  "Send+Save",
   "Smart WAS"
  ],
  "ru": [
