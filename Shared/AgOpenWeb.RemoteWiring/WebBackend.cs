@@ -198,6 +198,11 @@ public sealed class WebBackend
         // at each GPS cycle and hands AutoSteer the angle to add. A rig without it adds none.
         sp.GetService<Services.AutoSteer.SteerTrimService>()?.Start();
         sp.GetService<Services.HandTests.HandTestService>()?.Start(); // reads the hand test pack and results (fork only; a rig without it has none)
+        if (sp.GetService<Services.DaySend.DaySendService>() is { } daySend)
+        {   // the day's work sent to the shared folder (fork only): after the hand tests, whose folder it uses; told as a toast
+            daySend.Notice += vm.ReportFailure;
+            daySend.Start();
+        }
         // The machine pictures users imported (fork only): read from the data folder before the web server lists them in
         // its first Config frame. A rig without it has none.
         sp.GetService<Services.MachinePictures.MachinePictureService>()?.Start();
@@ -248,6 +253,11 @@ public sealed class WebBackend
         {   // the job keeps what was counted (fork only)
             jobReport.Stop();
             vm.FailureReported -= jobReport.Told;
+        }
+        if (sp.GetService<Services.DaySend.DaySendService>() is { } daySend)
+        {   // no longer follows the field closed (fork only); a send running is let finish
+            daySend.Stop();
+            daySend.Notice -= vm.ReportFailure;
         }
         if (sp.GetService<Services.Sprayer.SprayTankService>() is { } sprayTank)
         {   // the tank as it is now on the disk (fork only)

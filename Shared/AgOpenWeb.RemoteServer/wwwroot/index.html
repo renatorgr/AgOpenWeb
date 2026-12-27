@@ -1977,6 +1977,16 @@
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Fork Extras</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="sa-hint">Each extra switched off works the official way at that point. Kept on this computer.</div>
     <div id="fx-list"></div>
+    <!-- The day's work sent to the shared folder (fork only, js/day-send.js; DaySendService): the hand tests' shared
+         folder (a folder Google Drive for desktop keeps in step), by a press or each time a field is closed. -->
+    <div class="cfg-label" style="margin-top:10px">Send the Day's Work</div>
+    <div class="sa-hint ds-hint">To the shared folder's <b>Work records</b> folder, in zips of 9 MB at most: the whole day's GPS rows and log lines, the implement's GPS, and the jobs worked that day with their fields and the calibrations. Never the settings, AgShare, NTRIP or the treatment records.</div>
+    <div class="ds-folder"><span class="ds-k">Shared folder:</span> <span id="ds-folder" class="ds-v"></span></div>
+    <div class="fx-head ds-auto"><span>Automatically when a field is closed</span><button class="rc-tgl" id="ds-auto"></button></div>
+    <div class="fo-grid ds-actions"><button class="fo-btn" id="ds-find">Find Drive Folder</button><button class="fo-btn" id="ds-now">Send Today's Work Now</button></div>
+    <div id="ds-daylogs" class="ds-warn" hidden>Fork Extras › Whole day's logs kept is off: no GPS rows or log lines are kept to send, only the implement's GPS and the jobs.</div>
+    <div id="ds-status" class="ds-status"></div>
+    <div id="ds-last" class="sa-hint"></div>
     <div class="cfg-label" style="margin-top:10px">Always on</div>
     <div class="sa-hint fx-always">The safety stops (hard fence, hard obstacle, end of a pass with no U-turn, a module heard on two network links), the bug fixes and the log lines have no switch. With every extra off this is still not the official app: for that, install the official one.</div>
   </div>
@@ -2932,6 +2942,7 @@
   <script src="/js/hand-tests.js"></script>
   <script src="/js/day-replay.js"></script>
   <script src="/js/fork-extras.js"></script>
+  <script src="/js/day-send.js"></script>
   <script src="/js/bar-buttons.js"></script>
   <script src="/js/machine-pictures.js"></script>
   <script src="/js/installer-lock.js"></script>

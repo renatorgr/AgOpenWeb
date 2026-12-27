@@ -334,6 +334,7 @@ public class CodePathContinuityTests
         "picture.png", "machine.json", // a machine picture pack's two files, in <data>/MachinePictures/<id>/ and in its .zip (fork only, Docs/MACHINE_PICTURES.md)
         "restore-point.json", // a restore point's manifest: what it holds and each file's SHA-256, in <data>/RestorePoints/<id>/ (fork only, CLAUDE.md "Restore points")
         "InstallerLock.json", // the installer lock: the parts it locks and the PIN's salt and hash, never the PIN, in the data folder (fork only, CLAUDE.md "The installer lock")
+        "daysend.json", "sent.json", // the day's work sent to the shared folder: whether it goes by itself, and what each day sent, in <data>/DaySend/ (fork only, DaySendService)
         ".AutoSteer.json", ".tool.xml", ".env.xml",
         // Bug report dump
         "gps_data_log.csv", "logs.txt", "system_info.txt", "ntrip_rtcm.txt",

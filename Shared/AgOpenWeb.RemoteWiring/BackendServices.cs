@@ -278,6 +278,16 @@ public static class BackendServices
             sp.GetRequiredService<IUiDispatcher>(),
             sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()));
 
+        // The day's work sent to the hand tests' shared folder, by a press or when a field is closed (fork only; started
+        // by WebBackend, its commands in RemoteServerWiring, its box on the Fork Extras page).
+        services.AddSingleton(sp => new AgOpenWeb.Services.DaySend.DaySendService(
+            sp.GetRequiredService<IUiDispatcher>(),
+            sp.GetRequiredService<IUiTimerFactory>(),
+            sp.GetRequiredService<AgOpenWeb.Services.HandTests.HandTestService>(),
+            sp.GetService<IFieldService>(),
+            sp.GetService<ISettingsService>(),
+            sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()));
+
         // Machine pictures users draw themselves, imported from a screen and drawn on the map in place of the app's own
         // (fork only; started by WebBackend, its routes in RemoteServerHost, its delete command in RemoteServerWiring).
         services.AddSingleton<IPictureRecoder, AgOpenWeb.RemoteServer.SkiaPictureRecoder>();

@@ -531,7 +531,7 @@ public sealed class DayLogService
     }
 
     // Opened for reading beside the writer (which may be adding to it), and for its deletion.
-    private static FileStream OpenShared(string path) =>
+    internal static FileStream OpenShared(string path) =>
         new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     /// <summary>The file's length up to the end of its last whole line (a line being written is left out).</summary>
@@ -589,65 +589,80 @@ public sealed class DayLogService
     /// could take the zip past the cap by <see cref="MostPacked"/>, what was written is flushed into it and its size read
     /// again: lines that do not fit then wait for the next report, however the part packs, the last one too, a short
     /// part too and a line longer than the room left (Sourcery on fork #646).</summary>
-    private static long Copy(ZipArchive archive, Part p, Func<long> zipBytes, long cap)
+    private static long Copy(ZipArchive archive, Part p, Func<long> zipBytes, long cap) =>
+        // the file's first line, the columns, before a part from further in
+        CopyLines(archive, ReportFolder + p.Name, p.Path, p.From, p.To, p.From > 0 && p.Kind.HasHeader ? FirstLine(p.Path) : [],
+            zipBytes, cap);
+
+    /// <summary>A file's first line with its line end (the columns of a CSV day file), or nothing when the first 64 KB
+    /// hold no line end. Read beside the writer.</summary>
+    internal static byte[] FirstLine(string path)
     {
-        using var input = OpenShared(p.Path);
-        byte[] header = [];
-        if (p.From > 0 && p.Kind.HasHeader)
-        {   // the file's first line, the columns, before a part from further in
-            var first = new byte[64 * 1024];
-            int n = input.Read(first, 0, first.Length);
-            int lineEnd = Array.IndexOf(first, (byte)'\n', 0, Math.Max(0, n));
-            if (lineEnd >= 0) header = first[..(lineEnd + 1)];
-        }
+        using var input = OpenShared(path);
+        var first = new byte[64 * 1024];
+        int n = input.Read(first, 0, first.Length);
+        int lineEnd = Array.IndexOf(first, (byte)'\n', 0, Math.Max(0, n));
+        return lineEnd >= 0 ? first[..(lineEnd + 1)] : [];
+    }
+
+    /// <summary>Writes the lines of <paramref name="path"/> from <paramref name="from"/> to <paramref name="to"/> (each a
+    /// line's start or end) into the entry <paramref name="entryName"/> of <paramref name="archive"/>, after
+    /// <paramref name="header"/>, as far as they fit under <paramref name="cap"/> (the zip's size,
+    /// <paramref name="zipBytes"/>, measured as they go in: <see cref="Copy"/>), and says where it ended
+    /// (<paramref name="from"/>: nothing written, and no entry made). The day's work sent to a shared folder packs its
+    /// zips with it too (<c>DaySendFiles</c>, fork only).</summary>
+    internal static long CopyLines(ZipArchive archive, string entryName, string path, long from, long to, byte[] header,
+        Func<long> zipBytes, long cap)
+    {
+        using var input = OpenShared(path);
         Stream? output = null;
         try
         {
             var buffer = new byte[81920];
-            long at = p.From;
+            long at = from;
             long measured = zipBytes(), since = 0; // the zip's size when last read, and what was written after it
-            while (at < p.To)
+            while (at < to)
             {
                 input.Position = at;
-                int n = input.Read(buffer, 0, (int)Math.Min(buffer.Length, p.To - at));
+                int n = input.Read(buffer, 0, (int)Math.Min(buffer.Length, to - at));
                 if (n <= 0) break;
                 // the next lines: those that end in what was read, or the one line it is the start of
                 int last = Array.LastIndexOf(buffer, (byte)'\n', n - 1);
-                long to = last >= 0 ? at + last + 1 : NextLineStart(p.Path, at + n, p.To);
+                long next = last >= 0 ? at + last + 1 : NextLineStart(path, at + n, to);
                 long headerFirst = output == null ? header.Length : 0;
-                if (measured + MostPacked(since + headerFirst + (to - at)) > cap)
+                if (measured + MostPacked(since + headerFirst + (next - at)) > cap)
                 {
                     output?.Flush(); // all of it into the zip (the deflater's sync flush): the size read is the zip's own
                     measured = zipBytes();
                     since = 0;
-                    if (measured + MostPacked(headerFirst + (to - at)) > cap)
+                    if (measured + MostPacked(headerFirst + (next - at)) > cap)
                     {   // not all of them: the lines that fit even if none packs (the zip is read again after them, and
                         // they mostly pack, so more may fit), and with none, the rest waits
                         long fits = RawThatFits(cap - measured) - headerFirst;
                         int cut = fits <= 0 ? -1 : Array.LastIndexOf(buffer, (byte)'\n', (int)Math.Min(n, fits) - 1);
                         if (cut < 0) break;
-                        to = at + cut + 1;
+                        next = at + cut + 1;
                     }
                 }
                 if (output == null)
                 {
-                    output = archive.CreateEntry(ReportFolder + p.Name, CompressionLevel.Optimal).Open();
+                    output = archive.CreateEntry(entryName, CompressionLevel.Optimal).Open();
                     output.Write(header);
                 }
-                if (to - at <= n) output.Write(buffer, 0, (int)(to - at));
+                if (next - at <= n) output.Write(buffer, 0, (int)(next - at));
                 else
                 {   // a line longer than the buffer
                     output.Write(buffer, 0, n);
-                    for (long pos = at + n; pos < to;)
+                    for (long pos = at + n; pos < next;)
                     {
-                        int m = input.Read(buffer, 0, (int)Math.Min(buffer.Length, to - pos));
-                        if (m <= 0) throw new EndOfStreamException(p.Name + " ended inside a line");
+                        int m = input.Read(buffer, 0, (int)Math.Min(buffer.Length, next - pos));
+                        if (m <= 0) throw new EndOfStreamException(entryName + " ended inside a line");
                         output.Write(buffer, 0, m);
                         pos += m;
                     }
                 }
-                since += headerFirst + (to - at);
-                at = to;
+                since += headerFirst + (next - at);
+                at = next;
             }
             return at;
         }

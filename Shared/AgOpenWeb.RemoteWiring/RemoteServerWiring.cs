@@ -105,6 +105,9 @@ public static partial class RemoteServerWiring
                     // Guided hand tests (fork only): their own service, commands and frame.
                     var handTests = services.GetService<AgOpenWeb.Services.HandTests.HandTestService>();
                     var handTestSetup = WireHandTests(server, handTests, services, vm, operatorLog);
+                    // The day's work sent to the hand tests' shared folder (fork only): its commands and frame.
+                    var daySend = services.GetService<AgOpenWeb.Services.DaySend.DaySendService>();
+                    WireDaySend(server, daySend);
                     // The Fork Extras page's switches (fork only): their own service, not the view model.
                     var forkExtras = services.GetService<AgOpenWeb.Services.Extras.ForkExtrasService>();
                     // The installer lock (fork only): its commands, its gate (below) and its state in the Status frame.
@@ -164,6 +167,12 @@ public static partial class RemoteServerWiring
                             if (cmd.StartsWith("handtest.", StringComparison.Ordinal))
                             {
                                 if (handTests is not null) HandTestCommand(handTests, handTestSetup, server, cmd, arg);
+                                return;
+                            }
+                            if (cmd.StartsWith("daysend.", StringComparison.Ordinal))
+                            {
+                                if (daySend is not null) DaySendCommand(daySend, cmd, arg);
+                                else server.ShowToast("This host does not send the day's work.");
                                 return;
                             }
                             // The installer lock's own commands, then its gate: a part the installer locked takes no
