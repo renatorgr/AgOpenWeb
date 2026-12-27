@@ -233,7 +233,7 @@ public class MapDrawCostTests
         Assert.That(edge.Success, "drawCoverageEdgeSk in js/map-layers.js");
         var script = new StringBuilder($$"""
             const EDGE_OFF = false;
-            const covEdgeWork = null, covWorkFx = null; // the plain colour: no work's texture (fork only)
+            const covEdgeWork = null, covTrailLook = null, covWorkFx = null; // the plain colour: no work's texture (fork only)
             let coverageEdges = {{lines}};
             let covEdgeRgb = 0x28a03c, camE = 0, camN = 0, dpr = 1, vw = {{W}}, vh = {{H}};
             const perspM = [{{string.Join(", ", perspM.Select(v => v.ToString("R", CultureInfo.InvariantCulture)))}}];
@@ -296,7 +296,8 @@ public class MapDrawCostTests
             const RENDER_DELAY = 0, COV_DRAIN_BUDGET = 1000, COV_REBUILD_MS = 0;
             let covCells = 0, covEdgeRgb = 0, snapshots = 0, made = 0;
             const held = [];
-            let covEdgeWork = null; // the work's texture is not drawn (fork only)
+            let covEdgeWork = null, covTrailLook = null; // the work's texture is not drawn (fork only)
+            const WorkTrails = { advance() {}, look: () => null }, coverageWork = () => null; // no way of the implement known (fork only)
             function drawCoverageWorkSk() { return false; }
             function drawCoverageSharpSk() { return true; }
             function drawImageWorldSk() {}

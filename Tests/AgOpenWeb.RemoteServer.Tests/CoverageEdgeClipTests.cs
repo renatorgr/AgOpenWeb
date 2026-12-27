@@ -123,7 +123,8 @@ public class CoverageEdgeClipTests
         Assert.That(drawCoverage.Success, "drawCoverageSk in js/map-layers.js");
         var r = JsonDocument.Parse(Node(Script(StraightPass, Cell, $$"""
             const DRAW = '{{draw}}', RENDER_DELAY = 0, COV_REBUILD_MS = 0;
-            let covEdgeWork = null, under = -1;
+            let covEdgeWork = null, covTrailLook = null, under = -1;
+            const WorkTrails = { advance() {}, look: () => null }, coverageWork = () => null; // no way of the implement known (fork only)
             Object.assign(cov, { surface: {}, pending: [], dirty: false, skImg: {}, originE: 0, originN: 0, width: 80, height: 80 });
             CK.FilterMode = { Linear: 0 }; CK.MipmapMode = { None: 0 };
             // The clips and the matrix go with the save they were set in, as in Skia; the last one is never taken off.
@@ -291,6 +292,8 @@ public class CoverageEdgeClipTests
             const cov = { surface: {}, pending: [], dirty: false, skImg: {}, cellSize: 1, originE: 0, originN: 0, width: 10, height: 10 };
             function clipOutsideCoverageEdges(c) { c.clipPath('edges'); }
             function drawCoverageWorkSk() { return false; } // the fork's texture of the work, tried first
+            let covTrailLook = null;
+            const WorkTrails = { advance() {}, look: () => null }, coverageWork = () => null; // no way of the implement known (fork only)
             function drawCoverageSharpSk() { return {{(sharp ? "true" : "false")}}; }
             function drawImageWorldSk() {}
             // A canvas's state stack, as Skia keeps it: a clip belongs to the state it was set in.
