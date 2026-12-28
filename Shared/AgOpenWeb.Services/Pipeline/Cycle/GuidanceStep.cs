@@ -760,6 +760,10 @@ internal sealed class GuidanceStep
                 && _configStore.ForkExtras.IsOn(Models.ForkExtra.UTurnSlowDownWarning))
                 CheckUTurnSpeed(track!, passNumber, youTurnPath, Math.Abs(pos.Speed) * 3.6, driftedEasting, driftedNorthing, headingRad,
                     plannerTurn: uTurn.Planner != null);
+            else if (isYouTurnTriggered)
+                // A turn is driven: the end told about is behind. The next end is told also on the same pass driven
+                // the same way (a pass cut in stretches by obstacles, the way round each one a turn of its own).
+                _uTurnSpeed.Forget();
             else
                 _uTurnSpeed.Reset();
             // Stanley has no look-ahead target, so no goal marker (#99).

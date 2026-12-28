@@ -51,7 +51,7 @@ public sealed class UTurnSpeedWarning
     private Func<double, double, double>? _lookAhead;
 
     // The pass end already told about, and the speed told: told again only at another pass, or the other end, or
-    // for a turn planned again there that asks for a slower speed.
+    // for a turn planned again there that asks for a slower speed, or once a turn was driven (Forget).
     private (object? Track, int Pass, bool SameWay, int SafeKmh)? _told;
 
     /// <summary>How many drives were made in the model (the tests: none made again for nothing).</summary>
@@ -87,7 +87,8 @@ public sealed class UTurnSpeedWarning
     }
 
     /// <summary>Forgets the turn and the pass end told about: the cycle that found the warning took AutoSteer off,
-    /// so nothing was said, and the end is told again if AutoSteer goes on before the turn.</summary>
+    /// so nothing was said, and the end is told again if AutoSteer goes on before the turn; or a turn is driven, and the
+    /// next end, on the same pass too (a pass cut in stretches by obstacles), is another one.</summary>
     public void Forget()
     {
         Reset();
