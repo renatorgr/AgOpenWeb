@@ -8,7 +8,10 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using AgOpenWeb.Models;
+using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Job;
+using AgOpenWeb.Services.GeoJson;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Services.Threading;
@@ -27,6 +30,11 @@ namespace AgOpenWeb.Services.Fields;
 /// The record is kept in the job's job.json (<see cref="Job.Treatment"/>), written as <see cref="TextFileName"/> beside it,
 /// and every saved record of the year goes into one table of the season in the data folder
 /// (<see cref="SeasonFolder"/>/treatments_&lt;year&gt;.csv, one row a product), made again from every job at each save.
+/// It holds what Implementing Regulation (EU) 2023/564 asks of a treatment of surfaces (and Portugal's DGAV model): the
+/// type of use, the date and start time, the crop's EPPO code and BBCH stage, the parcel numbers and a point inside the
+/// field's boundary (worked out here as the record is saved, <see cref="InteriorPoint"/>), the area, and each product
+/// with its authorisation number and its rate per hectare in L or kg. Neither the record nor the season's table goes
+/// into a bug report or the day's work sent to the shared folder.
 ///
 /// <para>Thread: the host loop owns it: every member is called there (the wiring's commands), checked with
 /// <see cref="OwnerThread"/>. It keeps no state of its own; the record is the job's, replaced whole
@@ -63,8 +71,9 @@ public sealed class TreatmentRecordService
     internal Func<DateTime> Now { get; set; } = () => DateTime.Now;
 
     /// <summary>A job's record as the page shows it, with what was measured and worked out; null when there is no such job.
-    /// A job with no record gets one to start from: the last record of its field (its crop, target, products, water and
-    /// people), else the last anywhere (its people and sprayer), dated the job's start.</summary>
+    /// A job with no record gets one to start from: the last record of its field (its crop, target, products, water,
+    /// parcels and people), else the last anywhere (its holder, people and sprayer), dated the job's start. The point
+    /// shown is the record's, else the one a save would put in (from the field's boundary; none without one).</summary>
     public TreatmentView? ViewOf(string fieldName, string taskName)
     {
         OwnerThread.Assert(_dispatcher, "The treatment record");
@@ -73,8 +82,10 @@ public sealed class TreatmentRecordService
         var record = job.Treatment;
         var start = record ?? StartFrom(job);
         var (measuredHa, measuredLitres) = Measured(job, live);
+        var point = record is { Latitude: { } la, Longitude: { } lo } ? (la, lo) : PointOf(_jobs.JobFolder(fieldName, taskName));
         return new TreatmentView(job.FieldName, job.TaskName, job.WorkType, job.StartedAt, live, record != null, start,
-            measuredHa, measuredLitres, Worked(start, measuredHa, measuredLitres), TreatmentRecord.DoseUnits);
+            measuredHa, measuredLitres, Worked(start, measuredHa, measuredLitres), TreatmentRecord.DoseUnits,
+            TreatmentRecord.UseType, point?.Lat, point?.Lon);
     }
 
     /// <summary>Saves a job's record (none: takes its record away) in its job.json, writes it as
@@ -90,6 +101,14 @@ public sealed class TreatmentRecordService
         var record = typed?.Cleaned();
         if (typed != null && record == null) return "Nothing to save: give the products, the crop or who applied it";
         if (record != null && record.Date == null) record = (record with { Date = job.StartedAt }).Cleaned()!;
+        if (record != null)
+        {
+            // The point is the app's, never a screen's: from the field's boundary now, else the one the record had.
+            var point = PointOf(folder) ?? (job.Treatment is { Latitude: { } la, Longitude: { } lo } ? (la, lo) : null);
+            string start = record.StartTime.Length > 0 ? record.StartTime
+                : record.Date?.Date == job.StartedAt.Date ? job.StartedAt.ToString("HH:mm", CultureInfo.InvariantCulture) : "";
+            record = (record with { StartTime = start, Latitude = point?.Lat, Longitude = point?.Lon }).Cleaned()!;
+        }
         int? yearBefore = job.Treatment?.Date?.Year;
         if (!_jobs.SetTreatment(fieldName, taskName, record))
             return "The treatment record could not be saved: the job's file was refused or is a newer version's";
@@ -150,16 +169,19 @@ public sealed class TreatmentRecordService
     public static string SeasonFileName(int year) => FormattableString.Invariant($"treatments_{year}.csv");
 
     /// <summary>What a record comes to with this ground and these litres: the ground and litres used (typed, else
-    /// measured), the spray per hectare, each product's quantity and the first day to harvest.</summary>
+    /// measured), the spray per hectare, each product's quantity (L or kg) and rate per hectare (L/ha or kg/ha: a dose per
+    /// hectolitre by the spray per hectare applied, else the one planned) and the first day to harvest.</summary>
     public static TreatmentWorked Worked(TreatmentRecord? r, double measuredHa, double measuredLitres)
     {
         double ha = r?.AreaHa ?? measuredHa, litres = r?.Litres ?? measuredLitres;
         double perHa = double.IsFinite(ha) && ha > 0 && double.IsFinite(litres) ? litres / ha : double.NaN;
+        double sprayPerHa = double.IsFinite(perHa) && perHa > 0 ? perHa : r?.WaterLha ?? double.NaN;
         var products = r?.Products ?? Array.Empty<TreatmentProduct>();
         var quantities = products.Select(p => TreatmentRecord.QuantityOf(p, ha, litres)).ToArray();
+        var rates = products.Select(p => TreatmentRecord.RateOf(p, sprayPerHa)).ToArray();
         int? days = products.Select(p => p.SafetyDays).Max();
         DateTime? harvest = r?.Date is { } d && days is { } n ? d.AddDays(n) : null;
-        return new TreatmentWorked(ha, litres, perHa, quantities, harvest);
+        return new TreatmentWorked(ha, litres, perHa, quantities, harvest, rates);
     }
 
     /// <summary>A record as text, a line a value (English, as the log; numbers with a point).</summary>
@@ -169,13 +191,17 @@ public sealed class TreatmentRecordService
         var r = v.Record ?? throw new ArgumentException("No record to write", nameof(v));
         var w = v.Worked;
         string N(double x, string f) => double.IsFinite(x) ? x.ToString(f, c) : "-";
-        string Q(double? x) => x is { } q ? q.ToString("0.###", c) : "-";
+        string Q(double? x) => x is { } q ? q.ToString("0.####", c) : "-";
         var sb = new StringBuilder();
         sb.AppendLine("Plant-protection treatment record");
+        sb.AppendLine("Type of use: treatment of surfaces");
+        sb.AppendLine(c, $"Farm or company: {Or(r.Holder)}");
         sb.AppendLine(c, $"Field: {v.Field}");
+        sb.AppendLine(c, $"Parcels: {Or(r.Parcels)}");
+        sb.AppendLine(c, $"Location: {(r.Latitude is { } la && r.Longitude is { } lo ? Coord(la) + ", " + Coord(lo) + " (latitude, longitude: a point inside the field's boundary)" : "-")}");
         sb.AppendLine(c, $"Job: {v.Job}");
-        sb.AppendLine(c, $"Date: {r.Date?.ToString("yyyy-MM-dd", c) ?? "-"}");
-        sb.AppendLine(c, $"Crop: {Or(r.Crop)}");
+        sb.AppendLine(c, $"Date: {r.Date?.ToString("yyyy-MM-dd", c) ?? "-"}, started {Or(r.StartTime)}");
+        sb.AppendLine(c, $"Crop: {Or(r.Crop)}, EPPO code {Or(r.CropEppo)}, BBCH {Or(r.Bbch)}");
         sb.AppendLine(c, $"Against / for: {Or(r.Target)}");
         sb.AppendLine(c, $"Ground treated: {N(w.Hectares, "0.00")} ha{(r.AreaHa != null ? " (typed)" : " (measured)")}");
         sb.AppendLine(c, $"Spray used: {N(w.Litres, "0")} L{(r.Litres != null ? " (typed)" : " (sprayer module)")}");
@@ -186,7 +212,9 @@ public sealed class TreatmentRecordService
         {
             var p = r.Products[i];
             sb.AppendLine(c, $"  {p.Name}, registration {Or(p.Registration)}, active substance {Or(p.ActiveSubstance)}");
-            sb.AppendLine(c, $"    dose {(p.Dose is { } d ? d.ToString("0.###", c) : "-")} {p.DoseUnit}, used {Q(w.Quantities[i])} {TreatmentRecord.QuantityUnitOf(p.DoseUnit)}, safety interval {(p.SafetyDays is { } s ? s.ToString(c) + " days" : "-")}");
+            sb.AppendLine(c, $"    dose {(p.Dose is { } d ? d.ToString("0.###", c) : "-")} {p.DoseUnit} = {Q(w.RatesPerHa[i])} {TreatmentRecord.RateUnitOf(p.DoseUnit)}, used {Q(w.Quantities[i])} {TreatmentRecord.QuantityUnitOf(p.DoseUnit)}, safety interval {(p.SafetyDays is { } s ? s.ToString(c) + " days" : "-")}");
+            if (p.Seller.Length > 0 || p.SellerLicence.Length > 0)
+                sb.AppendLine(c, $"    bought from {Or(p.Seller)}, licence {Or(p.SellerLicence)}");
         }
         sb.AppendLine(c, $"Harvest from: {w.HarvestFrom?.ToString("yyyy-MM-dd", c) ?? "-"}");
         sb.AppendLine(c, $"Applied by: {Or(r.Applicator)}, applicator's card {Or(r.ApplicatorLicence)}");
@@ -196,12 +224,14 @@ public sealed class TreatmentRecordService
         return sb.ToString();
     }
 
-    /// <summary>The header of a season's table.</summary>
+    /// <summary>The header of a season's table: one row a product, every value Implementing Regulation (EU) 2023/564
+    /// asks for in a column of its own (machine-readable), the record's own after them.</summary>
     public static readonly string[] SeasonColumns =
     {
-        "date", "field", "job", "crop", "target", "product", "registration", "active_substance", "dose", "dose_unit",
-        "quantity", "quantity_unit", "safety_days", "harvest_from", "area_ha", "spray_l", "spray_l_ha", "planned_l_ha",
-        "applicator", "applicator_card", "equipment", "notes",
+        "date", "start_time", "use_type", "holder", "field", "parcels", "latitude", "longitude", "job", "crop",
+        "crop_eppo", "bbch", "target", "area_ha", "applicator", "applicator_card", "product", "registration",
+        "active_substance", "seller", "seller_licence", "dose", "dose_unit", "rate_per_ha", "rate_unit", "quantity",
+        "quantity_unit", "spray_l", "spray_l_ha", "planned_l_ha", "safety_days", "harvest_from", "equipment", "notes",
     };
 
     /// <summary>The rows of one record in the season's table: one a product (one with no product when there is none).</summary>
@@ -209,16 +239,49 @@ public sealed class TreatmentRecordService
     {
         var c = CultureInfo.InvariantCulture;
         string N(double x, string f) => double.IsFinite(x) ? x.ToString(f, c) : "";
-        string[] Row(TreatmentProduct? p, double? q) => new[]
+        string[] Row(TreatmentProduct? p, double? rate, double? q) => new[]
         {
-            r.Date?.ToString("yyyy-MM-dd", c) ?? "", field, job, r.Crop, r.Target, p?.Name ?? "", p?.Registration ?? "",
-            p?.ActiveSubstance ?? "", p?.Dose?.ToString("0.###", c) ?? "", p?.DoseUnit ?? "", q?.ToString("0.###", c) ?? "",
-            p != null ? TreatmentRecord.QuantityUnitOf(p.DoseUnit) : "", p?.SafetyDays?.ToString(c) ?? "",
-            w.HarvestFrom?.ToString("yyyy-MM-dd", c) ?? "", N(w.Hectares, "0.00"), N(w.Litres, "0"), N(w.LitresPerHa, "0"),
-            r.WaterLha?.ToString("0", c) ?? "", r.Applicator, r.ApplicatorLicence, r.Equipment, r.Notes,
+            r.Date?.ToString("yyyy-MM-dd", c) ?? "", r.StartTime, TreatmentRecord.UseType, r.Holder, field, r.Parcels,
+            r.Latitude is { } la ? Coord(la) : "", r.Longitude is { } lo ? Coord(lo) : "", job, r.Crop, r.CropEppo, r.Bbch,
+            r.Target, N(w.Hectares, "0.00"), r.Applicator, r.ApplicatorLicence, p?.Name ?? "", p?.Registration ?? "",
+            p?.ActiveSubstance ?? "", p?.Seller ?? "", p?.SellerLicence ?? "", p?.Dose?.ToString("0.###", c) ?? "",
+            p?.DoseUnit ?? "", rate?.ToString("0.####", c) ?? "", p != null ? TreatmentRecord.RateUnitOf(p.DoseUnit) : "",
+            q?.ToString("0.####", c) ?? "", p != null ? TreatmentRecord.QuantityUnitOf(p.DoseUnit) : "", N(w.Litres, "0"),
+            N(w.LitresPerHa, "0"), r.WaterLha?.ToString("0", c) ?? "", p?.SafetyDays?.ToString(c) ?? "",
+            w.HarvestFrom?.ToString("yyyy-MM-dd", c) ?? "", r.Equipment, r.Notes,
         };
-        if (r.Products.Count == 0) { yield return Row(null, null); yield break; }
-        for (int i = 0; i < r.Products.Count; i++) yield return Row(r.Products[i], w.Quantities[i]);
+        if (r.Products.Count == 0) { yield return Row(null, null, null); yield break; }
+        for (int i = 0; i < r.Products.Count; i++) yield return Row(r.Products[i], w.RatesPerHa[i], w.Quantities[i]);
+    }
+
+    /// <summary>A latitude or longitude as written: six decimals (about 0.1 m), a point.</summary>
+    private static string Coord(double x) => x.ToString("0.000000", CultureInfo.InvariantCulture);
+
+    /// <summary>A point inside the field's boundary of the job in this folder (WGS84, six decimals); null with no field
+    /// file, no boundary, or one that does not read. The job's folder is &lt;field&gt;/jobs/&lt;task&gt;.</summary>
+    private (double Lat, double Lon)? PointOf(string? jobFolder)
+    {
+        string? fieldDir = jobFolder == null ? null : Path.GetDirectoryName(Path.GetDirectoryName(jobFolder));
+        if (fieldDir == null || !GeoJsonFieldService.Exists(fieldDir)) return null;
+        try
+        {
+            var (field, _) = GeoJsonFieldService.Load(fieldDir);
+            if (field.Boundary?.OuterBoundary is not { IsValid: true } outer) return null;
+            static List<(double E, double N)> Ring(BoundaryPolygon b) => b.Points.Select(p => (p.Easting, p.Northing)).ToList();
+            var holes = field.Boundary.InnerBoundaries.Where(b => b.IsValid)
+                .Select(b => (IReadOnlyList<(double E, double N)>)Ring(b)).ToList();
+            if (InteriorPoint.Of(Ring(outer), holes) is not { } p) return null;
+            var plane = new LocalPlane(new Wgs84(field.Origin.Latitude, field.Origin.Longitude), new SharedFieldProperties());
+            var w = plane.ConvertGeoCoordToWgs84(new GeoCoord(p.Northing, p.Easting));
+            if (!double.IsFinite(w.Latitude) || !double.IsFinite(w.Longitude)) return null;
+            return (Math.Round(w.Latitude, 6), Math.Round(w.Longitude, 6));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException
+                                       or FormatException or InvalidOperationException or ArgumentException)
+        {
+            _logger.LogWarning("[Treatment] No point from {Field}'s boundary: {Why}", Path.GetFileName(fieldDir), ex.Message);
+            return null;
+        }
     }
 
     /// <summary>One line of the table: each cell quoted when it needs it, and a cell a spreadsheet would read as a
@@ -302,27 +365,36 @@ public sealed class TreatmentRecordService
         }
         var last = field ?? any;
         if (last == null) return null;
-        var start = last with { Date = job.StartedAt.Date, AreaHa = null, Litres = null, Notes = "" };
+        var start = last with
+        {
+            Date = job.StartedAt.Date, StartTime = job.StartedAt.ToString("HH:mm", CultureInfo.InvariantCulture),
+            Bbch = "", AreaHa = null, Litres = null, Notes = "", Latitude = null, Longitude = null,
+        };
         return field != null ? start
-            : start with { Crop = "", Target = "", Products = Array.Empty<TreatmentProduct>(), WaterLha = null };
+            : start with
+            {
+                Crop = "", CropEppo = "", Target = "", Parcels = "", Products = Array.Empty<TreatmentProduct>(), WaterLha = null,
+            };
     }
 
     private static string Or(string s) => string.IsNullOrWhiteSpace(s) ? "-" : s;
 }
 
 /// <summary>What a record comes to (<see cref="TreatmentRecordService.Worked"/>): the ground and litres used (typed, else
-/// measured; NaN: not known), the spray per hectare, each product's quantity in its dose's unit (null: not known), and
-/// the first day to harvest (the date and the longest safety interval).</summary>
+/// measured; NaN: not known), the spray per hectare, each product's quantity in L or kg (null: not known), the first day
+/// to harvest (the date and the longest safety interval), and each product's rate per hectare in L/ha or kg/ha.</summary>
 public sealed record TreatmentWorked(
     double Hectares,
     double Litres,
     double LitresPerHa,
     IReadOnlyList<double?> Quantities,
-    DateTime? HarvestFrom);
+    DateTime? HarvestFrom,
+    IReadOnlyList<double?> RatesPerHa);
 
 /// <summary>A job's treatment record as the page shows it (<see cref="TreatmentRecordService.ViewOf"/>): the job, whether
 /// it is the one in use, whether it has a record (<see cref="Saved"/>) or this is one to start from (or none),
-/// what was measured (NaN: not known), what the record comes to, and the units a dose may be given in.</summary>
+/// what was measured (NaN: not known), what the record comes to, the units a dose may be given in, the type of use, and
+/// where it was (the record's point, else the one a save would put in; null: none).</summary>
 public sealed record TreatmentView(
     string Field,
     string Job,
@@ -334,4 +406,7 @@ public sealed record TreatmentView(
     double MeasuredHa,
     double MeasuredLitres,
     TreatmentWorked Worked,
-    IReadOnlyList<string> DoseUnits);
+    IReadOnlyList<string> DoseUnits,
+    string UseType,
+    double? PointLatitude,
+    double? PointLongitude);
