@@ -378,6 +378,35 @@ public class ViewAllSettingsPageTests
         });
     }
 
+    [Test]
+    public void A_group_button_puts_the_groups_heading_at_the_top_of_the_list_at_any_UI_size()
+    {
+        // The list's rects are in screen pixels when the panel is zoomed (UI size), and scrollTop counts its own pixels:
+        // taken as its own, a group was scrolled past by the zoom's share of its place, and at UI size 130 % AutoSteer,
+        // low in the last column, went to the bottom of its list (Renato's FZ-G1, 28 Dec 2026, hand test 298 b).
+        string result = RunPage(null, """
+            out([
+              // UI size 130 %: the list 300 px high in its own pixels is 390 on the screen; the group 800 px down it.
+              vsScrollTo(100 + 1.3 * 800, 100, 390, 300, 0),
+              // scrolled 200 px already: the group 600 own pixels below the list's top
+              vsScrollTo(100 + 1.3 * 600, 100, 390, 300, 200),
+              // no zoom, or an engine that gives a zoomed element's rects in its own pixels
+              vsScrollTo(900, 100, 300, 300, 0),
+              // a group above the list's top, and the first group: never below 0
+              vsScrollTo(100 + 1.3 * -100, 100, 390, 300, 50), vsScrollTo(102, 100, 390, 300, 0),
+              // a list not laid out (hidden): taken as no zoom
+              vsScrollTo(900, 100, 0, 0, 0),
+            ].join(','));
+            """);
+        var view = File.ReadAllText(Path.Combine(WwwRoot(), "js", "view-settings.js"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(result, Is.EqualTo("796,796,796,0,0,796"));
+            Assert.That(view, Does.Contain("vsTree.scrollTop = vsScrollTo(sec.getBoundingClientRect().top, list.top, list.height, vsTree.offsetHeight, vsTree.scrollTop)"),
+                "the group buttons scroll by it, with the list's own height");
+        });
+    }
+
     // The page's pure part (everything above its panel) in node, on a Config frame read by transport.js when one is
     // given, else on what the body makes.
     private static string RunPage(byte[]? frame, string body)
