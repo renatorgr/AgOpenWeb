@@ -28,7 +28,7 @@ public class BatterySignTests
     public const int TailBytes = 1 + 1;
 
     /// <summary>The tail's bytes after them.</summary>
-    public const int After = OwnFirmwareInfoTests.TailBytes;
+    public const int After = OwnFirmwareInfoTests.TailBytes + OwnFirmwareInfoTests.After;
 
     internal static byte[] Frame(BatteryStatus? battery, SteerFirmware? steerFirmware = null)
     {

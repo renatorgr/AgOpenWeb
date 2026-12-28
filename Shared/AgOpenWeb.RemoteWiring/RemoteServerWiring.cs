@@ -119,6 +119,9 @@ public static partial class RemoteServerWiring
                     // The steer module's firmware (fork only): the settings another one does not take are locked (js/own-firmware.js).
                     if (services.GetService<AgOpenWeb.Services.Network.SteerFirmwareService>() is { } steerFirmware)
                         server.SteerFirmwareProvider = () => steerFirmware.View;
+                    // The light sensor and the screen's brightness of this device (fork only): Screen & Alerts › Screen Brightness.
+                    if (services.GetService<AgOpenWeb.Services.Display.ScreenBrightnessService>() is { } screenBrightness)
+                        server.ScreenBrightnessProvider = () => screenBrightness.View;
                     // Restore points (fork only, File › Restore Settings): their commands, the points kept before the
                     // commands that change many settings at once (below), and their frame.
                     var restorePoints = services.GetService<AgOpenWeb.Services.RestorePoints.RestorePointService>();

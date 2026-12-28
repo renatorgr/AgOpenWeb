@@ -94,6 +94,9 @@ const VS_GROUPS = [
     ['elevationLogEnabled', 'Elevation log'], ['resolutionMultiplier', 'Resolution multiplier'], ['isDayMode', 'Day mode'],
     ['uiScale', 'UI size', '%'], ['imageryVisible', 'Satellite imagery'], ['rollingWheels', 'Moving Parts'],
     ['fieldCardOpacity', 'Field Card Background', '%'],
+    ['screenBrightnessMode', 'Screen Brightness', { 0: 'System', 1: 'Fixed', 2: 'Follows Light' }],
+    ['screenBrightness', 'Screen brightness, fixed', '%'], ['screenBrightnessLow', 'Screen brightness in the dark', '%'],
+    ['screenBrightnessHigh', 'Screen brightness in daylight', '%'],
   ]],
   ['autosteer', 'AutoSteer', [
     ['steerResponseHold', 'Steer Response'], ['integralGain', 'Integral', 'p0'],

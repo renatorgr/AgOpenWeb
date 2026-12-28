@@ -64,6 +64,7 @@ function populateScreenAlerts() {
   for (const b of saPanel.querySelectorAll('.sa-scale[data-scale]')) b.classList.toggle('active', +b.dataset.scale === (d.uiScale || 100));
   for (const b of saPanel.querySelectorAll('.sa-fcbg')) b.classList.toggle('active', +b.dataset.pct === fieldCardOpacity());
   for (const b of saPanel.querySelectorAll('.sa-cardlay')) b.classList.toggle('active', b.dataset.lay === CardPane.layout);
+  populateScreenBrightness(); // fork only, js/screen-brightness.js
   const a = config.autosteer;
   if (a) {
     for (const b of saPanel.querySelectorAll('.sa-opt[data-val]'))

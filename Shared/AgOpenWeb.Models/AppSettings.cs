@@ -20,6 +20,12 @@ namespace AgOpenWeb.Models
         public bool RollingWheels { get; set; } = true;
         /// <summary>How solid the field data card's background is, percent (<see cref="Configuration.DisplayConfig.FieldCardOpacity"/>; fork only).</summary>
         public int FieldCardOpacity { get; set; } = 100;
+        /// <summary>Who sets the screen's brightness (<see cref="Configuration.ScreenBrightnessMode"/>: 0 the system, 1 fixed,
+        /// 2 follows the light; fork only), and the brightness of each way, percent (<see cref="Configuration.DisplayConfig"/>).</summary>
+        public int ScreenBrightnessMode { get; set; }
+        public int ScreenBrightness { get; set; } = Configuration.DisplayConfig.DefaultScreenBrightness;
+        public int ScreenBrightnessLow { get; set; } = Configuration.DisplayConfig.DefaultScreenBrightnessLow;
+        public int ScreenBrightnessHigh { get; set; } = Configuration.DisplayConfig.DefaultScreenBrightnessHigh;
         /// <summary>The keys of the fork's extras switched off on this computer (<see cref="ForkExtras"/>; fork
         /// only). Only the ones off are named, so an extra added later starts on.</summary>
         public List<string> ForkExtrasOff { get; set; } = new();

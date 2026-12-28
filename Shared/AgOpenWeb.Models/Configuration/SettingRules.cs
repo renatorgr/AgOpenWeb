@@ -264,6 +264,11 @@ public static class SettingRules
         R<GuidanceConfig>(nameof(GuidanceConfig.DeadEndWay), "uturn.deadEndWay", "Dead end", choices: typeof(DeadEndWayMode)),
         // The field card's background.
         R<DisplayConfig>(nameof(DisplayConfig.FieldCardOpacity), "display.fieldCardOpacity", "Field card background", DisplayConfig.FieldCardOpacityMin, 100, SettingUnit.Percent, whole: true),
+        // The screen's brightness (Screen & Alerts › Screen Brightness).
+        R<DisplayConfig>(nameof(DisplayConfig.ScreenBrightnessMode), "display.brightnessMode", "Screen brightness", choices: typeof(ScreenBrightnessMode)),
+        R<DisplayConfig>(nameof(DisplayConfig.ScreenBrightness), "display.brightness", "Screen brightness, fixed", DisplayConfig.ScreenBrightnessMin, 100, SettingUnit.Percent, whole: true),
+        R<DisplayConfig>(nameof(DisplayConfig.ScreenBrightnessLow), "display.brightnessLow", "Screen brightness in the dark", DisplayConfig.ScreenBrightnessMin, 100, SettingUnit.Percent, whole: true),
+        R<DisplayConfig>(nameof(DisplayConfig.ScreenBrightnessHigh), "display.brightnessHigh", "Screen brightness in daylight", DisplayConfig.ScreenBrightnessMin, 100, SettingUnit.Percent, whole: true),
         // A GPS on a trailed implement (Network IO).
         R<ConnectionConfig>(nameof(ConnectionConfig.ImplementGpsAntennaHeight), "conn.implementGpsAntennaHeight", "Implement antenna height", 0, 6, SettingUnit.Metre),
         R<ConnectionConfig>(nameof(ConnectionConfig.ImplementGpsAntennaRight), "conn.implementGpsAntennaRight", "Implement antenna right of centre", -10, 10, SettingUnit.Metre),

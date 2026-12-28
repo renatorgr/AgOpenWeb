@@ -381,6 +381,38 @@
       <button class="sa-scale sa-fcbg" data-pct="50">50%</button>
       <button class="sa-scale sa-fcbg" data-pct="25">25%</button>
     </div>
+    <!-- The screen's brightness (display.brightness*, fork only; ScreenBrightnessService, js/screen-brightness.js): the
+         system's as always, one level set here (AgOpenGPS's + and - buttons), or by the light sensor between the
+         brightness in the dark and in daylight. What this device has and does now is under them (#sa-brightnow). -->
+    <div class="cfg-label">Screen Brightness</div>
+    <div class="sa-grid">
+      <button class="sa-scale sa-bmode" data-mode="0" title="As the system sets it: AgOpenWeb changes nothing">System</button>
+      <button class="sa-scale sa-bmode" data-mode="1" title="One brightness, set here">Fixed</button>
+      <button class="sa-scale sa-bmode" data-mode="2" title="Brighter in daylight, dimmer at night, by the light sensor">Follows Light</button>
+    </div>
+    <div class="sa-grid sa-brow" id="sa-bfixed" hidden>
+      <span class="sa-lbl">Brightness</span>
+      <button class="sa-scale sa-bpct" data-key="display.brightness" data-pct="40">40%</button>
+      <button class="sa-scale sa-bpct" data-key="display.brightness" data-pct="60">60%</button>
+      <button class="sa-scale sa-bpct" data-key="display.brightness" data-pct="80">80%</button>
+      <button class="sa-scale sa-bpct" data-key="display.brightness" data-pct="100">100%</button>
+    </div>
+    <div class="sa-grid sa-brow" id="sa-bdark" hidden>
+      <span class="sa-lbl">In the Dark</span>
+      <button class="sa-scale sa-bpct" data-key="display.brightnessLow" data-pct="10">10%</button>
+      <button class="sa-scale sa-bpct" data-key="display.brightnessLow" data-pct="20">20%</button>
+      <button class="sa-scale sa-bpct" data-key="display.brightnessLow" data-pct="30">30%</button>
+      <button class="sa-scale sa-bpct" data-key="display.brightnessLow" data-pct="50">50%</button>
+    </div>
+    <div class="sa-grid sa-brow" id="sa-bday" hidden>
+      <span class="sa-lbl">In Daylight</span>
+      <button class="sa-scale sa-bpct" data-key="display.brightnessHigh" data-pct="60">60%</button>
+      <button class="sa-scale sa-bpct" data-key="display.brightnessHigh" data-pct="80">80%</button>
+      <button class="sa-scale sa-bpct" data-key="display.brightnessHigh" data-pct="90">90%</button>
+      <button class="sa-scale sa-bpct" data-key="display.brightnessHigh" data-pct="100">100%</button>
+    </div>
+    <div class="sa-hint sa-bwarn" id="sa-brightwarn" hidden></div>
+    <div class="sa-hint" id="sa-brightnow" hidden></div>
     <!-- Where the VT and web cards go on this screen (CardPane in js/card-pane.js, kept by the browser). -->
     <div class="cfg-label fs-cardpane">VT &amp; Web Cards</div>
     <div class="sa-grid sa-uiscale fs-cardpane">
@@ -2959,6 +2991,7 @@
   <script src="/js/left-nav.js"></script>
   <script src="/js/field-builder.js"></script>
   <script src="/js/settings-panels.js"></script>
+  <script src="/js/screen-brightness.js"></script>
   <script src="/js/config-panels.js"></script>
   <script src="/js/network.js"></script>
   <script src="/js/fields.js"></script>

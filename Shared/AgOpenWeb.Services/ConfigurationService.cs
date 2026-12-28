@@ -575,6 +575,11 @@ public class ConfigurationService(
         store.Display.ImageryVisible = settings.ImageryVisible;
         store.Display.RollingWheels = settings.RollingWheels;
         store.Display.FieldCardOpacity = settings.FieldCardOpacity; // fork only
+        // The screen's brightness (fork only, ScreenBrightnessService): who sets it and the brightness of each way.
+        store.Display.ScreenBrightnessMode = (ScreenBrightnessMode)settings.ScreenBrightnessMode;
+        store.Display.ScreenBrightness = settings.ScreenBrightness;
+        store.Display.ScreenBrightnessLow = settings.ScreenBrightnessLow;
+        store.Display.ScreenBrightnessHigh = settings.ScreenBrightnessHigh;
         store.ForkExtras.Off = ForkExtras.FromSaved(settings.ForkExtrasOff, settings.ForkExtrasOn); // fork only
         store.ForkExtras.HiddenButtons = BarButtons.FromKeys(settings.BarButtonsHidden);
         store.ForkExtras.QuickButtons = QuickButtons.FromKeys(settings.QuickButtons);
@@ -670,6 +675,10 @@ public class ConfigurationService(
         settings.ImageryVisible = store.Display.ImageryVisible;
         settings.RollingWheels = store.Display.RollingWheels;
         settings.FieldCardOpacity = store.Display.FieldCardOpacity; // fork only
+        settings.ScreenBrightnessMode = (int)store.Display.ScreenBrightnessMode; // fork only
+        settings.ScreenBrightness = store.Display.ScreenBrightness;
+        settings.ScreenBrightnessLow = store.Display.ScreenBrightnessLow;
+        settings.ScreenBrightnessHigh = store.Display.ScreenBrightnessHigh;
         settings.ForkExtrasOff = ForkExtras.ToSavedOff(store.ForkExtras.Off); // fork only
         settings.ForkExtrasOn = ForkExtras.ToSavedOn(store.ForkExtras.Off);
         settings.BarButtonsHidden = BarButtons.ToKeys(store.ForkExtras.HiddenButtons);

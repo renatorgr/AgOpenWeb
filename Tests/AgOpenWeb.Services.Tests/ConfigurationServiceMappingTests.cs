@@ -185,6 +185,46 @@ public class ConfigurationServiceMappingTests
     }
 
     [Test]
+    public void ScreenBrightness_TheSystemsByDefault_LoadAndSave_RefusedOutOfItsRange()
+    {
+        // Screen & Alerts › Screen Brightness (fork): the system's own (nothing changed, as before) for a new install and
+        // for an AppSettings file written before it, 80 % fixed, 20 % in the dark and 100 % in daylight; a way that is not
+        // one of the three, or a brightness out of 10-100, is refused and the one before kept.
+        var old = System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{\"ImageryVisible\":true}");
+        Assert.Multiple(() =>
+        {
+            Assert.That(new DisplayConfig().ScreenBrightnessMode, Is.EqualTo(ScreenBrightnessMode.System));
+            Assert.That(old!.ScreenBrightnessMode, Is.EqualTo(0));
+            Assert.That((old.ScreenBrightness, old.ScreenBrightnessLow, old.ScreenBrightnessHigh), Is.EqualTo((80, 20, 100)));
+        });
+
+        _settings.ScreenBrightnessMode = 2;
+        _settings.ScreenBrightness = 60;
+        _settings.ScreenBrightnessLow = 10;
+        _settings.ScreenBrightnessHigh = 90;
+        _service.LoadAppSettings();
+        var d = _service.Store.Display;
+        Assert.That((d.ScreenBrightnessMode, d.ScreenBrightness, d.ScreenBrightnessLow, d.ScreenBrightnessHigh),
+            Is.EqualTo((ScreenBrightnessMode.FollowsLight, 60, 10, 90)), "load");
+
+        _settings.ScreenBrightnessMode = 0;
+        _settings.ScreenBrightness = 80;
+        _settings.ScreenBrightnessLow = 20;
+        _settings.ScreenBrightnessHigh = 100;
+        _service.SaveAppSettings();
+        Assert.That((_settings.ScreenBrightnessMode, _settings.ScreenBrightness, _settings.ScreenBrightnessLow,
+            _settings.ScreenBrightnessHigh), Is.EqualTo((2, 60, 10, 90)), "save");
+
+        _settings.ScreenBrightnessMode = 3;
+        _settings.ScreenBrightness = 5;
+        _settings.ScreenBrightnessLow = 0;
+        _settings.ScreenBrightnessHigh = 101;
+        _service.LoadAppSettings();
+        Assert.That((d.ScreenBrightnessMode, d.ScreenBrightness, d.ScreenBrightnessLow, d.ScreenBrightnessHigh),
+            Is.EqualTo((ScreenBrightnessMode.FollowsLight, 60, 10, 90)), "refused, the values before kept");
+    }
+
+    [Test]
     public void ForkExtras_LoadAndSave_NameOnlyTheExtrasSwitchedAwayFromTheirDefault()
     {
         // The Fork Extras page (fork): this computer's choice, in AppSettings by key: the extras on by default switched

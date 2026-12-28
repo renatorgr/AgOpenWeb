@@ -69,6 +69,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/projection.js` | The screen matrix, `w2s` / `s2w` |
 | `js/overlays.js` | The per-frame DOM overlays: light bar text, HUDs, status bar, GPS and field cards, the bars' state, U-turn indicator |
 | `js/battery-sign.js` | The battery of the device AgOpenWeb runs on, in the status bar: its charge, a bolt on the charger, red without one (fork only) |
+| `js/screen-brightness.js` | Screen & Alerts › Screen Brightness: System, Fixed or Follows Light, and what the device's light sensor and screen do now (fork only) |
 | `js/xte-filter.js` | The XTE display filter: the distance the light bar shows (a small one as 0 until it lasts), the tap on its number and its panel (`XteFilter`; fork only, Fork Extras › XTE display filter, off by definition) |
 | `js/hud-tools.js` | Lower-right cluster, the clock, charts, the tool panels (roll correction, offset fix, import tracks, recorded path, boundary recording), card dragging |
 | `js/card-pane.js` | The card pane (split layout, #456) and its drawer: Closed / Split / Full, the guidance strip |

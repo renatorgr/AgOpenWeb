@@ -60,6 +60,7 @@ public class PageBoxesKeysTests
             const toggles = { classList: { toggle() {} } };
             const saPanel = { querySelectorAll: () => [] }, saImagery = toggles, saBarOn = toggles;
             const fieldLacksImagery = () => false, fieldCardOpacity = () => 100, CardPane = { layout: 'float' };
+            const populateScreenBrightness = () => {};
             const document = { activeElement: null, getElementById: () => ({ textContent: '' }) };
             let config = { display: { extraGuidelinesCount: 6 }, autosteer: { cmPerPixel: 4 } };
 

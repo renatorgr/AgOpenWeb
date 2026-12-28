@@ -787,6 +787,7 @@ function renderStatusBar() {
   SB.hdg.textContent = hdgDeg != null ? fmtHdg(hdgDeg) : '—';
   renderSteerAngles(s, tick);
   renderBatterySign(s); // fork only, js/battery-sign.js
+  renderScreenBrightness(s); // fork only, js/screen-brightness.js
   applyOwnFirmware(s.steerFirmware); // fork only, js/own-firmware.js
   // GPS-detail card — populated only while open (the fix dot toggles it).
   if (SB.gpsCard.style.display === 'block') {

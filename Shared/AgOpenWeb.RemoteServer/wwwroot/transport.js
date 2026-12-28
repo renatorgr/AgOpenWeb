@@ -511,6 +511,18 @@ window.RemoteTransport = {
           // known from a host from before it.
           let steerFirmware = { sides: 0, name: '' };
           if (o + 5 <= dv.byteLength) steerFirmware = { sides: u8(), name: str() };
+          // The light sensor and the screen's brightness of the device AgOpenWeb runs on (fork only; the frame's tail, last):
+          // bits (1 a light sensor, 2 the brightness can be set, 4 the system's own automatic brightness known, 8 it is on,
+          // 16 AgOpenWeb sets it now), the light in lux (null none) and the brightness, percent (null not known); null from a
+          // host from before it.
+          let screenBrightness = null;
+          if (o + 6 <= dv.byteLength) {
+            const bits = u8(), lux = f32(), percent = u8();
+            screenBrightness = {
+              sensor: !!(bits & 1), canSet: !!(bits & 2), systemAuto: bits & 4 ? !!(bits & 8) : null, active: !!(bits & 16),
+              lux: Number.isFinite(lux) ? lux : null, percent: percent <= 100 ? percent : null,
+            };
+          }
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -525,7 +537,7 @@ window.RemoteTransport = {
             gpsLost, isobus, fieldData, sendCorrectedPosition, scanReplySubnet, ntripSession, simDrivesSteering, sprayer,
             lineTune, onTwoLinks, secondLinks, dataQuality, implementGps,
             controlLoopHz, controlLoopTargetHz, controlLoopWorstMs, controlLoopStalled, installerLock,
-            baseDistanceM, baseIsVirtual, baseByRadio, handEdit, simRealWheels, battery, steerFirmware,
+            baseDistanceM, baseIsVirtual, baseByRadio, handEdit, simRealWheels, battery, steerFirmware, screenBrightness,
           });
           break;
         }
@@ -755,6 +767,8 @@ window.RemoteTransport = {
             resolutionMultiplier: f64(), isDayMode: !!u8(), uiScale: i32(), imageryVisible: !!u8(), rollingWheels: !!u8(),
             // fork: solid until the frame's tail says otherwise (below); a host from before the setting has no tail
             fieldCardOpacity: 100,
+            // fork: the system sets the screen's brightness until the frame's tail says otherwise (below)
+            screenBrightnessMode: 0, screenBrightness: 80, screenBrightnessLow: 20, screenBrightnessHigh: 100,
           };
           // AutoSteer config — full 9-tab surface (positional, matches WireCodec).
           const autosteer = {
@@ -810,6 +824,12 @@ window.RemoteTransport = {
           if (o + 5 <= dv.byteLength) { tram.highlight = !!u8(); tram.highlightFirst = i32(); }
           // The quick buttons on the bottom bar (QuickButton bits; none from a host from before them).
           const quickButtons = o + 4 <= dv.byteLength ? i32() >>> 0 : 0;
+          // The screen's brightness (Screen & Alerts > Screen Brightness): who sets it (0 the system, 1 fixed, 2 follows the
+          // light), then the fixed brightness, the darkest and the brightest, percent; the system's from a host from before it.
+          if (o + 4 <= dv.byteLength) {
+            display.screenBrightnessMode = u8(); display.screenBrightness = u8(); display.screenBrightnessLow = u8();
+            display.screenBrightnessHigh = u8();
+          }
           handlers.onConfig && handlers.onConfig({ vehicle, gps, roll, tool, uturn, tram, machine, display, autosteer, forkExtrasOff, barButtonsHidden, machinePictures, quickButtons });
           break;
         }

@@ -152,8 +152,10 @@ public class FieldCardFrameTests
             Assert.That(Regex.IsMatch(transport,
                     @"const barButtonsHidden = i32\(\) >>> 0;\n(\s*//[^\n]*\n)*\s*if \(o \+ 4 <= dv\.byteLength\) display\.fieldCardOpacity = i32\(\);\n"),
                 Is.True, "the card's background: the tail's first, and only when the frame holds it");
-            Assert.That(Regex.IsMatch(transport, @"rollingWheels: !!u8\(\),\n(\s*//[^\n]*\n)*\s*fieldCardOpacity: 100,\n\s*\};"),
-                Is.True, "solid when the frame ends before it: the Display part reads nothing for it");
+            Assert.That(Regex.IsMatch(transport,
+                    @"rollingWheels: !!u8\(\),\n(\s*//[^\n]*\n)*\s*fieldCardOpacity: 100,\n(\s*(//[^\n]*|(\w+: \d+,\s?)+)\n)*\s*\};"),
+                Is.True, "solid when the frame ends before it: the Display part reads nothing for it, nor for the fork's "
+                + "settings given as plain numbers after it (the screen's brightness)");
             Assert.That(transport, Does.Not.Contain("fieldCardOpacity: i32()"),
                 "not in the Display part, where a page from before it would read it as the next field");
         });
@@ -170,14 +172,15 @@ public class FieldCardFrameTests
                 "w.Write(fd?.WorkSeconds ?? double.NaN);\n        w.Write(fd?.SectionsOnSeconds ?? double.NaN);"),
             "the two times, one after the other");
         string afterTimes = status[(status.IndexOf("w.Write(fd?.SectionsOnSeconds", StringComparison.Ordinal))..];
-        Assert.That(Regex.Matches(afterTimes, @"w\.Write\(").Count, Is.EqualTo(1 + 3 + 4 + 2 + 3 + 7 + 2 + 8 + 4 + 4 + 3 + 2 + 1 + 2 + 1),
+        Assert.That(Regex.Matches(afterTimes, @"w\.Write\(").Count, Is.EqualTo(1 + 3 + 4 + 2 + 3 + 7 + 2 + 8 + 4 + 4 + 3 + 2 + 1 + 2 + 1 + 3),
             "after them only the implement's roll zero by turning round and its card (ImplementRollTurnZeroFrameTests), "
             + "where its sections are placed (ImplementSectionsFrameTests), Smart WAS's three (SmartWasFrameTests), the "
             + "implement's own steer angle in work (SteerTrimFrameTests), the session's count (SessionCountFrameTests), the "
             + "tractor's roll zero card and the control loop's rate (TractorRollTurnCardTests), the installer lock "
             + "(InstallerLockPageTests), the distance to the base (DistanceToBaseTests), the painted area fixed by hand "
             + "(CoverageHandEditFrameTests), the simulator steered by the real wheels (SimulatorRealWheelsPageTests), "
-            + "the device's battery (BatterySignTests) and the steer module's firmware (OwnFirmwareInfoTests)");
+            + "the device's battery (BatterySignTests), the steer module's firmware (OwnFirmwareInfoTests) and the "
+            + "device's light sensor and screen brightness (ScreenBrightnessFrameTests)");
 
         var config = codec[codec.IndexOf("public static byte[] EncodeConfig(", StringComparison.Ordinal)..];
         config = config[..config.IndexOf("return ms.ToArray();", StringComparison.Ordinal)].TrimEnd();
