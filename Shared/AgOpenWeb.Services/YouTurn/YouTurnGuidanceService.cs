@@ -143,7 +143,7 @@ namespace AgOpenWeb.Services.YouTurn
             if (minDistA > 16)
             {
                 output.IsTurnComplete = true;
-                output.IsTurnLost = true; // fork only: off the path, not at its end
+                output.IsTurnLost = true; // off the path, not at its end
                 return;
             }
 
@@ -258,7 +258,7 @@ namespace AgOpenWeb.Services.YouTurn
             if (minDistA > 16)
             {
                 output.IsTurnComplete = true;
-                output.IsTurnLost = true; // fork only: off the path, not at its end
+                output.IsTurnLost = true; // off the path, not at its end
                 return;
             }
 

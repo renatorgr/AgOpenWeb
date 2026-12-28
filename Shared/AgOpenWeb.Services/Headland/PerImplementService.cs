@@ -171,10 +171,17 @@ public sealed class PerImplementService
     // What the field's files hold now.
     private sealed record InField(ImplementHeadland Headland, UTurnSkipFileService.Choice? Skip, string? Line);
 
-    private InField ReadInField(string dir) => new(
-        ReadField(dir),
-        SkipPerField ? UTurnSkipFileService.Load(dir) : null,
-        ReadLine(dir));
+    // The line chosen is written off the host loop (official #1248): one still waiting is written first, or the line
+    // before it was kept as the holder's, and it then went over the implement's own put in the field.
+    private InField ReadInField(string dir)
+    {
+        if (!_fields.FlushWrites(TimeSpan.FromSeconds(2)))
+            _logger.LogWarning("[Implement] The field's files are still being written in {Dir}: the line kept may be the one before", dir);
+        return new(
+            ReadField(dir),
+            SkipPerField ? UTurnSkipFileService.Load(dir) : null,
+            ReadLine(dir));
+    }
 
     private void Keep(System.Text.Json.Nodes.JsonObject root, string implement, InField now)
     {

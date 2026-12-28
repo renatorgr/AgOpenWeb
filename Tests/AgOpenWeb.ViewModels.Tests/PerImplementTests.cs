@@ -290,6 +290,27 @@ public class PerImplementTests
     }
 
     [Test]
+    public async Task A_line_chosen_and_not_yet_written_is_the_implements_that_chose_it()
+    {
+        // Official #1248: the line chosen is written off the host loop, so a slow disk still had the one before when
+        // the next implement was loaded: that one was kept as the drill's, and the late write went over the sprayer's.
+        await SprayersHeadlandAsync();                  // the sprayer on A+ 15:45
+        Drill();
+        using var disk = new ManualResetEventSlim();
+        _fields.WriteInBackground(Path.Combine(_dir, "slow"), () => disk.Wait(TimeSpan.FromSeconds(10)));
+        _vm.SelectTrackAt(1);                           // the drill's own: Across, waiting behind the slow write
+        var release = Task.Run(async () => { await Task.Delay(200); disk.Set(); });
+
+        Sprayer();
+        await release;
+        Assert.That(_fields.FlushWrites(TimeSpan.FromSeconds(10)), Is.True);
+        Assert.That((Line(), File.ReadAllText(Path.Combine(_dir, PerImplementFile.ChosenLineFileName)).Trim()), Is.EqualTo(("A+ 15:45", "A+ 15:45")), "the sprayer's, on the disk too");
+
+        Drill();
+        Assert.That(Line(), Is.EqualTo("Across"), "the drill's");
+    }
+
+    [Test]
     public async Task The_line_steered_is_not_changed_by_a_profile_loaded_while_AutoSteer_is_on()
     {
         await SprayersHeadlandAsync();

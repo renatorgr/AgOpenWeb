@@ -170,6 +170,12 @@ minimized window or a background tab gets its timers throttled but still hears t
 ends, `MainViewModel.OnBrowserControlEnded` turns off AutoSteer, Free Drive, the sections (every
 one whose own button is not Off: On by hand, or left in Auto with neither master on) and the steer wizard, and the
 next screen to take control is told why.
+Released on purpose, all of it at once; lost by accident (the socket closed, the deadman), Free Drive and the
+wizard at once and the work (AutoSteer, the sections) after a 10 s grace (`ControlLossGrace`, #1221). The seat is
+kept for the screen that lost it (each tab sends its id first on every link, `control.screen`): back within the
+grace it finds the work still on and is told so; no other screen may take the seat until the work has ended. A
+U-turn being driven when the grace runs out lands first. The steer and work switches on the modules (and the wheel, with a pressure or current sensor) stop
+the work, screen or not; a short gap on the link to the screen took AutoSteer off in the middle of a pass.
 `WebSocketHub` gives each browser its own outgoing queue: a broadcast never waits on a socket,
 and a browser that stops reading for 15 s is cut off (it reconnects and gets a fresh seed).
 The page drops a link that has carried no frame for 2.5 s and reconnects (`transport.js`).
@@ -1177,7 +1183,7 @@ still goes last, for that update. Tests: `HostBuildReloadTests` (the page's `tra
 `WireCodec` writes).
 
 ### The on-screen keyboard with a pen
-App Settings › *On-screen Kbd* (`js/osk.js`): a key never keeps the focus (fork only; a Panasonic FZ-G1 with Windows,
+App Settings › *On-screen Kbd* (`js/osk.js`): a key never keeps the focus (official since #1250; a Panasonic FZ-G1 with Windows,
 27 Dec 2026: its pen typed one key and the keyboard closed, the finger was fine). Chromium gives the focus to what a tap's
 compatibility mousedown lands on unless the press's pointerdown was cancelled, and that cancel counts only for a primary
 pointer: a pen whose last contact Windows still holds as hovering is not one, and a long press focuses by the context
@@ -1187,7 +1193,7 @@ writing), and a key that takes the focus anyway gives it back to the field at on
 with no 'change'). Not proven on the FZ-G1 itself (a test can't make a Windows pen; its dumps logged no key): what happens
 goes to the app's log as `[Browser] ... page: On-screen keyboard: ...` lines (`diag.page`, at most 20 a page load, never a
 key typed): a key pressed by a pointer that is not the primary one, a key that took the focus, and a keyboard that closed
-by itself within 2 s of a key, with the pointer. Official develop has the same `osk.js`. Tests: `OnScreenKeyboardPenTests`
+by itself within 2 s of a key, with the pointer. Tests: `OnScreenKeyboardPenTests`
 (RemoteServer: the page in node, a press handled as Chromium handles it).
 
 ### The Vehicle & Tool picker's lists
@@ -1576,7 +1582,9 @@ twice the U-turn radius, rounded up to whole passes; the sides one pass; the dri
 the host's confirmation dialog, after the field's other notices (`MainViewModel.FieldFullyLoaded`); a headland of lines
 drawn per edge is kept with a toast. All of it is `PerImplementService` (`Services/Headland`, registered in
 `BackendServices`, joined and started by `WebBackend.StartServices`, stopped by `StopServices`; host loop, its class
-comment states the thread): the view model only reads the files again. `PerImplement.json` moves with the field (Offset
+comment states the thread): the view model only reads the files again. The
+field's files are read once its queued writes are done (`IFieldService.FlushWrites`, 2 s at most: official #1248 writes the
+chosen line off the host loop, and the line before it was kept). `PerImplement.json` moves with the field (Offset
 Fix › *Move the field instead*) and is copied with its headland. A tool profile renamed or saved under another name is
 another implement. After Sourcery's review of fork #480 and #481 (6 Dec 2026): a switch that fails part way (a file the
 disk refuses) puts back what the field's files held, the last write first (`PutInField`'s undo list), so the file's
@@ -2627,7 +2635,7 @@ assembly: About's version goes in the App Info frame, sent again with every new 
 broadcast at a U-turn past the host loop's budget (`HostLoopBudgetTests`). The ISOXML export a field's close writes names the
 app the same way, in its short form (`AppBuild.Short`: `26.8.1+<7-character commit>`, `-dirty` too; ISO 11783-10 holds
 `ManagementSoftwareVersion` to 32 characters): it wrote the view models' `1.0.0+<40-character commit>` (Chris, on accepting
-official #1217). Official develop the same. Tests: `BugReportAppVersionTests`, `AppBuildTests`
+official #1217). Official since #1219. Tests: `BugReportAppVersionTests`, `AppBuildTests`
 (`Looking_for_the_head_allocates_next_to_nothing`, `The_short_build_...`), `CloseFieldIsoXmlExportTests`
 (`The_export_names_the_apps_version_in_32_characters`).
 
@@ -2890,6 +2898,9 @@ in it, so the implement's screens can be rebuilt byte for byte and tried again h
 `IsobusTerminalRecorderTests`, `BugReportToRenatoCommandTests` (`A_report_holds_what_an_ISOBUS_implement_...`).
 
 ## Web cards and the card pane
+An add-on keeps its own logic and UI in its card and uses only the public interfaces (`Docs/ADD_ON_CARDS.md`, "The
+boundary"): no add-on's code goes in AgOpenWeb.
+
 **Web cards** show an add-on's own web page (the HAT's pages, a rate controller's) in a card, picked
 from a bookmark list kept on the host (`AppSettings.WebCards`, `webcard.save` / `webcard.delete`,
 the `WebCards` frame; ⚙ › *Search the network*, `webcard.scan`, has the host first ask the network by
@@ -2983,7 +2994,7 @@ and `untrack`). The map's area is set by `setMapArea(l, r)`; what that means for
    off or is paused is forgotten (`NotSteering`: a hand closes it then, not the steering); with AutoSteer on and the
    module's PWM 0 a reading near the set point closes the gap (`AddAtRest`: the motor comes to rest as the wheels
    get there), and one away from it forgets the gap (a module that is not steering). Tests: `SteerRunawayTests`.
-   Fork only
+   Official since #1240, but for the order the readings came off their sockets (`_runawayTicks`, fork only)
 
 ## Code Style
 
@@ -2997,8 +3008,10 @@ and `untrack`). The map's area is set by `setMapArea(l, r)`; what that means for
 ## Before a PR
 Every PR follows the rules in `CONTRIBUTING.md` ("Before you open a pull request"), the maintainers' included:
 an accepted issue first, the whole feature in one PR, its own tests (a fix's test fails on develop), no budget
-raised, and the author fixes what review finds. After Release 1 a PR also carries a signed, clean harness round
-as its last commit (`Docs/HARNESS_ROUND.md`). An agent working for a contributor tells its user
+raised, and the author fixes what review finds. After Release 1 a contributor's PR also carries a signed, clean
+harness round as its last commit (`Docs/HARNESS_ROUND.md`); a maintainer's does not (`harness-report.yml` lists
+the maintainers): the maintainers fix what the nightly harnesses find in their own work, and run a round on a
+risky change by choice. An agent working for a contributor tells its user
 these rules before it opens a PR.
 
 ## Testing
@@ -3053,15 +3066,14 @@ turns from the on-screen buttons) with paths built by `YouTurnCreationService`:
 - The state machine's `StatusMessage` is not sent to the web client. What the operator must see is marked `YouTurnEffects.TellOperator` and shown as a toast (`GpsCycleResult.YouTurnNotice` → `ReportFailure`): a manual U-turn that was refused (every way out of `TriggerManual` but a started turn; with no line to turn on, no track, contour or a recorded path, the pipeline answers: `YouTurnEffects.NoLineForManualTurn`), and a turn that can't be made or was missed, once, with its sound (`SoundMissed`, `SoundCreationFailed`).
 - The skip button's mode (Normal, Alternative, Ignore worked tracks) and the operator's row count are the field's own: `UTurnSkip.json` in the field folder (`UTurnSkipFileService`), written at each tap and when the field is saved (close, exit), read when it opens. A field without it opens in Normal with no rows skipped, so the last field's choice doesn't carry over. It is read as soon as the field is the active one (the open step after *active field*, `MainViewModel.FieldSession.cs`): read after the coverage, an opening that failed before it left the last field's choice in memory, and the close-save wrote it to this field (Sourcery on fork #195; `UTurnSkipKeptPerFieldTests`). Fork Extras › *U-turn skip kept per field* switched off: no file read or written, the choice in memory only, as official.
 - The turn hands back to line guidance with 4 m of arc remaining (`EarlyCompletionLookahead`).
-- **A turn the tractor runs wide of** (fork only; the beta robot on a round field, 27 Dec 2026, six times): more than 4 m
+- **A turn the tractor runs wide of** (official since #1241, the alarm's sound fork only; the beta robot on a round field, 27 Dec 2026, six times): more than 4 m
   off its path the turn's guidance ends the turn, and that counted as a turn driven ("Guidance reached end of turn path"),
   with AutoSteer left on: the line of the next pass, 20 to 35 m away, steered the tractor to it at up to 86° and across it,
   up to 119 m off it (15 km/h where the app asked 8). Now that turn is lost (`YouTurnGuidanceOutput.IsTurnLost`) and takes
   AutoSteer off with the alarm (`GpsPipelineService.TurnLostReason`, in `GuidanceStep`); the turn is
   over and the pass shown is the nearest one, as with AutoSteer off, so the operator finishes the turn by hand and engages
   there. Not while reversing out of a turn (#588), nor past the path's end on the pass it leads to
-  (`GuidanceStep.IsPastTurnEnd`: a fix that came late). A safety stop: no Fork Extras switch. Official develop steers on, as
-  this did. Tests: `PlannedTurnLostTests`, `PlannedTurnFenceTests` (which engage again after it, so the fence guard is
+  (`GuidanceStep.IsPastTurnEnd`: a fix that came late). A safety stop: no Fork Extras switch. Tests: `PlannedTurnLostTests`, `PlannedTurnFenceTests` (which engage again after it, so the fence guard is
   still what is tested).
 - While a turn is driven (`IsExecuting`) the pass shown is the one it lands on (`GpsPipelineService.TurnTargetPass`): the highlighted line, the tool's band, the guidelines and the pass label, as AgOpenGPS, which moves to the next pass when the turn starts (`CYouTurn.YouTurnTrigger`). The pass worked (`HowManyPathsAway`: the worked-pass mark, the snake order, a turn backed out of, #588) still moves on in `CompleteTurn`.
 - A turn that loops (the next pass closer than twice the radius) is moved in to stay inside the turn line, as AgOpenGPS; when the headland is narrower than the loop is deep it leaves its pass inside the headland line, still working, and the status says "Headland too narrow for this U-turn" with how far before the line (`TurnStartInsideHeadlandLine`).

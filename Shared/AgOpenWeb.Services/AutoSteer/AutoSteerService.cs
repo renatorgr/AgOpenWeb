@@ -649,13 +649,11 @@ public class AutoSteerService : IAutoSteerService
         // or WAS the wrong way round) takes AutoSteer off at once and says why. Judged only
         // while the module steers for AutoSteer: engaged, not paused, and its motor driving
         // (PWM above 0; the firmware drives 0 whenever it is not steering).
-        // The time the wheels followed the set point says the motor and the WAS are the right
-        // way round only for the directions they had then, and only for that vehicle.
-        // PGN 253 can come in on two receive threads at once (a listener each), so they take
-        // turns at the detector. A runaway found takes AutoSteer off there and then, under the
-        // lock: the other thread's next reading finds AutoSteer off and judges nothing, so one
-        // runaway is one kickout, and nothing comes between the finding and the stop (Sourcery
-        // on fork #526). Telling it (the log, the event) runs after, outside the lock.
+        // What the detector learnt of the steering holds only for the directions and the vehicle
+        // it was learnt with. Each listening port hands its datagrams over on its own receive
+        // callback, so the detector is taken under a lock; a runaway found takes AutoSteer off
+        // there, under the lock, so a reading handled at the same time finds it off and one
+        // runaway is one kickout. Telling it (the log, the event) runs after, outside the lock.
         RunawayFound? found = null;
         lock (_runawayLock)
         {
@@ -670,8 +668,8 @@ public class AutoSteerService : IAutoSteerService
                 _runawayVehicle = vehicle;
             }
             // The readings in the order they came off their sockets: one the other receive thread
-            // got here after a later one with is not judged (the detector's times and gaps go one
-            // way; Sourcery on fork #652).
+            // got here after a later one is not judged (the detector's times and gaps go one
+            // way).
             if (receivedTicks >= _runawayTicks)
             {
                 _runawayTicks = receivedTicks;
@@ -753,8 +751,8 @@ public class AutoSteerService : IAutoSteerService
                 $"{sensor} sensor {_sensorPercent:F0}% reached the trip point ({tripPoint}%)"));
     }
 
-    // The runaway detector, the directions and the vehicle profile it last saw: the PGN 253
-    // receive threads', one at a time under _runawayLock (Sourcery on fork #487).
+    // The runaway detector, and the directions and the vehicle profile it last saw, taken by the
+    // PGN 253 receive callbacks one at a time under _runawayLock.
     private readonly object _runawayLock = new();
     // When the last reading the detector judged came off its socket (Stopwatch ticks).
     private long _runawayTicks = long.MinValue;
@@ -769,15 +767,15 @@ public class AutoSteerService : IAutoSteerService
     /// <summary>Test seam: the steady clock, in seconds, the runaway detector judges by.</summary>
     internal Func<double> RunawayClockS { get; set; } =
         () => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+
     private readonly ILogger<AutoSteerService>? _logger;
 
     /// <summary>The wheels ran away from the set point and AutoSteer was taken off for it (in
-    /// <see cref="ProcessSteerData"/>, as it was found): the reason through the same
-    /// event as a sensor kickout (the app takes AutoSteer off and shows it). After the wheels
-    /// have followed the set point for a while (<see cref="SteerRunawayDetector.HasSteeredWell"/>)
-    /// the motor and the WAS are the right way round, so the message does not send the operator
-    /// to Invert Motor or Invert WAS, which would make a real runaway of it (fork). The readings
-    /// of the last 0.6 s go to the log.</summary>
+    /// <see cref="ProcessSteerData"/>, as it was found): the reason through the same event as a
+    /// sensor kickout (the app shows it). Once the steering has shown it turns the wheels the
+    /// right way (<see cref="SteerRunawayDetector.HasSteeredWell"/>) the motor and the WAS are
+    /// the right way round, so the message does not send the operator to Invert Motor or Invert
+    /// WAS, which would make a real runaway of it. The readings of the last 0.6 s go to the log.</summary>
     private void TellRunaway(RunawayFound runaway)
     {
         var ci = System.Globalization.CultureInfo.InvariantCulture;

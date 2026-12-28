@@ -24,34 +24,32 @@ namespace AgOpenWeb.Services.AutoSteer;
 /// still does not count.
 /// </para>
 /// <para>
-/// Fork: it also keeps how long, in all, the wheels have followed the set point
-/// (<see cref="HasSteeredWell"/>). Wired the wrong way round the loop never holds the wheels
-/// there, so a runaway after that is the wheels pushed away (a bump, a hand on the wheel, a
-/// loose wheel angle sensor), and the message must not send the operator to Invert Motor: on a
-/// tractor in an olive grove (2026-12-04) the wheels moved away as it tipped 9° beside a tree,
-/// after an hour of good steering, and the message said to check the motor and WAS direction.
-/// When it fires it keeps its last <see cref="LookBackS"/> of readings (<see cref="LastTrace"/>)
-/// for the log: a bug report had only the two angles of the last one.
+/// It also keeps whether the steering has shown it turns the wheels the right way
+/// (<see cref="HasSteeredWell"/>). Wired the wrong way round the loop never holds the wheels on
+/// the set point and drives them away from every gap, so a runaway after that is the wheels
+/// pushed away (a bump, a hand on the wheel, a loose wheel angle sensor), and the operator must
+/// not be sent to Invert Motor or Invert WAS: set on steering that was right, they make a real
+/// runaway of it. On a tractor in an olive grove (2026-12-04) the wheels moved away as it tipped
+/// 9° beside a tree, after an hour of good steering, and the message said to check the motor and
+/// WAS direction. When it fires it keeps its last <see cref="LookBackS"/> of readings
+/// (<see cref="LastTrace"/>) for the log: a bug report dump has only the two angles of the
+/// message, and the GPS log has no wheel angle.
 /// </para>
 /// <para>
-/// After Sourcery's review (fork #487): only the time between two readings both near the set
-/// point counts (a reading outside ends it), and time near a set point that never moves says
-/// nothing of the direction, so the wheels must also have closed a gap to the set point by
-/// moving towards it, <see cref="GapsClosedNeeded"/> times (<see cref="GapDeg"/> or more
-/// closed to under <see cref="WellErrorDeg"/>, the wheels <see cref="ClosedByDeg"/> or more
-/// nearer the set point's side than where they were when it opened): a set point coming back
-/// to wheels that stand still closes nothing. The steering is forgotten when the steering is
-/// set up anew (<see cref="ForgetSteering"/>), the time across that change too.
-/// </para>
-/// <para>
-/// After Sourcery's review (fork #526): a steering set up anew also forgets the readings kept
-/// for the judging (the wheel angle reads otherwise with another profile's sensor zero, and a
-/// jump of the reading across the change was judged as wheels moving away). A gap left open
-/// when the steering stops steering (<see cref="NotSteering"/>: AutoSteer off or paused) is
-/// forgotten: what moves the wheels then is not the steering. With AutoSteer on and the motor
-/// at rest (<see cref="AddAtRest"/>: the module reports PWM 0) nothing is judged, but the motor
-/// comes to rest as the wheels reach the set point, so a reading near it closes the gap; one
-/// away from it is a module that is not steering, and the gap is forgotten.
+/// Steering well is two things, both counted only while the motor drives. Time near the set
+/// point: <see cref="SteeredWellS"/> in all, only the time between two readings both within
+/// <see cref="WellErrorDeg"/> of it. And gaps closed: near a set point that never moves the
+/// wheels show nothing of the way the steering turns them, so the wheels must also have closed
+/// a gap of <see cref="GapDeg"/> or more to under <see cref="WellErrorDeg"/>,
+/// <see cref="GapsClosedNeeded"/> times, by moving <see cref="ClosedByDeg"/> or more towards the
+/// side the set point was on (a set point coming back to still wheels closes nothing). It is
+/// forgotten at every runaway and when the steering is set up anew (<see cref="ForgetSteering"/>:
+/// Invert Motor, Invert WAS, another vehicle profile), together with the readings kept for the
+/// judging: another profile's sensor zero and counts move the angle read with the wheels still,
+/// and judged against the readings from before, that jump is a movement away. A gap left open
+/// when the steering stops (<see cref="NotSteering"/>) is forgotten, as what moves the wheels
+/// then is not the steering; with the motor at rest (<see cref="AddAtRest"/>) a reading near
+/// the set point still closes a gap, as the motor comes to rest where the wheels reach it.
 /// </para>
 /// </summary>
 public sealed class SteerRunawayDetector
@@ -78,8 +76,7 @@ public sealed class SteerRunawayDetector
     /// <summary>How far the wheels must have moved towards the set point for a gap closed to
     /// count (a set point coming back to the wheels closes it with the wheels still).</summary>
     public const double ClosedByDeg = 1.0;
-    /// <summary>How long after it was last seen open a gap may still be closed: the module
-    /// reports no PWM (and is not judged) as the wheels reach the set point.</summary>
+    /// <summary>How long after it was last seen open a gap may still be closed.</summary>
     public const double CloseWithinS = 2.0;
     /// <summary>How many gaps the wheels must have closed for <see cref="HasSteeredWell"/>.</summary>
     public const int GapsClosedNeeded = 3;
@@ -105,8 +102,8 @@ public sealed class SteerRunawayDetector
     /// oldest first: the seconds before it, the wheels and the set point, and the PWM.</summary>
     public string LastTrace { get; private set; } = "";
 
-    /// <summary>Whether the wheels had followed the set point for <see cref="SteeredWellS"/>
-    /// when the runaway was found.</summary>
+    /// <summary>Whether the steering had steered well (<see cref="HasSteeredWell"/>) when the
+    /// runaway was found.</summary>
     public bool HadSteeredWell { get; private set; }
 
     /// <summary>The time near the set point and the gaps closed when the runaway was found
@@ -135,8 +132,8 @@ public sealed class SteerRunawayDetector
     /// <summary>The steering is not steering (AutoSteer off or paused): the judging starts
     /// again, and a gap left open is forgotten. What moves the wheels now is not the steering
     /// (a hand, the tyres on the ground), so wheels found near the set point when it steers
-    /// again have not shown which way it turns them (Sourcery on fork #526). What the wheels
-    /// did before still counts for <see cref="HasSteeredWell"/>.</summary>
+    /// again have not shown which way it turns them. What the wheels did before still counts
+    /// for <see cref="HasSteeredWell"/>.</summary>
     public void NotSteering() { Reset(); _gapSide = 0; }
 
     /// <summary>
@@ -144,10 +141,10 @@ public sealed class SteerRunawayDetector
     /// no runaway to judge, so the judging starts again. The motor comes to rest as the wheels
     /// reach the set point, so a reading near it closes a gap left open, by the rule of every
     /// gap (within <see cref="CloseWithinS"/> of it last seen open, the wheels moved towards
-    /// the set point): left for the next reading with the motor driving, a gap the wheels closed
-    /// was lost when that reading came later than that (Sourcery on fork #526). A reading away
-    /// from the set point with the motor at rest is a module that is not steering (its switch
-    /// off, a kickout), and the gap is forgotten as in <see cref="NotSteering"/>.
+    /// the set point); left for the next reading with the motor driving, a gap the wheels closed
+    /// would be lost when that reading comes later than that. A reading away from the set point
+    /// with the motor at rest is a module that is not steering (its switch off, a kickout), and
+    /// the gap is forgotten as in <see cref="NotSteering"/>.
     /// </summary>
     public void AddAtRest(double tS, double actualDeg, double setPointDeg)
     {
@@ -161,7 +158,7 @@ public sealed class SteerRunawayDetector
     /// profile): what the wheels did before says nothing about it now, nor does the time from
     /// the last reading before the change to the first after it, nor the readings kept for the
     /// judging (another profile's sensor zero and counts move the angle read with the wheels
-    /// still, and across the change that jump was a movement away: Sourcery on fork #526).</summary>
+    /// still, and across the change that jump would be a movement away).</summary>
     public void ForgetSteering()
     {
         _wellS = 0;
@@ -173,7 +170,7 @@ public sealed class SteerRunawayDetector
     /// <summary>
     /// Adds the module's reading at <paramref name="tS"/> seconds (any steady clock), with the
     /// module's PWM when known (for the trace only). Returns true when the wheels are running
-    /// away; the history then starts again.
+    /// away; the history then starts again, and the steering is forgotten.
     /// </summary>
     public bool Add(double tS, double actualDeg, double setPointDeg, int pwm = -1)
     {
@@ -252,7 +249,7 @@ public sealed class SteerRunawayDetector
     }
 
     /// <summary>The readings of the last <see cref="LookBackS"/> up to <paramref name="tS"/>,
-    /// oldest first: "-0.30 s -1.2/-1.0 PWM 45".</summary>
+    /// oldest first: "-0.30 s -1.2/-1.0 PWM 45". Built only when a runaway is found.</summary>
     private string Trace(double tS)
     {
         var ci = CultureInfo.InvariantCulture;

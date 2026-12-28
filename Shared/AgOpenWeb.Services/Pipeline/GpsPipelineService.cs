@@ -3246,15 +3246,15 @@ public sealed class GpsPipelineService : IGpsPipelineService
 
     /// <summary>Why AutoSteer went off at the end of an open curve (AgOpenGPS gsGuidanceStopped, gsPastEndOfCurve).</summary>
     public const string PastEndOfCurveReason = "AutoSteer disengaged - past end of curve";
+    /// <summary>Why AutoSteer went off in a U-turn the tractor ran wide of: more than 4 m off its path, the turn is
+    /// lost (<see cref="Models.YouTurn.YouTurnGuidanceOutput.IsTurnLost"/>).</summary>
+    public const string TurnLostReason = "AutoSteer off: the tractor is more than 4 m off the U-turn. Finish the turn by hand, and take the next one slower.";
     public const string RecordedPathEndReason = "AutoSteer disengaged - end of the recorded path";
     /// <summary>Why AutoSteer went off before a stretch of a closed track's pass that does not fit
     /// (<see cref="CurveProcessing.PassUnfit"/>). Fork only.</summary>
     public const string PassDoesNotFitReason = "AutoSteer off: the field ahead is too narrow for this pass. Take another pass or steer by hand.";
     /// <summary>Why AutoSteer went off on a pass with no line (the offset left nothing of it). Fork only.</summary>
     public const string NoLineReason = "AutoSteer off: this pass has no line to steer on. Take another pass or steer by hand.";
-    /// <summary>Why AutoSteer went off in a U-turn the tractor ran wide of: more than 4 m off its path, the turn is lost
-    /// (<see cref="Models.YouTurn.YouTurnGuidanceOutput.IsTurnLost"/>). Fork only.</summary>
-    public const string TurnLostReason = "AutoSteer off: the tractor is more than 4 m off the U-turn. Finish the turn by hand, and take the next one slower.";
 
     /// <summary>
     /// The guards' look-ahead, <paramref name="look"/> metres, stopped at the start of the turn planned ahead

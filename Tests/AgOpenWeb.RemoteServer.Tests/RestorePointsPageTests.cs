@@ -187,7 +187,7 @@ public class RestorePointsPageTests
             Assert.That(Regex.IsMatch(html, @"<[^>]*\bid=""fm-restore""[^>]*\bdata-il="), Is.False, "the way to the installer's setup is never locked");
             Assert.That(restoreScript, Is.GreaterThan(lockScript), "after installer-lock.js, whose installerLocked it uses");
             Assert.That(restoreScript, Is.LessThan(frameScript));
-            Assert.That(wizards, Does.Contain("restoreSteerSetUp()").And.Contain("openSteerWizard(true)"));
+            Assert.That(wizards, Does.Contain("restoreSteerSetUp()").And.Contain("openSteerWizardNow(true)"));
             Assert.That(menu, Does.Contain("They are kept as a restore point first"));
         });
     }

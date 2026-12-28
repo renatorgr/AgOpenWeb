@@ -23,7 +23,7 @@ const RP_KINDS = {
 };
 
 // The Steer Wizard on a steering that is already set up says what it may change and that a restore point is kept
-// (openSteerWizard in js/wizards.js). Set up: the WAS zero or the counts per degree are not the defaults. Only with a
+// (openSteerWizardNow in js/wizards.js). Set up: the WAS zero or the counts per degree are not the defaults. Only with a
 // host that keeps restore points (it sends the defaults).
 function restoreSteerSetUp() {
   const d = RestorePointsPage.steerDefaults();

@@ -17,7 +17,7 @@
 // correct it. Cancel puts back the value the field had when the keyboard opened. A tap outside
 // on another field, a button or another control confirms (so Save right after typing saves the
 // typed value); a tap on an empty spot, the map or a dialog backdrop cancels.
-// A key never keeps the focus (fork only): on a Panasonic FZ-G1 with Windows its pen typed one key and the keyboard
+// A key never keeps the focus: on a Panasonic FZ-G1 with Windows its pen typed one key and the keyboard
 // closed, the finger was fine (27 Dec 2026). Chromium gives the focus to what a tap's compatibility mousedown lands on
 // unless the press's pointerdown was cancelled, and that cancel counts only for a primary pointer: a pen whose last
 // contact Windows still holds as hovering, or a long press (focus by the context menu's path), is not one, so the key
