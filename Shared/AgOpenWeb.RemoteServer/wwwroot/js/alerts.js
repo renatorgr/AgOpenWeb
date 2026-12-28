@@ -386,6 +386,7 @@ function clientDiagReport() {
         + '; held ' + (ft.longTask.n ? ft.longTask.n + ', ' + s(ft.longTask) : '0') };
     }
   }
+  if (typeof PerfLog !== 'undefined') PerfLog.report(put); // LINK, CTRL, TICK and Moving Parts for the log (fork only, js/perf-log.js)
   if (_ftSlowest) put('slowest', _ftSlowest.text + '; ' + Math.round((Date.now() - _ftSlowest.at) / 60000) + ' min ago');
   put('canvas', ckcv.width + 'x' + ckcv.height);
   put('dpr', (window.devicePixelRatio || 1).toFixed(2) + (dpr !== (window.devicePixelRatio || 1) ? ' (drawn at ' + dpr + ')' : ''));

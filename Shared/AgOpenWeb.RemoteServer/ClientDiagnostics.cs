@@ -99,7 +99,9 @@ public sealed class ClientDiagnostics
 
     private static readonly string[] Order =
         { "renderer", "vendor", "gl", "glVersion", "maxTexture", "fps", "drawMs", "frames", "raf", "frameGapMs",
-          "cameraMs", "overlayMs", "hostFrameMs", "tickGapMs", "longTasks", "slowest", "canvas", "dpr", "screen", "window", "skia", "ua" };
+          "cameraMs", "overlayMs", "hostFrameMs", "tickGapMs", "longTasks", "slowest",
+          "link", "ctrl", "tick", "parts", "moving", "working", // fork only: js/perf-log.js, PerfLogLine
+          "canvas", "dpr", "screen", "window", "skia", "ua" };
 
     private static string Label(string key) => key switch
     {
@@ -120,6 +122,13 @@ public sealed class ClientDiagnostics
         "tickGapMs" => "Tick to tick (ms, avg / max)",
         "longTasks" => "Page held over 50 ms (count, avg / max)",
         "slowest" => "Slowest stretch since the page loaded",
+        // The diagnostics line's numbers over the same stretch (fork only, js/perf-log.js).
+        "link" => "LINK, round trip to the host (ms, avg / max)",
+        "ctrl" => "CTRL, GPS fix to PGN sent on the host (ms, avg / max)",
+        "tick" => "TICK, the host's control loop (avg / lowest of target)",
+        "parts" => "Moving Parts",
+        "moving" => "Tractor moving (share of host ticks)",
+        "working" => "Working, a section on (share of host ticks)",
         "canvas" => "Canvas (device px)",
         "dpr" => "Pixel ratio",
         "screen" => "Screen (CSS px)",

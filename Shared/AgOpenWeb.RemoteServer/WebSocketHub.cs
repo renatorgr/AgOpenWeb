@@ -52,6 +52,8 @@ public sealed class WebSocketHub
         /// <summary>When a frame to it last finished sending (0: none yet).</summary>
         public long SentTicks;
         public int PageNotes;
+        /// <summary>When its last report went in the log as a [Perf] line (fork only, <see cref="PerfLogLine"/>).</summary>
+        public long PerfLoggedTicks = long.MinValue / 2;
         public Channel<byte[]> Out { get; } = Channel.CreateUnbounded<byte[]>(
             new UnboundedChannelOptions { SingleReader = true, SingleWriter = false });
         public long QueuedBytes;
@@ -347,6 +349,7 @@ public sealed class WebSocketHub
             // describes the sender's own device and changes nothing in the app.
             case "diag.client":
                 Diagnostics.Report(conn, arg);
+                LogPerf(conn, arg);
                 return;
             // What the page saw of itself and its link (transport.js): hidden, frozen, its
             // timers paused, the device offline, a link it gave up. From observers too, so on
@@ -368,6 +371,17 @@ public sealed class WebSocketHub
 
         CommandAccepted?.Invoke(id);
         CommandHandler?.Invoke(id, arg);
+    }
+
+    // The report's FPS, LINK, CTRL, TICK and Moving Parts as one line in the app's log (fork only, PerfLogLine): at most
+    // one every PerfLogLine.MinGapMs for each browser, as any browser may send reports, an observer too.
+    private void LogPerf(Guid conn, string report)
+    {
+        if (Log is null || !_clients.TryGetValue(conn, out var c)) return;
+        long now = Environment.TickCount64;
+        if (now - c.PerfLoggedTicks < PerfLogLine.MinGapMs || PerfLogLine.Text(report) is not { } text) return;
+        c.PerfLoggedTicks = now; // one receive loop for each browser: its messages come one after another
+        Log.Invoke($"[Perf] {c.Name} ({(_authority.HoldsFresh(conn) ? "in control" : "observer")}), avg / max: {OneLine(text)}");
     }
 
     /// <summary>Text from a browser, on one line in the log (CR and LF written as \r and \n).</summary>

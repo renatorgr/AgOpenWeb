@@ -79,6 +79,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/work-trail.js` | The work's texture along the way the implement went: curves and U-turns too (fork only) |
 | `js/map-layers.js` | Satellite tiles, coverage (plain or with its work's texture), tool footprint, light bar and steer bar |
 | `js/fps-test.js` | The frame rate test, started by frame.js only with `?fpstest` in the address (`startFpsTest`): views and looks of the painted area, fps and draw time (fork only) |
+| `js/perf-log.js` | The diagnostics line's numbers kept for the log: LINK (a probe every 5 s), CTRL and TICK (each Status frame) and Moving Parts on or off, with the share of host ticks moving and working, added up over the stretch of the minute report (`clientDiagReport`), which the host writes as a `[Perf]` line (`PerfLogLine`; fork only) |
 | `js/frame.js` | `renderSkia`, the frame loop and its DOM updates; the start |
 
 The styles follow the same areas: `css/base.css` (safe areas, the map's area, the theme
