@@ -6,8 +6,11 @@
     GitHub release (https://github.com/chriskinal/SharpIsoTerm/releases), pinned below by version
     and SHA-256: FetchSharpIsoTerm downloads it into nuget-local/ (a package source, nuget.config)
     during restore, so a plain build needs nothing else. The package has every native library
-    (desktop under runtimes/, Android in its .aar, iOS linked by its buildTransitive/ targets). To
-    take a new SharpIsoTerm, change both properties to its release's.
+    (desktop under runtimes/, Android in its .aar, iOS linked by its buildTransitive/ targets) only
+    when it was packed on a Mac: a release has X.Y.Z, made by its CI without macOS and iOS, and
+    X.Y.Z-apple, the same Linux, Windows and Android libraries with those two added. Take the second.
+    To take a new SharpIsoTerm, change the release, the version and the SHA-256 (the release's
+    SHA256SUMS-apple).
     Working on SharpIsoTerm itself: build against a checkout of it instead (an absolute path),
       dotnet run -p:SharpIsoTermDir=$HOME/Code/SharpIsoTerm ...
     which needs its native libraries built (its native/build.sh).
@@ -33,11 +36,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AgOpenWeb.Services\AgOpenWeb.Services.csproj" />
+    <InternalsVisibleTo Include="AgOpenWeb.Services.Tests" />
   </ItemGroup>
 
   <PropertyGroup>
-    <SharpIsoTermVersion>0.1.4</SharpIsoTermVersion>
-    <SharpIsoTermSha256>e6eaaf3cb3a44bc26e47483994e7fd4ace2a7d7a9927ee7b1bf000c3f751e614</SharpIsoTermSha256>
+    <SharpIsoTermRelease>v0.1.5</SharpIsoTermRelease>
+    <SharpIsoTermVersion>0.1.5-apple</SharpIsoTermVersion>
+    <SharpIsoTermSha256>d2c8b27d4cf2568239cfd4790ad2ba2b7eb9971a3523d504bc4315b43562b32c</SharpIsoTermSha256>
     <SharpIsoTermFeed>$(MSBuildThisFileDirectory)../../nuget-local/</SharpIsoTermFeed>
     <SharpIsoTermPackage>$(SharpIsoTermFeed)SharpIsoTerm.$(SharpIsoTermVersion).nupkg</SharpIsoTermPackage>
   </PropertyGroup>
@@ -60,7 +65,7 @@
     <PropertyGroup>
       <_SharpIsoTermPart>$(SharpIsoTermPackage).$([System.Guid]::NewGuid().ToString('N')).part</_SharpIsoTermPart>
     </PropertyGroup>
-    <DownloadFile SourceUrl="https://github.com/chriskinal/SharpIsoTerm/releases/download/v$(SharpIsoTermVersion)/SharpIsoTerm.$(SharpIsoTermVersion).nupkg"
+    <DownloadFile SourceUrl="https://github.com/chriskinal/SharpIsoTerm/releases/download/$(SharpIsoTermRelease)/SharpIsoTerm.$(SharpIsoTermVersion).nupkg"
                   DestinationFolder="$(SharpIsoTermFeed)" DestinationFileName="$([System.IO.Path]::GetFileName($(_SharpIsoTermPart)))" Retries="3" />
     <GetFileHash Files="$(_SharpIsoTermPart)" Algorithm="SHA256">
       <Output TaskParameter="Hash" PropertyName="_SharpIsoTermHash" />

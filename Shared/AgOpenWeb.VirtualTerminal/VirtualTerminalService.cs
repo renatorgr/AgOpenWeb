@@ -23,7 +23,9 @@ namespace AgOpenWeb.VirtualTerminal;
 /// label, one store for all the terminals. The stack and the link each run their own thread
 /// (the library's); this adds the held repeat of a key that is down. What an implement and the terminals say to
 /// each other is kept for the bug report (IsobusTerminalRecorder), and an implement's screens taken, refused or
-/// gone are in the log with the implement's address and, refused, the object at fault.
+/// gone are in the log with the implement's address and, refused, the object at fault; the library's own lines come
+/// from "info" up (its LogLevel 1): the VT version an implement asked for, how much it sent, the object types and
+/// error codes of a refusal. They are few, a dozen for each implement that comes up.
 /// </summary>
 public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposable
 {
@@ -239,7 +241,10 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         Connect("", "", 1);
     }
 
-    private VirtualTerminalStack NewStack(FrameSender send, Func<bool> isConnected, int count, byte packetsPerCts = 0)
+    internal const int NoObjectKnown = 0xFFFF; // the library's "no object at fault is known"
+
+    internal VirtualTerminalStack NewStack(FrameSender send, Func<bool> isConnected, int count, byte packetsPerCts = 0,
+        IPoolStore? store = null)
     {
         var stack = new VirtualTerminalStack(new VirtualTerminalOptions
         {
@@ -249,22 +254,30 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
                 send(channel, id, data, extended);
             },
             PacketsPerCts = packetsPerCts,
-            Store = new FilePoolStore(Path.Combine(AppDataRoot.Documents, "VtPools")),
+            Store = store ?? new FilePoolStore(Path.Combine(AppDataRoot.Documents, "VtPools")),
             Count = count,
             PhysicalKeys = 12, // two columns of six, as newer terminals have
-            Log = (level, text) => _log?.Log(level >= 3 ? LogLevel.Error : level == 2 ? LogLevel.Warning : LogLevel.Debug,
-                "{Text}", text),
+            // 0 debug, 1 info, 2 warning, 3 error, 4 critical. Information, not Debug: the log keeps far more of those.
+            LogLevel = 1,
+            Log = (level, text) => _log?.Log(level switch
+            {
+                >= 3 => LogLevel.Error,
+                2 => LogLevel.Warning,
+                1 => LogLevel.Information,
+                _ => LogLevel.Debug,
+            }, "{Text}", text),
         });
         foreach (var vt in stack.Terminals)
         {
             int index = vt.Index;
             vt.Message += json => Message?.Invoke(index, json);
             vt.Image += img => Image?.Invoke(img.Id, img.Width, img.Height, img.Rgba);
-            // The library's own log says a set of screens was refused, not which object it stopped at.
+            // Beside the library's own line, which has the error codes but not which of the terminals it was.
             vt.PoolLoaded += (address, objects) => _log?.LogInformation(
                 "VT {Terminal}: screens of implement 0x{Address:X2} taken, {Objects} objects", index + 1, address, objects);
             vt.PoolRejected += (address, objectId) => _log?.LogWarning(
-                "VT {Terminal}: screens of implement 0x{Address:X2} refused at object {Object}", index + 1, address, objectId);
+                "VT {Terminal}: screens of implement 0x{Address:X2} refused at object {Object}", index + 1, address,
+                objectId == NoObjectKnown ? "not known" : objectId.ToString(CultureInfo.InvariantCulture));
             vt.ImplementLost += (address, reason) => _log?.LogWarning(
                 "VT {Terminal}: implement 0x{Address:X2} gone ({Reason})", index + 1, address,
                 reason == 0 ? "silent" : reason == 1 ? "it started again" : "reason " + reason.ToString(CultureInfo.InvariantCulture));
