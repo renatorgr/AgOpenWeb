@@ -2,8 +2,10 @@
 // Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+using AgOpenWeb.Models;
 using AgOpenWeb.Models.Job;
 using AgOpenWeb.Services.Fields;
+using AgOpenWeb.Services.GeoJson;
 using AgOpenWeb.Services.Interfaces;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -75,13 +77,92 @@ public class TreatmentRecordServiceTests
             Assert.That(view.MeasuredHa, Is.EqualTo(2).Within(1e-9));
             Assert.That(view.Worked.LitresPerHa, Is.EqualTo(305).Within(1e-9));
             Assert.That(view.Worked.Quantities[0], Is.EqualTo(5).Within(1e-9), "2.5 kg/ha on 2 ha");
-            Assert.That(view.Worked.Quantities[1], Is.EqualTo(305).Within(1e-9), "50 mL in each 100 L of 610 L");
+            Assert.That(view.Worked.Quantities[1], Is.EqualTo(0.305).Within(1e-9), "50 mL in each 100 L of 610 L, in litres");
+            Assert.That(view.Worked.RatesPerHa[0], Is.EqualTo(2.5).Within(1e-9), "a dose per hectare is its rate");
+            Assert.That(view.Worked.RatesPerHa[1], Is.EqualTo(0.1525).Within(1e-9), "50 mL/hL in 305 L/ha, in L/ha");
             Assert.That(view.Worked.HarvestFrom, Is.EqualTo(new DateTime(2026, 3, 24)), "14 days on");
+            Assert.That(view.UseType, Is.EqualTo("surfaces"));
+            Assert.That((view.PointLatitude, view.PointLongitude), Is.EqualTo(((double?)null, (double?)null)), "the field has no boundary");
+            Assert.That(text, Does.Contain("Type of use: treatment of surfaces"));
+            Assert.That(text, Does.Contain("Location: -"));
             Assert.That(text, Does.Contain("Ground treated: 2.00 ha (measured)"));
-            Assert.That(text, Does.Contain("dose 2.5 kg/ha, used 5 kg, safety interval 14 days"));
+            Assert.That(text, Does.Contain("dose 2.5 kg/ha = 2.5 kg/ha, used 5 kg, safety interval 14 days"));
+            Assert.That(text, Does.Contain("dose 50 mL/hL = 0.1525 L/ha, used 0.305 L, safety interval -"));
             Assert.That(rows, Has.Length.EqualTo(3), "the header and a row a product");
             Assert.That(rows[0].TrimStart('\uFEFF'), Is.EqualTo(string.Join(",", TreatmentRecordService.SeasonColumns)));
-            Assert.That(rows[1], Is.EqualTo("2026-03-10,Couto,Spray 1,Olives,Peacock spot,Copper A,APV 123,copper,2.5,kg/ha,5,kg,14,2026-03-24,2.00,610,305,300,R. Silva,PT-1,600 L sprayer,"));
+            Assert.That(rows[1], Is.EqualTo("2026-03-10,,surfaces,,Couto,,,,Spray 1,Olives,,,Peacock spot,2.00,R. Silva,PT-1,"
+                + "Copper A,APV 123,copper,,,2.5,kg/ha,2.5,kg/ha,5,kg,610,305,300,14,2026-03-24,600 L sprayer,"));
+            Assert.That(rows[2], Does.Contain(",Wetter,APV 123,copper,,,50,mL/hL,0.1525,L/ha,0.305,L,610,"));
+        });
+    }
+
+    [Test]
+    public void What_the_law_asks_is_kept_and_written_and_the_point_is_the_apps_from_the_fields_boundary()
+    {
+        // A field 200 m square with an obstacle 100 m square in its middle: the point is in the field and not in it.
+        string dir = Path.Combine(_fields, "Olival");
+        static BoundaryPolygon Ring(double w, double s, double e, double n) => new()
+        {
+            Points = { new BoundaryPoint(w, s, 0), new BoundaryPoint(e, s, 0), new BoundaryPoint(e, n, 0), new BoundaryPoint(w, n, 0) },
+        };
+        var field = new Field
+        {
+            Name = "Olival", DirectoryPath = dir, Origin = new Position { Latitude = 39.5, Longitude = -8.25 },
+            Boundary = new Boundary { OuterBoundary = Ring(0, 0, 200, 200), InnerBoundaries = { Ring(50, 50, 150, 150) } },
+        };
+        GeoJsonFieldService.Save(field, tracks: null);
+        var job = _jobs.CreateJob("Olival", "Spraying", "", "Spray 1");
+        _jobs.CloseCurrentJob();
+        var typed = Record(new TreatmentProduct("Copper A", "APV 123", "copper", 400, "g/hL", 14, "Agro Lda", "AV-77"))
+            with
+            {
+                Date = job.StartedAt.Date, Holder = "Quinta X", Parcels = "1234-5678; 1234-5679", CropEppo = "olveu", Bbch = "6 5",
+                Latitude = 10, Longitude = 10, AreaHa = 2, Litres = 600,
+            };
+        _svc.Save("Olival", "Spray 1", typed, out bool saved);
+
+        var r = _jobs.GetJob("Olival", "Spray 1")!.Treatment!;
+        var local = new LocalPlane(new Wgs84(39.5, -8.25), new SharedFieldProperties())
+            .ConvertWgs84ToGeoCoord(new Wgs84(r.Latitude!.Value, r.Longitude!.Value));
+        var view = _svc.ViewOf("Olival", "Spray 1")!;
+        var text = File.ReadAllText(Path.Combine(_jobs.JobFolder("Olival", "Spray 1")!, "treatment.txt"));
+        var row = File.ReadAllLines(SeasonOf(job.StartedAt.Year))[1];
+        Assert.Multiple(() =>
+        {
+            Assert.That(saved, Is.True);
+            Assert.That(field.Boundary.IsPointInside(local.Easting, local.Northing), Is.True,
+                $"the point is in the field and not in its obstacle: {local.Easting:0.0}, {local.Northing:0.0}");
+            Assert.That((view.PointLatitude, view.PointLongitude), Is.EqualTo((r.Latitude, r.Longitude)));
+            Assert.That(r.StartTime, Is.EqualTo(job.StartedAt.ToString("HH:mm")), "the job's start on its day");
+            Assert.That((r.CropEppo, r.Bbch), Is.EqualTo(("OLVEU", "65")));
+            Assert.That(view.Worked.Quantities[0], Is.EqualTo(2.4).Within(1e-9), "400 g in each 100 L of 600 L, in kg");
+            Assert.That(view.Worked.RatesPerHa[0], Is.EqualTo(1.2).Within(1e-9), "in kg/ha");
+            Assert.That(text, Does.Contain("Farm or company: Quinta X"));
+            Assert.That(text, Does.Contain("Parcels: 1234-5678; 1234-5679"));
+            Assert.That(text, Does.Contain(FormattableString.Invariant($"Location: {r.Latitude:0.000000}, {r.Longitude:0.000000} (latitude, longitude")));
+            Assert.That(text, Does.Contain("Crop: Olives, EPPO code OLVEU, BBCH 65"));
+            Assert.That(text, Does.Contain("dose 400 g/hL = 1.2 kg/ha, used 2.4 kg"));
+            Assert.That(text, Does.Contain("bought from Agro Lda, licence AV-77"));
+            Assert.That(row, Does.StartWith(FormattableString.Invariant(
+                $"{job.StartedAt:yyyy-MM-dd},{job.StartedAt:HH:mm},surfaces,Quinta X,Olival,1234-5678; 1234-5679,{r.Latitude:0.000000},{r.Longitude:0.000000},Spray 1,Olives,OLVEU,65,")));
+            Assert.That(row, Does.Contain(",Agro Lda,AV-77,400,g/hL,1.2,kg/ha,2.4,kg,600,300,"));
+        });
+    }
+
+    [Test]
+    public void A_start_time_EPPO_code_or_growth_stage_not_right_is_not_kept()
+    {
+        var r = Record() with { StartTime = "8:05", CropEppo = "OL-VE", Bbch = "6", Parcels = new string('9', 300),
+            Latitude = 91, Longitude = 5 };
+        var kept = r.Cleaned()!;
+        Assert.Multiple(() =>
+        {
+            Assert.That(kept.StartTime, Is.EqualTo("08:05"));
+            Assert.That(kept.CropEppo, Is.Empty);
+            Assert.That(kept.Bbch, Is.Empty);
+            Assert.That(kept.Parcels, Has.Length.EqualTo(TreatmentRecord.MaxParcels));
+            Assert.That((kept.Latitude, kept.Longitude), Is.EqualTo(((double?)null, (double?)null)), "no place on the earth");
+            Assert.That((r with { StartTime = "24:00" }).Cleaned()!.StartTime, Is.Empty);
         });
     }
 
@@ -129,9 +210,11 @@ public class TreatmentRecordServiceTests
             Assert.That(same.Record.AreaHa, Is.Null, "the ground and the notes are each job's own");
             Assert.That(same.Record.Notes, Is.Empty);
             Assert.That(same.Record.Date!.Value.Date, Is.EqualTo(DateTime.Today), "the job's day, not the last record's");
+            Assert.That(same.Record.StartTime, Is.EqualTo(_jobs.GetJob("Couto", "Spray 2")!.StartedAt.ToString("HH:mm")), "the job's start");
             Assert.That(double.IsNaN(same.MeasuredLitres), Is.True, "no sprayer module counted");
             Assert.That(other.Record!.Applicator, Is.EqualTo("R. Silva"), "another field: who and with what only");
             Assert.That(other.Record.Products, Is.Empty);
+            Assert.That((other.Record.CropEppo, other.Record.Parcels), Is.EqualTo(("", "")), "the crop and the parcels are the field's");
             Assert.That(_jobs.GetJob("Couto", "Spray 2")!.Treatment, Is.Null);
         });
     }
@@ -187,6 +270,7 @@ public class TreatmentRecordServiceTests
             Assert.That(r.Notes, Is.EqualTo("a b"));
             Assert.That(r.Products, Has.Count.EqualTo(TreatmentRecord.MaxProducts));
             Assert.That(r.Products[0], Is.EqualTo(new TreatmentProduct("P0", "", "", null, "L/ha", null)));
+            Assert.That((r.Latitude, r.Longitude), Is.EqualTo(((double?)null, (double?)null)), "a screen gives no point");
             Assert.That(outside, Is.False);
         });
     }

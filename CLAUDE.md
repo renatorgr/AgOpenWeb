@@ -1036,6 +1036,30 @@ whole when it does not read, the screen keeping what was typed when it was not k
 (who applied it, their card number): `DebugDumpService` leaves `treatment.txt` out and `JobJsonService.WithoutTreatment`
 takes it out of job.json. Always hectares and litres, as product labels. `js/treatment.js`, `#treatment`. Official develop
 has none. Tests: `TreatmentRecordServiceTests`, `TreatmentPageTests` (RemoteServer), `DebugDumpContentTests`.
+**What the EU's rules ask** (28 Dec 2026; Renato, after a user in Germany asked on official #1194: "add the information
+needed to meet the law"). Implementing Regulation (EU) 2023/564 (from 1 Jan 2026; (EU) 2025/2203 lets a Member State put the
+electronic part off to 1 Jan 2027) asks, per use: the type of use, the product and its authorisation number, the date and,
+where relevant, the start time, the dose in kg or L per hectare, the place (the parcel of the area aid application, else a
+way the Member State accepts), the area, the crop's EPPO code and, where relevant, the BBCH growth stage, kept electronically
+and machine-readable; Portugal's DGAV models also name the farm and where each product was bought. The record now keeps the
+farm or company (`Holder`), the start time (`StartTime`, H:mm, the job's start by definition on its own day), the crop's EPPO
+code (`CropEppo`, 5 or 6 of A-Z and 0-9; the box offers 21 crops, any code may be typed), the BBCH stage (`Bbch`, 2 or 3
+digits, or a range), the parcel numbers (`Parcels`, free text, 200 characters) and, per product, the seller and its licence
+(`TreatmentProduct.Seller`, `SellerLicence`); a time, code or stage that is not right is not kept (the page marks its box red
+and saves nothing). The type of use is always *treatment of surfaces* (`TreatmentRecord.UseType`): the app records field work.
+Each product's rate per hectare is in L or kg (`TreatmentRecord.RateOf`, `QuantityOf`: mL and g as thousandths, a dose per
+hectolitre times the spray per hectare applied, else the one planned). **The place is the app's**: a point inside the field's
+boundary less its holes (`InteriorPoint` in `Models/Base`: the middle of the widest span on 64 scanlines, the one furthest from
+an edge), in WGS84 to 6 decimals (`TreatmentRecordService.PointOf`), never what a screen sends; a field with no boundary keeps
+the point saved before, else none, and the page says to give the parcels. The year's CSV has the columns of
+`TreatmentRecordService.SeasonColumns` (`date`, `start_time`, `use_type`, `holder`, `field`, `parcels`, `latitude`,
+`longitude`, ..., `crop_eppo`, `bbch`, ..., `seller`, `seller_licence`, `dose`, `dose_unit`, `rate_per_ha`, `rate_unit`,
+`quantity`, `quantity_unit`, ...), names in English, dates ISO, numbers with a point, one file for every EU country (the
+regulation fixes what is kept, not a file format); `treatment.txt` has the same. The point and the parcels go with the record:
+never in a bug report, nor in the day's work sent to the shared folder. A record started from an earlier one does not take its
+start time, stage or point (nor its crop, parcels and products when it is another field's). Official develop has no
+treatment record (#1194 open). Tests: `TreatmentRecordServiceTests` (`What_the_law_asks_...`,
+`A_start_time_EPPO_code_or_growth_stage_not_right_...`), `InteriorPointTests` (Models), `TreatmentPageTests`.
 
 **The sprayer's tank** (its part of the sprayer's box over the bottom bar and its panel, opened there or from Tool › Type › *Sprayer Tank…*;
 fork only; Renato, 25 Dec 2026: 600 L, *Tank Full* at each fill; Tool › Type's row is hidden when the tool's picture is an

@@ -25,20 +25,23 @@ public class TreatmentPageTests
     private static TreatmentRecord Record(double? areaHa = null, double? litres = null) =>
         new(new DateTime(2026, 3, 10), "Olives", "Peacock spot", new[]
         {
-            new TreatmentProduct("Copper A", "APV 123", "copper", 2.5, "kg/ha", 14),
+            new TreatmentProduct("Copper A", "APV 123", "copper", 2.5, "kg/ha", 14, "Agro Lda", "AV-77"),
             new TreatmentProduct("Wetter", "", "", 50, "mL/hL", null),
+            new TreatmentProduct("Sulphur", "", "", 300, "g/hL", null),
             new TreatmentProduct("No dose", "", "", null, "L/ha", 30),
-        }, 300, areaHa, litres, "R. Silva", "PT-1", "600 L sprayer", "");
+        }, 300, areaHa, litres, "R. Silva", "PT-1", "600 L sprayer", "",
+        "Quinta X", "08:30", "OLVEU", "65", "1234-5678", 39.5, -8.25);
 
     private static TreatmentView View(TreatmentRecord r, double ha, double litres) =>
         new("Couto", "Spray 1", "Spraying", new DateTime(2026, 3, 10, 8, 0, 0), false, true, r, ha, litres,
-            TreatmentRecordService.Worked(r, ha, litres), TreatmentRecord.DoseUnits);
+            TreatmentRecordService.Worked(r, ha, litres), TreatmentRecord.DoseUnits, TreatmentRecord.UseType, 39.5, -8.25);
 
     [Test]
     public void The_frame_carries_the_record_and_the_page_reads_it()
     {
         var said = RunTransport(WireCodec.EncodeTreatment(View(Record(), 2, double.NaN)));
-        Assert.That(said, Is.EqualTo("Couto|Spray 1|true|2026-03-10|Copper A:2.5:kg/ha:14,Wetter:50:mL/hL:,No dose::L/ha:30|2|NaN|6"));
+        Assert.That(said, Is.EqualTo("Couto|Spray 1|true|2026-03-10|Copper A:2.5:kg/ha:14:Agro Lda:AV-77,Wetter:50:mL/hL:::,"
+            + "Sulphur:300:g/hL:::,No dose::L/ha:30::|2|NaN|6|08:30 OLVEU 65 Quinta X 1234-5678|surfaces|39.5|-8.25"));
     }
 
     [TestCase(2, 610, null, null)]
@@ -49,19 +52,54 @@ public class TreatmentPageTests
     {
         var r = Record(areaTyped, litresTyped);
         var w = TreatmentRecordService.Worked(r, ha, litres);
-        string N(double? x) => x is { } v && double.IsFinite(v) ? v.ToString("0.000", CultureInfo.InvariantCulture) : "-";
+        // Six decimals: .NET and JavaScript round a half the other way at the last digit shown (0.1525 to three).
+        string N(double? x) => x is { } v && double.IsFinite(v) ? v.ToString("0.000000", CultureInfo.InvariantCulture) : "-";
         var host = string.Join("|", N(w.Hectares), N(w.Litres), N(w.LitresPerHa), string.Join(",", w.Quantities.Select(N)),
-            w.HarvestFrom!.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            string.Join(",", w.RatesPerHa.Select(N)), w.HarvestFrom!.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
         // What the host measured and does not know comes as the text "NaN", as in the frame.
         string M(double x) => double.IsFinite(x) ? x.ToString(CultureInfo.InvariantCulture) : "'NaN'";
         var page = Node(Functions() + $$"""
 
             const w = treatmentWorked({{JsonSerializer.Serialize(r, options)}}, {{M(ha)}}, {{M(litres)}});
-            const n = x => treatmentNum(x) ? x.toFixed(3) : '-';
-            process.stdout.write([n(w.ha), n(w.litres), n(w.perHa), w.quantities.map(n).join(','), w.harvest].join('|'));
+            const n = x => treatmentNum(x) ? x.toFixed(6) : '-';
+            process.stdout.write([n(w.ha), n(w.litres), n(w.perHa), w.quantities.map(n).join(','), w.rates.map(n).join(','), w.harvest].join('|'));
             """);
         Assert.That(page, Is.EqualTo(host));
+    }
+
+    [Test]
+    public void The_page_shows_a_quantity_in_L_or_kg_as_the_host_names_it()
+    {
+        var units = TreatmentRecord.DoseUnits;
+        var page = Node(Functions() + "\nprocess.stdout.write(" + JsonSerializer.Serialize(units) + ".map(treatmentQuantityUnit).join(','));");
+        Assert.That(page, Is.EqualTo(string.Join(",", units.Select(TreatmentRecord.QuantityUnitOf))));
+    }
+
+    [Test]
+    public void A_start_time_an_EPPO_code_and_a_growth_stage_are_held_to_the_form_the_host_keeps()
+    {
+        string[] times = { "08:30", "8:30", " 23:59 ", "24:00", "8.30", "0830", "", "07:5" };
+        string[] eppo = { "OLVEU", "olveu", " vitvi ", "1OLVEU", "OLV", "OLVEUXX", "OLV-E", "" };
+        string[] bbch = { "65", "09", "105", "61-69", "6 5", "6", "1234", "61-", "abc", "" };
+        string Js(string fn, string[] xs) => $"{JsonSerializer.Serialize(xs)}.map(t => {fn}(t) ?? 'BAD').join('|')";
+        var page = Node(Functions() + $"\nprocess.stdout.write([{Js("treatmentTime", times)}, {Js("treatmentEppo", eppo)}, {Js("treatmentBbch", bbch)}].join('\\n'));");
+        // The page marks a box that is not right; the host keeps it as nothing. Both keep a right one the same.
+        string Host(Func<string, string> clean, string[] xs) =>
+            string.Join("|", xs.Select(x => clean(x) is { Length: > 0 } c ? c : x.Trim().Length == 0 ? "" : "BAD"));
+        Assert.That(page, Is.EqualTo(string.Join("\n", Host(TreatmentRecord.CleanTime, times),
+            Host(TreatmentRecord.CleanEppo, eppo), Host(TreatmentRecord.CleanBbch, bbch))));
+        Assert.That(page.Split('\n')[0], Is.EqualTo("08:30|08:30|23:59|BAD|BAD|BAD||BAD"));
+    }
+
+    [Test]
+    public void The_crops_offered_have_EPPO_codes_the_host_keeps()
+    {
+        var page = Node(Functions() + "\nconst tr = s => s;\nprocess.stdout.write(treatmentCrops().map(c => c[0]).join(','));");
+        var codes = page.Split(',');
+        Assert.That(codes, Has.Length.GreaterThan(10));
+        Assert.That(codes, Has.All.Matches<string>(c => TreatmentRecord.CleanEppo(c) == c));
+        Assert.That(codes, Is.Unique);
     }
 
     [Test]
@@ -86,6 +124,8 @@ public class TreatmentPageTests
             Assert.That(js, Does.Contain("transport.send('treatment.get|' + asked.field + '\\t' + asked.job)"));
             Assert.That(js, Does.Contain("transport.send('treatment.save|' + asked.field + '\\t' + asked.job + '\\t' + JSON.stringify(r))"));
             Assert.That(js, Does.Contain("const TREATMENT_MAX_PRODUCTS = " + TreatmentRecord.MaxProducts + ";"));
+            Assert.That(html, Does.Contain("id=\"trt-parcels\" class=\"of-input\" type=\"text\" maxlength=\"" + TreatmentRecord.MaxParcels + "\""));
+            Assert.That(js, Does.Not.Contain("latitude:"), "the point is the host's: the page never sends one");
             // Every box the script fills is in the page.
             foreach (Match m in Regex.Matches(js, @"\$\('((?:trt|fj)-[a-z]+)'\)|'(trt-[a-z]+)'"))
             {
@@ -125,7 +165,8 @@ public class TreatmentPageTests
         script.AppendLine($$"""
             const deliver = (s, b64) => { const b = Buffer.from(b64, 'base64'); s.onmessage({ data: b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }); };
             window.RemoteTransport.create({ onTreatment: v => process.stdout.write([v.field, v.job, v.saved, v.record.date.slice(0, 10),
-              v.record.products.map(p => [p.name, p.dose, p.doseUnit, p.safetyDays].join(':')).join(','), v.measuredHa, v.measuredLitres, v.doseUnits.length].join('|')) }).start();
+              v.record.products.map(p => [p.name, p.dose, p.doseUnit, p.safetyDays, p.seller, p.sellerLicence].join(':')).join(','), v.measuredHa, v.measuredLitres, v.doseUnits.length,
+              [v.record.startTime, v.record.cropEppo, v.record.bbch, v.record.holder, v.record.parcels].join(' '), v.useType, v.pointLatitude, v.pointLongitude].join('|')) }).start();
             sockets[0].readyState = 1; sockets[0].onopen();
             deliver(sockets[0], '{{hello}}');
             deliver(sockets[0], '{{Convert.ToBase64String(frame)}}');
