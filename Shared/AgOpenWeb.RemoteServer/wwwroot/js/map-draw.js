@@ -985,7 +985,7 @@ function brakeLightsLit() {
 }
 // The tyres on the map (fork only): with Fork Extras › Map drawings on, each tyre is drawn as a cylinder seen from
 // above (rollingTyreSk) under its picture, which leaves its own tyres out (vehicleTinted with roll), and Display >
-// Rolling Wheels (display.rollingWheels) only says whether its tread moves as the wheel rolls: off, the same tyre is
+// Moving Parts (display.rollingWheels) only says whether its tread moves as the wheel rolls: off, the same tyre is
 // drawn still. Off drew the picture's own tyres, which are not the same (the tractor's had lugs on its sides only and
 // a dark block behind each mudguard, beside dual tyres drawn with their tread), so a tester saw the tyres and the
 // mudguards change shape as he switched it (6 Dec 2026: "the inner tyres like the outer ones, but not moving").
@@ -1008,7 +1008,7 @@ function vehTyreBoxes(spec, key) {
   return spec.one ? [b] : [b, [256 - b[2], b[1], 256 - b[0], b[3]]];
 }
 // Are the tyres drawn as cylinders (Map drawings on and the big tyres' tread loaded, which every vehicle needs; the
-// front wheels only once their own, treadPaint(TREADS.f))? And do they roll (Rolling Wheels on too)?
+// front wheels only once their own, treadPaint(TREADS.f))? And do they roll (Moving Parts on too)?
 function vehTyresDrawn() {
   return extraOn(FX.MAP_DRAWINGS) && treadPaint(TREADS.l) && treadPaint(TREADS.r);
 }
@@ -1048,7 +1048,7 @@ function treadPaint(t) {
 // How far each wheel has rolled, in metres (rollDist, by a name per wheel): every frame the vehicle's move since the
 // last one (rollMotion: forward, sideways, the turn in radians, +right) is taken at the wheel, so in a turn the outer
 // wheels roll further and the steered ones follow their own heading. A jump (a new position, the simulator reset) is
-// not rolled, nor any move with Rolling Wheels off (ROLL_STILL: the tyres stay where they stopped). rollFrame counts
+// not rolled, nor any move with Moving Parts off (ROLL_STILL: the tyres stay where they stopped). rollFrame counts
 // the map's frames, drawn or not (skFrame in js/frame.js): an implement's wheels roll only from the frame before.
 const ROLL_STILL = Object.freeze({ f: 0, l: 0, th: 0 });
 let rollLast = null, rollMove = ROLL_STILL, rollFrame = 0;
@@ -1143,7 +1143,7 @@ function dualSpacerSk(canvas, xa, xb, y) {
   canvas.drawRect(CK.LTRBRect(lo, y - DUAL_SPACER / 2, hi, y + DUAL_SPACER / 2), SKP.dualSpacer);
 }
 // The dual tyres and their spacers beside a body picture drawn from x = -hx to hx and from y = yTop (row 0) down to
-// yTop - 2 hy, drawn as the inner tyres are (rollingTyreSk; still with Rolling Wheels off). Drawn before the picture,
+// yTop - 2 hy, drawn as the inner tyres are (rollingTyreSk; still with Moving Parts off). Drawn before the picture,
 // whose tyre is the inner one and covers the spacer's inner end. at: { id, cx, cy, dir } as bodyTyresSk, the duals
 // named id + 'l2' and id + 'r2'. Still, they were the articulated picture's tyre while the inner ones were the body
 // picture's own, and looked nothing alike (a tester, 6 Dec 2026).
@@ -1164,7 +1164,7 @@ function bodyDualsSk(canvas, spec, hx, yTop, hy, at) {
 // picture gives them whatever the tractor: on a 1.81 m track and a 2.7 m wheelbase the rear ones 0.69 m wide and 2.05 m
 // tall and the front ones 0.34 m by 0.89 m, where the tester's 540/65R38 and 440/65R28 are 0.54 by 1.67 and 0.44 by
 // 1.28 (the rear too wide, the front too small beside them: the tester, 1 Dec 2026). Each is drawn as the other tyres
-// are, under its picture, which leaves its own out; still while Rolling Wheels is off. The width and outside diameter
+// are, under its picture, which leaves its own out; still while Moving Parts is off. The width and outside diameter
 // in metres of a size the host keeps, null for '' (and the tyres at the picture's size, as before).
 const tyreSizes = {};
 function tyreMetres(code) {
@@ -1182,7 +1182,7 @@ function vehTyreSizes(veh) {
 }
 // One axle's tyres at their size t ({ w, d }): each centred half the track out and on the axle (y 0 of the frame they
 // are drawn in), with the dual tyres a DUAL_GAP further out and their spacers when duals. at: { id, cx, cy, dir } as
-// bodyTyresSk, the same wheel names (still with Rolling Wheels off, rollMove ROLL_STILL).
+// bodyTyresSk, the same wheel names (still with Moving Parts off, rollMove ROLL_STILL).
 function sizedAxleTyresSk(canvas, track, t, duals, at) {
   const xc = track / 2, R = t.d / 2;
   const tyre = (x, name, tread) => rollingTyreSk(canvas, x - t.w / 2, x + t.w / 2, -R, R, rollAt(at.id + name, x, 0, at), tread);
@@ -1669,13 +1669,13 @@ const DRILL_BALLS_TO_PIN = 0.50, DRILL_BALL_SPREAD = 0.965;
 // The drill's own wheels, where DrillBody.png has them: x from the middle to a wheel's centre (inside the drill's
 // sides, just outside the two bars that carry the axle: the tester's photo, 1 Dec 2026), y behind the pin, the
 // tyre's width and diameter, metres. They are drawn again over the picture's as the tractor's tyres are (still with
-// Rolling Wheels off), and they turn only while no section is on: sowing, the drill is carried on its coulters with the
+// Moving Parts off), and they turn only while no section is on: sowing, the drill is carried on its coulters with the
 // wheels off the ground; lifted, it runs on them (the tester asked for it as the sign of which it is).
 const DRILL_WHEEL = { x: 1.06, y: 4.15, w: 0.52, d: 0.79 };
 // How far an implement's own wheel has rolled (rollDistance, by its name): the move of its place on the ground (e, n)
 // since the frame before, along the implement's heading h, counted only while the wheel is on the ground. Not rolled: a
 // jump (a new position, the simulator reset, the implement sprung back behind the tractor: 5 m or more, or its heading
-// turned half a radian, as rollMotion), nor the way since a frame it was not drawn in (Rolling Wheels off, another
+// turned half a radian, as rollMotion), nor the way since a frame it was not drawn in (Moving Parts off, another
 // picture, the map under the card drawer, the page not drawn for a second): the tread took that in one step (Sourcery
 // on fork #436 and #494: rollFrame counted only the frames the vehicle was drawn in, so after the drawer the next frame
 // still read as the one after).
@@ -1914,7 +1914,7 @@ const iEdge = () => ip(IC.edge, 1, 0.025);
 // The parts that turn while the implement works (fork only; asked by an installer who uses the beta, 27 Dec 2026): the
 // rakes' and tedder's rotors, the spreaders' discs, the mowers' knives and the power harrow's tines by the clock
 // (implSpin, radians), the rollers, the finger wheels and a combine's reel with the way driven (implRoll, metres). Only
-// while a section is on and the tractor moves: lifted or standing they are still, as they are with Rolling Wheels off.
+// while a section is on and the tractor moves: lifted or standing they are still, as they are with Moving Parts off.
 // Slower than the real ones: a rotor turned at its own speed looks still or backwards at the map's frame rate, so the
 // rotors turn at IMPL_SPIN radians per second, reached in about IMPL_SPIN_EASE seconds, and a roller goes IMPL_ROLL_SHARE
 // of the way driven. Each part reads its place from these two, and drawing them costs no more than drawing them still.

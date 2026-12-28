@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace AgOpenWeb.RemoteServer.Tests;
 
 /// <summary>
-/// The vehicle's tyres on the map (fork only; Sourcery on fork #606): the same tyres whether Rolling Wheels is on or off
+/// The vehicle's tyres on the map (fork only; Sourcery on fork #606): the same tyres whether Moving Parts is on or off
 /// (it only says whether they turn), still with it off and no jump when it goes on again, a seed drill's wheel not
 /// rolled by the way driven while it was off, and Vehicle › Wheels › Tyres drawn on each vehicle type's own axles (a
 /// tractor's front and rear, a combine's drive and steering wheels, an articulated tractor's halves). The page's own
@@ -43,7 +43,7 @@ public class MapTyresPageTests
             "2/0/-:4 2/0/sized:4 2/1/-:8 2/1/sized:8"));
     }
 
-    // Driven 1 m a frame: two frames rolling, two with Rolling Wheels off, then on again 7 m further on. How far each
+    // Driven 1 m a frame: two frames rolling, two with Moving Parts off, then on again 7 m further on. How far each
     // tyre turned in each frame, in metres.
     [Test]
     public void Rolling_Wheels_off_the_tyres_stand_still_and_on_again_they_do_not_jump()
