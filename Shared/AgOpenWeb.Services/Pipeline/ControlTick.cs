@@ -149,7 +149,8 @@ public sealed class ControlTick
             double toolHeading = _toolPositionService.ToolHeading;
             // A trailed implement's sections and painted area where its own GPS puts it, turned about the pin from the
             // model's (fork only, off by default; ImplementSectionHeading): the tool's position itself stays the
-            // model's, for the guidance, the guards, the map and the implement GPS's own measure against it.
+            // model's, for the guidance, the guards and the implement GPS's own measure against it. The map draws the
+            // implement where this puts the sections (RenderPose).
             if (_implementHeading != null)
                 (toolPosition, toolHeading) = _implementHeading.Place(_toolPositionService.HitchPosition,
                     toolPosition, toolHeading, p.SpeedMps, Environment.TickCount64);

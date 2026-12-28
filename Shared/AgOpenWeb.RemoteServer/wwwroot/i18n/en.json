@@ -1363,7 +1363,7 @@
   "Place Flag on Map": "Place Flag on Map",
   "Place Here": "Place Here",
   "Place on Map": "Place on Map",
-  "Placed by its own GPS, turned about the pin from the model, while both receivers are RTK fixed at the same instant. Without that for 1 s, or more than 15° off the model, the model's place is used again, eased as the tractor drives. Check the antenna's measures and the roll zero first.": "Placed by its own GPS, turned about the pin from the model, while both receivers are RTK fixed at the same instant. Without that for 1 s, or more than 15° off the model, the model's place is used again, eased as the tractor drives. Check the antenna's measures and the roll zero first.",
+  "Placed by its own GPS, turned about the pin from the model, while both receivers are RTK fixed at the same instant. Without that for 1 s, or more than 15° off the model, the model's place is used again, eased as the tractor drives. The map draws the implement there too. Check the antenna's measures and the roll zero first.": "Placed by its own GPS, turned about the pin from the model, while both receivers are RTK fixed at the same instant. Without that for 1 s, or more than 15° off the model, the model's place is used again, eased as the tractor drives. The map draws the implement there too. Check the antenna's measures and the roll zero first.",
   "Plain coverage colour": "Plain coverage colour",
   "Planned (L/ha)": "Planned (L/ha)",
   "Planted": "Planted",

@@ -89,4 +89,17 @@ public static class ImplementSectionPlacement
         if (heading < 0) heading += 2 * Math.PI;
         return (pinE + dE * c + dN * s, pinN - dE * s + dN * c, heading);
     }
+
+    /// <summary>A place told against the model's working centre (<paramref name="acrossM"/> + right,
+    /// <paramref name="alongM"/> + ahead, metres), told against the working centre turned about the pin by
+    /// <paramref name="diffRad"/> (<see cref="TurnAboutPin"/>), along and across the turned heading. The map draws the
+    /// implement at the turned place, and its GPS measures against the model's.</summary>
+    /// <param name="pinAheadM">The pin ahead of the model's working centre, metres.</param>
+    public static (double AcrossM, double AlongM) AgainstTurned(double acrossM, double alongM, double pinAheadM, double diffRad)
+    {
+        // from the pin, which both share, in the model's frame; then in the turned one
+        double x = acrossM, y = alongM - pinAheadM;
+        double c = Math.Cos(diffRad), s = Math.Sin(diffRad);
+        return (x * c - y * s, x * s + y * c + pinAheadM);
+    }
 }

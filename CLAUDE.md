@@ -498,7 +498,7 @@ distance behind the pin (`RigGeometry.ToolBehindPivot`) along that heading, and 
 model's: across (+ right), along, heading difference. A trailing tool only (not TBT, not fixed): otherwise the fixes are
 heard and written with no pose. **It changes nothing the model does**: turns still use the model, and so do sections
 and coverage unless its own option says otherwise (*Sections and painting where it really is*, below); it steers only by
-moving the line, with its own option (*The line moved so the implement stays on it*, below). It is drawn beside the model (the Tick ends with `ImplementPose`, relative to the model's implement
+moving the line, with its own option (*The line moved so the implement stays on it*, below). It is drawn beside the model (the Tick ends with `ImplementPose`, relative to the implement as drawn
 so it moves with it: `implementGpsSk` in `js/map-layers.js`, a dashed magenta line where it really works, its centre
 line to the pin and the antenna; paler when not paired or on RTK float, `ImplementGpsView.PoseReady`, gone when 2 s old), shown in Network IO (the Status frame's
 `ImplementGps`, after `DataQuality` and before the frame's tail; `renderImplementGps` in `js/network.js`) and written, one row per fix, to
@@ -863,9 +863,13 @@ option on, the control tick switches the sections and paints the coverage where 
 turn about the same pin, so its working centre and heading are the model's turned about the pin
 (`IToolPositionService.HitchPosition`) by the difference of their headings (`ImplementGpsPose.HeadingDiffDeg`,
 `ImplementSectionPlacement.TurnAboutPin`, Models/GPS, pure), and `ControlTick` gives `SectionControlService.Update` that
-place and heading in place of the model's. Nothing else moves: the tool's position (the guidance, the guards, the U-turns,
-the line shift's own measure against the model, the map's implement and section bars) stays the model's; the magenta line
-shows where the drill is. **When its GPS is followed** (`ImplementGpsService.SectionsTrusted`): a pose of the two fixes of
+place and heading in place of the model's. Nothing else that steers moves: the tool's position (the guidance, the guards,
+the U-turns, the line shift's own measure against the model) stays the model's. The **map draws the implement, its picture
+and its section bars there too** (28 Dec 2026: at the model's place, a tester's drill painted up to 10 cm beside its own
+picture on his slope): `RenderPose` turns the tool it puts in the Tick by the turn the tick places the sections by
+(`ImplementSectionHeading.PlacedRad`, kept as `VehicleState.RenderToolTurnRad`), and `SceneProjector` tells the measured
+implement against that one (`ImplementSectionPlacement.AgainstTurned`), so the magenta line lies on the section bar while
+the GPS is followed. Tests: `ImplementDrawnWhereItWorksTests`, `ImplementPoseAsDrawnTests`. **When its GPS is followed** (`ImplementGpsService.SectionsTrusted`): a pose of the two fixes of
 the same instant, both receivers RTK fixed, the tractor's fix taken by the fix checks (not kept for its corrections' age
 alone) and not held off its receiver (`RtkHoldM`); moving or not, in work or not; within 15° of the model
 (`ImplementSectionPlacement.MaxDiffDeg`: further is a wrong measure or a tight turn, not a slope). The mean of the fixes

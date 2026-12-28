@@ -67,6 +67,26 @@ public class ImplementSectionPlacementTests
         });
     }
 
+    // The map draws the implement at the turned place, and its GPS tells where it is against the model's.
+    [TestCase(-0.10, 0.02, 1.7)]
+    [TestCase(0.08, -0.01, -2.4)]
+    [TestCase(1.17, -1.1, 6.0)]
+    public void A_place_told_against_the_model_is_the_same_place_told_against_the_turned_one(double across, double along, double diffDeg)
+    {
+        double h = 0.8, d = diffDeg * Math.PI / 180, back = 2.55;
+        (double E, double N) At(double e, double n, double heading, double right, double ahead) =>
+            (e + Math.Cos(heading) * right + Math.Sin(heading) * ahead, n - Math.Sin(heading) * right + Math.Cos(heading) * ahead);
+        var pin = At(100, 200, h, 0, back);
+        var place = At(100, 200, h, across, along);
+        var (e, n, turned) = ImplementSectionPlacement.TurnAboutPin(pin.E, pin.N, 100, 200, h, d);
+
+        var (a, l) = ImplementSectionPlacement.AgainstTurned(across, along, back, d);
+
+        var again = At(e, n, turned, a, l);
+        Assert.That(again.E, Is.EqualTo(place.E).Within(1e-9));
+        Assert.That(again.N, Is.EqualTo(place.N).Within(1e-9));
+    }
+
     [TestCase(10_000L, 9_000L, 1_000L, TestName = "A_second_later_is_a_second")]
     [TestCase(9_000L, 10_000L, -1_000L, TestName = "A_second_earlier_is_minus_a_second")]
     [TestCase(500L, 86_399_500L, 1_000L, TestName = "Across_the_days_end_is_the_second_between")]

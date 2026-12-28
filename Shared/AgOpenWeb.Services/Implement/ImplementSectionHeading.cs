@@ -15,8 +15,9 @@ namespace AgOpenWeb.Services.Implement;
 /// <see cref="ImplementGpsService"/> last set it (fork only; Network IO › Implement GPS › <i>Sections and painting where
 /// it really is</i>, off by default): the heading its own GPS measures against the model's
 /// (<see cref="ImplementSectionFollower"/>). <c>ControlTick</c> turns the model's working centre and heading by it before
-/// the sections are switched and the coverage is painted; nothing else reads it, so the guidance, the U-turns, the
-/// guards and the map's implement stay the model's.
+/// the sections are switched and the coverage is painted, and the map draws the implement there
+/// (<see cref="PlacedRad"/>, <c>RenderPose</c>); nothing else reads it, so the guidance, the U-turns and the guards stay
+/// the model's.
 ///
 /// <para><b>Thread.</b> Written on the host loop (<see cref="ImplementGpsService"/>, once per tractor fix and when the
 /// implement is forgotten), read on the control loop's tick at 100 Hz. One object replaced whole (volatile): a read

@@ -77,6 +77,9 @@ public class VehicleState : ObservableObject
     public double RenderHitchEasting { get; set; }
     public double RenderHitchNorthing { get; set; }
     public bool RenderToolReady { get; set; }
+    // How far that tool is turned about the pin from the model's (radians, + clockwise; 0 the model's): a trailed
+    // implement is drawn where the control tick places its sections (ImplementSectionHeading.PlacedRad). Fork only.
+    public double RenderToolTurnRad { get; set; }
 
     // Render VEHICLE pose — dead-reckoned to "now" by RenderPose.OnRenderPullTick (same source as the
     // native map). The raw Easting/Northing/Heading lag (GPS-anchored), so sending those in
