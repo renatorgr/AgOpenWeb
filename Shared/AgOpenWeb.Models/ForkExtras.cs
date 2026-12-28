@@ -105,14 +105,15 @@ public enum ForkExtra : uint
     /// <summary>
     /// The fork's map drawings: the implement's picture (<c>ToolConfig.Picture</c>) and its colour, the painted area's
     /// texture (<c>ToolConfig.PaintedArea</c>), the vehicle's colour (<c>VehicleConfig.Color</c>), dual wheels
-    /// (<c>VehicleConfig.DualWheels</c>), rolling wheels (<c>DisplayConfig.RollingWheels</c>), the tractor's tail and
-    /// brake lights on its mudguards, the 3-point links drawn to an implement's pins, and the green path of a U-turn and
-    /// of a way onto a pass drawn where a front or a trailed implement goes. Off, as official draws the map: the section
-    /// bars, the plain coverage colour, the vehicle pictures as they are and those paths as planned, for the tractor. The
-    /// page's doors, and one on the host for the paths (<c>SceneProjector.WhereTheToolGoes</c>: drawing only, nothing
-    /// steered or checked changes); the settings are hidden and kept. With the pictures go a reversible plough's and a
-    /// centre-pivot mower conditioner's sections on the side where they work (<c>ImplementWorkSide.Shift</c>): off,
-    /// where the tool settings put them, as official.
+    /// (<c>VehicleConfig.DualWheels</c>), the wheels rolling and an implement's parts turning
+    /// (<c>DisplayConfig.RollingWheels</c>), the tractor's tail and brake lights on its mudguards, the 3-point links
+    /// drawn to an implement's pins, and the green path of a U-turn and of a way onto a pass drawn where a front or a
+    /// trailed implement goes. Off, as official draws the map: the section bars, the plain coverage colour, the vehicle
+    /// pictures as they are and those paths as planned, for the tractor. The page's doors, and one on the host for the
+    /// paths (<c>SceneProjector.WhereTheToolGoes</c>: drawing only, nothing steered or checked changes); the settings
+    /// are hidden and kept. With the pictures go a reversible plough's and a centre-pivot mower conditioner's sections
+    /// on the side where they work (<c>ImplementWorkSide.Shift</c>): off, where the tool settings put them, as
+    /// official.
     /// </summary>
     MapDrawings = 262144,
     /// <summary>

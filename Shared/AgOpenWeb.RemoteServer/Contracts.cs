@@ -737,7 +737,7 @@ public record DisplayConfigDto(
     int UiScale,
     // The field's aerial imagery shown on the map (#500).
     bool ImageryVisible,
-    // Rolling wheels on the map (fork only): the tyres' tread turns as the wheels roll.
+    // "Moving Parts" on the screen (fork only): the wheels roll, and an implement's parts turn while it works.
     bool RollingWheels = true,
     // How solid the field data card's background is, percent (fork only). On the wire it is the Config frame's
     // tail, not this part: a page from before it reads this part to RollingWheels.

@@ -92,7 +92,7 @@ const VS_GROUPS = [
     ['autoSteerSound', 'AutoSteer sound'], ['uTurnSound', 'U-turn sound'], ['hydraulicSound', 'Hydraulic sound'],
     ['sectionsSound', 'Sections sound'], ['keyboardEnabled', 'On-screen keyboard'], ['startFullscreen', 'Start fullscreen'],
     ['elevationLogEnabled', 'Elevation log'], ['resolutionMultiplier', 'Resolution multiplier'], ['isDayMode', 'Day mode'],
-    ['uiScale', 'UI size', '%'], ['imageryVisible', 'Satellite imagery'], ['rollingWheels', 'Rolling wheels'],
+    ['uiScale', 'UI size', '%'], ['imageryVisible', 'Satellite imagery'], ['rollingWheels', 'Moving Parts'],
     ['fieldCardOpacity', 'Field Card Background', '%'],
   ]],
   ['autosteer', 'AutoSteer', [

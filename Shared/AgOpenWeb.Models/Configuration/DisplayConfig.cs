@@ -126,7 +126,8 @@ public class DisplayConfig : SettingsObject
         set => SetProperty(ref _imageryVisible, value);
     }
 
-    // Rolling wheels on the map (fork only): the tyres' tread turns with the distance each wheel rolls.
+    // "Moving Parts" on the screen (fork only): the tyres' tread turns with the distance each wheel rolls, and an
+    // implement's parts turn while it works. The name kept here is the first one, as saved settings have it.
     private bool _rollingWheels = true;
     public bool RollingWheels
     {

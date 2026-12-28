@@ -97,7 +97,7 @@ body.fx-off-steerTests [data-fx="steerTests"] { display: none !important; }
 /* Each implement's own steer angle in work, switched off: its setting under Tool > Switches and Smart WAS's card. */
 body.fx-off-steerTrim [data-fx="steerTrim"] { display: none !important; }
 
-/* The map drawings, switched off: the picture, colour, painted area, machine brand, wheels and rolling wheels settings. */
+/* The map drawings, switched off: the picture, colour, painted area, machine brand, wheels and moving parts settings. */
 body.fx-off-mapDrawings [data-fx="mapDrawings"] { display: none !important; }
 
 /* The XTE display filter (js/xte-filter.js), switched off (as by definition): its button in Screen & Alerts and its

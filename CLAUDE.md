@@ -1772,7 +1772,8 @@ the roof's; where the cab sits on the mudguards it is a little bigger than the r
 margin guessed until his measure); width or length 0 is the picture's own. A tractor only; AgOpenGPS, an older profile
 and a new one have none. Drawing only. Tests: `VehicleWheelsProfileTests`.
 
-**Rolling wheels on the map** (Screen & Alerts › *Rolling Wheels*, `DisplayConfig.RollingWheels`, `display.rollingWheels`,
+**Rolling wheels on the map** (Screen & Alerts › *Moving Parts*, *Peças em movimento* in Portuguese; *Rolling Wheels* until
+28 Dec 2026, when it had come to stop an implement's turning parts too (below); `DisplayConfig.RollingWheels`, `display.rollingWheels`,
 in AppSettings, on by default; the Display part of the Config frame ends with it; fork only): the tyres' tread moves as
 the wheels roll (`js/map-draw.js`). With Fork Extras › *Map drawings* on, each tyre is drawn under its picture as a
 cylinder seen from above (`rollingTyreSk`: one `drawVertices` mesh of 12 bands, the tread repeating along it, bunched and
@@ -1810,7 +1811,7 @@ for links (the balls less than 0.35 m behind the axle) the tractor keeps its own
 handrail the whole width, its beacon at the centre and a GPS antenna on a plate at each top corner (*A GPS on a trailed
 implement*, above); the pictures are made by a generator kept with the tester's files, not in the repository.
 **The seed drill's own wheels** are 1.06 m from its middle (`DRILL_WHEEL`), inside its sides, not flush with them (the
-tester, 1 Dec 2026). They are drawn again over the picture as the tractor's tyres are (still with *Rolling Wheels* off)
+tester, 1 Dec 2026). They are drawn again over the picture as the tractor's tyres are (still with *Moving Parts* off)
 (`rollingTyreSk`, `implWheelRoll`: the distance the wheel's place on the ground moved along the drill's heading, from
 the frame before only, a jump of 5 m or 0.5 rad not rolled, as the tractor's; `rollFrame` counts every frame in
 `skFrame`, the map drawn or not, so the way driven under the card drawer is not rolled in one step), and
@@ -1831,7 +1832,7 @@ before the picture is drawn. What a shaft drives turns by the clock, slowly (`im
 real speed it would be a blur or seem to stand), run up and down over half a second (`IMPL_SPIN_EASE`); what rolls on the
 ground, the finger wheels and the reel go with the way driven, a quarter of it (`implRoll`, `IMPL_ROLL_SHARE`: with all of
 it a roller's bars, 15 cm apart, pass too fast to follow). Only while it works (`implSectionOn`, over
-`IMPL_WORK_SPEED`, 0.1 m/s): lifted or standing they are still, and always with *Rolling Wheels* or Fork Extras › *Map
+`IMPL_WORK_SPEED`, 0.1 m/s): lifted or standing they are still, and always with *Moving Parts* or Fork Extras › *Map
 drawings* off. Neighbours turn against each other (the tedder's arms mesh). A gap of a second or a jump of 5 m turns nothing.
 Many short lines are drawn as pairs of points (`hdrStroke`): in one path, Skia's GPU drawing left dots of them on the map's
 plane (a 9 m rake's tines, turning or not). Drawing only. Tests: `ImplementPartsTurnTests` (RemoteServer).

@@ -19,7 +19,7 @@ namespace AgOpenWeb.RemoteServer.Tests;
 public class ImplementPartsTurnTests
 {
     // Twenty frames of work at 2 m/s, then the same picture 0.2 s later: which ones changed. Lifted, standing with a section
-    // on and with Rolling Wheels off, none does (once the rotors have run out). The seed drill (1) is left out: its wheels
+    // on and with Moving Parts off, none does (once the rotors have run out). The seed drill (1) is left out: its wheels
     // turn when it is lifted, as before (MapTyresPageTests).
     [Test]
     public void The_pictures_with_parts_that_turn_move_only_while_they_work()
