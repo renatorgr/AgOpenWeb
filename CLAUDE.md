@@ -1582,7 +1582,9 @@ twice the U-turn radius, rounded up to whole passes; the sides one pass; the dri
 the host's confirmation dialog, after the field's other notices (`MainViewModel.FieldFullyLoaded`); a headland of lines
 drawn per edge is kept with a toast. All of it is `PerImplementService` (`Services/Headland`, registered in
 `BackendServices`, joined and started by `WebBackend.StartServices`, stopped by `StopServices`; host loop, its class
-comment states the thread): the view model only reads the files again. `PerImplement.json` moves with the field (Offset
+comment states the thread): the view model only reads the files again. The
+field's files are read once its queued writes are done (`IFieldService.FlushWrites`, 2 s at most: official #1248 writes the
+chosen line off the host loop, and the line before it was kept). `PerImplement.json` moves with the field (Offset
 Fix › *Move the field instead*) and is copied with its headland. A tool profile renamed or saved under another name is
 another implement. After Sourcery's review of fork #480 and #481 (6 Dec 2026): a switch that fails part way (a file the
 disk refuses) puts back what the field's files held, the last write first (`PutInField`'s undo list), so the file's
