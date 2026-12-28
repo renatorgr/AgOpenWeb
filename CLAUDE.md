@@ -390,7 +390,8 @@ control loop's delivered rate (f32, f32, f32, u8: official #1074's fields, the d
 after `DataQuality`), then the installer lock (u8, u32, f32, f32: *The installer lock*, below), then the
 way to the base (f32, u8 virtual, u8 by radio: *RTCM forwarding*, below), then the painted area's change by hand that can be
 taken back (u8, f32: *The painted area fixed by hand*, below), then the simulator steered by the real wheels (u8, below), then the battery of the device AgOpenWeb runs on (u8, u8:
-*The battery on the status bar*, below). **The Config frame has a tail too**
+*The battery on the status bar*, below), then the steer module's firmware (u8, its name: *The (i) beside a setting of the
+fork's own firmware*, below). **The Config frame has a tail too**
 (5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
@@ -2763,6 +2764,37 @@ is fetched from its release, checked by SHA-256, and is not in the repo; `Isobus
 its letters' pixels on or off came out beaded), and the AutoSteer page's gauge tab with them; that page's three 72 × 48 tab
 pictures are cropped to their 38 px square (`.as-tabrow .cfg-tab img`, `css/panels.css`), and the Steer Wizard button's
 is 30 px: fitted whole their drawings were some 20 px tall beside the 38 px bar icons. The bar icons still dark on the night theme's buttons (dark greens, reds and blues, Contour off's greys: Section Master, the U-turn button, ISOBUS SC, Headland sections, B++ / B--, ...) are brighter at night only (`filter: brightness(1.45) saturate(1.15)` in `css/base.css`; no halo, which blurs their edges), as are the Track menu's and quick buttons' pictures, Auto Track, AutoSteer on and the nudge arrows; the skip button's grey lines take `brightness(1.8)` (their white halo of the same day is gone); the grey AutoSteer wheel is left as drawn, as grey says it can't be used. Official since #1123, #1124, #1125, #1138 and #1191 but for the fork's own icons, kept at a sync: `ABDrawStraight.png` (`Tools/hires-bar-icons.py`) and the two quick buttons' pictures, brighter at night by `css/fork-extras.css`. Drawing only. Tests: `IconSharpnessTests`, `VehicleDecalTests`, `AutoSteerConfigIconTests`.
+
+## The (i) beside a setting of the fork's own firmware
+Some settings do nothing with a board firmware other than the fork's own (AiO_WEB in renatorgr/Boards), and nothing on the
+page said so (an installer, 28 Dec 2026: "people could be using it but not getting it to work"). Each has a round blue (i)
+beside its name (fork only): *Minimum To Move Right* and *Left* and *Slow the Faster Side* (AutoSteer › Gain, and the steer
+wizard's *Tune the Wheel Response*), and *Implement GPS* (Network IO). A tap opens a line under the name that says which
+firmware it needs and what to set with any other; another tap closes it (a `title` never shows on a tablet). The texts are
+`OWN_FIRMWARE` in `js/own-firmware.js`; the button is `data-ownfw="<key>"` (`ownFwButton` in a panel a script builds,
+`wzNum`'s last argument in the wizard), its look in `css/fork-extras.css`. Checked in the official firmware (Boards c8a3da7,
+`Autosteer.ino`): of PGN 251 it reads bytes 5, 6 and 8 only, so the balance (10) and the other side's extra (11) are not
+used, and PGN 252's Minimum To Move is the lower of the two sides. **A new setting that needs our firmware gets its (i).**
+One that works without it gets none (the sprayer's tank is worked out from the ground sprayed when no module answers; the
+Wheel button reads any firmware's PGN 253). No Fork Extras switch: it only tells. Official develop has none of these
+settings. Tests: `OwnFirmwareInfoTests` (RemoteServer).
+**Locked while the board connected can't use them** (Renato, 28 Dec 2026): the hello and the scan reply carry no firmware
+version, so `SteerFirmwareService` (`Services/Network`, registered in `BackendServices`, started and stopped by `WebBackend`;
+its class comment states its thread) asks the steer module's own web page once it is heard (`GET /api/status` on port 80,
+then `/api/teensy`, an add-on's copy of it; three tries, 5 s apart, each on a task of its own; asked again every 60 s, and
+forgotten 10 s after the module goes silent; a loopback address is never asked) and `SteerFirmware.Read` (`Models`, pure)
+says whether it takes the left / right settings: **by the code `steerSides` in a list `aow` of that answer, whatever the
+firmware** (Renato, the same day: a firmware that takes them later must have a way to say so; the (i)'s line then ends with
+`(steerSides)`), and with no such list the AiO_WEB by its name and a build date of 30 Nov 2026 or later.
+The table for firmware makers is in `Docs/WEB_CLIENT.md`, *Settings the board's firmware must know*; a new setting of this
+kind gets a code of its own there. No answer, or one with neither, is another
+firmware; no module, or not known yet, locks nothing. The Status frame's tail ends with it (u8 `SteerFirmwareSides`, the
+name). The page (`applyOwnFirmware` in `js/own-firmware.js`) then puts `fw-nosides` on the body: *Minimum To Move Right* and
+*Left* and *Slow the Faster Side* are grey and `inert` (`needfw`, `needfw-ctl`), their (i) stays and says why, and one
+*Minimum To Move* that every firmware reads shows above them (`fw-one`, `autosteer.minPwm`). A lock on the page only: the
+host takes the settings from anyone, keeps them and sends them as before. *Implement GPS* is never locked: it is another
+board's, and its card says whether that one is heard. Tests: `SteerFirmwareTests` (Models), `SteerFirmwareServiceTests`,
+`OwnFirmwareInfoTests`.
 
 ## The battery on the status bar
 The battery of the device AgOpenWeb runs on, at the bar's far right beside the full screen button (`#sb-batt`,

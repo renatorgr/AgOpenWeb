@@ -24,10 +24,13 @@ namespace AgOpenWeb.RemoteServer.Tests;
 [TestFixture]
 public class BatterySignTests
 {
-    /// <summary>The Status frame's tail bytes this adds, last of all.</summary>
+    /// <summary>The Status frame's tail bytes this adds.</summary>
     public const int TailBytes = 1 + 1;
 
-    private static byte[] Frame(BatteryStatus? battery)
+    /// <summary>The tail's bytes after them.</summary>
+    public const int After = OwnFirmwareInfoTests.TailBytes;
+
+    internal static byte[] Frame(BatteryStatus? battery, SteerFirmware? steerFirmware = null)
     {
         var settings = Substitute.For<ISettingsService>();
         settings.Settings.Returns(new AppSettings { FieldsDirectory = "" });
@@ -41,6 +44,7 @@ public class BatterySignTests
             Substitute.For<INtripProfileService>(), Substitute.For<IFieldService>(), settings,
             Substitute.For<IVehicleProfileService>(), persist);
         if (battery is { } b) projector.BatteryProvider = () => b;
+        if (steerFirmware != null) projector.SteerFirmwareProvider = () => steerFirmware;
         return WireCodec.EncodeStatus(projector.BuildStatus());
     }
 
@@ -52,14 +56,14 @@ public class BatterySignTests
         byte[] none = Frame(null), charging = Frame(On(0.655, true)), off = Frame(On(0.07, false));
         Assert.Multiple(() =>
         {
-            Assert.That(charging[..^TailBytes], Is.EqualTo(none[..^TailBytes]), "every byte before it as before");
+            Assert.That(charging[..^(TailBytes + After)], Is.EqualTo(none[..^(TailBytes + After)]), "every byte before it as before");
             Assert.That(RunTransport(none), Is.EqualTo("null"), "a host that reads none");
             Assert.That(RunTransport(Frame(BatteryStatus.Unavailable)), Is.EqualTo("null"), "a desktop with no battery");
             Assert.That(RunTransport(Frame(On(double.NaN, true))), Is.EqualTo("null"), "a charge that is no number");
             Assert.That(RunTransport(charging), Is.EqualTo("""{"percent":66,"onCharger":true}"""));
             Assert.That(RunTransport(off), Is.EqualTo("""{"percent":7,"onCharger":false}"""));
             Assert.That(RunTransport(Frame(On(1.02, true))), Is.EqualTo("""{"percent":100,"onCharger":true}"""), "never over 100");
-            Assert.That(RunTransport(off[..^TailBytes]), Is.EqualTo("null"), "a host from before it");
+            Assert.That(RunTransport(off[..^(TailBytes + After)]), Is.EqualTo("null"), "a host from before it");
         });
     }
 
@@ -96,7 +100,7 @@ public class BatterySignTests
         });
     }
 
-    private static string RunTransport(byte[] frame)
+    internal static string RunTransport(byte[] frame, string part = "battery")
     {
         string hello = Convert.ToBase64String(WireCodec.EncodeHello("c1", SwitchedFeature.WebCards));
         return Node("""
@@ -117,7 +121,7 @@ public class BatterySignTests
             """ + File.ReadAllText(Path.Combine(WwwRoot(), "transport.js")) + $$"""
 
             const deliver = (s, b64) => { const b = Buffer.from(b64, 'base64'); s.onmessage({ data: b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }); };
-            window.RemoteTransport.create({ onStatusBar: s => process.stdout.write(JSON.stringify(s.battery)) }).start();
+            window.RemoteTransport.create({ onStatusBar: s => process.stdout.write(JSON.stringify(s.{{part}})) }).start();
             sockets[0].readyState = 1; sockets[0].onopen();
             deliver(sockets[0], '{{hello}}');
             deliver(sockets[0], '{{Convert.ToBase64String(frame)}}');

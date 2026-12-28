@@ -164,6 +164,7 @@ public sealed class WebBackend
         }
         if (sp.GetService<Services.Simulation.RealWheelsService>() is { } realWheels)
             realWheels.Notice += vm.ReportFailure; // the simulator steered by the real wheels, ended by itself (fork only)
+        sp.GetService<Services.Network.SteerFirmwareService>()?.Start(); // which firmware the steer module has (fork only)
         if (sp.GetService<Services.Headland.PerImplementService>() is { } perImplement)
         {   // each implement's own headland, skip and line in a field (fork only): told as a toast, asked in the view
             // model's dialog, read again by the view model when another implement's are put in the field's files, a
@@ -264,6 +265,7 @@ public sealed class WebBackend
             sprayTank.Stop();
             sprayTank.Notice -= vm.ReportFailure;
         }
+        sp.GetService<Services.Network.SteerFirmwareService>()?.Stop(); // asks the steer module no more (fork only)
         if (sp.GetService<Services.Simulation.RealWheelsService>() is { } realWheels)
         {   // the simulator's own wheels again (fork only)
             realWheels.Stop();
