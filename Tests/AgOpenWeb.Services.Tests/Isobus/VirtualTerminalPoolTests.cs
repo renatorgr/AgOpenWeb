@@ -13,9 +13,9 @@ namespace AgOpenWeb.Services.Tests.Isobus;
 
 /// <summary>
 /// The VT cards' terminal, with the SharpIsoTerm package the app is built with, takes an implement's screens: a set with
-/// a graphics context in it (object type 36, as three Deutz tractors send, whose upload stopped at 99 % until SharpIsoTerm
-/// 0.1.5) is taken, and of one it refuses the app's log, and so a bug report, says which object it was and why. The
-/// implement is the library's own pretend one, on its second channel: every frame of either goes to the other.
+/// a graphics context in it (object type 36) is taken, where SharpIsoTerm before 0.1.5 refused all of them once they were
+/// sent, and of a set it refuses the app's log, and so a bug report, says which object it was and why. The implement is
+/// the library's own pretend one, on its second channel: every frame of either goes to the other.
 /// </summary>
 [TestFixture, NonParallelizable] // the library allows one stack per process
 public class VirtualTerminalPoolTests
