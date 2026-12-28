@@ -60,6 +60,10 @@ public static class ServiceCollectionExtensions
         // no battery so the strip icon hides itself.
         services.AddSingleton<IBatteryService, AgOpenWeb.Desktop.Services.DesktopBatteryService>();
 
+        // The light sensor and the screen's brightness (fork only; Screen & Alerts › Screen Brightness): Windows' light
+        // sensor and WMI's brightness; nothing on macOS and Linux.
+        services.AddSingleton<IScreenLight, AgOpenWeb.Desktop.Services.DesktopScreenLight>();
+
         return services;
     }
 

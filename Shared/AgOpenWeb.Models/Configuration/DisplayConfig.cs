@@ -148,6 +148,47 @@ public class DisplayConfig : SettingsObject
     /// <summary>The least <see cref="FieldCardOpacity"/>: below it the card's edge is lost on the map.</summary>
     public const int FieldCardOpacityMin = 10;
 
+    // Screen brightness (fork only; ScreenBrightnessService): who sets it, and the brightness of each way, percent.
+    // Saved in appsettings.json: the screen is this computer's, not the vehicle's.
+    private ScreenBrightnessMode _screenBrightnessMode = ScreenBrightnessMode.System;
+    /// <summary>Who sets the screen's brightness: the system (by definition), one level set here, or the light.</summary>
+    public ScreenBrightnessMode ScreenBrightnessMode
+    {
+        get => _screenBrightnessMode;
+        set => Set(ref _screenBrightnessMode, value);
+    }
+
+    private int _screenBrightness = DefaultScreenBrightness;
+    /// <summary>The brightness with <see cref="ScreenBrightnessMode.Fixed"/>, percent.</summary>
+    public int ScreenBrightness
+    {
+        get => _screenBrightness;
+        set => Set(ref _screenBrightness, value);
+    }
+
+    private int _screenBrightnessLow = DefaultScreenBrightnessLow;
+    /// <summary>The brightness in the dark with <see cref="ScreenBrightnessMode.FollowsLight"/>, percent.</summary>
+    public int ScreenBrightnessLow
+    {
+        get => _screenBrightnessLow;
+        set => Set(ref _screenBrightnessLow, value);
+    }
+
+    private int _screenBrightnessHigh = DefaultScreenBrightnessHigh;
+    /// <summary>The brightness in daylight with <see cref="ScreenBrightnessMode.FollowsLight"/>, percent.</summary>
+    public int ScreenBrightnessHigh
+    {
+        get => _screenBrightnessHigh;
+        set => Set(ref _screenBrightnessHigh, value);
+    }
+
+    /// <summary>The least brightness any of them may be, percent: AgOpenGPS's least (its − button stops there), as a
+    /// screen at 0 can be black on some tablets.</summary>
+    public const int ScreenBrightnessMin = 10;
+    public const int DefaultScreenBrightness = 80;
+    public const int DefaultScreenBrightnessLow = 20;
+    public const int DefaultScreenBrightnessHigh = 100;
+
     private bool _startFullscreen;
     public bool StartFullscreen
     {

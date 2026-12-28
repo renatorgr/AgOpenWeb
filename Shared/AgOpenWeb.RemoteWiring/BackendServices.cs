@@ -20,6 +20,7 @@ using AgOpenWeb.Services.Tram;
 using AgOpenWeb.Services.YouTurn;
 using AgOpenWeb.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace AgOpenWeb.RemoteWiring;
 
@@ -177,6 +178,11 @@ public static class BackendServices
 
         // Which firmware the steer module has, asked of its own web page (fork only)
         services.AddSingleton<AgOpenWeb.Services.Network.SteerFirmwareService>();
+
+        // The screen's brightness (fork only): by the light sensor or a level set here, on the device the head brings (the
+        // desktop head's on Windows registers its own after this, which is the one taken); none elsewhere.
+        services.TryAddSingleton<IScreenLight, AgOpenWeb.Services.Display.NullScreenLight>();
+        services.AddSingleton<AgOpenWeb.Services.Display.ScreenBrightnessService>();
 
         // A job's plant-protection treatment record (fork only): kept in its job.json, a season's table in the data folder
         services.AddSingleton<AgOpenWeb.Services.Fields.TreatmentRecordService>();

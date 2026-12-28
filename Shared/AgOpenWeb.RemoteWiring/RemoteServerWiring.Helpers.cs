@@ -476,6 +476,12 @@ public static partial class RemoteServerWiring
             case "display.imageryVisible": disp.ImageryVisible = B(); cfg.SaveAppSettings(); return;
             case "display.rollingWheels": disp.RollingWheels = B(); cfg.SaveAppSettings(); return;
             case "display.fieldCardOpacity": if (I(out var fco)) { disp.FieldCardOpacity = fco; cfg.SaveAppSettings(); } return;
+            // The screen's brightness (fork only; ScreenBrightnessService acts on them): who sets it, and the brightness of
+            // each way, percent.
+            case "display.brightnessMode": if (I(out var sbm)) { disp.ScreenBrightnessMode = (AgOpenWeb.Models.Configuration.ScreenBrightnessMode)sbm; cfg.SaveAppSettings(); } return;
+            case "display.brightness": if (I(out var sbf)) { disp.ScreenBrightness = sbf; cfg.SaveAppSettings(); } return;
+            case "display.brightnessLow": if (I(out var sbl)) { disp.ScreenBrightnessLow = sbl; cfg.SaveAppSettings(); } return;
+            case "display.brightnessHigh": if (I(out var sbh)) { disp.ScreenBrightnessHigh = sbh; cfg.SaveAppSettings(); } return;
             case "display.elevationLogEnabled": disp.ElevationLogEnabled = B(); cfg.SaveAppSettings(); return;
             // --- AutoSteer config (Phase 9). Live effect on ConfigStore.AutoSteer (the
             // SoT the VM binds to); MarkChanged re-fingerprints so the Config frame

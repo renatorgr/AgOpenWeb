@@ -91,6 +91,9 @@ public sealed partial class SceneProjector : System.IDisposable
 
     /// <summary>The steer module's firmware (fork only): null in a host with none, which reads as not known.</summary>
     public System.Func<AgOpenWeb.Models.SteerFirmware>? SteerFirmwareProvider { get; set; }
+    /// <summary>The light sensor and the screen's brightness of the device AgOpenWeb runs on (fork only,
+    /// <c>ScreenBrightnessService.View</c>): the Status frame's tail, last; none with no provider.</summary>
+    public System.Func<AgOpenWeb.Models.Display.ScreenBrightnessView>? ScreenBrightnessProvider { get; set; }
     /// <summary>The painted area fixed by hand (fork only): the change that can be taken back, in every Status frame.
     /// None writes nothing to take back.</summary>
     public System.Func<CoverageHandEditDto?>? HandEditProvider { get; set; }
@@ -682,7 +685,8 @@ public sealed partial class SceneProjector : System.IDisposable
             HandEditProvider?.Invoke(),
             _state.Simulator.WheelsAreReal,
             BatteryProvider?.Invoke() ?? default,
-            SteerFirmwareProvider?.Invoke());
+            SteerFirmwareProvider?.Invoke(),
+            ScreenBrightnessProvider?.Invoke());
     }
 
     // What Smart WAS learned of the implement's angle in work, and what is added now (fork only).
@@ -1135,7 +1139,8 @@ public sealed partial class SceneProjector : System.IDisposable
             d.UTurnButtonVisible, d.LateralButtonVisible,
             d.AutoSteerSound, d.UTurnSound, d.HydraulicSound, d.SectionsSound,
             d.KeyboardEnabled, d.StartFullscreen, d.ElevationLogEnabled, rm,
-            _persist.State.IsDayMode, d.UiScale, d.ImageryVisible, d.RollingWheels, d.FieldCardOpacity);
+            _persist.State.IsDayMode, d.UiScale, d.ImageryVisible, d.RollingWheels, d.FieldCardOpacity,
+            (int)d.ScreenBrightnessMode, d.ScreenBrightness, d.ScreenBrightnessLow, d.ScreenBrightnessHigh);
     }
 
     // Profiles read-frame (Phase 9) — the Vehicle & Tool picker hub: available
@@ -1236,6 +1241,10 @@ public sealed partial class SceneProjector : System.IDisposable
         h = h * 31 + dp.ExtraGuidelinesCount * 7 + dp.DisplayResolutionMultiplier.GetHashCode();
         h = h * 31 + dp.UiScale;
         h = h * 31 + dp.FieldCardOpacity; // fork only
+        h = h * 31 + (int)dp.ScreenBrightnessMode; // the screen's brightness (fork only)
+        h = h * 31 + dp.ScreenBrightness;
+        h = h * 31 + dp.ScreenBrightnessLow;
+        h = h * 31 + dp.ScreenBrightnessHigh;
         // Day/Night theme lives in PersistentAppState (not ConfigStore.Display), so fold it
         // in here too — otherwise toggling the theme wouldn't re-send the config frame.
         h = h * 31 + (_persist.State.IsDayMode ? 1 : 0);

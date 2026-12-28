@@ -92,17 +92,22 @@ public class OwnFirmwareInfoTests
     /// <summary>The Status frame's tail bytes this adds, last of all, with no module heard.</summary>
     public const int TailBytes = 1 + 4;
 
+    /// <summary>The tail's bytes after them.</summary>
+    public const int After = ScreenBrightnessFrameTests.StatusTail;
+
     [Test]
     public void The_boards_firmware_ends_the_Status_frame_and_the_page_reads_it_only_when_it_is_there()
     {
         byte[] none = BatterySignTests.Frame(null), old = BatterySignTests.Frame(null, new(SteerFirmwareSides.TooOld, "v4.5_AiO_WEB 4.5, 3 Nov 2026"));
         Assert.Multiple(() =>
         {
-            Assert.That(none[^TailBytes..], Is.All.EqualTo(0));
-            Assert.That(old[..(none.Length - TailBytes)], Is.EqualTo(none[..^TailBytes]), "every byte before it as before");
+            Assert.That(none[^(TailBytes + After)..^After], Is.All.EqualTo(0));
+            Assert.That(old[..(none.Length - TailBytes - After)], Is.EqualTo(none[..^(TailBytes + After)]), "every byte before it as before");
+            Assert.That(old[^After..], Is.EqualTo(none[^After..]), "and after it");
             Assert.That(ReadByThePage(none), Is.EqualTo("""{"sides":0,"name":""}"""));
             Assert.That(ReadByThePage(old), Is.EqualTo("""{"sides":2,"name":"v4.5_AiO_WEB 4.5, 3 Nov 2026"}"""));
-            Assert.That(ReadByThePage(none[..^TailBytes]), Is.EqualTo("""{"sides":0,"name":""}"""), "a host from before it");
+            Assert.That(ReadByThePage(old[..^After]), Is.EqualTo("""{"sides":2,"name":"v4.5_AiO_WEB 4.5, 3 Nov 2026"}"""), "a host from before what follows");
+            Assert.That(ReadByThePage(none[..^(TailBytes + After)]), Is.EqualTo("""{"sides":0,"name":""}"""), "a host from before it");
         });
     }
 

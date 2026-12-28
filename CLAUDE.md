@@ -2856,6 +2856,45 @@ gives a pretend battery of 65 % on the charger, to look at it on a computer with
 the heads the same way as before this and shows it nowhere. Tests: `BatterySignTests` (RemoteServer: the frame,
 `transport.js`, the sign in node), `ChargerReadingTests`.
 
+## Screen brightness
+Screen & Alerts › *Screen Brightness* (fork only; Renato, 28 Dec 2026: "O AOG tinha luminosidade adaptativa caso os
+aparelhos tivessem sensor? Se não tiver, cria um para o AOW"). AgOpenGPS has none: only + and − buttons that set the
+built-in screen's brightness through WMI (`CWindowsSettingsBrightnessController`, `FormGPS` puts the brightness from
+before back at its exit). Three ways (`DisplayConfig.ScreenBrightnessMode`, `ScreenBrightnessMode`, `display.brightnessMode`,
+in AppSettings: this computer's screen, not the vehicle's): **System**, by definition, AgOpenWeb changes nothing, as the
+official app; **Fixed**, one level (`ScreenBrightness`, `display.brightness`, 80 %); **Follows Light**, by the device's
+light sensor, from the level in the dark (`ScreenBrightnessLow`, `display.brightnessLow`, 20 %) to the one in daylight
+(`ScreenBrightnessHigh`, `display.brightnessHigh`, 100 %). The levels are 10 to 100 % (`ScreenBrightnessMin`: a screen at 0
+can't be read to put it back); the page has preset buttons, no number box (a tap on a box brings the tablet's keyboard).
+- **The rule** is `LightFollower` (`Models/Display`, pure): the light on a log scale, 5 lux (`DarkLux`) or less the level in
+  the dark, 5000 lux (`DaylightLux`) or more the one in daylight; smoothed on that scale, 2 s to rise (`RiseSeconds`: out of
+  a shed) and 15 s to fall (`FallSeconds`: a tree's shadow, a cloud), a step only when the level moves 4 % or more
+  (`StepPercent`; the ends always reached), the first reading taken whole, a gap over 60 s taken as 60 s, a reading that is
+  no number or under 0 none.
+- **`ScreenBrightnessService`** (`Services/Display`, registered in `BackendServices`, started and stopped by `WebBackend`;
+  its class comment states its thread): on the host loop, its own timer looks at 2 Hz; it keeps the brightness from
+  before its first change and puts it back when System is chosen again and when AgOpenWeb closes, as AgOpenGPS does; it
+  logs the device once (`[Brightness] This device: light sensor yes|none, brightness can be set|can't be set ..., the
+  system's own automatic brightness on|off|not known`), each way chosen, and the light and the level at most every 60 s.
+- **The device** is `IScreenLight` (`Services/Interfaces`): `NullScreenLight` on every head but the desktop on Windows,
+  whose `DesktopScreenLight` (Desktop/Services, a thread of its own) reads Windows' own light sensor
+  (`Windows.Devices.Sensors.LightSensor`, through `RoGetActivationFactory`, no WinRT projection) at 2 Hz and sets the
+  built-in screen through WMI (`WmiMonitorBrightness`, `WmiSetBrightness`, `System.Management`). Windows' own automatic
+  brightness (the power plan's adaptive brightness) is only read, never changed: on, the page says to switch it off in
+  Windows. The Panasonic FZ-G1 has an ambient light sensor and the CF-33 a brightness sensor; not tried on either yet. An
+  external monitor does not answer WMI: "can't be set". Android has a light sensor and a window brightness of its own: a
+  later step.
+- **The frames**: the Config frame's tail ends with the four settings (u8 each, after the quick buttons), the Status frame's
+  tail with what the device has and does now (`ScreenBrightnessView`, `StatusDto.ScreenBrightness`,
+  `SceneProjector.ScreenBrightnessProvider`: u8 bits 1 a sensor, 2 can be set, 4 the system's automatic brightness known, 8
+  it is on, 16 AgOpenWeb sets it now; f32 lux, NaN none; u8 percent, 255 not known); `transport.js` reads each only when the
+  frame has it. The page is `js/screen-brightness.js` (the buttons, and under them why nothing changes on this device and
+  the light and the level now).
+Official develop has the issue (#731, Sprint 1: Cab screen) and nothing else; Chris answered that a page can't set the
+brightness and a Windows-only control in the launcher is possible later. Tests: `LightFollowerTests` (Models),
+`ScreenBrightnessServiceTests`, `ConfigurationServiceMappingTests` (`ScreenBrightness_...`), `ScreenBrightnessFrameTests`
+(RemoteServer: the frames, `transport.js` and the page in node).
+
 ## The installer lock
 File / Application Menu › *Installer Lock* (fork only; Derek, an installer, 19 Dec 2026: "the amount of people that press
 the steer wizard after a well setup system and reset everything"; Renato chose a PIN, with the installer choosing what it

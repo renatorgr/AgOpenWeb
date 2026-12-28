@@ -436,8 +436,11 @@ public record StatusDto(
     // The battery of the device AgOpenWeb runs on (fork only, IBatteryService): the status bar's sign.
     AgOpenWeb.Models.BatteryStatus Battery = default,
     // The steer module's firmware (fork only, SteerFirmwareService): whether it takes the settings only the fork's own
-    // firmware reads, js/own-firmware.js. The tail's last.
-    AgOpenWeb.Models.SteerFirmware? SteerFirmware = null);
+    // firmware reads, js/own-firmware.js.
+    AgOpenWeb.Models.SteerFirmware? SteerFirmware = null,
+    // The light sensor and the screen's brightness of the device AgOpenWeb runs on (fork only, ScreenBrightnessService):
+    // Screen & Alerts › Screen Brightness. The tail's last.
+    AgOpenWeb.Models.Display.ScreenBrightnessView? ScreenBrightness = null);
 
 /// <summary>The installer lock (fork only; File › Installer Lock, <c>InstallerLockService</c>): the Status frame's tail,
 /// last.</summary>
@@ -742,7 +745,12 @@ public record DisplayConfigDto(
     bool RollingWheels = true,
     // How solid the field data card's background is, percent (fork only). On the wire it is the Config frame's
     // tail, not this part: a page from before it reads this part to RollingWheels.
-    int FieldCardOpacity = 100);
+    int FieldCardOpacity = 100,
+    // The screen's brightness (fork only, Screen & Alerts › Screen Brightness): who sets it (ScreenBrightnessMode) and
+    // the brightness of each way, percent. The Config frame's tail, last.
+    int ScreenBrightnessMode = 0, int ScreenBrightness = AgOpenWeb.Models.Configuration.DisplayConfig.DefaultScreenBrightness,
+    int ScreenBrightnessLow = AgOpenWeb.Models.Configuration.DisplayConfig.DefaultScreenBrightnessLow,
+    int ScreenBrightnessHigh = AgOpenWeb.Models.Configuration.DisplayConfig.DefaultScreenBrightnessHigh);
 
 /// <summary>Tool/Implement tab (ConfigStore.Tool + NumSections). Type: 0 front, 1 rear,
 /// 2 TBT, 3 trailing. Arrays fixed-size (16 widths/colours, 9 zone ranges).</summary>

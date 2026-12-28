@@ -668,6 +668,12 @@ public static class WireCodec
         w.Write(c.Tram.HighlightFirstPass);
         // The quick buttons on the bottom bar, picked on the Bar Buttons page (fork only): QuickButton bits (i32).
         w.Write((int)c.QuickButtons);
+        // The screen's brightness (fork only, Screen & Alerts › Screen Brightness): who sets it (u8, ScreenBrightnessMode),
+        // then the fixed brightness, the darkest and the brightest, percent (u8 each; DisplayConfigDto).
+        w.Write((byte)d.ScreenBrightnessMode);
+        w.Write((byte)Math.Clamp(d.ScreenBrightness, 0, 100));
+        w.Write((byte)Math.Clamp(d.ScreenBrightnessLow, 0, 100));
+        w.Write((byte)Math.Clamp(d.ScreenBrightnessHigh, 0, 100));
         return ms.ToArray();
     }
 
@@ -1356,8 +1362,21 @@ public static class WireCodec
         // and its name and build date (fork only; the tail's last).
         w.Write((byte)(s.SteerFirmware?.Sides ?? AgOpenWeb.Models.SteerFirmwareSides.Unknown));
         WriteStr(w, s.SteerFirmware?.Name);
+        // u8, f32, u8: the light sensor and the screen's brightness of the device AgOpenWeb runs on (fork only; the tail's
+        // last): bits (ScreenBrightnessBits), the light now in lux (NaN none) and the screen's brightness, percent (255 not
+        // known).
+        var sb = s.ScreenBrightness ?? AgOpenWeb.Models.Display.ScreenBrightnessView.None;
+        w.Write(ScreenBrightnessBits(sb));
+        w.Write((float)(double.IsFinite(sb.Lux) && sb.Lux >= 0 ? sb.Lux : double.NaN));
+        w.Write(sb.Percent is >= 0 and <= 100 ? (byte)sb.Percent : (byte)255);
         return ms.ToArray();
     }
+
+    /// <summary>The Status frame's screen brightness bits (fork only): 1 a light sensor, 2 the brightness can be set,
+    /// 4 the system's own automatic brightness known, 8 it is on, 16 AgOpenWeb sets the brightness now.</summary>
+    public static byte ScreenBrightnessBits(AgOpenWeb.Models.Display.ScreenBrightnessView v) => (byte)(
+        (v.HasSensor ? 1 : 0) | (v.CanSet ? 2 : 0) | (v.SystemAutomatic.HasValue ? 4 : 0)
+        | (v.SystemAutomatic == true ? 8 : 0) | (v.Active ? 16 : 0));
 
     // Crisp worked-area edge: the vector perimeter as polylines (field-local metres). Bounded
     // by perimeter length. [i32 polylineCount][ per polyline: i32 pointCount, f32 e, f32 n … ].

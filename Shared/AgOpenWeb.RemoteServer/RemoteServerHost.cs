@@ -455,6 +455,15 @@ public sealed class RemoteServerHost
     }
     private Func<AgOpenWeb.Models.SteerFirmware>? _steerFirmwareProvider;
 
+    /// <summary>The light sensor and the screen's brightness of the device AgOpenWeb runs on (fork only; the wiring sets
+    /// it): Screen &amp; Alerts › Screen Brightness.</summary>
+    public Func<AgOpenWeb.Models.Display.ScreenBrightnessView>? ScreenBrightnessProvider
+    {
+        get => _broadcaster?.Projector.ScreenBrightnessProvider;
+        set { _screenBrightnessProvider = value; if (_broadcaster is not null) _broadcaster.Projector.ScreenBrightnessProvider = value; }
+    }
+    private Func<AgOpenWeb.Models.Display.ScreenBrightnessView>? _screenBrightnessProvider;
+
     /// <summary>The painted area fixed by hand (fork only): the change that can be taken back, in every Status frame.</summary>
     public Func<CoverageHandEditDto?>? HandEditProvider
     {
@@ -607,6 +616,7 @@ public sealed class RemoteServerHost
         _broadcaster.Projector.InstallerLockProvider = _installerLockProvider;
         _broadcaster.Projector.BatteryProvider = _batteryProvider;
         _broadcaster.Projector.SteerFirmwareProvider = _steerFirmwareProvider;
+        _broadcaster.Projector.ScreenBrightnessProvider = _screenBrightnessProvider;
         _broadcaster.Projector.HandEditProvider = _handEditProvider;
         _broadcaster.Projector.ControlLoopProvider = _controlLoopProvider;
         _broadcaster.Projector.TramLinesProvider = _tramLinesProvider;

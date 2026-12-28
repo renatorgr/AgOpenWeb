@@ -65,6 +65,9 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
     <PackageReference Include="StbImageSharp" Version="2.30.15" />
     <PackageReference Include="System.IO.Ports" Version="9.0.0" />
+    <!-- The screen's brightness on Windows (fork only, Services/DesktopScreenLight): WMI's WmiMonitorBrightness, as
+         AgOpenGPS's brightness buttons. Windows only at run time; it is not called elsewhere. -->
+    <PackageReference Include="System.Management" Version="9.0.0" />
   </ItemGroup>
 
 
