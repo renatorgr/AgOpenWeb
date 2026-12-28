@@ -2879,8 +2879,9 @@ terminal) and `VtImage` frames (`VirtualTerminalRemote`), the painter is in `js/
 card sends `vt.*` commands naming its terminal. Every head has it (iOS: device builds). SharpIsoTerm
 comes as its NuGet package from its GitHub release, pinned by version and SHA-256 in
 `Shared/AgOpenWeb.VirtualTerminal/AgOpenWeb.VirtualTerminal.csproj` and fetched by the build into
-`nuget-local/` (a package source in `nuget.config`); to take a new SharpIsoTerm, change both to its
-release's. To work on SharpIsoTerm itself, build against a checkout instead:
+`nuget-local/` (a package source in `nuget.config`); to take a new SharpIsoTerm, change its release, the
+version and the SHA-256, to the package its release calls `X.Y.Z-apple`: the plain `X.Y.Z` has no macOS and
+iOS libraries. To work on SharpIsoTerm itself, build against a checkout instead:
 `dotnet build Platforms/AgOpenWeb.Desktop/AgOpenWeb.Desktop.csproj -p:SharpIsoTermDir=$HOME/Code/SharpIsoTerm`
 (an absolute path; its native libraries built with its `native/build.sh`). The service
 is disposed with the backend: on Android and iOS the process outlives it, and the library allows
@@ -2894,8 +2895,13 @@ MB, made as they come: nothing with no adapter or gateway), and a report has the
 format, which can-utils and SavvyCAN read, `R` heard, `T` sent) with a README. Only that conversation (`IsTerminalTraffic`:
 VT, TP, ETP, address claims, requests, answers, working set, language), never the tractor's own traffic; the whole upload is
 in it, so the implement's screens can be rebuilt byte for byte and tried again here. The log names the object refused
-(`VT 1: screens of implement 0x80 refused at object 60000`), the screens taken and an implement gone. Tests:
-`IsobusTerminalRecorderTests`, `BugReportToRenatoCommandTests` (`A_report_holds_what_an_ISOBUS_implement_...`).
+(`VT 1: screens of implement 0x80 refused at object 60000`), the screens taken and an implement gone. Since SharpIsoTerm
+0.1.5 (28 Dec 2026) screens with a graphics context (object type 36) are taken, drawn as a labelled box; an animation, a
+colour palette, an external object or a maker's own type still has all of them refused, and the library's own line says the
+object and its error codes. Its "info" lines (`LogLevel` 1: the VT version the implement asked for, what it sent) go in the
+log as Information, a dozen for each implement, as the log keeps only its last 2000 Debug lines. Tests:
+`IsobusTerminalRecorderTests`, `BugReportToRenatoCommandTests` (`A_report_holds_what_an_ISOBUS_implement_...`),
+`VirtualTerminalPoolTests` (the real library with a pretend implement).
 
 ## Web cards and the card pane
 An add-on keeps its own logic and UI in its card and uses only the public interfaces (`Docs/ADD_ON_CARDS.md`, "The

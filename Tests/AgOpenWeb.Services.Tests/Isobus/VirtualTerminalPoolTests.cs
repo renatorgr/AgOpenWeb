@@ -1,0 +1,128 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Collections.Concurrent;
+using AgOpenWeb.IntegrationTests;
+using AgOpenWeb.VirtualTerminal;
+using Microsoft.Extensions.Logging;
+using SharpIsoTerm;
+using SharpIsoTerm.Interop;
+
+namespace AgOpenWeb.Services.Tests.Isobus;
+
+/// <summary>
+/// The VT cards' terminal, with the SharpIsoTerm package the app is built with, takes an implement's screens: a set with
+/// a graphics context in it (object type 36) is taken, where SharpIsoTerm before 0.1.5 refused all of them once they were
+/// sent, and of a set it refuses the app's log, and so a bug report, says which object it was and why. The implement is
+/// the library's own pretend one, on its second channel: every frame of either goes to the other.
+/// </summary>
+[TestFixture, NonParallelizable] // the library allows one stack per process
+public class VirtualTerminalPoolTests
+{
+    private const ushort Mask = 1000, Added = 60000;
+
+    // Object 60000 as a graphics context: 100 x 50, its viewport at 0,0, its canvas 100 x 50, zoom 1.0, cursor at 0,0,
+    // black on white, no font, line or fill attributes, 8 bit colour.
+    private static readonly byte[] GraphicsContext =
+        [0x60, 0xEA, 36, 100, 0, 50, 0, 0, 0, 0, 0, 100, 0, 50, 0, 0, 0, 0x80, 0x3F, 0, 0, 0, 0, 0, 1,
+            0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 2, 0, 0];
+
+    // Object 60000 as an animation: 100 x 50, a picture every 100 ms, no pictures and no macros. The library doesn't read
+    // this type.
+    private static readonly byte[] Animation = [0x60, 0xEA, 44, 100, 0, 50, 0, 100, 0, 0, 1, 0, 0, 0, 0, 0, 0];
+
+    /// <summary>The least an implement sends: its working set (object 0) and one empty data mask, and the object
+    /// added.</summary>
+    private static byte[] ScreensWith(byte[] added) =>
+    [
+        0, 0, 0, 1, 1, Mask & 0xFF, Mask >> 8, 0, 0, 0, // the working set: selectable, shows the mask, nothing in it
+        Mask & 0xFF, Mask >> 8, 1, 1, 0xFF, 0xFF, 0, 0, // the mask: no soft keys, nothing in it
+        .. added,
+    ];
+
+    private sealed class Lines : ILogger<VirtualTerminalService>
+    {
+        public readonly ConcurrentQueue<(LogLevel Level, string Text)> All = new();
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel level) => true;
+        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? e, Func<TState, Exception?, string> text) =>
+            All.Enqueue((level, text(state, e)));
+    }
+
+    /// <summary>The object refused (null: the screens were taken) and what the app's log says of it.</summary>
+    private static async Task<(int? Refused, (LogLevel Level, string Text)[] Log)> Upload(byte[] screens)
+    {
+        var folder = Directory.CreateTempSubdirectory("vt-pool-").FullName;
+        try
+        {
+            var log = new Lines();
+            using var service = new VirtualTerminalService(new TestSettingsService(folder), log);
+            var stack = service.NewStack((channel, id, data, extended) => Hear(1 - channel, id, data, extended),
+                () => true, 1, store: new MemoryPoolStore());
+            var done = new TaskCompletionSource<int?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            stack.Terminals[0].PoolLoaded += (_, _) => done.TrySetResult(null);
+            stack.Terminals[0].PoolRejected += (_, objectId) => done.TrySetResult(objectId);
+            try
+            {
+                stack.Start();
+                Assert.That(await stack.Terminals[0].InvokeAsync(() => AddImplement(screens)), Is.Zero, "the pretend implement");
+                int? refused = await done.Task.WaitAsync(TimeSpan.FromSeconds(30));
+                return (refused, log.All.ToArray());
+            }
+            finally { stack.Stop(); }
+        }
+        catch (DllNotFoundException e)
+        {
+            Assert.Ignore("No native library for this computer: " + e.Message);
+            throw;
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    private static unsafe void Hear(int channel, uint id, ReadOnlySpan<byte> data, bool extended)
+    {
+        fixed (byte* p = data) IsoShim.isoshim_receive(channel, id, p, data.Length, extended ? 1 : 0);
+    }
+
+    private static unsafe int AddImplement(byte[] screens)
+    {
+        fixed (byte* p = screens) return IsoShim.isoshim_test_implement(0, p, screens.Length);
+    }
+
+    [Test]
+    public async Task Screens_with_a_graphics_context_are_taken()
+    {
+        var (refused, log) = await Upload(ScreensWith(GraphicsContext));
+
+        Assert.That(refused, Is.Null, string.Join('\n', log.Select(l => l.Text)));
+        Assert.That(log, Has.Some.Matches<(LogLevel Level, string Text)>(l =>
+            l.Level == LogLevel.Information && l.Text.EndsWith("taken, 3 objects")));
+    }
+
+    [Test]
+    public async Task The_log_says_which_object_was_refused_and_why()
+    {
+        var (refused, log) = await Upload(ScreensWith(Animation));
+
+        Assert.That(refused, Is.EqualTo(Added));
+        string all = string.Join('\n', log.Select(l => $"{l.Level}: {l.Text}"));
+        // The library's own line, with the error codes, and the app's, with the terminal.
+        Assert.That(log, Has.Some.Matches<(LogLevel Level, string Text)>(l =>
+            l.Level == LogLevel.Error && l.Text.Contains($"object {Added}") && l.Text.Contains("errors 0x")), all);
+        Assert.That(log, Has.Some.Matches<(LogLevel Level, string Text)>(l =>
+            l.Level == LogLevel.Warning && l.Text.EndsWith($"refused at object {Added}")), all);
+    }
+
+    /// <summary>The library's "info" lines say what an implement asked for and sent. As Debug they would share the log's
+    /// last 2000 lines with every other Debug line; as Information they are still there when a report is made.</summary>
+    [Test]
+    public async Task What_the_implement_asked_for_is_in_the_log()
+    {
+        var (_, log) = await Upload(ScreensWith(GraphicsContext));
+
+        Assert.That(log, Has.Some.Matches<(LogLevel Level, string Text)>(l =>
+            l.Level == LogLevel.Information && l.Text.Contains("[VT Server]")), string.Join('\n', log.Select(l => $"{l.Level}: {l.Text}")));
+        Assert.That(log.Length, Is.LessThan(40), "a dozen lines for each implement, not a stream");
+    }
+}
