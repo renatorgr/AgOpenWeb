@@ -250,6 +250,144 @@ function vsFileName(head, ext) {
   return ['AllSettings', part(head.vehicle), part(head.tool), stamp].filter(Boolean).join('_') + '.' + ext;
 }
 
+// ---- The picture ------------------------------------------------------------------------------------------------
+// The picture is drawn on a canvas with its 2D API, piece by piece. It was an SVG of the whole list made by
+// html-to-image (a data address of some 6 MB), which a tablet's web view did not draw (the FZ-G1's WebView2, 28 Dec
+// 2026): only the values were saved, and the reason was not said. vsLayout places every piece in CSS pixels, its text
+// measured by `measure(font, text)`, so it runs in node with a stand-in; vsPicture draws what it places. Day colours
+// whatever the screen's theme, 1500 px wide in four columns, so it reads the same on a phone it is sent to.
+const VS_SHOT = {
+  width: 1500, padX: 22, padY: 18, columns: 4, gap: 20, scale: 1.5, background: '#ffffff',
+  title: { font: '700 20px system-ui, sans-serif', fill: '#1b1f24', line: 26 },
+  sub: { font: '500 13px system-ui, sans-serif', fill: '#55606c', line: 18 },
+  group: { font: '700 13px system-ui, sans-serif', fill: '#1f7a33', line: 18 },
+  label: { font: '500 12px system-ui, sans-serif', fill: '#2c333b' },
+  value: { font: '600 12px ui-monospace, monospace', fill: '#1b1f24' },
+  rowLine: 16, rowPad: 3, cellPad: 4, cellGap: 10, valueChars: 22, swatch: 11, swatchGap: 4, sectionGap: 12,
+  rule: 'rgba(0,0,0,0.08)', swatchEdge: 'rgba(0,0,0,0.35)',
+};
+
+// Text in lines no wider than max: broken after a space or a comma, and inside a word only where the word is wider
+// than a whole line. A colour setting's swatches come first. Returns [{ swatches, text, w }].
+function vsWrap(text, max, measure, font, swatches) {
+  const step = VS_SHOT.swatch + VS_SHOT.swatchGap;
+  const words = [];
+  for (const word of String(text).match(/[^ ,]*[ ,]*/g) || []) {
+    if (!word) continue;
+    if (measure(font, word.trimEnd()) <= max) { words.push(word); continue; }
+    let part = '';
+    for (const ch of word) {
+      if (part && measure(font, part + ch) > max) { words.push(part); part = ''; }
+      part += ch;
+    }
+    if (part) words.push(part);
+  }
+  const lines = [];
+  let line = { swatches: [], text: '' };
+  const width = l => l.swatches.length * step + (l.text ? measure(font, l.text.trimEnd()) : 0);
+  const empty = l => !l.swatches.length && !l.text;
+  for (const c of swatches || []) {
+    if (!empty(line) && (line.swatches.length + 1) * step > max) { lines.push(line); line = { swatches: [], text: '' }; }
+    line.swatches.push(c);
+  }
+  for (const word of words) {
+    const next = { swatches: line.swatches, text: line.text + word };
+    if (!empty(line) && width(next) > max) { lines.push(line); line = { swatches: [], text: word }; }
+    else line = next;
+  }
+  if (!empty(line) || !lines.length) lines.push(line);
+  for (const l of lines) { l.text = l.text.trimEnd(); l.w = width(l); }
+  return lines;
+}
+
+// The groups in columns, in their order: the tallest column as short as it can be, then the columns as even as they
+// can be, and a column left empty (fewer groups than columns) at the right. [[first, end), ...] per column.
+function vsColumns(heights, columns) {
+  const n = heights.length;
+  const sum = [0];
+  for (const h of heights) sum.push(sum[sum.length - 1] + h);
+  const better = (a, b) => a[0] < b[0] - 1e-9 || (Math.abs(a[0] - b[0]) <= 1e-9 && a[1] < b[1] - 1e-9);
+  const best = [], cut = [];
+  for (let k = 0; k <= columns; k++) { best.push(new Array(n + 1).fill([Infinity, Infinity])); cut.push(new Array(n + 1).fill(0)); }
+  best[0][0] = [0, 0];
+  for (let k = 1; k <= columns; k++)
+    for (let i = 0; i <= n; i++)
+      for (let j = 0; j <= i; j++) {
+        const h = sum[i] - sum[j], before = best[k - 1][j];
+        const here = [Math.max(before[0], h), before[1] + h * h];
+        if (better(here, best[k][i])) { best[k][i] = here; cut[k][i] = j; }
+      }
+  const out = [];
+  for (let k = columns, i = n; k >= 1; k--) { const j = cut[k][i]; out.unshift([j, i]); i = j; }
+  return out.filter(([a, b]) => b > a).concat(out.filter(([a, b]) => b <= a).map(() => [n, n]));
+}
+
+// Every piece of the picture in CSS pixels: { width, height, ops }, ops drawn in order: 'rect' (the background),
+// 'text' (its top, its line's height, font and colour), 'swatch' and 'rule' (a row's line under it).
+function vsLayout(groups, head, measure) {
+  const S = VS_SHOT;
+  const inner = S.width - 2 * S.padX;
+  const colW = (inner - (S.columns - 1) * S.gap) / S.columns;
+  const cellW = colW - 2 * S.cellPad;
+  const valueMax = measure(S.value.font, '0'.repeat(S.valueChars));
+  const text = (x, y, h, t, style) => ({ t: 'text', x, y, h, text: t, font: style.font, fill: style.fill });
+  // Each group a block of its own, placed from its top left: its heading, then its rows.
+  const blocks = groups.filter(g => g.rows.length).map(g => {
+    const ops = [];
+    let y = 0;
+    for (const l of vsWrap(g.title, colW, measure, S.group.font)) { ops.push(text(0, y, S.group.line, l.text, S.group)); y += S.group.line; }
+    y += 4;
+    for (const r of g.rows) {
+      const whole = vsWrap(r.text, Infinity, measure, S.value.font, r.colours)[0].w;
+      const vw = Math.min(valueMax, whole);
+      const values = vsWrap(r.text, vw, measure, S.value.font, r.colours);
+      const labels = vsWrap(r.label, Math.max(40, cellW - S.cellGap - vw), measure, S.label.font);
+      const top = y + S.rowPad;
+      labels.forEach((l, i) => ops.push(text(S.cellPad, top + i * S.rowLine, S.rowLine, l.text, S.label)));
+      values.forEach((l, i) => {
+        const ly = top + i * S.rowLine;
+        let x = S.cellPad + cellW - l.w;
+        for (const c of l.swatches) {
+          ops.push({ t: 'swatch', x, y: ly + (S.rowLine - S.swatch) / 2, size: S.swatch, fill: c });
+          x += S.swatch + S.swatchGap;
+        }
+        if (l.text) ops.push(text(x, ly, S.rowLine, l.text, S.value));
+      });
+      y = top + Math.max(labels.length, values.length) * S.rowLine + S.rowPad;
+      ops.push({ t: 'rule', x: 0, y, w: colW });
+      y += 1;
+    }
+    return { ops, h: y };
+  });
+  const ops = [];
+  let y = S.padY;
+  ops.push(text(S.padX, y, S.title.line, 'AgOpenWeb – ' + tr('View All Settings'), S.title));
+  y += S.title.line + 2;
+  const sub = [tr('Vehicle') + ': ' + (head.vehicle || '—'), tr('Tool') + ': ' + (head.tool || '—'),
+    head.version ? tr('Version {version}', { version: head.version }) : '', head.when].filter(Boolean).join('   ·   ');
+  for (const l of vsWrap(sub, inner, measure, S.sub.font)) { ops.push(text(S.padX, y, S.sub.line, l.text, S.sub)); y += S.sub.line; }
+  y += 12;
+  let tallest = 0;
+  vsColumns(blocks.map(b => b.h + S.sectionGap), S.columns).forEach(([first, end], c) => {
+    const x = S.padX + c * (colW + S.gap);
+    let cy = 0;
+    for (const b of blocks.slice(first, end)) {
+      for (const op of b.ops) ops.push(Object.assign({}, op, { x: op.x + x, y: op.y + y + cy }));
+      cy += b.h + S.sectionGap;
+    }
+    tallest = Math.max(tallest, cy - (end > first ? S.sectionGap : 0));
+  });
+  const height = Math.ceil(y + tallest + S.padY);
+  ops.unshift({ t: 'rect', x: 0, y: 0, w: S.width, h: height, fill: S.background });
+  return { width: S.width, height, ops };
+}
+
+// What went wrong, in a few words for the status line and the app's log.
+function vsWhy(err) {
+  const why = err && err.message ? String(err.message) : String(err || '');
+  return (why || 'no reason given').replace(/\s+/g, ' ').trim().slice(0, 160);
+}
+
 // ---- The panel --------------------------------------------------------------------------------------------------
 const vsTree = document.getElementById('vs-tree');
 const vsSearch = document.getElementById('vs-search');
@@ -309,35 +447,30 @@ function renderViewSettings() {
 }
 vsSearch.addEventListener('input', () => { vsTree.scrollTop = 0; renderViewSettings(); });
 
-// The list drawn for the picture: day colours whatever the screen's theme, a fixed width in four columns, so it reads
-// the same on a phone it is sent to; off the screen while it is drawn.
-function vsShotNode(groups, head) {
-  const node = document.createElement('div'); node.className = 'vs-shot';
-  const h = document.createElement('div'); h.className = 'vs-shot-title'; h.textContent = 'AgOpenWeb – ' + tr('View All Settings');
-  const sub = document.createElement('div'); sub.className = 'vs-shot-sub';
-  sub.textContent = [tr('Vehicle') + ': ' + (head.vehicle || '—'), tr('Tool') + ': ' + (head.tool || '—'),
-    head.version ? tr('Version {version}', { version: head.version }) : '', head.when].filter(Boolean).join('   ·   ');
-  const cols = document.createElement('div'); cols.className = 'vs-cols';
-  for (const g of groups) {
-    const sec = document.createElement('div'); sec.className = 'vs-section';
-    const gt = document.createElement('div'); gt.className = 'vs-group'; gt.textContent = g.title; sec.appendChild(gt);
-    for (const r of g.rows) sec.appendChild(vsRowEl(r));
-    cols.appendChild(sec);
-  }
-  node.append(h, sub, cols);
-  return node;
-}
+// The picture drawn piece by piece as vsLayout places it, on a canvas 1.5 times its CSS size, then a PNG.
 async function vsPicture() {
   const head = vsHead();
-  const node = vsShotNode(vsGroups(config), head);
-  document.body.appendChild(node);
-  try {
-    const canvas = await htmlToImage.toCanvas(node, { pixelRatio: 1.5, skipFonts: true, backgroundColor: '#ffffff',
-      style: { position: 'static', left: '0', top: '0' } });
-    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-    if (!blob) throw new Error('no picture');
-    return { blob, head };
-  } finally { node.remove(); }
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('no 2D canvas');
+  const measure = (font, t) => { ctx.font = font; return ctx.measureText(t).width; };
+  const pic = vsLayout(vsGroups(config), head, measure);
+  canvas.width = Math.round(pic.width * VS_SHOT.scale);
+  canvas.height = Math.round(pic.height * VS_SHOT.scale);
+  ctx.setTransform(VS_SHOT.scale, 0, 0, VS_SHOT.scale, 0, 0);
+  ctx.textBaseline = 'middle';
+  for (const op of pic.ops) {
+    if (op.t === 'rect') { ctx.fillStyle = op.fill; ctx.fillRect(op.x, op.y, op.w, op.h); }
+    else if (op.t === 'text') { ctx.font = op.font; ctx.fillStyle = op.fill; ctx.fillText(op.text, op.x, op.y + op.h / 2); }
+    else if (op.t === 'swatch') {
+      ctx.fillStyle = op.fill; ctx.fillRect(op.x, op.y, op.size, op.size);
+      ctx.strokeStyle = VS_SHOT.swatchEdge; ctx.lineWidth = 1 / VS_SHOT.scale;
+      ctx.strokeRect(op.x + 0.5 / VS_SHOT.scale, op.y + 0.5 / VS_SHOT.scale, op.size - 1 / VS_SHOT.scale, op.size - 1 / VS_SHOT.scale);
+    } else if (op.t === 'rule') { ctx.fillStyle = VS_SHOT.rule; ctx.fillRect(op.x, op.y, op.w, 1); }
+  }
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  if (!blob) throw new Error('the canvas gave no PNG (' + canvas.width + ' x ' + canvas.height + ' px)');
+  return { blob, head };
 }
 
 let vsBusy = false;
@@ -345,10 +478,19 @@ function vsSetBusy(on) {
   vsBusy = on;
   for (const id of ['vs-copyimg', 'vs-saveimg', 'vs-savetxt']) document.getElementById(id).disabled = on;
 }
-function vsSay(text, saved) {
+// The line under the buttons, in a box of its own so it stands out from the list: green with a tick when a file is
+// saved or the picture copied ('ok'), red when it failed ('bad'), plain while it works.
+function vsSay(text, saved, state) {
   vsStatus.textContent = text;
+  vsStatus.className = 'vs-status' + (text ? ' vs-' + (state || 'busy') : '');
   vsSaved = saved || null;
   vsDownload.hidden = !vsSaved;
+}
+// Why a picture failed goes to the app's log too, so a bug report says it (a page note: it changes nothing).
+function vsTell(what, err) {
+  const why = vsWhy(err);
+  try { transport.send('diag.page|View All Settings: ' + what + ': ' + why); } catch (_) { /* no link: not said */ }
+  return why;
 }
 
 // Saved on the host, in the data folder's AllSettings folder: only the screen in control writes there, as every
@@ -359,17 +501,25 @@ async function vsSave(name, body) {
   try {
     res = await fetch('/all-settings/save?' + q, { method: 'POST', body });
     if (res.ok) reply = await res.json();
-  } catch (_) { vsSay(tr('Could not save {name}', { name })); return; }
-  if (res.status === 403) { vsSay(tr('View only: another screen has control')); return; }
-  if (!reply || !reply.file) { vsSay(tr('Could not save {name}', { name })); return; }
-  vsSay(tr("Saved as {file} in AgOpenWeb's AllSettings folder", { file: reply.file }), reply.file);
+  } catch (err) {
+    vsSay(tr('Could not save {name}: {why}', { name, why: vsTell('could not save ' + name, err) }), null, 'bad');
+    return false;
+  }
+  if (res.status === 403) { vsSay(tr('View only: another screen has control'), null, 'bad'); return false; }
+  if (!reply || !reply.file) {
+    const why = reply && reply.refusal ? reply.refusal : 'HTTP ' + res.status;
+    vsSay(tr('Could not save {name}: {why}', { name, why: vsTell('could not save ' + name, why) }), null, 'bad');
+    return false;
+  }
+  vsSay(tr("Saved as {file} in AgOpenWeb's AllSettings folder", { file: reply.file }), reply.file, 'ok');
+  return true;
 }
 
 document.getElementById('vs-copyimg').addEventListener('click', async e => {
   e.stopPropagation();
   if (vsBusy || !config) return;
   if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
-    vsSay(tr('This screen cannot copy a picture: use Save Image'));
+    vsSay(tr('This screen cannot copy a picture: use Save Image'), null, 'bad');
     return;
   }
   vsSetBusy(true); vsSay(tr('Making the picture…'));
@@ -377,8 +527,10 @@ document.getElementById('vs-copyimg').addEventListener('click', async e => {
     // The promise goes in at once, inside the tap: a browser may refuse a write that starts after the picture is made.
     const made = vsPicture().then(p => p.blob);
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': made })]);
-    vsSay(tr('Picture copied: paste it (Ctrl+V) in a message'));
-  } catch (_) { vsSay(tr('This screen cannot copy a picture: use Save Image')); }
+    vsSay(tr('Picture copied: paste it (Ctrl+V) in a message'), null, 'ok');
+  } catch (err) {
+    vsSay(tr('This screen cannot copy a picture ({why}): use Save Image', { why: vsTell('could not copy the picture', err) }), null, 'bad');
+  }
   finally { vsSetBusy(false); }
 });
 document.getElementById('vs-saveimg').addEventListener('click', async e => {
@@ -386,10 +538,14 @@ document.getElementById('vs-saveimg').addEventListener('click', async e => {
   if (vsBusy || !config) return;
   vsSetBusy(true); vsSay(tr('Making the picture…'));
   try {
-    const { blob, head } = await vsPicture();
-    await vsSave(vsFileName(head, 'png'), blob);
-  } catch (_) { vsSay(tr('Could not make the picture')); }
-  finally { vsSetBusy(false); }
+    let made;
+    try { made = await vsPicture(); }
+    catch (err) {
+      vsSay(tr('Could not make the picture: {why}', { why: vsTell('could not make the picture', err) }), null, 'bad');
+      return;
+    }
+    await vsSave(vsFileName(made.head, 'png'), made.blob);
+  } finally { vsSetBusy(false); }
 });
 document.getElementById('vs-savetxt').addEventListener('click', async e => {
   e.stopPropagation();

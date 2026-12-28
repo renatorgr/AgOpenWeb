@@ -126,7 +126,48 @@ public class ViewAllSettingsPageTests
             Assert.That(js, Does.Contain("new URLSearchParams({ name, client: myClientId || '' })"));
             Assert.That(js, Does.Contain("fetch('/all-settings/save?' + q, { method: 'POST', body })"));
             Assert.That(js, Does.Contain("'/all-settings/' + encodeURIComponent(vsSaved)"));
-            Assert.That(js, Does.Not.Contain("transport.send("), "it only reads the settings: no command");
+            Assert.That(Regex.Matches(js, @"transport\.send\(").Count,
+                Is.EqualTo(Regex.Matches(js, @"transport\.send\('diag\.page\|").Count),
+                "it only reads the settings: no command, only a note for the app's log when a picture fails");
+        });
+    }
+
+    [Test]
+    public void The_picture_is_drawn_on_a_canvas_and_a_failure_is_said_and_logged()
+    {
+        // The picture was an SVG of the whole list made by html-to-image, which the FZ-G1's WebView2 did not draw: Save
+        // Image saved nothing and said nothing (28 Dec 2026). It is drawn with the canvas's 2D API now, and every
+        // failure shows its reason in red and goes to the app's log.
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "view-settings.js"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(js, Does.Not.Contain("htmlToImage"));
+            Assert.That(js, Does.Contain("canvas.getContext('2d')"));
+            Assert.That(js, Does.Contain("canvas.toBlob("));
+            Assert.That(js, Does.Contain("transport.send('diag.page|View All Settings: ' + what + ': ' + why)"));
+            foreach (var what in new[] { "could not make the picture", "could not copy the picture", "could not save " })
+                Assert.That(js, Does.Contain($"vsTell('{what}"), what);
+            Assert.That(Regex.Matches(js, @"null, 'bad'\)").Count, Is.GreaterThanOrEqualTo(6), "every failure in red");
+            Assert.That(js, Does.Contain("reply.file, 'ok')"), "a file saved in green");
+        });
+    }
+
+    [Test]
+    public void The_status_stands_out_and_never_covers_the_list()
+    {
+        // The rows above the list were flex items of the panel's column and shrank to their least, so a status of two
+        // or three lines (a long file name) ran over the list's headings, and in the panel's colours it read as part of
+        // the list (Renato's FZ-G1, 28 Dec 2026).
+        var css = File.ReadAllText(Path.Combine(WwwRoot(), "css", "panels.css"));
+        string Rule(string selector) => Regex.Match(css, Regex.Escape(selector) + @" \{[^}]*\}").Value;
+        Assert.Multiple(() =>
+        {
+            Assert.That(Rule(".vs-bar, .vs-chips, .vs-info"), Does.Contain("flex: none"));
+            Assert.That(Rule(".vs-status.vs-ok"), Does.Contain("background: #15803d"));
+            Assert.That(Rule(".vs-status.vs-bad"), Does.Contain("background: #b91c1c"));
+            Assert.That(Rule(".vs-status.vs-busy"), Does.Contain("border"));
+            Assert.That(Rule(".vs-status"), Does.Contain("overflow-wrap: anywhere"));
+            Assert.That(css, Does.Not.Contain("vs-shot"), "no off-screen copy of the list any more");
         });
     }
 
@@ -257,6 +298,84 @@ public class ViewAllSettingsPageTests
             out(vsValue(3, 'm').text + '|' + vsValue(10, 'kmh').text + '|' + vsValue(25, '°').text + '|' + vsValue(true, 'onoff').text);
             """);
         Assert.That(result, Is.EqualTo("9.843 ft|6.214 mph|25°|On"));
+    }
+
+    [Test]
+    public void The_picture_has_every_row_in_four_columns_its_groups_in_order_and_nothing_past_its_column()
+    {
+        string result = RunPage(null, """
+            const measure = (font, t) => t.length * (font.includes('monospace') ? 7.2 : 6.4);
+            const cfg = {
+              vehicle: { name: 'Puma', type: 0, wheelbase: 2.7, color: 0xC8102E, frontTyre: '', rearTyre: '540/65R38' },
+              gps: { isDualGps: true, headingOffset: 1.5 },
+              tool: { numSections: 3, sectionWidths: [100, 150, 100], sectionColors: [255, 65280, 16711680], zones: 1,
+                zoneRanges: [0, 2], picture: 0, isTrailing: true },
+              autosteer: { sideBalance: -12, sideMinExtra: 5 },
+              machine: { pinAssignments: [1, 2, 3, 4, 5, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+            };
+            const groups = vsGroups(cfg);
+            const pic = vsLayout(groups, { vehicle: 'Puma 180', tool: 'Gaspardo Diretta', version: '26.8.1', when: '2026-12-28 19:00' }, measure);
+            const S = VS_SHOT, colW = (S.width - 2 * S.padX - (S.columns - 1) * S.gap) / S.columns;
+            const columnOf = x => Math.floor((x - S.padX + 0.01) / (colW + S.gap));
+            const past = [];
+            for (const op of pic.ops) {
+              if (op.t !== 'text' && op.t !== 'swatch') continue;
+              const w = op.t === 'text' ? measure(op.font, op.text) : op.size;
+              if (op.y + (op.h || op.size) > pic.height) past.push('below: ' + (op.text || op.fill));
+              if (op.y < 70) { if (op.x + w > S.width - S.padX + 0.01) past.push('header: ' + op.text); continue; }
+              const c = columnOf(op.x);
+              if (op.x + w > S.padX + c * (colW + S.gap) + colW + 0.01) past.push('column ' + c + ': ' + (op.text || op.fill));
+            }
+            const headings = pic.ops.filter(o => o.t === 'text' && o.font === S.group.font)
+              .sort((a, b) => columnOf(a.x) - columnOf(b.x) || a.y - b.y).map(o => o.text);
+            const pins = pic.ops.filter(o => o.t === 'text' && o.font === S.value.font && /^\d/.test(o.text) && o.text.split(',').length > 3);
+            out([pic.width, pic.ops[0].t + ' ' + pic.ops[0].fill, pic.ops[1].text,
+              pic.ops[2].text,
+              pic.ops.filter(o => o.t === 'rule').length + '=' + groups.reduce((n, g) => n + g.rows.length, 0),
+              pic.ops.filter(o => o.t === 'swatch').map(o => o.fill).join(','),
+              'past=' + past.join('|'),
+              headings.join(',') + '=' + groups.map(g => g.title).join(','),
+              new Set(pic.ops.filter(o => o.t === 'text' && o.font === S.group.font).map(o => columnOf(o.x))).size,
+              'pins=' + pins.length].join('\n'));
+            """);
+        var lines = result.Split('\n');
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines[0], Is.EqualTo("1500"));
+            Assert.That(lines[1], Is.EqualTo("rect #ffffff"), "day colours whatever the screen's theme");
+            Assert.That(lines[2], Is.EqualTo("AgOpenWeb – View All Settings"));
+            Assert.That(lines[3], Is.EqualTo("Vehicle: Puma 180   ·   Tool: Gaspardo Diretta   ·   Version 26.8.1   ·   2026-12-28 19:00"));
+            var rows = lines[4].Split('=');
+            Assert.That(rows[0], Is.EqualTo(rows[1]), "a line under every row");
+            Assert.That(lines[5], Is.EqualTo("#C8102E,#0000FF,#00FF00,#FF0000"), "a colour setting's swatches");
+            Assert.That(lines[6], Is.EqualTo("past="), "nothing past its column or below the picture");
+            var order = lines[7].Split('=');
+            Assert.That(order[0], Is.EqualTo(order[1]), "the groups in their order, column by column");
+            Assert.That(lines[8], Is.EqualTo("4"), "in four columns");
+            Assert.That(lines[9], Is.Not.EqualTo("pins=0").And.Not.EqualTo("pins=1"), "a long value wrapped on lines of its own");
+        });
+    }
+
+    [Test]
+    public void The_groups_are_put_in_columns_in_their_order_the_tallest_as_short_as_can_be()
+    {
+        string result = RunPage(null, """
+            out([JSON.stringify(vsColumns([5, 5, 5, 5, 20, 1, 1, 1], 4)), JSON.stringify(vsColumns([5, 5], 4)),
+              JSON.stringify(vsColumns([], 4)), JSON.stringify(vsColumns([300, 200, 500, 250, 400, 150, 300, 600, 350], 4)),
+              JSON.stringify(vsWrap('Supercalifragilistic', 30, (f, t) => t.length * 5, 'x').map(l => l.text)),
+              JSON.stringify(vsWrap('#0000FF, #00FF00', 80, (f, t) => t.length * 5, 'x', ['#00f', '#0f0']).map(l => l.swatches.length + ':' + l.text))
+            ].join('\n'));
+            """);
+        var lines = result.Split('\n');
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines[0], Is.EqualTo("[[0,2],[2,4],[4,5],[5,8]]"), "the tall group alone in its column");
+            Assert.That(lines[1], Is.EqualTo("[[0,1],[1,2],[2,2],[2,2]]"), "fewer groups than columns: the empty ones at the right");
+            Assert.That(lines[2], Is.EqualTo("[[0,0],[0,0],[0,0],[0,0]]"));
+            Assert.That(lines[3], Is.EqualTo("[[0,2],[2,4],[4,7],[7,9]]"));
+            Assert.That(lines[4], Is.EqualTo("[\"Superc\",\"alifra\",\"gilist\",\"ic\"]"), "a word wider than a line is broken");
+            Assert.That(lines[5], Is.EqualTo("[\"2:#0000FF,\",\"0:#00FF00\"]"), "the swatches first, then the text broken after a comma");
+        });
     }
 
     // The page's pure part (everything above its panel) in node, on a Config frame read by transport.js when one is

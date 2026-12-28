@@ -4663,13 +4663,21 @@ and AgOpenGPS's FormAllSettings copies its picture and saves it as a PNG). `js/v
 the Config frame by group (`VS_GROUPS`: a name for each key, its unit and how to show it, in the operator's units; a key
 of the frame with no row is shown under its own name, so nothing is ever left out), in columns as wide as the panel
 allows, one on a narrow screen, never a sideways scroll; a search (name or value) and a button per group. *Copy Image*
-copies a picture of the whole list (`htmlToImage` on an off-screen copy, 1500 px wide, four columns) for a message;
+copies a picture of the whole list (1500 px wide, four columns, day colours, drawn at 1.5 times) for a message;
 *Save Image* and *Save Values* write it as `AllSettings_<vehicle>_<tool>_<date>.png` / `.txt` in the data folder's
 `AllSettings/` (`POST /all-settings/save?name=&client=`, the screen in control only; `AllSettingsFiles` in
 `Services/AllSettings`: the name made safe, a PNG checked by its signature, 16 MB at most, never written over, `_2` after
 it), and *Download* gets it back (`GET /all-settings/<file>`, only a name the folder holds). It reads the Config frame and
-sends no command. Official develop has the window as it was. Tests: `AllSettingsFilesTests`, `ViewAllSettingsPageTests`
-(RemoteServer: the routes, the real Config frame read by `transport.js` in node, every key named).
+sends no command. **The picture is drawn with the canvas's 2D API** (`vsLayout` places every piece, its text measured by
+the canvas, so it runs in node with a stand-in; `vsColumns` keeps the groups in order with the tallest column as short as
+it can be; `vsPicture` draws it and makes the PNG): it was `htmlToImage` of an off-screen copy, an SVG of some 6 MB, which
+the FZ-G1's WebView2 did not save, and the failure was swallowed (Renato, 28 Dec 2026: only the `.txt` in the folder).
+**The status line is a box of its own above the list**: green with a tick when a file is saved or the picture copied, red
+with a cross and the reason when it failed, and the rows above the list never shrink (`.vs-bar, .vs-chips, .vs-info {
+flex: none; }`: a status of three lines ran over the list's headings and read as part of it, the same tablet). A failure
+also goes to the app's log as `[Browser] … page: View All Settings: …` (`vsTell`, `diag.page`), so a bug report says it.
+Official develop has the window as it was. Tests: `AllSettingsFilesTests`, `ViewAllSettingsPageTests` (RemoteServer: the
+routes, the real Config frame read by `transport.js` in node, every key named, the picture's layout and columns in node).
 
 ## Replay a day
 File / Application Menu › Help & Info › *Replay a Day* (`#dayreplay`, `js/day-replay.js`; fork only; Renato, 25 Dec 2026: the

@@ -241,7 +241,7 @@ autosteer.lineWidth
   writes   AutoSteerConfig.LineWidth
   page     SceneProjector.BuildAutoSteer -> LineWidth
   page     SceneProjector.ConfigFingerprint
-  js       lineWidth: day-replay.js, hud-tools.js, map-draw.js, vt.js; shown in index.html
+  js       lineWidth: day-replay.js, hud-tools.js, map-draw.js, view-settings.js, vt.js; shown in index.html
   save     ConfigurationService
 
 autosteer.manualTurnsEnabled
@@ -2495,7 +2495,7 @@ tram.width
   app      TramLineService.GenerateParallelTramLines
   page     SceneProjector.BuildConfig -> Width
   page     SceneProjector.ConfigFingerprint
-  js       width: alerts.js, app-menu.js, card-pane.js, core.js, day-replay.js, field-builder.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, overlays.js, skia-setup.js, spray-tank.js, vt.js, wizards.js, work-textures.js, work-trail.js; shown in cfg-controls.js, config-panels.js, index.html
+  js       width: alerts.js, app-menu.js, card-pane.js, core.js, day-replay.js, field-builder.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, overlays.js, skia-setup.js, spray-tank.js, view-settings.js, vt.js, wizards.js, work-textures.js, work-trail.js; shown in cfg-controls.js, config-panels.js, index.html
   save     AgOpenGpsSettings, ToolProfileJsonService, ToolProfileService
 
 units
