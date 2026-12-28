@@ -391,6 +391,15 @@ function vsWhy(err) {
   return (why || 'no reason given').replace(/\s+/g, ' ').trim().slice(0, 160);
 }
 
+// Where to scroll the list so a group's heading is at its top, in the list's own pixels (what scrollTop counts). The
+// rects are in screen pixels when the panel is zoomed (UI size, CSS zoom: current Chromium and WebKit), in its own
+// pixels in older WebKit; the list's rect against its own height says which. Taken as own pixels, a group was scrolled
+// past by the zoom's share of its place: at UI size 130 % a group low in a column went to the bottom of the list.
+function vsScrollTo(groupTop, listTop, listRectHeight, listOwnHeight, scrollTop) {
+  const k = listOwnHeight > 0 && listRectHeight > 0 ? listRectHeight / listOwnHeight : 1;
+  return Math.max(0, Math.round((groupTop - listTop) / k + scrollTop - 4));
+}
+
 // ---- The panel --------------------------------------------------------------------------------------------------
 const vsTree = document.getElementById('vs-tree');
 const vsSearch = document.getElementById('vs-search');
@@ -438,7 +447,8 @@ function renderViewSettings() {
     shown += rows.length;
     chip.addEventListener('click', e => {
       e.stopPropagation();
-      vsTree.scrollTop = Math.max(0, sec.getBoundingClientRect().top - vsTree.getBoundingClientRect().top + vsTree.scrollTop - 4);
+      const list = vsTree.getBoundingClientRect();
+      vsTree.scrollTop = vsScrollTo(sec.getBoundingClientRect().top, list.top, list.height, vsTree.offsetHeight, vsTree.scrollTop);
     });
   }
   if (!shown) {

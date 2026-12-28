@@ -4701,7 +4701,10 @@ File / Application Menu › *View All Settings* (fork only; Renato, 26 Dec 2026:
 and AgOpenGPS's FormAllSettings copies its picture and saves it as a PNG). `js/view-settings.js` lists every setting of
 the Config frame by group (`VS_GROUPS`: a name for each key, its unit and how to show it, in the operator's units; a key
 of the frame with no row is shown under its own name, so nothing is ever left out), in columns as wide as the panel
-allows, one on a narrow screen, never a sideways scroll; a search (name or value) and a button per group. *Copy Image*
+allows, one on a narrow screen, never a sideways scroll; a search (name or value) and a button per group, which puts
+the group's heading at the top of the list at any UI size (`vsScrollTo`: the rects are in screen pixels when the panel
+is zoomed, scrollTop in the list's own; taken as its own, at UI size 130 % AutoSteer went to the bottom of its list,
+the FZ-G1, 28 Dec 2026). *Copy Image*
 copies a picture of the whole list (1500 px wide, four columns, day colours, drawn at 1.5 times) for a message;
 *Save Image* and *Save Values* write it as `AllSettings_<vehicle>_<tool>_<date>.png` / `.txt` in the data folder's
 `AllSettings/` (`POST /all-settings/save?name=&client=`, the screen in control only; `AllSettingsFiles` in
