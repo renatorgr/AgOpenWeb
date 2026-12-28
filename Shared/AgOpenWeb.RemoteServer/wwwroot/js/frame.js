@@ -223,6 +223,7 @@ function skFrame(ts) {
   requestAnimationFrame(skFrame);
 }
 // Start the connection and CanvasKit only now, with every script loaded: their callbacks reach into all of them.
+pageLoaded = true; // and the operator's input (core.js)
 transport.start();
 // The frame rate test (js/fps-test.js; fork only), only when the address asks for it: http://<host>:5174/?fpstest
 if (/[?&]fpstest(?:[=&]|$)/.test(location.search)) startFpsTest();

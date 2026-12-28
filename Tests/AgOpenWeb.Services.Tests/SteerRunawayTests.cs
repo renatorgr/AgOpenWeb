@@ -206,8 +206,8 @@ public class SteerRunawayDetectorTests
     [Test]
     public void OnlyTheTimeBetweenTwoReadingsNearTheSetPoint_Counts()
     {
-        // Sourcery on fork #487: a reading outside the 2° band ends the time counted; the time
-        // from it to the next reading near the set point was counted too.
+        // A reading outside the 2° band ends the time counted: the time from it to the next
+        // reading near the set point is not steering well.
         var d = new SteerRunawayDetector();
         d.Add(0, 0.5, 0); d.Add(0.4, 2.5, 0); d.Add(0.8, 0.5, 0);
         Assert.That(d.SteeredWellSeconds, Is.Zero);
@@ -222,7 +222,7 @@ public class SteerRunawayDetectorTests
     [Test]
     public void WheelsHeldNearASetPointThatNeverMoves_AreNotSteeringWell()
     {
-        // Sourcery on fork #487: near a set point that never moves the wheels show nothing of
+        // Near a set point that never moves the wheels show nothing of
         // the way the steering turns them.
         var d = new SteerRunawayDetector();
         for (int i = 0; i < 1200; i++) Assert.That(d.Add(i * 0.05, 0.3, 0, 40), Is.False);
@@ -258,8 +258,8 @@ public class SteerRunawayDetectorTests
     [Test]
     public void ForgettingTheSteering_DoesNotCountTheTimeAcrossTheChange()
     {
-        // Sourcery on fork #487: the reading before Invert Motor changed and the first after it
-        // added up to 0.5 s of the old setup to the new one.
+        // The reading before Invert Motor changed and the first after it must not add up to
+        // 0.5 s of the old setup to the new one.
         var d = new SteerRunawayDetector();
         d.Add(0, 0.3, 0); d.Add(0.4, 0.3, 0);
         Assert.That(d.SteeredWellSeconds, Is.EqualTo(0.4).Within(1e-9));
@@ -273,9 +273,9 @@ public class SteerRunawayDetectorTests
     [Test]
     public void ASteeringSetUpAnew_ForgetsTheReadingsKeptForTheJudging()
     {
-        // Sourcery on fork #526: another vehicle profile reads the wheel angle with its own sensor
+        // Another vehicle profile reads the wheel angle with its own sensor
         // zero and counts, so the reading jumps with the wheels still. Judged against the readings
-        // from before the change, the jump was the wheels moving away: a runaway that never was.
+        // from before the change, the jump is the wheels moving away: a runaway that never was.
         var d = new SteerRunawayDetector();
         Assert.That(d.Add(0, 2, 1, 40), Is.False);
         Assert.That(d.Add(0.05, 2, 1, 40), Is.False);
@@ -289,9 +289,9 @@ public class SteerRunawayDetectorTests
     [Test]
     public void AGapLeftOpenWhenTheSteeringStops_IsNotClosedByWhatMovesTheWheelsThen()
     {
-        // Sourcery on fork #526: AutoSteer off (or paused) with a gap open, the wheels brought to
-        // the set point by hand, AutoSteer on again: the first reading near the set point counted
-        // the gap as closed by the steering.
+        // AutoSteer off (or paused) with a gap open, the wheels brought to
+        // the set point by hand, AutoSteer on again: the first reading near the set point must
+        // not count the gap as closed by the steering.
         var d = new SteerRunawayDetector();
         d.Add(0, 0, 3.5, 40);
         d.NotSteering();                 // AutoSteer off; the operator turns the wheels
@@ -307,9 +307,9 @@ public class SteerRunawayDetectorTests
     [Test]
     public void AGapClosedAsTheMotorComesToRest_Counts_Once()
     {
-        // Sourcery on fork #526: the wheels reach the set point and the module reports PWM 0
-        // there. Left for the next reading with the motor driving, the gap was lost when that
-        // reading came more than CloseWithinS later.
+        // The wheels reach the set point and the module reports PWM 0
+        // there. Left for the next reading with the motor driving, the gap would be lost when
+        // that reading comes more than CloseWithinS later.
         var d = new SteerRunawayDetector();
         d.Add(0, 0, 3.5, 40);
         d.Add(0.05, 1.2, 3.5, 40);
@@ -533,8 +533,8 @@ public class SteerRunawayKickoutTests
     [Test]
     public void AnotherVehicleProfileAfterGoodSteering_PointsToTheMotorAndWasDirectionAgain()
     {
-        // Sourcery on fork #487: another tractor loaded with the same Invert Motor and Invert
-        // WAS kept the first one's good steering.
+        // Another tractor loaded with the same Invert Motor and Invert
+        // WAS must not keep the first one's good steering.
         var (svc, kickouts, _) = ClockedService();
         svc.Engage();
         SteerWellFor(12);
@@ -548,7 +548,7 @@ public class SteerRunawayKickoutTests
     [Test]
     public void AGapLeftOpenAsAutoSteerGoesOff_IsNotCountedWhenItComesBackOn()
     {
-        // Sourcery on fork #526: with AutoSteer off the operator's hands close the gap, not the
+        // With AutoSteer off the operator's hands close the gap, not the
         // steering.
         var (svc, _, log) = ClockedService();
         svc.Engage();
@@ -568,7 +568,7 @@ public class SteerRunawayKickoutTests
     [Test]
     public void AGapClosedAsTheMotorComesToRest_IsCounted()
     {
-        // Sourcery on fork #526: the wheels reach the set point on a reading with PWM 0 and the
+        // The wheels reach the set point on a reading with PWM 0 and the
         // motor stays at rest for longer than a gap may wait to be closed.
         var (svc, _, log) = ClockedService();
         svc.Engage();
@@ -585,7 +585,7 @@ public class SteerRunawayKickoutTests
     [Test]
     public void AReadingThatJumpsWithAnotherVehicleProfile_IsNoRunaway()
     {
-        // Sourcery on fork #526: the new profile's sensor zero moves the angle read, the wheels
+        // The new profile's sensor zero moves the angle read, the wheels
         // still. Across the change that was a movement away from the set point.
         var (svc, kickouts, _) = ClockedService();
         svc.Engage();
@@ -602,7 +602,7 @@ public class SteerRunawayKickoutTests
     [Test]
     public void ARunawayHeardOnTwoReceiveThreads_IsOneKickout()
     {
-        // Sourcery on fork #526: a runaway found takes AutoSteer off under the detector's lock,
+        // A runaway found takes AutoSteer off under the detector's lock,
         // so the other thread's next reading finds it off: one runaway, told once.
         EventHandler<UdpDataReceivedEventArgs>? handler = null;
         _udp.When(u => u.DataReceived += Arg.Any<EventHandler<UdpDataReceivedEventArgs>>())
@@ -639,8 +639,8 @@ public class SteerRunawayKickoutTests
     [Test]
     public void TwoReceiveThreadsAtOnce_TakeTurnsAtTheRunawayDetector()
     {
-        // Sourcery on fork #487: PGN 253 heard by two listeners comes in on two receive threads,
-        // and both changed the detector's history at once.
+        // Each listening port hands its datagrams over on its own receive callback: two
+        // at once must not change the detector's history together.
         EventHandler<UdpDataReceivedEventArgs>? handler = null;
         _udp.When(u => u.DataReceived += Arg.Any<EventHandler<UdpDataReceivedEventArgs>>())
             .Do(c => handler = c.Arg<EventHandler<UdpDataReceivedEventArgs>>());

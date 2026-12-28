@@ -76,8 +76,8 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// Persist the active job's coverage to disk if a field+job is open
-    /// and no save is currently in flight. Internal so UI tests can drive
+    /// Persist the coverage to disk (the active job's, or with none jobs/_unsaved) if a field is
+    /// open and no save is currently in flight. Internal so UI tests can drive
     /// the autosave path directly without poking the timer.
     /// </summary>
     internal async Task TryAutosaveCoverageAsync()
@@ -90,8 +90,11 @@ public partial class MainViewModel
         if (field == null || string.IsNullOrEmpty(field.DirectoryPath))
             return;
 
+        // No job (field-only open): coverage goes to jobs/_unsaved, so a power cut loses none (#1244).
         var activeJob = _jobService.ActiveJob;
-        if (activeJob == null)
+        var taskName = activeJob?.TaskName
+            ?? (_coverageMapService.PatchCount > 0 ? Services.Fields.JobJsonService.UnsavedTaskName : null);
+        if (taskName == null)
             return;
 
         // Re-entrancy guard. Interlocked CAS so two ticks racing on the
@@ -104,7 +107,6 @@ public partial class MainViewModel
         }
 
         var savePath = field.DirectoryPath;
-        var taskName = activeJob.TaskName;
         try
         {
             // Same call shape as the close-save path (MainViewModel.cs
@@ -115,7 +117,7 @@ public partial class MainViewModel
                 _coverageMapService.SaveToFile(savePath, taskName);
                 // The job's work time and ground painted (JobPace) with it, so a crash keeps the pace
                 // up to here too; the job's other members are as they were (fork).
-                if (ReferenceEquals(_jobService.ActiveJob, activeJob))
+                if (activeJob != null && ReferenceEquals(_jobService.ActiveJob, activeJob))
                     Services.Fields.JobJsonService.Save(activeJob, savePath);
             });
             _logger.LogDebug("[Coverage] Autosaved coverage to {Path} job={Task}", savePath, taskName);

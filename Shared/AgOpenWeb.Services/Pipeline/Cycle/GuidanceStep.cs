@@ -662,15 +662,13 @@ internal sealed class GuidanceStep
                         if (youTurnTickEffects == null) youTurnTickEffects = completion;
                         else youTurnTickEffects.TurnCompleted |= completion.TurnCompleted;
                     }
-                    if (ytResult.Value.turnLost && !isReverse && !IsPastTurnEnd(youTurnPath, driftedEasting, driftedNorthing, headingRad))
+                    if (ytResult.Value.turnLost && !isReverse
+                        && !IsPastTurnEnd(youTurnPath, driftedEasting, driftedNorthing, headingRad))
                     {
                         // Not the path's end: the tractor ran wide of the turn (too fast for the wheels). The turn
-                        // ends as above, but AutoSteer goes off with the alarm (the pass shown is then the nearest
-                        // one, as with AutoSteer off). Left on, it steered to the turn's pass from 20 to 35 m away
-                        // and across it, up to 119 m off the line (the beta robot on a round field, 15 km/h where
-                        // 8 was asked, 27 Dec 2026).
-                        // Reversing out of a turn is not this (#588). The host loop's flag is written by the cycle
-                        // after Run. Fork only.
+                        // ends as above, but AutoSteer goes off with the reason and the alarm
+                        // (the sound fork only). Left on, it steered to the next
+                        // pass from 20 to 35 m away, and across it. Reversing out of a turn is not this (#588).
                         autoSteerEngaged = false;
                         autoSteerDisengaged = true;
                         disengageReason = GpsPipelineService.TurnLostReason;
@@ -1003,11 +1001,6 @@ internal sealed class GuidanceStep
         double distAway = Models.Track.PassGeometry.Offset(track, passNumber, widthMinusOverlap, nudgeOffset,
             Models.Track.PassGeometry.ToolShift(config.Tool.Offset, isHeadingSameWay));
 
-        if (cycleCounter % 50 == 0)
-        {
-            Console.WriteLine($"[Guidance] pass={passNumber} distAway={distAway:F1} pivot=({driftedEasting:F1},{driftedNorthing:F1}) h={headingRad*180/Math.PI:F1}");
-        }
-
         Models.Track.Track currentTrack;
         string? statusMessage = null;
 
@@ -1109,13 +1102,6 @@ internal sealed class GuidanceStep
             frontMoved = true;
         }
         _lastSteered = (track, track.Points, distAway, bent != null || frontMoved ? currentTrack.Points : null);
-
-        if (cycleCounter % 50 == 0 && currentTrack.Points.Count >= 2)
-        {
-            var p0 = currentTrack.Points[0];
-            var pN = currentTrack.Points[^1];
-            Console.WriteLine($"[Guidance] track: ({p0.Easting:F1},{p0.Northing:F1})->({pN.Easting:F1},{pN.Northing:F1})");
-        }
 
 
         // A trailed implement that slides on a slope (fork only): the tractor steers its line moved by the slip its own
@@ -1801,7 +1787,7 @@ internal sealed class GuidanceStep
 
     /// <summary>The tractor is past the end of the turn's path and on the pass it leads to: within 1.5 m of the way the
     /// path ends in and within 45° of it. More than 4 m from the path's last point there, the turn is driven, not lost
-    /// (a fix that came late). Fork only.</summary>
+    /// (a fix that came late).</summary>
     internal static bool IsPastTurnEnd(IReadOnlyList<Vec3> path, double easting, double northing, double headingRad)
     {
         if (path.Count < 2) return false;

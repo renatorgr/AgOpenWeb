@@ -225,6 +225,8 @@ public class MoveFieldTests
             if (FailSave) throw new IOException("No space left on device");
             _real.SaveField(field);
         }
+        public void WriteInBackground(string? dir, Action write) => _real.WriteInBackground(dir, write);
+        public bool FlushWrites(TimeSpan timeout) => _real.FlushWrites(timeout);
         public Field CreateField(string root, string name, Position origin) => _real.CreateField(root, name, origin);
         public void DeleteField(string dir) => _real.DeleteField(dir);
         public bool FieldExists(string dir) => _real.FieldExists(dir);

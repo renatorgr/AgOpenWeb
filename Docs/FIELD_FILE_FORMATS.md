@@ -183,6 +183,12 @@ A job's worked area is stored as square binary tiles on the field's plane grid: 
     s<µm>/<tx>_<ty>.tile  display: 256 x 256 RGB565 pixels at the display cell size
 ```
 
+`<field>/jobs/_unsaved/` holds the coverage of a field opened with no job (Open Field Only), autosaved as above
+but with no `job.json`, so it is not a job and is never listed. A clean close or exit removes it (the coverage is saved
+to a job or discarded at the operator's word). One found when the field opens was left by a power cut or a crash:
+AgOpenWeb makes a job of it (renames the folder to a dated job name and writes its `job.json`) and tells the operator.
+No job is named `_unsaved`. Another program leaves this folder alone.
+
 ### work-trail.bin (fork only)
 
 Where the implement went while its sections worked, so the map can lay the work's pattern (swaths, furrows, rows) along the way it was driven. Only the drawing reads it: a job without it, or with one that does not read, is drawn without the pattern following the implement, and nothing else changes. Little-endian:

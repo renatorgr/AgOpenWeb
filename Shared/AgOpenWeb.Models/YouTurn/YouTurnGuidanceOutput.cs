@@ -18,7 +18,7 @@ namespace AgOpenWeb.Models.YouTurn
 
         /// <summary>
         /// The turn ended because the tractor is more than 4 m off its path, not at the path's end:
-        /// <see cref="IsTurnComplete"/> is set too. Fork only.
+        /// <see cref="IsTurnComplete"/> is set too.
         /// </summary>
         public bool IsTurnLost { get; set; }
 
