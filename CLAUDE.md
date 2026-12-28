@@ -2764,6 +2764,20 @@ its letters' pixels on or off came out beaded), and the AutoSteer page's gauge t
 pictures are cropped to their 38 px square (`.as-tabrow .cfg-tab img`, `css/panels.css`), and the Steer Wizard button's
 is 30 px: fitted whole their drawings were some 20 px tall beside the 38 px bar icons. The bar icons still dark on the night theme's buttons (dark greens, reds and blues, Contour off's greys: Section Master, the U-turn button, ISOBUS SC, Headland sections, B++ / B--, ...) are brighter at night only (`filter: brightness(1.45) saturate(1.15)` in `css/base.css`; no halo, which blurs their edges), as are the Track menu's and quick buttons' pictures, Auto Track, AutoSteer on and the nudge arrows; the skip button's grey lines take `brightness(1.8)` (their white halo of the same day is gone); the grey AutoSteer wheel is left as drawn, as grey says it can't be used. Official since #1123, #1124, #1125, #1138 and #1191 but for the fork's own icons, kept at a sync: `ABDrawStraight.png` (`Tools/hires-bar-icons.py`) and the two quick buttons' pictures, brighter at night by `css/fork-extras.css`. Drawing only. Tests: `IconSharpnessTests`, `VehicleDecalTests`, `AutoSteerConfigIconTests`.
 
+## The (i) beside a setting of the fork's own firmware
+Some settings do nothing with a board firmware other than the fork's own (AiO_WEB in renatorgr/Boards), and nothing on the
+page said so (an installer, 28 Dec 2026: "people could be using it but not getting it to work"). Each has a round blue (i)
+beside its name (fork only): *Minimum To Move Right* and *Left* and *Slow the Faster Side* (AutoSteer › Gain, and the steer
+wizard's *Tune the Wheel Response*), and *Implement GPS* (Network IO). A tap opens a line under the name that says which
+firmware it needs and what to set with any other; another tap closes it (a `title` never shows on a tablet). The texts are
+`OWN_FIRMWARE` in `js/own-firmware.js`; the button is `data-ownfw="<key>"` (`ownFwButton` in a panel a script builds,
+`wzNum`'s last argument in the wizard), its look in `css/fork-extras.css`. Checked in the official firmware (Boards c8a3da7,
+`Autosteer.ino`): of PGN 251 it reads bytes 5, 6 and 8 only, so the balance (10) and the other side's extra (11) are not
+used, and PGN 252's Minimum To Move is the lower of the two sides. **A new setting that needs our firmware gets its (i).**
+One that works without it gets none (the sprayer's tank is worked out from the ground sprayed when no module answers; the
+Wheel button reads any firmware's PGN 253). No Fork Extras switch: it only tells. Official develop has none of these
+settings. Tests: `OwnFirmwareInfoTests` (RemoteServer).
+
 ## The battery on the status bar
 The battery of the device AgOpenWeb runs on, at the bar's far right beside the full screen button (`#sb-batt`,
 `js/battery-sign.js`, drawn by `renderBatterySign` from `renderStatusBar`; fork only; an installer asked to see on the main

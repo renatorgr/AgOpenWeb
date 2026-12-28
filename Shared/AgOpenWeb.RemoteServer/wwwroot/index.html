@@ -973,12 +973,13 @@
           <div class="as-valrow"><span class="as-valbox cfg-ro" data-for="autosteer.maxPwm" data-fmt="f0">—</span><input class="cfg-slider" data-key="autosteer.maxPwm" data-fmt="f0" type="range" min="50" max="255" step="1"></div>
           <!-- fork: each side's Minimum To Move and the left / right balance (PGN 252 gets the lower Minimum
                To Move, PGN 251 bytes 10 and 11 the rest; AutoSteerConfig.SetSideMinPwm; the steer wizard's
-               Tune the Wheel Response finds them) -->
-          <div class="as-caphdr">Minimum To Move Right</div>
+               Tune the Wheel Response finds them). Only this fork's own firmware reads bytes 10 and 11: the (i),
+               js/own-firmware.js -->
+          <div class="as-caphdr">Minimum To Move Right<button type="button" class="ownfw" data-ownfw="minToMove" aria-expanded="false" aria-label="Which firmware it needs"></button></div>
           <div class="as-valrow"><span class="as-valbox cfg-ro" data-for="autosteer.minPwmRight" data-fmt="f0">—</span><input class="cfg-slider" data-key="autosteer.minPwmRight" data-fmt="f0" type="range" min="1" max="250" step="1"></div>
-          <div class="as-caphdr">Minimum To Move Left</div>
+          <div class="as-caphdr">Minimum To Move Left<button type="button" class="ownfw" data-ownfw="minToMove" aria-expanded="false" aria-label="Which firmware it needs"></button></div>
           <div class="as-valrow"><span class="as-valbox cfg-ro" data-for="autosteer.minPwmLeft" data-fmt="f0">—</span><input class="cfg-slider" data-key="autosteer.minPwmLeft" data-fmt="f0" type="range" min="1" max="250" step="1"></div>
-          <div class="as-caphdr">Slow the Faster Side (%)</div>
+          <div class="as-caphdr">Slow the Faster Side (%)<button type="button" class="ownfw" data-ownfw="sideBalance" aria-expanded="false" aria-label="Which firmware it needs"></button></div>
           <div class="as-valrow"><span class="as-valbox cfg-ro" data-for="autosteer.sideBalance" data-fmt="lr">—</span><input class="cfg-slider" data-key="autosteer.sideBalance" data-fmt="lr" type="range" min="-50" max="50" step="1"></div>
         </div>
 
@@ -1155,6 +1156,7 @@
       <input type="checkbox" class="nio-chk" id="nio-impl-on" data-key="conn.implementGpsEnabled">
       <span class="nio-mod" style="font-weight:700">Implement GPS</span>
       <span class="nio-dot" id="nio-impl-dot"></span>
+      <button type="button" class="ownfw" data-ownfw="implementGps" aria-expanded="false" aria-label="Which firmware it needs"></button>
     </label>
     <div id="nio-impl" hidden>
       <div class="nio-ntstatus" id="nio-impl-status"></div>
@@ -2961,6 +2963,7 @@
   <script src="/js/job-report.js"></script>
   <script src="/js/treatment.js"></script>
   <script src="/js/spray-tank.js"></script>
+  <script src="/js/own-firmware.js"></script>
   <script src="/js/wizards.js"></script>
   <script src="/js/control.js"></script>
   <script src="/js/projection.js"></script>

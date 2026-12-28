@@ -114,11 +114,11 @@ function wzVal(key, dflt) { const v = cfgGet(key); return typeof v === 'number' 
 // `unit` is the STORED unit key ('m', 'kmh', …) or a plain suffix ('deg', '') that
 // carries no conversion. Unit-keyed fields render the display value and tag the input
 // so the change handler converts back; applyUnits() re-steps them on a unit flip.
-function wzNum(label, sub, key, step, unit) {
+function wzNum(label, sub, key, step, unit, ownFw) { // ownFw: its key in OWN_FIRMWARE (js/own-firmware.js), for the (i)
   const known = UNIT_DEFS[unit];
   const val = known ? roundDisplay(toDisplayUnit(wzVal(key), unit), unit) : wzVal(key);
   const istep = known && !isMetric() ? known.impStep : (step || '0.01');
-  return '<div class="wz-fld"><label>' + esc(label) + '</label><div class="sub">' + esc(sub || '') + '</div>' +
+  return '<div class="wz-fld"><label>' + esc(label) + (ownFw ? ownFwButton(ownFw) : '') + '</label><div class="sub">' + esc(sub || '') + '</div>' +
     '<input class="wz-num" data-cfgnum="' + key + '"' + (known ? ' data-unit="' + unit + '" data-mstep="' + (step || '0.01') + '"' : '') +
     ' type="number" step="' + istep + '" value="' + val + '"><span class="wz-unit">' + esc(known ? unitLabel(unit) : (unit || '')) + '</span></div>';
 }
@@ -305,11 +305,11 @@ function buildWizardContent(w) {
         '<details class="wz-tunemore" data-fold="measured"><summary>Measurements</summary><div class="wz-desc" data-live="measured"></div></details></div>' +
         '<div class="wz-rows" data-stage="0 2 3 4">' +
         // fork: each side's Minimum To Move and the balance the step finds (PGN 252, PGN 251 bytes 10, 11)
-        wzNum(tr('Minimum To Move Right'), null, 'autosteer.minPwmRight', '1', '') +
-        wzNum(tr('Minimum To Move Left'), null, 'autosteer.minPwmLeft', '1', '') +
+        wzNum(tr('Minimum To Move Right'), null, 'autosteer.minPwmRight', '1', '', 'minToMove') +
+        wzNum(tr('Minimum To Move Left'), null, 'autosteer.minPwmLeft', '1', '', 'minToMove') +
         wzNum(tr('Max Limit'), null, 'autosteer.maxPwm', '1', '') +
         wzNum(tr('Proportional Gain'), null, 'autosteer.proportionalGain', '1', '') +
-        wzNum(tr('Slow the Faster Side (%)'), tr('+ the right side, - the left'), 'autosteer.sideBalance', '1', '') +
+        wzNum(tr('Slow the Faster Side (%)'), tr('+ the right side, - the left'), 'autosteer.sideBalance', '1', '', 'sideBalance') +
         // fork: the wheel speed at Max Limit, for the warning to slow down before a U-turn
         wzNum(tr('Wheel speed (°/s)'), tr('For the U-turn speed warning; 0 = not measured'), 'autosteer.wheelSpeed', '1', '') + '</div>';
     }

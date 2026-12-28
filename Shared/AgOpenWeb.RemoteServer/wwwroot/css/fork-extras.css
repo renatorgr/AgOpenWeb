@@ -558,3 +558,15 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 #sb-batt.nocharger { color: #ef4444; }
 #sb-batt.nocharger #sb-battfill { fill: #ef4444; }
 #sb-batt.nocharger #sb-battbolt { display: none; }
+
+/* The (i) beside a setting that works only with this fork's own board firmware, and the line it opens (js/own-firmware.js).
+   The tap reaches past the circle, but not onto the slider under it. */
+.ownfw { position: relative; flex: none; width: 24px; height: 24px; margin: -4px 0 -4px 10px; padding: 0; border: 2px solid currentColor;
+  border-radius: 50%; background: none; color: #3b82f6; vertical-align: middle; cursor: pointer; font: 800 15px/1 system-ui, sans-serif; }
+.ownfw::before { content: 'i'; }
+.ownfw::after { content: ''; position: absolute; inset: -11px -14px -9px; }
+.ownfw[aria-expanded="true"] { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.nio-bcrow .ownfw { margin-left: 2px; }
+.ownfw-note { max-width: 420px; margin: 4px auto 10px; padding: 6px 10px; border-left: 3px solid #3b82f6; background: var(--bg-sunken);
+  color: var(--text); font: 400 13px/1.35 system-ui, sans-serif; text-align: left; }
+.nio-bcrow + .ownfw-note, .wz-fld .ownfw-note { margin-left: 0; }
