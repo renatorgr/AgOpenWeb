@@ -973,14 +973,18 @@
           <div class="as-valrow"><span class="as-valbox cfg-ro" data-for="autosteer.maxPwm" data-fmt="f0">—</span><input class="cfg-slider" data-key="autosteer.maxPwm" data-fmt="f0" type="range" min="50" max="255" step="1"></div>
           <!-- fork: each side's Minimum To Move and the left / right balance (PGN 252 gets the lower Minimum
                To Move, PGN 251 bytes 10 and 11 the rest; AutoSteerConfig.SetSideMinPwm; the steer wizard's
-               Tune the Wheel Response finds them). Only this fork's own firmware reads bytes 10 and 11: the (i),
-               js/own-firmware.js -->
-          <div class="as-caphdr">Minimum To Move Right<button type="button" class="ownfw" data-ownfw="minToMove" aria-expanded="false" aria-label="Which firmware it needs"></button></div>
-          <div class="as-valrow"><span class="as-valbox cfg-ro" data-for="autosteer.minPwmRight" data-fmt="f0">—</span><input class="cfg-slider" data-key="autosteer.minPwmRight" data-fmt="f0" type="range" min="1" max="250" step="1"></div>
-          <div class="as-caphdr">Minimum To Move Left<button type="button" class="ownfw" data-ownfw="minToMove" aria-expanded="false" aria-label="Which firmware it needs"></button></div>
-          <div class="as-valrow"><span class="as-valbox cfg-ro" data-for="autosteer.minPwmLeft" data-fmt="f0">—</span><input class="cfg-slider" data-key="autosteer.minPwmLeft" data-fmt="f0" type="range" min="1" max="250" step="1"></div>
-          <div class="as-caphdr">Slow the Faster Side (%)<button type="button" class="ownfw" data-ownfw="sideBalance" aria-expanded="false" aria-label="Which firmware it needs"></button></div>
-          <div class="as-valrow"><span class="as-valbox cfg-ro" data-for="autosteer.sideBalance" data-fmt="lr">—</span><input class="cfg-slider" data-key="autosteer.sideBalance" data-fmt="lr" type="range" min="-50" max="50" step="1"></div>
+               Tune the Wheel Response finds them). Only this fork's own firmware reads bytes 10 and 11: the (i), and
+               with another one connected these are locked and the one value it reads is shown (js/own-firmware.js) -->
+          <div class="fw-one">
+            <div class="as-caphdr">Minimum To Move</div>
+            <div class="as-valrow"><span class="as-valbox cfg-ro" data-for="autosteer.minPwm" data-fmt="f0">—</span><input class="cfg-slider" data-key="autosteer.minPwm" data-fmt="f0" type="range" min="1" max="200" step="1"></div>
+          </div>
+          <div class="as-caphdr needfw">Minimum To Move Right<button type="button" class="ownfw" data-ownfw="minToMove" aria-expanded="false" aria-label="Which firmware it needs"></button></div>
+          <div class="as-valrow needfw-ctl"><span class="as-valbox cfg-ro" data-for="autosteer.minPwmRight" data-fmt="f0">—</span><input class="cfg-slider" data-key="autosteer.minPwmRight" data-fmt="f0" type="range" min="1" max="250" step="1"></div>
+          <div class="as-caphdr needfw">Minimum To Move Left<button type="button" class="ownfw" data-ownfw="minToMove" aria-expanded="false" aria-label="Which firmware it needs"></button></div>
+          <div class="as-valrow needfw-ctl"><span class="as-valbox cfg-ro" data-for="autosteer.minPwmLeft" data-fmt="f0">—</span><input class="cfg-slider" data-key="autosteer.minPwmLeft" data-fmt="f0" type="range" min="1" max="250" step="1"></div>
+          <div class="as-caphdr needfw">Slow the Faster Side (%)<button type="button" class="ownfw" data-ownfw="sideBalance" aria-expanded="false" aria-label="Which firmware it needs"></button></div>
+          <div class="as-valrow needfw-ctl"><span class="as-valbox cfg-ro" data-for="autosteer.sideBalance" data-fmt="lr">—</span><input class="cfg-slider" data-key="autosteer.sideBalance" data-fmt="lr" type="range" min="-50" max="50" step="1"></div>
         </div>
 
         <!-- Test Mode (expanded only) -->

@@ -568,5 +568,10 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 .ownfw[aria-expanded="true"] { background: #3b82f6; border-color: #3b82f6; color: #fff; }
 .nio-bcrow .ownfw { margin-left: 2px; }
 .ownfw-note { max-width: 420px; margin: 4px auto 10px; padding: 6px 10px; border-left: 3px solid #3b82f6; background: var(--bg-sunken);
-  color: var(--text); font: 400 13px/1.35 system-ui, sans-serif; text-align: left; }
+  color: var(--text); font: 400 13px/1.35 system-ui, sans-serif; text-align: left; white-space: pre-line; }
 .nio-bcrow + .ownfw-note, .wz-fld .ownfw-note { margin-left: 0; }
+/* With another firmware on the board connected those settings are grey and take no touch, the (i) still does, and the one
+   Minimum To Move every firmware reads is shown. */
+body.fw-nosides .needfw { color: var(--text-muted); }
+body.fw-nosides .needfw-ctl { opacity: 0.35; pointer-events: none; }
+body:not(.fw-nosides) .fw-one { display: none; }

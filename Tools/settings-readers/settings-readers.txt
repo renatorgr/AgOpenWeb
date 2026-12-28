@@ -343,7 +343,7 @@ autosteer.minPwm
   page     SceneProjector.BuildAutoSteer -> MinPwm
   page     SceneProjector.ConfigFingerprint
   routing  RemoteServerWiring.ApplyConfigSet  (via AutoSteerConfig.MinPwmRight > AutoSteerConfig.SetSideMinPwm)
-  js       minPwm: used by no script; shown in cfg-controls.js
+  js       minPwm: wizards.js; shown in cfg-controls.js, index.html
   save     AgOpenGpsSettings, ConfigurationService
 
 autosteer.minPwmLeft
@@ -367,7 +367,7 @@ autosteer.minPwmLeft
   page     SceneProjector.BuildAutoSteer -> SideMinExtra
   page     SceneProjector.ConfigFingerprint
   routing  RemoteServerWiring.ApplyConfigSet  (via AutoSteerConfig.MinPwmRight > AutoSteerConfig.SetSideMinPwm)
-  js       minPwm: used by no script; shown in cfg-controls.js
+  js       minPwm: wizards.js; shown in cfg-controls.js, index.html
   js       sideMinExtra: used by no script; shown in cfg-controls.js
   save     AgOpenGpsSettings, ConfigurationService
 
@@ -392,7 +392,7 @@ autosteer.minPwmRight
   page     SceneProjector.BuildAutoSteer -> SideMinExtra
   page     SceneProjector.ConfigFingerprint
   routing  RemoteServerWiring.ApplyConfigSet  (via AutoSteerConfig.MinPwmRight > AutoSteerConfig.SetSideMinPwm)
-  js       minPwm: used by no script; shown in cfg-controls.js
+  js       minPwm: wizards.js; shown in cfg-controls.js, index.html
   js       sideMinExtra: used by no script; shown in cfg-controls.js
   save     AgOpenGpsSettings, ConfigurationService
 

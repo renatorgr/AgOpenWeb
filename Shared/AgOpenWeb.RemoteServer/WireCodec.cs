@@ -1347,11 +1347,15 @@ public static class WireCodec
         w.Write(s.HandEdit?.Kind ?? (byte)0);
         w.Write((float)(s.HandEdit?.AreaSqM ?? 0));
         w.Write((byte)(s.SimRealWheels ? 1 : 0)); // the simulated tractor steered by the real wheels (fork only)
-        // u8, u8: the battery of the device AgOpenWeb runs on (fork only; the tail's last): its charge in per cent (255 no
+        // u8, u8: the battery of the device AgOpenWeb runs on (fork only): its charge in per cent (255 no
         // battery, or none read) and whether the charger is there.
         w.Write(s.Battery.IsAvailable && double.IsFinite(s.Battery.Level)
             ? (byte)Math.Round(Math.Clamp(s.Battery.Level, 0, 1) * 100) : (byte)255);
         w.Write((byte)(s.Battery.IsCharging ? 1 : 0));
+        // u8, str: what the steer module's firmware does with the settings only the fork's own takes (SteerFirmwareSides)
+        // and its name and build date (fork only; the tail's last).
+        w.Write((byte)(s.SteerFirmware?.Sides ?? AgOpenWeb.Models.SteerFirmwareSides.Unknown));
+        WriteStr(w, s.SteerFirmware?.Name);
         return ms.ToArray();
     }
 

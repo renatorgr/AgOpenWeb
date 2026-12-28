@@ -175,6 +175,9 @@ public static class BackendServices
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Simulation.RealWheelsService>(
             sp, sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>().Simulator));
 
+        // Which firmware the steer module has, asked of its own web page (fork only)
+        services.AddSingleton<AgOpenWeb.Services.Network.SteerFirmwareService>();
+
         // A job's plant-protection treatment record (fork only): kept in its job.json, a season's table in the data folder
         services.AddSingleton<AgOpenWeb.Services.Fields.TreatmentRecordService>();
 

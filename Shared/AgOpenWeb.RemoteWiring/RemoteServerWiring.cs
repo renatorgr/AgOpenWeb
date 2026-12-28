@@ -116,6 +116,9 @@ public static partial class RemoteServerWiring
                     if (installerLock is not null) server.InstallerLockProvider = () => InstallerLockDtoOf(installerLock.ViewAt());
                     // The battery of the device this runs on (fork only): the status bar's sign (js/battery-sign.js).
                     if (services.GetService<IBatteryService>() is { } battery) server.BatteryProvider = () => battery.CurrentStatus;
+                    // The steer module's firmware (fork only): the settings another one does not take are locked (js/own-firmware.js).
+                    if (services.GetService<AgOpenWeb.Services.Network.SteerFirmwareService>() is { } steerFirmware)
+                        server.SteerFirmwareProvider = () => steerFirmware.View;
                     // Restore points (fork only, File › Restore Settings): their commands, the points kept before the
                     // commands that change many settings at once (below), and their frame.
                     var restorePoints = services.GetService<AgOpenWeb.Services.RestorePoints.RestorePointService>();

@@ -432,8 +432,11 @@ public record StatusDto(
     CoverageHandEditDto? HandEdit = null,
     // The simulated tractor steered by the real wheels (fork only, RealWheelsService): the sim bar's Wheel.
     bool SimRealWheels = false,
-    // The battery of the device AgOpenWeb runs on (fork only, IBatteryService): the status bar's sign. The tail's last.
-    AgOpenWeb.Models.BatteryStatus Battery = default);
+    // The battery of the device AgOpenWeb runs on (fork only, IBatteryService): the status bar's sign.
+    AgOpenWeb.Models.BatteryStatus Battery = default,
+    // The steer module's firmware (fork only, SteerFirmwareService): whether it takes the settings only the fork's own
+    // firmware reads, js/own-firmware.js. The tail's last.
+    AgOpenWeb.Models.SteerFirmware? SteerFirmware = null);
 
 /// <summary>The installer lock (fork only; File › Installer Lock, <c>InstallerLockService</c>): the Status frame's tail,
 /// last.</summary>

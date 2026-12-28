@@ -27,7 +27,7 @@ public class SimulatorRealWheelsPageTests
     public const int TailBytes = 1;
 
     /// <summary>The bytes after them: the battery of the device AgOpenWeb runs on.</summary>
-    public const int After = BatterySignTests.TailBytes;
+    public const int After = BatterySignTests.TailBytes + BatterySignTests.After;
 
     private static (SceneProjector Projector, ApplicationState State) Make(double? roll = null)
     {

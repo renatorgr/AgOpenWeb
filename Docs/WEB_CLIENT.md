@@ -63,7 +63,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/fork-extras.js` | The Fork Extras page: the fork's extras switched on or off on this computer (`extraOn`, `FX`), in groups that fold (`FX_GROUPS`), their page-side doors (fork only) |
 | `js/bar-buttons.js` | The Bar Buttons page: the buttons of the map's bars hidden on this computer (`data-bb`, `BAR_BUTTONS`), and the quick buttons on the bottom bar (`data-qb`, `QUICK_BUTTONS`; fork only) |
 | `js/machine-pictures.js` | Machine pictures imported by the operator (a `.zip` with `picture.png` and `machine.json`): the choice in Vehicle and Tool › Type, import, save and delete, the notes when the drawing's measures differ from the profile's, and the picture drawn on the map at its own scale (`MachinePictures`; fork only, `Docs/MACHINE_PICTURES.md`) |
-| `js/own-firmware.js` | The (i) beside a setting that works only with the fork's own board firmware, and the line it opens (fork only) |
+| `js/own-firmware.js` | The (i) beside a setting that works only with the fork's own board firmware, the line it opens, and the lock while the board connected has another firmware (fork only; how a firmware unlocks them: *Settings the board's firmware must know*, below) |
 | `js/wizards.js` | Steer wizard, vehicle and tool picker |
 | `js/control.js` | Control authority (operator / observer, #397) and the right nav's actions |
 | `js/projection.js` | The screen matrix, `w2s` / `s2w` |
@@ -151,6 +151,28 @@ doesn't exist.
 
 Every command needs control: an observer (a browser without control) sees everything and
 changes nothing (#397).
+
+## Settings the board's firmware must know
+
+Fork only. *Slow the Faster Side* and a *Minimum To Move* for each side go to the steer module in PGN 251 bytes 10 and 11,
+which AgOpenGPS and the official app send as 0 and the official firmware does not read. The page locks them (grey, no touch; the (i) stays) while the
+module connected has a firmware that does not take them, and shows the one *Minimum To Move* every firmware reads.
+
+The host asks the steer module at its own address: `GET http://<module>/api/status` (port 80, no password), then
+`/api/teensy` where that gives an error (an add-on that carries the module's answer). It reads these from the JSON,
+wherever they are in it (`SteerFirmware.Read`):
+
+| Key | Example | What it does |
+|-----|---------|--------------|
+| `aow` | `["steerSides"]` | The settings this firmware takes, by their code. `steerSides`: PGN 251 bytes 10 and 11, both signed, + the right side, - the left: byte 10 the per cent that side is driven less above its Minimum To Move, byte 11 the PWM added to that side's Minimum To Move |
+| `fw` | `"MyFirmware 2.0"` | Its name, shown in the (i)'s line and written in the log (at most 40 characters) |
+| `built` | `"Jan  5 2027 10:00:00"` | Its build date (the compiler's `__DATE__ " " __TIME__`), shown beside the name; may be left out |
+
+**So any firmware unlocks them with `"aow":["steerSides"]` in that answer**, with nothing to change in AgOpenWeb; the
+(i)'s line then ends with `(steerSides)`. Where there is that list it alone decides. The fork's AiO_WEB (renatorgr/Boards)
+from before it sent one is known by its name and a build date of 30 Nov 2026 or later. No answer in three
+tries, or an answer with none of this, is another firmware; with no module heard nothing is locked. A new setting of this
+kind gets a code of its own in the same list.
 
 ## Checking a change
 

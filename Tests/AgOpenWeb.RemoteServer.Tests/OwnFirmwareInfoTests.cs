@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
+using AgOpenWeb.Models;
 using NUnit.Framework;
 
 namespace AgOpenWeb.RemoteServer.Tests;
@@ -13,7 +14,8 @@ namespace AgOpenWeb.RemoteServer.Tests;
 /// The (i) beside a setting that works only with this fork's own board firmware (fork only, <c>js/own-firmware.js</c>; an
 /// installer, 28 Dec 2026: nothing said that <i>Slow the Faster Side</i> does nothing with any other firmware): each such
 /// setting has its button, on the page and in the steer wizard, and a tap opens and closes the line that says what it needs,
-/// never the tick box beside it.
+/// never the tick box beside it. With another firmware on the board connected (<see cref="SteerFirmware"/>) those the steer
+/// module takes are locked.
 /// </summary>
 [TestFixture]
 public class OwnFirmwareInfoTests
@@ -87,14 +89,77 @@ public class OwnFirmwareInfoTests
         });
     }
 
+    /// <summary>The Status frame's tail bytes this adds, last of all, with no module heard.</summary>
+    public const int TailBytes = 1 + 4;
+
+    [Test]
+    public void The_boards_firmware_ends_the_Status_frame_and_the_page_reads_it_only_when_it_is_there()
+    {
+        byte[] none = BatterySignTests.Frame(null), old = BatterySignTests.Frame(null, new(SteerFirmwareSides.TooOld, "v4.5_AiO_WEB 4.5, 3 Nov 2026"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(none[^TailBytes..], Is.All.EqualTo(0));
+            Assert.That(old[..(none.Length - TailBytes)], Is.EqualTo(none[..^TailBytes]), "every byte before it as before");
+            Assert.That(ReadByThePage(none), Is.EqualTo("""{"sides":0,"name":""}"""));
+            Assert.That(ReadByThePage(old), Is.EqualTo("""{"sides":2,"name":"v4.5_AiO_WEB 4.5, 3 Nov 2026"}"""));
+            Assert.That(ReadByThePage(none[..^TailBytes]), Is.EqualTo("""{"sides":0,"name":""}"""), "a host from before it");
+        });
+    }
+
+    [Test]
+    public void With_another_firmware_connected_the_settings_are_locked_and_an_open_line_says_so()
+    {
+        var said = Node(Script("""
+            const note = { dataset: { about: 'sideBalance' } };
+            notes.push(note);
+            const out = [];
+            for (const [sides, name] of [[1, 'v4.5_AiO_WEB 4.5, 23 Dec 2026'], [2, 'v4.5_AiO_WEB 4.5, 3 Nov 2026'], [3, ''], [0, '']]) {
+              applyOwnFirmware({ sides, name });
+              out.push([[...locked].join(), controls[0].inert, note.textContent.split('\n')[1] ?? '-'].join('|'));
+            }
+            applyOwnFirmware({ sides: 3, name: '' });
+            out.push(OWN_FIRMWARE.implementGps().includes('\n'));
+            process.stdout.write(out.join('\n'));
+            """));
+        Assert.That(said.Split('\n'), Is.EqualTo(new[]
+        {
+            "|false|The board connected can use it: v4.5_AiO_WEB 4.5, 23 Dec 2026.",
+            "fw-nosides|true|Locked: the board connected has an older one, v4.5_AiO_WEB 4.5, 3 Nov 2026. Update it to use this.",
+            "fw-nosides|true|Locked: the board connected has another firmware, which cannot use it.",
+            "|false|-", // no board heard, or not known yet
+            "false",    // the implement's own board is another one
+        }));
+    }
+
+    [Test]
+    public void Only_the_three_settings_are_locked_and_the_one_value_every_firmware_reads_is_shown_then()
+    {
+        string html = Read("index.html"), css = Read("css", "fork-extras.css");
+        Assert.Multiple(() =>
+        {
+            Assert.That(Regex.Matches(html, "<div class=\"as-valrow needfw-ctl\">.*?data-key=\"([\\w.]+)\"").Select(m => m.Groups[1].Value),
+                Is.EqualTo(new[] { "autosteer.minPwmRight", "autosteer.minPwmLeft", "autosteer.sideBalance" }));
+            Assert.That(Regex.Match(html, "<div class=\"fw-one\">.*?data-key=\"([\\w.]+)\"", RegexOptions.Singleline).Groups[1].Value, Is.EqualTo("autosteer.minPwm"));
+            Assert.That(Read("js", "wizards.js"), Does.Contain("'autosteer.minPwm', '1', '').replace('wz-fld', 'wz-fld fw-one')"));
+            Assert.That(css, Does.Contain("body:not(.fw-nosides) .fw-one { display: none; }"));
+            Assert.That(css, Does.Contain("body.fw-nosides .needfw-ctl { opacity: 0.35; pointer-events: none; }"), "not the name's row, which has the (i)");
+            Assert.That(Read("js", "overlays.js"), Does.Contain("  applyOwnFirmware(s.steerFirmware);"));
+        });
+    }
+
+    private static string ReadByThePage(byte[] frame) => BatterySignTests.RunTransport(frame, "steerFirmware");
+
     private static string KeyBeside(string html, string caption) =>
-        Regex.Match(html, "<div class=\"as-caphdr\">" + Regex.Escape(caption) + "<button[^>]*data-ownfw=\"(\\w+)\"").Groups[1].Value;
+        Regex.Match(html, "<div class=\"as-caphdr needfw\">" + Regex.Escape(caption) + "<button[^>]*data-ownfw=\"(\\w+)\"").Groups[1].Value;
 
     private static string Script(string body) => """
         let click;
-        const document = { addEventListener: (type, f) => { if (type === 'click') click = f; },
-          createElement: () => { const n = { className: '', textContent: '' }; n.classList = { contains: c => n.className === c }; return n; } };
-        const tr = s => s, esc = s => s;
+        const locked = new Set(), controls = [{ inert: false }], notes = [];
+        const document = { body: { classList: { toggle: (c, on) => locked[on ? 'add' : 'delete'](c) } },
+          querySelectorAll: s => s === '.needfw-ctl' ? controls : s === '.ownfw-note' ? notes : [],
+          addEventListener: (type, f) => { if (type === 'click') click = f; },
+          createElement: () => { const n = { className: '', textContent: '', dataset: {} }; n.classList = { contains: c => n.className === c }; return n; } };
+        const tr = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]), esc = s => s;
 
         """ + Read("js", "own-firmware.js") + "\n" + body;
 

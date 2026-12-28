@@ -506,6 +506,11 @@ window.RemoteTransport = {
             const percent = u8(), onCharger = !!u8();
             if (percent <= 100) battery = { percent, onCharger };
           }
+          // The steer module's firmware (fork only; the frame's tail, last): what it does with the settings only this fork's
+          // own takes (0 not known, 1 taken, 2 too old a build, 3 another firmware; js/own-firmware.js) and its name; not
+          // known from a host from before it.
+          let steerFirmware = { sides: 0, name: '' };
+          if (o + 5 <= dv.byteLength) steerFirmware = { sides: u8(), name: str() };
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -520,7 +525,7 @@ window.RemoteTransport = {
             gpsLost, isobus, fieldData, sendCorrectedPosition, scanReplySubnet, ntripSession, simDrivesSteering, sprayer,
             lineTune, onTwoLinks, secondLinks, dataQuality, implementGps,
             controlLoopHz, controlLoopTargetHz, controlLoopWorstMs, controlLoopStalled, installerLock,
-            baseDistanceM, baseIsVirtual, baseByRadio, handEdit, simRealWheels, battery,
+            baseDistanceM, baseIsVirtual, baseByRadio, handEdit, simRealWheels, battery, steerFirmware,
           });
           break;
         }

@@ -114,12 +114,13 @@ function wzVal(key, dflt) { const v = cfgGet(key); return typeof v === 'number' 
 // `unit` is the STORED unit key ('m', 'kmh', …) or a plain suffix ('deg', '') that
 // carries no conversion. Unit-keyed fields render the display value and tag the input
 // so the change handler converts back; applyUnits() re-steps them on a unit flip.
-function wzNum(label, sub, key, step, unit, ownFw) { // ownFw: its key in OWN_FIRMWARE (js/own-firmware.js), for the (i)
+// ownFw: its key in OWN_FIRMWARE (js/own-firmware.js), for the (i) and the lock with another firmware.
+function wzNum(label, sub, key, step, unit, ownFw) {
   const known = UNIT_DEFS[unit];
   const val = known ? roundDisplay(toDisplayUnit(wzVal(key), unit), unit) : wzVal(key);
   const istep = known && !isMetric() ? known.impStep : (step || '0.01');
-  return '<div class="wz-fld"><label>' + esc(label) + (ownFw ? ownFwButton(ownFw) : '') + '</label><div class="sub">' + esc(sub || '') + '</div>' +
-    '<input class="wz-num" data-cfgnum="' + key + '"' + (known ? ' data-unit="' + unit + '" data-mstep="' + (step || '0.01') + '"' : '') +
+  return '<div class="wz-fld"><label' + (ownFw ? ' class="needfw"' : '') + '>' + esc(label) + (ownFw ? ownFwButton(ownFw) : '') + '</label><div class="sub">' + esc(sub || '') + '</div>' +
+    '<input class="wz-num' + (ownFw ? ' needfw-ctl"' + (ownFwLocked() ? ' inert' : '') : '"') + ' data-cfgnum="' + key + '"' + (known ? ' data-unit="' + unit + '" data-mstep="' + (step || '0.01') + '"' : '') +
     ' type="number" step="' + istep + '" value="' + val + '"><span class="wz-unit">' + esc(known ? unitLabel(unit) : (unit || '')) + '</span></div>';
 }
 function wzSeg(label, sub, key, opts) { // opts: [[text,val],...]
@@ -304,7 +305,9 @@ function buildWizardContent(w) {
         '</div><div class="wz-hint" data-live="hint"></div><div class="wz-desc wz-phase" data-live="phase"></div><div class="wz-desc wz-tuneresult" data-live="result"></div>' +
         '<details class="wz-tunemore" data-fold="measured"><summary>Measurements</summary><div class="wz-desc" data-live="measured"></div></details></div>' +
         '<div class="wz-rows" data-stage="0 2 3 4">' +
-        // fork: each side's Minimum To Move and the balance the step finds (PGN 252, PGN 251 bytes 10, 11)
+        // fork: each side's Minimum To Move and the balance the step finds (PGN 252, PGN 251 bytes 10, 11); locked with
+        // another firmware connected, which reads the one value above them
+        wzNum(tr('Minimum To Move'), null, 'autosteer.minPwm', '1', '').replace('wz-fld', 'wz-fld fw-one') +
         wzNum(tr('Minimum To Move Right'), null, 'autosteer.minPwmRight', '1', '', 'minToMove') +
         wzNum(tr('Minimum To Move Left'), null, 'autosteer.minPwmLeft', '1', '', 'minToMove') +
         wzNum(tr('Max Limit'), null, 'autosteer.maxPwm', '1', '') +
