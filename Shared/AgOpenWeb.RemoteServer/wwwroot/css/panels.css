@@ -443,9 +443,21 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
   color: var(--text-2); cursor: pointer; font: 600 12px system-ui, sans-serif; }
 .vs-chip:hover { background: rgba(var(--ov),0.14); }
 .vs-chip:disabled { opacity: 0.35; cursor: default; }
-.vs-info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 22px; margin-bottom: 6px; }
+/* The rows above the list keep their height: flex items of the panel's column, they shrank to their least, and a
+   status of two or three lines (a long file name) ran over the list's headings (Renato's FZ-G1, 28 Dec 2026). */
+.vs-bar, .vs-chips, .vs-info { flex: none; }
+.vs-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 22px; margin-bottom: 8px; }
 .vs-head { color: var(--text-muted); font: 500 12px system-ui, sans-serif; }
-.vs-status { flex: 1; color: var(--text-2); font: 600 12px system-ui, sans-serif; text-align: right; }
+.vs-status { flex: 1 1 320px; min-width: 0; font: 600 13px system-ui, sans-serif; overflow-wrap: anywhere; }
+.vs-status:empty { display: none; }
+/* What a button did, in a box of its own that stands out from the list: green with a tick when a file is saved or the
+   picture copied, red when it failed, plain while it works (vsSay). */
+.vs-status.vs-ok, .vs-status.vs-bad, .vs-status.vs-busy { padding: 6px 10px; border-radius: 6px; }
+.vs-status.vs-ok { background: #15803d; color: #fff; }
+.vs-status.vs-ok::before { content: '\2713\00a0'; }
+.vs-status.vs-bad { background: #b91c1c; color: #fff; }
+.vs-status.vs-bad::before { content: '\2715\00a0'; }
+.vs-status.vs-busy { background: rgba(var(--ov),0.10); border: 1px solid var(--border); color: var(--text); }
 #vs-download { min-height: 30px; padding: 4px 10px; }
 .fm-full .vs-tree { flex: 1 1 auto; min-height: 0; max-height: none; overflow-x: hidden; overflow-y: auto; }
 .vs-cols { columns: 250px; column-gap: 20px; }
@@ -457,13 +469,6 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
 .vs-none { color: var(--text-muted); font: 500 13px system-ui, sans-serif; padding: 12px 4px; }
 .vs-sw { display: inline-block; width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(var(--ov),0.35);
   border-radius: 2px; }
-/* The picture saved or copied: day colours, four columns, off the screen while html-to-image draws it. */
-.vs-shot { position: fixed; left: -100000px; top: 0; width: 1500px; padding: 18px 22px; box-sizing: border-box;
-  background: #ffffff; color: #1b1f24; --text: #1b1f24; --text-2: #2c333b; --ov: 0,0,0; }
-.vs-shot-title { font: 700 20px system-ui, sans-serif; }
-.vs-shot-sub { color: #55606c; font: 500 13px system-ui, sans-serif; margin: 2px 0 12px; }
-.vs-shot .vs-cols { columns: 4; }
-.vs-shot .vs-group { color: #1f7a33; }
 .as-dirs { display: flex; flex-direction: column; gap: 6px; }
 .as-dir { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
 .as-dirname { color: var(--text-2); font: 600 12px system-ui, sans-serif; }
