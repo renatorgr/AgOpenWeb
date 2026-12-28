@@ -101,6 +101,34 @@ public class PlannedGoAroundTests
         });
     }
 
+    [Test]
+    public void The_warning_to_slow_down_is_given_at_each_end_of_a_pass_the_planner_cuts_in_stretches()
+    {
+        // Pass 0 ends at the tree, goes on past it the same way and ends again at the north headland. The operator slows
+        // down for the first turn and speeds up again after it: the second one, no slower than the first, is told too
+        // (told once for each pass and way along it, it was not, and driven at the old speed the turn was lost: the
+        // beta robot, the night of 27 Dec 2026). While one end is ahead it is told once.
+        using var rig = new PlannedTurnRig(Case("6m-r6", 2.0), configure: c => c.AutoSteer.WheelSpeedDegS = 10);
+        Choose(rig, ObstacleAction.Turn);
+        rig.PutOn(0, rig.Planner!.Stretches(0)[0].Entry(Along.WithTrack) + 5, Along.WithTrack);
+        var told = new List<(int TurnsDriven, string Text)>();
+        for (int i = 0; i < 1500; i++)
+        {
+            var r = rig.Fix();
+            Assert.That(rig.AutoSteerOn, Is.True, $"AutoSteer on at fix {i}: {r.DisengageReason}");
+            if (r.SlowDownNotice is { } text) told.Add((rig.Turns.Count, text));
+            if (rig.Turns.Count >= 2 && r.YouTurn?.IsExecuting != true) break;
+        }
+        TestContext.Out.WriteLine(string.Join("\n", told));
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Turns.Select(t => (t.From, t.To)).First(), Is.EqualTo((0, 0)), "the way round the tree: back onto pass 0");
+            Assert.That(rig.Turns, Has.Count.EqualTo(2), "and the U-turn at its north end");
+            Assert.That(told.Select(t => t.TurnsDriven).Where(n => n < 2), Is.EqualTo(new[] { 0, 1 }), "each end told, once");
+            Assert.That(told.Select(t => t.Text), Has.All.Contains("for the U-turn"));
+        });
+    }
+
     // Six round trees of 2 m on and beside the AB line, one after another along the passes (a tester's olive grove's
     // kind of field; the farm jobs on 13 Dec 2026).
     private static CorpusCase Trees(string rigName)

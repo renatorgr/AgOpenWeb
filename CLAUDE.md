@@ -3687,8 +3687,11 @@ before it, is told again; AutoSteer taken off while the cycle ran counts too (`I
 cycle's end); a warning left by a cycle that threw is dropped at the next cycle's start, never told late
 (`DropUntoldSlowDown`); and `UTurnSpeed.Tractor` takes its look-ahead settings always (left out, a drive was steered
 with a look-ahead of nothing).
+A turn driven forgets the end told too (28 Dec 2026): the search planner cuts a pass at each obstacle, so one pass driven
+the same way has several ends, and told by pass and way alone only the first one ever was; sped up again after it, the
+beta robot lost the next turns (Quinta Torta, 7 of 12 lost).
 Tests: `UTurnSpeedTests`, `UTurnSpeedRigTests` (its explicit `Table`: rig and model by wheel speed, radius, distance from
-boundary and speed), `WheelSpeedSettingTests` (Models).
+boundary and speed), `PlannedGoAroundTests` (`The_warning_to_slow_down_is_given_at_each_end_...`), `WheelSpeedSettingTests` (Models).
 
 **A boundary curve's laps** (closed tracks) are bent too (fork only). They were not: on a tester's field
 (Eucaliptal, 22 Nov 2026, the real tractor, an 8 m front boom) lap 2 was shown and steered straight through two
