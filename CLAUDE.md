@@ -158,6 +158,18 @@ of the field painted; in SwiftShader 1,000 edges of 18 m took a 3D frame to 233 
 cells are painted onto the coverage target the last snapshot is let go first: held, Skia copied the whole target (48 MB on
 a 0.1 m grid) on every frame that painted. The light bar's 14 cells are five paths, not 56. Tests: `MapDrawCostTests`
 (official's, with the fork's stand-ins for the texture and the XTE filter).
+**The map's numbers in the log** (fork only; Renato, 28 Dec 2026: how smooth the map is on a tablet with Moving Parts on
+and off, judged afterwards, at little cost in time or log size). The page's minute report (`diag.client`, `clientDiagReport`
+in `js/alerts.js`: the frames drawn, the draw time, the frame gaps, the page held) also carries the diagnostics line's other
+numbers over the same stretch (`js/perf-log.js`): LINK, the round trip of a probe sent every 5 s; CTRL and TICK, the host's
+GPS-to-PGN time and control loop rate as each Status frame (2 Hz) brings them; and Moving Parts (`display.rollingWheels` with
+Map drawings) with the share of host ticks the tractor moved and worked. Switching Moving Parts sends the report at once, so a
+stretch has one state. The hub writes each report as one line in the app's log (`[Perf] <browser> (<role>), avg / max: FPS
+29.6 over 60 s; draw ...; LINK ...; CTRL ...; TICK ...; Moving Parts on; moving 92 %, working 64 %`, `PerfLogLine`, one at
+most every 5 s for each browser, any browser may send reports), so the day's log has it minute by minute: about 250 bytes a
+minute for each screen. Nothing is done on a map frame. The bug report's `system_info.txt` names the new keys too. Tests:
+`PerfLogLineTests` (the line, the dump, `perf-log.js` in node), `WebSocketHubTests`
+(`A_browsers_report_is_one_line_in_the_log_at_most_every_five_seconds`).
 
 ### Control authority
 Several browsers may be connected; only one holds control (`ControlAuthority`, deadman model).

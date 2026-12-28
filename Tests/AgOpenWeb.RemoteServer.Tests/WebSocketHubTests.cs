@@ -254,6 +254,26 @@ public class WebSocketHubTests
         Assert.That(lines, Has.Some.Contain(": bye\\n[Control] made up)"));
     }
 
+    // Fork only (Renato, 28 Dec 2026): the page's minute report as one line in the app's log, so the day's log has the
+    // diagnostics line's numbers minute by minute. Any browser may send reports: one line at most every 5 s for each.
+    [Test]
+    public async Task A_browsers_report_is_one_line_in_the_log_at_most_every_five_seconds()
+    {
+        var log = new ConcurrentQueue<string>();
+        var hub = new WebSocketHub(new ControlAuthority()) { Log = log.Enqueue };
+        const string report = "gl=webgl2\tdrawMs=12.3 / 41.0\tframes=29.6/s over 60 s\tlink=3.2 / 9.8\tparts=off\tua=x";
+        var page = new ScriptedSocket("diag.client|" + report, "diag.client|" + report.Replace("29.6", "30.0"),
+            "diag.client|gl=webgl2\tfps=0.0");
+        await hub.HandleAsync(page, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(3));
+
+        var perf = log.Where(l => l.StartsWith("[Perf]", StringComparison.Ordinal)).ToArray();
+        Assert.That(perf, Has.Length.EqualTo(1), "the second came within 5 s; the third covers no stretch");
+        // The only browser connected took the empty seat.
+        Assert.That(perf[0], Does.Match(@"^\[Perf\] \w{6} \(in control\), avg / max: FPS 29\.6 over 60 s; draw 12\.3 / 41\.0 ms; LINK 3\.2 / 9\.8 ms; Moving Parts off$"));
+        Assert.That(hub.DiagnosticsSummary(), Does.Contain("Map frame rate: 0.0"),
+            "the dump still keeps the newest report");
+    }
+
     // Couto da Ribeira, 21 Nov 2026: a corrected outer boundary of 325 points, sent as the page's
     // "draw on map" sends it, became a field of 68 points and 1.36 ha (it was 13.24 ha). The hub
     // read into 1024 bytes and took each piece of a longer command as a command of its own, so

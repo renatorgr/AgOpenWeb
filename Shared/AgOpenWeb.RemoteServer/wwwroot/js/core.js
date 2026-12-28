@@ -356,7 +356,7 @@ const PERSP_FOV = 0.7;                     // rad
 // ---- transport wiring (the only coupling point) ----
 const transport = RemoteTransport.create({
   onFrame() { sendPresence(); },   // js/control.js; the deadman heartbeat (#766)
-  onHandled(ms, isTick) { noteHostFrame(ms, isTick); }, // js/alerts.js; where the page's time goes
+  onHandled(ms, isTick) { noteHostFrame(ms, isTick); if (isTick && typeof PerfLog !== 'undefined') PerfLog.tick(); }, // js/alerts.js; where the page's time goes; the log's numbers (fork only, js/perf-log.js)
   onScene(s) {
     scene = s;
     originLat = s.originLat; originLon = s.originLon; // for the satellite underlay geo math
@@ -478,7 +478,7 @@ const transport = RemoteTransport.create({
   },
   onCoverageEdge(polylines) { coverageEdges = polylines; }, // crisp worked-area perimeter (~2 Hz)
   onWorkTrail(msg) { WorkTrails.onFrame(msg); }, // where the implement went over it (fork only, js/work-trail.js)
-  onStatusBar(s) { statusBar = s; renderSprayerBar(); syncUnits(); if (typeof applySimBarVisible === 'function') applySimBarVisible(); syncUnsavedCov(); syncDualHeadingWarning(s); syncGpsLost(s);
+  onStatusBar(s) { statusBar = s; if (typeof PerfLog !== 'undefined') PerfLog.status(s); renderSprayerBar(); syncUnits(); if (typeof applySimBarVisible === 'function') applySimBarVisible(); syncUnsavedCov(); syncDualHeadingWarning(s); syncGpsLost(s);
     if (typeof InstallerLockPage !== 'undefined') InstallerLockPage.onStatus(); // the installer lock (fork only, js/installer-lock.js)
     if (typeof RestorePointsPage !== 'undefined') RestorePointsPage.onStatus(); }, // what the lock lets the restore page do (fork only)
   onConfig(c) {
@@ -543,6 +543,7 @@ const transport = RemoteTransport.create({
   onPong(token) {
     const rtt = performance.now() - parseFloat(token);
     if (rtt >= 0 && rtt < 60000) linkRttMs = (linkRttMs === null) ? rtt : linkRttMs + 0.3 * (rtt - linkRttMs);
+    if (typeof PerfLog !== 'undefined') PerfLog.pong(rtt); // the log's LINK (fork only, js/perf-log.js)
   },
   onStatus(s) {
     connState = s;
