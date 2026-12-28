@@ -926,8 +926,9 @@ function toolFootprintSk(canvas) {
   }
 }
 // The real implement, from a GPS on it (fork only; UDP 9990, ImplementGpsService): the Tick says where its
-// working centre and antenna are against the model's implement (across / along its heading, its heading less the
-// model's), so it is drawn from the model's implement as drawn and moves with it. A dashed magenta line where it
+// working centre and antenna are against the Tick's implement (across / along its heading, its heading less the
+// Tick's), so it is drawn from the implement as drawn and moves with it. The Tick's is the model's, or, with its
+// sections placed by that GPS, where they are (RenderPose): the two agree then. A dashed magenta line where it
 // really works, as wide as the tool, its centre line to the tractor's pin, and the antenna. Paler when the fix was not
 // of the tractor's instant; not drawn once the fix is 2 s old.
 function implementGpsSk(canvas) {
@@ -946,7 +947,7 @@ function implementGpsSk(canvas) {
   const col = ckColor(ip.ready === 1 ? '#FF2BD6' : 'rgba(255,43,214,0.5)');
   SKP.implGps.setColor(col);
   SKP.implGpsDot.setColor(col);
-  // the model's frame: right and ahead of its heading
+  // the drawn implement's frame: right and ahead of its heading
   const hs = Math.sin(t.heading), hc = Math.cos(t.heading);
   const at = (across, along) => ({ e: t.e + hc * across + hs * along, n: t.n - hs * across + hc * along });
   const work = at(ip.across, ip.along);

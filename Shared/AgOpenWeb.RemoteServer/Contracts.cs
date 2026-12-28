@@ -248,12 +248,13 @@ public record TickDto(
     double ImplementRollDeg = double.NaN);
 
 /// <summary>Where a trailed implement really is, from a GPS on it (fork only, <c>ImplementGpsService</c>), against
-/// the model's working centre and heading: the client draws it from the model's implement as drawn, so it moves with it.</summary>
+/// the working centre and heading of the Tick's own implement: the client draws it from that one, so it moves with it. The
+/// Tick's is the model's, or, while the sections are placed by that GPS, the model's turned about the pin as they are.</summary>
 /// <param name="Ready">1 from the tractor's fix of the same instant with the implement's receiver RTK fixed; 2, drawn pale,
 /// from the nearest one (the times did not match) or with the implement's receiver on RTK float.</param>
-/// <param name="AcrossM">Its working centre, + right of the model's (m).</param>
+/// <param name="AcrossM">Its working centre, + right of the Tick's (m).</param>
 /// <param name="AlongM">... + ahead of it.</param>
-/// <param name="HeadingDiffDeg">Its heading less the model's.</param>
+/// <param name="HeadingDiffDeg">Its heading less the Tick's.</param>
 /// <param name="AntennaAcrossM">The antenna, the same way.</param>
 /// <param name="AgeS">How old the fix is.</param>
 public record ImplementPoseDto(int Ready, double AcrossM, double AlongM, double HeadingDiffDeg,

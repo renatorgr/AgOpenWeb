@@ -7,6 +7,7 @@ using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.State;
 using AgOpenWeb.Models.Timing;
+using AgOpenWeb.Services.Implement;
 using AgOpenWeb.Services.Interfaces;
 
 namespace AgOpenWeb.ViewModels;
@@ -27,7 +28,8 @@ namespace AgOpenWeb.ViewModels;
 ///
 /// <para><b>What it reads that another thread writes:</b> the pose snapshot (the GPS cycle,
 /// swapped whole), the tool position's heading, tank position and readiness (the control tick,
-/// behind a seqlock), the configuration (the host loop itself).</para>
+/// behind a seqlock), the configuration (the host loop itself), and the turn the control tick places a
+/// trailed implement's sections by (<see cref="ImplementSectionHeading.PlacedRad"/>, one double written whole).</para>
 /// </summary>
 public sealed class RenderPose
 {
@@ -38,11 +40,14 @@ public sealed class RenderPose
     private readonly IUiDispatcher _dispatcher;
     private readonly IUiTimerFactory _timerFactory;
     private readonly IPositionEstimator? _positionEstimator;
+    private readonly ImplementSectionHeading? _implementHeading;
     private IUiTimer? _renderPullTimer;
 
     private ApplicationState State => _appState;
     private ConfigurationStore ConfigStore => _configStore;
 
+    /// <param name="implementHeading">Where the control tick places a trailed implement's sections (fork only; none: the
+    /// model's place): the implement is drawn there, so it, its section bars and the area it paints are in one place.</param>
     public RenderPose(
         IToolPositionService toolPositionService,
         IMapService mapService,
@@ -50,7 +55,8 @@ public sealed class RenderPose
         ConfigurationStore configStore,
         IUiDispatcher uiDispatcher,
         IUiTimerFactory uiTimerFactory,
-        IPositionEstimator? positionEstimator = null)
+        IPositionEstimator? positionEstimator = null,
+        ImplementSectionHeading? implementHeading = null)
     {
         _toolPositionService = toolPositionService;
         _mapService = mapService;
@@ -59,6 +65,7 @@ public sealed class RenderPose
         _dispatcher = uiDispatcher;
         _timerFactory = uiTimerFactory;
         _positionEstimator = positionEstimator;
+        _implementHeading = implementHeading;
 
         // Renderer-pull timer (#313 commit 6): when a position estimator is
         // wired, push the latest dead-reckoned vehicle pose to the map at
@@ -80,6 +87,9 @@ public sealed class RenderPose
             _renderPullTimer.Tick += OnRenderPullTick;
         }
     }
+
+    /// <summary>The turn a trailed implement is drawn by (fork only); null: none, always the model's.</summary>
+    public ImplementSectionHeading? ImplementHeading => _implementHeading;
 
     /// <summary>Start the pull (nothing without an estimator). Called once, on the host loop.</summary>
     public void Start() => _renderPullTimer?.Start();
@@ -133,8 +143,9 @@ public sealed class RenderPose
             AgOpenWeb.Models.Tool.RigGeometry.AttachX(ConfigStore.Vehicle, tool));
         double hitchE = hitch.Easting, hitchN = hitch.Northing;
 
-        double toolE, toolN, toolHeading;
-        if (AgOpenWeb.Models.Tool.RigGeometry.IsRigid(AgOpenWeb.Models.Tool.RigGeometry.Mount(tool)))
+        double toolE, toolN, toolHeading, toolTurn = 0;
+        var mount = AgOpenWeb.Models.Tool.RigGeometry.Mount(tool);
+        if (AgOpenWeb.Models.Tool.RigGeometry.IsRigid(mount))
         {
             // Fixed tool follows the vehicle exactly — no Torriem state.
             toolHeading = p.Heading;
@@ -148,7 +159,12 @@ public sealed class RenderPose
             // the freshly-computed hitch (through the TBT tank) along them,
             // with the tool position's own geometry: the pivot distance's
             // sign as AgOpenGPS's, so "Behind" is drawn behind the wheels.
-            toolHeading = _toolPositionService.ToolHeading;
+            // A trailed implement whose sections are placed by its own GPS is turned about the
+            // pin as they are: drawn at the model's place, a drill sliding down a slope painted
+            // up to 10 cm beside its own picture (fork only; a tester's slope, 27 Dec 2026).
+            if (mount == AgOpenWeb.Models.Tool.ToolMount.Trailing)
+                toolTurn = _implementHeading?.PlacedRad ?? 0;
+            toolHeading = _toolPositionService.ToolHeading + toolTurn;
             (toolE, toolN) = AgOpenWeb.Models.Tool.RigGeometry.TrailedToolCentre(
                 hitchE, hitchN, _toolPositionService.TankPosition.Heading, toolHeading, tool);
         }
@@ -170,6 +186,7 @@ public sealed class RenderPose
         vs.RenderToolEasting = toolE;
         vs.RenderToolNorthing = toolN;
         vs.RenderToolHeading = toolHeading;
+        vs.RenderToolTurnRad = toolTurn;
         vs.RenderHitchEasting = hitchE;
         vs.RenderHitchNorthing = hitchN;
         vs.RenderToolReady = _toolPositionService.IsToolPositionReady;

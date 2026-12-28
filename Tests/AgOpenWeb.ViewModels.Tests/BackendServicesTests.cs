@@ -98,6 +98,8 @@ public class BackendServicesTests
                 "the tick's");
             Assert.That(sp.GetRequiredService<AgOpenWeb.Services.Implement.ImplementGpsService>().SectionHeading,
                 Is.SameAs(registered), "the service's");
+            Assert.That(sp.GetRequiredService<AgOpenWeb.ViewModels.RenderPose>().ImplementHeading, Is.SameAs(registered),
+                "the drawn implement's");
         });
     }
 

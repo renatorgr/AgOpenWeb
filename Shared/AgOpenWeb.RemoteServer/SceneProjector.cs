@@ -8,6 +8,7 @@
 
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.GPS;
 using System.Reflection;
 using AgOpenWeb.Models.State;
 using AgOpenWeb.Services;
@@ -560,8 +561,24 @@ public sealed partial class SceneProjector : System.IDisposable
             _state.Field.IsOutOfBounds,
             _state.Guidance.IsContourMode ? _state.Guidance.ContourAhead : 0,
             _state.Guidance.ContourAheadM,
-            ImplementPoseProvider?.Invoke(),
+            ImplementPoseAsDrawn(v.RenderToolTurnRad),
             ImplementRollProvider?.Invoke() ?? double.NaN);
+    }
+
+    // The real implement against the implement as the Tick has it (fork only): its GPS measures it against the model's,
+    // and the Tick's is turned about the pin from the model's while its sections are placed by that GPS (RenderPose).
+    private ImplementPoseDto? ImplementPoseAsDrawn(double turnRad)
+    {
+        var p = ImplementPoseProvider?.Invoke();
+        if (p is null || turnRad == 0) return p;
+        double pinAhead = AgOpenWeb.Models.Tool.RigGeometry.ToolBehindPivot(_config.Tool);
+        var (across, along) = ImplementSectionPlacement.AgainstTurned(p.AcrossM, p.AlongM, pinAhead, turnRad);
+        var (antAcross, antAlong) = ImplementSectionPlacement.AgainstTurned(p.AntennaAcrossM, p.AntennaAlongM, pinAhead, turnRad);
+        return p with
+        {
+            AcrossM = across, AlongM = along, HeadingDiffDeg = p.HeadingDiffDeg - turnRad * 180.0 / System.Math.PI,
+            AntennaAcrossM = antAcross, AntennaAlongM = antAlong,
+        };
     }
 
     // Top status-bar readouts (Phase 1). All state-projected: fix/age/sats from
