@@ -20,9 +20,12 @@ namespace AgOpenWeb.Services.Display;
 /// <item><b>Fixed</b>: the brightness set here (<see cref="DisplayConfig.ScreenBrightness"/>), as AgOpenGPS's buttons; set
 /// again only when it is changed here, so the system's own slider still moves it in between.</item>
 /// <item><b>Follows Light</b>: by the device's light sensor, between <see cref="DisplayConfig.ScreenBrightnessLow"/> in the
-/// dark and <see cref="DisplayConfig.ScreenBrightnessHigh"/> in daylight (<see cref="LightFollower"/>); with no sensor,
-/// nothing is changed.</item>
+/// dark and <see cref="DisplayConfig.ScreenBrightnessHigh"/> in daylight (<see cref="LightFollower"/>).</item>
 /// </list>
+/// A way the device can't do (Follows Light with no light sensor, any way on a screen that can't be set) works as System,
+/// the brightness from before put back, and the page doesn't show it (Renato, 29 Dec 2026: the setting only where it
+/// works): a way saved on another device, or before a sensor was lost, never stays on unseen. The one saved is kept, so
+/// a sensor found again takes it up again.
 /// The brightness the screen had before AgOpenWeb first changed it is put back when System is chosen again and when the
 /// backend stops (AgOpenWeb closed), as AgOpenGPS puts back the system's at its exit. What the device can do is
 /// <see cref="IScreenLight"/>'s (the desktop head's on Windows; none elsewhere).
@@ -52,7 +55,8 @@ public sealed class ScreenBrightnessService
     private volatile ScreenBrightnessView _view = ScreenBrightnessView.None;
 
     private bool _started, _stopped;
-    private ScreenBrightnessMode _mode = ScreenBrightnessMode.System;
+    private ScreenBrightnessMode _mode = ScreenBrightnessMode.System; // the way saved, as last seen
+    private ScreenBrightnessMode _way = ScreenBrightnessMode.System;  // the way gone by: the saved one or System
     private int _given = -1;          // the brightness asked last, percent; -1 none since the way was chosen
     private int _before = -1;         // the screen's brightness before AgOpenWeb first changed it; -1 not known
     private bool _changed;            // AgOpenWeb changed it since it was last put back
@@ -119,44 +123,55 @@ public sealed class ScreenBrightnessService
         _lastLook = now;
         LogDevice();
         var mode = _display.ScreenBrightnessMode;
-        if (mode != _mode)
+        var way = Way(mode, out string? cannot);
+        if (mode != _mode || way != _way)
         {
-            _logger.LogInformation("[Brightness] Screen brightness: {Mode}", Name(mode));
+            if (cannot == null) _logger.LogInformation("[Brightness] Screen brightness: {Mode}", Name(mode));
+            else _logger.LogInformation("[Brightness] Screen brightness: {Mode}, as System on this device: {Why}", Name(mode), cannot);
             _mode = mode;
+            _way = way;
             _given = -1;
             _follower.Reset();
-            if (mode == ScreenBrightnessMode.System) PutBack("System chosen");
+            if (way == ScreenBrightnessMode.System)
+                PutBack(cannot == null ? "System chosen" : "Not on this device");
         }
         bool active = false;
-        if (_light.CanSetBrightness)
+        switch (way)
         {
-            switch (mode)
-            {
-                case ScreenBrightnessMode.Fixed:
-                    active = true;
-                    if (_display.ScreenBrightness != _given)
+            case ScreenBrightnessMode.Fixed:
+                active = true;
+                if (_display.ScreenBrightness != _given)
+                {
+                    Give(_display.ScreenBrightness);
+                    _logger.LogInformation("[Brightness] Fixed at {Percent} %", _given);
+                }
+                break;
+            case ScreenBrightnessMode.FollowsLight:
+                active = true;
+                int percent = _follower.Step(_light.Lux, seconds, _display.ScreenBrightnessLow, _display.ScreenBrightnessHigh);
+                if (percent >= 0 && percent != _given)
+                {
+                    Give(percent);
+                    if (now - _loggedAt >= LogEverySeconds)
                     {
-                        Give(_display.ScreenBrightness);
-                        _logger.LogInformation("[Brightness] Fixed at {Percent} %", _given);
+                        _loggedAt = now;
+                        _logger.LogInformation("[Brightness] Light {Lux:0} lux: screen {Percent} %", _follower.SmoothedLux, percent);
                     }
-                    break;
-                case ScreenBrightnessMode.FollowsLight when _light.HasSensor:
-                    active = true;
-                    int percent = _follower.Step(_light.Lux, seconds, _display.ScreenBrightnessLow, _display.ScreenBrightnessHigh);
-                    if (percent >= 0 && percent != _given)
-                    {
-                        Give(percent);
-                        if (now - _loggedAt >= LogEverySeconds)
-                        {
-                            _loggedAt = now;
-                            _logger.LogInformation("[Brightness] Light {Lux:0} lux: screen {Percent} %", _follower.SmoothedLux, percent);
-                        }
-                    }
-                    break;
-            }
+                }
+                break;
         }
         _view = new ScreenBrightnessView(_light.HasSensor, _light.CanSetBrightness, _light.SystemAutomatic, _light.Lux,
             _changed && _given >= 0 ? _given : _light.Brightness, active);
+    }
+
+    // The way this device can go by: the one saved, or System with why not.
+    private ScreenBrightnessMode Way(ScreenBrightnessMode mode, out string? cannot)
+    {
+        cannot = null;
+        if (mode == ScreenBrightnessMode.System) return mode;
+        if (!_light.CanSetBrightness) cannot = "its brightness can't be set from AgOpenWeb";
+        else if (mode == ScreenBrightnessMode.FollowsLight && !_light.HasSensor) cannot = "no light sensor";
+        return cannot == null ? mode : ScreenBrightnessMode.System;
     }
 
     // The brightness asked of the device; the one from before kept the first time.
