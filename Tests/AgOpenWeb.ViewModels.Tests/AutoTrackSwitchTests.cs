@@ -82,7 +82,7 @@ public class AutoTrackSwitchTests
         Assert.That(vm.SelectedTrack?.Name, Is.EqualTo("West"));
     }
 
-    // One fix is enough for the rule before AgOpenGPS's #1253, which took the nearest line every second whatever the
+    // One fix is enough for the rule before AgOpenGPS's #1253, which took the nearest line at 1 Hz whatever the
     // tractor did: these two fail on it.
     [TestCase(0, TestName = "Standing beside another line Auto track keeps the line in use")]
     [TestCase(-2, TestName = "Backing up beside another line Auto track keeps the line in use")]

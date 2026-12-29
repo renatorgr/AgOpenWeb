@@ -21,7 +21,7 @@ public readonly record struct AutoTrackTool(double WidthMinusOverlap, double Wid
 /// <summary>
 /// Auto Track: which of the field's lines the tractor is on, looked at while AutoSteer is off. The behaviour is
 /// AgOpenGPS's since its #1253 (CTrack.UpdateAutoTrack). Before that, the line nearest the front of the tractor within
-/// 57° was taken every second, whatever the tractor did, and a corner of the headland was where it went wrong: turned
+/// 57° was taken, looked at at 1 Hz, whatever the tractor did, and a corner of the headland was where it went wrong: turned
 /// onto the next side, stopped and backed towards the fence, the tractor came nearer the side it had left and was given
 /// that line again.
 /// <list type="bullet">

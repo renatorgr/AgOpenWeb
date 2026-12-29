@@ -1562,7 +1562,7 @@ better by 1 m over 2 m driven, never while backing up; under 1 km/h, in contour 
 hidden line (unticked in the Tracks list) never counts. While the tractor is turned more than 25° off the line in use, that
 line's pass stays where it was with Auto Track on (`AutoTrackPicker.IsAlong`, asked by `GuidanceStep.UpdateDisplayTrack`):
 picked by the nearest one, the line came across the turn with the tractor. Each change is logged (`[Auto Track] 'North' ->
-'East'`). The rule before took the line nearest the antenna every second, standing or backing up too, a curve whatever its
+'East'`). The rule before took the line nearest the antenna at 1 Hz, standing or backing up too, a curve whatever its
 heading: turned onto the next side of a headland and backed into the corner, the tractor was given the side it had left.
 Official develop still has that rule (70c1f4c1). Tests: `AutoTrackPickerTests`, `AutoTrackZoneTests`,
 `AutoTrackPassHeldTests` (the cycle), `AutoTrackSwitchTests` (ViewModels).
