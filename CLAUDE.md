@@ -1551,18 +1551,19 @@ planner's, Chris's). Official develop has nothing like it; Chris's paused route 
 `LineZoneCommandTests` (ViewModels), `LineZoneFrameTests` (RemoteServer: the Scene, the frame and `transport.js`, the
 editor in node).
 
-**Where a line's A and B were put** (official #1292, in the fork first; Derek, an installer, 29 Dec 2026: "even though I drop
-the A point the system automatically uses the 'tractor as point A'"): a line made on the map or driven is run on straight
-past the fence, so its points start and end up to 180 m from the taps, and the map's letters stood there. `Track.Placed`
-(`PlacedEnds` in `Models/Track`: the two places) is kept as the line is made (`Track.PlacedAt`: a curve drawn or driven, the
-boundary curve, an AB line drawn or driven), changes places with A and B (`Swapped`), and an end moved in the map editor is
-its new place (`Reshaped`). `field.geojson`'s `placedA` and `placedB`, `[lon, lat]`, both or none, the official app's own
-keys; an open curve's `ptA` and `ptB` read from `TrackLines.txt`; copied with the track, and moved with the field's drawing
-(`GeoJsonFieldService.MoveField`, fork only). The Scene ends with the places on the line in use nearest them
-(`SceneDto.AbPoints`, `PlacedEnds.OnLine`, read only when the frame has them) and `activeAbPoints` (`js/map-draw.js`) draws
-the letters there, else at the line's two ends (a lap, a line from an older file), as AgOpenGPS draws them at `ptA` and
-`ptB` (`CABCurve.cs`). Drawing only: the line steered, its heading, its passes and its zone are as before. Tests:
-`PlacedEndsTests` (Models), `GeoJsonFieldServiceTests`, `TrackCopierServiceTests`, `FileIOTests`, `FieldMoveTests`
+**Where a line's A and B were put** (fork only; Derek, an installer, 29 Dec 2026: "even though I drop the A point the system
+automatically uses the 'tractor as point A'"): a line made on the map or driven is run on straight past the fence, so its
+points start and end up to 180 m from the taps, and the map's letters stood there. `Track.Placed` (`PlacedEnds` in
+`Models/Track`: the two places, the code sent to the official app for its #1292) is kept as the line is made
+(`Track.PlacedAt`: a curve drawn or driven, the boundary curve, an AB line drawn or driven), changes places with A and B
+(`Swapped`), and an end moved in the map editor is its new place (`Reshaped`). `field.geojson`'s `placedA` and `placedB`,
+`[lon, lat]`, both or none, the same keys as the official app's; an open curve's `ptA` and `ptB` read from
+`TrackLines.txt`; copied with the track, and moved with the field's drawing (`GeoJsonFieldService.MoveField`'s
+`MovePlace`). The Scene ends with the places on the line in use nearest them (`SceneDto.AbPoints`, `PlacedEnds.OnLine`,
+read only when the frame has them) and `activeAbPoints` (`js/map-draw.js`) draws the letters there, else at the line's two
+ends (a lap, a line from an older file), as AgOpenGPS draws them at `ptA` and `ptB` (`CABCurve.cs`). Drawing only: the line
+steered, its heading, its passes and its zone are as before. Tests: `PlacedEndsTests` (Models),
+`GeoJsonFieldServiceTests`, `TrackCopierServiceTests`, `FileIOTests`, `FieldMoveTests`
 (`Where_a_lines_A_and_B_were_put_...`), `LettersWherePlacedTests` (ViewModels), `LettersWherePlacedFrameTests`
 (RemoteServer: the frame, `transport.js` and the letters in node).
 
