@@ -98,6 +98,68 @@ public class FieldViewPageTests
     }
 
     [Test]
+    public void The_bars_at_the_bottom_make_room_while_the_tractor_stands_still_with_nothing_on()
+    {
+        var r = RunView(Still + """
+            const at = () => [Math.round(vh / 2 - (1600 - camN) * pxPerM), Math.round(vh / 2 - (1200 - camN) * pxPerM)].join();
+            still(); FieldView.show(); out.push(barsShown(), at()); FieldView.watch(); out.push(barsShown());
+            FieldView.back(); view(); out.push(barsShown());
+            // A receiver's noise standing still, and a section off or in Auto off (codes 0 and 5).
+            still({ speed: -0.4 }); tick.sections = [0, 5, 0]; FieldView.show(); out.push(barsShown()); FieldView.back();
+            // A line made by driving, and a field with no boundary, leave them.
+            still(); FieldView.placeButtons(); out.push(barsShown()); scene = {}; FieldView.show(); out.push(barsShown());
+            """);
+        // 139..800 down with the bars away: 613 px for 400 m, where they left 433.
+        Assert.That(r, Is.EqualTo(new[] { "false", "163,776", "false", "1,150,1300,20,1,0.5", "true", "false", "true", "true" }));
+        var css = Read("css", "fork-extras.css");
+        Assert.That(css, Does.Contain("body.field-view-room #bottomstack { display: none; }"));
+        // What starts and stops the machine is in the right bar, never in the one put aside.
+        var html = Read("index.html");
+        int right = html.IndexOf("id=\"rightnav\"", StringComparison.Ordinal), bottom = html.IndexOf("id=\"bottomstack\"", StringComparison.Ordinal);
+        Assert.That(right, Is.InRange(1, bottom));
+        foreach (var id in new[] { "rn-steer", "rn-manual", "rn-auto", "rn-youturn", "rn-isobus" })
+            Assert.That(html.IndexOf($"<button id=\"{id}\"", StringComparison.Ordinal), Is.InRange(right, bottom), id);
+    }
+
+    [TestCase("lastTick = null", TestName = "The_bars_stay_with_no_Tick_yet")]
+    [TestCase("lastTick.speed = 0.6", TestName = "The_bars_stay_while_the_tractor_drives")]
+    [TestCase("lastTick.speed = -0.6", TestName = "The_bars_stay_while_it_backs_up")]
+    [TestCase("lastTick.speed = NaN", TestName = "The_bars_stay_with_a_speed_that_is_no_number")]
+    [TestCase("lastTick.op.autoSteer = true", TestName = "The_bars_stay_with_AutoSteer_on")]
+    [TestCase("tick.sections = [0, 1, 0]", TestName = "The_bars_stay_with_a_section_on_by_hand")]
+    [TestCase("tick.sections = [5, 5, 2]", TestName = "The_bars_stay_with_a_section_on_in_Auto")]
+    [TestCase("tick.sections = [4]", TestName = "The_bars_stay_with_a_section_turning_on")]
+    public void The_bars_stay_and_come_back_while_the_machine_works(string works)
+    {
+        var r = RunView(Still + $$"""
+            const bottom = () => Math.round(vh / 2 - (1200 - camN) * pxPerM);
+            still(); {{works}}; FieldView.show(); out.push(barsShown(), bottom()); FieldView.back();
+            // It starts in the middle of a drawing: they are back at once, the field in what they leave, until the line is made.
+            still(); FieldView.show(); out.push(barsShown(), bottom());
+            {{works}}; FieldView.watch(); out.push(barsShown(), bottom());
+            still(); FieldView.watch(); out.push(barsShown(), bottom()); FieldView.back(); view();
+            // The map moved by the operator meanwhile stays where it was put.
+            FieldView.show(); pxPerM = 5; camE = 120; {{works}}; FieldView.watch(); out.push(barsShown(), [camE, pxPerM].join());
+            """);
+        Assert.That(r, Is.EqualTo(new[] { "true", "596", "false", "776", "true", "596", "true", "596", "1,150,1300,20,1,0.5", "true", "120,5" }));
+    }
+
+    [Test]
+    public void Every_Tick_asks_whether_the_bars_must_come_back()
+    {
+        var core = Read("js", "core.js");
+        var tick = Regex.Match(core, @"\n  onTick\(t\) \{.*?\n  \},", RegexOptions.Singleline).Value;
+        Assert.That(tick, Does.Contain("FieldView.watch();"));
+        Assert.That(tick.IndexOf("lastTick = {", StringComparison.Ordinal), Is.LessThan(tick.IndexOf("FieldView.watch();", StringComparison.Ordinal)), "judged by this Tick");
+    }
+
+    // The tractor standing still, AutoSteer off and no section on.
+    private const string Still = """
+        const still = t => { lastTick = { speed: 0, op: { autoSteer: false }, ...t }; tick = { sections: [0, 0, 0] }; };
+
+        """;
+
+    [Test]
     public void The_whole_field_s_zoom_is_never_kept_as_the_operator_s_view()
     {
         var core = Read("js", "core.js");
@@ -208,13 +270,17 @@ public class FieldViewPageTests
     {
         var script = new StringBuilder("""
             let onSet = () => {};
-            const out = [], root = {}, rects = { leftnav: [0, 56, 65, 688], rightnav: [1207, 56, 1280, 396], statusbar: [0, 0, 1280, 46],
+            let lastTick = null, tick = null;
+            const out = [], root = {}, classes = new Set(), rects = { leftnav: [0, 56, 65, 688], rightnav: [1207, 56, 1280, 396], statusbar: [0, 0, 1280, 46],
               'maptap-hint': [578, 60, 702, 95], 'draw-toolbar': [525, 100, 755, 139], bottomstack: [100, 620, 1180, 800] };
             const document = {
               getElementById: id => rects[id] ? { hidden: false, r: rects[id] } : null,
               documentElement: { style: { setProperty: (k, v) => { root[k] = v; onSet(k, v); } } },
+              body: { classList: { toggle: (c, on) => { on ? classes.add(c) : classes.delete(c); }, contains: c => classes.has(c) } },
             };
-            const zoomRect = el => ({ left: el.r[0], top: el.r[1], right: el.r[2], bottom: el.r[3], width: el.r[2] - el.r[0], height: el.r[3] - el.r[1] });
+            // The bars at the bottom put aside, as css/fork-extras.css does.
+            const barsShown = () => !classes.has('field-view-room');
+            const zoomRect = el => el.r === rects.bottomstack && !barsShown() ? { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 } : ({ left: el.r[0], top: el.r[1], right: el.r[2], bottom: el.r[3], width: el.r[2] - el.r[0], height: el.r[3] - el.r[1] });
             const mapL = 0, vw = 1280, vh = 800; let uiZoom = 1;
             let cameraMode = 1, camE = 150, camN = 1300, pxPerM = 20, pitch = 1, mapRotation = 0.5;
             let scene = { boundaries: [[{ e: 100, n: 1200 }, { e: 300, n: 1200 }, { e: 300, n: 1600 }, { e: 100, n: 1600 }]] };

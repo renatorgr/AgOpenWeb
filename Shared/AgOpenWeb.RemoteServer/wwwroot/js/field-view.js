@@ -6,11 +6,14 @@
 // or cancelled (fork only; an installer, 29 Dec 2026: his customers draw from the cab, and the two ends of a line are
 // rarely on the screen at the zoom they drive at). AgOpenGPS draws its lines on a picture of the whole field too
 // (FormABDraw). js/tracks.js shows it as a drawing starts and puts the view back in endAbFlow, which every end goes through.
+// With the tractor standing still and nothing working, the bars at the bottom make room for the field meanwhile.
 
 const FieldView = (() => {
   const EDGE_PX = 24;       // kept free round the field, so its edge can be tapped
   const LEAST_SHARE = 0.25; // what a side's bars leave of the map, at least: with less they are not kept clear of
+  const WORKING_KMH = 2;    // walking pace: faster, the tractor is driving (as js/move-lock.js)
   let before = null;        // the view to go back to, while the whole field is shown
+  let fitted = null;        // the view that shows it, as set here: the operator may have moved the map since
 
   // The part of the map no bar lies on: { left, top, right, bottom } in the map's own pixels.
   function freeArea() {
@@ -70,27 +73,59 @@ const FieldView = (() => {
   }
   if (typeof ResizeObserver === 'function') new ResizeObserver(underHint).observe(hint); // its words change as the line is made
 
+  // The bars at the bottom (sections, sprayer, simulator, the bottom buttons) leave the screen while the points are
+  // tapped, so the field is drawn larger and a finger is nearer the place it means (the same installer). Never while the
+  // tractor drives, AutoSteer is on or a section is on: every button is on the screen then. With no Tick yet nothing is
+  // known, and they stay.
+  function working() {
+    const t = lastTick;
+    if (!t || !(Math.abs(t.speed) * 3.6 <= WORKING_KMH) || (t.op && t.op.autoSteer)) return true;
+    return ((tick && tick.sections) || []).some(c => c >= 1 && c <= 4); // on, turning off or turning on (SECTION_COLORS)
+  }
+  const bars = on => document.body.classList.toggle('field-view-room', !on); // css/fork-extras.css
+  const barsOff = () => document.body.classList.contains('field-view-room');
+
+  const outline = () => {
+    const ring = scene && scene.boundaries && scene.boundaries[0];
+    return ring && ring.length >= 3 ? ring : null;
+  };
+  function wholeField(ring) {
+    fitted = fit(ring, freeArea(), vw, vh);
+    cameraMode = 2; pitch = 0; mapRotation = 0;
+    pxPerM = fitted.pxPerM; camE = fitted.camE; camN = fitted.camN;
+  }
+
   // Shows the whole field; with no boundary there is no whole field to show and the view stays as it is.
   function show() {
-    const ring = scene && scene.boundaries && scene.boundaries[0];
+    const ring = outline();
     placeButtons();
-    if (before || !ring || ring.length < 3) return;
+    if (before || !ring) return;
     before = { cameraMode, camE, camN, pxPerM, pitch, mapRotation };
-    const v = fit(ring, freeArea(), vw, vh); // asked again: the buttons, in their place now, are its top
-    cameraMode = 2; pitch = 0; mapRotation = 0;
-    pxPerM = v.pxPerM; camE = v.camE; camN = v.camN;
+    if (!working()) bars(false);
+    wholeField(ring); // the free part asked again: the drawing's buttons, in their place now, are its top
+  }
+
+  // Every Tick (js/core.js): the bars come back the moment the tractor drives, AutoSteer goes on or a section does, and
+  // stay until the line is made. The field goes in what they leave, unless the operator has moved the map since.
+  function watch() {
+    if (!before || !barsOff() || !working()) return;
+    bars(true);
+    const ring = outline();
+    if (ring && fitted && pxPerM === fitted.pxPerM && camE === fitted.camE && camN === fitted.camN && !pitch && !mapRotation)
+      wholeField(ring);
   }
 
   // The view from before, whatever the map was moved to meanwhile.
   function back() {
     buttonsBack();
     if (!before) return;
+    bars(true);
     ({ cameraMode, camE, camN, pxPerM, pitch, mapRotation } = before);
-    before = null;
+    before = fitted = null;
   }
 
   // While it is shown its zoom is not the operator's: it is not saved (maybeSaveView) and the camera pad stays folded.
   const shown = () => before !== null;
 
-  return { show, back, shown, fit, placeButtons };
+  return { show, watch, back, shown, fit, placeButtons };
 })();

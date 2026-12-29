@@ -2578,7 +2578,13 @@ hint, drawing button or open Field Builder covers, and the view from before come
 the map was moved to meanwhile (`FieldView` in `js/field-view.js`: `show` in `startDrawTrack` and `startBoundaryCurve`,
 `back` in `endAbFlow`, which every end goes through; `fit` is pure). With no boundary the view stays. While it shows, its
 zoom is not saved as the operator's nor is a view the host sends taken (`maybeSaveView`, `applyViewPrefs`), and the camera
-pad stays folded though the camera mode is 2. The hint and the buttons of a line being made, by driving too, stand in the
+pad stays folded though the camera mode is 2. **The bars at the bottom make room for it** (the same installer: "the better
+the view the more accurate finger touches are"): with the tractor standing still (2 km/h or less), AutoSteer off and no
+section on, the page puts `#bottomstack` aside while the field shows (the class `field-view-room` on the body, a rule in
+`css/fork-extras.css`), and a tall field is drawn 1.4 times larger on 1280 × 800. The right bar, with AutoSteer, the
+sections and the U-turn, never goes. `FieldView.watch`, on every Tick, brings them back at once as the tractor drives or
+anything works, for the rest of the drawing, the field fitted again in what they leave unless the operator moved the map
+meanwhile; with no Tick yet or a speed that is no number they stay. The hint and the buttons of a line being made, by driving too, stand in the
 middle of that free part and no wider than it (`placeButtons`: `--draw-dx`, `--draw-w`; the buttons take a second row, under
 the hint however many lines it has, `--hint-h`): beside an open Field Builder they lay over it, and on 1280 × 800 at UI Size
 150 % Cancel ran off the screen in Portuguese. AgOpenGPS draws its lines on a picture of the whole field too
