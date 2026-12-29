@@ -194,7 +194,6 @@
   vm.State.Field.Tracks[0].PointA = (-60.000, -100.000, 0.000)
   vm.State.Field.Tracks[0].PointB = (-60.000, 100.000, 0.000)
   vm.State.Field.Tracks[0].Points = count 2 #944bd552
-  vm.State.Field.Tracks[0].RunOn = null
   vm.State.Field.Tracks[0].Type = ABLine
   vm.State.Field.Tracks[0].UnknownProperties = null
   vm.State.Field.Tracks[0].WorkedPaths = count 0 #00000011
@@ -218,7 +217,6 @@
   vm.State.Field.Tracks[1].PointA = (-20.000, -100.000, 0.133)
   vm.State.Field.Tracks[1].PointB = (-18.503, 100.000, 0.124)
   vm.State.Field.Tracks[1].Points = count 201 #382cd4d0
-  vm.State.Field.Tracks[1].RunOn = null
   vm.State.Field.Tracks[1].Type = Curve
   vm.State.Field.Tracks[1].UnknownProperties = null
   vm.State.Field.Tracks[1].WorkedPaths = count 0 #00000011
@@ -242,7 +240,6 @@
   vm.State.Field.Tracks[2].PointA = (-100.000, 0.000, 1.422)
   vm.State.Field.Tracks[2].PointB = (100.000, 30.000, 1.422)
   vm.State.Field.Tracks[2].Points = count 2 #91bc916b
-  vm.State.Field.Tracks[2].RunOn = null
   vm.State.Field.Tracks[2].Type = ABLine
   vm.State.Field.Tracks[2].UnknownProperties = null
   vm.State.Field.Tracks[2].WorkedPaths = count 0 #00000011
@@ -475,7 +472,6 @@
   vm.State.Field.Tracks[0].PointA = (gone)
   vm.State.Field.Tracks[0].PointB = (gone)
   vm.State.Field.Tracks[0].Points = (gone)
-  vm.State.Field.Tracks[0].RunOn = (gone)
   vm.State.Field.Tracks[0].Type = (gone)
   vm.State.Field.Tracks[0].UnknownProperties = (gone)
   vm.State.Field.Tracks[0].WorkedPaths = (gone)
@@ -499,7 +495,6 @@
   vm.State.Field.Tracks[1].PointA = (gone)
   vm.State.Field.Tracks[1].PointB = (gone)
   vm.State.Field.Tracks[1].Points = (gone)
-  vm.State.Field.Tracks[1].RunOn = (gone)
   vm.State.Field.Tracks[1].Type = (gone)
   vm.State.Field.Tracks[1].UnknownProperties = (gone)
   vm.State.Field.Tracks[1].WorkedPaths = (gone)
@@ -523,7 +518,6 @@
   vm.State.Field.Tracks[2].PointA = (gone)
   vm.State.Field.Tracks[2].PointB = (gone)
   vm.State.Field.Tracks[2].Points = (gone)
-  vm.State.Field.Tracks[2].RunOn = (gone)
   vm.State.Field.Tracks[2].Type = (gone)
   vm.State.Field.Tracks[2].UnknownProperties = (gone)
   vm.State.Field.Tracks[2].WorkedPaths = (gone)
@@ -689,7 +683,6 @@
   vm.State.Field.Tracks[0].PointA = (-60.000, -100.000, 0.000)
   vm.State.Field.Tracks[0].PointB = (-60.000, 100.000, 0.000)
   vm.State.Field.Tracks[0].Points = count 2 #944bd552
-  vm.State.Field.Tracks[0].RunOn = null
   vm.State.Field.Tracks[0].Type = ABLine
   vm.State.Field.Tracks[0].UnknownProperties = null
   vm.State.Field.Tracks[0].WorkedPaths = count 0 #00000011
@@ -713,7 +706,6 @@
   vm.State.Field.Tracks[1].PointA = (-20.000, -100.000, 0.133)
   vm.State.Field.Tracks[1].PointB = (-18.503, 100.000, 0.124)
   vm.State.Field.Tracks[1].Points = count 201 #382cd4d0
-  vm.State.Field.Tracks[1].RunOn = null
   vm.State.Field.Tracks[1].Type = Curve
   vm.State.Field.Tracks[1].UnknownProperties = null
   vm.State.Field.Tracks[1].WorkedPaths = count 0 #00000011
@@ -737,7 +729,6 @@
   vm.State.Field.Tracks[2].PointA = (-100.000, 0.000, 1.422)
   vm.State.Field.Tracks[2].PointB = (100.000, 30.000, 1.422)
   vm.State.Field.Tracks[2].Points = count 2 #91bc916b
-  vm.State.Field.Tracks[2].RunOn = null
   vm.State.Field.Tracks[2].Type = ABLine
   vm.State.Field.Tracks[2].UnknownProperties = null
   vm.State.Field.Tracks[2].WorkedPaths = count 0 #00000011
@@ -994,7 +985,6 @@
   vm.State.Field.Tracks[0].PointA = (gone)
   vm.State.Field.Tracks[0].PointB = (gone)
   vm.State.Field.Tracks[0].Points = (gone)
-  vm.State.Field.Tracks[0].RunOn = (gone)
   vm.State.Field.Tracks[0].Type = (gone)
   vm.State.Field.Tracks[0].UnknownProperties = (gone)
   vm.State.Field.Tracks[0].WorkedPaths = (gone)
@@ -1018,7 +1008,6 @@
   vm.State.Field.Tracks[1].PointA = (gone)
   vm.State.Field.Tracks[1].PointB = (gone)
   vm.State.Field.Tracks[1].Points = (gone)
-  vm.State.Field.Tracks[1].RunOn = (gone)
   vm.State.Field.Tracks[1].Type = (gone)
   vm.State.Field.Tracks[1].UnknownProperties = (gone)
   vm.State.Field.Tracks[1].WorkedPaths = (gone)
@@ -1042,7 +1031,6 @@
   vm.State.Field.Tracks[2].PointA = (gone)
   vm.State.Field.Tracks[2].PointB = (gone)
   vm.State.Field.Tracks[2].Points = (gone)
-  vm.State.Field.Tracks[2].RunOn = (gone)
   vm.State.Field.Tracks[2].Type = (gone)
   vm.State.Field.Tracks[2].UnknownProperties = (gone)
   vm.State.Field.Tracks[2].WorkedPaths = (gone)
@@ -1236,7 +1224,6 @@
   vm.State.Field.Tracks[0].PointA = (-60.000, -100.000, 0.000)
   vm.State.Field.Tracks[0].PointB = (-60.000, 100.000, 0.000)
   vm.State.Field.Tracks[0].Points = count 2 #944bd552
-  vm.State.Field.Tracks[0].RunOn = null
   vm.State.Field.Tracks[0].Type = ABLine
   vm.State.Field.Tracks[0].UnknownProperties = null
   vm.State.Field.Tracks[0].WorkedPaths = count 0 #00000011
@@ -1260,7 +1247,6 @@
   vm.State.Field.Tracks[1].PointA = (-20.000, -100.000, 0.133)
   vm.State.Field.Tracks[1].PointB = (-18.503, 100.000, 0.124)
   vm.State.Field.Tracks[1].Points = count 201 #382cd4d0
-  vm.State.Field.Tracks[1].RunOn = null
   vm.State.Field.Tracks[1].Type = Curve
   vm.State.Field.Tracks[1].UnknownProperties = null
   vm.State.Field.Tracks[1].WorkedPaths = count 0 #00000011
@@ -1284,7 +1270,6 @@
   vm.State.Field.Tracks[2].PointA = (-100.000, 0.000, 1.422)
   vm.State.Field.Tracks[2].PointB = (100.000, 30.000, 1.422)
   vm.State.Field.Tracks[2].Points = count 2 #91bc916b
-  vm.State.Field.Tracks[2].RunOn = null
   vm.State.Field.Tracks[2].Type = ABLine
   vm.State.Field.Tracks[2].UnknownProperties = null
   vm.State.Field.Tracks[2].WorkedPaths = count 0 #00000011

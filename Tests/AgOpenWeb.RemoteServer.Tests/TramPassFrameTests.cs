@@ -35,8 +35,8 @@ public class TramPassFrameTests
     /// <summary>The Scene frame's last bytes with no line: the count, on a tram pass, one in how many.</summary>
     public const int SceneTail = 4 + 1 + 4;
 
-    /// <summary>Its bytes and what the Scene frame holds after them, to the frame's end: the lines' zones, then the A and B put.</summary>
-    public const int SceneToEnd = SceneTail + LineZoneFrameTests.SceneToEnd;
+    /// <summary>Its bytes and what the Scene frame holds after them, to the frame's end: the lines' zones.</summary>
+    public const int SceneToEnd = SceneTail + LineZoneFrameTests.SceneTail;
 
     internal static SceneProjector Projector(ConfigurationStore config, ApplicationState state)
     {
@@ -123,7 +123,7 @@ public class TramPassFrameTests
         int lines = 3 * 4 + (2 + 2 + 3) * 8;
         Assert.Multiple(() =>
         {
-            Assert.That(none[^SceneToEnd..^LineZoneFrameTests.SceneToEnd], Is.EqualTo(new byte[] { 0, 0, 0, 0, 0, 0, 0, 0, 0 }),
+            Assert.That(none[^SceneToEnd..^LineZoneFrameTests.SceneTail], Is.EqualTo(new byte[] { 0, 0, 0, 0, 0, 0, 0, 0, 0 }),
                 "none by definition");
             Assert.That(frame.Length - none.Length, Is.EqualTo(lines), "each line as the guidelines are written");
             Assert.That(RunTransport(frame, scene: true), Is.EqualTo("3 [48,-100;48,50;49,100] true 8"));

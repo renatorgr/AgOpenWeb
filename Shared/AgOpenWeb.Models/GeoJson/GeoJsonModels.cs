@@ -103,11 +103,6 @@ public static class FieldPropertyKeys
     public const string ZonePastEnds = "zonePastEnds";
     /// <summary>A track's zone: the pass width (m) its passes are counted in (fork only).</summary>
     public const string ZoneWidth = "zoneWidth";
-    /// <summary>How far a line was run on before the A the operator put, metres (<see cref="Track.TrackRunOn"/>; fork only).
-    /// The two run-on keys are written together, and read only together.</summary>
-    public const string RunOnA = "runOnA";
-    /// <summary>How far a line was run on past the B the operator put, metres (fork only).</summary>
-    public const string RunOnB = "runOnB";
     public const string IsVisible = "isVisible";
     public const string IsDriveThrough = "isDriveThrough";
     public const string IsHard = "isHard";

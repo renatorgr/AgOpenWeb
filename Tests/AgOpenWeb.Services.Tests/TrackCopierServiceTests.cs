@@ -147,7 +147,6 @@ public class TrackCopierServiceTests
         var plane = MakePlane(40.0, -100.0);
         var src = TrackModel.FromABLine("Boundary", new Vec3(0, 0, 0), new Vec3(10, 10, 0));
         src.NoPassOffset = true;
-        src.RunOn = new TrackRunOn(3, 4); // where its A and B were put, for the map's letters
         (src.NudgeDistance, src.PassWidth, src.Nudge) = TrackPassPosition.Keep(2, 4.0, 8);
 
         var converted = new TrackCopierService().ConvertTracks(new[] { src }, plane, plane)[0];
@@ -156,7 +155,6 @@ public class TrackCopierServiceTests
         Assert.That(converted.NudgeDistance, Is.EqualTo(20).Within(1e-9));
         Assert.That(converted.PassWidth, Is.EqualTo(8));
         Assert.That(converted.Nudge, Is.EqualTo(4));
-        Assert.That(converted.RunOn, Is.EqualTo(new TrackRunOn(3, 4)));
     }
 
     [Test]

@@ -246,38 +246,6 @@ public class GeoJsonFieldServiceTests
     }
 
     [Test]
-    public void SaveAndLoad_WhereALinesAAndBWerePut_IsKept_AndHalfOfItIsNone()
-    {
-        // fork only: how far the line was run on past them (TrackRunOn), for the map's letters
-        var field = CreateTestField();
-        var tracks = new List<MTrack>
-        {
-            new() { Name = "Run on", Type = MTrackType.ABLine, Points = new List<Vec3> { new(0, 0, 0), new(0, 200, 0) },
-                RunOn = new AgOpenWeb.Models.Track.TrackRunOn(20.5, 60) },
-            new() { Name = "As put", Type = MTrackType.ABLine, Points = new List<Vec3> { new(5, 0, 0), new(5, 100, 0) } },
-            new() { Name = "One end", Type = MTrackType.ABLine, Points = new List<Vec3> { new(10, 0, 0), new(10, 200, 0) },
-                RunOn = new AgOpenWeb.Models.Track.TrackRunOn(20, 60) },
-        };
-
-        GeoJsonFieldService.Save(field, tracks);
-        string path = Path.Combine(_tempDir, "field.geojson");
-        string text = File.ReadAllText(path);
-        Assert.That(System.Text.RegularExpressions.Regex.Matches(text, "\"runOnA\"").Count, Is.EqualTo(2),
-            "written only for a line run on");
-        int third = text.LastIndexOf("\"runOnA\"", StringComparison.Ordinal);
-        File.WriteAllText(path, text[..third] + "\"another\"" + text[(third + "\"runOnA\"".Length)..]);
-
-        var (_, loaded) = GeoJsonFieldService.Load(_tempDir);
-        Assert.Multiple(() =>
-        {
-            Assert.That(loaded[0].RunOn, Is.EqualTo(new AgOpenWeb.Models.Track.TrackRunOn(20.5, 60)));
-            Assert.That(loaded[0].UnknownProperties, Is.Null.Or.Empty, "a key the app reads is never kept as unknown");
-            Assert.That(loaded[1].RunOn, Is.Null);
-            Assert.That(loaded[2].RunOn, Is.Null, "one of the two missing: the letters at the line's ends");
-        });
-    }
-
-    [Test]
     public void SaveAndLoad_APassWidthOrANudgeOfAKilometreOrMore_IsNeitherWrittenNorRead()
     {
         // Sourcery on fork #615: what is written is what is read. A number typed wrong is left out both ways, and the
