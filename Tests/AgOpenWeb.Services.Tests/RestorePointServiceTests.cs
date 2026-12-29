@@ -64,10 +64,10 @@ public class RestorePointServiceTests
 
     private string Read(string rel) => File.ReadAllText(Path.Combine(_data, rel.Replace('/', Path.DirectorySeparatorChar)));
 
-    private RestorePointService New(InstallerLockService? installerLock = null)
+    private RestorePointService New(InstallerLockService? installerLock = null, ISettingsService? settings = null)
     {
         var s = new RestorePointService(_host, _store, _config, _ntrip, installerLock, timers: null, logs: null,
-            dataRoot: _data, now: () => _now);
+            dataRoot: _data, now: () => _now, settings: settings);
         s.Start();
         _host.RunAll();
         return s;
@@ -196,6 +196,31 @@ public class RestorePointServiceTests
         Assert.That(byHand, Is.Not.Null, why);
         Assert.That(s.Delete(byHand!.Id, out why), Is.True, why);
         Assert.That(s.Points.Any(p => p.Id == byHand.Id), Is.False);
+    }
+
+    [Test]
+    public void A_settings_save_still_queued_is_written_before_a_point_is_made()
+    {
+        // The settings are written off the host loop (official #1266): copied before the save made just now is on the
+        // disk, the point held the settings before it.
+        var settings = Substitute.For<ISettingsService>();
+        settings.FlushWrites(Arg.Any<TimeSpan>()).Returns(true);
+        var s = New(settings: settings);
+        const string saved = "{ \"Display\": { \"IsMetric\": false } }";
+        settings.FlushWrites(Arg.Any<TimeSpan>()).Returns(_ => { Put("appsettings.json", saved); return true; });
+
+        var p = s.Make(RestorePointKind.ByHand, out var why);
+        Assert.That(p, Is.Not.Null, why);
+        Assert.That(File.ReadAllText(Path.Combine(s.Folder, p!.Id, "appsettings.json")), Is.EqualTo(saved));
+
+        // Not written in time: no point is made, and none is put back over a save still on its way.
+        settings.FlushWrites(Arg.Any<TimeSpan>()).Returns(false);
+        int before = s.Points.Count;
+        Assert.That(s.Make(RestorePointKind.ByHand, out why), Is.Null);
+        Assert.That(why, Is.Not.Null);
+        Assert.That(s.Restore(p.Id, out why), Is.False);
+        Assert.That(why, Does.Contain("nothing was put back"));
+        Assert.That(s.Points, Has.Count.EqualTo(before));
     }
 
     [Test]

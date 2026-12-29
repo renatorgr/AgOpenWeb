@@ -304,6 +304,9 @@ public sealed class WebBackend
         }
         sp.GetRequiredService<IAutoSteerService>().Stop();
         sp.GetRequiredService<IBatteryService>().Stop();
+        // The settings and field saves still queued, written before the process goes (#1245).
+        sp.GetService<ISettingsService>()?.FlushWrites(TimeSpan.FromSeconds(5));
+        sp.GetService<IFieldService>()?.FlushWrites(TimeSpan.FromSeconds(5));
         // Last, so the day's log has what the stop wrote: it writes what is left and closes its files (fork only).
         sp.GetService<Services.Logging.DayLogService>()?.Stop();
     }
@@ -329,6 +332,10 @@ public sealed class WebBackend
         if (sp.GetService<Services.Implement.ImplementGpsService>() is { } implementGps
             && sp.GetService<IGpsPipelineService>() is { } pipeline)
             implementGps.LineShiftChanged += pipeline.SetImplementLineShift;
+        // Section control paints from the sections an ISOBUS implement reports (#1102).
+        if (sp.GetService<ISectionControlService>() is Services.Section.SectionControlService sections
+            && sp.GetService<IIsobusTaskControllerService>() is { } taskController)
+            sections.SetTaskController(taskController);
         if (sp.GetService<ISteerMachineLoopService>() is { } controlLoop)
         {
             // The control tick's work (ControlTick), joined before the loop starts, as the view

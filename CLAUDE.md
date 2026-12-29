@@ -208,9 +208,11 @@ coverage map wait the look-ahead time, so the valve acts at the edge and the map
 the product lands (#707). With look-ahead off at 0 the turn-off delay is a plain overrun of both. Look-ahead
 installs at AgOpenGPS's 1.0 s on / 0.5 s off (`ToolConfig.DefaultLookAheadOn/Off`): the time it
 assumes a sprayer's valves take; saved profiles keep their own.
-The control loop sends the PGNs at 100 Hz, PGN 229 every tick whatever the section count (the
-ISOBUS task controller reads sections from 229 only) while a field is open, and once more with every
-section off as it closes; the open field's name goes to the task controller in PGN 243 (official #1164).
+The control loop decides at 100 Hz and sends PGN 254 on every tick; PGN 239 and 229 go on the tick
+they change and every 10 ticks while they do not, AgOpenGPS's rate (official #1274: sent on every tick they
+overflowed the ENC28J60 boards on the network; the tips' speeds below are sampled at 10 Hz, so they add no more).
+PGN 229 goes whatever the section count (the ISOBUS task controller reads sections from 229 only) while a field is
+open, and once more with every section off as it closes; the open field's name goes to the task controller in PGN 243 (official #1164).
 **PGN 229's tip speeds** (fork only): bytes 13 and 14 (Lspeed, Rspeed) are the implement's left and right tips' speed in
 tenths of m/s, as AgOpenGPS's `tool.farLeftSpeed` / `farRightSpeed`, for a rate controller's or planter drive's turn
 compensation. `ControlTick` samples the left edge of section 1 and the right edge of the last section where the tick
@@ -2955,7 +2957,9 @@ point is not made again; the newest 30 automatic and 20 made by hand are kept (`
 back** (`restore.apply|id`): every file's size and SHA-256 checked first (a copy changed outside the app, or missing a
 file, is refused and shown so, `damaged`), the settings in use saved and kept as a point (*Before settings were put
 back*: so it can be undone), each file written aside (`.restoring`) and moved into place, the ones before put back if one
-can't be; then the settings, the profiles in use then (if their files are there, else the ones in use now) and the NTRIP
+can't be (the settings are written off the host loop since official #1266, so a save still queued is written before a
+point is made or put back, `ISettingsService.FlushWrites`; a caller that tells the operator whether a value was saved asks
+`ISettingsService.SaveNow`, which waits for the disk's answer); then the settings, the profiles in use then (if their files are there, else the ones in use now) and the NTRIP
 profiles are read again and the Config is sent again (`Restored`). A file made since is left as it is. Refused with
 AutoSteer on or the Steer Wizard open. *Differences* (`restore.diff|id`) shows what putting a point back changes, setting
 by setting (`RestorePoint.AddDifferences`: at most 300 rows, a value cut at 80 characters, a password, secret, token, key
@@ -3171,7 +3175,10 @@ CI also runs `Tools/i18n-extract.py --check` so `en.json` stays current, `Tools/
 ## U-Turn System
 
 The search planner makes the turns (`Services/YouTurn/Planner`, `PlannedDrive`; `Plans/UTURN_PLANNER_BUILD_PLAN.md`;
-official #1078). What follows is the method before it, which runs with Fork Extras › *U-turns by the search planner* off,
+official #1078). With U-turns on and AutoSteer off the turn at the end ahead is shown, never taken (official #1275); a turn shown
+and then taken by AutoSteer keeps the side it goes as the work's (`_sideByHand` in `PlannedDrive.Automatic`, fork first: measured
+again at the next end, a job started near the middle of the field went back onto the pass just worked at its second turn;
+`TurnShownByHandTests`), and the fork's guards drop only a turn AutoSteer has to stop (`UTurnStep.HasTurnToStop`). What follows is the method before it, which runs with Fork Extras › *U-turns by the search planner* off,
 with `AGOPENWEB_FEATURES=oldturn`, and for a manual turn with no field to plan in (*Features switched off*, above).
 U-turns are planned by `YouTurnStateMachine` (automatic turns at the turn line, and manual
 turns from the on-screen buttons) with paths built by `YouTurnCreationService`:
@@ -3977,9 +3984,11 @@ Tests: `ObstacleLevelTests` (Models, ViewModels), `LowObstacleOnScreenTests`, `A
 On a closed track (a boundary curve) the offset leaves out the points too near the reference and joins what
 is left, so where the field is narrower than twice a pass's offset the pass runs across the gap along the
 fence (a tester's field: the second lap 0.1 m from the fence of a bump, an 8 m boom). `CurveProcessing.PassUnfit`
-marks the points nearer the reference than the offset by more than half a pass (never under 0.5 m; a bend
-opened to the turn radius is let off by how far it moved, judged against the pass as offset), worked out once
-per pass (`OffsetPassCache.Unfit`, `GpsPipelineService.PassUnfit`). The pass shown, the implement's band and
+marks the points nearer the reference than the offset by more than half a pass (never under 0.5 m; a pass keeps the
+field's corners, not rounded to the turn radius, official #1269), worked out once
+per pass (`OffsetPassCache.Unfit`, `GpsPipelineService.PassUnfit`). The lap joined across the neck has two points on that chord, 10
+to 20 m apart, so the pass cache gives a closed track's long stretches a point every metre on the same line
+(`CurveProcessing.FillLongStretches`, since the rounding, which did it, went): AutoSteer went off 6 m later without them. The pass shown, the implement's band and
 the guidelines leave that stretch out (the stretch nearest the tractor: `FitPieceShown`, `CurveProcessing.FitPieces`),
 and with AutoSteer on, such a stretch within 10 m plus 2 s of travel ahead on the pass steered
 (`CurveProcessing.UnfitAhead`, from `CalculateTrackGuidance`) takes AutoSteer off with the alarm

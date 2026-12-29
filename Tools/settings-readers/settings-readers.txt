@@ -2712,16 +2712,8 @@ uturn.nearCrop
 uturn.radius
   writes   GuidanceConfig.UTurnRadius
   app      ContourStep.ProcessContour
-  app      GpsPipelineService.EntryPassLine
   app      GpsPipelineService.PlanSideStep
   app      GpsPipelineService.UpdateHeadlandWay
-  app      GuidanceStep.AddPassLines
-  app      GuidanceStep.CalculateTrackGuidance
-  app      GuidanceStep.FrontToolSteered
-  app      GuidanceStep.PassUnfit
-  app      GuidanceStep.Run
-  app      GuidanceStep.ToolPass
-  app      GuidanceStep.UpdateDisplayTrack
   app      HandTestPassRunner.Setting
   app      MainViewModel.LoadDefaultVehicleProfile
   app      MainViewModel.RecalculateDubinsPreview

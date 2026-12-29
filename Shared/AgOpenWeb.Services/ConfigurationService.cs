@@ -523,7 +523,7 @@ public class ConfigurationService(
     public bool TrySaveAppSettings()
     {
         ApplyStoreToAppSettings(settingsService.Settings);
-        return settingsService.Save();
+        return settingsService.SaveNow(TimeSpan.FromSeconds(5)); // written off this thread (#1245): its answer waits for the disk's
     }
 
     /// <summary>

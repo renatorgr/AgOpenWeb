@@ -226,6 +226,7 @@ public class MoveFieldTests
             _real.SaveField(field);
         }
         public void WriteInBackground(string? dir, Action write) => _real.WriteInBackground(dir, write);
+        public void WriteInBackground(Services.GeoJson.GeoJsonFieldService.FieldWrite write, Action<Exception> failed) => _real.WriteInBackground(write, failed);
         public bool FlushWrites(TimeSpan timeout) => _real.FlushWrites(timeout);
         public Field CreateField(string root, string name, Position origin) => _real.CreateField(root, name, origin);
         public void DeleteField(string dir) => _real.DeleteField(dir);

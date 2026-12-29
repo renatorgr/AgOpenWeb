@@ -9,7 +9,7 @@ using System.Threading;
 namespace AgOpenWeb.Services.Fields;
 
 /// <summary>
-/// Writes a field's files off the host loop (#1245). On an SD card a write can take from 100 ms to
+/// Writes a field's files (and the settings file, <see cref="SettingsService"/>) off the host loop (#1245). On an SD card a write can take from 100 ms to
 /// over a second while the card erases, and the host loop did nothing else meanwhile: the page's
 /// frames stopped (past 2.5 s it dropped its link) and its commands waited, AutoSteer off included.
 ///
@@ -50,7 +50,10 @@ public sealed class FieldFileWriter
             if (_worker == null)
             {
                 _worker = new Thread(Run) { IsBackground = true, Name = "FieldFileWriter" };
-                _worker.Start();
+                // Not the caller's execution context: a web command starts it inside its SettingSource
+                // scope, whose callback reaches the wiring and the view model, and Start would keep that
+                // for the thread's life: past shut-down, the whole backend (working-day harness, 68 MB).
+                _worker.UnsafeStart();
             }
             Monitor.PulseAll(_lock);
         }
