@@ -34,9 +34,9 @@ public class VirtualTerminalPoolTests
 
     /// <summary>The least an implement sends: its working set (object 0) and one empty data mask, and the object
     /// added.</summary>
-    private static byte[] ScreensWith(byte[] added) =>
+    private static byte[] ScreensWith(byte[] added, bool selectable = true) =>
     [
-        0, 0, 0, 1, 1, Mask & 0xFF, Mask >> 8, 0, 0, 0, // the working set: selectable, shows the mask, nothing in it
+        0, 0, 0, 1, (byte)(selectable ? 1 : 0), Mask & 0xFF, Mask >> 8, 0, 0, 0, // the working set: shows the mask, nothing in it
         Mask & 0xFF, Mask >> 8, 1, 1, 0xFF, 0xFF, 0, 0, // the mask: no soft keys, nothing in it
         .. added,
     ];
@@ -51,7 +51,8 @@ public class VirtualTerminalPoolTests
     }
 
     /// <summary>The object refused (null: the screens were taken) and what the app's log says of it.</summary>
-    private static async Task<(int? Refused, (LogLevel Level, string Text)[] Log)> Upload(byte[] screens)
+    private static async Task<(int? Refused, (LogLevel Level, string Text)[] Log)> Upload(byte[] screens,
+        Func<string, bool>? lineAfter = null)
     {
         var folder = Directory.CreateTempSubdirectory("vt-pool-").FullName;
         try
@@ -68,6 +69,9 @@ public class VirtualTerminalPoolTests
                 stack.Start();
                 Assert.That(await stack.Terminals[0].InvokeAsync(() => AddImplement(screens)), Is.Zero, "the pretend implement");
                 int? refused = await done.Task.WaitAsync(TimeSpan.FromSeconds(30));
+                // A line that comes after the screens are taken: waited for, 10 s at most.
+                for (int i = 0; lineAfter is not null && i < 100 && !log.All.Any(l => lineAfter(l.Text)); i++)
+                    await Task.Delay(100);
                 return (refused, log.All.ToArray());
             }
             finally { stack.Stop(); }
@@ -112,6 +116,29 @@ public class VirtualTerminalPoolTests
             l.Level == LogLevel.Error && l.Text.Contains($"object {Added}") && l.Text.Contains("errors 0x")), all);
         Assert.That(log, Has.Some.Matches<(LogLevel Level, string Text)>(l =>
             l.Level == LogLevel.Warning && l.Text.EndsWith($"refused at object {Added}")), all);
+    }
+
+    /// <summary>Screens loaded that the implement does not let be shown (its working set not selectable) are said in
+    /// the log, once: the card says "No implement" otherwise, and a report said nothing of why (fork #830, #832: a
+    /// sprayer that waited for the terminal's answer on the language).</summary>
+    [Test]
+    public async Task Screens_the_implement_does_not_let_be_shown_are_said_in_the_log_once()
+    {
+        const string Said = "does not let them be shown (not selectable)";
+        var (refused, log) = await Upload(ScreensWith(GraphicsContext, selectable: false), text => text.EndsWith(Said));
+
+        string all = string.Join('\n', log.Select(l => $"{l.Level}: {l.Text}"));
+        Assert.That(refused, Is.Null, all);
+        Assert.That(log.Count(l => l.Level == LogLevel.Warning && l.Text.StartsWith("VT 1: screens of implement 0x")
+            && l.Text.EndsWith(Said)), Is.EqualTo(1), all);
+    }
+
+    [Test]
+    public async Task Screens_the_implement_lets_be_shown_are_not_said_as_hidden()
+    {
+        var (_, log) = await Upload(ScreensWith(GraphicsContext), text => text.Contains("not selectable"));
+
+        Assert.That(log, Has.None.Matches<(LogLevel Level, string Text)>(l => l.Text.Contains("not selectable")));
     }
 
     /// <summary>The library's "info" lines say what an implement asked for and sent. As Debug they would share the log's

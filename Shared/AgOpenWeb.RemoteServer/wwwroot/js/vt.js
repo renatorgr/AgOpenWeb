@@ -236,6 +236,22 @@ function vtHit(items, x, y) {
   return null;
 }
 
+// What a card with no screen to show says of the implements on its terminal: the first one loading
+// its screens, else the first whose screens are loaded but which does not let them be shown yet
+// (not selectable: an implement still waiting for the terminal, e.g. for its answer on the
+// language), else the first whose screens were refused; null when none is any of those. Every
+// implement is looked at, not only the first: a tractor's own ECU can be a client of the terminal
+// too, and the first in the list then said nothing of the sprayer (fork #830, #832).
+function vtPoolStatus(list) {
+  const all = list || [];
+  let ws;
+  if ((ws = all.find(w => w.state === 'transferring'))) return { kind: 'loading', ws };
+  if ((ws = all.find(w => w.state === 'parsing'))) return { kind: 'parsing', ws };
+  if ((ws = all.find(w => w.state === 'ready' && w.selectable === false))) return { kind: 'hidden', ws };
+  if ((ws = all.find(w => w.state === 'failed'))) return { kind: 'failed', ws };
+  return null;
+}
+
 // Virtual terminal cards: ISOBUS implements' own screens, one card per terminal (the host runs
 // one to four, as displays in one cab; each implement chooses its terminal in its own menu). A
 // terminal flattens its implement's object pool into draw lists (screen, soft keys, input
@@ -463,10 +479,13 @@ const Vt = (() => {
           ? text(tr('Waiting for the CAN adapter on {port}', { port: link.adapter }), link.why)
           : text(tr('Connecting to {gw}', { gw: link.gatewayName || link.gateway }), link.why) };
       if (!screen || !screen.ws || !screen.kind) {
-        const ws = workingSets && workingSets.list && workingSets.list[0];
-        if (ws && ws.state === 'transferring') return { key: 'up' + ws.progress, build: text(tr('Loading the implement\'s screens: {p}%', { p: ws.progress })) };
-        if (ws && ws.state === 'parsing') return { key: 'parse', build: text(tr('Loading the implement\'s screens')) };
-        if (ws && ws.state === 'failed') return { key: 'bad', build: text(tr('The implement\'s screens were refused.')) };
+        const pool = vtPoolStatus(workingSets && workingSets.list), ws = pool && pool.ws;
+        if (pool && pool.kind === 'loading') return { key: 'up' + ws.progress, build: text(tr('Loading the implement\'s screens: {p}%', { p: ws.progress })) };
+        if (pool && pool.kind === 'parsing') return { key: 'parse', build: text(tr('Loading the implement\'s screens')) };
+        if (pool && pool.kind === 'hidden')
+          return { key: 'hidden' + ws.address, build: text(tr('The implement\'s screens are loaded, but the implement does not let them be shown yet.'),
+            tr('{implement}. It may still be waiting for this terminal; if it stays like this, make a bug report.', { implement: wsLabel(ws) })) };
+        if (pool && pool.kind === 'failed') return { key: 'bad', build: text(tr('The implement\'s screens were refused.')) };
         return { key: 'none', build: text(tr('No implement'), terms.length > 1 ? tr('Choose this VT in the implement\'s own settings.') : link.name || link.gateway) };
       }
       return null;
