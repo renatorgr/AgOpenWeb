@@ -1,0 +1,29 @@
+--- a/native/isoshim.cpp
++++ b/native/isoshim.cpp
+@@ -1108,6 +1108,26 @@
+ 		  makeName(isobus::NAME::Function::VirtualTerminal, c.identity, c.manufacturer, c.function_instance), 0, c.preferred_address);
+ 		server.terminal.reset(new Terminal(server.cf, i, c));
+ 		server.terminal->initialize();
++		// TEST BUILD (SharpIsoTerm #12): the VT server never initialises its language command interface,
++		// so a Request for PGN 65039 is NACKed and an implement that waits for the VT's language never
++		// makes its working set selectable. Give it a language and units, and answer.
++		{
++			auto &lc = server.terminal->get_language_command_interface();
++			lc.set_language_code("en");
++			lc.set_commanded_decimal_symbol(isobus::LanguageCommandInterface::DecimalSymbols::Point);
++			lc.set_commanded_time_format(isobus::LanguageCommandInterface::TimeFormats::TwentyFourHour);
++			lc.set_commanded_date_format(isobus::LanguageCommandInterface::DateFormats::ddmmyyyy);
++			lc.set_commanded_distance_units(isobus::LanguageCommandInterface::DistanceUnits::Metric);
++			lc.set_commanded_area_units(isobus::LanguageCommandInterface::AreaUnits::Metric);
++			lc.set_commanded_volume_units(isobus::LanguageCommandInterface::VolumeUnits::Metric);
++			lc.set_commanded_mass_units(isobus::LanguageCommandInterface::MassUnits::Metric);
++			lc.set_commanded_temperature_units(isobus::LanguageCommandInterface::TemperatureUnits::Metric);
++			lc.set_commanded_pressure_units(isobus::LanguageCommandInterface::PressureUnits::Metric);
++			lc.set_commanded_force_units(isobus::LanguageCommandInterface::ForceUnits::Metric);
++			lc.set_commanded_generic_units(isobus::LanguageCommandInterface::UnitSystem::Metric);
++			lc.set_send_on_address_claim(true);
++			lc.initialize();
++		}
+ 		server.terminal->listen();
+ 		g_servers.push_back(std::move(server));
+ 	}

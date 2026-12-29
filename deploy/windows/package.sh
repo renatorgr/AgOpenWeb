@@ -50,7 +50,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 CSPROJ="$REPO_ROOT/Platforms/AgOpenWeb.Desktop/AgOpenWeb.Desktop.csproj"
 
-NAME="agopenweb-$RID"
+# TEST BUILD (branch test/isobus-language-65039, not for merging): its own name, so it is never taken
+# for the beta.
+NAME="agopenweb-isobus-test-$RID"
 STAGE="$(mktemp -d)/$NAME"
 mkdir -p "$STAGE"
 
@@ -62,6 +64,21 @@ dotnet publish "$CSPROJ" \
   -p:DesktopOnly=true \
   -p:PublishTrimmed=false -p:PublishSingleFile=false \
   -o "$STAGE"
+
+# TEST BUILD: SharpIsoTerm's native library built again with isobus-test/language-65039.patch (the VT answers
+# PGN 65039), in place of the one its package brings. win-x64 only; checked by its SHA-256, and the publish
+# must have put the package's copy where it is replaced.
+TEST_DIR="$SCRIPT_DIR/isobus-test"
+TEST_DLL_SHA256="0e4390bc21673103c66b11b132ff79c3cba335325ed5c63ac5fa3818bec5305d"
+[ "$RID" = "win-x64" ] || { echo "error: the ISOBUS test build is made for win-x64 only" >&2; exit 2; }
+[ -f "$STAGE/isoshim.dll" ] || { echo "error: the publish has no isoshim.dll at its top, so nothing would be replaced" >&2; exit 1; }
+echo "$TEST_DLL_SHA256  $TEST_DIR/isoshim.dll" | sha256sum -c - || { echo "error: isobus-test/isoshim.dll is not the library the README names" >&2; exit 1; }
+echo "==> Replacing isoshim.dll ($(sha256sum "$STAGE/isoshim.dll" | cut -d' ' -f1)) with the ISOBUS test build's"
+cp "$TEST_DIR/isoshim.dll" "$STAGE/isoshim.dll"
+mkdir -p "$STAGE/ISOBUS-TEST"
+cp "$TEST_DIR/README.md" "$TEST_DIR/language-65039.patch" \
+   "$TEST_DIR/SharpIsoTerm-LICENSE.txt" "$TEST_DIR/SharpIsoTerm-THIRD-PARTY-NOTICES.txt" "$STAGE/ISOBUS-TEST/"
+cp "$TEST_DIR/README.md" "$STAGE/README-ISOBUS-TEST.md"
 
 cp "$SCRIPT_DIR/README.md" "$STAGE/" 2>/dev/null || true
 # Windows Service installer (the headless-daemon option, alongside the double-click launcher)

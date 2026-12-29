@@ -169,8 +169,8 @@ jobs:
       - name: Upload bundle artifact
         uses: actions/upload-artifact@v7
         with:
-          name: agopenweb-win-x64
-          path: dist/agopenweb-win-x64.zip
+          name: agopenweb-isobus-test-win-x64
+          path: dist/agopenweb-isobus-test-win-x64.zip
           retention-days: 30
 
   # macOS runs on Blacksmith (blacksmith.sh), here only: GitHub's macOS runners held up PR checks and
