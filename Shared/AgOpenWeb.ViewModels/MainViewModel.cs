@@ -1473,7 +1473,9 @@ public partial class MainViewModel : ObservableObject
         }
         if (_jobService.ActiveJob is { } active)
             _coverageMapService.SaveToFile(field.DirectoryPath, active.TaskName);
+        _jobService.DiscardUnsavedCoverage(field.Name); // the session's coverage is in a job now (#1244)
         _jobService.SaveActiveJob(_coverageMapService.TotalWorkedArea); // the job's totals (#1195)
+        _fieldService.FlushWrites(TimeSpan.FromSeconds(5)); // the queued writes first (#1245)
         SaveFieldFiles(field);
         _logger.LogDebug("[Field] Saved '{FieldName}' at exit", field.Name);
     }
@@ -1526,22 +1528,22 @@ public partial class MainViewModel : ObservableObject
             await _dispatcher.InvokeAsync(() => { }, UiDispatcherPriority.Render);
             await Task.Delay(50);
 
-            // Save coverage on background thread (RLE compression can take seconds).
-            // Coverage is keyed by the active job's task name; if no job is
-            // active (field-only open) the save is skipped.
+            // Save coverage on background thread (RLE compression can take seconds), under the active
+            // job. With none, coverage not discarded stays in jobs/_unsaved, kept as a job at the
+            // next open (#1244); otherwise that folder goes.
             var savePath = ActiveField.DirectoryPath;
             var activeJob = _jobService.ActiveJob;
-            if (activeJob != null)
+            var taskName = activeJob?.TaskName
+                ?? (_coverageMapService.PatchCount > 0 ? Services.Fields.JobJsonService.UnsavedTaskName : null);
+            if (taskName != null)
             {
-                var taskName = activeJob.TaskName;
                 await Task.Run(() => _coverageMapService.SaveToFile(savePath, taskName));
                 _logger.LogDebug($"[Coverage] Saved coverage to {savePath} job={taskName}");
             }
-            else
-            {
-                _logger.LogDebug("[Coverage] No active job; skipping coverage save (field-only open)");
-            }
+            if (activeJob != null || taskName == null)
+                _jobService.DiscardUnsavedCoverage(ActiveField.Name);
 
+            await Task.Run(() => _fieldService.FlushWrites(TimeSpan.FromSeconds(10))); // the queued ones first (#1245)
             SaveFieldFiles(ActiveField);
             _elevationLogService.Clear();
 
@@ -1923,7 +1925,7 @@ public partial class MainViewModel : ObservableObject
         _tramSystemLineRanges.Clear();
         if (config.Systems.Count > 0)
         {
-            foreach (var sys in config.Systems)
+            foreach (var sys in config.Systems.OrderBy(s => s.ReferenceBoundaryIndex >= 0 ? 0 : 1)) // the headland tram first: the others end at it (#1262)
             {
                 if (!sys.IsEnabled) continue;
 
@@ -1958,13 +1960,13 @@ public partial class MainViewModel : ObservableObject
         }
         else if (!_hasTramSystemsEverUsed && track is { IsABLine: true })
         {
-            // An AB line: tram lines parallel to it, clipped to the fence, plus the
-            // boundary tram track, as AgOpenGPS's CABLine.BuildTram. A straight line's
+            // An AB line: tram lines parallel to it plus the boundary tram track, as AgOpenGPS's
+            // CABLine.BuildTram; the lines end at that track (#1262). A straight line's
             // offsets can't fold, so this doesn't bring back the curved-field "web".
-            _tramLineService.GenerateParallelTramLines(track, fieldWidth);
-            if (State.Field.CurrentBoundary?.OuterBoundary?.Points is { Count: >= 3 } fence)
+            if (State.Field.CurrentBoundary?.OuterBoundary?.Points is { Count: >= 3 } fence) // first: the lines end at it (#1262)
                 _tramLineService.GenerateBoundaryTramTracks(
                     fence.Select(p => new Models.Base.Vec3(p.Easting, p.Northing, p.Heading)).ToList());
+            _tramLineService.GenerateParallelTramLines(track, fieldWidth);
         }
         else if (!_hasTramSystemsEverUsed)
         {
@@ -2052,7 +2054,7 @@ public partial class MainViewModel : ObservableObject
         if (string.IsNullOrEmpty(dir)) return;
         try
         {
-            Services.GeoJson.GeoJsonFieldService.SaveFlags(dir, Flags.ToList());
+            _fieldService.WriteInBackground(Services.GeoJson.GeoJsonFieldService.PrepareSaveFlags(dir, Flags), ex => _logger.LogWarning(ex, "[Flags] Failed to save flags"));
         }
         catch (Exception ex)
         {
@@ -2107,9 +2109,7 @@ public partial class MainViewModel : ObservableObject
         string dir = System.IO.Path.Combine(field.DirectoryPath, "zISOXML", "v4");
         string name = field.Name ?? System.IO.Path.GetFileName(field.DirectoryPath);
         int area = (int)(bnd?.OuterBoundary?.AreaSquareMeters ?? 0);
-        string version = typeof(MainViewModel).Assembly
-            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
-            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "AgOpenWeb";
+        string version = AppBuild.Short(); // the app's, not this library's 1.0.0 (#1217)
 
         _ = Task.Run(() =>
         {
@@ -2152,13 +2152,17 @@ public partial class MainViewModel : ObservableObject
         if (_restoringTrack || !IsFieldOpen) return;
         var dir = _fieldService.ActiveField?.DirectoryPath;
         if (string.IsNullOrEmpty(dir) || !System.IO.Directory.Exists(dir)) return;
-        try
+        var file = System.IO.Path.Combine(dir, LastTrackFileName);
+        var name = SelectedTrack?.Name; // written off the host loop: auto-track does this while driving (#1245)
+        _fieldService.WriteInBackground(file, () =>
         {
-            var file = System.IO.Path.Combine(dir, LastTrackFileName);
-            if (SelectedTrack != null) System.IO.File.WriteAllText(file, SelectedTrack.Name);
-            else if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
-        }
-        catch (Exception ex) { _logger.LogWarning(ex, "[TrackFiles] Failed to save the last used track"); }
+            try
+            {
+                if (name != null) System.IO.File.WriteAllText(file, name);
+                else if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[TrackFiles] Failed to save the last used track"); }
+        });
     }
 
     /// <summary>
@@ -2192,8 +2196,11 @@ public partial class MainViewModel : ObservableObject
         var strips = _gpsPipelineService.TakeContoursToSave();
         var dir = _fieldService.ActiveField?.DirectoryPath;
         if (strips is not { Count: > 0 } || !IsFieldOpen || string.IsNullOrEmpty(dir)) return;
-        try { Services.GeoJson.GeoJsonFieldService.AppendContours(dir, strips); }
-        catch (Exception ex) { _logger.LogWarning(ex, "[Contour] Failed to save contours"); }
+        _fieldService.WriteInBackground(null, () => // off the host loop, which applies the GPS cycle (#1245)
+        {
+            try { Services.GeoJson.GeoJsonFieldService.AppendContours(dir, strips); }
+            catch (Exception ex) { _logger.LogWarning(ex, "[Contour] Failed to save contours"); }
+        });
     }
 
     /// <summary>Replace the flags with the field's (empty when <paramref name="fieldPath"/> is null).</summary>
@@ -2264,7 +2271,7 @@ public partial class MainViewModel : ObservableObject
         SaveTracksToFile();
         // Also remove the recorded path in use, else it reloads on next open.
         if (_fieldService.ActiveField is { } f)
-            Services.GeoJson.GeoJsonFieldService.DeleteCurrentRecordedPath(f.DirectoryPath);
+            _fieldService.WriteInBackground(Services.GeoJson.GeoJsonFieldService.PrepareSaveCurrentRecordedPath(f.DirectoryPath, null), ex => _logger.LogDebug($"[RecPath] Delete failed: {ex.Message}"));
         var dropped = DropTramSystemsFollowing(names);
         StatusMessage = dropped.Count == 0
             ? "All tracks deleted"
@@ -4110,10 +4117,7 @@ public partial class MainViewModel : ObservableObject
     private void SaveHeadlandToFile(List<Models.Base.Vec3>? headlandPoints)
     {
         var activeField = _fieldService.ActiveField;
-        if (activeField == null || string.IsNullOrEmpty(activeField.DirectoryPath))
-        {
-            return; // No active field to save to
-        }
+        if (activeField == null || string.IsNullOrEmpty(activeField.DirectoryPath)) return; // no field to save to
 
         try
         {
@@ -4132,7 +4136,7 @@ public partial class MainViewModel : ObservableObject
                 headlandLine.Tracks.Add(headlandPath);
             }
 
-            Services.GeoJson.GeoJsonFieldService.SaveHeadlandLine(activeField.DirectoryPath, headlandLine);
+            _fieldService.WriteInBackground(Services.GeoJson.GeoJsonFieldService.PrepareSaveHeadlandLine(activeField.DirectoryPath, headlandLine), ex => _logger.LogDebug($"[Headland] Failed to save headland: {ex.Message}"));
             _logger.LogDebug($"[Headland] Saved headland to {activeField.DirectoryPath} ({headlandPoints?.Count ?? 0} points)");
         }
         catch (System.Exception ex)
@@ -4153,23 +4157,14 @@ public partial class MainViewModel : ObservableObject
     public void SaveTracksToFile(bool refreshNudgeFromGuidance)
     {
         var activeField = _fieldService.ActiveField;
-        if (activeField == null || string.IsNullOrEmpty(activeField.DirectoryPath))
-        {
-            return; // No active field to save to
-        }
+        if (activeField == null || string.IsNullOrEmpty(activeField.DirectoryPath)) return; // no field to save to
 
         // The selected track keeps the pass and nudge it is driven on, only while the cycle's mirror is its own (#107).
         if (refreshNudgeFromGuidance) KeepWhereDriven(SelectedTrack);
 
-        // Debug: Log all tracks' NudgeDistance before saving
-        foreach (var track in SavedTracks)
-        {
-            _logger.LogDebug($"[NUDGE] SaveTracksToFile: Saving '{track.Name}': NudgeDistance={track.NudgeDistance:F2}m");
-        }
-
         try
         {
-            Services.GeoJson.GeoJsonFieldService.SaveTracks(activeField.DirectoryPath, TracksForSave());
+            _fieldService.WriteInBackground(Services.GeoJson.GeoJsonFieldService.PrepareSaveTracks(activeField.DirectoryPath, TracksForSave()), ex => _logger.LogDebug("[NUDGE] SaveTracksToFile: FAILED - {ErrorMessage}", ex.Message));
             _logger.LogDebug("[NUDGE] SaveTracksToFile: Saved {TrackCount} tracks", SavedTracks.Count);
         }
         catch (System.Exception ex)
