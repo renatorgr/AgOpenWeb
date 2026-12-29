@@ -58,6 +58,16 @@ public class ValveFollowTallyTests
     }
 
     [Test]
+    public void One_frame_a_fix_and_that_one_delivered_is_nothing_lost()
+    {
+        var t = new ValveFollowTally();
+        Fixes(t, 21, screen: true, valve: false, sent: 1, received: 1);   // unchanged: every tenth tick (#802)
+        Assert.That(t.Persistent[0], Is.EqualTo(1.1).Within(1e-9));
+        Assert.That(t.DuringLostFrames[0], Is.Zero);
+        Assert.That(t.FramesMissed, Is.Zero);
+    }
+
+    [Test]
     public void Frames_lost_before_a_mismatch_do_not_excuse_it()
     {
         var t = new ValveFollowTally();

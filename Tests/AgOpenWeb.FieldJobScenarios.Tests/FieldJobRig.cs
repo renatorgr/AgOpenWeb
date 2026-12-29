@@ -57,6 +57,8 @@ public sealed class FieldJobRig : IAsyncDisposable
     public GpsPipelineService Pipeline { get; }
     public AgOpenWeb.Models.Configuration.ConfigurationStore Store { get; }
     public IConfigurationService Config { get; }
+    /// <summary>PGN 239 frames the app has sent to the modules.</summary>
+    public MachineFramesSent MachineFrames => Services.GetRequiredService<MachineFramesSent>();
 
     /// <summary>Everything the operator would notice or a developer would want to see,
     /// in order. Drained by <see cref="TakeEvents"/> after each step.</summary>
@@ -286,7 +288,10 @@ public sealed class FieldJobRig : IAsyncDisposable
         services.AddSingleton<IHeadlandBuilderService, HeadlandBuilderService>();
         services.AddSingleton<ITurnAreaService, TurnAreaService>();
         services.AddSingleton<ITrackGuidanceService, TrackGuidanceService>();
-        services.AddSingleton<IAutoSteerService, AutoSteerService>();
+        // As the heads, but for the count of the PGN 239 frames it sends (MachineFramesSent).
+        services.AddSingleton<MachineFramesSent>();
+        services.AddSingleton<IAutoSteerService>(sp => ActivatorUtilities.CreateInstance<AutoSteerService>(sp,
+            sp.GetRequiredService<MachineFramesSent>().Counting(sp.GetRequiredService<IUdpCommunicationService>())));
         services.AddSingleton<IIsobusTaskControllerService, AgOpenWeb.Services.Isobus.IsobusTaskControllerService>();
         services.AddSingleton<ISmartWasCalibrationService, SmartWasCalibrationService>();
         services.AddSingleton<ITrackCopierService, TrackCopierService>();

@@ -1090,13 +1090,15 @@ public sealed class JobRun : IAsyncDisposable
             // With no fix the planner's worker goes on all the same (SendFix steps it otherwise).
             if (GpsOn) SendFix(); else Rig.PlannerNextFix();
             bool onlineBefore = Module.IsOnline;
-            int before239 = Module.Count(239);
+            int before239 = Module.Count(239), sentBefore = Rig.MachineFrames.Count;
             for (int t = 0; t < 10; t++) { SimTime?.AdvanceMs(10); Rig.TickLoop(1); SweepMapping(); }   // the 100 Hz section/steer loop, in simulated time
             // The module hears the app over real UDP on its own thread while the harness runs in
             // simulated time, faster than the clock: give the frames of this fix a moment to arrive,
             // then count what never did (a busy runner drops them; the 2026-11-14 nightly lost 4.5 %).
-            int got = WaitForFrames(before239, 10);
-            Valves.BeginFix(10, onlineBefore && Module.IsOnline ? got : null);
+            // As many as the app sent: one when it changes and every tenth tick (#802), no longer ten a fix.
+            int sent = Rig.MachineFrames.Count - sentBefore;
+            int got = WaitForFrames(before239, sent);
+            Valves.BeginFix(sent, onlineBefore && Module.IsOnline ? got : null);
             var c = Rig.LastCycle;
             if (c != null && Fix > _pivotHistory.Length && !InTurn)
             {
