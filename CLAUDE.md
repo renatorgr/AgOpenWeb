@@ -1538,9 +1538,10 @@ passes always; **the line AutoSteer follows is never cut or moved**. The Scene e
 (`TrackZoneDto`, `SceneProjector.LineZones.cs`: index, set and in use, left, right, past the ends, the width it was set in
 and the width now, its outline, its line and its passes cut to it; after the tram passes, read only when the frame has it),
 and the page draws the other lines' zones pale inside a dashed edge with their line and passes faint, the line in use's
-zone its dashed edge only (`drawTrackZonesSk` in `js/map-draw.js`, before the extra guidelines). Auto track picks the
-line whose zone holds the tractor, the nearer line where two overlap; held by a zone whose line it is not going along, it
-keeps the line it has (`AutoTrackSelectionService.FindClosestTrack`'s `zonesOn`). Set in the Tracks manager's Zone
+zone its dashed edge only (`drawTrackZonesSk` in `js/map-draw.js`, before the extra guidelines). In a zone Auto track
+looks only at the lines whose zone holds the tractor, and with none of them along its way it keeps the line it has; in no
+zone, a line with one is as far as the tractor is from its zone (`AutoTrackPicker.Pick`'s `zonesOn`, *Auto Track* below).
+Set in the Tracks manager's Zone
 button and box (`#trk-zone`, `#trk-zone-ed`, `js/tracks.js`: Off / On, Passes left, Passes right, Past the ends in 10 m
 steps, a line in metres; 2 and 2 and 30 m when switched on), `track.zone|index,left,right,pastEnds` or
 `track.zone|index,off` (`RemoteServerWiring.ApplyTrackZone`, the passes counted in the width in use, the field saved;
@@ -1550,6 +1551,21 @@ planner's, Chris's). Official develop has nothing like it; Chris's paused route 
 `AutoTrackZoneTests`, `LineZonePassesTests`, `GeoJsonFieldServiceTests` (`SaveAndLoad_ALinesZone_...`),
 `LineZoneCommandTests` (ViewModels), `LineZoneFrameTests` (RemoteServer: the Scene, the frame and `transport.js`, the
 editor in node).
+
+**Auto Track** (the right bar's button, `track.autoTrack`; 29 Dec 2026) picks the line the tractor is on while AutoSteer
+is off, by AgOpenGPS's rule since its #1253 (`CTrack.UpdateAutoTrack`): `AutoTrackPicker` (`Services/Track`, pure but for
+what it has seen so far), given the pivot at every fix by `MainViewModel.UpdateAutoTrackSelection`. A line counts only when
+the tractor goes along it, either way (within 25°, a curve by its stretch nearest the tractor), and by how near the
+tractor is to one of its **passes**, not to the line itself, which is the edge between two passes. Turned onto a line
+(within 20° of it, 10° backing up, and 15° nearer its way than the line in use's) it is taken at once; otherwise it must be
+better by 1 m over 2 m driven, never while backing up; under 1 km/h, in contour or with no line in use nothing changes. A
+hidden line (unticked in the Tracks list) never counts. While the tractor is turned more than 25° off the line in use, that
+line's pass stays where it was with Auto Track on (`AutoTrackPicker.IsAlong`, asked by `GuidanceStep.UpdateDisplayTrack`):
+picked by the nearest one, the line came across the turn with the tractor. Each change is logged (`[Auto Track] 'North' ->
+'East'`). The rule before took the line nearest the antenna every second, standing or backing up too, a curve whatever its
+heading: turned onto the next side of a headland and backed into the corner, the tractor was given the side it had left.
+Official develop still has that rule (70c1f4c1). Tests: `AutoTrackPickerTests`, `AutoTrackZoneTests`,
+`AutoTrackPassHeldTests` (the cycle), `AutoTrackSwitchTests` (ViewModels).
 
 **Where a line's A and B were put** (fork only; Derek, an installer, 29 Dec 2026: "even though I drop the A point the system
 automatically uses the 'tractor as point A'"): a line made on the map or driven is run on straight past the fence, so its

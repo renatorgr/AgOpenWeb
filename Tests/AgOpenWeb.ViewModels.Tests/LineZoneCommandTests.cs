@@ -97,17 +97,18 @@ public class LineZoneCommandTests
         });
     }
 
-    // Auto Track looks once a second, so each case is a test of its own.
     [TestCase(true, "A", TestName = "Auto track then takes the line whose zone holds the tractor")]
-    [TestCase(false, "B", TestName = "With the extra off Auto track takes the nearer line, as official")]
+    [TestCase(false, "B", TestName = "With the extra off Auto track takes the line whose pass is driven, as official")]
     public void Auto_track_goes_by_the_zones(bool extraOn, string taken)
     {
-        Zone("0,0,6,20"); // A's zone: the 18 m right of it
+        ConfigurationStore.Instance.Tool.SetSectionWidth(0, 600);
+        Zone("0,0,4,20"); // A's zone: the 24 m right of it
         if (!extraOn) ConfigurationStore.Instance.ForkExtras.Off |= ForkExtra.LineZones;
         // the other line in use (Auto Track looks only with a line in use), so a change is seen
         _vm.SelectedTrack = _vm.SavedTracks.First(t => t.Name != taken);
         _vm.IsAutoTrackEnabled = true;
-        _vm.UpdateAutoTrackSelection(new Position { Easting = 16, Northing = 50, Heading = 0 }); // 4 m from B
+        for (double n = 50; n < 55; n += 0.2) // in A's zone, on B's first pass and 2 m beside A's third
+            _vm.UpdateAutoTrackSelection(new Position { Easting = 17, Northing = n, Heading = 0, Speed = 2 });
         Assert.That(_vm.SelectedTrack?.Name, Is.EqualTo(taken));
     }
 }
