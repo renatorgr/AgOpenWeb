@@ -117,6 +117,10 @@ body.fx-off-bugReport [data-fx="bugReport"] { display: none !important; }
    the app menu's Simulator. Switched off, it shows whenever the sim bar is closed, as official. */
 body:not(.fx-off-simButton) #sim-launch:not(.sim-on) { display: none !important; }
 
+/* The bars at the bottom put aside while a line's points are tapped on the map, the tractor standing still with nothing
+   on (js/field-view.js). */
+body.field-view-room #bottomstack { display: none; }
+
 /* The camera pad folded (js/hud-tools.js opens it: #campad.open): zoom − and + with the view button between them, the
    tilt and the camera mode hidden, in one row. Switched off, the whole pad always shows, as official. */
 body.fx-off-cameraPad [data-fx="cameraPad"] { display: none !important; }
