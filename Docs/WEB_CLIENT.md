@@ -67,6 +67,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/wizards.js` | Steer wizard, vehicle and tool picker |
 | `js/control.js` | Control authority (operator / observer, #397) and the right nav's actions |
 | `js/projection.js` | The screen matrix, `w2s` / `s2w` |
+| `js/field-view.js` | The whole field on the map while a line is drawn on it, and the view from before back after (fork only) |
 | `js/overlays.js` | The per-frame DOM overlays: light bar text, HUDs, status bar, GPS and field cards, the bars' state, U-turn indicator |
 | `js/battery-sign.js` | The battery of the device AgOpenWeb runs on, in the status bar: its charge, a bolt on the charger, red without one (fork only) |
 | `js/screen-brightness.js` | Screen & Alerts › Screen Brightness: System, Fixed or Follows Light, and what the device's light sensor and screen do now (fork only) |

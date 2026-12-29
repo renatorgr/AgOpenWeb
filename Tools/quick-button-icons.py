@@ -7,8 +7,9 @@
     python3 Tools/quick-button-icons.py [out_dir]
 
 ABTrackBoundaryCurve.png: a curve along the boundary (the field's fence dashed red, the line green inside it).
+ABTrackWholeBoundary.png: a curve the whole way round the boundary: the same closed line, with arrows round it and no A.
 ABTrackLongestEdge.png: an AB line along the longest edge of the boundary.
-Both 128 x 128, transparent, in the colours of ABTrackAB.png and ABTrackCurve.png (green line, orange A).
+All three 128 x 128, transparent, in the colours of ABTrackAB.png and ABTrackCurve.png (green line, orange A).
 ABDrawStraight.png: ABDraw.png (a pencil drawing a curve, for a curve drawn on the map) with its line straight, for a
 straight line drawn on the map; read from the icons folder, its size kept.
 TramPassHere.png: the pass shown made a tram pass (the passes grey as in ABTrackAB.png, the tram pass orange as on the
@@ -74,6 +75,18 @@ def boundary_curve(path):
     for x, y in line[1:-1]:
         d.ellipse([x - 6 * K, y - 6 * K, x + 6 * K, y + 6 * K], fill=GREEN)
     dot(d, 32, 76, 10, ORANGE)
+    done(im, path)
+
+
+def whole_boundary(path):
+    im, d = canvas()
+    dashed(d, scaled([(10, 10), (118, 10), (118, 118), (10, 118)]), 6 * K, 13 * K, 8 * K, RED)
+    line = scaled([(32, 64), (32, 32), (96, 32), (96, 96), (32, 96), (32, 64)])
+    d.line(line, fill=GREEN, width=11 * K, joint='curve')
+    for x, y in line[1:-1]:
+        d.ellipse([x - 5.5 * K, y - 5.5 * K, x + 5.5 * K, y + 5.5 * K], fill=GREEN)
+    d.polygon(scaled([(54, 14), (54, 50), (80, 32)]), fill=ORANGE)   # clockwise: right along the top
+    d.polygon(scaled([(74, 78), (74, 114), (48, 96)]), fill=ORANGE)  # and left along the bottom
     done(im, path)
 
 
@@ -156,6 +169,7 @@ if __name__ == '__main__':
     icons = os.path.join(here, '..', 'Shared', 'AgOpenWeb.RemoteServer', 'wwwroot', 'icons')
     out = sys.argv[1] if len(sys.argv) > 1 else icons
     boundary_curve(os.path.join(out, 'ABTrackBoundaryCurve.png'))
+    whole_boundary(os.path.join(out, 'ABTrackWholeBoundary.png'))
     longest_edge(os.path.join(out, 'ABTrackLongestEdge.png'))
     tram_pass_here(os.path.join(out, 'TramPassHere.png'))
     track_zone(os.path.join(out, 'TrackZone.png'))

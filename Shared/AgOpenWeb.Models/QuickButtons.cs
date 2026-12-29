@@ -26,6 +26,8 @@ public enum QuickButton : uint
     /// <summary>The pass shown becomes a highlighted tram pass and the others move with it, as Tool › Tram › *Use the
     /// pass shown* (an installer: "a quick access nudge tramline button would be good", 24 Dec 2026).</summary>
     TramHere = 128,
+    /// <summary>A curve the whole way round the field's boundary, with no point to tap (the installer, 29 Dec 2026).</summary>
+    BoundaryLoop = 256,
 }
 
 /// <summary>One quick button: its bit, the key it is saved and sent under (the Quick AB dialog's mode,
@@ -45,6 +47,7 @@ public static class QuickButtons
         new QuickButtonInfo(QuickButton.DriveAB, "driveAB", "Drive AB"),
         new QuickButtonInfo(QuickButton.RecordCurve, "recordCurve", "Record a curve"),
         new QuickButtonInfo(QuickButton.BoundaryCurve, "boundaryCurve", "Curve along the boundary"),
+        new QuickButtonInfo(QuickButton.BoundaryLoop, "boundaryLoop", "Curve round the whole boundary"),
         new QuickButtonInfo(QuickButton.LongestEdge, "boundaryEdge", "AB line on the longest edge"),
         new QuickButtonInfo(QuickButton.DrawStraight, "drawStraight", "Draw a straight line on the map"),
         new QuickButtonInfo(QuickButton.DrawCurve, "drawCurve", "Draw a curve on the map"),

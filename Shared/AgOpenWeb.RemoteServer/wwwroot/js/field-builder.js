@@ -62,8 +62,9 @@ for (const b of document.querySelectorAll('#fb-addtrack .fb-addbtn'))
     e.stopPropagation();
     const m = b.dataset.fbadd;
     showFbTab('tracks');
-    if (m === 'ab') startDrawTrack('straight');        // map-tap draw (FB stays open, NO_SCRIM)
-    else if (m === 'curve') startDrawTrack('curve');
+    if (m === 'ab') startQuickTrack('drawStraight', 'right');   // map-tap draw (FB stays open, NO_SCRIM)
+    else if (m === 'curve') startQuickTrack('drawCurve', 'right');
+    else if (m === 'driveAB' || m === 'recordCurve') startQuickTrack(m, 'right'); // by driving, as Quick AB's (fork only)
     else if (m === 'aplus') { transport.send('track.refSide|right'); transport.send('track.aPlus'); }
     else if (m === 'bedge') transport.send('track.createFromBoundary');
     else if (m === 'bcurve') transport.send('track.boundaryCurve');

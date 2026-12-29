@@ -212,7 +212,7 @@ body.fs-on #sb-role { margin-left: 75px; }
 /* Map-tap capture hint — top-centre pill shown while a feature is
    capturing an on-map tap (place-flag, boundary draw, AB, …). Esc cancels. */
 #maptap-hint {
-  position: fixed; top: calc(var(--bar-bottom) + 14px); left: calc(50% + var(--map-dx)); transform: translateX(-50%); display: none;
+  position: fixed; top: calc(var(--bar-bottom) + 14px); left: calc(50% + var(--map-dx) + var(--draw-dx, 0px)); transform: translateX(-50%); display: none;
   padding: 7px 20px; border-radius: 999px; border: 1px solid rgba(120,200,255,0.6);
   background: rgba(18,40,64,0.92); color: #d6ecff; font: 600 15px system-ui, sans-serif;
   pointer-events: none; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,0.4);
@@ -285,8 +285,8 @@ body.maptap #ck { cursor: crosshair; }
    (#maptap-hint at top:60px) so the action buttons sit with the prompt, not across
    the screen from it. (The distance HUD is hidden during these flows — updateHeadlandHud.) */
 #draw-toolbar {
-  position: fixed; top: calc(var(--bar-bottom) + 54px); left: calc(50% + var(--map-dx)); transform: translateX(-50%); display: none;
-  gap: 10px; z-index: 41;
+  position: fixed; top: calc(var(--bar-bottom) + 54px); left: calc(50% + var(--map-dx) + var(--draw-dx, 0px)); transform: translateX(-50%); display: none;
+  gap: 10px; z-index: 41; width: max-content;
 }
 #draw-toolbar.show { display: flex; }
 #draw-toolbar button {

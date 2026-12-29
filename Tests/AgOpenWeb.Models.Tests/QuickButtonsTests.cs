@@ -62,7 +62,7 @@ public class QuickButtonsTests
             var every = QuickButtons.FromKeys(QuickButtons.All.Select(x => x.Key));
             Assert.That(QuickButtons.Count(every), Is.EqualTo(QuickButtons.MostShown));
             Assert.That(every, Is.EqualTo(QuickButton.DriveAB | QuickButton.RecordCurve | QuickButton.BoundaryCurve
-                | QuickButton.LongestEdge | QuickButton.DrawStraight), "the first five in the bar's order");
+                | QuickButton.BoundaryLoop | QuickButton.LongestEdge), "the first five in the bar's order");
             Assert.That(QuickButtons.Describe(QuickButton.None), Is.EqualTo("none"));
             Assert.That(QuickButtons.Describe(QuickButton.Tracks | QuickButton.DriveAB), Is.EqualTo("Drive AB, Tracks"));
         });
