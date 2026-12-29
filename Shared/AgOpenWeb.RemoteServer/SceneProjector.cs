@@ -1140,7 +1140,8 @@ public sealed partial class SceneProjector : System.IDisposable
             d.AutoSteerSound, d.UTurnSound, d.HydraulicSound, d.SectionsSound,
             d.KeyboardEnabled, d.StartFullscreen, d.ElevationLogEnabled, rm,
             _persist.State.IsDayMode, d.UiScale, d.ImageryVisible, d.RollingWheels, d.FieldCardOpacity,
-            (int)d.ScreenBrightnessMode, d.ScreenBrightness, d.ScreenBrightnessLow, d.ScreenBrightnessHigh);
+            (int)d.ScreenBrightnessMode, d.ScreenBrightness, d.ScreenBrightnessLow, d.ScreenBrightnessHigh,
+            d.LockWhileMoving);
     }
 
     // Profiles read-frame (Phase 9) — the Vehicle & Tool picker hub: available
@@ -1245,6 +1246,7 @@ public sealed partial class SceneProjector : System.IDisposable
         h = h * 31 + dp.ScreenBrightness;
         h = h * 31 + dp.ScreenBrightnessLow;
         h = h * 31 + dp.ScreenBrightnessHigh;
+        h = h * 31 + (dp.LockWhileMoving ? 1 : 0); // buttons locked while moving (fork only)
         // Day/Night theme lives in PersistentAppState (not ConfigStore.Display), so fold it
         // in here too — otherwise toggling the theme wouldn't re-send the config frame.
         h = h * 31 + (_persist.State.IsDayMode ? 1 : 0);

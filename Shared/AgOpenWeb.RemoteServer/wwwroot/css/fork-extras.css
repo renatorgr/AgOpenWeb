@@ -575,3 +575,19 @@ body.fx-off-barButtons [data-fx="barButtons"] { display: none !important; }
 body.fw-nosides .needfw { color: var(--text-muted); }
 body.fw-nosides .needfw-ctl { opacity: 0.35; pointer-events: none; }
 body:not(.fw-nosides) .fw-one { display: none; }
+
+/* Buttons locked while the tractor moves or steers (js/move-lock.js, the levels marked data-mv in index.html): greyed as
+   the page greys a button that can't be used. A marked button, box or list greys whole; in a marked panel or dialog its
+   controls grey, not its words, and never its header, tabs or buttons row, nor what is marked free. A toggle marked
+   data-mv-onlyon stays bright while it shows on: it can always be turned off. */
+body:is(.mv-moving, .mv-steering) [data-mv="stop"]:not(.ln-panel, .dlg-card):not([data-mv-onlyon]:is(.on, .active)),
+body.mv-steering [data-mv="steer"]:not(.ln-panel, .dlg-card),
+body:is(.mv-moving, .mv-steering) .flg-del,
+body:is(.mv-moving, .mv-steering) :is(.ln-panel, .dlg-card)[data-mv="stop"] :is(button, input, select, textarea, label):not(
+  :is(.ln-hdr, .cfg-tabs, .fb-tabs, .dlg-buttons, [data-mv="free"]) *, [data-mv="free"]),
+body.mv-steering :is(.ln-panel, .dlg-card)[data-mv="steer"] :is(button, input, select, textarea, label):not(
+  :is(.ln-hdr, .cfg-tabs, .fb-tabs, .dlg-buttons, [data-mv="free"]) *, [data-mv="free"]) { opacity: 0.4; }
+/* A box or slider in a locked panel takes no touch: the press lands on the panel, which says why (a slider dragged on a
+   tablet moves its thumb before any handler of the page could refuse it). */
+body:is(.mv-moving, .mv-steering) [data-mv="stop"] :is(input, select, textarea):not([data-mv="free"], [data-mv="free"] *),
+body.mv-steering [data-mv="steer"] :is(input, select, textarea):not([data-mv="free"], [data-mv="free"] *) { pointer-events: none; }

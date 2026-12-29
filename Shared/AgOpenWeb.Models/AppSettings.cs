@@ -26,6 +26,9 @@ namespace AgOpenWeb.Models
         public int ScreenBrightness { get; set; } = Configuration.DisplayConfig.DefaultScreenBrightness;
         public int ScreenBrightnessLow { get; set; } = Configuration.DisplayConfig.DefaultScreenBrightnessLow;
         public int ScreenBrightnessHigh { get; set; } = Configuration.DisplayConfig.DefaultScreenBrightnessHigh;
+        /// <summary>Buttons locked while the tractor moves or steers (<see cref="Configuration.DisplayConfig.LockWhileMoving"/>;
+        /// fork only), on by definition.</summary>
+        public bool LockWhileMoving { get; set; } = true;
         /// <summary>The keys of the fork's extras switched off on this computer (<see cref="ForkExtras"/>; fork
         /// only). Only the ones off are named, so an extra added later starts on.</summary>
         public List<string> ForkExtrasOff { get; set; } = new();

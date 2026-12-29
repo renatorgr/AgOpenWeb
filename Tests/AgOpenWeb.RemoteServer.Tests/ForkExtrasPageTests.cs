@@ -245,7 +245,7 @@ public class ForkExtrasPageTests
     [Test]
     public void With_the_field_tools_off_their_buttons_are_hidden_and_an_area_being_drawn_ends()
     {
-        var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+        var html = MoveLockPageTests.WithoutMarks(File.ReadAllText(Path.Combine(WwwRoot(), "index.html")));
         var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "fork-extras.js"));
         Assert.Multiple(() =>
         {
@@ -331,7 +331,7 @@ public class ForkExtrasPageTests
         // opened from the app menu's Simulator and a simulator left running is still one tap from its Stop. Off: the
         // chip shows whenever the bar is closed, as official. Before the first Config frame the body has no fx-off-*
         // class: as by default, hidden.
-        var html = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+        var html = MoveLockPageTests.WithoutMarks(File.ReadAllText(Path.Combine(WwwRoot(), "index.html")));
         var css = File.ReadAllText(Path.Combine(WwwRoot(), "css", "fork-extras.css"));
         var bar = File.ReadAllText(Path.Combine(WwwRoot(), "js", "sim-bar.js"));
         var core = File.ReadAllText(Path.Combine(WwwRoot(), "js", "core.js"));

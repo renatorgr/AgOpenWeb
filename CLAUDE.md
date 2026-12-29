@@ -2921,6 +2921,47 @@ brightness and a Windows-only control in the launcher is possible later. Tests: 
 `ScreenBrightnessServiceTests`, `ConfigurationServiceMappingTests` (`ScreenBrightness_...`), `ScreenBrightnessFrameTests`
 (RemoteServer: the frames, `transport.js` and the page in node).
 
+## Buttons locked while the tractor moves
+Screen & Alerts › *Lock Buttons While Moving* (`DisplayConfig.LockWhileMoving`, `display.lockWhileMoving`, in AppSettings:
+this computer's screen; **on by definition**; the Config frame's tail ends with it, u8 after the screen brightness; fork
+only, not a Fork Extra: its 32 bits are used; Renato, 29 Dec 2026: "Bloquear os vários botões que não devem ser premidos
+quando o trator estiver a andar ou a trabalhar para evitar toques acidentais", the list his choice from a document of every
+button). Each button that must not be pressed by accident carries a level in `index.html`: `data-mv="stop"` (88: Field
+Ops, Vehicle & Tool, the Steer Wizard, Free Drive, AutoSteer's resets, the Field Builder, boundary and track edits, deletes,
+the tank's Full, Network IO's settings, the File menu's settings ...) is locked while the tractor moves faster than 2 km/h
+(official's walking pace, `card-pane.js` and #1246) or AutoSteer is on; `data-mv="steer"` (27: contour, the line cycle and
+Auto Track, the Tracks pick, Quick AB and the line quick buttons, a line's extend and shorten, the headland's on and off,
+Tram pass here, the tap on the tractor that turns its direction round) only while AutoSteer is on (sections alone are no
+work: a first pass is sown by hand while the AB line is recorded). **What stops or corrects the machine always answers**
+(AutoSteer, the section buttons, ISOBUS, the U-turn button and its arrows, the skip, the nudges and snaps, Flag here, the
+camera, the sim bar, Screen & Alerts, AutoSteer's own gains, the bug report, the hand tests), and so does every way out of a
+panel or a dialog: its header, its tabs, its row of dialog buttons (`dlg-buttons`) and an element marked `data-mv="free"`
+are never locked (`FREE_CLASSES`), however their panel is marked. A button marked `data-mv-onlyon` is locked only while it
+is off (Free Drive's button stops it while moving). A flag's delete (`.flg-del`, made by the page) is `stop`.
+- **The page only** (`js/move-lock.js`, `MoveLock`; as official's walking-pace rules): capture listeners on the window
+  refuse pointerdown, pointerup, mousedown, mouseup, click, dblclick, contextmenu, change and input on a locked element (the
+  page acts mostly on pointerdown), and a focus given to one is taken back (`focusin`: Chromium focuses what a tap's
+  compatibility mousedown lands on); a refused press says why in a toast, once in 1.5 s: "Stop to use this", "Take
+  AutoSteer off to use this", "Stop, and take AutoSteer off, to use this". `MoveLock.refresh` (every 250 ms, started in
+  `js/frame.js`) puts `mv-moving` and `mv-steering` on the body, which grey the locked buttons and the form controls of a
+  locked panel (`css/fork-extras.css`, opacity 0.4), and takes the focus from a box typed in as it locks. The speed and
+  AutoSteer are the last Tick's (`lastTick`); with none, nothing is locked. Applies in the simulator too.
+- **Hotkeys** go through the same levels (`MoveLock.refusesHotkey`, first in `runHotkey`): CycleLines `steer`, the
+  field menu, Vehicle Settings and the Steer Wizard `stop`.
+- The host takes every command as before (a second screen, an old page): the lock is against a finger on this screen, not
+  a security boundary.
+- **`lastTick.op`** (`js/core.js`): `lastTick` now carries the Tick's `op`. The hotkeys' screens (#1246:
+  `hotkeyScreenRefused`), the AutoSteer key acting at once when it turns AutoSteer off, and the Steer Wizard's question
+  read `lastTick.op.autoSteer`, which was never set, so with AutoSteer on and the tractor standing a key opened the wizard,
+  Vehicle Settings or the field menu, and the wizard opened without asking (official develop the same).
+Stated limits: a dialog opened from a locked button while standing, answered after the tractor moves off, still acts; a
+panel's (i) inside a greyed row looks grey and still opens. Official develop locks no screen button (only the hotkeys'
+screens, #1246, and the card drawer at walking pace); AgOpenGPS locks none (its manual U-turn and lateral move are refused
+above 12 km/h, "Too fast"). Tests: `MoveLockPageTests` (RemoteServer: the frame and `transport.js`, the switch, the marks
+against the list Renato chose, nothing that stops or corrects locked, every closer free, the page's `move-lock.js` in node,
+the hotkeys, the tap on the tractor), `TickOpOnLastTickTests`, `ConfigurationServiceMappingTests`
+(`LockWhileMoving_OnByDefinition_LoadAndSave`).
+
 ## The installer lock
 File / Application Menu › *Installer Lock* (fork only; Derek, an installer, 19 Dec 2026: "the amount of people that press
 the steer wizard after a well setup system and reset everything"; Renato chose a PIN, with the installer choosing what it

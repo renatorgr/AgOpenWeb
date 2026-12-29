@@ -984,6 +984,13 @@ display.lineSmoothEnabled
   js       lineSmoothEnabled: map-draw.js; shown in index.html
   save     ConfigurationService
 
+display.lockWhileMoving
+  writes   DisplayConfig.LockWhileMoving
+  page     SceneProjector.BuildDisplay -> LockWhileMoving
+  page     SceneProjector.ConfigFingerprint
+  js       lockWhileMoving: move-lock.js; shown in index.html
+  save     AppSettings (initializer), ConfigurationService
+
 display.rollingWheels
   writes   DisplayConfig.RollingWheels
   page     SceneProjector.BuildDisplay -> RollingWheels
@@ -2477,7 +2484,7 @@ tram.display
   page     SceneProjector.BuildConfig -> Display
   page     SceneProjector.BuildTick
   page     SceneProjector.ConfigFingerprint
-  js       display: app-menu.js, bars.js, card-pane.js, core.js, fields.js, fps-test.js, hud-tools.js, map-draw.js, map-input.js, osk.js, overlays.js, perf-log.js, screen-brightness.js, tracks.js, vt.js, web-cards.js, wizards.js, xte-filter.js; shown in config-panels.js, index.html, settings-panels.js
+  js       display: app-menu.js, bars.js, card-pane.js, core.js, fields.js, fps-test.js, hud-tools.js, map-draw.js, map-input.js, move-lock.js, osk.js, overlays.js, perf-log.js, screen-brightness.js, tracks.js, vt.js, web-cards.js, wizards.js, xte-filter.js; shown in config-panels.js, index.html, settings-panels.js
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tram.highlight
@@ -3064,7 +3071,7 @@ vehicle.type
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
-  js       type: day-replay.js, field-builder.js, fields.js, fps-test.js, frame.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, osk.js, tracks.js, treatment.js, view-settings.js, vt.js, wizards.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
+  js       type: day-replay.js, field-builder.js, fields.js, fps-test.js, frame.js, machine-pictures.js, map-draw.js, map-layers.js, move-lock.js, network.js, osk.js, tracks.js, treatment.js, view-settings.js, vt.js, wizards.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService, VehicleProfileJsonService
 
 vehicle.wheelbase

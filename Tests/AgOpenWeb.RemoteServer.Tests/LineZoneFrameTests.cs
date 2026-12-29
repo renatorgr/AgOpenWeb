@@ -203,7 +203,7 @@ public class LineZoneFrameTests
     [Test]
     public void The_menu_button_its_editor_and_the_map_are_on_the_page_and_switched_with_the_extra()
     {
-        var page = File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+        var page = MoveLockPageTests.WithoutMarks(File.ReadAllText(Path.Combine(WwwRoot(), "index.html")));
         Assert.Multiple(() =>
         {
             Assert.That(page, Does.Contain("<button class=\"trk-tool\" id=\"trk-zone\" data-t2 data-fx=\"lineZones\""));

@@ -82,6 +82,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/map-layers.js` | Satellite tiles, coverage (plain or with its work's texture), tool footprint, light bar and steer bar |
 | `js/fps-test.js` | The frame rate test, started by frame.js only with `?fpstest` in the address (`startFpsTest`): views and looks of the painted area, fps and draw time (fork only) |
 | `js/perf-log.js` | The diagnostics line's numbers kept for the log: LINK (a probe every 5 s), CTRL and TICK (each Status frame) and Moving Parts on or off, with the share of host ticks moving and working, added up over the stretch of the minute report (`clientDiagReport`), which the host writes as a `[Perf]` line (`PerfLogLine`; fork only) |
+| `js/move-lock.js` | Buttons locked while the tractor moves or AutoSteer steers (`data-mv="stop"` / `"steer"` in `index.html`): a press on one refused with why, greyed, the hotkeys and the tap on the tractor by the same levels (`MoveLock`; fork only, Screen & Alerts › Lock Buttons While Moving) |
 | `js/frame.js` | `renderSkia`, the frame loop and its DOM updates; the start |
 
 The styles follow the same areas: `css/base.css` (safe areas, the map's area, the theme
