@@ -249,8 +249,22 @@ function showAbBar(setPoint, undo, finish) {
 function startDrawTrack(mode) {           // map-tap straight/curve
   abFlow = mode; drawMode = mode; drawPts = [];
   transport.send(mode === 'straight' ? 'track.drawStraight' : 'track.drawCurve');
-  showAbBar(false, mode === 'curve', mode === 'curve');
+  showAbBar(true, mode === 'curve', mode === 'curve');
+  showTractorPoint();
   startMapTap({ hint: abHint(), onTap: drawTap });
+  FieldView.show();
+}
+// Until the first tap the set-point button is *A at Tractor*: point A where the tractor is, and the line goes on as one
+// made by driving. A tap on the tractor drawn on the map is not that: it lands beside it, and a drawn line is the edge
+// between passes, half the implement from where the tractor drives (fork only; a tester's field, 28 Dec 2026).
+function showTractorPoint() {
+  const btn = document.getElementById('draw-setpoint');
+  btn.textContent = tr('A at Tractor');
+  btn.style.display = drawPts.length ? 'none' : '';
+}
+function drawFromTractor() {
+  startQuickTrack(abFlow === 'straight' ? 'driveAB' : 'recordCurve', 'right');
+  abSetPoint();
 }
 function startDriveAB() {                  // GPS: set A then B at the vehicle
   abFlow = 'driveAB'; driveStep = 0; drawPts = []; driveRaw = []; // drawPts holds the dropped A/B markers
@@ -258,6 +272,7 @@ function startDriveAB() {                  // GPS: set A then B at the vehicle
   showAbBar(true, false, false);
   document.getElementById('draw-setpoint').textContent = tr('Set Point A');
   hintEl.classList.add('show'); setAbHint();
+  FieldView.placeButtons();
 }
 // A water pivot is recorded the same way: Start, drive part of the way round, Finish; the host
 // fits the circle (AgOpenGPS adds three points round it by hand).
@@ -269,6 +284,7 @@ function startRecordCurve(pivot = false) { // GPS: record by driving — Set Sta
   showAbBar(true, false, false);
   document.getElementById('draw-setpoint').textContent = pivot ? tr('Start') : tr('Set Point A');
   hintEl.classList.add('show'); setAbHint();
+  FieldView.placeButtons();
 }
 // "Bnd. Curve" — tap point A then point B on the boundary, then pick which way round the
 // curve goes (#450): A → B runs on from A in the boundary's own order, B → A the other way;
@@ -280,6 +296,7 @@ function startBoundaryCurve() {
   abFlow = 'boundaryCurve'; drawPts = []; bcArcs = null;
   showAbBar(false, false, false);          // draw toolbar shows just Cancel
   startMapTap({ hint: tr('Tap point A on the boundary'), onTap: boundaryCurveTap });
+  FieldView.show();
 }
 function boundaryCurveTap(e, n) {
   drawPts.push(snapToFence(e, n, Infinity)); // A/B on the fence (dot shown)
@@ -383,7 +400,7 @@ function drawTap(e, n) {                    // map-tap point captured (straight/
   transport.send('track.drawPoint|' + e.toFixed(3) + ',' + n.toFixed(3));
   // Straight = exactly 2 points; the host auto-creates the line on the 2nd, so we're done.
   if (abFlow === 'straight' && drawPts.length >= 2) { endAbFlow(); return; }
-  setAbHint();
+  setAbHint(); showTractorPoint();
 }
 // A driven line's reference goes to the implement's edge on the First pass side (the host's
 // RefSideOffset), so the A/B markers and path dots go there too, not under the tractor.
@@ -397,6 +414,7 @@ function refEdgePt(e, n, h) {
 function poseEdgePt() { const p = tick.pose; return refEdgePt(p.e, p.n, p.heading || 0); }
 function abSetPoint() {                     // Set-point button — drives Drive-AB and record-curve
   const btn = document.getElementById('draw-setpoint');
+  if (abFlow === 'straight' || abFlow === 'curve') { drawFromTractor(); return; }
   if (abFlow === 'driveAB') {
     if (driveStep > 1) return;             // guard a double-B while B lingers
     transport.send('track.setABGps');      // SetABPoint uses live GPS in DriveAB mode
@@ -437,7 +455,7 @@ function abUndo() {
   if (abFlow !== 'curve' || !drawPts.length) return;
   drawPts.pop();
   transport.send('track.drawUndo');
-  setAbHint();
+  setAbHint(); showTractorPoint();
 }
 function abFinish() {
   if (abFlow === 'boundaryCurve') {
@@ -474,6 +492,7 @@ function endAbFlow() {
   drawBar.classList.remove('show');
   endMapTap();
   hintEl.classList.remove('show');
+  FieldView.back();                       // the view from before the drawing, made or cancelled
 }
 // Drop a path dot every ~1.5 m while recording a drive-curve (between Set Point A and B), so
 // the operator sees the shape being captured. Visual only — the host records the real curve.
@@ -688,7 +707,11 @@ document.getElementById('dlg-quickab').querySelectorAll('[data-qab]').forEach(b 
 // Starts the line the Quick AB dialog's mode m makes; side is the first pass's side for the driven modes (#345). The
 // quick buttons on the bottom bar start theirs here too (js/bar-buttons.js; fork only), the first pass on the right.
 function startQuickTrack(m, side) {
-  if (m === 'aPlus' || m === 'driveAB' || m === 'recordCurve') transport.send('track.refSide|' + side);
+  if (abFlow) abCancel();                 // one line at a time: one still being drawn kept its taps and its toolbar
+  if (m === 'aPlus' || m === 'driveAB' || m === 'recordCurve') {
+    qabSetSide(side);                     // the A and B markers go to the side sent (refEdgePt)
+    transport.send('track.refSide|' + side);
+  }
   if (m === 'aPlus') {
     // A+ builds an AB line from the vehicle's position and heading. Whether there is a
     // position is the host's to say (MainViewModel.HasGpsPosition), and it tells the operator
@@ -704,6 +727,7 @@ function startQuickTrack(m, side) {
   else if (m === 'recordCurve') startRecordCurve();
   else if (m === 'boundaryEdge') transport.send('track.createFromBoundary');
   else if (m === 'boundaryCurve') startBoundaryCurve();
+  else if (m === 'boundaryLoop') transport.send('track.boundaryCurve'); // the whole way round, with no point to tap
   else if (m === 'allEdges') transport.send('track.allEdges');
   else if (m === 'drawStraight') startDrawTrack('straight');
   else if (m === 'drawCurve') startDrawTrack('curve');

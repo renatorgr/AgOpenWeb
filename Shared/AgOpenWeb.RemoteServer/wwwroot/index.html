@@ -1831,16 +1831,23 @@
     <!-- Add Track sub-view (replaces the tab content) -->
     <div id="fb-addtrack" class="fb-pane" hidden>
       <div class="fb-subhdr"><button id="fb-add-back" class="fb-act">← Back</button><span>Add Track</span></div>
-      <div class="fb-sublbl">Free Draw</div>
+      <!-- Fork only: driving and drawing apart, each with its own pictures, as in the Quick AB dialog. Only drawing was
+           here, with the pictures of the driven lines, and a line meant to be driven was tapped on the map (28 Dec 2026). -->
+      <div class="fb-sublbl">By Driving</div>
       <div class="fb-addrow">
-        <button class="fb-addbtn" data-fbadd="ab"><img src="/icons/ABTrackAB.png" alt=""><span>AB Line</span></button>
-        <button class="fb-addbtn" data-fbadd="curve"><img src="/icons/ABTrackCurve.png" alt=""><span>Curve</span></button>
         <button class="fb-addbtn" data-fbadd="aplus"><img src="/icons/ABTrackAPlus.png" alt=""><span>A+ Line</span></button>
+        <button class="fb-addbtn" data-fbadd="driveAB"><img src="/icons/ABTrackAB.png" alt=""><span>Drive AB</span></button>
+        <button class="fb-addbtn" data-fbadd="recordCurve"><img src="/icons/ABTrackCurve.png" alt=""><span>Curve</span></button>
+      </div>
+      <div class="fb-sublbl">Draw on Map</div>
+      <div class="fb-addrow">
+        <button class="fb-addbtn" data-fbadd="ab"><img src="/icons/ABDrawStraight.png" alt=""><span>Straight</span></button>
+        <button class="fb-addbtn" data-fbadd="curve"><img src="/icons/ABDraw.png" alt=""><span>Curve</span></button>
       </div>
       <div class="fb-sublbl">From Boundary</div>
       <div class="fb-addrow">
         <button class="fb-addbtn" data-fbadd="bedge"><span class="fb-bigtxt">AB</span><span>Longest Edge</span></button>
-        <button class="fb-addbtn" data-fbadd="bcurve"><img src="/icons/ABTrackCurve.png" alt=""><span>Bnd. Curve</span></button>
+        <button class="fb-addbtn" data-fbadd="bcurve"><img src="/icons/ABTrackWholeBoundary.png" alt=""><span>Whole Boundary</span></button>
         <button class="fb-addbtn" data-fbadd="ball"><span class="fb-bigtxt">All</span><span>All Edges</span></button>
       </div>
     </div>
@@ -2570,6 +2577,7 @@
         <button class="bn-btn bn-qb" data-qb="driveAB" data-fx="barButtons" data-t2 title="Drive AB: drive to A and press Set Point A, then to B"><img class="bn-ic" src="/icons/ABTrackAB.png" alt="Drive AB"></button>
         <button class="bn-btn bn-qb" data-qb="recordCurve" data-fx="barButtons" data-t2 title="Record a curve by driving it"><img class="bn-ic" src="/icons/ABTrackCurve.png" alt="Curve"></button>
         <button class="bn-btn bn-qb" data-qb="boundaryCurve" data-fx="barButtons" data-t2 title="Curve along the boundary from A to B"><img class="bn-ic" src="/icons/ABTrackBoundaryCurve.png" alt="Bnd. Curve"></button>
+        <button class="bn-btn bn-qb" data-qb="boundaryLoop" data-fx="barButtons" data-t2 title="Curve round the whole boundary"><img class="bn-ic" src="/icons/ABTrackWholeBoundary.png" alt="Whole Boundary"></button>
         <button class="bn-btn bn-qb" data-qb="boundaryEdge" data-fx="barButtons" data-t2 title="AB line along the longest boundary edge"><img class="bn-ic" src="/icons/ABTrackLongestEdge.png" alt="Longest Edge"></button>
         <button class="bn-btn bn-qb" data-qb="drawStraight" data-fx="barButtons" data-t2 title="Tap 2 points on the map for a straight AB line"><img class="bn-ic" src="/icons/ABDrawStraight.png" alt="Draw straight"></button>
         <button class="bn-btn bn-qb" data-qb="drawCurve" data-fx="barButtons" data-t2 title="Tap points on the map for a curve, then Finish"><img class="bn-ic" src="/icons/ABDraw.png" alt="Draw curve"></button>
@@ -2875,12 +2883,13 @@
       <div class="dlg-modes">
         <button class="dlg-mode" data-qab="boundaryEdge" title="AB line along the longest boundary edge"><img src="/icons/ABTrackLongestEdge.png" alt=""><span>Longest Edge</span></button>
         <button class="dlg-mode" data-qab="boundaryCurve" title="Curve along the boundary from A to B, either way round"><img src="/icons/ABTrackBoundaryCurve.png" alt=""><span>Bnd. Curve</span></button>
+        <button class="dlg-mode" data-qab="boundaryLoop" title="Curve round the whole boundary"><img src="/icons/ABTrackWholeBoundary.png" alt=""><span>Whole Boundary</span></button>
         <button class="dlg-mode" data-qab="allEdges" title="AB line for every boundary edge"><span class="dlg-bigtxt">All</span><span>All Edges</span></button>
       </div>
       <div class="dlg-sub">Draw on Map</div>
       <div class="dlg-modes">
-        <button class="dlg-mode" data-qab="drawStraight" title="Tap 2 points on the map for a straight AB line"><img src="/icons/ABTrackAB.png" alt=""><span>Straight</span></button>
-        <button class="dlg-mode" data-qab="drawCurve" title="Tap points on the map for a curve, then Finish"><img src="/icons/ABTrackCurve.png" alt=""><span>Curve</span></button>
+        <button class="dlg-mode" data-qab="drawStraight" title="Tap 2 points on the map for a straight AB line"><img src="/icons/ABDrawStraight.png" alt=""><span>Straight</span></button>
+        <button class="dlg-mode" data-qab="drawCurve" title="Tap points on the map for a curve, then Finish"><img src="/icons/ABDraw.png" alt=""><span>Curve</span></button>
       </div>
       <!-- AgOpenGPS Build Tracks "Lat/Lon + Heading" and "Lat/Lon" (#335). -->
       <div class="dlg-sub">By Coordinates</div>
@@ -3014,6 +3023,7 @@
   <script src="/js/wizards.js"></script>
   <script src="/js/control.js"></script>
   <script src="/js/projection.js"></script>
+  <script src="/js/field-view.js"></script>
   <script src="/js/battery-sign.js"></script>
   <script src="/js/overlays.js"></script>
   <script src="/js/xte-filter.js"></script>

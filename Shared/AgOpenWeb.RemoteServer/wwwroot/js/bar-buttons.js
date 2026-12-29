@@ -51,6 +51,7 @@ const QUICK_BUTTONS = [
   { key: 'driveAB', bit: 1, name: tr('Drive AB') },
   { key: 'recordCurve', bit: 2, name: tr('Record a curve') },
   { key: 'boundaryCurve', bit: 4, name: tr('Curve along the boundary') },
+  { key: 'boundaryLoop', bit: 256, name: tr('Curve round the whole boundary') },
   { key: 'boundaryEdge', bit: 8, name: tr('AB line on the longest edge') },
   { key: 'drawStraight', bit: 16, name: tr('Draw a straight line on the map') },
   { key: 'drawCurve', bit: 32, name: tr('Draw a curve on the map') },

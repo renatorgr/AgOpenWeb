@@ -2550,8 +2550,8 @@ does the way back to the page. Off, every button shows, as official, and the cho
 **Quick buttons on the bottom bar** (the same page and extra; an installer, 20 Dec 2026: his customers find a line three
 taps away in Quick AB, and his Claas screen has up to five buttons of his own): the page's first list picks up to five
 (`QuickButtons.MostShown`) of `QuickButtons.All` (`Shared/AgOpenWeb.Models/QuickButtons.cs`, one `QuickButton` bit and key
-each: Drive AB, Record a curve, Curve along the boundary, AB line on the longest edge, Draw a straight line, Draw a curve,
-Tracks, Tram pass here; the page's `QUICK_BUTTONS` the same, `QuickButtonsPageTests`), none by definition. They stand on the bottom bar
+each: Drive AB, Record a curve, Curve along the boundary, Curve round the whole boundary, AB line on the longest edge, Draw
+a straight line, Draw a curve, Tracks, Tram pass here; the page's `QUICK_BUTTONS` the same, `QuickButtonsPageTests`), none by definition. They stand on the bottom bar
 after the AB line button, past a thin divider (`data-qb="key"`, `#bn-qsep`, shown with `qb-on`, all hidden with the extra
 off by `data-fx`), and a press starts what the Quick AB dialog's button of the same name starts (`startQuickTrack` in
 `js/tracks.js`, which the dialog now calls too), the first pass on the right, as the dialog opens on Right; Tracks opens
@@ -2567,10 +2567,34 @@ passes highlighted* above): the pass shown becomes a highlighted tram pass and t
 switched on if it was off, saved with the tool profile at once and told ("Tram pass: 5R, one pass in 8"); with no pass shown,
 or a tram width of less than two passes, nothing changes and the message says why. The Longest Edge and Bnd. Curve buttons, here and in Quick AB, got pictures of their own,
 and Draw straight a pencil drawing a straight line (`Tools/quick-button-icons.py`: `ABTrackLongestEdge.png`,
-`ABTrackBoundaryCurve.png`, `ABDrawStraight.png` from `ABDraw.png`, `TramPassHere.png`). Official develop has nothing like it. Tests:
+`ABTrackBoundaryCurve.png`, `ABTrackWholeBoundary.png`, `ABDrawStraight.png` from `ABDraw.png`, `TramPassHere.png`). Official develop has nothing like it. Tests:
 `QuickButtonsTests` (Models), `ForkExtrasServiceTests` (`A_quick_button_...`), `ConfigurationServiceMappingTests`
 (`QuickButtons_...`), `QuickButtonsPageTests` (RemoteServer: the frame and `transport.js`, the press and each line's start
 in node).
+**Drawing a line on the map** (fork only, no Fork Extras switch, as its 32 bits are used; 29 Dec 2026, the same installer's
+two ideas and a tester's field the day before). **The whole field while it is drawn**: with *Draw straight*, *Draw a curve*
+and *Bnd. Curve* the page shows the whole outer boundary, north up and from straight above, in the part of the map no bar,
+hint, drawing button or open Field Builder covers, and the view from before comes back however the drawing ends, whatever
+the map was moved to meanwhile (`FieldView` in `js/field-view.js`: `show` in `startDrawTrack` and `startBoundaryCurve`,
+`back` in `endAbFlow`, which every end goes through; `fit` is pure). With no boundary the view stays. While it shows, its
+zoom is not saved as the operator's nor is a view the host sends taken (`maybeSaveView`, `applyViewPrefs`), and the camera
+pad stays folded though the camera mode is 2. The hint and the buttons of a line being made, by driving too, stand in the
+middle of that free part and no wider than it (`placeButtons`: `--draw-dx`, `--draw-w`; the buttons take a second row, under
+the hint however many lines it has, `--hint-h`): beside an open Field Builder they lay over it, and on 1280 × 800 at UI Size
+150 % Cancel ran off the screen in Portuguese. AgOpenGPS draws its lines on a picture of the whole field too
+(`FormABDraw`). **Curve round the whole boundary** in one press, with no point to tap: the quick button `boundaryLoop` and
+Quick AB's *Whole Boundary* send `track.boundaryCurve`, as the Field Builder's did already (AgOpenGPS: `FormABDraw`'s
+`btnMakeBoundaryCurve_Click`). **The tractor's own places**: a tester wanted a line from where the tractor stood, pressed the
+Field Builder's *Straight* and *Curve*, which had the pictures of Drive AB and the driven curve, and could only tap points
+on the map. The Field Builder's *Add Track* now has *By Driving* (A+, Drive AB, Curve) beside *Draw on Map* (Straight,
+Curve, with the pencil's pictures, in Quick AB too) and *From Boundary*, and starts them through `startQuickTrack`, as Quick
+AB does. In a drawing with no point yet, *A at Tractor* (`#draw-setpoint`, `drawFromTractor`) ends the drawing and goes on
+as Drive AB, or the driven curve, with A set where the tractor is: B is then set by driving. It is not a point of the
+drawing: a drawn line is the edge between two passes, a driven one is where the tractor drives (`RefSideOffset`, first pass
+on the right). A line started while another is being made cancels that one first (`startQuickTrack`: it kept its taps and
+buttons). The Quick AB dialog scrolls when it is taller than the screen (`css/dialogs.css`: on 800 px its Cancel lay under
+the edge). Official develop has the same Field Builder, with the same two pictures for drawn lines, and none of the rest.
+Tests: `FieldViewPageTests` (RemoteServer, in node).
 *XTE display filter* (`xteFilter`, **off by default**, the page only; 18 Dec 2026: an installer's customers read the
 light bar's distance wandering a centimetre or two either side of 0 as steering never still, and DaneR's AgOpenWeb has
 this filter, which he asked for): a dead band with a hold, not an average. A distance under AutoSteer's *Minimum

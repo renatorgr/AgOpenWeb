@@ -338,12 +338,14 @@ const PITCH_STEP = 5 * Math.PI / 180;
 // state and is never saved — the last followed mode stays saved.
 let _savedPitch = pitch, _savedZoom = pxPerM, _savedMode = cameraMode, _viewSaveT = 0;
 function applyViewPrefs(p, z, m) {
+  if (FieldView.shown()) return; // a link that came back while a line is drawn: the view it sends is the one gone back to (js/field-view.js)
   if (typeof p === 'number' && isFinite(p)) pitch = Math.max(0, Math.min(MAX_PITCH, p));
   if (typeof z === 'number' && isFinite(z)) pxPerM = Math.min(200, Math.max(0.2, z));
   if (m === 0 || m === 1 || m === 3) cameraMode = m;
   _savedPitch = pitch; _savedZoom = pxPerM; _savedMode = cameraMode; // hydrated == saved: no echo-back
 }
 function maybeSaveView() {
+  if (FieldView.shown()) return;             // the whole field, while a line is drawn on it, is not the operator's view
   const mode = cameraMode === 2 ? _savedMode : cameraMode;
   if (pitch === _savedPitch && pxPerM === _savedZoom && mode === _savedMode) return;
   const now = performance.now();

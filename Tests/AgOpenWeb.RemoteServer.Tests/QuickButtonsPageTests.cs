@@ -159,20 +159,26 @@ public class QuickButtonsPageTests
             const startDriveAB = () => out.push('driveAB');
             const startBoundaryCurve = () => out.push('boundaryCurve');
             const startDrawTrack = m => out.push('draw ' + m);
+            const qabSetSide = s => out.push('markers ' + s);
+            let abFlow = null;
+            const abCancel = () => { out.push('cancel ' + abFlow); abFlow = null; };
 
             """);
         script.AppendLine(start);
         foreach (var q in QuickButtons.All.Where(x => x.Button is not (QuickButton.Tracks or QuickButton.TramHere)))
             script.AppendLine($"out.push('-- {q.Key}'); startQuickTrack('{q.Key}', 'right');");
+        script.AppendLine("out.push('-- one still being drawn'); abFlow = 'curve'; startQuickTrack('boundaryLoop', 'right');");
         script.AppendLine("process.stdout.write(out.join('\\n'));");
         Assert.That(Node(script.ToString()).Split('\n'), Is.EqualTo(new[]
         {
-            "-- driveAB", "send track.refSide|right", "driveAB",
-            "-- recordCurve", "send track.refSide|right", "recordCurve",
+            "-- driveAB", "markers right", "send track.refSide|right", "driveAB",
+            "-- recordCurve", "markers right", "send track.refSide|right", "recordCurve",
             "-- boundaryCurve", "boundaryCurve",
+            "-- boundaryLoop", "send track.boundaryCurve",
             "-- boundaryEdge", "send track.createFromBoundary",
             "-- drawStraight", "draw straight",
             "-- drawCurve", "draw curve",
+            "-- one still being drawn", "cancel curve", "send track.boundaryCurve",
         }));
         Assert.That(tracks, Does.Contain("closeDialog();\n  startQuickTrack(b.dataset.qab, qabSide);"), "the dialog starts its lines there too");
     }

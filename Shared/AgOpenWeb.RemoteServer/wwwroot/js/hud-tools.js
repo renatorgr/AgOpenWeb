@@ -44,7 +44,7 @@ function renderCampad() {
   if (!cpMode) return;
   cpMode.textContent = camModeLabel();          // H / N / M / C
   cpMode.classList.toggle('free', cameraMode === 2);
-  const open = !extraOn(FX.CAMERA_PAD) || cameraMode === 2 || performance.now() < campadOpenUntil;
+  const open = !extraOn(FX.CAMERA_PAD) || (cameraMode === 2 && !FieldView.shown()) || performance.now() < campadOpenUntil;
   if (open !== campadOpen) {
     campadOpen = open;
     document.getElementById('campad').classList.toggle('open', open);
