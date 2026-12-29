@@ -176,6 +176,42 @@ public class ScreenBrightnessServiceTests
         Assert.That(_service.View.HasSensor, Is.False);
         Assert.That(_log.All, Has.Some.EqualTo(
             "[Brightness] This device: light sensor none, brightness can be set, the system's own automatic brightness off"));
+        Assert.That(_log.All, Has.Some.EqualTo(
+            "[Brightness] Screen brightness: Follows Light, as System on this device: no light sensor"));
+    }
+
+    [Test]
+    public void A_way_the_device_can_no_longer_do_works_as_System_and_comes_back_when_it_can()
+    {
+        // Renato, 29 Dec 2026: the setting only where it works, so a way hidden on the page never stays on.
+        _store.Display.ScreenBrightnessMode = ScreenBrightnessMode.FollowsLight;
+        _light.Lux = 5;
+        Look();
+        Assert.That(_light.Asked, Is.EqualTo(new[] { 20 }), "the dark level");
+
+        _light.HasSensor = false; // the sensor lost
+        _light.Lux = double.NaN;
+        Look();
+        Assert.That(_light.Asked, Is.EqualTo(new[] { 20, 55 }), "the brightness from before put back");
+        Assert.That(_service.View.Active, Is.False);
+        Assert.That(_store.Display.ScreenBrightnessMode, Is.EqualTo(ScreenBrightnessMode.FollowsLight), "the way saved is kept");
+        Assert.That(_log.All, Has.Some.EqualTo("[Brightness] Not on this device: the screen's 55 % from before put back"));
+        for (int i = 0; i < 5; i++) Look();
+        Assert.That(_light.Asked, Has.Count.EqualTo(2), "nothing more while it can't");
+
+        _light.HasSensor = true; // found again
+        _light.Lux = 5;
+        Look();
+        Assert.That(_light.Asked, Is.EqualTo(new[] { 20, 55, 20 }), "following the light again");
+        Assert.That(_service.View.Active, Is.True);
+
+        _light.CanSetBrightness = false; // a screen that can no longer be set: nothing asked, nothing to put back
+        _store.Display.ScreenBrightnessMode = ScreenBrightnessMode.Fixed;
+        Look();
+        Assert.That(_light.Asked, Has.Count.EqualTo(3));
+        Assert.That(_service.View.Active, Is.False);
+        Assert.That(_log.All[^1], Is.EqualTo(
+            "[Brightness] Screen brightness: Fixed, as System on this device: its brightness can't be set from AgOpenWeb"));
     }
 
     [Test]

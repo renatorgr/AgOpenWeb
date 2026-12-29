@@ -70,9 +70,10 @@
 .sa-hint b { color: var(--text); font-weight: 700; margin-right: 4px; }
 #tc-uturn .sa-hint { margin-top: 5px; }
 /* Screen Brightness (fork only, js/screen-brightness.js): a row's name, then its four levels; what the device has and
-   does now under them, a warning first. */
+   does now under them, a warning first. The whole block only where the brightness can be set, Follows Light only with a
+   light sensor. */
 .sa-brow { grid-template-columns: 1.2fr repeat(4, 1fr); }
-.sa-brow[hidden], #sa-brightnow[hidden], #sa-brightwarn[hidden] { display: none; }
+#sa-bright[hidden], .sa-bmode[hidden], .sa-brow[hidden], #sa-brightnow[hidden], #sa-brightwarn[hidden] { display: none; }
 #sa-brightnow, #sa-brightwarn { margin: 2px 0 6px; }
 .sa-bwarn { color: #d97706; font-weight: 600; }
 .ln-sub { color: var(--text-muted); font: 600 12px system-ui, sans-serif; margin-bottom: 12px; }

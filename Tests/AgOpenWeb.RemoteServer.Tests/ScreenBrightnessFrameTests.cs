@@ -102,18 +102,23 @@ public class ScreenBrightnessFrameTests
     // ---- The page ----
 
     [Test]
-    public void The_page_shows_the_levels_of_the_way_chosen_and_says_why_nothing_changes()
+    public void The_page_shows_it_only_where_it_works_and_the_levels_of_the_way_gone_by()
     {
+        // Renato, 29 Dec 2026: only on the screen of the computer AgOpenWeb runs on, when its brightness can be set;
+        // Follows Light only with a light sensor, and a way the device can't do shows as System.
         string said = Node(PageScript() + """
 
-            const look = (mode, s) => {
+            const look = (mode, s, host = 'localhost') => {
+              location.hostname = host;
               config.display.screenBrightnessMode = mode;
               statusBar = s == null ? null : { screenBrightness: s };
               populateScreenBrightness();
+              if (el('sa-bright').hidden) return 'hidden';
+              const modes = buttons.filter(b => b.cls === 'sa-bmode' && !b.hidden).map(b => b.dataset.mode).join('');
               const rows = ['sa-bfixed', 'sa-bdark', 'sa-bday'].filter(id => !el(id).hidden).join('+') || '-';
               const active = buttons.filter(b => b.classList.has('active')).map(b => b.dataset.mode ?? b.dataset.key.split('.')[1] + b.dataset.pct).join(',');
               const line = id => el(id).hidden ? '-' : el(id).textContent;
-              return [rows, active, line('sa-brightwarn'), line('sa-brightnow')].join(' | ');
+              return [modes, rows, active, line('sa-brightwarn'), line('sa-brightnow')].join(' | ');
             };
             const fine = { sensor: true, canSet: true, systemAuto: false, active: true, lux: 312.4, percent: 70 };
             process.stdout.write([
@@ -124,17 +129,22 @@ public class ScreenBrightnessFrameTests
               look(2, { ...fine, canSet: false }),
               look(2, { ...fine, lux: 4.46, percent: null }),
               look(2, null),
+              look(1, fine, '192.168.1.20'),
+              look(1, fine, '127.0.0.1'),
             ].join('\n'));
             """);
+        const string levels = "brightness80,brightnessLow20,brightnessHigh100";
         Assert.That(said.Split('\n'), Is.EqualTo(new[]
         {
-            "- | 0,brightness80,brightnessLow20,brightnessHigh100 | - | Light 312 lux · Screen 70%",
-            "sa-bfixed | 1,brightness80,brightnessLow20,brightnessHigh100 | Windows' own automatic brightness is on too: switch it off in Windows (Settings › System › Display). | Light 312 lux · Screen 70%",
-            "sa-bdark+sa-bday | 2,brightness80,brightnessLow20,brightnessHigh100 | - | Light 312 lux · Screen 70%",
-            "sa-bdark+sa-bday | 2,brightness80,brightnessLow20,brightnessHigh100 | No light sensor found on this device: the brightness is left as it is. | Screen 70%",
-            "sa-bdark+sa-bday | 2,brightness80,brightnessLow20,brightnessHigh100 | This screen's brightness can't be set from AgOpenWeb on this device. | Light 312 lux · Screen 70%",
-            "sa-bdark+sa-bday | 2,brightness80,brightnessLow20,brightnessHigh100 | - | Light 4.5 lux",
-            "sa-bdark+sa-bday | 2,brightness80,brightnessLow20,brightnessHigh100 | - | -", // a host without it says nothing
+            $"012 | - | 0,{levels} | - | Light 312 lux · Screen 70%",
+            $"012 | sa-bfixed | 1,{levels} | Windows' own automatic brightness is on too: switch it off in Windows (Settings › System › Display). | Light 312 lux · Screen 70%",
+            $"012 | sa-bdark+sa-bday | 2,{levels} | - | Light 312 lux · Screen 70%",
+            $"01 | - | 0,{levels} | - | Screen 70%", // no light sensor: Follows Light hidden, System lit
+            "hidden", // a screen that can't be set
+            $"012 | sa-bdark+sa-bday | 2,{levels} | - | Light 4.5 lux",
+            "hidden", // a host without it
+            "hidden", // a second screen (a phone's browser): it would set the host's screen, not its own
+            $"012 | sa-bfixed | 1,{levels} | - | Light 312 lux · Screen 70%",
         }));
     }
 
@@ -161,6 +171,8 @@ public class ScreenBrightnessFrameTests
         Assert.Multiple(() =>
         {
             Assert.That(block, Is.GreaterThan(panel), "in Screen & Alerts");
+            Assert.That(html, Does.Contain("<div id=\"sa-bright\" hidden>\n    <div class=\"cfg-label\">Screen Brightness</div>"),
+                "the whole block hidden until the host says its screen can be set");
             Assert.That(block, Is.LessThan(html.IndexOf("<div class=\"cfg-label fs-cardpane\">VT &amp; Web Cards</div>", StringComparison.Ordinal)));
             foreach (var mode in new[] { 0, 1, 2 })
                 Assert.That(html, Does.Contain($"<button class=\"sa-scale sa-bmode\" data-mode=\"{mode}\""), mode.ToString());
@@ -187,6 +199,7 @@ public class ScreenBrightnessFrameTests
         return """
             const els = {}, el = id => els[id] ??= { hidden: true, textContent: '' };
             globalThis.document = { getElementById: el };
+            globalThis.location = { hostname: 'localhost' };
             const buttons = [
             """ + string.Join(",\n", buttons) + """
             ].map(b => ({ ...b, handlers: {}, classList: { set: new Set(), has(c) { return this.set.has(c); },

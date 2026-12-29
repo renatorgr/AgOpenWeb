@@ -383,7 +383,10 @@
     </div>
     <!-- The screen's brightness (display.brightness*, fork only; ScreenBrightnessService, js/screen-brightness.js): the
          system's as always, one level set here (AgOpenGPS's + and - buttons), or by the light sensor between the
-         brightness in the dark and in daylight. What this device has and does now is under them (#sa-brightnow). -->
+         brightness in the dark and in daylight. What this device has and does now is under them (#sa-brightnow).
+         Shown only on the screen of the computer AgOpenWeb runs on, when its brightness can be set (Renato, 29 Dec 2026);
+         Follows Light only with a light sensor. -->
+    <div id="sa-bright" hidden>
     <div class="cfg-label">Screen Brightness</div>
     <div class="sa-grid">
       <button class="sa-scale sa-bmode" data-mode="0" title="As the system sets it: AgOpenWeb changes nothing">System</button>
@@ -413,6 +416,7 @@
     </div>
     <div class="sa-hint sa-bwarn" id="sa-brightwarn" hidden></div>
     <div class="sa-hint" id="sa-brightnow" hidden></div>
+    </div>
     <!-- Where the VT and web cards go on this screen (CardPane in js/card-pane.js, kept by the browser). -->
     <div class="cfg-label fs-cardpane">VT &amp; Web Cards</div>
     <div class="sa-grid sa-uiscale fs-cardpane">
