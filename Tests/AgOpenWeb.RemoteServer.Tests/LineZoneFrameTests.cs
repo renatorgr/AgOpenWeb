@@ -17,15 +17,18 @@ namespace AgOpenWeb.RemoteServer.Tests;
 
 /// <summary>
 /// Each line's zone on the map (fork only; Fork Extras › A zone for each line): every line that can have a zone is listed
-/// at the Scene frame's end with its zone, the outline and the line within it, and a line not in use its passes in the
+/// near the Scene frame's end with its zone, the outline and the line within it, and a line not in use its passes in the
 /// zone; the line in use is cut to its zone while AutoSteer is off and drawn whole while it steers; <c>transport.js</c>
 /// reads them only when the frame has them; the line's menu (the Tracks manager's Zone) runs in node.
 /// </summary>
 [TestFixture]
 public class LineZoneFrameTests
 {
-    /// <summary>The Scene frame's last bytes with no line listed: the count.</summary>
+    /// <summary>The Scene frame's bytes with no line listed: the count.</summary>
     public const int SceneTail = 4;
+
+    /// <summary>Its bytes and what the Scene frame holds after them, to the frame's end: where the letters A and B go, none (a u8).</summary>
+    public const int SceneToEnd = SceneTail + 1;
 
     private static TrackModel North(string name, double e, TrackZone? zone = null) => new()
     {
@@ -114,7 +117,7 @@ public class LineZoneFrameTests
     }
 
     [Test]
-    public void The_zones_end_the_scene_frame_and_a_page_reads_them_only_when_the_frame_has_them()
+    public void The_zones_come_near_the_scene_frames_end_and_a_page_reads_them_only_when_the_frame_has_them()
     {
         var (_, state, p, _) = Field();
         byte[] frame = WireCodec.EncodeScene(p.BuildScene(1));
@@ -123,15 +126,10 @@ public class LineZoneFrameTests
         byte[] none = WireCodec.EncodeScene(p.BuildScene(2));
         Assert.Multiple(() =>
         {
-            Assert.That(none[^SceneTail..], Is.EqualTo(new byte[] { 0, 0, 0, 0 }), "no line: none listed");
+            Assert.That(none[^SceneToEnd..^1], Is.EqualTo(new byte[] { 0, 0, 0, 0 }), "no line: none listed");
             Assert.That(RunTransport(frame), Is.EqualTo("3 | 0 true true 1 2 10 3 6 0 | 1 true false 2 3 20 3 6 5 | 2 false false"));
-            Assert.That(RunTransport(none[..^SceneTail]), Is.EqualTo("0"), "a host from before them: no zone");
+            Assert.That(RunTransport(none[..^SceneToEnd]), Is.EqualTo("0"), "a host from before them: no zone");
         });
-
-        var codec = File.ReadAllText(Path.Combine(WwwRoot(), "..", "WireCodec.cs")).Replace("\r\n", "\n");
-        var encode = codec[codec.IndexOf("public static byte[] EncodeScene(", StringComparison.Ordinal)..];
-        encode = encode[..encode.IndexOf("return FrameIn(ms);", StringComparison.Ordinal)].TrimEnd();
-        Assert.That(encode, Does.EndWith("foreach (var line in passes) WritePts(w, line);\n        }"), "last in the frame");
     }
 
     private static string RunTransport(byte[] frame)

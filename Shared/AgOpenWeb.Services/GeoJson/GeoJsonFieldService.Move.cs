@@ -58,7 +58,7 @@ public partial class GeoJsonFieldService
                         break;
                     case FeatureRoles.InnerBoundary:
                         if (MovePolygon(f, Move)) obstacles++;
-                        MoveCircleCentre(f, Move);
+                        MovePlace(f, FieldPropertyKeys.CircleCenter, Move);
                         break;
                     case FeatureRoles.Headland:
                         if (MovePolygon(f, Move)) headland++;
@@ -69,7 +69,11 @@ public partial class GeoJsonFieldService
                     case FeatureRoles.Track:
                         var type = (TrackType)GetIntProp(f, FieldPropertyKeys.TrackType);
                         if (moveTracks && type is not (TrackType.RecordedPath or TrackType.Contour) && MoveLine(f, Move))
+                        {
                             tracks++;
+                            MovePlace(f, FieldPropertyKeys.PlacedA, Move); // its letters go with it
+                            MovePlace(f, FieldPropertyKeys.PlacedB, Move);
+                        }
                         break;
                     case FeatureRoles.BackgroundImage:
                         photo = MoveBackground(f, Move) || photo;
@@ -160,13 +164,14 @@ public partial class GeoJsonFieldService
         return true;
     }
 
-    private static void MoveCircleCentre(GeoJsonFeature f, Func<double[], double[]> move)
+    // A property that is one place, [lon, lat]: a round obstacle's centre, where a line's A or B was put.
+    private static void MovePlace(GeoJsonFeature f, string key, Func<double[], double[]> move)
     {
-        if (!f.Properties.TryGetValue(FieldPropertyKeys.CircleCenter, out var val)
+        if (!f.Properties.TryGetValue(key, out var val)
             || val is not JsonElement je || je.ValueKind != JsonValueKind.Array || je.GetArrayLength() < 2
             || je[0].ValueKind != JsonValueKind.Number || je[1].ValueKind != JsonValueKind.Number)
             return;
-        f.Properties[FieldPropertyKeys.CircleCenter] = move(new[] { je[0].GetDouble(), je[1].GetDouble() });
+        f.Properties[key] = move(new[] { je[0].GetDouble(), je[1].GetDouble() });
     }
 
     // The photo's corners, and its Web-Mercator bounds by as much as its corners moved in them.

@@ -57,6 +57,27 @@ public class FieldMoveTests
 
     private static GeoCoord ToLocal(double lat, double lon) => Plane().ConvertWgs84ToGeoCoord(new Wgs84(lat, lon));
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Where_a_lines_A_and_B_were_put_moves_with_the_line(bool moveTracks)
+    {
+        SaveFullField();
+        var line = TrackModel.FromABLine("Drawn", new Vec3(40, -50, 0), new Vec3(40, 250, 0)).PlacedAt(new Vec3(40, 20, 0), new Vec3(40, 90, 0));
+        GeoJsonFieldService.SaveTracks(_dir, new[] { line });
+
+        GeoJsonFieldService.MoveField(_dir, DE, DN, moveTracks);
+
+        var (de, dn) = moveTracks ? (DE, DN) : (0, 0);
+        var moved = GeoJsonFieldService.Load(_dir).tracks.Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(moved.Points[0].Easting, Is.EqualTo(40 + de).Within(0.01), "the line");
+            Assert.That(moved.Placed!.A.Easting, Is.EqualTo(40 + de).Within(0.01), "A");
+            Assert.That(moved.Placed.A.Northing, Is.EqualTo(20 + dn).Within(0.01), "A");
+            Assert.That(moved.Placed.B.Northing, Is.EqualTo(90 + dn).Within(0.01), "B");
+        });
+    }
+
     /// <summary>A field with every part: boundary, a drawn obstacle, a tree, headland, tracks, a recorded path, a flag, a photo, a headland segment.</summary>
     private void SaveFullField()
     {

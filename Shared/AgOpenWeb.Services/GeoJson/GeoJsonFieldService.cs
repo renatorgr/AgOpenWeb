@@ -55,6 +55,7 @@ public partial class GeoJsonFieldService
         FieldPropertyKeys.NoPassOffset, FieldPropertyKeys.NudgeDistance, FieldPropertyKeys.IsVisible,
         FieldPropertyKeys.PassWidth, FieldPropertyKeys.Nudge,
         FieldPropertyKeys.ZoneLeft, FieldPropertyKeys.ZoneRight, FieldPropertyKeys.ZonePastEnds, FieldPropertyKeys.ZoneWidth,
+        FieldPropertyKeys.PlacedA, FieldPropertyKeys.PlacedB,
     };
     private static readonly HashSet<string> FlagKeys = new()
     {
@@ -579,6 +580,9 @@ public partial class GeoJsonFieldService
             props[FieldPropertyKeys.ZonePastEnds] = zone.PastEndsM;
             props[FieldPropertyKeys.ZoneWidth] = zone.PassWidthM;
         }
+        // where the operator put A and B, when known: the line is run on past them (PlacedEnds)
+        if (track.Placed is { IsKept: true } placed && geo.ToGeoJsonCoordinates(new[] { placed.A, placed.B }) is [var a, var b])
+            (props[FieldPropertyKeys.PlacedA], props[FieldPropertyKeys.PlacedB]) = (a, b);
         return new GeoJsonFeature
         {
             Geometry = new GeoJsonGeometry
@@ -754,6 +758,8 @@ public partial class GeoJsonFieldService
             PassWidth = passWidth,
             Nudge = nudge,
             Zone = ReadZone(feature),
+            Placed = ReadPosition(geo, feature, FieldPropertyKeys.PlacedA) is { } a && ReadPosition(geo, feature, FieldPropertyKeys.PlacedB) is { } b
+                ? new PlacedEnds(a, b) : null, // one with no other, or that is no place, is none
             IsVisible = GetBoolPropDefault(feature, FieldPropertyKeys.IsVisible, true),
             UnknownProperties = Unknown(feature, TrackKeys),
         };
@@ -902,6 +908,15 @@ public partial class GeoJsonFieldService
     private static bool HasProp(GeoJsonFeature f, string key) =>
         f.Properties.TryGetValue(key, out var val) && val is not null &&
         !(val is JsonElement je && je.ValueKind == JsonValueKind.Null);
+
+    // A property that is a place, [longitude, latitude], on the field's plane; null when it is not one.
+    private static Vec2? ReadPosition(Projection geo, GeoJsonFeature f, string key)
+    {
+        if (!f.Properties.TryGetValue(key, out var val) || val is not JsonElement { ValueKind: JsonValueKind.Array } je || je.GetArrayLength() < 2) return null;
+        if (je[0].ValueKind != JsonValueKind.Number || je[1].ValueKind != JsonValueKind.Number) return null;
+        double lon = je[0].GetDouble(), lat = je[1].GetDouble();
+        return Math.Abs(lon) <= 180 && Math.Abs(lat) <= 90 ? geo.ToLocal(lat, lon) : null;
+    }
 
     private static double GetDoubleProp(GeoJsonFeature f, string key)
     {

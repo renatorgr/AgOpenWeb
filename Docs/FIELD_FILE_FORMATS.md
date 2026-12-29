@@ -75,7 +75,7 @@ Their points are `[longitude, latitude, heading]`: drop the third value, which i
 | `outer-boundary` | Polygon, 1 ring, closed, with headings | 0 or 1 | `isDriveThrough`, `isHard`, `areaHectares` |
 | `inner-boundary` | Polygon, as above | 0 or more | `atObstacle`, `isDriveThrough`, `isHard`, `isLow`, `areaHectares`, `circleCenter`, `circleDiameter` |
 | `headland` | Polygon, as above | 0 or 1 | `isDriveThrough`, `isHard`, `areaHectares` (only geometry is read) |
-| `track` | LineString with headings, ≥ 2 points | 0 or more | `name`, `trackType`, `isClosed`, `noPassOffset`, `nudgeDistance`, `isVisible`, `passWidth` and `nudge` (optional), `zoneLeft`, `zoneRight`, `zonePastEnds` and `zoneWidth` (optional) |
+| `track` | LineString with headings, ≥ 2 points | 0 or more | `name`, `trackType`, `isClosed`, `noPassOffset`, `nudgeDistance`, `isVisible`, `passWidth` and `nudge` (optional), `zoneLeft`, `zoneRight`, `zonePastEnds` and `zoneWidth` (optional), `placedA` and `placedB` (optional) |
 | `flag` | Point `[lon, lat]` | 0 or more | `name`, `color`, `id`, `notes` (optional) |
 | `headland-line` | LineString with headings | 0 or more | `name`, `moveDistance`, `mode`, `aPointIndex` |
 | `background-image` | Polygon: image corners NW, NE, SE, SW, NW | 0 or 1 | `image` (file name, normally `background.png`); optional `mercatorMinX`, `mercatorMaxX`, `mercatorMinY`, `mercatorMaxY` |
@@ -94,6 +94,7 @@ Property details:
 - **`isClosed`:** the curve is a loop. **`noPassOffset`:** don't offset this track by pass width. **`nudgeDistance`:** metres, signed. **`isVisible`:** defaults to `true` when absent.
 - **`nudgeDistance`** is where the track was left, metres, + right of A→B: the pass worked times the pass width (the implement's width less its overlap) plus the operator's nudge. **`passWidth`** (fork only; written once known, over 0.1 m and under 1000 m): the pass width, metres, it was counted in. A reader splits `nudgeDistance` into pass and nudge in that width; read in another width (the next day's implement), the remainder is not the nudge (a track left on pass -16 with an 8 m boom, -128, read with a 3 m drill was pass -43 and a nudge of +1 m nobody made). Without `passWidth` (AgOpenGPS, other programs, older files) AgOpenWeb takes the width in use when `nudgeDistance` is a whole number of its passes, else the widest of its tool profiles' pass widths it is a whole number of (a track saved with an 8 m sprayer and opened with a 2.956 m drill), else it reads it in the width in use; the next save writes the width it took. **`nudge`** (fork only; written with `passWidth`, under 1000 m either way, and read only beside it; a `passWidth` or a `nudge` outside those bounds is neither written nor read): the nudge, metres, + right of A→B, that `nudgeDistance` holds. One number cannot tell a nudge of half a pass or more from the nudge the other way on the next pass (12 m with an 8 m pass width is pass 1 and +4 m, or pass 2 and -4 m): the same lines with that width, lines 1 m apart with a 3 m one. A reader takes the pass as (`nudgeDistance` - `nudge`) / `passWidth` when that is a whole number, else splits `nudgeDistance` as above (a program that wrote `nudgeDistance` and left `nudge` as it was).
 - **`zoneLeft`, `zoneRight`, `zonePastEnds`, `zoneWidth`** (fork only; the four together or none): the part of the field the line is worked in. `zoneLeft` and `zoneRight` are whole numbers of passes left and right of A→B (0 to 200 each, together at least 1), `zoneWidth` the pass width, metres, they are counted in (over 0.1 m and under 1000 m), and `zonePastEnds` metres past the line's two ends (0 to 1000). The zone runs from `zoneLeft` × `zoneWidth` left of the line to `zoneRight` × `zoneWidth` right of it, the nudge left out, and along it from `zonePastEnds` before A to as far past B (an AB line's ends are A and B). A pass is in it when its middle is. A line that is closed, a pivot or `noPassOffset` has none. A reader without them draws the line everywhere, as AgOpenWeb does with the zones switched off; one with a key missing or out of bounds is read as no zone.
+- **`placedA`** / **`placedB`** (optional, written together): where the operator put the line's A and its B, each `[lon, lat]`. AgOpenWeb runs a line it makes on past them, straight, until it is outside the fence, so the first and last points of the LineString are the run-on's. Only the map's letters A and B read them, each drawn on the line at the place nearest its point; the line, its passes and its nudge are the LineString's and `nudgeDistance`'s. A track without both (saved before them, AgShare, an import) is drawn with the letters at its two ends. A writer that reverses a line exchanges them.
 - **Flag `color`:** `0` red, `1` green, `2` yellow, `3` blue, `4` orange, `5` purple, `6` cyan, `7` pink, `8` white, `9` black. **`id`:** the flag's unique number.
 - **`headland-line`:** headland guidance paths built from the boundary. `moveDistance` in metres; `mode` and `aPointIndex` are AgOpenWeb builder state, preserve them as read.
 - **`headland`:** a headland polygon kept with the boundary: an import's (AgOpenWeb's ISO-XML import writes the task's headland here), or another tool's. When the operator makes or removes the headland in the Field Builder, the `headland` feature is removed and the `headland-line` features (or none) are the field's headland.
@@ -297,11 +298,11 @@ AgOpenWeb's current AgShare client uploads this payload (`AgShareUploaderService
 | Field GUID | `agshare.txt` | One line, the GUID |
 | `isPublic`, `sourceId` | Not stored | AgShare-side only |
 
-Not carried by AgShare today, and required (AgShare must carry all of them): headland polygon, flags, headland lines, background image, contours, recorded paths, elevation, jobs and coverage, and the per-track `isClosed`, `noPassOffset`, `nudgeDistance`, `isVisible`; in this fork also the U-turn skip choice (`UTurnSkip.json`), each implement's own (`PerImplement.json`) and the line chosen (`ActiveTrack.txt`): a field downloaded opens in Normal with no line chosen.
+Not carried by AgShare today, and required (AgShare must carry all of them): headland polygon, flags, headland lines, background image, contours, recorded paths, elevation, jobs and coverage, and the per-track `isClosed`, `noPassOffset`, `nudgeDistance`, `isVisible`, `placedA`, `placedB`; in this fork also the U-turn skip choice (`UTurnSkip.json`), each implement's own (`PerImplement.json`) and the line chosen (`ActiveTrack.txt`): a field downloaded opens in Normal with no line chosen.
 
 | Part | Source in the field folder | Parse or carry |
 | --- | --- | --- |
-| Track settings `isClosed`, `noPassOffset`, `nudgeDistance`, `isVisible`, and track types other than AB and curve | `track` features | Parse |
+| Track settings `isClosed`, `noPassOffset`, `nudgeDistance`, `isVisible`, `placedA`, `placedB`, and track types other than AB and curve | `track` features | Parse |
 | Boundary flags `isHard`, `isDriveThrough`, `atObstacle` | Boundary features | Parse |
 | Headland polygon | `headland` feature | Parse |
 | Flags | `flag` features | Parse |
@@ -328,7 +329,7 @@ For reference, the AgOpenGPS files AgOpenWeb imports, and where they go:
 | `Field.txt` | `metadata` feature (origin, convergence) |
 | `Boundary.txt` | `outer-boundary`, `inner-boundary` |
 | `Headland.Txt` | `headland` |
-| `TrackLines.txt`, `ABLines.txt` | `track` features |
+| `TrackLines.txt`, `ABLines.txt` | `track` features; a curve's A and B in `TrackLines.txt` are its `placedA` and `placedB` |
 | `Flags.txt` | `flag` features |
 | `Headlines.txt` | `headland-line` features |
 | `BackPic.txt` + `BackPic.png` | `background-image` feature + `background.png` |

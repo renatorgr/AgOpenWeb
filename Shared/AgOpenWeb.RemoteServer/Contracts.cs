@@ -70,7 +70,8 @@ public record SceneDto(
     IReadOnlyList<IReadOnlyList<Vec2Dto>>? TramPasses = null, // the tram passes highlighted near the pass shown (fork only, TramPassLines)
     bool OnTramPass = false, // the pass shown is one of them
     int TramEvery = 0, // one pass in how many is (0: none highlighted)
-    IReadOnlyList<TrackZoneDto>? TrackZones = null); // each line's zone (fork only; Fork Extras › A zone for each line)
+    IReadOnlyList<TrackZoneDto>? TrackZones = null, // each line's zone (fork only; Fork Extras › A zone for each line)
+    IReadOnlyList<Vec2Dto>? AbPoints = null); // where the active line's letters A and B go, when not at its two ends (#1292)
 
 /// <summary>
 /// A line's zone (fork only; Fork Extras › <i>A zone for each line</i>, <see cref="AgOpenWeb.Models.Track.TrackZone"/>), for

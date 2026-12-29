@@ -864,6 +864,7 @@ public static class WireCodec
             w.Write(passes.Count);
             foreach (var line in passes) WritePts(w, line);
         }
+        WriteOptPts(w, s.AbPoints);                               // #1292
 
         return FrameIn(ms);
     }

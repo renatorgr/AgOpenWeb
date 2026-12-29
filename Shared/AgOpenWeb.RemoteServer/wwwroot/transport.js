@@ -179,11 +179,13 @@ window.RemoteTransport = {
               trackZones[k] = z;
             }
           }
+          // #1292: where the active line's letters go; null: at its two ends. Read only when the frame has them (fork only).
+          const abPoints = o < dv.byteLength ? optPts() : null;
           handlers.onScene && handlers.onScene({
             version, originLat, originLon, fieldName, hasField, boundaries, boundaryInner, boundaryKind, boundaryLow, tracks,
             headland, guidanceLine, toolSections, uTurnPath, nextTrack, flags, imagery, trackList,
             headlandSegs, tramSystems, tramLines, recordedPaths, contourStrips, contourRef, contourLocked,
-            guideLines, toolPass, headlandCanUndo, entryPath, entryOffer, areaSelection, tramPasses, onTramPass, tramEvery, trackZones,
+            guideLines, toolPass, headlandCanUndo, entryPath, entryOffer, areaSelection, tramPasses, onTramPass, tramEvery, trackZones, abPoints,
           });
           break;
         }
