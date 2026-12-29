@@ -22,8 +22,10 @@ namespace AgOpenWeb.VirtualTerminal;
 /// implements ask to keep are stored under VtPools in the data folder, by NAME and version
 /// label, one store for all the terminals. The stack and the link each run their own thread
 /// (the library's); this adds the held repeat of a key that is down. What an implement and the terminals say to
-/// each other is kept for the bug report (IsobusTerminalRecorder), and an implement's screens taken, refused or
-/// gone are in the log with the implement's address and, refused, the object at fault; the library's own lines come
+/// each other is kept for the bug report (IsobusTerminalRecorder), and an implement's screens taken, refused, loaded
+/// but not let be shown (not selectable) or gone are in the log with the implement's address and, refused, the object
+/// at fault, as is each change of the link (started, connected, not connected and why, in use by another terminal; 30 a
+/// minute at most); the library's own lines come
 /// from "info" up (its LogLevel 1): the VT version an implement asked for, how much it sent, the object types and
 /// error codes of a refusal. They are few, a dozen for each implement that comes up.
 /// </summary>
@@ -47,6 +49,16 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
     private FoundGateway[] _gateways = [];
     private double _rtt = double.NaN;
     private long _linkSentAt;
+    private readonly object _linkLog = new(); // the three below
+    private long _linkLinesFrom = long.MinValue;
+    private int _linkLines, _linkLinesLeftOut;
+
+    /// <summary>The clock the link's lines are counted by, in ms (tests set their own).</summary>
+    internal Func<long> LinkLogClock { get; set; } = () => Environment.TickCount64;
+
+    /// <summary>Lines about the link written in a minute at most: an adapter coming and going every second would push
+    /// the rest of the log out (it keeps its last 10000 lines).</summary>
+    internal const int LinkLinesPerMinute = 30;
 
     public event Action<int, string>? Message;
     public event Action<uint, int, int, byte[]>? Image;
@@ -215,6 +227,7 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
 
             count = Math.Clamp(count, 1, 4);
             var ports = ListPorts();
+            bool wasOff;
             lock (_gate)
             {
                 _session++;
@@ -222,10 +235,15 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
                 _gateway = gateway;
                 _adapterPort = adapter;
                 _ports = ports;
+                wasOff = _state == "off";
                 _state = gateway.Length == 0 && adapter.Length == 0 ? "off" : "connecting";
                 _why = _gatewayName = _bus = "";
                 _rtt = double.NaN;
             }
+            // A new stack: its terminals start again from nothing, and the implements send their screens again.
+            if (adapter.Length > 0 || gateway.Length > 0)
+                WriteLinkLine(LogLevel.Information, $"VT link: {(count == 1 ? "1 terminal" : $"{count} terminals")} started, on {Via(adapter, gateway, "", connected: false)}");
+            else if (!wasOff) WriteLinkLine(LogLevel.Information, "VT link: off");
             PublishLink(force: true);
             if (adapter.Length > 0) ConnectAdapter(adapter, count);
             else if (gateway.Length > 0) ConnectGateway(gateway, count);
@@ -281,6 +299,23 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
             vt.ImplementLost += (address, reason) => _log?.LogWarning(
                 "VT {Terminal}: implement 0x{Address:X2} gone ({Reason})", index + 1, address,
                 reason == 0 ? "silent" : reason == 1 ? "it started again" : "reason " + reason.ToString(CultureInfo.InvariantCulture));
+            // Screens loaded that the implement does not let be shown (not selectable): the card says so, and the log
+            // once each time it comes to that (fork #830, #832: a sprayer waiting for the terminal's answer on the
+            // language, which never came). By the implement's NAME, on the stack's thread only.
+            var hidden = new HashSet<ulong>();
+            vt.WorkingSetsChanged += (_, list) =>
+            {
+                foreach (var ws in list)
+                {
+                    bool now = ws.State == PoolState.Ready && ws.Selectable == false;
+                    if (now && hidden.Add(ws.Name))
+                        _log?.LogWarning("VT {Terminal}: screens of implement 0x{Address:X2} loaded, but it does not let them be shown (not selectable)",
+                            index + 1, ws.Address);
+                    else if (!now && hidden.Remove(ws.Name) && ws.State == PoolState.Ready)
+                        _log?.LogInformation("VT {Terminal}: implement 0x{Address:X2} now lets its screens be shown", index + 1, ws.Address);
+                }
+                hidden.RemoveWhere(name => !list.Any(ws => ws.Name == name));
+            };
         }
         stack.HandlerFailed += e => _log?.LogWarning(e, "VT handler failed");
         return stack;
@@ -382,16 +417,70 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         }
     }
 
-    private void SetLink(string state, string why, string? gatewayName)
+    internal void SetLink(string state, string why, string? gatewayName)
     {
+        bool changed;
+        string adapter, gateway, name;
         lock (_gate)
         {
+            changed = _state != state || _why != why;
             _state = state;
             _why = why;
             if (gatewayName is not null) _gatewayName = gatewayName;
             if (state != "connected") _rtt = double.NaN;
+            adapter = _adapterPort; gateway = _gateway; name = _gatewayName;
         }
+        if (changed && LinkLine(state, why, adapter, gateway, name) is { } line) WriteLinkLine(line.Level, line.Text);
         PublishLink(force: true);
+    }
+
+    /// <summary>What the log says of the link come to this state, or null for none ("failed": the line beside the
+    /// exception says it). A bug report said nothing of an adapter that came and went (fork #830, #832).</summary>
+    internal static (LogLevel Level, string Text)? LinkLine(string state, string why, string adapter, string gateway,
+        string gatewayName)
+    {
+        string via = Via(adapter, gateway, gatewayName, connected: state == "connected");
+        return state switch
+        {
+            "connected" => (LogLevel.Information, $"VT link: connected to {via}"),
+            "connecting" when why.Length == 0 => (LogLevel.Information, $"VT link: connecting to {via}"),
+            "connecting" => (LogLevel.Warning, $"VT link: not connected to {via} ({why})"),
+            "busy" => (LogLevel.Warning, $"VT link: {via} in use by {why}"),
+            "off" => (LogLevel.Information, "VT link: off"),
+            _ => null,
+        };
+    }
+
+    // The adapter by its port (connected: by what it said, the port and its version), the gateway by its name and address.
+    private static string Via(string adapter, string gateway, string gatewayName, bool connected) =>
+        adapter.Length > 0 ? connected && gatewayName.Length > 0 ? "the CAN adapter " + gatewayName : "the CAN adapter on " + adapter
+        : gatewayName.Length > 0 ? $"the gateway {gatewayName} at {gateway}" : "the gateway at " + gateway;
+
+    // At most LinkLinesPerMinute a minute; the ones left out are counted in the first line of the next minute.
+    private void WriteLinkLine(LogLevel level, string text)
+    {
+        if (_log is null) return;
+        int leftOut;
+        lock (_linkLog)
+        {
+            long now = LinkLogClock();
+            if (_linkLinesFrom == long.MinValue || now - _linkLinesFrom >= 60_000)
+            {
+                _linkLinesFrom = now;
+                _linkLines = 0;
+            }
+            if (_linkLines >= LinkLinesPerMinute)
+            {
+                _linkLinesLeftOut++;
+                return;
+            }
+            _linkLines++;
+            leftOut = _linkLinesLeftOut;
+            _linkLinesLeftOut = 0;
+        }
+        if (leftOut > 0)
+            _log.LogWarning("VT link: {Count} more changes of the link not written in the minute before", leftOut);
+        _log.Log(level, "{Text}", text);
     }
 
     // The link message: on any change of state, and with the round trip and the bus state at

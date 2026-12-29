@@ -3084,6 +3084,21 @@ log as Information, a dozen for each implement, as the log keeps only its last 2
 `IsobusTerminalRecorderTests`, `BugReportToRenatoCommandTests` (`A_report_holds_what_an_ISOBUS_implement_...`),
 `VirtualTerminalPoolTests` (the real library with a pretend implement).
 
+**Screens loaded and not let be shown, and the link's changes** (29 Dec 2026; fork only; fork #830, #832: a sprayer's 8715
+objects loaded, and the card said *No implement*). An implement may keep its working set not selectable after its screens
+are taken: that sprayer waited for the terminal's answer on the language (PGN 65039), which SharpIsoTerm never sends
+(SharpIsoTerm #12). The card's message with no screen to show (`vtPoolStatus` in `js/vt.js`, pure) looks at every implement
+on the terminal, not the first in the list (the tractor's own ECU was a second client, waiting with nothing loaded): screens
+on their way first, then being read, then loaded and not selectable ("The implement's screens are loaded, but the implement
+does not let them be shown yet.", with the implement's address and to make a bug report if it stays so), then refused. The
+log says it once for each implement (`VT 1: screens of implement 0x87 loaded, but it does not let them be shown (not
+selectable)`, from `VirtualTerminal.WorkingSetsChanged`), and again when it lets them be shown. Each change of the link is
+a line too (`VirtualTerminalService.LinkLine`: started on the adapter or gateway, connected, not connected and why, in use
+by another terminal, off; `SetLink` writes only a change), 30 a minute at most (`LinkLinesPerMinute`, the rest counted in
+one line the next minute): the terminals started over twice in that report and nothing said whether the adapter had gone.
+Tests: `VirtualTerminalLinkLogTests`, `VirtualTerminalPoolTests` (`Screens_the_implement_does_not_let_be_shown_...`),
+`VtCardStatusPageTests` (RemoteServer, in node).
+
 ## Web cards and the card pane
 An add-on keeps its own logic and UI in its card and uses only the public interfaces (`Docs/ADD_ON_CARDS.md`, "The
 boundary"): no add-on's code goes in AgOpenWeb.
