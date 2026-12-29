@@ -1,0 +1,22 @@
+{
+ "i1": {
+  "Title": "Drive AB: a touch on the map sets Point A",
+  "What happened": "When a line drawn on the map is left unfinished and Drive AB is started, the map still takes touches. One touch on the map sets Point A where the tractor is at that moment, and the bar goes on asking for Point A. The first press of **Set Point A** then sets Point B and makes the line.\n\nIn the test the map was touched with the tractor at 25 m and Set Point A was pressed once at 42 m. The line `AB_0.0 09:10:36` was made and became the active line at that press. The bar then asked for Point B, and the map showed A at the place touched, 40 m to the right of the tractor.\n\nThe log in the dump shows it: `Set Point A: E=0.00, N=25.23` at the touch, then `Created AB Line: AB_0.0 09:10:36` at the first press of the button.",
+  "Steps to reproduce": "1. Open a field, with the simulator driving straight at 12 km/h.\n2. AB line button > Quick AB > Draw on Map > **Curve**. Touch the map once and do not press Finish or Cancel.\n3. AB line button > Quick AB > By Driving > **Drive AB**. The bar says \"Drive to A, then Set Point\".\n4. Touch the map anywhere.\n5. Drive on some metres and press **Set Point A** once.\n6. The line is made at once, and the bar asks for Point B.",
+  "What you expected to happen": "With Drive AB only the Set Point button sets A and B. A touch on the map sets nothing, and starting another line leaves nothing of the one before.",
+  "Platform": "Linux (headless), the page in Chromium at 1280 x 800.",
+  "Beta build": "develop 3d15fd5d (26.8.1)",
+  "Screenshots or anything else": "`drive-ab-one-press.png`: the screen after one press of Set Point A.",
+  "Bug Report Dump": ""
+ },
+ "i2": {
+  "Title": "Quick AB: Cancel is below the screen at UI Size 115%",
+  "What happened": "On a 1280 x 800 screen the Quick AB Line dialog is taller than the screen, and it does not scroll. With UI Size 115% the Cancel button is wholly below the screen (it starts at 875 px), and the Water Pivot buttons are cut off. With UI Size 100% the last 4 px of Cancel and the bottom of the dialog are cut off.",
+  "Steps to reproduce": "1. Use a 1280 x 800 screen (a 10\" tablet in landscape).\n2. Screen & Alerts > UI Size > **115%**.\n3. Open a field.\n4. AB line button > Quick AB.\n5. Look for the Water Pivot buttons and Cancel.",
+  "What you expected to happen": "Every button of the dialog can be seen or scrolled to at each UI Size.",
+  "Platform": "Linux (headless), the page in Chromium at 1280 x 800.",
+  "Beta build": "develop 3d15fd5d (26.8.1)",
+  "Screenshots or anything else": "`quick-ab-115.png`: the dialog at UI Size 115%.",
+  "Bug Report Dump": ""
+ }
+}
