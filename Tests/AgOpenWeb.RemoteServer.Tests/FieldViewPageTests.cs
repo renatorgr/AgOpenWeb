@@ -62,16 +62,39 @@ public class FieldViewPageTests
     {
         var r = RunView("""
             const middle = () => { const ring = scene.boundaries[0]; return Math.round(vw / 2 + ((ring[0].e + ring[2].e) / 2 - camE) * pxPerM); };
-            rects.fieldbuilder = [80, 56, 470, 361]; FieldView.show(); out.push(middle(), root['--draw-dx']); FieldView.back(); out.push(root['--draw-dx']);
-            rects.fieldbuilder = [800, 56, 1190, 361]; FieldView.show(); out.push(middle(), root['--draw-dx']); FieldView.back();
-            uiZoom = 1.3; rects.fieldbuilder = [80, 56, 470, 361]; FieldView.show(); out.push(root['--draw-dx']); FieldView.back();
+            const placed = () => root['--draw-dx'] + ' ' + root['--draw-w'];
+            rects.fieldbuilder = [80, 56, 470, 361]; FieldView.show(); out.push(middle(), placed()); FieldView.back(); out.push(placed());
+            rects.fieldbuilder = [800, 56, 1190, 361]; FieldView.show(); out.push(middle(), placed()); FieldView.back();
+            uiZoom = 1.3; rects.fieldbuilder = [80, 56, 470, 361]; FieldView.show(); out.push(placed()); FieldView.back();
+            // A line made by driving has no whole field, and its buttons go there too.
+            uiZoom = 1; FieldView.placeButtons(); out.push(placed(), FieldView.shown()); uiZoom = 1.3;
             // A panel that leaves next to nothing is not kept clear of.
-            rects.fieldbuilder = [80, 56, 1000, 361]; FieldView.show(); out.push(middle(), root['--draw-dx']);
+            rects.fieldbuilder = [80, 56, 1000, 361]; FieldView.show(); out.push(middle(), placed());
             """);
-        Assert.That(r, Is.EqualTo(new[] { "839", "199px", "0px", "433", "-207px", "153px", "640", "0px" }));
+        Assert.That(r, Is.EqualTo(new[] { "839", "199px 721px", "0px ", "433", "-207px 719px", "153px 550px", "199px 721px", "false", "640", "0px 968px" }));
         var css = Read("css", "map-hud.css");
         foreach (var id in new[] { "maptap-hint", "draw-toolbar" })
-            Assert.That(Regex.IsMatch(css, @"#" + id + @" \{\s+position: fixed;[^}]*left: calc\(50% \+ var\(--map-dx\) \+ var\(--draw-dx, 0px\)\)"), Is.True, id);
+            Assert.That(Regex.IsMatch(css, @"#" + id + @" \{\s+position: fixed;[^}]*left: calc\(50% \+ var\(--map-dx\) \+ var\(--draw-dx, 0px\)\)[^}]*max-width: var\(--draw-w, "), Is.True, id);
+    }
+
+    [Test]
+    public void The_drawing_s_buttons_that_do_not_fit_on_one_row_take_two_and_the_field_goes_under_them()
+    {
+        // At UI Size 150 % beside an open Field Builder, in Portuguese, Cancel ran off a 1280 x 800 screen. What the browser
+        // does with the width given: the hint on two lines, the buttons on two rows.
+        var r = RunView("""
+            const top = () => Math.round(vh / 2 - (1600 - camN) * pxPerM);
+            FieldView.show(); out.push(top(), root['--hint-h']); FieldView.back();
+            onSet = (k, v) => { if (k === '--draw-w' && v) { rects['maptap-hint'][3] = 118; rects['draw-toolbar'][1] = 124; rects['draw-toolbar'][3] = 220; } };
+            FieldView.show(); out.push(top(), root['--hint-h']); FieldView.back();
+            // The bars leave 279 px down the screen there: the whole field still goes in them, not under them.
+            rects.bottomstack[1] = 499; FieldView.show(); out.push(top());
+            """);
+        Assert.That(r, Is.EqualTo(new[] { "163", "35px", "244", "58px", "244" }), "24 px under the last row, measured once they are placed");
+        var css = Read("css", "map-hud.css");
+        var bar = Regex.Match(css, @"#draw-toolbar \{[^}]*\}").Value;
+        Assert.That(bar, Does.Contain("flex-wrap: wrap").And.Contain("top: calc(var(--bar-bottom) + 19px + var(--hint-h, 35px))"));
+        Assert.That(Regex.Match(css, @"#draw-toolbar button \{[^}]*\}").Value, Does.Contain("min-height: 40px"));
     }
 
     [Test]
@@ -184,11 +207,12 @@ public class FieldViewPageTests
     private static string[] RunView(string body)
     {
         var script = new StringBuilder("""
+            let onSet = () => {};
             const out = [], root = {}, rects = { leftnav: [0, 56, 65, 688], rightnav: [1207, 56, 1280, 396], statusbar: [0, 0, 1280, 46],
               'maptap-hint': [578, 60, 702, 95], 'draw-toolbar': [525, 100, 755, 139], bottomstack: [100, 620, 1180, 800] };
             const document = {
               getElementById: id => rects[id] ? { hidden: false, r: rects[id] } : null,
-              documentElement: { style: { setProperty: (k, v) => { root[k] = v; } } },
+              documentElement: { style: { setProperty: (k, v) => { root[k] = v; onSet(k, v); } } },
             };
             const zoomRect = el => ({ left: el.r[0], top: el.r[1], right: el.r[2], bottom: el.r[3], width: el.r[2] - el.r[0], height: el.r[3] - el.r[1] });
             const mapL = 0, vw = 1280, vh = 800; let uiZoom = 1;
@@ -213,7 +237,7 @@ public class FieldViewPageTests
             const el = id => els[id] ??= { style: {}, textContent: '', classList: { add() {}, remove() {} }, querySelector: q => el(q.slice(1)) };
             const document = { getElementById: el };
             const drawBar = el('draw-toolbar'), hintEl = el('maptap-hint'), bcDirBtns = [];
-            const tr = s => s, transport = { send: m => said.push(m) }, FieldView = { show: () => said.push('whole'), back: () => said.push('back') };
+            const tr = s => s, transport = { send: m => said.push(m) }, FieldView = { show: () => said.push('whole'), back: () => said.push('back'), placeButtons: () => {} };
             const startMapTap = () => {}, endMapTap = () => {}, boundaryCurveTap = () => {}, snapToFence = (e, n) => ({ e, n });
             const setTimeout = () => 0, toolWidthM = () => 3, openLatLonLine = () => {}, qabHeading = { value: '' };
             const qabSetSide = s => { said.push('side ' + s); qabSide = s; };

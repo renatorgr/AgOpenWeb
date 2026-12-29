@@ -272,6 +272,7 @@ function startDriveAB() {                  // GPS: set A then B at the vehicle
   showAbBar(true, false, false);
   document.getElementById('draw-setpoint').textContent = tr('Set Point A');
   hintEl.classList.add('show'); setAbHint();
+  FieldView.placeButtons();
 }
 // A water pivot is recorded the same way: Start, drive part of the way round, Finish; the host
 // fits the circle (AgOpenGPS adds three points round it by hand).
@@ -283,6 +284,7 @@ function startRecordCurve(pivot = false) { // GPS: record by driving — Set Sta
   showAbBar(true, false, false);
   document.getElementById('draw-setpoint').textContent = pivot ? tr('Start') : tr('Set Point A');
   hintEl.classList.add('show'); setAbHint();
+  FieldView.placeButtons();
 }
 // "Bnd. Curve" — tap point A then point B on the boundary, then pick which way round the
 // curve goes (#450): A → B runs on from A in the boundary's own order, B → A the other way;

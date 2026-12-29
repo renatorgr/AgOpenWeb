@@ -9,7 +9,7 @@
 
 const FieldView = (() => {
   const EDGE_PX = 24;       // kept free round the field, so its edge can be tapped
-  const LEAST_SHARE = 0.35; // what a side's bars leave of the map, at least: with less they are not kept clear of
+  const LEAST_SHARE = 0.25; // what a side's bars leave of the map, at least: with less they are not kept clear of
   let before = null;        // the view to go back to, while the whole field is shown
 
   // The part of the map no bar lies on: { left, top, right, bottom } in the map's own pixels.
@@ -50,28 +50,40 @@ const FieldView = (() => {
     };
   }
 
-  // The hint and the drawing's buttons in the middle of the free area too: beside an open Field Builder they lay over it.
-  // (--draw-dx, css/map-hud.css.)
-  function centreButtons(free) {
-    const dx = free ? (free.left + free.right) / 2 - vw / 2 : 0;
-    document.documentElement.style.setProperty('--draw-dx', Math.round(dx / uiZoom) + 'px');
+  // The hint and the buttons of a line being made in the middle of the free area too, and no wider than it (--draw-dx,
+  // --draw-w, css/map-hud.css): beside an open Field Builder they lay over it, and at UI Size 150 % Cancel ran off the screen.
+  function placeButtons(free = freeArea()) {
+    const root = document.documentElement.style;
+    root.setProperty('--draw-dx', Math.round(((free.left + free.right) / 2 - vw / 2) / uiZoom) + 'px');
+    root.setProperty('--draw-w', Math.floor((free.right - free.left) / uiZoom - 16) + 'px');
+    underHint();
   }
+  function buttonsBack() {
+    document.documentElement.style.setProperty('--draw-dx', '0px');
+    document.documentElement.style.setProperty('--draw-w', '');
+  }
+  // The buttons under the hint however many lines it takes, in any language (--hint-h).
+  const hint = document.getElementById('maptap-hint');
+  function underHint() {
+    const h = zoomRect(hint).height;
+    if (h > 0) document.documentElement.style.setProperty('--hint-h', Math.ceil(h / uiZoom) + 'px');
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(underHint).observe(hint); // its words change as the line is made
 
   // Shows the whole field; with no boundary there is no whole field to show and the view stays as it is.
   function show() {
     const ring = scene && scene.boundaries && scene.boundaries[0];
-    const free = freeArea();
-    centreButtons(free);
+    placeButtons();
     if (before || !ring || ring.length < 3) return;
     before = { cameraMode, camE, camN, pxPerM, pitch, mapRotation };
-    const v = fit(ring, free, vw, vh);
+    const v = fit(ring, freeArea(), vw, vh); // asked again: the buttons, in their place now, are its top
     cameraMode = 2; pitch = 0; mapRotation = 0;
     pxPerM = v.pxPerM; camE = v.camE; camN = v.camN;
   }
 
   // The view from before, whatever the map was moved to meanwhile.
   function back() {
-    centreButtons(null);
+    buttonsBack();
     if (!before) return;
     ({ cameraMode, camE, camN, pxPerM, pitch, mapRotation } = before);
     before = null;
@@ -80,5 +92,5 @@ const FieldView = (() => {
   // While it is shown its zoom is not the operator's: it is not saved (maybeSaveView) and the camera pad stays folded.
   const shown = () => before !== null;
 
-  return { show, back, shown, fit };
+  return { show, back, shown, fit, placeButtons };
 })();

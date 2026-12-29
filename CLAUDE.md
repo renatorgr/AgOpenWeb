@@ -2578,8 +2578,10 @@ hint, drawing button or open Field Builder covers, and the view from before come
 the map was moved to meanwhile (`FieldView` in `js/field-view.js`: `show` in `startDrawTrack` and `startBoundaryCurve`,
 `back` in `endAbFlow`, which every end goes through; `fit` is pure). With no boundary the view stays. While it shows, its
 zoom is not saved as the operator's nor is a view the host sends taken (`maybeSaveView`, `applyViewPrefs`), and the camera
-pad stays folded though the camera mode is 2. The hint and the drawing's buttons stand in the middle of that free part too
-(`--draw-dx`: beside an open Field Builder they lay over it). AgOpenGPS draws its lines on a picture of the whole field too
+pad stays folded though the camera mode is 2. The hint and the buttons of a line being made, by driving too, stand in the
+middle of that free part and no wider than it (`placeButtons`: `--draw-dx`, `--draw-w`; the buttons take a second row, under
+the hint however many lines it has, `--hint-h`): beside an open Field Builder they lay over it, and on 1280 × 800 at UI Size
+150 % Cancel ran off the screen in Portuguese. AgOpenGPS draws its lines on a picture of the whole field too
 (`FormABDraw`). **Curve round the whole boundary** in one press, with no point to tap: the quick button `boundaryLoop` and
 Quick AB's *Whole Boundary* send `track.boundaryCurve`, as the Field Builder's did already (AgOpenGPS: `FormABDraw`'s
 `btnMakeBoundaryCurve_Click`). **The tractor's own places**: a tester wanted a line from where the tractor stood, pressed the
