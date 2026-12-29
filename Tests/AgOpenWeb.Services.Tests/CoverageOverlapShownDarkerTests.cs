@@ -128,6 +128,70 @@ public class CoverageOverlapShownDarkerTests
         Assert.That(darker, Is.Zero);
     }
 
+    // The control tick paints at 100 Hz: 1.1 cm a step at 4 km/h, 3.2 cm at 11.5, 5.6 cm at 20. Five sections driven over
+    // their own ground again: all of it darker, with no dots left between the steps and no line between two sections.
+    [Test]
+    public void Ground_painted_twice_is_darker_all_over_at_the_control_rate(
+        [Values(0.011, 0.032, 0.056)] double step, [Values(0.0, 0.3, 0.7)] double heading, [Values(true, false)] bool sameWay)
+    {
+        var svc = Field();
+        Drive(svc, step, heading, true);
+        int once = Shown(svc).Values.Select(Brightness).Max();
+        Drive(svc, step, heading, sameWay);
+
+        var shown = Shown(svc);
+        int cells = 0, light = 0;
+        for (double a = 1; a <= 19; a += 0.1)
+            for (double x = -3.5; x <= 3.5; x += 0.1)
+            {
+                var p = At(heading, x, a);
+                cells++;
+                if (Brightness(shown[CellAt(svc, p.Easting, p.Northing)]) > once * 0.7) light++;
+            }
+        TestContext.Out.WriteLine($"{100.0 * light / cells:F1} % of {cells} places painted twice not darker");
+        Assert.That(light, Is.Zero, $"of {cells} places painted twice");
+    }
+
+    // Passes side by side with no overlap, each way: the few centimetres the margin paints of the next pass's ground are
+    // not ground worked twice, so there is no darker line where they join.
+    [Test]
+    public void Passes_that_only_touch_have_no_darker_line_between_them(
+        [Values(0.011, 0.032, 0.056)] double step, [Values(0.0, 0.3)] double heading)
+    {
+        var svc = Field();
+        Drive(svc, step, heading, true);
+        Drive(svc, step, heading, false, across: 7.5);
+        Drive(svc, step, heading, true, across: 15);
+
+        var shown = Shown(svc).Values.Select(Brightness).ToList();
+        int once = shown.Max(), darker = shown.Count(b => b < once * 0.7);
+        Assert.That(darker, Is.Zero, $"of {shown.Count} cells");
+    }
+
+    private static Vec2 At(double heading, double x, double a) =>
+        new(x * Math.Cos(heading) + a * Math.Sin(heading), a * Math.Cos(heading) - x * Math.Sin(heading));
+
+    // Five sections of 1.5 m over 20 m, forward or back, in the control tick's steps.
+    private static void Drive(CoverageMapService svc, double step, double heading, bool forward, double across = 0)
+    {
+        double[] edges = { -3.75, -2.25, -0.75, 0.75, 2.25, 3.75 };
+        double from = forward ? 0 : 20, dir = forward ? 1 : -1;
+        void Paint(double a, bool start)
+        {
+            for (int z = 0; z < 5; z++)
+            {
+                // Driven back, the first section is on the other side.
+                var l = At(heading, across + dir * edges[z], a);
+                var r = At(heading, across + dir * edges[z + 1], a);
+                if (start) svc.StartMapping(z, l, r); else svc.AddCoveragePoint(z, l, r);
+            }
+            svc.FlushCoverageUpdate();
+        }
+        Paint(from, true);
+        for (double d = step; d <= 20; d += step) Paint(from + dir * d, false);
+        for (int z = 0; z < 5; z++) svc.StopMapping(z);
+    }
+
     // The page is sent a cell again when it turns darker: the live stream ends where the snapshot is.
     [Test]
     public void The_live_stream_sends_ground_painted_twice()

@@ -550,16 +550,19 @@ public class CoverageMapService : ICoverageMapService
         var (p0, p1) = Widen(lastEdges.Left, lastEdges.Right, margin);   // prevLeft, prevRight
         var (p3, p2) = Widen(currLeft, currRight, margin);               // currLeft, currRight
         // Ground painted twice is drawn darker, as AgOpenGPS's (#1067: there each pass is drawn
-        // half transparent, so a second one over it shows darker). Painted again counts only
-        // inside the section's own edges moved in by the margin: the margin paints a few
-        // centimetres of the neighbour's ground and the quad before, on every cycle. A centimetre
-        // more on each side and at the quad's back edge, so a cell centre on a seam (the quad
-        // before shares the back edge) is never in it: those cells are painted twice by the
-        // seams of every pass, at 100 Hz every few centimetres.
-        var (s0, s1) = Widen(lastEdges.Left, lastEdges.Right, -(margin + SeamGap));
-        var (s3, s2) = Widen(currLeft, currRight, -(margin + SeamGap));
-        s0 = TowardBy(s0, s3, SeamGap);
-        s1 = TowardBy(s1, s2, SeamGap);
+        // half transparent, so a second one over it shows darker). Painted again counts inside the
+        // section's own edges, moved in by the margin where no section paints beside it: there the
+        // margin of the pass alongside paints a few centimetres of this one's ground. Between two
+        // sections painting and between a step and the next, the ground painted twice by one pass is
+        // told by when it was first painted (NewThisPass), not by leaving a strip out: a centimetre
+        // off each step was a third of it at 11 km/h (100 Hz, 3 cm a step), and light dots and lines
+        // were left all over ground painted twice.
+        NextPaintStep(zoneIndex);
+        double outer = margin + SeamGap;
+        double inLeft = PaintsBeside(zoneIndex - 1, lastEdges.Left, currLeft, itsRight: true) ? 0 : outer;
+        double inRight = PaintsBeside(zoneIndex + 1, lastEdges.Right, currRight, itsRight: false) ? 0 : outer;
+        var (s0, s1) = MoveIn(lastEdges.Left, lastEdges.Right, inLeft, inRight);
+        var (s3, s2) = MoveIn(currLeft, currRight, inLeft, inRight);
         var again = new SecondPass(s0, s1, s2, s3);
 
         // Find bounding box
@@ -602,21 +605,54 @@ public class CoverageMapService : ICoverageMapService
     /// Check if a point is inside a quad (4-point polygon).
     /// Uses cross product sign test - point is inside if all cross products have same sign.
     /// </summary>
-    // How far inside the section's painted edges and back edge ground painted again counts (#1067).
+    // How far inside the margin, at the implement's outer edges, ground painted again counts (#1067).
     private const double SeamGap = 0.01;
 
-    /// <summary><paramref name="from"/> moved toward <paramref name="to"/> by <paramref name="d"/>,
-    /// at most half way.</summary>
-    private static (double E, double N) TowardBy((double E, double N) from, (double E, double N) to, double d)
+    // The cells first painted in this step and the one before (#1067): a section's margin paints its
+    // neighbour's ground just before or after the neighbour does, and two steps share an edge. Caller
+    // of all three holds _coverageLock; the sets keep their room, so a step allocates nothing.
+    private HashSet<(int CellE, int CellN)> _newInStep = new(), _newInLastStep = new();
+    private ulong _paintedInStep;
+
+    /// <summary>A section that paints a second time begins the next step: every section paints once in each.</summary>
+    private void NextPaintStep(int zone)
     {
-        double dE = to.E - from.E, dN = to.N - from.N, len = Math.Sqrt(dE * dE + dN * dN);
-        if (len < 1e-9) return from;
-        double t = Math.Min(d / len, 0.5);
-        return (from.E + dE * t, from.N + dN * t);
+        ulong bit = 1UL << (zone & 63);
+        if ((_paintedInStep & bit) != 0)
+        {
+            (_newInStep, _newInLastStep) = (_newInLastStep, _newInStep);
+            _newInStep.Clear();
+            _paintedInStep = 0;
+        }
+        _paintedInStep |= bit;
     }
 
-    /// <summary>The edge pair moved apart by <paramref name="margin"/> along its own line (together,
-    /// at most to the middle, when it is negative).</summary>
+    private bool NewThisPass(int cellE, int cellN) =>
+        _newInStep.Contains((cellE, cellN)) || _newInLastStep.Contains((cellE, cellN));
+
+    /// <summary>Whether section <paramref name="zone"/> paints with its edge on this one's (<paramref name="last"/>
+    /// or <paramref name="now"/>: it may have painted this step already or not yet).</summary>
+    private bool PaintsBeside(int zone, (double E, double N) last, (double E, double N) now, bool itsRight)
+    {
+        if (!_activeSections.Contains(zone) || !_lastEdgesPerSection.TryGetValue(zone, out var edges)) return false;
+        var edge = itsRight ? edges.Right : edges.Left;
+        return Near(edge, last) || Near(edge, now);
+
+        static bool Near((double E, double N) a, (double E, double N) b) =>
+            Math.Abs(a.E - b.E) < SeamGap && Math.Abs(a.N - b.N) < SeamGap;
+    }
+
+    /// <summary>The edge pair moved in along its own line, each end by its own distance, at most to the middle.</summary>
+    private static ((double E, double N) left, (double E, double N) right) MoveIn(
+        (double E, double N) left, (double E, double N) right, double byLeft, double byRight)
+    {
+        double dE = right.E - left.E, dN = right.N - left.N, len = Math.Sqrt(dE * dE + dN * dN);
+        if (len < 1e-9) return (left, right);
+        double l = Math.Min(byLeft / len, 0.5), r = Math.Min(byRight / len, 0.5);
+        return ((left.E + dE * l, left.N + dN * l), (right.E - dE * r, right.N - dN * r));
+    }
+
+    /// <summary>The edge pair moved apart by <paramref name="margin"/> along its own line.</summary>
     private static ((double E, double N) left, (double E, double N) right) Widen(
         (double E, double N) left, (double E, double N) right, double margin)
     {
@@ -624,7 +660,6 @@ public class CoverageMapService : ICoverageMapService
         double dE = right.E - left.E, dN = right.N - left.N;
         double len = Math.Sqrt(dE * dE + dN * dN);
         if (len < 1e-9) return (left, right);
-        if (margin < 0) margin = Math.Max(margin, -len / 2); // moved in, at most to the middle
         dE *= margin / len; dN *= margin / len;
         return ((left.E - dE, left.N - dN), (right.E + dE, right.N + dN));
     }
@@ -802,7 +837,7 @@ public class CoverageMapService : ICoverageMapService
     private bool MarkCellCovered(int cellE, int cellN, int zone) => MarkCellCovered(cellE, cellN, zone, default);
 
     /// <summary>The ground a quad paints that counts as painted a second time where it was
-    /// painted before (#1067): the section's own edges moved in by the margin.</summary>
+    /// painted before (#1067): the section's own edges, moved in by the margin at the implement's outer edges.</summary>
     private readonly struct SecondPass((double E, double N) a, (double E, double N) b,
         (double E, double N) c, (double E, double N) d)
     {
@@ -842,13 +877,14 @@ public class CoverageMapService : ICoverageMapService
         // by an earlier section pass, we want the most recent section color to
         // win. (The 2D control behaved the same way.) Painted again, it is the darker shade.
         PaintDisplayPixel(cellE, cellN, zone,
-            wasAlreadyCovered && again.Counts && again.Holds(cellE, cellN));
+            wasAlreadyCovered && again.Counts && again.Holds(cellE, cellN) && !NewThisPass(cellE, cellN));
 
         if (wasAlreadyCovered)
             return false;
 
         // Mark as covered in detection array
         _detectionBits[byteIndex] |= mask;
+        if (again.Counts) _newInStep.Add((cellE, cellN)); // painted by a section, not loaded from a file
 
         long tileKey = CoverageTileStore.Key(cellE >> CoverageTileStore.DetectTileShift, cellN >> CoverageTileStore.DetectTileShift);
         if (tileKey != _lastDetectTileKey)
