@@ -1,0 +1,10 @@
+{
+ "title": "Hotkeys and Steer Wizard ignore that AutoSteer is on",
+ "What happened": "**Short version:** with AutoSteer on and the tractor standing still, the W key opens the Steer Wizard at once, and that takes AutoSteer off. #1246 refuses these keys while AutoSteer is on, but only its speed half works.\n\nIn the simulator, AutoSteer on, 0 km/h:\n\n| Pressed | develop be0d7902 | With the fix below |\n|---|---|---|\n| W (Steer Wizard) | opens, AutoSteer goes off | refused |\n| V (Vehicle Settings) | opens | refused |\n| F (Field Menu) | opens | refused |\n| The Steer Wizard button | opens, AutoSteer goes off, no question | asks \"The steer wizard takes AutoSteer off. Open it?\" |\n\nAbove walking pace W is refused, as it should be.\n\n**Cause:** `hotkeyScreenRefused` (`js/map-input.js`) and `openSteerWizard` (`js/wizards.js`) read `lastTick.op.autoSteer`, but `js/core.js` builds `lastTick` without `op`, so both always see AutoSteer as off. The AutoSteer key reads the same value to turn AutoSteer off at once, so it waits 300 ms instead. `HotkeyTypingPageTests` passes because it writes `op` into its own `lastTick`.\n\n**Fix:** one line in `core.js`, `op: t.op`. I have it ready with a test that fails on develop.",
+ "Steps to reproduce": "1. Simulator on, a field open, an AB line, AutoSteer on, speed 0.\n2. Press W. The Steer Wizard opens and AutoSteer goes off.\n3. Close it, AutoSteer on again, press V, then F. Both open.\n4. AutoSteer on, Tools > Steer Wizard. It opens without asking.",
+ "What you expected to happen": "W, V and F refused while AutoSteer is on, at any speed (#1246), and the Steer Wizard button asking first.",
+ "Platform": "Linux (headless), Chromium at 1280 x 800",
+ "Beta build": "develop be0d7902 built from source (26.8.1+v26.6.76-2446-gbe0d7902)",
+ "Screenshots or anything else": "Left: develop after W. Right: the Steer Wizard button with the fix.",
+ "Bug Report Dump": ""
+}
