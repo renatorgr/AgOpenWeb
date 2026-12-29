@@ -284,6 +284,17 @@ window.RemoteTransport = {
           // 0 Hz means "not measured yet" unless that last flag says otherwise.
           const controlLoopHz = f32(), controlLoopTargetHz = f32(), controlLoopWorstMs = f32();
           const controlLoopStalled = !!u8();
+          // What the screen of the device AgOpenWeb runs on can do and its brightness now (append-only, #731): bits
+          // (1 the brightness can be set, 2 the system's own automatic brightness known, 4 it is on, 8 AgOpenWeb sets it
+          // now) and the brightness, percent (null not known); null from a host from before it.
+          let screenBrightness = null;
+          if (o + 2 <= dv.byteLength) {
+            const bits = u8(), percent = u8();
+            screenBrightness = {
+              canSet: !!(bits & 1), systemAuto: bits & 2 ? !!(bits & 4) : null, active: !!(bits & 8),
+              percent: percent <= 100 ? percent : null,
+            };
+          }
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -296,7 +307,7 @@ window.RemoteTransport = {
             simPanelVisible, driftEasting, driftNorthing, unsavedCoveragePrompt,
             devOverlay, gpsToPgnLatencyMs, gpsSentence, dualHeadingMissing, ntripRtcm, systemData,
             gpsLost, isobus, fieldData, sendCorrectedPosition, scanReplySubnet, ntripSession, dataQuality,
-            controlLoopHz, controlLoopTargetHz, controlLoopWorstMs, controlLoopStalled,
+            controlLoopHz, controlLoopTargetHz, controlLoopWorstMs, controlLoopStalled, screenBrightness,
           });
           break;
         }
@@ -439,6 +450,8 @@ window.RemoteTransport = {
             autoSteerSound: !!u8(), uTurnSound: !!u8(), hydraulicSound: !!u8(), sectionsSound: !!u8(),
             keyboardEnabled: !!u8(), startFullscreen: !!u8(), elevationLogEnabled: !!u8(),
             resolutionMultiplier: f64(), isDayMode: !!u8(), uiScale: i32(), imageryVisible: !!u8(),
+            // The system sets the screen's brightness until the frame's tail says otherwise (below).
+            screenBrightnessMode: 0, screenBrightness: 80,
           };
           // AutoSteer config — full 9-tab surface (positional, matches WireCodec).
           const autosteer = {
@@ -456,6 +469,9 @@ window.RemoteTransport = {
             lineWidth: i32(), nudgeDistance: i32(), nextGuidanceTime: f64(), cmPerPixel: i32(),
             lightbarEnabled: !!u8(), steerBarEnabled: !!u8(), guidanceBarOn: !!u8(), refNudgeDistance: i32(),
           };
+          // The screen's brightness (append-only, #731, Screen & Alerts › Screen Brightness): who sets it (0 the system,
+          // 1 the level set here) and that level, percent; the system's from a host from before it.
+          if (o + 2 <= dv.byteLength) { display.screenBrightnessMode = u8(); display.screenBrightness = u8(); }
           handlers.onConfig && handlers.onConfig({ vehicle, gps, roll, tool, uturn, tram, machine, display, autosteer });
           break;
         }

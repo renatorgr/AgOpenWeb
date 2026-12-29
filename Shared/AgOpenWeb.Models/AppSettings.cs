@@ -23,6 +23,10 @@ namespace AgOpenWeb.Models
         public bool ExtraGuidelines { get; set; } = false;
         public int ExtraGuidelinesCount { get; set; } = 10;
         public int UiScale { get; set; } = 100;
+        /// <summary>Who sets the screen's brightness (<see cref="Configuration.ScreenBrightnessMode"/>: 0 the system, 1 the
+        /// level set here) and that level, percent (<see cref="Configuration.DisplayConfig.ScreenBrightness"/>).</summary>
+        public int ScreenBrightnessMode { get; set; }
+        public int ScreenBrightness { get; set; } = Configuration.DisplayConfig.DefaultScreenBrightness;
         public bool AutoTrack { get; set; } = false; // AgOpenGPS default (see DisplayConfig)
         public bool FieldTextureVisible { get; set; } = true;
         public bool FieldTextureMoveable { get; set; } = true;

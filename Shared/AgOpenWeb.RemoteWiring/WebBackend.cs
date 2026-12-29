@@ -134,19 +134,22 @@ public sealed class WebBackend
         // history (rolling buffers of a few hundred points).
         sp.GetRequiredService<IChartDataService>().Start();
         sp.GetRequiredService<RenderPose>().Start(); // the map's pose between fixes, as the view model's start began
+        sp.GetService<Services.Display.ScreenBrightnessService>()?.Start(); // the screen's brightness (#731; none in the scenario rigs)
         vm.Start(sp.GetRequiredService<IUdpCommunicationService>().StartAsync());
     }
 
     /// <summary>
     /// The backend's stop, when its web server stops: the reverse of <see cref="StartServices"/>.
-    /// The view model's background loops end first (the module checks), then chart collection, the control loop
-    /// (it waits up to 1 s for its last tick), the GPS pipeline, AutoSteer and the battery
+    /// The view model's background loops end first (the module checks), then the screen's brightness from before is put
+    /// back, chart collection, the control loop (it waits up to 1 s for its last tick), the GPS pipeline, AutoSteer and the battery
     /// reader. The UDP port is closed when the provider is disposed, as before; the control loop
     /// and the battery reader are disposed then too, a second stop that does nothing.
     /// </summary>
     public static void StopServices(IServiceProvider sp, MainViewModel vm)
     {
         vm.StopBackgroundLoops();
+        // The screen's brightness from before AgOpenWeb changed it put back, as AgOpenGPS does at its exit (#731).
+        sp.GetService<Services.Display.ScreenBrightnessService>()?.Stop();
         sp.GetRequiredService<IChartDataService>().Stop();
         sp.GetService<ISteerMachineLoopService>()?.Stop();
         sp.GetRequiredService<IGpsPipelineService>().Stop();

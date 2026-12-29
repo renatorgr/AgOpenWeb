@@ -20,6 +20,7 @@ using AgOpenWeb.Services.Tram;
 using AgOpenWeb.Services.YouTurn;
 using AgOpenWeb.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace AgOpenWeb.RemoteWiring;
 
@@ -173,6 +174,11 @@ public static class BackendServices
         // The map's pose between fixes, on the host loop (started by WebBackend.StartServices).
         services.AddSingleton<RenderPose>();
         services.AddSingleton<IGpsPipelineService, GpsPipelineService>();
+
+        // The screen's brightness (#731, Screen & Alerts › Screen Brightness), on the screen the head brings: the desktop
+        // head registers its own after this (Windows' built-in screen), which is the one taken; none elsewhere.
+        services.TryAddSingleton<IScreenLight, AgOpenWeb.Services.Display.NullScreenLight>();
+        services.AddSingleton<AgOpenWeb.Services.Display.ScreenBrightnessService>();
 
         // No native map control in the web build — the browser/CanvasKit client renders the map.
         services.AddSingleton<IMapService, NullMapService>();

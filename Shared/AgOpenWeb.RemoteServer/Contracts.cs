@@ -349,7 +349,10 @@ public record StatusDto(
     double ControlLoopWorstMs = 0,
     // Running but not ticking (a subscriber blocking or thrown): 0 Hz would otherwise read as
     // "not measured yet", which is not a fault at all.
-    bool ControlLoopStalled = false);
+    bool ControlLoopStalled = false,
+    // What the screen of the device AgOpenWeb runs on can do and its brightness now (ScreenBrightnessService, #731):
+    // Screen & Alerts › Screen Brightness. null = none (a host with no provider).
+    AgOpenWeb.Models.Display.ScreenBrightnessView? ScreenBrightness = null);
 
 /// <summary>One data quality sensor's judgement (<c>DataReading</c>, <c>DataQualityMonitor</c>).</summary>
 /// <param name="Name">"GPS positions", "GPS position times", "Steer module data (PGN 253)", ...</param>
@@ -486,7 +489,11 @@ public record DisplayConfigDto(
     // UI size in percent (100/115/130/150): the client zooms its controls, not the map.
     int UiScale,
     // The field's aerial imagery shown on the map (#500).
-    bool ImageryVisible);
+    bool ImageryVisible,
+    // The screen's brightness (#731, Screen & Alerts › Screen Brightness): who sets it (ScreenBrightnessMode) and the
+    // level set here, percent. On the wire they are the Config frame's tail, not this part.
+    int ScreenBrightnessMode = 0,
+    int ScreenBrightness = AgOpenWeb.Models.Configuration.DisplayConfig.DefaultScreenBrightness);
 
 /// <summary>Tool/Implement tab (ConfigStore.Tool + NumSections). Type: 0 front, 1 rear,
 /// 2 TBT, 3 trailing. Arrays fixed-size (16 widths/colours, 9 zone ranges).</summary>

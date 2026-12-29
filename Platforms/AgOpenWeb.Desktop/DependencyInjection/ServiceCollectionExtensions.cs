@@ -60,6 +60,10 @@ public static class ServiceCollectionExtensions
         // no battery so the strip icon hides itself.
         services.AddSingleton<IBatteryService, AgOpenWeb.Desktop.Services.DesktopBatteryService>();
 
+        // The screen's brightness (#731, Screen & Alerts › Screen Brightness): the built-in screen through WMI on
+        // Windows, as AgOpenGPS's brightness buttons; nothing on macOS and Linux. Taken over BackendServices' none.
+        services.AddSingleton<IScreenLight, AgOpenWeb.Desktop.Services.DesktopScreenLight>();
+
         return services;
     }
 

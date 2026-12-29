@@ -515,6 +515,9 @@ public class ConfigurationService(
         store.Display.ExtraGuidelines = settings.ExtraGuidelines;
         store.Display.ExtraGuidelinesCount = settings.ExtraGuidelinesCount;
         store.Display.UiScale = settings.UiScale;
+        // The screen's brightness (ScreenBrightnessService): who sets it and the level set here.
+        store.Display.ScreenBrightnessMode = (ScreenBrightnessMode)settings.ScreenBrightnessMode;
+        store.Display.ScreenBrightness = settings.ScreenBrightness;
         store.Display.AutoTrack = settings.AutoTrack;
         store.Display.FieldTextureVisible = settings.FieldTextureVisible;
         if (!settings.HasMigratedTextureMoveable)
@@ -597,6 +600,8 @@ public class ConfigurationService(
         settings.ExtraGuidelines = store.Display.ExtraGuidelines;
         settings.ExtraGuidelinesCount = store.Display.ExtraGuidelinesCount;
         settings.UiScale = store.Display.UiScale;
+        settings.ScreenBrightnessMode = (int)store.Display.ScreenBrightnessMode;
+        settings.ScreenBrightness = store.Display.ScreenBrightness;
         settings.AutoTrack = store.Display.AutoTrack;
         settings.FieldTextureVisible = store.Display.FieldTextureVisible;
         settings.FieldTextureMoveable = store.Display.FieldTextureMoveable;

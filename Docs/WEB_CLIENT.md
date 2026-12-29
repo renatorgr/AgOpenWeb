@@ -51,6 +51,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/left-nav.js` | The left nav and its menu panels (`lnOpen`, `lnCloseAll`, chain panels) |
 | `js/field-builder.js` | Field Builder (tracks, headland, tram), KML boundary, offset fix |
 | `js/settings-panels.js` | Screen & Alerts, vehicle configuration |
+| `js/screen-brightness.js` | Screen & Alerts › Screen Brightness: System or Fixed with its − and +, and what the device's screen can do and does now (#731) |
 | `js/config-panels.js` | Tool configuration, AutoSteer, Smart WAS |
 | `js/network.js` | Network IO, NTRIP profiles and settings |
 | `js/fields.js` | Field Operations (fields and jobs), AgShare |

@@ -243,6 +243,9 @@ public static partial class RemoteServerWiring
             case "display.extraGuidelines": disp.ExtraGuidelines = B(); cfg.SaveAppSettings(); return;
             case "display.extraGuidelinesCount": if (I(out var dg)) { disp.ExtraGuidelinesCount = dg; cfg.SaveAppSettings(); } return;
             case "display.uiScale": if (I(out var us)) { disp.UiScale = us; cfg.SaveAppSettings(); } return;
+            // The screen's brightness (#731; ScreenBrightnessService acts on them): who sets it, and the level set here, percent.
+            case "display.brightnessMode": if (I(out var sbm)) { disp.ScreenBrightnessMode = (AgOpenWeb.Models.Configuration.ScreenBrightnessMode)sbm; cfg.SaveAppSettings(); } return;
+            case "display.brightness": if (I(out var sbf)) { disp.ScreenBrightness = sbf; cfg.SaveAppSettings(); } return;
             case "display.uTurnButtonVisible": disp.UTurnButtonVisible = B(); cfg.SaveAppSettings(); return;
             case "display.lateralButtonVisible": disp.LateralButtonVisible = B(); cfg.SaveAppSettings(); return;
             case "display.autoSteerSound": disp.AutoSteerSound = B(); cfg.SaveAppSettings(); return;

@@ -279,6 +279,15 @@ public sealed class RemoteServerHost
     }
     private Func<(double Hz, double TargetHz, double WorstMs, bool Stalled)>? _controlLoopProvider;
 
+    /// <summary>What the screen of the device AgOpenWeb runs on can do and its brightness now (the wiring sets it,
+    /// #731): Screen &amp; Alerts › Screen Brightness.</summary>
+    public Func<AgOpenWeb.Models.Display.ScreenBrightnessView>? ScreenBrightnessProvider
+    {
+        get => _broadcaster?.Projector.ScreenBrightnessProvider;
+        set { _screenBrightnessProvider = value; if (_broadcaster is not null) _broadcaster.Projector.ScreenBrightnessProvider = value; }
+    }
+    private Func<AgOpenWeb.Models.Display.ScreenBrightnessView>? _screenBrightnessProvider;
+
     public Func<IReadOnlyList<HeadlandSegInfoDto>>? HeadlandSegsProvider
     {
         get => _broadcaster?.Projector.HeadlandSegsProvider;
@@ -389,6 +398,7 @@ public sealed class RemoteServerHost
         _broadcaster.Projector.SystemDataProvider = _systemDataProvider;
         _broadcaster.Projector.DataQualityProvider = _dataQualityProvider;
         _broadcaster.Projector.ControlLoopProvider = _controlLoopProvider;
+        _broadcaster.Projector.ScreenBrightnessProvider = _screenBrightnessProvider;
         _broadcaster.Projector.TramLinesProvider = _tramLinesProvider;
 
         // Control authority → broadcast state to clients + drive the native banner;

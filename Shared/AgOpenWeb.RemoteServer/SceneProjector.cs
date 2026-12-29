@@ -64,6 +64,9 @@ public sealed class SceneProjector : System.IDisposable
     // second (Hz, Hz, ms) — the dev overlay's TICK readout and the bug report dump. 0 = not
     // measured. Host-supplied; null when there is no timed loop (tests, a manual one).
     public System.Func<(double Hz, double TargetHz, double WorstMs, bool Stalled)>? ControlLoopProvider { get; set; }
+    /// <summary>What the screen of the device AgOpenWeb runs on can do and its brightness now
+    /// (<c>ScreenBrightnessService.View</c>, #731): the Status frame's tail; none with no provider.</summary>
+    public System.Func<AgOpenWeb.Models.Display.ScreenBrightnessView>? ScreenBrightnessProvider { get; set; }
 
     /// <summary>Host-supplied projector for the generated tram lines (ITramLineService's
     /// ParallelTramLines — pipeline state, but the service isn't injected here). Set by the
@@ -518,7 +521,8 @@ public sealed class SceneProjector : System.IDisposable
             BuildNtripSession(cfg.NtripProfilePerField, c),
             DataQualityProvider?.Invoke(),
             // The control loop's delivered rate (dev overlay TICK, the dump).
-            loopHz, loopTargetHz, loopWorstMs, loopStalled);
+            loopHz, loopTargetHz, loopWorstMs, loopStalled,
+            ScreenBrightnessProvider?.Invoke());
     }
 
     // The NTRIP session for the Network IO card, read live for every status frame.
@@ -915,7 +919,8 @@ public sealed class SceneProjector : System.IDisposable
             d.UTurnButtonVisible, d.LateralButtonVisible,
             d.AutoSteerSound, d.UTurnSound, d.HydraulicSound, d.SectionsSound,
             d.KeyboardEnabled, d.StartFullscreen, d.ElevationLogEnabled, rm,
-            _persist.State.IsDayMode, d.UiScale, d.ImageryVisible);
+            _persist.State.IsDayMode, d.UiScale, d.ImageryVisible,
+            (int)d.ScreenBrightnessMode, d.ScreenBrightness);
     }
 
     // Profiles read-frame (Phase 9) — the Vehicle & Tool picker hub: available
@@ -996,6 +1001,8 @@ public sealed class SceneProjector : System.IDisposable
         h = h * 31 + db;
         h = h * 31 + dp.ExtraGuidelinesCount * 7 + dp.DisplayResolutionMultiplier.GetHashCode();
         h = h * 31 + dp.UiScale;
+        h = h * 31 + (int)dp.ScreenBrightnessMode; // the screen's brightness (#731)
+        h = h * 31 + dp.ScreenBrightness;
         // Day/Night theme lives in PersistentAppState (not ConfigStore.Display), so fold it
         // in here too — otherwise toggling the theme wouldn't re-send the config frame.
         h = h * 31 + (_persist.State.IsDayMode ? 1 : 0);

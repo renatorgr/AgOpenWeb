@@ -320,6 +320,22 @@
       <button class="sa-scale" data-scale="130">130%</button>
       <button class="sa-scale" data-scale="150">150%</button>
     </div>
+    <!-- The screen's brightness (#731; ScreenBrightnessService, js/screen-brightness.js): the system's, as always, or one
+         level set here with - and +, 10 % at a time, as AgOpenGPS's brightness buttons. What this device can do and does
+         now is under them. -->
+    <div class="cfg-label">Screen Brightness</div>
+    <div class="sa-grid sa-uiscale">
+      <button class="sa-scale sa-bmode" data-mode="0" title="As the system sets it: AgOpenWeb changes nothing">System</button>
+      <button class="sa-scale sa-bmode" data-mode="1" title="One brightness, set here">Fixed</button>
+    </div>
+    <div class="sa-grid sa-uiscale sa-blevel" id="sa-blevel" hidden>
+      <span class="sa-lbl">Brightness</span>
+      <button class="sa-scale sa-bstep" data-step="-10" title="Dimmer, 10 % at a time">−</button>
+      <span class="sa-bpct" id="sa-bpct">80%</span>
+      <button class="sa-scale sa-bstep" data-step="10" title="Brighter, 10 % at a time">+</button>
+    </div>
+    <div class="sa-hint sa-bwarn" id="sa-brightwarn" hidden></div>
+    <div class="sa-hint" id="sa-brightnow" hidden></div>
     <!-- Where the VT and web cards go on this screen (CardPane in js/card-pane.js, kept by the browser). -->
     <div class="cfg-label fs-cardpane">VT &amp; Web Cards</div>
     <div class="sa-grid sa-uiscale fs-cardpane">
@@ -2041,6 +2057,7 @@
   <script src="/js/left-nav.js"></script>
   <script src="/js/field-builder.js"></script>
   <script src="/js/settings-panels.js"></script>
+  <script src="/js/screen-brightness.js"></script>
   <script src="/js/config-panels.js"></script>
   <script src="/js/network.js"></script>
   <script src="/js/fields.js"></script>

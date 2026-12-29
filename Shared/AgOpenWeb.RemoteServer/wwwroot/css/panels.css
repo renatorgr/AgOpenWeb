@@ -69,6 +69,14 @@
 /* A hint that starts with its setting's name: the name stands out, so the hint is found from the label. */
 .sa-hint b { color: var(--text); font-weight: 700; margin-right: 4px; }
 #tc-uturn .sa-hint { margin-top: 5px; }
+/* Screen Brightness (js/screen-brightness.js): the level with its - and + under the two ways; what the device can do and
+   does now under them, a warning first. */
+.sa-blevel[hidden], #sa-brightnow[hidden], #sa-brightwarn[hidden] { display: none; }
+.sa-bpct { align-self: center; text-align: center; color: var(--text); font: 700 14px system-ui, sans-serif; }
+#sa-brightnow, #sa-brightwarn { margin: 2px 0 6px; }
+.sa-bwarn { color: #d97706; font-weight: 600; }
+.sa-bstep { font-size: 20px; }
+.sa-bstep:disabled { opacity: 0.4; cursor: default; }
 .ln-sub { color: var(--text-muted); font: 600 12px system-ui, sans-serif; margin-bottom: 12px; }
 /* #41: grow WIDER not taller so tall tabs fit a 1200x700 landscape tablet without
    scrolling. Capped so it doesn't balloon on a big desktop monitor, and clamped to

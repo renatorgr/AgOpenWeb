@@ -496,6 +496,10 @@ public static class WireCodec
         w.Write(a.LineWidth); w.Write(a.NudgeDistance); w.Write(a.NextGuidanceTime); w.Write(a.CmPerPixel);
         DB(a.LightbarEnabled); DB(a.SteerBarEnabled); DB(a.GuidanceBarOn);
         w.Write(a.RefNudgeDistance); // i32 — Ref Nudge panel step, cm
+        // Append-only: the screen's brightness (#731, Screen & Alerts › Screen Brightness): who sets it
+        // (u8, ScreenBrightnessMode), then the level set here, percent (u8).
+        w.Write((byte)d.ScreenBrightnessMode);
+        w.Write((byte)Math.Clamp(d.ScreenBrightness, 0, 100));
         return ms.ToArray();
     }
 
@@ -911,8 +915,18 @@ public static class WireCodec
         w.Write((float)s.ControlLoopWorstMs);
         // Append-only: is the loop running but silent (as opposed to merely unmeasured yet)?
         w.Write((byte)(s.ControlLoopStalled ? 1 : 0));
+        // Append-only, u8 u8: what the screen of the device AgOpenWeb runs on can do (#731; ScreenBrightnessBits) and its
+        // brightness now, percent (255 not known).
+        var sb = s.ScreenBrightness ?? AgOpenWeb.Models.Display.ScreenBrightnessView.None;
+        w.Write(ScreenBrightnessBits(sb));
+        w.Write(sb.Percent is >= 0 and <= 100 ? (byte)sb.Percent : (byte)255);
         return ms.ToArray();
     }
+
+    /// <summary>The Status frame's screen brightness bits (#731): 1 the brightness can be set, 2 the system's own automatic
+    /// brightness known, 4 it is on, 8 AgOpenWeb sets the brightness now.</summary>
+    public static byte ScreenBrightnessBits(AgOpenWeb.Models.Display.ScreenBrightnessView v) => (byte)(
+        (v.CanSet ? 1 : 0) | (v.SystemAutomatic.HasValue ? 2 : 0) | (v.SystemAutomatic == true ? 4 : 0) | (v.Active ? 8 : 0));
 
     // Crisp worked-area edge: the vector perimeter as polylines (field-local metres). Bounded
     // by perimeter length. [i32 polylineCount][ per polyline: i32 pointCount, f32 e, f32 n … ].

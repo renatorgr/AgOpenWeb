@@ -127,6 +127,41 @@ public class ConfigurationServiceMappingTests
     }
 
     [Test]
+    public void ScreenBrightness_TheSystemsByDefault_LoadAndSave_RefusedOutOfItsRange()
+    {
+        // Screen & Alerts › Screen Brightness (#731): the system's own (nothing changed, as before) for a new install and
+        // for an AppSettings file written before it, 80 % when Fixed is chosen; a way that is not one of the two, or a
+        // level out of 10-100, is refused and the one before kept.
+        var old = System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{\"ImageryVisible\":true}");
+        Assert.Multiple(() =>
+        {
+            Assert.That(new DisplayConfig().ScreenBrightnessMode, Is.EqualTo(ScreenBrightnessMode.System));
+            Assert.That(old!.ScreenBrightnessMode, Is.EqualTo(0));
+            Assert.That(old.ScreenBrightness, Is.EqualTo(80));
+        });
+
+        _settings.ScreenBrightnessMode = 1;
+        _settings.ScreenBrightness = 60;
+        _service.LoadAppSettings();
+        var d = _service.Store.Display;
+        Assert.That((d.ScreenBrightnessMode, d.ScreenBrightness), Is.EqualTo((ScreenBrightnessMode.Fixed, 60)), "load");
+
+        _settings.ScreenBrightnessMode = 0;
+        _settings.ScreenBrightness = 80;
+        _service.SaveAppSettings();
+        Assert.That((_settings.ScreenBrightnessMode, _settings.ScreenBrightness), Is.EqualTo((1, 60)), "save");
+
+        _settings.ScreenBrightnessMode = 2;
+        _settings.ScreenBrightness = 5;
+        _service.LoadAppSettings();
+        Assert.That((d.ScreenBrightnessMode, d.ScreenBrightness), Is.EqualTo((ScreenBrightnessMode.Fixed, 60)),
+            "refused, the values before kept");
+        _settings.ScreenBrightness = 101;
+        _service.LoadAppSettings();
+        Assert.That(d.ScreenBrightness, Is.EqualTo(60), "over 100 refused too");
+    }
+
+    [Test]
     public void RoundTrip_Connections_Preserved()
     {
         var c = _service.Store.Connections;

@@ -194,6 +194,31 @@ public class DisplayConfig : SettingsObject
 
     public static readonly int[] UiScaleSteps = { 100, 115, 130, 150 };
 
+    // The screen's brightness (ScreenBrightnessService): who sets it, and the level set here, percent. Saved in
+    // appsettings.json: the screen is this computer's, not the vehicle's.
+    private ScreenBrightnessMode _screenBrightnessMode = ScreenBrightnessMode.System;
+    /// <summary>Who sets the screen's brightness: the system (by definition) or one level set here.</summary>
+    public ScreenBrightnessMode ScreenBrightnessMode
+    {
+        get => _screenBrightnessMode;
+        set => Set(ref _screenBrightnessMode, value);
+    }
+
+    private int _screenBrightness = DefaultScreenBrightness;
+    /// <summary>The brightness with <see cref="ScreenBrightnessMode.Fixed"/>, percent.</summary>
+    public int ScreenBrightness
+    {
+        get => _screenBrightness;
+        set => Set(ref _screenBrightness, value);
+    }
+
+    /// <summary>The least <see cref="ScreenBrightness"/>, percent: AgOpenGPS's least (its − button stops there), as a
+    /// screen at 0 can be black on some tablets.</summary>
+    public const int ScreenBrightnessMin = 10;
+    /// <summary>The step of the − and + buttons, percent, as AgOpenGPS's.</summary>
+    public const int ScreenBrightnessStep = 10;
+    public const int DefaultScreenBrightness = 80;
+
     private bool _lineSmoothEnabled = true;
     public bool LineSmoothEnabled
     {

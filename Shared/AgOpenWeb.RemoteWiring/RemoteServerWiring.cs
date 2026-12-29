@@ -1127,6 +1127,9 @@ public static partial class RemoteServerWiring
                             (controlLoopSvc.MeasuredHz, controlLoopSvc.FrequencyHz, controlLoopSvc.WorstTickMs,
                              controlLoopSvc.IsStalled);
                     }
+                    // What this device's screen can do and its brightness now: Screen & Alerts › Screen Brightness (#731).
+                    if (services.GetService<AgOpenWeb.Services.Display.ScreenBrightnessService>() is { } screenBrightness)
+                        server.ScreenBrightnessProvider = () => screenBrightness.View;
                     server.SystemDataProvider = () =>
                     {
                         var d = gpsSvc.CurrentData;
