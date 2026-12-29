@@ -1,0 +1,9 @@
+{
+ "Title": "Ground painted twice stays light in dots and lines",
+ "Platform": "Linux (headless)",
+ "Beta build": "develop 3d15fd5d built from source (26.8.1+3d15fd5d)",
+ "What happened": "Ground painted twice is drawn darker since #1271, but much of it stays light: dots all over it and a light line between every two sections.\n\nThe cause is in `CoverageMapService.RasterizeQuadToBitmap`. `SeamGap` leaves 1 cm out at the back edge of every quad, and the coverage margin plus 1 cm on each side of every section. The control tick paints at 100 Hz, so a quad is only 1 to 6 cm long and the centimetre is a large part of it. The tests of #1271 drive over the ground again in 30 cm steps, so they do not show it.\n\nMeasured on five sections of 1.5 m driven over their own ground again, at the control rate:\n\n| Speed | Step at 100 Hz | Painted twice but still light |\n|---|---|---|\n| 4 km/h | 1.1 cm | 53 to 56 % |\n| 11.5 km/h | 3.2 cm | 36 to 45 % |\n| 20 km/h | 5.6 cm | 23 to 26 % |\n\nAgOpenGPS draws each run of neighbouring sections as one strip at 152/255 opacity with blending on (`OpenGL.Designer.cs`), so there the whole overlap is evenly darker.\n\nThe dump is from official develop, headless, with a clean data folder, in the app's own simulator on a made-up field.",
+ "Steps to reproduce": "1. Simulator on, a new field, five sections of 1.5 m, start a job.\n2. Steer 25°, 11.5 km/h, sections on by hand.\n3. Drive two rounds of the same circle.",
+ "What you expected to happen": "All of the ground covered by the second round is darker, with no light dots or lines in it.",
+ "Screenshots or anything else": "Two rounds of the same circle, develop 3d15fd5 and the same drive with a fix:"
+}
