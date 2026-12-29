@@ -248,8 +248,8 @@ public static class BackendServices
         // arrival path (10 Hz) and the host control loop (100 Hz). Singleton —
         // single shared snapshot.
         services.AddSingleton<IPositionEstimator, PositionEstimator>();
-        // Host control loop (#313): runs at 100 Hz on its own thread, sends
-        // PGN 254 + PGN 239 every tick to match the firmware autosteer cadence.
+        // Host control loop (#313): runs at 100 Hz on its own thread, sends PGN 254 every tick to
+        // match the firmware autosteer cadence, and PGN 239 and 229 when they change (#802).
         services.AddSingleton<ISteerMachineLoopService>(_ => new SteerMachineLoopService(frequencyHz: 100.0));
         // The work of each control tick (WebBackend.WireCrossServices joins it to the loop).
         services.AddSingleton<ControlTick>();
@@ -340,7 +340,8 @@ public static class BackendServices
             sp.GetService<INtripProfileService>(),
             sp.GetService<AgOpenWeb.Services.InstallerLock.InstallerLockService>(),
             sp.GetService<IUiTimerFactory>(),
-            sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()));
+            sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>(),
+            settings: sp.GetService<ISettingsService>()));
 
         // Each vehicle profile's calibration history: every value a calibration measured, with the date (fork only).
         services.AddSingleton(sp => new AgOpenWeb.Services.Calibration.CalibrationHistoryService(

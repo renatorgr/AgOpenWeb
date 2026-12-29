@@ -33,19 +33,16 @@ public class ClosedPassFitTests
 
     private static List<Vec3> Reference() => CurveProcessing.DensifyLoop(Fence);
 
-    private const double TurnRadius = 6;
     // Half an 8 m pass, as the pipeline asks it.
     private const double Tolerance = 4;
 
     private static List<Vec3> Pass(double distAway) =>
-        CurveProcessing.CurvePass(Reference(), distAway, closed: true, minTurnRadius: TurnRadius).Points;
+        CurveProcessing.FillLongStretches(CurveProcessing.CurvePass(Reference(), distAway, closed: true).Points);
 
-    // As the pipeline's pass cache asks it: the pass as offset, before its bends were opened to
-    // the turn radius, lets off the corners that rounding brought nearer.
+    // As the pipeline's pass cache asks it.
     private static bool[]? Unfit(IReadOnlyList<Vec3> reference, IReadOnlyList<Vec3> pass, double distAway,
         double tolerance = Tolerance) =>
-        CurveProcessing.PassUnfit(reference, pass, distAway, tolerance,
-            CurveProcessing.CreateOffsetCurveWithInfo(reference, distAway, closed: true).Points);
+        CurveProcessing.PassUnfit(reference, pass, distAway, tolerance);
 
     private static double ToFence(Vec3 p)
     {
@@ -85,19 +82,39 @@ public class ClosedPassFitTests
         });
     }
 
+    [Test]
+    public void The_stretch_joined_across_the_neck_is_judged_all_along_it()
+    {
+        // As offset the chord across the neck has two points on it, the first 5.8 m past where the pass comes within half
+        // a pass of the notch's corner; with a point every metre, on the same line, it is found where it starts.
+        var offset = CurveProcessing.CurvePass(Reference(), 12, closed: true).Points;
+        var pass = Pass(12);
+        var unfit = Unfit(Reference(), pass, 12)!;
+        double first = pass.Where((p, i) => unfit[i] && p.Easting < -37.9).Min(p => p.Northing);
+        double Longest(List<Vec3> line) => line.Skip(1).Zip(line, (b, a) => Math.Sqrt(GeometryMath.DistanceSquared(a, b))).Max();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Longest(offset), Is.GreaterThan(20));
+            Assert.That(Longest(pass), Is.LessThanOrEqualTo(2));
+            Assert.That(first, Is.InRange(13.7, 14.8), "within 8 m of the corner from N 13.76 on");
+            Assert.That(offset.All(p => pass.Any(q => q.Easting == p.Easting && q.Northing == p.Northing)), "its own points are kept");
+        });
+    }
+
+    [Test]
+    public void A_line_with_no_long_stretch_is_the_same_list()
+    {
+        var line = Reference();
+        Assert.That(CurveProcessing.FillLongStretches(line), Is.SameAs(line));
+    }
+
     [TestCase(4)]
     [TestCase(-4)]
     public void A_pass_that_fits_through_the_neck_fits_everywhere(double distAway)
     {
-        // Inside, 4 m off the fence: the neck leaves it 9 m. Outside: nothing near. Judged to
-        // 0.5 m: the 6 m turn radius rounds the outside of each corner nearer the fence than 4 m,
-        // which is not a pass that does not fit, and counts only judged without the pass as offset.
-        Assert.Multiple(() =>
-        {
-            Assert.That(Unfit(Reference(), Pass(distAway), distAway, tolerance: 0.5), Is.Null);
-            Assert.That(CurveProcessing.PassUnfit(Reference(), Pass(distAway), distAway, 0.5), Is.Not.Null,
-                "the rounded corners alone");
-        });
+        // Inside, 4 m off the fence: the neck leaves it 9 m. Outside: nothing near. Judged to 0.5 m:
+        // a pass keeps the field's corners (#1264), so no corner comes nearer the fence than its offset.
+        Assert.That(Unfit(Reference(), Pass(distAway), distAway, tolerance: 0.5), Is.Null);
     }
 
     [Test]
@@ -121,7 +138,7 @@ public class ClosedPassFitTests
     public void Every_pass_of_a_plain_field_fits(double distAway)
     {
         var square = CurveProcessing.DensifyLoop(new List<Vec3> { new(-50, -50, 0), new(-50, 50, 0), new(50, 50, 0), new(50, -50, 0) });
-        var pass = CurveProcessing.CurvePass(square, distAway, closed: true, minTurnRadius: TurnRadius).Points;
+        var pass = CurveProcessing.CurvePass(square, distAway, closed: true).Points;
         Assert.That(Unfit(square, pass, distAway), Is.Null);
     }
 

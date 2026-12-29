@@ -39,6 +39,13 @@ public class FieldService : IFieldService
 
     public bool FlushWrites(TimeSpan timeout) => _writer.Flush(timeout);
 
+    public void WriteInBackground(GeoJsonFieldService.FieldWrite write, Action<Exception> failed) =>
+        _writer.Write(write.Key, () => { try { write.Write(); } catch (Exception ex) { failed(ex); } });
+
+    // A field is read, saved whole or deleted only after the writes queued for it: else it is read without
+    // them, or a queued write lands after the save or in a deleted folder (#1245). Nothing queued: no wait.
+    private void Settle() => _writer.Flush(TimeSpan.FromSeconds(10));
+
     public List<string> GetAvailableFields(string fieldsRootDirectory)
     {
         if (!Directory.Exists(fieldsRootDirectory))
@@ -67,6 +74,7 @@ public class FieldService : IFieldService
     /// </summary>
     public Field LoadField(string fieldDirectory)
     {
+        Settle();
         int obstaclesNowUTurn = 0;
         if (HasAgOpenGpsFieldFiles(fieldDirectory))
         {
@@ -188,6 +196,7 @@ public class FieldService : IFieldService
     /// </summary>
     public FieldBackground? PeekBackground(string fieldDirectory)
     {
+        Settle();
         try
         {
             if (BackPicTextFiles.Any(n => File.Exists(Path.Combine(fieldDirectory, n))))
@@ -212,6 +221,7 @@ public class FieldService : IFieldService
     // Empty when the field has none (or isn't a field).
     public List<Models.Track.Track> PeekTracks(string fieldDirectory)
     {
+        Settle();
         var tracks = File.Exists(Path.Combine(fieldDirectory, TrackFilesService.FileName))
             ? TrackFilesService.Load(fieldDirectory)
             : GeoJsonFieldService.Exists(fieldDirectory) ? GeoJsonFieldService.LoadTracks(fieldDirectory) : new();
@@ -219,25 +229,34 @@ public class FieldService : IFieldService
         return tracks;
     }
 
-    public List<Flag> PeekFlags(string fieldDirectory) =>
-        File.Exists(Path.Combine(fieldDirectory, FlagFilesService.FileName))
+    public List<Flag> PeekFlags(string fieldDirectory)
+    {
+        Settle();
+        return File.Exists(Path.Combine(fieldDirectory, FlagFilesService.FileName))
             ? FlagFilesService.Load(fieldDirectory)
             : GeoJsonFieldService.Exists(fieldDirectory) ? GeoJsonFieldService.LoadFlags(fieldDirectory) : new();
+    }
 
-    public HeadlandLine PeekHeadlandLine(string fieldDirectory) =>
-        File.Exists(Path.Combine(fieldDirectory, HeadlandLineSerializer.FileName))
+    public HeadlandLine PeekHeadlandLine(string fieldDirectory)
+    {
+        Settle();
+        return File.Exists(Path.Combine(fieldDirectory, HeadlandLineSerializer.FileName))
             ? HeadlandLineSerializer.Load(fieldDirectory)
             : GeoJsonFieldService.Exists(fieldDirectory) ? GeoJsonFieldService.LoadHeadlandLine(fieldDirectory) : new();
+    }
 
     /// <summary>
     /// Read a field without changing its folder: field.geojson, or the AgOpenGPS files when
     /// they haven't been imported yet. For callers that only look at a field (lists, origins,
     /// copying from it), so browsing fields never converts them.
     /// </summary>
-    public Field PeekField(string fieldDirectory) =>
-        HasAgOpenGpsFieldFiles(fieldDirectory)
+    public Field PeekField(string fieldDirectory)
+    {
+        Settle();
+        return HasAgOpenGpsFieldFiles(fieldDirectory)
             ? ReadAgOpenGpsField(fieldDirectory)
             : ReadGeoJsonField(fieldDirectory);
+    }
 
     private static bool HasAgOpenGpsFieldFiles(string fieldDirectory) =>
         File.Exists(Path.Combine(fieldDirectory, "Field.txt"));
@@ -282,6 +301,7 @@ public class FieldService : IFieldService
     /// </summary>
     public void SaveField(Field field)
     {
+        Settle();
         if (string.IsNullOrWhiteSpace(field.DirectoryPath))
         {
             throw new ArgumentException("Field.DirectoryPath must be set", nameof(field));
@@ -340,6 +360,7 @@ public class FieldService : IFieldService
     /// </summary>
     public void DeleteField(string fieldDirectory)
     {
+        Settle();
         if (Directory.Exists(fieldDirectory))
         {
             Directory.Delete(fieldDirectory, true);

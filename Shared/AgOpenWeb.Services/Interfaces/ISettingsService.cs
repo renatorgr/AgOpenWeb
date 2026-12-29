@@ -55,6 +55,16 @@ namespace AgOpenWeb.Services.Interfaces
         /// <returns>True if settings were saved successfully</returns>
         bool Save();
 
+        /// <summary>Wait until the saves made so far are on disk (#1245: <see cref="Save"/> writes off the
+        /// caller's thread). For the app stopping or going to the background. False when
+        /// <paramref name="timeout"/> ran out first.</summary>
+        bool FlushWrites(TimeSpan timeout) => true;
+
+        /// <summary>As <see cref="Save"/>, waited for until the file is on disk, and whether the disk took it: Save only
+        /// says that the write was handed on. For a caller that tells the operator when a value could not be saved
+        /// (fork only). It waits, so never for a setting changed from a screen while driving.</summary>
+        bool SaveNow(TimeSpan timeout) => Save() && FlushWrites(timeout);
+
         /// <summary>
         /// Reset settings to defaults
         /// </summary>

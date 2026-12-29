@@ -54,6 +54,7 @@ public sealed class RestorePointService
     private readonly InstallerLockService? _lock;
     private readonly IUiTimerFactory? _timers;
     private readonly ILogger? _log;
+    private readonly ISettingsService? _settings;
     private readonly Func<DateTimeOffset> _now;
     private readonly List<RestorePointInfo> _points = new();
     private readonly Dictionary<string, string> _damaged = new(StringComparer.Ordinal);
@@ -64,7 +65,7 @@ public sealed class RestorePointService
 
     public RestorePointService(IUiDispatcher host, ConfigurationStore store, IConfigurationService config,
         INtripProfileService? ntrip = null, InstallerLockService? installerLock = null, IUiTimerFactory? timers = null,
-        ILoggerFactory? logs = null, string? dataRoot = null, Func<DateTimeOffset>? now = null)
+        ILoggerFactory? logs = null, string? dataRoot = null, Func<DateTimeOffset>? now = null, ISettingsService? settings = null)
     {
         _host = host;
         _store = store;
@@ -72,6 +73,7 @@ public sealed class RestorePointService
         _ntrip = ntrip;
         _lock = installerLock;
         _timers = timers;
+        _settings = settings;
         _log = logs?.CreateLogger("RestorePoints");
         DataRoot = dataRoot ?? AppDataRoot.Documents;
         _now = now ?? (() => DateTimeOffset.Now);
@@ -402,6 +404,10 @@ public sealed class RestorePointService
     /// <summary>The files a point holds as they are on the disk now, by path.</summary>
     private List<LiveFile> ReadLive()
     {
+        // The settings are written off the host loop (official #1266): a save still queued is written first, or the copy
+        // has the file before it, and a point put back is written over by the save that was waiting.
+        if (_settings?.FlushWrites(TimeSpan.FromSeconds(10)) == false)
+            throw new IOException("the settings are still being written");
         var files = new List<LiveFile>();
         void Add(string rel)
         {

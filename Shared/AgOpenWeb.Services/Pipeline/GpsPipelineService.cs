@@ -2734,11 +2734,11 @@ public sealed class GpsPipelineService : IGpsPipelineService
 
         // A guard that switched AutoSteer off pauses nothing and drops the turn, as the rules do
         // for theirs; and the way to the start of the pass or the S onto it, driven or offered,
-        // is AutoSteer's too. Fork only.
+        // is AutoSteer's too. Not a turn the planner only shows by hand (#702). Fork only.
         if (!autoSteerEngaged)
         {
             _autoSteerService.SetSteerPaused(SteerPause.None);
-            if (_uTurnStep.HasTurn)
+            if (_uTurnStep.HasTurnToStop)
             {
                 _uTurnStep.ClearAsAutoSteerGoesOff(_guidance.Working);
                 isYouTurnTriggered = false;
@@ -3130,8 +3130,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // ApplyGpsCycleResult would then keep pushing it back to the map.
         // Re-engaging autosteer rebuilds the turn from scratch via the auto
         // tick or a manual trigger.
+        // (A turn the planner's drive only shows by hand, not triggered, is the drive's to keep and to drop: #702.)
         if (!autoSteerEngaged
-            && _uTurnStep.HasTurn)
+            && _uTurnStep.HasTurnToStop)
         {
             _uTurnStep.ClearAsAutoSteerGoesOff(_guidance.Working);
             isYouTurnTriggered = false;
@@ -3706,7 +3707,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             pts = extendCurve ? CurveProcessing.ExtendCurveEnds(track.Points) : track.Points;
         else
         {
-            var made = _guidance.OffsetPasses.Get(track, distAway, config.Guidance.UTurnRadius);
+            var made = _guidance.OffsetPasses.Get(track, distAway);
             pts = extendCurve ? CurveProcessing.ExtendPass(made) : made.Points;
         }
         if (pts.Count < 2) return null;
@@ -3948,7 +3949,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
                 Models.Track.PassGeometry.ToolShift(config.Tool.Offset, sameWay));
             pass = Math.Abs(distAway) < 0.01
                 ? CurveProcessing.ReferencePass(track.Points, closed: true).Points
-                : _guidance.OffsetPasses.Get(track, distAway, config.Guidance.UTurnRadius).Points;
+                : _guidance.OffsetPasses.Get(track, distAway).Points;
         }
         else
         {
