@@ -674,6 +674,8 @@ public static class WireCodec
         w.Write((byte)Math.Clamp(d.ScreenBrightness, 0, 100));
         w.Write((byte)Math.Clamp(d.ScreenBrightnessLow, 0, 100));
         w.Write((byte)Math.Clamp(d.ScreenBrightnessHigh, 0, 100));
+        // Buttons locked while the tractor moves or steers (fork only, js/move-lock.js): u8, 1 on.
+        w.Write((byte)(d.LockWhileMoving ? 1 : 0));
         return ms.ToArray();
     }
 

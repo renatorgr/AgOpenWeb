@@ -580,6 +580,7 @@ public class ConfigurationService(
         store.Display.ScreenBrightness = settings.ScreenBrightness;
         store.Display.ScreenBrightnessLow = settings.ScreenBrightnessLow;
         store.Display.ScreenBrightnessHigh = settings.ScreenBrightnessHigh;
+        store.Display.LockWhileMoving = settings.LockWhileMoving; // fork only: buttons locked while moving
         store.ForkExtras.Off = ForkExtras.FromSaved(settings.ForkExtrasOff, settings.ForkExtrasOn); // fork only
         store.ForkExtras.HiddenButtons = BarButtons.FromKeys(settings.BarButtonsHidden);
         store.ForkExtras.QuickButtons = QuickButtons.FromKeys(settings.QuickButtons);
@@ -679,6 +680,7 @@ public class ConfigurationService(
         settings.ScreenBrightness = store.Display.ScreenBrightness;
         settings.ScreenBrightnessLow = store.Display.ScreenBrightnessLow;
         settings.ScreenBrightnessHigh = store.Display.ScreenBrightnessHigh;
+        settings.LockWhileMoving = store.Display.LockWhileMoving; // fork only
         settings.ForkExtrasOff = ForkExtras.ToSavedOff(store.ForkExtras.Off); // fork only
         settings.ForkExtrasOn = ForkExtras.ToSavedOn(store.ForkExtras.Off);
         settings.BarButtonsHidden = BarButtons.ToKeys(store.ForkExtras.HiddenButtons);

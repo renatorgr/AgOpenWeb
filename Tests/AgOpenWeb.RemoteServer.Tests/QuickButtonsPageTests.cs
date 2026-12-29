@@ -27,7 +27,7 @@ public class QuickButtonsPageTests
     public const int ConfigTail = 4;
 
     /// <summary>From its first byte to the frame's end: it and what follows it.</summary>
-    public const int ToEnd = ConfigTail + ScreenBrightnessFrameTests.ConfigTail;
+    public const int ToEnd = ConfigTail + ScreenBrightnessFrameTests.ToEnd;
 
     // ---- The Config frame ----
 
@@ -46,9 +46,9 @@ public class QuickButtonsPageTests
             Assert.That(BitConverter.ToUInt32(byDefinition, byDefinition.Length - ToEnd), Is.EqualTo(0u), "none by definition");
             Assert.That(BitConverter.ToUInt32(set, set.Length - ToEnd), Is.EqualTo(1u + 4u + 64u));
             Assert.That(set[..^ToEnd], Is.EqualTo(byDefinition[..^ToEnd]), "every byte before it as before");
-            Assert.That(set[^ScreenBrightnessFrameTests.ConfigTail..], Is.EqualTo(byDefinition[^ScreenBrightnessFrameTests.ConfigTail..]), "and after it");
+            Assert.That(set[^ScreenBrightnessFrameTests.ToEnd..], Is.EqualTo(byDefinition[^ScreenBrightnessFrameTests.ToEnd..]), "and after it");
             Assert.That(RunTransport(set), Is.EqualTo("69"));
-            Assert.That(RunTransport(set[..^ScreenBrightnessFrameTests.ConfigTail]), Is.EqualTo("69"), "a host from before what follows");
+            Assert.That(RunTransport(set[..^ScreenBrightnessFrameTests.ToEnd]), Is.EqualTo("69"), "a host from before what follows");
             Assert.That(RunTransport(set[..^ToEnd]), Is.EqualTo("0"), "a host from before it: none");
         });
     }

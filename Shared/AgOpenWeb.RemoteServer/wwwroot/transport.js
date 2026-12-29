@@ -769,6 +769,8 @@ window.RemoteTransport = {
             fieldCardOpacity: 100,
             // fork: the system sets the screen's brightness until the frame's tail says otherwise (below)
             screenBrightnessMode: 0, screenBrightness: 80, screenBrightnessLow: 20, screenBrightnessHigh: 100,
+            // fork: buttons locked while moving, on until the frame's tail says otherwise (below)
+            lockWhileMoving: true,
           };
           // AutoSteer config — full 9-tab surface (positional, matches WireCodec).
           const autosteer = {
@@ -830,6 +832,8 @@ window.RemoteTransport = {
             display.screenBrightnessMode = u8(); display.screenBrightness = u8(); display.screenBrightnessLow = u8();
             display.screenBrightnessHigh = u8();
           }
+          // Buttons locked while the tractor moves or steers (js/move-lock.js): on from a host from before it.
+          if (o + 1 <= dv.byteLength) display.lockWhileMoving = u8() !== 0;
           handlers.onConfig && handlers.onConfig({ vehicle, gps, roll, tool, uturn, tram, machine, display, autosteer, forkExtrasOff, barButtonsHidden, machinePictures, quickButtons });
           break;
         }

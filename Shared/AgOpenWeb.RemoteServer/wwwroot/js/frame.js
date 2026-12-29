@@ -247,4 +247,5 @@ setInterval(UpdateCheck.look, 60000);
 // The job's report open on the job in use is asked again every 3 s (fork only, js/job-report.js).
 setInterval(() => JobReportPage.tick(performance.now()), 1000);
 setInterval(() => SprayTank.render(), 500); // the metres to where the tank runs out, as the tractor drives (fork only)
+setInterval(MoveLock.refresh, 250); // buttons greyed while the tractor moves or steers (fork only, js/move-lock.js)
 skFrame();

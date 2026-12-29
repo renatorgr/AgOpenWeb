@@ -86,7 +86,7 @@ public class BoundaryRecorderPageTests
         return s[a..b];
     }
 
-    private static string Html() => File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+    private static string Html() => MoveLockPageTests.WithoutMarks(File.ReadAllText(Path.Combine(WwwRoot(), "index.html")));
 
     private static string WwwRoot()
     {

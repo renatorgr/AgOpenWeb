@@ -106,6 +106,7 @@ function vehicleTap(px, py) {
   const gps = config && config.gps;
   // With dual GPS the antennas give the heading: there is no direction to learn.
   if (gps && gps.isDualGps && !gps.autoDualFix && statusBar && !statusBar.dualHeadingMissing) return;
+  if (typeof MoveLock !== 'undefined' && MoveLock.refuses('steer')) return;   // fork: not with AutoSteer on, js/move-lock.js
   if (!iHoldControl) { showToast(tr('Take control to reset the direction')); return; }
   transport.send('heading.resetDirection');
   showToast(tr('Direction reset. Drive forward above 1.5 km/h.'));
@@ -330,6 +331,7 @@ addEventListener('keydown', e => {
   HotkeyGate.act(e.key, () => runHotkey(action), turnsSteeringOff);
 });
 function runHotkey(action) {
+  if (typeof MoveLock !== 'undefined' && MoveLock.refusesHotkey(action)) return;   // fork: as its button, js/move-lock.js
   if (HOTKEY_UI[action]) { HOTKEY_UI[action](); return; }
   if (HOTKEY_TIER1[action]) { transport.send(HOTKEY_TIER1[action]); return; }
   const sec = /^Section([1-8])$/.exec(action);

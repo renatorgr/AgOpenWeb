@@ -225,6 +225,28 @@ public class ConfigurationServiceMappingTests
     }
 
     [Test]
+    public void LockWhileMoving_OnByDefinition_LoadAndSave()
+    {
+        // Screen & Alerts › Lock Buttons While Moving (fork): on for a new install and for an AppSettings file written
+        // before it; this computer's own choice, loaded and saved with the other display settings.
+        var old = System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{\"ImageryVisible\":true}");
+        Assert.Multiple(() =>
+        {
+            Assert.That(new DisplayConfig().LockWhileMoving, Is.True);
+            Assert.That(new AppSettings().LockWhileMoving, Is.True);
+            Assert.That(old!.LockWhileMoving, Is.True);
+        });
+
+        _settings.LockWhileMoving = false;
+        _service.LoadAppSettings();
+        Assert.That(_service.Store.Display.LockWhileMoving, Is.False, "load");
+
+        _settings.LockWhileMoving = true;
+        _service.SaveAppSettings();
+        Assert.That(_settings.LockWhileMoving, Is.False, "save");
+    }
+
+    [Test]
     public void ForkExtras_LoadAndSave_NameOnlyTheExtrasSwitchedAwayFromTheirDefault()
     {
         // The Fork Extras page (fork): this computer's choice, in AppSettings by key: the extras on by default switched

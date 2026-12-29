@@ -120,7 +120,7 @@ public class PanelFitTests
         return decls;
     }
 
-    private static string Html() => File.ReadAllText(Path.Combine(WwwRoot(), "index.html"));
+    private static string Html() => MoveLockPageTests.WithoutMarks(File.ReadAllText(Path.Combine(WwwRoot(), "index.html")));
 
     private static string Css(string name) => File.ReadAllText(Path.Combine(WwwRoot(), "css", name));
 

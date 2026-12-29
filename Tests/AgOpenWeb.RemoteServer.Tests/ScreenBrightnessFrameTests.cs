@@ -25,6 +25,9 @@ public class ScreenBrightnessFrameTests
     /// <summary>The Config frame's tail bytes this adds, last of all.</summary>
     public const int ConfigTail = 1 + 1 + 1 + 1;
 
+    /// <summary>From its first byte to the frame's end: it and what follows it.</summary>
+    public const int ToEnd = ConfigTail + MoveLockPageTests.ConfigTail;
+
     /// <summary>The Status frame's tail bytes this adds, last of all.</summary>
     public const int StatusTail = 1 + 4 + 1;
 
@@ -48,18 +51,20 @@ public class ScreenBrightnessFrameTests
         Assert.Multiple(() =>
         {
             Assert.That(new[] { before, mode, level, low, p.ConfigFingerprint() }, Is.Unique, "each change sends the frame again");
-            Assert.That(byDefinition[^ConfigTail..], Is.EqualTo(new byte[] { 0, 80, 20, 100 }), "the system's, by definition");
-            Assert.That(set[^ConfigTail..], Is.EqualTo(new byte[] { 2, 60, 10, 90 }));
-            Assert.That(set[..^ConfigTail], Is.EqualTo(byDefinition[..^ConfigTail]), "every byte before them as before");
+            Assert.That(byDefinition[^ToEnd..^MoveLockPageTests.ConfigTail], Is.EqualTo(new byte[] { 0, 80, 20, 100 }), "the system's, by definition");
+            Assert.That(set[^ToEnd..^MoveLockPageTests.ConfigTail], Is.EqualTo(new byte[] { 2, 60, 10, 90 }));
+            Assert.That(set[..^ToEnd], Is.EqualTo(byDefinition[..^ToEnd]), "every byte before them as before");
+            Assert.That(set[^MoveLockPageTests.ConfigTail..], Is.EqualTo(byDefinition[^MoveLockPageTests.ConfigTail..]), "and after them");
             Assert.That(ReadConfig(set), Is.EqualTo("2 60 10 90"));
-            Assert.That(ReadConfig(set[..^ConfigTail]), Is.EqualTo("0 80 20 100"), "a host from before them: the system's");
+            Assert.That(ReadConfig(set[..^MoveLockPageTests.ConfigTail]), Is.EqualTo("2 60 10 90"), "a host from before what follows");
+            Assert.That(ReadConfig(set[..^ToEnd]), Is.EqualTo("0 80 20 100"), "a host from before them: the system's");
         });
 
         var codec = File.ReadAllText(Path.Combine(WwwRoot(), "..", "WireCodec.cs")).Replace("\r\n", "\n");
         var encode = codec[codec.IndexOf("public static byte[] EncodeConfig(", StringComparison.Ordinal)..];
         encode = encode[..encode.IndexOf("return ms.ToArray();", StringComparison.Ordinal)].TrimEnd();
-        Assert.That(encode, Does.EndWith("w.Write((byte)Math.Clamp(d.ScreenBrightnessHigh, 0, 100));"),
-            "last in the frame's tail (a setting added later goes after it)");
+        Assert.That(encode, Does.Contain("w.Write((byte)Math.Clamp(d.ScreenBrightnessHigh, 0, 100));"),
+            "in the frame's tail (a setting added later goes after it: the buttons locked while moving, MoveLockPageTests)");
     }
 
     // ---- The Status frame ----

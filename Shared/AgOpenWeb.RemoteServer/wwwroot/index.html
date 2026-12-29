@@ -126,8 +126,8 @@
         <div class="gc-row"><span class="gc-k">Trip distance:</span><span class="gc-v" id="fc-tripdist">—</span></div>
         <!-- Side by side with Fork Extras › fieldCardLook on, one under the other as official (css/fork-extras.css). -->
         <div class="fc-btns">
-          <button id="fc-reset">Reset trip</button>
-          <button id="fc-area" class="fc-bnd" data-fx="fieldTools">Unpainted in an area</button>
+          <button id="fc-reset" data-mv="stop">Reset trip</button>
+          <button id="fc-area" data-mv="stop" class="fc-bnd" data-fx="fieldTools">Unpainted in an area</button>
         </div>
       </div>
       <!-- An area selected on the map (fork): its ground inside the field, how much of it is still to
@@ -139,9 +139,9 @@
         <div class="gc-row"><span class="gc-k">In the field:</span><span class="gc-v" id="ap-inside">…</span></div>
         <div class="gc-row"><span class="gc-k">Unpainted:</span><span class="gc-v" id="ap-left">…</span></div>
         <div class="gc-row"><span class="gc-k">Time left:</span><span class="gc-v" id="ap-time">…</span></div>
-        <div class="ap-btns"><button id="ap-redraw">Draw again</button><button id="ap-strip">Draw a strip</button></div>
-        <div class="ap-btns"><button id="ap-paint">Mark painted</button><button id="ap-erase">Erase paint</button></div>
-        <div class="ap-btns"><button id="ap-undo">Undo</button><button id="ap-close">Close</button></div>
+        <div class="ap-btns"><button id="ap-redraw" data-mv="stop">Draw again</button><button id="ap-strip" data-mv="stop">Draw a strip</button></div>
+        <div class="ap-btns"><button id="ap-paint" data-mv="stop">Mark painted</button><button id="ap-erase" data-mv="stop">Erase paint</button></div>
+        <div class="ap-btns"><button id="ap-undo" data-mv="stop">Undo</button><button id="ap-close">Close</button></div>
       </div>
     </div>
     <!-- The battery of the device AgOpenWeb runs on (fork only, js/battery-sign.js): how full it is, a bolt while the
@@ -204,7 +204,7 @@
     </div>
     <div class="rf-row">
       <button class="rf-btn" data-cmd="track.smoothCancel" title="Put the curve back as it was"><img src="/icons/Cancel64.png" alt="Cancel"></button>
-      <button class="rf-btn" id="sm-save" data-cmd="track.smoothSave" title="Save the smoothed curve"><img src="/icons/FileSave.png" alt="Save"></button>
+      <button class="rf-btn" id="sm-save" data-mv="stop" data-cmd="track.smoothSave" title="Save the smoothed curve"><img src="/icons/FileSave.png" alt="Save"></button>
     </div>
   </div>
   <div id="refnudge" class="rf-panel" hidden>
@@ -221,7 +221,7 @@
     </div>
     <div class="rf-row">
       <button class="rf-btn" id="rf-undo" data-cmd="track.refNudgeUndo" title="Undo the unsaved move"><img src="/icons/Cancel64.png" alt="Undo"></button>
-      <button class="rf-btn" id="rf-save" data-cmd="track.refNudgeSave" title="Save the moved line"><img src="/icons/FileSave.png" alt="Save"></button>
+      <button class="rf-btn" id="rf-save" data-mv="stop" data-cmd="track.refNudgeSave" title="Save the moved line"><img src="/icons/FileSave.png" alt="Save"></button>
       <button class="rf-btn" id="rf-exit" title="Close the panel"><img src="/icons/OK64.png" alt="Exit"></button>
     </div>
   </div>
@@ -300,9 +300,9 @@
     <button id="ln-filemenu" class="ln-btn" title="File / Application Menu"><img class="ln-ic" src="/icons/fileMenu.png" alt="File Menu"></button>
     <button id="ln-screenalerts" class="ln-btn" data-bb="screenAlerts" title="Screen &amp; Alerts"><img class="ln-ic" src="/icons/NavigationSettings.png" alt="Screen & Alerts"></button>
     <button id="ln-tools" class="ln-btn" data-bb="tools" title="Tools"><img class="ln-ic" src="/icons/SpecialFunctions.png" alt="Tools"></button>
-    <button id="ln-vehicle" class="ln-btn" data-bb="vehicle" title="Vehicle &amp; Tool Configuration"><img class="ln-ic" src="/icons/Settings48.png" alt="Vehicle & Tool Configuration"></button>
+    <button id="ln-vehicle" data-mv="stop" class="ln-btn" data-bb="vehicle" title="Vehicle &amp; Tool Configuration"><img class="ln-ic" src="/icons/Settings48.png" alt="Vehicle & Tool Configuration"></button>
     <button id="ln-autosteer" class="ln-btn" data-bb="autoSteerConfig" data-il="autoSteer" title="AutoSteer Configuration"><img class="ln-ic" src="/icons/AutoSteerConf.png" alt="AutoSteer Configuration"></button>
-    <button id="ln-fieldops" class="ln-btn" data-bb="fieldOps" title="Field Operations"><img class="ln-ic" src="/icons/JobActive.png" alt="Field Operations"></button>
+    <button id="ln-fieldops" data-mv="stop" class="ln-btn" data-bb="fieldOps" title="Field Operations"><img class="ln-ic" src="/icons/JobActive.png" alt="Field Operations"></button>
     <button id="ln-fieldtools" class="ln-btn" data-bb="fieldTools" title="Field Tools"><img class="ln-ic" src="/icons/FieldTools.png" alt="Field Tools"></button>
     <button id="ln-vt" class="ln-btn" data-bb="vt" title="Virtual Terminal" style="display:none">
       <svg class="ln-ic" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" style="fill:none;stroke:currentColor">
@@ -353,6 +353,7 @@
       <input id="sa-extracount" class="cfg-num" type="number" step="1" min="1" max="50" title="Extra guide count">
       <button class="sa-act sa-newrow" data-cmd="display.cycleResolution">Quality: <span id="sa-quality">—</span></button>
       <button class="sa-tgl" id="sa-imagery"><img class="sa-ic" src="/icons/BoundaryByMap.png" alt="">Aerial Imagery</button>
+      <button class="sa-tgl" data-key="display.lockWhileMoving" data-mv="stop">Lock Buttons While Moving</button>
     </div>
     <!-- Guidance bar, as AgOpenGPS: light bar or steer bar, one or the other, and On/Off apart
          from the style. Kept with the vehicle's AutoSteer settings, saved at once (#479). -->
@@ -439,7 +440,7 @@
   </div>
   <!-- Vehicle & Tool picker hub: two columns (vehicle / tool) each with a profile list, preview, New/Delete/
        Rename/Reset + name field + Configure…, and a bottom Load Selected. -->
-  <div id="vehtoolhub" class="ln-panel ln-hub">
+  <div id="vehtoolhub" data-mv="stop" class="ln-panel ln-hub">
     <div class="ln-hdr"><span class="ln-hdr-title">Vehicle &amp; Tool</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div id="vth-summary" class="hub-banner">—</div>
     <div class="hub-cols">
@@ -478,7 +479,7 @@
   </div>
   <!-- Vehicle Configuration: Vehicle / Data-Sources(GPS) / Roll tabs. Reads the config frame; writes via
        config.set|<section>.<field>; Save Profile persists with profile.save. -->
-  <div id="vehiclecfg" class="ln-panel ln-wide">
+  <div id="vehiclecfg" data-mv="stop" class="ln-panel ln-wide">
     <div class="ln-hdr"><button class="ln-back" data-back="vehiclecfg">←</button><span class="ln-hdr-title">Vehicle Configuration</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div id="vc-name" class="ln-sub">—</div>
     <div class="cfg-tabs">
@@ -629,7 +630,7 @@
   </div>
   <!-- Tool Configuration: Tool/Implement (Type/Hitch/Timing/Offset/Pivot/Sections/Switches) + U-Turn +
        Machine + Tram. Generic data-key controls; diagrams + dynamic lists. -->
-  <div id="toolcfg" class="ln-panel ln-wide">
+  <div id="toolcfg" data-mv="stop" class="ln-panel ln-wide">
     <div class="ln-hdr"><button class="ln-back" data-back="toolcfg">←</button><span class="ln-hdr-title">Tool Configuration</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div id="tc-name" class="ln-sub">—</div>
     <div class="cfg-tabs">
@@ -1026,7 +1027,7 @@
         <!-- Test Mode (expanded only) -->
         <div class="as-testmode">
           <div class="as-tmtitle">Test Mode</div>
-          <button id="as-fd-toggle" class="as-fd-btn rn-gated" data-cmd="autosteer.freedrive.toggle"><img id="as-fd-ic" src="/icons/SteerDriveOff.png" alt="">Free Drive</button>
+          <button id="as-fd-toggle" data-mv="stop" data-mv-onlyon class="as-fd-btn rn-gated" data-cmd="autosteer.freedrive.toggle"><img id="as-fd-ic" src="/icons/SteerDriveOff.png" alt="">Free Drive</button>
           <div class="as-fd-row">
             <button class="cfg-act rn-gated" data-cmd="autosteer.freedrive.left">◀ LEFT</button>
             <button class="cfg-act rn-gated" data-cmd="autosteer.freedrive.center">0</button>
@@ -1114,16 +1115,16 @@
         <div class="as-actions">
           <button id="as-smartwas" class="as-actbtn blue"><img src="/icons/Chart.png" alt="">Smart WAS</button>
           <button id="as-linetune" class="as-actbtn blue" data-fx="steerTests"><img src="/icons/LineTune.png" alt="">Tune on Line</button>
-          <button id="as-reset" class="as-actbtn red"><img src="/icons/Reset_Default.png" alt="">Defaults</button>
+          <button id="as-reset" data-mv="stop" class="as-actbtn red"><img src="/icons/Reset_Default.png" alt="">Defaults</button>
           <button id="as-sendsave" class="as-actbtn blue rn-gated" data-cmd="autosteer.sendSave"><img src="/icons/OK64.png" alt="">Send+Save</button>
           <button id="as-apply" class="as-actbtn green rn-gated" data-cmd="autosteer.sendSave"><img src="/icons/ToolAcceptChange.png" alt="">OK</button>
         </div>
         <div id="as-resetconfirm" class="as-confirm" hidden style="margin:10px 0 0">
           <span>Reset all to defaults?</span>
-          <button id="as-reset-yes" class="cfg-act rn-gated">Reset</button>
+          <button id="as-reset-yes" data-mv="stop" class="cfg-act rn-gated">Reset</button>
           <button id="as-reset-no" class="cfg-act">Cancel</button>
         </div>
-        <button id="as-wizard" data-il="steerWizard" class="ln-savebtn as-actsec" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px"><img src="/icons/ST_NerdAdv.png" alt="" style="width:30px;height:30px;object-fit:cover">Steer Wizard</button>
+        <button id="as-wizard" data-mv="stop" data-il="steerWizard" class="ln-savebtn as-actsec" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px"><img src="/icons/ST_NerdAdv.png" alt="" style="width:30px;height:30px;object-fit:cover">Steer Wizard</button>
       </div>
     </div>
 
@@ -1165,7 +1166,7 @@
       <input class="cfg-num nio-oct" id="nio-o3" type="number" min="0" max="255">
       <span class="nio-x">.x</span>
     </div>
-    <button id="nio-subnet" class="cfg-act cfg-actwide rn-gated">Send Subnet to Modules</button>
+    <button id="nio-subnet" data-mv="stop" class="cfg-act cfg-actwide rn-gated">Send Subnet to Modules</button>
     <div class="sa-hint">Changes ALL modules at once, then restarts them.</div>
     <div class="nio-warn" id="nio-subnet-mismatch" hidden></div>
     <div class="nio-warn" id="nio-second-links" style="white-space:pre-line" hidden></div>
@@ -1186,28 +1187,28 @@
     <div class="sa-hint" id="nio-ntrip-dest"></div>
     <div class="sa-hint" id="nio-ntrip-rx"></div>
     <div class="nio-btnrow">
-      <button id="nio-ntset" class="cfg-act">NTRIP Settings</button>
+      <button id="nio-ntset" data-mv="stop" class="cfg-act">NTRIP Settings</button>
       <button id="nio-svc-switch" class="cfg-act rn-gated" hidden></button>
     </div>
     <!-- A GPS on a trailed implement (fork only): an AiO board in its Implement role sends its positions to UDP 9990.
          Drawn beside the model and written to a file; it steers only by moving the line, with its own option below. -->
     <hr class="nio-rule">
-    <label class="nio-bcrow" title="Listen on UDP 9990 for an AiO board on a trailed implement, set to its Implement role. Its position is drawn beside the model and written to a file. It steers only with the option below that moves the line.">
+    <label class="nio-bcrow" data-mv="stop" title="Listen on UDP 9990 for an AiO board on a trailed implement, set to its Implement role. Its position is drawn beside the model and written to a file. It steers only with the option below that moves the line.">
       <input type="checkbox" class="nio-chk" id="nio-impl-on" data-key="conn.implementGpsEnabled">
       <span class="nio-mod" style="font-weight:700">Implement GPS</span>
       <span class="nio-dot" id="nio-impl-dot"></span>
-      <button type="button" class="ownfw" data-ownfw="implementGps" aria-expanded="false" aria-label="Which firmware it needs"></button>
+      <button type="button" class="ownfw" data-ownfw="implementGps" data-mv="free" aria-expanded="false" aria-label="Which firmware it needs"></button>
     </label>
     <div id="nio-impl" hidden>
       <div class="nio-ntstatus" id="nio-impl-status"></div>
       <div class="nio-warn" id="nio-impl-why" hidden></div>
       <div class="sa-hint" id="nio-impl-lines" style="white-space:pre-line;overflow-wrap:anywhere;margin:4px 0 8px"></div>
       <div class="nio-row2">
-        <div class="nio-fld"><label>Antenna height (m)</label><input class="cfg-num nio-tx" id="nio-impl-h" type="number" step="0.01" min="0" max="6"></div>
-        <div class="nio-fld"><label>Antenna right of centre (m)</label><input class="cfg-num nio-tx" id="nio-impl-r" type="number" step="0.01" min="-10" max="10"></div>
+        <div class="nio-fld"><label>Antenna height (m)</label><input class="cfg-num nio-tx" id="nio-impl-h" data-mv="stop" type="number" step="0.01" min="0" max="6"></div>
+        <div class="nio-fld"><label>Antenna right of centre (m)</label><input class="cfg-num nio-tx" id="nio-impl-r" data-mv="stop" type="number" step="0.01" min="-10" max="10"></div>
       </div>
       <div class="sa-hint">The position antenna: its height over the ground, and how far right of the implement's centre line it is (left: a minus). A dual's first antenna is on the right.</div>
-      <label class="nio-bcrow" title="When the roll shown is to the wrong side on a slope">
+      <label class="nio-bcrow" data-mv="stop" title="When the roll shown is to the wrong side on a slope">
         <input type="checkbox" class="nio-chk" id="nio-impl-inv" data-key="conn.implementGpsRollInvert">
         <span class="nio-mod">Invert roll</span>
       </label>
@@ -1218,19 +1219,19 @@
         <button id="nio-impl-turn" class="cfg-act">Zero by turning round…</button>
       </div>
       <div class="sa-hint" id="nio-impl-turnhint">No level ground: the card measures the roll one way and turned round on the same spot, and shows the turn as you make it.</div>
-      <label class="nio-bcrow" title="A sensor on the implement (in work or lifted), wired to the WORK input of the implement's own board, takes the place of the tractor module's work switch.">
+      <label class="nio-bcrow" data-mv="stop" title="A sensor on the implement (in work or lifted), wired to the WORK input of the implement's own board, takes the place of the tractor module's work switch.">
         <input type="checkbox" class="nio-chk" id="nio-impl-work" data-key="conn.implementGpsWorkSwitch">
         <span class="nio-mod">Its WORK input is the work switch</span>
       </label>
       <div class="sa-hint">The sections go on and off with the implement's own sensor, as Tool › Switches › Work switch is set. The tractor module's work switch is then not used. With the board silent it reads as not in work.</div>
       <div class="nio-warn" id="nio-impl-workwarn" hidden></div>
-      <label class="nio-bcrow" title="On a slope a trailed implement slides downhill. Its own GPS measures by how much, and the tractor's line is moved the other way, slowly and by at most 20 cm, so the implement works on the pass.">
+      <label class="nio-bcrow" data-mv="stop" title="On a slope a trailed implement slides downhill. Its own GPS measures by how much, and the tractor's line is moved the other way, slowly and by at most 20 cm, so the implement works on the pass.">
         <input type="checkbox" class="nio-chk" id="nio-impl-steer" data-key="conn.implementGpsSteer">
         <span class="nio-mod">Move the line so the implement stays on it</span>
       </label>
       <div class="sa-hint">The slip is averaged over the last 10 m driven, only in work (its WORK input), with both receivers RTK fixed, on a pass. In the first 15 m of a pass, while the implement swings in, the tractor's roll tells it instead, once enough is learned from the slips measured. The line moves at most 2 cm a metre and goes back to its pass at each U-turn. Check the antenna's measures and Zero roll first.</div>
       <div class="sa-hint" id="nio-impl-shift"></div>
-      <label class="nio-bcrow" title="On a slope a trailed implement slides downhill of the model. The sections are switched and the area painted where its own GPS puts it.">
+      <label class="nio-bcrow" data-mv="stop" title="On a slope a trailed implement slides downhill of the model. The sections are switched and the area painted where its own GPS puts it.">
         <input type="checkbox" class="nio-chk" id="nio-impl-sections" data-key="conn.implementGpsSections">
         <span class="nio-mod">Sections and painting where it really is</span>
       </label>
@@ -1272,7 +1273,7 @@
   <!-- NTRIP Settings — chain sub-panel of Network IO, opened from its NTRIP line: the connection in
        detail (headline and advice, the checks, the RTCM messages), the mode, the options and the
        profiles. Back reopens Network IO. -->
-  <div id="ntripsettings" class="ln-panel nio-ntset">
+  <div id="ntripsettings" data-mv="stop" class="ln-panel nio-ntset">
     <div class="ln-hdr"><button class="ln-x" id="nts-back" title="Back">←</button><span class="ln-hdr-title">NTRIP Settings</span><button class="ln-x" id="nts-x" title="Close">✕</button></div>
     <div class="nio-ntriprow">
       <span class="nio-dot" id="nts-dot"></span>
@@ -1359,7 +1360,7 @@
   </div>
   <!-- NTRIP Profiles — chain sub-panel of Network IO: opening REPLACES the parent (single
        panel visible); Back reopens the parent fly-out, Close → map (Back · Title · Close). -->
-  <div id="ntripprofiles" class="ln-panel nio-ntmodal">
+  <div id="ntripprofiles" data-mv="stop" class="ln-panel nio-ntmodal">
     <div class="ln-hdr"><button class="ln-x" id="nt-back" title="Back">←</button><span class="ln-hdr-title">NTRIP Profiles</span><button class="ln-x" id="nt-x" title="Close">✕</button></div>
     <div class="nio-nttoolbar">
       <button id="nt-add" class="nio-tbtn" title="Add New Profile">+</button>
@@ -1374,7 +1375,7 @@
   </div>
   <!-- Edit NTRIP Profile — chain sub-panel of the profiles list (replaces it; Back
        reopens the list, Close → map). Client-side buffer; Save sends every field. -->
-  <div id="ntripeditor" class="ln-panel nio-ntedit">
+  <div id="ntripeditor" data-mv="stop" class="ln-panel nio-ntedit">
     <div class="ln-hdr"><button class="ln-x" id="nte-back" title="Back">←</button><span class="ln-hdr-title" id="nte-title">Edit NTRIP Profile</span><button class="ln-x" id="nte-x" title="Close">✕</button></div>
       <div class="nio-fld"><label>Name</label><input class="cfg-num nio-tx" id="nte-name" placeholder="e.g., Local Base Station"></div>
       <div class="nio-fld"><label>Host</label><input class="cfg-num nio-tx" id="nte-host" placeholder="e.g., rtk2go.com"></div>
@@ -1420,7 +1421,7 @@
       </div>
   </div>
   <!-- Field Operations — fly-out launcher (field/job lifecycle). -->
-  <div id="fieldops" class="ln-panel fo-panel">
+  <div id="fieldops" data-mv="stop" class="ln-panel fo-panel">
     <div class="ln-hdr"><span class="ln-hdr-title">Field Operations</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="fo-grid">
       <button class="fo-btn" id="fo-fields"><img class="fo-ic" src="/icons/FileOpen.png">Fields and Jobs</button>
@@ -1438,7 +1439,7 @@
     <div class="fo-pill" id="fo-current" style="display:none"></div>
   </div>
   <!-- Fields and Jobs — chain sub-panel (replaces Field Operations): Fields table | Jobs+new-job form | Creation. -->
-  <div id="fieldsandjobs" class="ln-panel fj-panel">
+  <div id="fieldsandjobs" data-mv="stop" class="ln-panel fj-panel">
     <div class="ln-hdr"><button class="ln-x" id="fj-back" title="Back">←</button><span class="ln-hdr-title">Fields and Jobs</span><button class="ln-x ln-closex" id="fj-x" title="Close">✕</button></div>
     <div class="fj-cols">
       <div class="fj-col">
@@ -1484,7 +1485,7 @@
     </div>
   </div>
   <!-- New Field — chain sub-panel (replaces Fields and Jobs). -->
-  <div id="newfield" class="ln-panel nf-panel">
+  <div id="newfield" data-mv="stop" class="ln-panel nf-panel">
     <div class="ln-hdr"><button class="ln-x" id="nf-back" title="Back">←</button><span class="ln-hdr-title">New Field</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">Field name</div>
     <input class="cfg-num fj-tx" id="nf-name" placeholder="e.g., North 40">
@@ -1494,7 +1495,7 @@
     <button class="cfg-act cfg-actwide fj-primary" id="nf-create" style="margin-top:14px">Create Field</button>
   </div>
   <!-- From Existing — clone a field. -->
-  <div id="fromexisting" class="ln-panel nf-panel">
+  <div id="fromexisting" data-mv="stop" class="ln-panel nf-panel">
     <div class="ln-hdr"><button class="ln-x" id="fe-back" title="Back">←</button><span class="ln-hdr-title">From Existing</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">Source field</div>
     <select class="cfg-sel fj-tx" id="fe-source"></select>
@@ -1510,7 +1511,7 @@
     <button class="cfg-act cfg-actwide fj-primary" id="fe-create" style="margin-top:14px">Create Field</button>
   </div>
   <!-- From ISO-XML — import a TASKDATA.xml folder from Documents/AgOpenWeb/Import. -->
-  <div id="isoimport" class="ln-panel nf-panel">
+  <div id="isoimport" data-mv="stop" class="ln-panel nf-panel">
     <div class="ln-hdr"><button class="ln-x" id="iso-back" title="Back">←</button><span class="ln-hdr-title">From ISO-XML</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">ISO-XML source (Documents/AgOpenWeb/Import)</div>
     <select class="cfg-sel fj-tx" id="iso-file"></select>
@@ -1519,7 +1520,7 @@
     <button class="cfg-act cfg-actwide fj-primary" id="iso-create" style="margin-top:14px">Create Field</button>
   </div>
   <!-- From KML — import a .kml/.kmz from Documents/AgOpenWeb/Import. -->
-  <div id="kmlimport" class="ln-panel nf-panel">
+  <div id="kmlimport" data-mv="stop" class="ln-panel nf-panel">
     <div class="ln-hdr"><button class="ln-x" id="kml-back" title="Back">←</button><span class="ln-hdr-title">From KML</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">KML file (Documents/AgOpenWeb/Import)</div>
     <select class="cfg-sel fj-tx" id="kml-file"></select>
@@ -1528,13 +1529,13 @@
     <button class="cfg-act cfg-actwide fj-primary" id="kml-create" style="margin-top:14px">Create Field</button>
   </div>
   <!-- Resume Job — cross-field recent-job picker. -->
-  <div id="resumejob" class="ln-panel fo-panel">
+  <div id="resumejob" data-mv="stop" class="ln-panel fo-panel">
     <div class="ln-hdr"><button class="ln-x" id="rj-back" title="Back">←</button><span class="ln-hdr-title">Resume Job</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">Recent jobs (all fields)</div>
     <div id="rj-list" class="fj-list" style="max-height:360px"></div>
   </div>
   <!-- AgShare API/Settings — chain sub-panel. -->
-  <div id="agsettings" class="ln-panel nf-panel">
+  <div id="agsettings" data-mv="stop" class="ln-panel nf-panel">
     <div class="ln-hdr"><button class="ln-x" id="ag-back" title="Back">←</button><span class="ln-hdr-title">AgShare API</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">Server URL</div>
     <input class="cfg-num fj-tx" id="ag-server" placeholder="https://agshare.agopengps.com">
@@ -1548,7 +1549,7 @@
     <div class="sa-hint" style="margin-top:8px">Get your API key from agshare.agopengps.com.</div>
   </div>
   <!-- AgShare Upload — chain sub-panel. -->
-  <div id="agupload" class="ln-panel fo-panel">
+  <div id="agupload" data-mv="stop" class="ln-panel fo-panel">
     <div class="ln-hdr"><button class="ln-x" id="agu-back" title="Back">←</button><span class="ln-hdr-title">AgShare Upload</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="agu-tools">
       <button class="cfg-act fj-mini" id="agu-selall">Select All</button>
@@ -1560,7 +1561,7 @@
     <button class="cfg-act cfg-actwide fj-primary" id="agu-upload" style="margin-top:10px">Upload Selected</button>
   </div>
   <!-- AgShare Download — chain sub-panel. -->
-  <div id="agdownload" class="ln-panel fo-panel">
+  <div id="agdownload" data-mv="stop" class="ln-panel fo-panel">
     <div class="ln-hdr"><button class="ln-x" id="agd-back" title="Back">←</button><span class="ln-hdr-title">AgShare Download</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="agu-tools">
       <button class="cfg-act fj-mini" id="agd-refresh">Refresh</button>
@@ -1578,23 +1579,23 @@
     <div class="ln-hdr"><span class="ln-hdr-title">File / Application Menu</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">General</div>
     <div class="fo-grid">
-      <button class="fo-btn" id="fm-language">Language</button>
-      <button class="fo-btn" id="fm-reset" data-il="resets">Reset All Settings</button>
+      <button class="fo-btn" id="fm-language" data-mv="stop">Language</button>
+      <button class="fo-btn" id="fm-reset" data-mv="stop" data-il="resets">Reset All Settings</button>
     </div>
     <div class="cfg-label" style="margin-top:10px">App Configuration</div>
     <div class="fo-grid">
-      <button class="fo-btn" id="fm-appsettings">App Settings</button>
+      <button class="fo-btn" id="fm-appsettings" data-mv="stop">App Settings</button>
       <button class="fo-btn" id="fm-viewsettings">View All Settings</button>
       <button class="fo-btn" id="fm-logviewer">Log Viewer</button>
-      <button class="fo-btn" id="fm-hotkeys">Hotkeys</button>
-      <button class="fo-btn" id="fm-forkextras" data-il="forkPages">Fork Extras</button>
-      <button class="fo-btn" id="fm-barbuttons" data-il="forkPages">Bar Buttons</button>
-      <button class="fo-btn" id="fm-installerlock">Installer Lock</button>
-      <button class="fo-btn" id="fm-restore">Restore Settings</button>
+      <button class="fo-btn" id="fm-hotkeys" data-mv="stop">Hotkeys</button>
+      <button class="fo-btn" id="fm-forkextras" data-mv="stop" data-il="forkPages">Fork Extras</button>
+      <button class="fo-btn" id="fm-barbuttons" data-mv="stop" data-il="forkPages">Bar Buttons</button>
+      <button class="fo-btn" id="fm-installerlock" data-mv="stop">Installer Lock</button>
+      <button class="fo-btn" id="fm-restore" data-mv="stop">Restore Settings</button>
     </div>
     <div class="cfg-label" style="margin-top:10px">Simulator</div>
     <div class="fo-grid">
-      <button class="fo-btn" id="fm-simulator">Simulator</button>
+      <button class="fo-btn" id="fm-simulator" data-mv="stop">Simulator</button>
       <button class="fo-btn" id="fm-handtests">Hand Tests</button>
     </div>
     <div class="cfg-label" style="margin-top:10px">Help &amp; Info</div>
@@ -1611,7 +1612,7 @@
     <div class="ln-hdr"><span class="ln-hdr-title">Tools</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">Utilities</div>
     <div class="fo-grid">
-      <button class="fo-btn" id="tl-wizard" data-il="steerWizard">Steer Wizard</button>
+      <button class="fo-btn" id="tl-wizard" data-mv="stop" data-il="steerWizard">Steer Wizard</button>
       <button class="fo-btn" id="tl-logviewer">Log Viewer</button>
       <button class="fo-btn" id="tl-rollcorr" data-il="roll">Roll Correction</button>
     </div>
@@ -1727,17 +1728,17 @@
   <div id="fieldtools" class="ln-panel fm-panel">
     <div class="ln-hdr"><span class="ln-hdr-title">Field Tools</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="fo-grid">
-      <button class="fo-btn" id="ft-fieldbuilder" title="On-map track / headland / tram editor">Field Builder</button>
+      <button class="fo-btn" id="ft-fieldbuilder" data-mv="stop" title="On-map track / headland / tram editor">Field Builder</button>
       <button class="fo-btn" id="ft-boundary">Boundary</button>
-      <button class="fo-btn" id="ft-deleteapplied">Delete Applied Area</button>
-      <button class="fo-btn" id="ft-importtracks">Import Tracks</button>
+      <button class="fo-btn" id="ft-deleteapplied" data-mv="stop">Delete Applied Area</button>
+      <button class="fo-btn" id="ft-importtracks" data-mv="stop">Import Tracks</button>
       <button class="fo-btn" id="ft-recpath">Recorded Path</button>
       <button class="fo-btn" id="ft-offsetfix">Offset Fix</button>
     </div>
   </div>
   <!-- Field Builder — Tracks / Headland / Tram editor.
        Reuses the main map + s2w for drawing/editing; this panel is the control surface. -->
-  <div id="fieldbuilder" class="ln-panel fb-panel">
+  <div id="fieldbuilder" data-mv="stop" class="ln-panel fb-panel">
     <div class="ln-hdr"><button class="ln-x fb-back" title="Back">←</button><span class="ln-hdr-title">Field Builder</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="fb-tabs">
       <button class="fb-tab active" data-fbtab="tracks">Tracks</button>
@@ -1773,7 +1774,7 @@
     </div>
     <!-- Add Headland sub-view (replaces the tab content) -->
     <div id="fb-addhl" class="fb-pane" hidden>
-      <div class="fb-subhdr"><button id="fb-hl-addback" class="fb-act">← Back</button><span>Add Headland</span></div>
+      <div class="fb-subhdr"><button id="fb-hl-addback" data-mv="free" class="fb-act">← Back</button><span>Add Headland</span></div>
       <div class="fb-offrow">
         <label>Inset</label>
         <select id="fb-hl-tw" class="cfg-isel">
@@ -1813,7 +1814,7 @@
     </div>
     <!-- Tram system editor (replaces the tab content) -->
     <div id="fb-tramedit" class="fb-pane" hidden>
-      <div class="fb-subhdr"><button id="fb-tram-back" class="fb-act">← Back</button><span id="fb-tram-title">Edit System</span></div>
+      <div class="fb-subhdr"><button id="fb-tram-back" data-mv="free" class="fb-act">← Back</button><span id="fb-tram-title">Edit System</span></div>
       <div class="fb-offrow"><label>Enabled</label><button id="fb-tram-en" class="cfg-tgl">On</button></div>
       <div class="fb-offrow"><label>Reference</label><select id="fb-tram-ref" class="cfg-isel"></select></div>
       <div class="fb-offrow"><label>Tram width</label><input id="fb-tram-w" class="cfg-num" data-unit="m" type="number" step="0.5" min="0.5"><span class="u" data-unit="m"></span></div>
@@ -1830,11 +1831,11 @@
         <button class="fb-addbtn" data-tdir="2"><img src="/icons/SnapRight.png" alt=""><span>Right</span></button>
       </div>
       <div class="fb-offrow"><label id="fb-tram-passes-lbl">Passes (0 = all)</label><input id="fb-tram-passes" class="cfg-num" type="number" step="1" min="0"></div>
-      <button id="fb-tram-done" class="fb-act" style="margin-top:6px">Done</button>
+      <button id="fb-tram-done" data-mv="free" class="fb-act" style="margin-top:6px">Done</button>
     </div>
     <!-- Add Track sub-view (replaces the tab content) -->
     <div id="fb-addtrack" class="fb-pane" hidden>
-      <div class="fb-subhdr"><button id="fb-add-back" class="fb-act">← Back</button><span>Add Track</span></div>
+      <div class="fb-subhdr"><button id="fb-add-back" data-mv="free" class="fb-act">← Back</button><span>Add Track</span></div>
       <!-- Fork only: driving and drawing apart, each with its own pictures, as in the Quick AB dialog. Only drawing was
            here, with the pictures of the driven lines, and a line meant to be driven was tapped on the map (28 Dec 2026). -->
       <div class="fb-sublbl">By Driving</div>
@@ -1880,7 +1881,7 @@
     </div>
   </div>
   <!-- Import Tracks: pick another field on disk to copy its tracks into the open field. -->
-  <div id="importtracks" class="ln-panel fo-panel">
+  <div id="importtracks" data-mv="stop" class="ln-panel fo-panel">
     <div class="ln-hdr"><button class="ln-x" id="it-back" title="Back">←</button><span class="ln-hdr-title">Import Tracks From Field</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">Select a field to import its tracks into the current field</div>
     <div id="it-list" class="fj-list" style="max-height:360px"></div>
@@ -1923,30 +1924,30 @@
   <div id="boundarymenu" class="ln-panel bm-panel">
     <div class="ln-hdr"><button class="ln-x" id="bm-back" title="Back">←</button><span class="ln-hdr-title">Start or Delete Boundary</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="bm-toolbar">
-      <button id="bm-delete" class="bm-tbtn" title="Delete selected boundary"><img src="/icons/Trash.png" alt=""><span class="bm-tlbl">Delete</span></button>
-      <button id="bm-importkml" class="bm-tbtn" title="Import boundary from a KML/KMZ file"><img src="/icons/BoundaryLoadFromGE.png" alt=""><span class="bm-tlbl">Import KML</span></button>
-      <button id="bm-drawmap" class="bm-tbtn" title="Draw boundary on satellite imagery"><img src="/icons/BoundaryByMap.png" alt=""><span class="bm-tlbl">Draw on Map</span></button>
-      <button id="bm-imagery" class="bm-tbtn" title="Get aerial imagery for the field boundary"><img src="/icons/GoogleEarth.png" alt=""><span class="bm-tlbl">Aerial Imagery</span></button>
-      <button id="bm-buildtracks" class="bm-tbtn" title="Build boundary from driven tracks"><img src="/icons/BoundaryFromTracks.png" alt=""><span class="bm-tlbl">From tracks</span></button>
+      <button id="bm-delete" data-mv="stop" class="bm-tbtn" title="Delete selected boundary"><img src="/icons/Trash.png" alt=""><span class="bm-tlbl">Delete</span></button>
+      <button id="bm-importkml" data-mv="stop" class="bm-tbtn" title="Import boundary from a KML/KMZ file"><img src="/icons/BoundaryLoadFromGE.png" alt=""><span class="bm-tlbl">Import KML</span></button>
+      <button id="bm-drawmap" data-mv="stop" class="bm-tbtn" title="Draw boundary on satellite imagery"><img src="/icons/BoundaryByMap.png" alt=""><span class="bm-tlbl">Draw on Map</span></button>
+      <button id="bm-imagery" data-mv="stop" class="bm-tbtn" title="Get aerial imagery for the field boundary"><img src="/icons/GoogleEarth.png" alt=""><span class="bm-tlbl">Aerial Imagery</span></button>
+      <button id="bm-buildtracks" data-mv="stop" class="bm-tbtn" title="Build boundary from driven tracks"><img src="/icons/BoundaryFromTracks.png" alt=""><span class="bm-tlbl">From tracks</span></button>
       <button id="bm-drivearound" class="bm-tbtn" title="Drive around field to record boundary"><img src="/icons/ST_SteerTab.png" alt=""><span class="bm-tlbl">Drive round field</span></button>
       <button id="bm-driveinner" class="bm-tbtn" title="Drive around obstacle (inner boundary)"><img src="/icons/Boundary.png" alt=""><span class="bm-plus">+</span><span class="bm-tlbl">Drive round obstacle</span></button>
-      <button id="bm-drawinner" class="bm-tbtn" title="Draw obstacle on satellite imagery (inner boundary)"><img src="/icons/BoundaryByMap.png" alt=""><span class="bm-plus">+</span><span class="bm-tlbl">Draw obstacle</span></button>
+      <button id="bm-drawinner" data-mv="stop" class="bm-tbtn" title="Draw obstacle on satellite imagery (inner boundary)"><img src="/icons/BoundaryByMap.png" alt=""><span class="bm-plus">+</span><span class="bm-tlbl">Draw obstacle</span></button>
       <button id="bm-accept" class="bm-tbtn" title="Accept and close"><img src="/icons/OK64.png" alt=""><span class="bm-tlbl">OK</span></button>
     </div>
     <!-- What the tractor does at each obstacle: one choice per row; a choice's column title
          gives it to every obstacle. Coloured as the obstacles on the map. The box in front of
          each obstacle ticks it for deleting several at once (the outer boundary has none);
          the one in the title ticks them all, or none. -->
-    <div class="bm-lhdr"><button id="bm-tickall" class="bm-tick" title="Tick every obstacle, or none"><span class="bm-box"></span></button><span>Boundary</span><span>Size</span>
+    <div class="bm-lhdr" data-mv="stop"><button id="bm-tickall" class="bm-tick" title="Tick every obstacle, or none"><span class="bm-box"></span></button><span>Boundary</span><span>Size</span>
       <button class="bm-colhdr" data-all="turn" title="Give every obstacle a U-turn"><span class="bm-dot k1"></span>U-turn</button>
       <button class="bm-colhdr" data-all="goRound" data-fx="obstacles" title="Go around every obstacle"><span class="bm-dot k2"></span>Go around</button>
       <button class="bm-colhdr" data-all="driveThrough" title="Drive through every obstacle"><span class="bm-dot k3"></span>Drive through</button>
       <span>Hard</span></div>
-    <div id="bm-list" class="bm-list"></div>
+    <div id="bm-list" data-mv="stop" class="bm-list"></div>
     <!-- Round obstacles (trees): the diameter is the selected circle's, else the one new circles
          get; new circles are placed by a tap on each tree's centre on the map. "Size all" gives
          every circle up to a tree's size the diameter in the box. -->
-    <div class="bm-circ" data-fx="obstacles">
+    <div class="bm-circ" data-fx="obstacles" data-mv="stop">
       <span id="bm-circ-lbl" class="bm-circlbl">New circles</span>
       <input id="bm-circ-d" class="bm-circin" data-unit="m" type="number" step="0.1" min="0.5" max="100" inputmode="decimal" title="Diameter"><span class="u" data-unit="m"></span>
       <button id="bm-circ-size" class="bm-cbtn" title="Give every circle up to a tree's size the diameter in the box">Size all</button>
@@ -1960,7 +1961,7 @@
     <div id="bm-hint" class="bm-hint">Tap a column title to give every obstacle that choice, or an obstacle on the map to find its row.</div>
     <!-- Shown instead of the hint while obstacles are ticked: the ticked ones are outlined red
          on the map and deleted together, after one confirmation (the trash button too). -->
-    <div id="bm-tickbar" class="bm-tickbar" style="display:none" data-fx="obstacles">
+    <div id="bm-tickbar" data-mv="stop" class="bm-tickbar" style="display:none" data-fx="obstacles">
       <span id="bm-tickcount" class="bm-tickcount"></span>
       <button id="bm-untick" class="bm-cbtn" title="Untick every obstacle">Untick all</button>
       <button id="bm-delticked" class="bm-cbtn bm-danger" title="Delete the ticked obstacles">Delete ticked</button>
@@ -1992,13 +1993,13 @@
   </div>
   <!-- Import KML boundary picker — lists KML/KMZ under Documents/AgOpenWeb/Import;
        tapping one imports it as the field boundary (first polygon = outer, rest = inner). -->
-  <div id="kmlboundary" class="ln-panel fm-panel">
+  <div id="kmlboundary" data-mv="stop" class="ln-panel fm-panel">
     <div class="ln-hdr"><button class="ln-x" id="kb-back" title="Back">←</button><span class="ln-hdr-title">Import KML Boundary</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="fb-sublbl">KML/KMZ files in Documents/AgOpenWeb/Import</div>
     <div id="kb-list" class="trk-list"></div>
   </div>
   <!-- App Settings — units + device toggles + app directories. -->
-  <div id="appsettings" class="ln-panel sa-panel">
+  <div id="appsettings" data-mv="stop" class="ln-panel sa-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">App Settings</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">Units</div>
     <div class="ln-seg"><button id="as-metric" class="ln-segbtn" data-units="metric">Metric</button><button id="as-imperial" class="ln-segbtn" data-units="imperial">Imperial</button></div>
@@ -2033,7 +2034,7 @@
   </div>
   <!-- Fork Extras (fork only, js/fork-extras.js): the fork's extras switched on or off on this computer, each with
        what it does on and the official app's way when off; then what has no switch. -->
-  <div id="forkextras" class="ln-panel sa-panel">
+  <div id="forkextras" data-mv="stop" class="ln-panel sa-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Fork Extras</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="sa-hint">Each extra switched off works the official way at that point. Kept on this computer.</div>
     <div id="fx-list"></div>
@@ -2069,7 +2070,7 @@
   </div>
   <!-- Bar Buttons (fork only, js/bar-buttons.js): the buttons of the map's bars the operator never uses, hidden on
        this computer. AutoSteer, the section buttons, the U-turn button and this menu always show. -->
-  <div id="barbuttons" class="ln-panel sa-panel">
+  <div id="barbuttons" data-mv="stop" class="ln-panel sa-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Bar Buttons</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div id="bb-off" class="sa-hint bb-off">Fork Extras › Buttons hidden on the Bar Buttons page is off: every button shows, and no quick button.</div>
     <div class="cfg-label bb-bar" id="bb-quick-head">Quick buttons on the bottom bar</div>
@@ -2082,7 +2083,7 @@
   </div>
   <!-- Installer Lock (fork only, js/installer-lock.js): the installer's PIN and the parts it locks. Locked, their
        buttons are hidden on every screen and the app refuses their commands; the PIN opens them for 30 minutes. -->
-  <div id="installerlock" class="ln-panel sa-panel">
+  <div id="installerlock" data-mv="stop" class="ln-panel sa-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Installer Lock</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="sa-hint">The installer sets a PIN: the parts locked below are then hidden on every screen and refused by the app until the PIN is given. It keeps a good setup from being changed by mistake; it is not a lock against someone who means harm.</div>
     <div id="il-state" class="il-state"></div>
@@ -2130,9 +2131,9 @@
     <div class="ln-hdr"><span class="ln-hdr-title">Sprayer Tank</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="jr-name" id="tkp-left"></div>
     <div class="sa-hint" id="tkp-how"></div>
-    <div class="fo-grid"><button class="fo-btn" id="tkp-full">Tank Full</button></div>
+    <div class="fo-grid"><button class="fo-btn" id="tkp-full" data-mv="stop">Tank Full</button></div>
     <div class="cfg-label" style="margin-top:10px">Not filled to the top</div>
-    <div class="tkp-row"><input id="tkp-now" class="of-input" type="text" inputmode="decimal" autocomplete="off" placeholder="litres in the tank now" aria-label="Litres in the tank now"><button class="fo-btn" id="tkp-set">Set</button></div>
+    <div class="tkp-row"><input id="tkp-now" class="of-input" type="text" inputmode="decimal" autocomplete="off" placeholder="litres in the tank now" aria-label="Litres in the tank now"><button class="fo-btn" id="tkp-set" data-mv="stop">Set</button></div>
     <div id="tkp-stop"><div class="sa-hint">The blue ring on the map is where you stopped spraying before you filled it. It goes when you spray on from there.</div>
       <div class="fo-grid"><button class="fo-btn" id="tkp-unmark">Take the Ring Off</button></div></div>
     <div class="cfg-label" style="margin-top:10px">Settings (saved with the tool)</div>
@@ -2142,7 +2143,7 @@
       <div class="of-fld"><label for="tkp-planned">Planned (L/ha)</label><input id="tkp-planned" class="of-input" type="text" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div class="sa-hint">Size 0: no tank is followed. The planned L/ha is used when the sprayer's module does not count the litres.</div>
-    <div class="fo-grid"><button class="fo-btn" id="tkp-save">Save the Settings</button></div>
+    <div class="fo-grid"><button class="fo-btn" id="tkp-save" data-mv="stop">Save the Settings</button></div>
   </div>
   <!-- The treatment applied in a job (fork only, js/treatment.js): what the operator types beside what the app measured. -->
   <div id="treatment" class="ln-panel sa-panel">
@@ -2183,7 +2184,7 @@
     </div>
     <div class="fo-grid trt-actions"><button class="fo-btn" id="trt-save">Save the Record</button><button class="fo-btn" id="trt-remove">Delete the Record</button></div>
   </div>
-  <div id="restore" class="ln-panel sa-panel">
+  <div id="restore" data-mv="stop" class="ln-panel sa-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Restore Settings</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="sa-hint">The app keeps a copy of the settings every day and before the Steer Wizard or a reset. Putting one back keeps the settings in use first, so it can be undone. Tap a copy to see what it changes.</div>
     <div class="cfg-label" style="margin-top:10px">The installer's setup</div>
@@ -2205,7 +2206,7 @@
     </div>
   </div>
   <!-- Language picker. -->
-  <div id="language" class="ln-panel fm-panel">
+  <div id="language" data-mv="stop" class="ln-panel fm-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Language</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div id="lang-list" class="lang-list"></div>
   </div>
@@ -2238,7 +2239,7 @@
     <div id="log-list" class="log-list"></div>
   </div>
   <!-- Hotkeys. -->
-  <div id="hotkeys" class="ln-panel fm-panel">
+  <div id="hotkeys" data-mv="stop" class="ln-panel fm-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Hotkeys</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="sa-hint">Click a key, then press the new key. A bound key replaces the map key it shares (F follow, 3 tilt, arrows/space simulator).</div>
     <div id="hk-list" class="hk-list"></div>
@@ -2412,13 +2413,13 @@
     </div>
   </div>
   <div id="rightnav">
-    <button id="rn-contour" class="rn-btn" data-bb="contour"><img id="rn-contour-i" class="rn-ic" alt="Contour"></button>
-    <button id="rn-contourlock" class="rn-btn" data-bb="contour" style="display:none"><img id="rn-contourlock-i" class="rn-ic" alt="Contour lock"></button>
+    <button id="rn-contour" data-mv="steer" class="rn-btn" data-bb="contour"><img id="rn-contour-i" class="rn-ic" alt="Contour"></button>
+    <button id="rn-contourlock" data-mv="steer" class="rn-btn" data-bb="contour" style="display:none"><img id="rn-contourlock-i" class="rn-ic" alt="Contour lock"></button>
     <!-- Track picking, as AgOpenGPS's right panel (#336): shown with two or more visible
          tracks and an active one, out of contour mode. -->
-    <button id="rn-cycle" class="rn-btn" data-bb="nextTrack" style="display:none" title="Next track"><img class="rn-ic" src="/icons/ABLineCycle.png" alt="Next track"></button>
-    <button id="rn-cycleback" class="rn-btn" data-bb="nextTrack" style="display:none" title="Previous track"><img class="rn-ic" src="/icons/ABLineCycleBk.png" alt="Previous track"></button>
-    <button id="rn-autotrack" class="rn-btn" data-bb="autoTrack" style="display:none" title="Auto track: pick the closest track"><img id="rn-autotrack-i" class="rn-ic" alt="Auto track"></button>
+    <button id="rn-cycle" data-mv="steer" class="rn-btn" data-bb="nextTrack" style="display:none" title="Next track"><img class="rn-ic" src="/icons/ABLineCycle.png" alt="Next track"></button>
+    <button id="rn-cycleback" data-mv="steer" class="rn-btn" data-bb="nextTrack" style="display:none" title="Previous track"><img class="rn-ic" src="/icons/ABLineCycleBk.png" alt="Previous track"></button>
+    <button id="rn-autotrack" data-mv="steer" class="rn-btn" data-bb="autoTrack" style="display:none" title="Auto track: pick the closest track"><img id="rn-autotrack-i" class="rn-ic" alt="Auto track"></button>
     <button id="rn-manual" class="rn-btn"><img id="rn-manual-i" class="rn-ic" alt="Manual"></button>
     <button id="rn-auto" class="rn-btn"><img id="rn-auto-i" class="rn-ic" alt="Sections"></button>
     <button id="rn-isobus" class="rn-btn" style="display:none"><img id="rn-isobus-i" class="rn-ic" alt="ISOBUS section control"></button>
@@ -2518,23 +2519,23 @@
              are unrelated, so a divider separates them (#93). Cycle and auto track are on
              the right panel, as in AgOpenGPS (#336). -->
         <div class="bn-flyrow">
-          <button class="bn-btn" id="bn-tracks" title="Tracks — manage AB lines"><img class="bn-ic" src="/icons/ABTracks.png" alt="Tracks"></button>
-          <button class="bn-btn" id="bn-quickab" title="Quick AB line creator"><img class="bn-ic" src="/icons/ABTrackAPlus.png" alt="Quick AB"></button>
-          <button class="bn-btn bn-abdep" id="bn-refnudge" title="Reference line nudge: move the saved line itself"><img class="bn-ic" src="/icons/ABSnapNudgeMenuRef.png" alt="Ref nudge"></button>
+          <button class="bn-btn" id="bn-tracks" data-mv="steer" title="Tracks — manage AB lines"><img class="bn-ic" src="/icons/ABTracks.png" alt="Tracks"></button>
+          <button class="bn-btn" id="bn-quickab" data-mv="steer" title="Quick AB line creator"><img class="bn-ic" src="/icons/ABTrackAPlus.png" alt="Quick AB"></button>
+          <button class="bn-btn bn-abdep" id="bn-refnudge" data-mv="stop" title="Reference line nudge: move the saved line itself"><img class="bn-ic" src="/icons/ABSnapNudgeMenuRef.png" alt="Ref nudge"></button>
         </div>
         <div class="bn-flysep bn-abdep"></div>
         <div class="bn-flyrow bn-abdep">
-          <button class="bn-btn" data-cmd="track.smoothBegin" data-t2 title="Smooth AB curve"><img class="bn-ic" src="/icons/ABSmooth.png" alt="Smooth"></button>
-          <button class="bn-btn" id="bn-delcontours" data-t2 title="Delete contour paths"><img class="bn-ic" src="/icons/TrashContourRef.png" alt="Delete contours"></button>
+          <button class="bn-btn" data-cmd="track.smoothBegin" data-mv="stop" data-t2 title="Smooth AB curve"><img class="bn-ic" src="/icons/ABSmooth.png" alt="Smooth"></button>
+          <button class="bn-btn" id="bn-delcontours" data-mv="stop" data-t2 title="Delete contour paths"><img class="bn-ic" src="/icons/TrashContourRef.png" alt="Delete contours"></button>
         </div>
         <div class="bn-flysep bn-abdep"></div>
         <div class="bn-flyrow bn-abdep">
-          <button class="bn-btn" data-cmd="track.extendA" data-t2 title="Extend line at A (+5 m)"><img class="bn-ic" src="/icons/APlusPlusA.png" alt="Extend A"></button>
-          <button class="bn-btn" data-cmd="track.extendB" data-t2 title="Extend line at B (+5 m)"><img class="bn-ic" src="/icons/APlusPlusB.png" alt="Extend B"></button>
+          <button class="bn-btn" data-cmd="track.extendA" data-mv="steer" data-t2 title="Extend line at A (+5 m)"><img class="bn-ic" src="/icons/APlusPlusA.png" alt="Extend A"></button>
+          <button class="bn-btn" data-cmd="track.extendB" data-mv="steer" data-t2 title="Extend line at B (+5 m)"><img class="bn-ic" src="/icons/APlusPlusB.png" alt="Extend B"></button>
         </div>
         <div class="bn-flyrow bn-abdep">
-          <button class="bn-btn" data-cmd="track.shrinkA" data-t2 title="Shorten line at A (−5 m)"><img class="bn-ic" src="/icons/APlusMinusA.png" alt="Shorten A"></button>
-          <button class="bn-btn" data-cmd="track.shrinkB" data-t2 title="Shorten line at B (−5 m)"><img class="bn-ic" src="/icons/APlusMinusB.png" alt="Shorten B"></button>
+          <button class="bn-btn" data-cmd="track.shrinkA" data-mv="steer" data-t2 title="Shorten line at A (−5 m)"><img class="bn-ic" src="/icons/APlusMinusA.png" alt="Shorten A"></button>
+          <button class="bn-btn" data-cmd="track.shrinkB" data-mv="steer" data-t2 title="Shorten line at B (−5 m)"><img class="bn-ic" src="/icons/APlusMinusB.png" alt="Shorten B"></button>
         </div>
         <div class="bn-flysep bn-abdep"></div>
         <!-- Nudge, as AgOpenGPS's nudge window (FormNudge): by the snap distance, the current
@@ -2562,10 +2563,10 @@
       <div class="bn-bar">
         <button class="bn-btn bn-abdep" id="bn-skipcycle" data-bb="skipRows" data-cmd="youturn.skipCycle" data-t2 title="U-Turn skip rows (tap to cycle 0–9)"><span id="bn-skipnum">0</span></button>
         <button class="bn-btn bn-abdep" id="bn-skiptoggle" data-bb="skipMode" data-cmd="youturn.skipToggle" data-t2 title="U-Turn skip mode: normal / alternative / skip worked tracks"><img class="bn-ic" id="bn-skip-ic" alt="Skip"></button>
-        <button class="bn-btn" data-cmd="map.cycleColor" data-bb="mappingColour" title="Section mapping colour"><img class="bn-ic" src="/icons/SectionMapping.png" alt="Mapping colour"></button>
-        <button class="bn-btn" data-cmd="tool.resetHeading" data-bb="resetTool" title="Reset tool heading"><img class="bn-ic" src="/icons/ResetTool.png" alt="Reset tool"></button>
-        <button class="bn-btn" id="bn-secheadland" data-bb="sectionsInHeadland" data-cmd="headland.sectionToggle" data-t2 title="Section control in headland"><img class="bn-ic" id="bn-secheadland-ic" alt="Section in headland"></button>
-        <button class="bn-btn" id="bn-headland" data-bb="headland" data-cmd="headland.toggle" data-t2 title="Headland on/off"><img class="bn-ic" id="bn-headland-ic" alt="Headland"></button>
+        <button class="bn-btn" data-cmd="map.cycleColor" data-mv="stop" data-bb="mappingColour" title="Section mapping colour"><img class="bn-ic" src="/icons/SectionMapping.png" alt="Mapping colour"></button>
+        <button class="bn-btn" data-cmd="tool.resetHeading" data-mv="stop" data-bb="resetTool" title="Reset tool heading"><img class="bn-ic" src="/icons/ResetTool.png" alt="Reset tool"></button>
+        <button class="bn-btn" id="bn-secheadland" data-mv="steer" data-bb="sectionsInHeadland" data-cmd="headland.sectionToggle" data-t2 title="Section control in headland"><img class="bn-ic" id="bn-secheadland-ic" alt="Section in headland"></button>
+        <button class="bn-btn" id="bn-headland" data-mv="steer" data-bb="headland" data-cmd="headland.toggle" data-t2 title="Headland on/off"><img class="bn-ic" id="bn-headland-ic" alt="Headland"></button>
         <button class="bn-btn bn-menu" id="bn-flags" data-bb="flags" title="Flags"><img class="bn-ic" src="/icons/FlagRed.png" alt="Flags"></button>
         <button class="bn-btn bn-abdep" data-cmd="track.nudgeLeft" data-bb="nudge" data-t2 title="Nudge line left by the snap distance"><img class="bn-ic" src="/icons/SnapLeft.png" alt="Snap L"></button>
         <button class="bn-btn bn-abdep" data-cmd="track.nudgeRight" data-bb="nudge" data-t2 title="Nudge line right by the snap distance"><img class="bn-ic" src="/icons/SnapRight.png" alt="Snap R"></button>
@@ -2578,15 +2579,15 @@
              shown a highlighted tram pass (tramPassHere in js/config-panels.js). Shown while picked (qb-on) and
              Fork Extras › Buttons hidden on the Bar Buttons page is on (data-fx). -->
         <div class="bn-qsep" id="bn-qsep" data-fx="barButtons"></div>
-        <button class="bn-btn bn-qb" data-qb="driveAB" data-fx="barButtons" data-t2 title="Drive AB: drive to A and press Set Point A, then to B"><img class="bn-ic" src="/icons/ABTrackAB.png" alt="Drive AB"></button>
-        <button class="bn-btn bn-qb" data-qb="recordCurve" data-fx="barButtons" data-t2 title="Record a curve by driving it"><img class="bn-ic" src="/icons/ABTrackCurve.png" alt="Curve"></button>
-        <button class="bn-btn bn-qb" data-qb="boundaryCurve" data-fx="barButtons" data-t2 title="Curve along the boundary from A to B"><img class="bn-ic" src="/icons/ABTrackBoundaryCurve.png" alt="Bnd. Curve"></button>
-        <button class="bn-btn bn-qb" data-qb="boundaryLoop" data-fx="barButtons" data-t2 title="Curve round the whole boundary"><img class="bn-ic" src="/icons/ABTrackWholeBoundary.png" alt="Whole Boundary"></button>
-        <button class="bn-btn bn-qb" data-qb="boundaryEdge" data-fx="barButtons" data-t2 title="AB line along the longest boundary edge"><img class="bn-ic" src="/icons/ABTrackLongestEdge.png" alt="Longest Edge"></button>
-        <button class="bn-btn bn-qb" data-qb="drawStraight" data-fx="barButtons" data-t2 title="Tap 2 points on the map for a straight AB line"><img class="bn-ic" src="/icons/ABDrawStraight.png" alt="Draw straight"></button>
-        <button class="bn-btn bn-qb" data-qb="drawCurve" data-fx="barButtons" data-t2 title="Tap points on the map for a curve, then Finish"><img class="bn-ic" src="/icons/ABDraw.png" alt="Draw curve"></button>
-        <button class="bn-btn bn-qb" data-qb="tracks" data-fx="barButtons" title="Tracks — manage AB lines"><img class="bn-ic" src="/icons/ABTracks.png" alt="Tracks"></button>
-        <button class="bn-btn bn-qb" data-qb="tramHere" data-fx="barButtons" data-t2 title="Make the pass shown a tram pass: the others move with it"><img class="bn-ic" src="/icons/TramPassHere.png" alt="Tram here"></button>
+        <button class="bn-btn bn-qb" data-qb="driveAB" data-fx="barButtons" data-mv="steer" data-t2 title="Drive AB: drive to A and press Set Point A, then to B"><img class="bn-ic" src="/icons/ABTrackAB.png" alt="Drive AB"></button>
+        <button class="bn-btn bn-qb" data-qb="recordCurve" data-fx="barButtons" data-mv="steer" data-t2 title="Record a curve by driving it"><img class="bn-ic" src="/icons/ABTrackCurve.png" alt="Curve"></button>
+        <button class="bn-btn bn-qb" data-qb="boundaryCurve" data-fx="barButtons" data-mv="steer" data-t2 title="Curve along the boundary from A to B"><img class="bn-ic" src="/icons/ABTrackBoundaryCurve.png" alt="Bnd. Curve"></button>
+        <button class="bn-btn bn-qb" data-qb="boundaryLoop" data-fx="barButtons" data-mv="steer" data-t2 title="Curve round the whole boundary"><img class="bn-ic" src="/icons/ABTrackWholeBoundary.png" alt="Whole Boundary"></button>
+        <button class="bn-btn bn-qb" data-qb="boundaryEdge" data-fx="barButtons" data-mv="steer" data-t2 title="AB line along the longest boundary edge"><img class="bn-ic" src="/icons/ABTrackLongestEdge.png" alt="Longest Edge"></button>
+        <button class="bn-btn bn-qb" data-qb="drawStraight" data-fx="barButtons" data-mv="steer" data-t2 title="Tap 2 points on the map for a straight AB line"><img class="bn-ic" src="/icons/ABDrawStraight.png" alt="Draw straight"></button>
+        <button class="bn-btn bn-qb" data-qb="drawCurve" data-fx="barButtons" data-mv="steer" data-t2 title="Tap points on the map for a curve, then Finish"><img class="bn-ic" src="/icons/ABDraw.png" alt="Draw curve"></button>
+        <button class="bn-btn bn-qb" data-qb="tracks" data-fx="barButtons" data-mv="steer" title="Tracks — manage AB lines"><img class="bn-ic" src="/icons/ABTracks.png" alt="Tracks"></button>
+        <button class="bn-btn bn-qb" data-qb="tramHere" data-fx="barButtons" data-mv="steer" data-t2 title="Make the pass shown a tram pass: the others move with it"><img class="bn-ic" src="/icons/TramPassHere.png" alt="Tram here"></button>
       </div>
     </div>
   </div>
@@ -2863,7 +2864,7 @@
     </div>
     <!-- Quick AB Line — the single AB/track creation hub. Three sections: GPS-driven,
          from-boundary, and draw-on-map (all methods live here; no separate Draw dialog). -->
-    <div id="dlg-quickab" class="dlg-card">
+    <div id="dlg-quickab" data-mv="steer" class="dlg-card">
       <div class="dlg-title">Quick AB Line</div>
       <div class="dlg-sub">By Driving</div>
       <div class="dlg-modes">
@@ -2941,21 +2942,21 @@
     <div id="dlg-tracks" class="dlg-card dlg-wide">
       <div class="dlg-title">AB Line Tracks</div>
       <div class="trk-toolbar">
-        <button class="trk-tool" id="trk-new" title="New track (Quick AB)"><img src="/icons/ABTrackAPlus.png" alt="New"></button>
+        <button class="trk-tool" id="trk-new" data-mv="steer" title="New track (Quick AB)"><img src="/icons/ABTrackAPlus.png" alt="New"></button>
         <span class="trk-sep"></span>
-        <button class="trk-tool" id="trk-delete" data-t2 title="Delete selected track"><img src="/icons/Trash.png" alt="Delete"></button>
-        <button class="trk-tool" id="trk-rename" data-t2 title="Rename selected track"><img src="/icons/FileEditName.png" alt="Rename"></button>
-        <button class="trk-tool" id="trk-swap" data-t2 title="Swap A and B points"><img src="/icons/ABSwapPoints.png" alt="Swap"></button>
-        <button class="trk-tool" id="trk-activate" data-t2 title="Activate selected track"><img src="/icons/TrackOn.png" alt="Activate"></button>
-        <button class="trk-tool" id="trk-zone" data-t2 data-fx="lineZones" title="Zone of the selected line: where its passes are drawn"><img src="/icons/TrackZone.png" alt="Zone"></button>
+        <button class="trk-tool" id="trk-delete" data-mv="stop" data-t2 title="Delete selected track"><img src="/icons/Trash.png" alt="Delete"></button>
+        <button class="trk-tool" id="trk-rename" data-mv="stop" data-t2 title="Rename selected track"><img src="/icons/FileEditName.png" alt="Rename"></button>
+        <button class="trk-tool" id="trk-swap" data-mv="steer" data-t2 title="Swap A and B points"><img src="/icons/ABSwapPoints.png" alt="Swap"></button>
+        <button class="trk-tool" id="trk-activate" data-mv="steer" data-t2 title="Activate selected track"><img src="/icons/TrackOn.png" alt="Activate"></button>
+        <button class="trk-tool" id="trk-zone" data-mv="stop" data-t2 data-fx="lineZones" title="Zone of the selected line: where its passes are drawn"><img src="/icons/TrackZone.png" alt="Zone"></button>
         <span class="trk-sep"></span>
-        <button class="trk-tool" id="trk-import" title="Import tracks from another field"><img src="/icons/FileOpen.png" alt="Import"></button>
+        <button class="trk-tool" id="trk-import" data-mv="stop" title="Import tracks from another field"><img src="/icons/FileOpen.png" alt="Import"></button>
         <button class="trk-tool" id="trk-recpaths" data-t2 title="Toggle recorded-path display"><img src="/icons/RecPath.png" alt="Rec paths"></button>
       </div>
       <div class="trk-head"><span>Track</span><span>Type</span><span>Active</span></div>
-      <div id="trk-list" class="trk-list"></div>
+      <div id="trk-list" data-mv="steer" class="trk-list"></div>
       <!-- A line's zone (fork only: Fork Extras › A zone for each line, js/tracks.js). -->
-      <div id="trk-zone-ed" class="trk-zone-ed" data-fx="lineZones" hidden>
+      <div id="trk-zone-ed" data-mv="stop" class="trk-zone-ed" data-fx="lineZones" hidden>
         <div class="trk-zone-top">
           <span id="trk-zone-title" class="trk-zone-title">Zone</span>
           <div class="ln-seg"><button id="trk-zone-off" class="ln-segbtn">Off</button><button id="trk-zone-on" class="ln-segbtn">On</button></div>
@@ -2976,7 +2977,7 @@
       <div class="dlg-buttons">
         <button id="flag-placehere" class="dlg-btn">Place Here</button>
         <button id="flag-placemap" class="dlg-btn">Place on Map</button>
-        <button id="flag-deleteall" class="dlg-btn dlg-cancel">Delete All</button>
+        <button id="flag-deleteall" data-mv="stop" class="dlg-btn dlg-cancel">Delete All</button>
         <button id="flag-close" class="dlg-btn dlg-cancel">Close</button>
       </div>
     </div>
@@ -3041,6 +3042,7 @@
   <script src="/js/map-layers.js"></script>
   <script src="/js/fps-test.js"></script>
   <script src="/js/perf-log.js"></script>
+  <script src="/js/move-lock.js"></script>
   <script src="/js/frame.js"></script>
 </body>
 </html>

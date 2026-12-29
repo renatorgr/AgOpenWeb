@@ -482,6 +482,8 @@ public static partial class RemoteServerWiring
             case "display.brightness": if (I(out var sbf)) { disp.ScreenBrightness = sbf; cfg.SaveAppSettings(); } return;
             case "display.brightnessLow": if (I(out var sbl)) { disp.ScreenBrightnessLow = sbl; cfg.SaveAppSettings(); } return;
             case "display.brightnessHigh": if (I(out var sbh)) { disp.ScreenBrightnessHigh = sbh; cfg.SaveAppSettings(); } return;
+            // Buttons locked while the tractor moves or steers (fork only; the page does it, js/move-lock.js).
+            case "display.lockWhileMoving": disp.LockWhileMoving = B(); cfg.SaveAppSettings(); return;
             case "display.elevationLogEnabled": disp.ElevationLogEnabled = B(); cfg.SaveAppSettings(); return;
             // --- AutoSteer config (Phase 9). Live effect on ConfigStore.AutoSteer (the
             // SoT the VM binds to); MarkChanged re-fingerprints so the Config frame

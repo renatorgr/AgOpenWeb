@@ -189,6 +189,16 @@ public class DisplayConfig : SettingsObject
     public const int DefaultScreenBrightnessLow = 20;
     public const int DefaultScreenBrightnessHigh = 100;
 
+    // Buttons locked while the tractor moves or steers (fork only; js/move-lock.js): the buttons a touch by mistake should
+    // not reach while working are greyed and refused above walking pace or with AutoSteer on. On by definition; saved in
+    // appsettings.json, as it is about how this screen is used.
+    private bool _lockWhileMoving = true;
+    public bool LockWhileMoving
+    {
+        get => _lockWhileMoving;
+        set => SetProperty(ref _lockWhileMoving, value);
+    }
+
     private bool _startFullscreen;
     public bool StartFullscreen
     {
