@@ -112,8 +112,10 @@
 .dlg-wide { max-width: 460px; min-width: 420px; }
 .dlg-sub { color: var(--text-muted); font: 700 13px system-ui, sans-serif; text-align: center; margin: 12px 0 6px; }
 .dlg-modes { display: flex; gap: 10px; justify-content: center; }
-/* Higher up than the other dialogs, and scrolling where it is still too tall: on an 800 px high tablet Cancel ran off the screen. */
-#dlg-quickab { box-sizing: border-box; margin-top: 24px; max-height: calc(100 * var(--vh) - 34px); overflow-y: auto; }
+/* Higher up than the other dialogs, and scrolling where it is still too tall: on an 800 px high tablet Cancel ran off the screen.
+   Wider too: its row of four buttons gives each the room a row of three had, for the translations. */
+#dlg-quickab { box-sizing: border-box; margin-top: 24px;
+  width: 600px; max-width: calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 24px); max-height: calc(100 * var(--vh) - 34px); overflow-y: auto; }
 #dlg-quickab > * { flex-shrink: 0; }
 .qab-heading { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px;
   color: var(--text-muted); font: 600 13px system-ui, sans-serif; }
