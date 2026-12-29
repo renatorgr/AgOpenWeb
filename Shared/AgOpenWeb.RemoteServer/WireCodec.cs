@@ -864,6 +864,8 @@ public static class WireCodec
             w.Write(passes.Count);
             foreach (var line in passes) WritePts(w, line);
         }
+        // The A and B put for the line in use, when it was run on past them (fork only): optional points, two of them.
+        WriteOptPts(w, s.AbPoints);
 
         return FrameIn(ms);
     }

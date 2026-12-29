@@ -174,7 +174,7 @@ public partial class MainViewModel
             IsVisible = true,
             IsClosed = false,
         };
-        AddSavedTrack(track);
+        AddSavedTrack(track.PutFrom(headed[0], headed[^1]));
         SelectedTrack = track;
         SaveTracksToFile();
         StatusMessage = $"Created boundary curve ({curvePoints.Count} points)";
@@ -354,7 +354,7 @@ public partial class MainViewModel
                 isClosed: false);
 
             // Add track and select it as active (SelectedTrack setter handles IsActive and map update)
-            AddSavedTrack(newTrack);
+            AddSavedTrack(newTrack.PutFrom(refPoints[0], refPoints[^1]));
             SelectedTrack = newTrack;
             SaveTracksToFile();
 
@@ -454,7 +454,7 @@ public partial class MainViewModel
             }
 
             // Add track and select it as active (SelectedTrack setter handles IsActive and map update)
-            AddSavedTrack(newTrack);
+            AddSavedTrack(newTrack.PutFrom(_drawnCurvePoints[0], _drawnCurvePoints[^1]));
             SelectedTrack = newTrack;
             SaveTracksToFile();
 
@@ -609,7 +609,7 @@ public partial class MainViewModel
                         extendedB);
 
                     // Add track and select it as active (SelectedTrack setter handles IsActive and map update)
-                    AddSavedTrack(newTrack);
+                    AddSavedTrack(newTrack.PutFrom(new Vec3(aE, aN, 0), new Vec3(bE, bN, 0)));
                     SelectedTrack = newTrack;
                     SaveTracksToFile();
                     StatusMessage = $"Created AB line: {newTrack.Name} ({heading:F1})";
@@ -1748,7 +1748,7 @@ public partial class MainViewModel
         }
         // the pair as stored (pass, nudge) in its width, the nudge kept beside the number too (TrackPassPosition.Mirror)
         (track.NudgeDistance, track.PassWidth, track.Nudge) = TrackPassPosition.Mirror(track, mirror, width);
-        track.Zone = track.Zone?.Mirrored(); // its zone's left and right change places with A and B (fork only)
+        track.SwapSides(); // its zone's left and right, and its run-on at each end, change places with A and B (fork only)
 
         // The mirror still holds the pre-swap pair until that snapshot lands, so the save
         // keeps the NudgeDistance just set rather than recomputing it from the mirror.
@@ -1800,7 +1800,7 @@ public partial class MainViewModel
             StatusMessage = "Track is too short to shorten further";
             return;
         }
-        track.Points = moved;
+        track.MoveEnd(moved, atStart, meters);
         OnSelectedTrackGeometryChanged();
 
         StatusMessage = $"{(meters > 0 ? "Extended" : "Shortened")} '{track.Name}' at {(atStart ? "A" : "B")} by {Math.Abs(meters):F0} m";
