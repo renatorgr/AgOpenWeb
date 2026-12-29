@@ -138,6 +138,43 @@ public class Track : INotifyPropertyChanged
     public TrackZone? Zone { get; set; }
 
     /// <summary>
+    /// How far the line was run on past the A and B the operator put (<see cref="TrackRunOn"/>), or null when not known:
+    /// where the map draws the letters A and B. Fork only.
+    /// </summary>
+    public TrackRunOn? RunOn { get; set; }
+
+    /// <summary>This line, made from <paramref name="a"/> to <paramref name="b"/> and run on past them
+    /// (<see cref="RunOn"/>). Fork only.</summary>
+    public Track PutFrom(Vec3 a, Vec3 b)
+    {
+        RunOn = TrackRunOn.Between(Points, a, b);
+        return this;
+    }
+
+    /// <summary>What goes by the way the line runs, with its points already turned round: its zone's left and right, and
+    /// its run-on at each end. Fork only.</summary>
+    public void SwapSides()
+    {
+        Zone = Zone?.Mirrored();
+        RunOn = RunOn?.Swapped();
+    }
+
+    /// <summary>The line as the operator put its points in the map's editor (<see cref="TrackRunOn.Reshaped"/>). Fork only.</summary>
+    public void Reshape(List<Vec3> points)
+    {
+        RunOn = RunOn?.Reshaped(Points, points);
+        Points = points;
+    }
+
+    /// <summary>The line longer (+) or shorter (-) at one end, <paramref name="points"/> (<see cref="TrackRunOn.Moved"/>).
+    /// Fork only.</summary>
+    public void MoveEnd(List<Vec3> points, bool atStart, double meters)
+    {
+        RunOn = RunOn?.Moved(atStart, meters);
+        Points = points;
+    }
+
+    /// <summary>
     /// Set of path numbers that have been worked (driven with sections on).
     /// Used by skip-and-fill mode to find the next unworked path.
     /// </summary>

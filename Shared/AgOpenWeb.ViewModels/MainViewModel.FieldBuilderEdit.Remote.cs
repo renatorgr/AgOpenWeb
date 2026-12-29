@@ -57,7 +57,7 @@ public partial class MainViewModel
             track.Type = TrackType.Curve;
         }
 
-        track.Points = newPts;
+        track.Reshape(newPts);
         // Refresh guidance only if this is the active track; editing another track must
         // not make it the active one (#111).
         if (track == SelectedTrack) OnSelectedTrackGeometryChanged();

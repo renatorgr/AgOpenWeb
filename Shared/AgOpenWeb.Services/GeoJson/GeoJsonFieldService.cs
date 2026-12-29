@@ -55,6 +55,7 @@ public partial class GeoJsonFieldService
         FieldPropertyKeys.NoPassOffset, FieldPropertyKeys.NudgeDistance, FieldPropertyKeys.IsVisible,
         FieldPropertyKeys.PassWidth, FieldPropertyKeys.Nudge,
         FieldPropertyKeys.ZoneLeft, FieldPropertyKeys.ZoneRight, FieldPropertyKeys.ZonePastEnds, FieldPropertyKeys.ZoneWidth,
+        FieldPropertyKeys.RunOnA, FieldPropertyKeys.RunOnB,
     };
     private static readonly HashSet<string> FlagKeys = new()
     {
@@ -579,6 +580,12 @@ public partial class GeoJsonFieldService
             props[FieldPropertyKeys.ZonePastEnds] = zone.PastEndsM;
             props[FieldPropertyKeys.ZoneWidth] = zone.PassWidthM;
         }
+        // how far it was run on past the A and B put (fork only: TrackRunOn), the two together
+        if (track.RunOn is { IsValid: true } runOn)
+        {
+            props[FieldPropertyKeys.RunOnA] = Math.Round(runOn.A, 3);
+            props[FieldPropertyKeys.RunOnB] = Math.Round(runOn.B, 3);
+        }
         return new GeoJsonFeature
         {
             Geometry = new GeoJsonGeometry
@@ -754,9 +761,19 @@ public partial class GeoJsonFieldService
             PassWidth = passWidth,
             Nudge = nudge,
             Zone = ReadZone(feature),
+            RunOn = ReadRunOn(feature),
             IsVisible = GetBoolPropDefault(feature, FieldPropertyKeys.IsVisible, true),
             UnknownProperties = Unknown(feature, TrackKeys),
         };
+    }
+
+    // How far a line was run on past the A and B put (fork only: TrackRunOn), read only with its two keys and kept only if
+    // it can be: anything else is none, its letters at its first and last points.
+    private static TrackRunOn? ReadRunOn(GeoJsonFeature feature)
+    {
+        if (!HasProp(feature, FieldPropertyKeys.RunOnA) || !HasProp(feature, FieldPropertyKeys.RunOnB)) return null;
+        var runOn = new TrackRunOn(GetDoubleProp(feature, FieldPropertyKeys.RunOnA), GetDoubleProp(feature, FieldPropertyKeys.RunOnB));
+        return runOn.IsValid ? runOn : null;
     }
 
     // A track's zone (fork only: TrackZone), read only with its four keys, the counts whole numbers, and kept only if it
