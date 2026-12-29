@@ -94,4 +94,21 @@ public class TurnShownByHandTests
         rig.DriveUntil(_ => false, 400);
         Assert.That(rig.Notices, Is.Empty);
     }
+
+    [Test]
+    public void AutoSteer_engaged_on_the_pass_the_turns_go_on_to_one_side()
+    {
+        // Pass 2 of 25, two passes before the middle of the field: more of it on the higher side, and from pass 3 on the
+        // lower. The side the work goes is measured once, where it starts: measured by hand for the turn shown and again
+        // at the next end, the second turn went back onto pass 2.
+        using var rig = new PlannedTurnRig(Case("Olival|AB 159 deg|6m-r6|soft|normal"));
+        rig.PutOn(2, rig.Planner!.Stretches(2)[^1].Entry(Along.WithTrack) + 5, Along.WithTrack);
+        rig.Pipeline.SetAutoSteerEngaged(false);
+        Assert.That(rig.DriveUntil(r => r.YouTurn?.TurnPath is { Count: > 2 }, 200), Is.True, "the turn ahead is shown by hand");
+
+        rig.Pipeline.SetAutoSteerEngaged(true);
+        // (Pass 3 has an obstacle on it: a way round it is a turn from pass 3 onto pass 3.)
+        Assert.That(rig.DriveUntil(_ => rig.Turns.Count(t => t.To != t.From) > 1, 40000), Is.True, "two turns onto another pass driven");
+        Assert.That(rig.Turns.Where(t => t.To != t.From).Take(2).Select(t => (t.From, t.To)).ToArray(), Is.EqualTo(new[] { (2, 3), (3, 4) }));
+    }
 }

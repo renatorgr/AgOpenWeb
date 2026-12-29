@@ -618,7 +618,14 @@ internal sealed class PlannedDrive
         if (_turn is { Driven: false } planned)
         {
             Trigger(position, headingRadians, planned, here, turn, effects);
-            if (planned.Driven) SideFollows(planned, PlannerMode(in ctx));
+            if (planned.Driven)
+            {
+                // A turn shown by hand and taken by AutoSteer: the work starts here, so its side is the work's from now
+                // on. Measured again at the next end, near the middle of the field the second turn went back onto the
+                // pass just worked.
+                _sideByHand = false;
+                SideFollows(planned, PlannerMode(in ctx));
+            }
         }
         if (!drove) DriveTurn(in ctx, guidance, turn, effects, view);
         if (_turn is { Driven: true } taken) AskAhead(in ctx, taken, view, effects);
