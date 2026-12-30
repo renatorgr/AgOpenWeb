@@ -2681,8 +2681,10 @@ this filter, which he asked for): a dead band with a hold, not an average. A dis
 deviation* (`AutoSteerConfig.XteFilterMinCm`, `autosteer.xteFilterMinCm`, 0 to 5 cm, 1.5 by definition) shows as 0 until
 it has stayed on one side of the line for *Deviation duration* (`XteFilterSeconds`, `autosteer.xteFilterSeconds`, 0 to 5 s,
 2 by definition); one over the minimum shows at once; once shown it is the real distance until it crosses the line (no
-3, 2, 0, 1 as it comes back); no tick for a second starts it again; 0 in either is no filtering (`XteFilter.step` in
-`js/xte-filter.js`, pure). Kept with the vehicle's AutoSteer settings beside the light bar's own and saved at once
+3, 2, 0, 1 as it comes back); no tick for a second, no line in use, or another line or pass (the track's name or the pass
+label changed: a lateral move, a U-turn's pass) starts it again; 0 in either is no filtering (`XteFilter.step` in
+`js/xte-filter.js`, pure; after Sourcery's review of fork #699, 30 Dec 2026: a gap of exactly a second counts, and a
+small distance on a new line was shown at once for the old line's side). Kept with the vehicle's AutoSteer settings beside the light bar's own and saved at once
 (`SaveAutoSteerDisplaySettings`), as how much the number wanders is that tractor's steering and receiver; the Config
 frame's tail ends with them (f64, f64). The light bar's number, its arrow and its lit cells, on the map and in the card
 pane's strip, read `XteFilter.shown(tick)` (each tick stepped once, by the first reader of a frame); the yellow average,
