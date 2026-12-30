@@ -52,7 +52,7 @@ CSPROJ="$REPO_ROOT/Platforms/AgOpenWeb.Desktop/AgOpenWeb.Desktop.csproj"
 
 # TEST BUILD (branch test/isobus-language-65039, not for merging): its own name, so it is never taken
 # for the beta.
-NAME="agopenweb-isobus-test-$RID"
+NAME="agopenweb-isobus-test2-$RID"
 STAGE="$(mktemp -d)/$NAME"
 mkdir -p "$STAGE"
 
@@ -65,18 +65,18 @@ dotnet publish "$CSPROJ" \
   -p:PublishTrimmed=false -p:PublishSingleFile=false \
   -o "$STAGE"
 
-# TEST BUILD: SharpIsoTerm's native library built again with isobus-test/language-65039.patch (the VT answers
-# PGN 65039), in place of the one its package brings. win-x64 only; checked by its SHA-256, and the publish
-# must have put the package's copy where it is replaced.
+# TEST BUILD: SharpIsoTerm's native library built again with the two patches in isobus-test/ (the VT answers
+# PGN 65039, and takes an object replaced by one of another type), in place of the one its package brings.
+# win-x64 only; checked by its SHA-256, and the publish must have put the package's copy where it is replaced.
 TEST_DIR="$SCRIPT_DIR/isobus-test"
-TEST_DLL_SHA256="0e4390bc21673103c66b11b132ff79c3cba335325ed5c63ac5fa3818bec5305d"
+TEST_DLL_SHA256="732ba3089e678bb120f08f158b73600d2e8f977b238d6bc842a0842beaeea4c6"
 [ "$RID" = "win-x64" ] || { echo "error: the ISOBUS test build is made for win-x64 only" >&2; exit 2; }
 [ -f "$STAGE/isoshim.dll" ] || { echo "error: the publish has no isoshim.dll at its top, so nothing would be replaced" >&2; exit 1; }
 echo "$TEST_DLL_SHA256  $TEST_DIR/isoshim.dll" | sha256sum -c - || { echo "error: isobus-test/isoshim.dll is not the library the README names" >&2; exit 1; }
 echo "==> Replacing isoshim.dll ($(sha256sum "$STAGE/isoshim.dll" | cut -d' ' -f1)) with the ISOBUS test build's"
 cp "$TEST_DIR/isoshim.dll" "$STAGE/isoshim.dll"
 mkdir -p "$STAGE/ISOBUS-TEST"
-cp "$TEST_DIR/README.md" "$TEST_DIR/language-65039.patch" \
+cp "$TEST_DIR/README.md" "$TEST_DIR/language-65039.patch" "$TEST_DIR/agisostack-replace-object-type.patch" \
    "$TEST_DIR/SharpIsoTerm-LICENSE.txt" "$TEST_DIR/SharpIsoTerm-THIRD-PARTY-NOTICES.txt" "$STAGE/ISOBUS-TEST/"
 cp "$TEST_DIR/README.md" "$STAGE/README-ISOBUS-TEST.md"
 

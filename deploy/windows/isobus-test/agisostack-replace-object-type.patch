@@ -1,0 +1,41 @@
+--- a/isobus/src/isobus_virtual_terminal_working_set_base.cpp
++++ b/isobus/src/isobus_virtual_terminal_working_set_base.cpp
+@@ -738,6 +738,21 @@
+ 				vtObjectTree[objectToAdd->get_id()] = objectToAdd;
+ 				retVal = true;
+ 			}
++			// TEST BUILD (AgOpenWeb fork, SharpIsoTerm #12): real implements replace an object with one of another
++			// type in a later transfer (an Amazone sprayer a Key with an Object Pointer, a Deutz tractor ECU Object
++			// Pointers with Auxiliary Input Type 2), and their terminals take it. Take it too, but never for the
++			// Working Set or Working Set Special Controls object, which the server finds by its type.
++			else if ((VirtualTerminalObjectType::WorkingSet != existingObject->second->get_object_type()) &&
++			         (VirtualTerminalObjectType::WorkingSetSpecialControls != existingObject->second->get_object_type()) &&
++			         (VirtualTerminalObjectType::WorkingSet != objectToAdd->get_object_type()) &&
++			         (VirtualTerminalObjectType::WorkingSetSpecialControls != objectToAdd->get_object_type()))
++			{
++				LOG_WARNING("[WS]: Object %u of type %u replaced by an object of type %u", objectToAdd->get_id(),
++				            static_cast<unsigned>(existingObject->second->get_object_type()),
++				            static_cast<unsigned>(objectToAdd->get_object_type()));
++				vtObjectTree[objectToAdd->get_id()] = objectToAdd;
++				retVal = true;
++			}
+ 			else
+ 			{
+ 				LOG_ERROR("[WS]: Object %u can't replace the object of another type with the same ID", objectToAdd->get_id());
+--- a/isobus/src/isobus_virtual_terminal_server_managed_working_set.cpp
++++ b/isobus/src/isobus_virtual_terminal_server_managed_working_set.cpp
+@@ -65,7 +65,13 @@
+ 				const auto existing = existingObjectTypes.find(object.first);
+ 				if ((nullptr != object.second) &&
+ 				    (existingObjectTypes.end() != existing) &&
+-				    (existing->second != object.second->get_object_type()))
++				    (existing->second != object.second->get_object_type()) &&
++				    // TEST BUILD (AgOpenWeb fork, SharpIsoTerm #12): see add_or_replace_object(); only the Working Set
++				    // and Working Set Special Controls objects keep their type.
++				    ((VirtualTerminalObjectType::WorkingSet == existing->second) ||
++				     (VirtualTerminalObjectType::WorkingSetSpecialControls == existing->second) ||
++				     (VirtualTerminalObjectType::WorkingSet == object.second->get_object_type()) ||
++				     (VirtualTerminalObjectType::WorkingSetSpecialControls == object.second->get_object_type())))
+ 				{
+ 					LOG_ERROR("[WS]: Object %u can't replace the object of another type with the same ID", object.first);
+ 					set_object_pool_faulting_object_id(object.first);
