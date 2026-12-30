@@ -291,6 +291,7 @@ function skSprite(s) { return s.ready ? (s.sk || (s.sk = CK.MakeImageFromCanvasI
 const harvesterSpr = loadSprite('/icons/HarvesterAoG.png');
 const artFrontSpr = loadSprite('/icons/ArticulatedFrontAoG.png');
 const artRearSpr = loadSprite('/icons/ArticulatedRearAoG.png');
+const toolAxleSpr = loadSprite('/icons/ToolAxle.png'); // a TBT tank's axle (AgOpenGPS z_Tool.png)
 
 // ---- background imagery: extent from the Scene, PNG fetched over HTTP. ----
 let imageryRect = null;  // { minE, minN, maxE, maxN, version }
@@ -401,6 +402,9 @@ const transport = RemoteTransport.create({
       lastTick = {
         e: t.pose.e, n: t.pose.n, heading: t.pose.heading, speed: t.pose.speed,
         tool: t.tool, goal: t.goal, t: performance.now(), hostT: t.hostMs,
+        // AutoSteer, the sections and the U-turn as this Tick says: the hotkeys and the steer wizard read
+        // lastTick.op.autoSteer (#1246), which was never set, so they acted as if AutoSteer were off.
+        op: t.op,
       };
       // Keep the buffer strictly increasing in host time. The 30 Hz render-pull vs 10 Hz
       // broadcast can occasionally resend the same pose (equal hostT) — a duplicate/

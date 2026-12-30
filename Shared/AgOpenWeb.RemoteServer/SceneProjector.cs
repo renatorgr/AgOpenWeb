@@ -272,7 +272,10 @@ public sealed class SceneProjector : System.IDisposable
             _state.Operation.IsContourOn && _state.Operation.IsContourLocked,
             guideLines,
             _state.Guidance.ToolPass?.Select(p => new Vec2Dto(p.Easting, p.Northing)).ToList(),
-            HeadlandCanUndoProvider?.Invoke() ?? false);
+            HeadlandCanUndoProvider?.Invoke() ?? false,
+            f.Tracks.ToArray().FirstOrDefault(t => t.IsActive && t.Points.Count >= 2) is { } active
+                && Models.Track.PlacedEnds.OnLine(active) is { } put
+                ? [new Vec2Dto(put.A.Easting, put.A.Northing), new Vec2Dto(put.B.Easting, put.B.Northing)] : null);
     }
 
     /// <summary>The way to the recorded path while it is driven, else null (the VM's list:
@@ -1047,6 +1050,7 @@ public sealed class SceneProjector : System.IDisposable
             h = h * 31 + t.Name.GetHashCode();
             h = h * 31 + (t.IsActive ? 1 : 0);
             h = h * 31 + (t.IsVisible ? 1 : 0);
+            h = h * 31 + (t.Placed?.GetHashCode() ?? 0); // where its letters A and B go
             // Fold point coords (rounded to 0.1 m) so on-map edits that keep the same point
             // count (e.g. dragging an AB endpoint) still re-broadcast the Scene.
             foreach (var p in t.Points)
@@ -1121,7 +1125,11 @@ public sealed class SceneProjector : System.IDisposable
         h = h * 31 + nSec;
         var states = _sections.SectionStates;
         for (int i = 0; i < nSec && i < states.Count; i++)
-            h = h * 31 + (long)System.Math.Round((states[i].PositionLeft + states[i].PositionRight) * 100);
+        {
+            // Each edge by itself: a section in the middle of the tool keeps their sum at any width.
+            h = h * 31 + (long)System.Math.Round(states[i].PositionLeft * 100);
+            h = h * 31 + (long)System.Math.Round(states[i].PositionRight * 100);
+        }
 
         // U-turn path: appears/changes per turn (replaced, not mutated).
         var tp = _state.YouTurn.TurnPath;

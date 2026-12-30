@@ -88,6 +88,12 @@ headless on Linux. `--launcher --console` shows the supervisor page (start/stop,
 instead of the UI, for a box that only serves other devices. The backend is identical in
 every mode (`BackendHost`).
 
+**The HAT build** (`-p:AgOpenWebTarget=Hat`, `deploy/linux/package.sh --hat`, #1288) is the same source
+for a Pi with the AOW HAT: headless only, the `Launcher/` folder and Photino left out of the build
+(`AGOPENWEB_HAT` in `Program.cs`, the only conditional code; none outside the Desktop shell). Its bundle
+carries the settings of a first install (`deploy/linux/hat/appsettings.seed.json`, installed only where
+the unit has no `appsettings.json`). PR CI compiles it beside the Desktop head.
+
 ## Build Commands
 
 ```bash
@@ -165,7 +171,9 @@ coverage map wait the look-ahead time, so the valve acts at the edge and the map
 the product lands (#707). With look-ahead off at 0 the turn-off delay is a plain overrun of both. Look-ahead
 installs at AgOpenGPS's 1.0 s on / 0.5 s off (`ToolConfig.DefaultLookAheadOn/Off`): the time it
 assumes a sprayer's valves take; saved profiles keep their own.
-The control loop sends the PGNs at 100 Hz, PGN 229 every tick whatever the section count (the
+The control loop decides at 100 Hz and sends PGN 254 on every tick; PGN 239 and 229 go on the tick
+they change and every 10 ticks while they do not, AgOpenGPS's rate (#802: sent every tick they
+overflowed the ENC28J60 boards on the network). PGN 229 goes whatever the section count (the
 ISOBUS task controller reads sections from 229 only).
 
 ### Data quality: one monitor, many sensors
