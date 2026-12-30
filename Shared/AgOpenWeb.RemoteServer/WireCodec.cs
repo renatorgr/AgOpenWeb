@@ -865,6 +865,9 @@ public static class WireCodec
             foreach (var line in passes) WritePts(w, line);
         }
         WriteOptPts(w, s.AbPoints);                               // #1292
+        var leftOut = s.TrackList.Where(t => t.LeftOut).ToList(); // off in the swap buttons' list (fork only)
+        w.Write(leftOut.Count);
+        foreach (var t in leftOut) w.Write(t.Index);
 
         return FrameIn(ms);
     }

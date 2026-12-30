@@ -1573,6 +1573,25 @@ heading: turned onto the next side of a headland and backed into the corner, the
 Official develop still has that rule (70c1f4c1). Tests: `AutoTrackPickerTests`, `AutoTrackZoneTests`,
 `AutoTrackPassHeldTests` (the cycle), `AutoTrackSwitchTests` (ViewModels).
 
+**The swap buttons' list of lines** (fork only; the same installer, 30 Dec 2026: 4 to 8 headland lines in a field, and the
+one wanted found only through the Tracks page): a swap button of the right bar (`#rn-cycle`, `#rn-cycleback`) held 600 ms
+opens a list beside the bar (`#swaplist`, `js/swap-list.js`: `SwapList`) of the lines ticked in Tracks, each On or Off,
+with *All On*. A line Off (`Track.LeftOut`) is left out by the swap buttons (`Track.TakenBySwap`, asked by
+`MainViewModel.CycleTrack`) and by Auto Track (`AutoTrackPicker`) and nothing else: it stays on the map, keeps its tick in
+Tracks and can be picked there. **Nothing is saved**: the flag lives with the open field's tracks, so every line is On again
+the next time the field opens (Renato's choice on a card, 30 Dec 2026; the installer's own words). The line in use is never
+Off: the list says *In use*, the host refuses it, and a line chosen by any way is put On (`Track.IsActive`). With every
+other line Off a swap changes nothing and a toast says to hold the button. `SwapListService` (`Services/Track`, host loop,
+given `FieldState`, registered in `BackendServices`) takes the one command, `track.inSwap|index,0`, `|index,1` or `|all`
+(the screen in control only; logged as `[Swap list]`), and the Scene ends with the places of the lines Off (count i32, then
+an i32 each; read only when the frame has them), so every screen shows the same. **The swap is made as the button is let
+go**, not as it is touched: a hold must not swap first; a finger that slips 40 px, or loses the button, does nothing. A
+swap button is still locked with the steering's (*Lock Buttons While Moving*); the list, once open, is not. The buttons'
+count reads the lines the swap takes. Official develop and AgOpenGPS have only the tick in the tracks' list, saved with the
+field (`FormBuildTracks`). Tests: `SwapListServiceTests`, `AutoTrackPickerTests` (`A_line_left_out_...`), `CycleTracksTests`,
+`SwapListCommandTests` (ViewModels: through the wiring), `SwapListPageTests` (RemoteServer: the frame, `transport.js` and
+the hold in node).
+
 **Where a line's A and B were put** (fork only; Derek, an installer, 29 Dec 2026: "even though I drop the A point the system
 automatically uses the 'tractor as point A'"): a line made on the map or driven is run on straight past the fence, so its
 points start and end up to 180 m from the taps, and the map's letters stood there. `Track.Placed` (`PlacedEnds` in

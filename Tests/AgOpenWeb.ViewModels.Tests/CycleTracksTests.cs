@@ -37,6 +37,38 @@ public class CycleTracksTests
     }
 
     [Test]
+    public void A_line_left_out_of_the_swap_buttons_is_skipped_both_ways_and_keeps_its_tick()
+    {
+        var vm = WithTracks(Line("A", 0), Line("B", 20), Line("C", 40));
+        vm.ActivateTrackAt(0);
+        vm.SavedTracks[1].LeftOut = true;
+
+        vm.CycleABLinesCommand!.Execute(null);
+        Assert.That(vm.SelectedTrack?.Name, Is.EqualTo("C"));
+        vm.CycleABLinesBackCommand!.Execute(null);
+        Assert.That(vm.SelectedTrack?.Name, Is.EqualTo("A"));
+        Assert.That(vm.SavedTracks[1].IsVisible, Is.True);
+
+        vm.ActivateTrackAt(1); // chosen in the Tracks list: in use, so on again
+        Assert.That(vm.SavedTracks[1].LeftOut, Is.False);
+    }
+
+    [Test]
+    public void With_every_other_line_left_out_the_line_in_use_stays_and_the_operator_is_told_why()
+    {
+        var vm = WithTracks(Line("A", 0), Line("B", 20), Line("C", 40, visible: false));
+        var told = new List<string>();
+        vm.FailureReported += told.Add;
+        vm.ActivateTrackAt(0);
+        vm.SavedTracks[1].LeftOut = true;
+
+        vm.CycleABLinesCommand!.Execute(null);
+
+        Assert.That(vm.SelectedTrack?.Name, Is.EqualTo("A"));
+        Assert.That(told, Is.EqualTo(new[] { "No other line is on: hold the swap button for the list" }));
+    }
+
+    [Test]
     public void Forward_SkipsHiddenAndWraps()
     {
         var vm = WithTracks(Line("A", 0), Line("B", 20, visible: false), Line("C", 40));

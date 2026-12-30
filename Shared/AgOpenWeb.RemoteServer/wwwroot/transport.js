@@ -181,6 +181,9 @@ window.RemoteTransport = {
           }
           // #1292: where the active line's letters go; null: at its two ends. Read only when the frame has them (fork only).
           const abPoints = o < dv.byteLength ? optPts() : null;
+          // The lines off in the swap buttons' list, by index. Read only when the frame has them (fork only).
+          if (o < dv.byteLength)
+            for (let k = i32(); k > 0; k--) { const t = trackList[i32()]; if (t) t.leftOut = true; }
           handlers.onScene && handlers.onScene({
             version, originLat, originLon, fieldName, hasField, boundaries, boundaryInner, boundaryKind, boundaryLow, tracks,
             headland, guidanceLine, toolSections, uTurnPath, nextTrack, flags, imagery, trackList,

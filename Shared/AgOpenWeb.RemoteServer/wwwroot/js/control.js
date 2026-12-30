@@ -85,11 +85,7 @@ if (rnRoot) {
   const wireRn = (id, cmd) => { const el = document.getElementById(id); if (el) el.addEventListener('pointerdown', e => { e.preventDefault(); rnSend(cmd); }); };
   wireRn('rn-contour', 'contour.toggle');
   wireRn('rn-contourlock', 'contour.lock'); // #110
-  // Track picking (#336). After a cycle tap, renderRightNav flashes the new track's name.
-  wireRn('rn-cycle', 'track.cycle');
-  wireRn('rn-cycleback', 'track.cycleBack');
-  for (const id of ['rn-cycle', 'rn-cycleback'])
-    document.getElementById(id).addEventListener('pointerdown', () => { if (iHoldControl) rnCycleAt = Date.now(); });
+  // Track picking (#336): rn-cycle and rn-cycleback are js/swap-list.js's (held, they open the list of lines).
   wireRn('rn-autotrack', 'track.autoTrack');
   wireRn('rn-manual', 'section.manual');
   wireRn('rn-auto', 'section.master');

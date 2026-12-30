@@ -66,6 +66,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/own-firmware.js` | The (i) beside a setting that works only with the fork's own board firmware, the line it opens, and the lock while the board connected has another firmware (fork only; how a firmware unlocks them: *Settings the board's firmware must know*, below) |
 | `js/wizards.js` | Steer wizard, vehicle and tool picker |
 | `js/control.js` | Control authority (operator / observer, #397) and the right nav's actions |
+| `js/swap-list.js` | The right nav's two swap buttons (a press swaps on release) and the list of lines they open when held: each line On or Off for them and Auto Track until the field is closed (`SwapList`; fork only) |
 | `js/projection.js` | The screen matrix, `w2s` / `s2w` |
 | `js/field-view.js` | The whole field on the map while a line is drawn on it, the bars at the bottom put aside for it with the tractor standing still, and the view from before back after (fork only) |
 | `js/overlays.js` | The per-frame DOM overlays: light bar text, HUDs, status bar, GPS and field cards, the bars' state, U-turn indicator |

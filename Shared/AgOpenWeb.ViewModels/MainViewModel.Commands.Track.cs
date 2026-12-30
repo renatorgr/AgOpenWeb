@@ -1507,9 +1507,9 @@ public partial class MainViewModel
         for (int i = 1; i <= count; i++)
         {
             var t = SavedTracks[((start + step * i) % count + count) % count];
-            if (t.IsVisible && t.IsGuidanceTrack) { next = t; break; }
+            if (t.TakenBySwap) { next = t; break; }
         }
-        if (next == null || ReferenceEquals(next, SelectedTrack)) return;
+        if (next == null || ReferenceEquals(next, SelectedTrack)) { if (SavedTracks.Any(t => t.LeftOut)) ReportFailure("No other line is on: hold the swap button for the list"); return; }
 
         if (IsAutoSteerEngaged)
         {

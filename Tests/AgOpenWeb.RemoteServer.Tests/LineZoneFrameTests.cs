@@ -27,8 +27,9 @@ public class LineZoneFrameTests
     /// <summary>The Scene frame's bytes with no line listed: the count.</summary>
     public const int SceneTail = 4;
 
-    /// <summary>Its bytes and what the Scene frame holds after them, to the frame's end: where the letters A and B go, none (a u8).</summary>
-    public const int SceneToEnd = SceneTail + 1;
+    /// <summary>Its bytes and what the Scene frame holds after them, to the frame's end: where the letters A and B go, none
+    /// (a u8), then the lines left out of the swap buttons, none.</summary>
+    public const int SceneToEnd = SceneTail + 1 + SwapListPageTests.SceneTail;
 
     private static TrackModel North(string name, double e, TrackZone? zone = null) => new()
     {
@@ -126,7 +127,7 @@ public class LineZoneFrameTests
         byte[] none = WireCodec.EncodeScene(p.BuildScene(2));
         Assert.Multiple(() =>
         {
-            Assert.That(none[^SceneToEnd..^1], Is.EqualTo(new byte[] { 0, 0, 0, 0 }), "no line: none listed");
+            Assert.That(none[^SceneToEnd..^(SceneToEnd - SceneTail)], Is.EqualTo(new byte[] { 0, 0, 0, 0 }), "no line: none listed");
             Assert.That(RunTransport(frame), Is.EqualTo("3 | 0 true true 1 2 10 3 6 0 | 1 true false 2 3 20 3 6 5 | 2 false false"));
             Assert.That(RunTransport(none[..^SceneToEnd]), Is.EqualTo("0"), "a host from before them: no zone");
         });

@@ -2412,6 +2412,14 @@
       <button id="wz-next" class="wz-btn wz-blue">Next</button>
     </div>
   </div>
+  <!-- Swap Lines (fork only, js/swap-list.js): the lines the two swap buttons and Auto Track take, each On or Off until the
+       field is closed. Opened by holding a swap button. -->
+  <div id="swaplist" class="rf-panel" hidden>
+    <div class="sl-hdr"><b>Swap Lines</b><button id="sl-close" class="sl-x" title="Close" aria-label="Close">✕</button></div>
+    <div class="sl-note">A line that is Off is left out by the swap buttons and Auto Track until the field is closed.</div>
+    <div id="sl-rows"></div>
+    <button id="sl-all" class="rc-tgl">All On</button>
+  </div>
   <div id="rightnav">
     <button id="rn-contour" data-mv="steer" class="rn-btn" data-bb="contour"><img id="rn-contour-i" class="rn-ic" alt="Contour"></button>
     <button id="rn-contourlock" data-mv="steer" class="rn-btn" data-bb="contour" style="display:none"><img id="rn-contourlock-i" class="rn-ic" alt="Contour lock"></button>
@@ -3027,6 +3035,7 @@
   <script src="/js/own-firmware.js"></script>
   <script src="/js/wizards.js"></script>
   <script src="/js/control.js"></script>
+  <script src="/js/swap-list.js"></script>
   <script src="/js/projection.js"></script>
   <script src="/js/field-view.js"></script>
   <script src="/js/battery-sign.js"></script>

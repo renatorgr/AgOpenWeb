@@ -31,6 +31,7 @@ left behind: vm.RecordedPathTracks[0].IsGuidanceTrack
 left behind: vm.RecordedPathTracks[0].IsPivot
 left behind: vm.RecordedPathTracks[0].IsRecordedPath
 left behind: vm.RecordedPathTracks[0].IsVisible
+left behind: vm.RecordedPathTracks[0].LeftOut
 left behind: vm.RecordedPathTracks[0].Name
 left behind: vm.RecordedPathTracks[0].NoPassOffset
 left behind: vm.RecordedPathTracks[0].Nudge
@@ -40,6 +41,7 @@ left behind: vm.RecordedPathTracks[0].Placed
 left behind: vm.RecordedPathTracks[0].PointA
 left behind: vm.RecordedPathTracks[0].PointB
 left behind: vm.RecordedPathTracks[0].Points
+left behind: vm.RecordedPathTracks[0].TakenBySwap
 left behind: vm.RecordedPathTracks[0].Type
 left behind: vm.RecordedPathTracks[0].UnknownProperties
 left behind: vm.RecordedPathTracks[0].WorkedPaths
@@ -62,6 +64,7 @@ left behind: vm.State.Guidance.ActiveTrack.IsGuidanceTrack
 left behind: vm.State.Guidance.ActiveTrack.IsPivot
 left behind: vm.State.Guidance.ActiveTrack.IsRecordedPath
 left behind: vm.State.Guidance.ActiveTrack.IsVisible
+left behind: vm.State.Guidance.ActiveTrack.LeftOut
 left behind: vm.State.Guidance.ActiveTrack.Name
 left behind: vm.State.Guidance.ActiveTrack.NoPassOffset
 left behind: vm.State.Guidance.ActiveTrack.Nudge
@@ -71,6 +74,7 @@ left behind: vm.State.Guidance.ActiveTrack.Placed
 left behind: vm.State.Guidance.ActiveTrack.PointA
 left behind: vm.State.Guidance.ActiveTrack.PointB
 left behind: vm.State.Guidance.ActiveTrack.Points
+left behind: vm.State.Guidance.ActiveTrack.TakenBySwap
 left behind: vm.State.Guidance.ActiveTrack.Type
 left behind: vm.State.Guidance.ActiveTrack.UnknownProperties
 left behind: vm.State.Guidance.ActiveTrack.WorkedPaths

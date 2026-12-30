@@ -258,7 +258,7 @@ public sealed partial class SceneProjector : System.IDisposable
         // Tracks-manager list: ALL tracks (incl. hidden), index = position in the field
         // track list so the client can address one for select/visibility/management.
         var trackList = f.Tracks.ToArray()
-            .Select((t, i) => new TrackInfoDto(i, t.Name, TrackTypeLabel(t), t.IsActive, t.IsVisible))
+            .Select((t, i) => new TrackInfoDto(i, t.Name, TrackTypeLabel(t), t.IsActive, t.IsVisible, t.LeftOut))
             .ToList();
 
         // Field Builder Headland-tab list — VM-held, supplied by the host provider.
@@ -1312,6 +1312,7 @@ public sealed partial class SceneProjector : System.IDisposable
             h = h * 31 + t.Name.GetHashCode();
             h = h * 31 + (t.IsActive ? 1 : 0);
             h = h * 31 + (t.IsVisible ? 1 : 0);
+            h = h * 31 + (t.LeftOut ? 1 : 0); // off in the swap buttons' list (fork only)
             h = h * 31 + (t.Placed?.GetHashCode() ?? 0); // where its letters A and B go
             // Fold point coords (rounded to 0.1 m) so on-map edits that keep the same point
             // count (e.g. dragging an AB endpoint) still re-broadcast the Scene.
