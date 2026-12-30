@@ -1,0 +1,10 @@
+{
+ "What happened": "A curve is drawn on the map with two touches on the boundary, each in a rounded corner of the field. The curve itself is right. On the passes beside it, on the inside of the bends, one end can be wrong in two ways:\n\n1. The pass stops inside the field. In the field of the dump every pass from 28L on (56 m from the curve) does, the current one too (33L).\n2. The pass goes on in the wrong direction. Pass 27L (54 m from the curve) runs straight out over the boundary at B, across all the passes between it and the curve. With AutoSteer on in the simulator, the tractor follows it there.\n\nIt needs a bend near A or B and a pass far enough on the inside of it. With A and B on a straight part of the boundary every pass is complete.\n\nIn AgOpenGPS these passes go on: `CABCurve` makes the reference curve longer at both ends first (`GetExtendedReferenceCurve`) and then offsets it.\n\nAn installer reported it from an Android tablet, on my fork's build, which has the same code here.",
+ "Steps to reproduce": "1. Open the field in the dump (a made-up field with rounded corners).\n2. Set the tool to 2 m and turn on the extra guidelines, 30 each side.\n3. AB line button > Quick AB > Draw on Map > **Curve**.\n4. Touch the boundary in the rounded corner at the top, then in the rounded corner at the lower left. Press **Finish**.\n5. Zoom out and look at the passes inside the field.\n6. For the second case, engage AutoSteer on pass 27L towards B.",
+ "What you expected to happen": "Every pass goes on past the bends, straight, in the direction the curve has at A and at B, as the curve itself does.",
+ "Platform": "Linux (headless), the page in Chromium at 1280 x 800, in the simulator.",
+ "Beta build": "develop dc228431 (26.8.1)",
+ "Screenshots or anything else": "`curve-passes-end-in-the-field.png`: on the left the passes that stop inside the field, on the right pass 27L with the way driven by AutoSteer in blue.",
+ "Bug Report Dump": "",
+ "title": "Passes beside a curve can stop inside the field"
+}
