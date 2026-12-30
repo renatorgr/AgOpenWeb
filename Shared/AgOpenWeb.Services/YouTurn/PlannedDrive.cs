@@ -618,14 +618,7 @@ internal sealed class PlannedDrive
         if (_turn is { Driven: false } planned)
         {
             Trigger(position, headingRadians, planned, here, turn, effects);
-            if (planned.Driven)
-            {
-                // A turn shown by hand and taken by AutoSteer: the work starts here, so its side is the work's from now
-                // on. Measured again at the next end, near the middle of the field the second turn went back onto the
-                // pass just worked (fork first).
-                _sideByHand = false;
-                SideFollows(planned, PlannerMode(in ctx));
-            }
+            if (planned.Driven) SideFollows(planned, PlannerMode(in ctx));
         }
         if (!drove) DriveTurn(in ctx, guidance, turn, effects, view);
         if (_turn is { Driven: true } taken) AskAhead(in ctx, taken, view, effects);
@@ -707,6 +700,8 @@ internal sealed class PlannedDrive
             _end = end = new EndAhead(planner, on, way);
             if (_sideByHand) { _across = 0; _sideByHand = false; }
         }
+        // AutoSteer engaged on the end looked at by hand: the work starts here, and its side is the work's (#1276).
+        else if (!_byHand) _sideByHand = false;
         if (end.Outcome != EndOutcome.Asking) return;
 
         if (end.Candidates == null)
@@ -1198,6 +1193,10 @@ internal sealed class PlannedDrive
             // By hand the turn stays shown while the operator drives along it; it is not taken (#702).
             if (_byHand) return;
             planned.Driven = true;
+            // The turn shown by hand is taken on AutoSteer: its side is the work's from here (#1276: left as that
+            // end's only, the side was measured again at the next end, and the second turn went back onto the
+            // pass just worked).
+            _sideByHand = false;
             turn.HeldDirectionLeft = null;
             turn.NextUTurnDirectionLeftOverride = null;
             Status(effects, "YouTurn triggered!");

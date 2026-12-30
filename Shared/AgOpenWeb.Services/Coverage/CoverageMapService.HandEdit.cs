@@ -203,6 +203,7 @@ public partial class CoverageMapService
     private void ApplyRun(long row, long from, long to, bool paint, EditLog log)
     {
         var bits = _detectionBits!;
+        var marginOnly = _marginOnlyBits; // painted or erased by hand, no longer a neighbour's margin (#1277)
         long localRow = row - _bitmapOriginN;
         if (localRow < 0 || localRow >= _bitmapHeight) return;
         long a = Math.Max(from - _bitmapOriginE, 0), b = Math.Min(to - _bitmapOriginE, _bitmapWidth);
@@ -218,6 +219,7 @@ public partial class CoverageMapService
                 int byteIndex = (int)(bit >> 3);
                 byte mask = (byte)(1 << (int)(bit & 7));
                 bool was = (bits[byteIndex] & mask) != 0;
+                if (marginOnly != null) marginOnly[byteIndex] &= (byte)~mask;
                 if (paint && !was) { bits[byteIndex] |= mask; change = true; }
                 else if (!paint && was) { bits[byteIndex] &= (byte)~mask; change = true; }
             }
