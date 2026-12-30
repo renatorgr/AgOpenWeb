@@ -35,7 +35,7 @@ function renderSkia(canvas, rp) {
     if (scene.headland && tick && tick.tools && tick.tools.headlandOn)
       strokeFixedPtsSk(canvas, scene.headland, true, SKP.headland);
     drawTrackZonesSk(canvas); // the other lines in their zones, faint (fork only)
-    drawExtraGuidelinesSk(canvas); // faint adjacent passes (under the bold lines)
+    if (!LinePreview.showing) drawExtraGuidelinesSk(canvas); // faint adjacent passes (under the bold lines)
     drawTramPassesSk(canvas); // the tram passes highlighted, orange (fork only)
     for (const l of scene.recordedPaths || []) strokeFixedPtsSk(canvas, l, false, SKP.recPath);   // #110
     for (const l of scene.contourStrips || []) strokeFixedPtsSk(canvas, l, false, SKP.contourStrip);
@@ -74,6 +74,7 @@ function renderSkia(canvas, rp) {
   drawAreaSelectionSk(canvas); // an area selected to see what is left to paint in it (fork)
   drawAbDrawPreviewSk(canvas); // #40 — A/B (orange/blue) dots for the AB/curve being drawn
   drawCurveMarksSk(canvas); // record-curve path dots (Set Point A → B)
+  LinePreview.draw(canvas); // the passes the line being drawn would give, under it (fork only)
   drawBoundaryCurvePreviewSk(canvas); // Bnd. Curve: the chosen way round (#450)
   drawDrawingSk(canvas); // live draw-on-map AB/curve preview
   drawHeadlandDrawSk(canvas); // live headland draw preview (Field Builder stage 2)

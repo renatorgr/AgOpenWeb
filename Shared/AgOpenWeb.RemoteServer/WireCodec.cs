@@ -33,7 +33,8 @@ public static class WireCodec
         SprayTank = 104, // fork only: the sprayer's tank
         HandTestGuide = 105, // fork only: what the hand test's guide says now
         DaySend = 106, // fork only: the day's work sent to the shared folder
-        WorkTrail = 107; // fork only: where the implement went over the painted area
+        WorkTrail = 107, // fork only: where the implement went over the painted area
+        LinePreview = 108; // fork only: the passes of the line being drawn
 
     // The buffer the biggest frames are written in (the Scene at every U-turn laid out, App Info at every line logged),
     // kept from one frame to the next: a new one each time, doubled as it grew, left behind up to three times the frame.
@@ -1431,6 +1432,28 @@ public static class WireCodec
         {
             w.Write(p.Easting); w.Write(p.Northing); w.Write(p.Heading); w.Write(p.Way);
         }
+    }
+
+    /// <summary>
+    /// The passes of the line being drawn, before Finish (fork only, <c>LinePreviewService</c>): the page's number for the
+    /// points they were made from, the width of a pass, and each piece of a pass in the field with its pass's number.
+    /// </summary>
+    public static byte[] EncodeLinePreview(AgOpenWeb.Services.Track.LinePreviewService.Preview preview)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(LinePreview);
+        w.Write(preview.Request);
+        w.Write((float)preview.PassWidth);
+        w.Write(preview.Every);
+        w.Write(preview.Pieces.Count);
+        foreach (var piece in preview.Pieces)
+        {
+            w.Write(piece.Pass);
+            w.Write(piece.Points.Count);
+            foreach (var p in piece.Points) { w.Write((float)p.Easting); w.Write((float)p.Northing); }
+        }
+        return ms.ToArray();
     }
 
     // Persisted web-camera view, sent once per connection in the seed so the client

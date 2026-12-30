@@ -1516,7 +1516,7 @@ namespace AgOpenWeb.Models.Guidance
         /// A positive <paramref name="meters"/> extends past the end along its end tangent; a
         /// negative value trims back along the path. A 2-point AB line just moves its endpoint;
         /// a curve gets the extension densified at <paramref name="spacing"/> so the nearest-point
-        /// search never lands on one long lone segment (see ExtendCurvePastBoundary). Headings of
+        /// search never lands on one long lone segment (see <see cref="DrawnLine.ExtendCurve"/>). Headings of
         /// the touched points are recomputed from the geometry.
         /// </summary>
         /// <param name="points">Input track (A = first point, B = last point).</param>

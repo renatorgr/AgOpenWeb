@@ -209,6 +209,10 @@ public static class BackendServices
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Track.SwapListService>(
             sp, sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>().Field));
 
+        // The passes a line being drawn would give, on the map before Finish (fork only): given the field state it reads
+        services.AddSingleton(sp => ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Track.LinePreviewService>(
+            sp, sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>().Field));
+
         // Tool position service (for trailing implements)
         services.AddSingleton<IToolPositionService, ToolPositionService>();
 

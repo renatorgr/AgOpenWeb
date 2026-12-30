@@ -304,6 +304,7 @@ public class FieldViewPageTests
             const document = { getElementById: el };
             const drawBar = el('draw-toolbar'), hintEl = el('maptap-hint'), bcDirBtns = [];
             const tr = s => s, transport = { send: m => said.push(m) }, FieldView = { show: () => said.push('whole'), back: () => said.push('back'), placeButtons: () => {} };
+            const LinePreview = { points() {}, off() {} }; // the passes before Finish: LinePreviewPageTests
             const startMapTap = () => {}, endMapTap = () => {}, boundaryCurveTap = () => {}, snapToFence = (e, n) => ({ e, n });
             const setTimeout = () => 0, toolWidthM = () => 3, openLatLonLine = () => {}, qabHeading = { value: '' };
             const qabSetSide = s => { said.push('side ' + s); qabSide = s; };

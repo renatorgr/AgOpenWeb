@@ -249,6 +249,8 @@ function buildSkPaints() {
     // Extra guidelines (adjacent passes) — green(51,153,50,153)
     // over a black shadow, both 0.3 m. Widths set per frame in updateLineWidths.
     extraGuide: mk('rgba(51,153,50,0.6)', 1), extraGuideShadow: mk('rgba(0,0,0,0.5)', 1),
+    // The passes of the line being drawn, before Finish (fork only): thin, fixed widths (px).
+    linePass: mk('rgba(255,226,92,0.95)', 1.25), linePassShadow: mk('rgba(0,0,0,0.45)', 2.75),
     // Grid: grey, ~0.31 alpha, one line style (#496); its width is set per frame in drawGridSk.
     gridMinor: mk('rgba(180,180,180,0.314)', 1),
     vehicle: fill('#39FF6A'),

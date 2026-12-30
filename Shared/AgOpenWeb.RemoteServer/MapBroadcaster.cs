@@ -88,6 +88,10 @@ public sealed class MapBroadcaster : IAsyncDisposable
     /// it, the 10 Hz loop what was added since its last look.</summary>
     public AgOpenWeb.Services.Coverage.WorkTrail? WorkTrail { get; set; }
     private AgOpenWeb.Services.Coverage.WorkTrailReader _workTrailReader = new();
+
+    /// <summary>The passes of the line being drawn (fork only). Not in the seed: only the screen that draws shows them.</summary>
+    public Func<AgOpenWeb.Services.Track.LinePreviewService.Preview?>? LinePreviewProvider { get; set; }
+    private long _lastLinePreviewVersion;
     private long _lastBoundaryFp = long.MinValue;
     // Host-supplied persisted web-camera view (pitch radians, zoom px/m). Read once
     // per connection and sent in the seed so the client restores its last tilt+zoom.
@@ -326,6 +330,13 @@ public sealed class MapBroadcaster : IAsyncDisposable
         {
             _lastRestorePointsVersion = rps.Version;
             await _ws.BroadcastAsync(WireCodec.EncodeRestorePoints(rps.Json), ct).ConfigureAwait(false);
+        }
+
+        // The passes of the line being drawn (fork only): a point more, a point taken back, the line made or left.
+        if (LinePreviewProvider?.Invoke() is { } passes && passes.Version != _lastLinePreviewVersion)
+        {
+            _lastLinePreviewVersion = passes.Version;
+            await _ws.BroadcastAsync(WireCodec.EncodeLinePreview(passes), ct).ConfigureAwait(false);
         }
 
         // The sprayer's tank (fork only): filled, a litre gone, its settings, the mark where spraying stopped.
