@@ -1392,7 +1392,11 @@ public sealed partial class SceneProjector : System.IDisposable
         h = h * 31 + nSec;
         var states = _sections.SectionStates;
         for (int i = 0; i < nSec && i < states.Count; i++)
-            h = h * 31 + (long)System.Math.Round((states[i].PositionLeft + states[i].PositionRight) * 100);
+        {
+            // Each edge by itself: a section in the middle of the tool keeps their sum at any width.
+            h = h * 31 + (long)System.Math.Round(states[i].PositionLeft * 100);
+            h = h * 31 + (long)System.Math.Round(states[i].PositionRight * 100);
+        }
         h = h * 31 + (long)System.Math.Round(_sections.WorkSideShift * 100); // the side a plough works (fork only)
 
         // A front implement's place: the U-turn and the way onto a pass are drawn where it goes.
