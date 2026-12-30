@@ -203,10 +203,11 @@ const MachinePictures = (() => {
       if (!iHoldControl) { say(name, tr('View only: another screen has control')); return; }
       if (!find(id)) return;
       if (performance.now() - armed > 4000 || armedFor !== id) {
-        armed = performance.now();
+        const at = armed = performance.now();
         armedFor = id;
         del.textContent = tr('Press again to delete');
-        setTimeout(() => { if (performance.now() - armed >= 3900) del.textContent = tr('Delete'); }, 4000);
+        // Only this press's own: another pack armed meanwhile keeps the words until its own 4 s are over.
+        setTimeout(() => { if (armed === at) del.textContent = tr('Delete'); }, 4000);
         return;
       }
       armed = -Infinity;

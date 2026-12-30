@@ -4861,7 +4861,7 @@ tenth off the profile's (`MachinePictures.differs`). `MachinePictureService` (`S
 pack imported twice is one; a folder of any other name is never read or deleted), 50 packs and 100 MB at most imported
 (every pack the folder holds is listed at the start, more copied in by hand too), one import at a time (another is
 refused while one is read and decoded), a delete moving the folder aside in one step first (`.deleting-`, what is left
-goes at the next start, as a half-made `.importing-`), the picture as written again no more than an import takes (4 MB),
+goes at the next start, as a half-made `.importing-`, only by the whole name the service gives, 32 hex digits after it), the picture as written again no more than an import takes (4 MB),
 so a pack's .zip saved again always imports again. The zip
 (`ReadZip`): at most 5 MB, the two names at its top and nothing else, each counted as it is inflated (a zip bomb stops at
 the limit), never extracted to the disk; the PNG is decoded and encoded again from its pixels (`IPictureRecoder`,

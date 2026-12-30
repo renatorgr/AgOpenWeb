@@ -110,7 +110,8 @@ public sealed class MachinePictureService
     public MachinePicturePack? Find(string? id) => IsId(id) ? _packs.FirstOrDefault(p => p.Id == id) : null;
 
     /// <summary>Read the packs kept in the folder (the backend's start). A folder that does not read is left as it is and
-    /// said in the log; a folder an import left half made, or a delete did not finish, is removed. Every pack that reads
+    /// said in the log; a folder an import left half made, or a delete did not finish, is removed (only by the name this
+    /// service gives one, <see cref="AsideName"/>: any other folder is the operator's). Every pack that reads
     /// is listed, more than <see cref="MaxPacks"/> too (copied in by hand): the limit is for imports.</summary>
     public void Start()
     {
@@ -122,7 +123,7 @@ public sealed class MachinePictureService
                 foreach (var dir in Directory.GetDirectories(Folder))
                 {
                     string name = Path.GetFileName(dir);
-                    if (name.StartsWith(ImportingPrefix, StringComparison.Ordinal) || name.StartsWith(DeletingPrefix, StringComparison.Ordinal))
+                    if (IsAsideName(name, ImportingPrefix) || IsAsideName(name, DeletingPrefix))
                     {
                         TryDelete(dir);
                         continue;
@@ -212,7 +213,7 @@ public sealed class MachinePictureService
                 return Refused($"The machine pictures would take more than {MaxTotalBytes / (1024 * 1024)} MB: delete one first.");
 
             string target = Path.Combine(Folder, id);
-            string temp = Path.Combine(Folder, ImportingPrefix + Guid.NewGuid().ToString("N"));
+            string temp = Path.Combine(Folder, AsideName(ImportingPrefix));
             try
             {
                 Directory.CreateDirectory(temp);
@@ -352,14 +353,25 @@ public sealed class MachinePictureService
     /// it as far as the disk lets; anything left is removed at the next start.</summary>
     private void MoveAsideAndDelete(string dir)
     {
-        string aside = Path.Combine(Folder, DeletingPrefix + Guid.NewGuid().ToString("N"));
+        string aside = Path.Combine(Folder, AsideName(DeletingPrefix));
         Directory.Move(dir, aside);
         TryDelete(aside);
     }
 
+    /// <summary>The name of a folder being made or deleted: the prefix and 32 lower-case hex digits.</summary>
+    private static string AsideName(string prefix) => prefix + Guid.NewGuid().ToString("N");
+
+    private static bool IsAsideName(string name, string prefix) =>
+        name.Length == prefix.Length + 32
+        && name.StartsWith(prefix, StringComparison.Ordinal)
+        && name.AsSpan(prefix.Length).IndexOfAnyExcept("0123456789abcdef") < 0;
+
+    /// <summary>What deletes a folder with all in it (a test's own, for a disk that stops part way).</summary>
+    internal Action<string> DeleteFolder { get; set; } = dir => Directory.Delete(dir, recursive: true);
+
     private void TryDelete(string dir)
     {
-        try { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); }
+        try { if (Directory.Exists(dir)) DeleteFolder(dir); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _log?.LogWarning("[MachinePictures] {Folder} could not be removed: {Error}", dir, ex.Message);

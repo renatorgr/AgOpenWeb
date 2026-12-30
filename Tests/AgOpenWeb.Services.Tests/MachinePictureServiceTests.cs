@@ -169,8 +169,9 @@ public class MachinePictureServiceTests
     public void The_packs_are_read_back_at_the_next_start_and_a_half_made_import_is_removed()
     {
         var pack = _service.Import(Pack(TractorJson())).Pack!;
-        Directory.CreateDirectory(Path.Combine(_folder, ".importing-0123"));
-        File.WriteAllText(Path.Combine(_folder, ".importing-0123", "picture.png"), "half");
+        string half = Path.Combine(_folder, ".importing-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(half);
+        File.WriteAllText(Path.Combine(half, "picture.png"), "half");
         Directory.CreateDirectory(Path.Combine(_folder, "not-an-id"));
         string broken = Path.Combine(_folder, "0123456789abcdef");
         Directory.CreateDirectory(broken);
@@ -183,7 +184,7 @@ public class MachinePictureServiceTests
         Assert.That(next.Packs.Select(p => p.Id), Is.EqualTo(new[] { pack.Id }), "a folder that does not read is not listed");
         Assert.That(next.Packs[0].Info, Is.EqualTo(pack.Info));
         Assert.That(next.Packs[0].Bytes, Is.EqualTo(pack.Bytes));
-        Assert.That(Directory.Exists(Path.Combine(_folder, ".importing-0123")), Is.False);
+        Assert.That(Directory.Exists(half), Is.False);
         Assert.That(Directory.Exists(Path.Combine(_folder, "not-an-id")), Is.True, "what the app did not make is left alone");
         Assert.That(Directory.Exists(broken), Is.True, "a folder that does not read is left as it is");
     }
@@ -398,13 +399,38 @@ public class MachinePictureServiceTests
         Assert.That(_service.Delete(pack.Id, out _), Is.True);
         Assert.That(Directory.GetDirectories(_folder), Is.Empty, "nothing left aside when the disk lets it go");
 
-        string left = Path.Combine(_folder, ".deleting-0123");
-        Directory.CreateDirectory(left);
-        File.WriteAllBytes(Path.Combine(left, "picture.png"), FakePng(400, 800));
+        // A disk that takes one file and refuses the other: the pack is gone from the list and from its own folder.
+        pack = _service.Import(Pack(TractorJson())).Pack!;
+        _service.DeleteFolder = dir =>
+        {
+            File.Delete(Path.Combine(dir, "picture.png"));
+            throw new IOException("the file is held");
+        };
+        Assert.That(_service.Delete(pack.Id, out _), Is.True);
+        Assert.That(_service.Packs, Is.Empty);
+        Assert.That(Directory.Exists(Path.Combine(_folder, pack.Id)), Is.False, "never half a pack under its own name");
+        string left = Directory.GetDirectories(_folder).Single();
+        Assert.That(Path.GetFileName(left), Does.Match("^[.]deleting-[0-9a-f]{32}$"));
+        Assert.That(Directory.GetFiles(left).Select(Path.GetFileName), Is.EqualTo(new[] { "machine.json" }));
+
         var next = new MachinePictureService(new FakeRecoder(), null, _folder);
         next.Start();
         Assert.That(next.Packs, Is.Empty);
         Assert.That(Directory.Exists(left), Is.False);
+    }
+
+    // After Sourcery's review of fork #847: every folder whose name began as the app's own went at the start.
+    [TestCase(".importing-mine")]
+    [TestCase(".deleting-")]
+    [TestCase(".deleting-0123456789ABCDEF0123456789ABCDEF")]
+    [TestCase(".deleting-0123456789abcdef0123456789abcdef-kept")]
+    public void A_folder_the_app_did_not_name_is_left_alone_at_the_start(string name)
+    {
+        string mine = Path.Combine(_folder, name);
+        Directory.CreateDirectory(mine);
+        File.WriteAllText(Path.Combine(mine, "notes.txt"), "mine");
+        new MachinePictureService(new FakeRecoder(), null, _folder).Start();
+        Assert.That(File.Exists(Path.Combine(mine, "notes.txt")), Is.True);
     }
 
     [Test]

@@ -508,6 +508,28 @@ public class MachinePictureFrameTests
         Assert.That(got, Is.EqualTo("|Press again to delete||machinePictures.delete|00000000000000bb|Delete"));
     }
 
+    // After Sourcery's review of fork #847: the first pack's 4 s ran out just after another was pressed, and took away
+    // the words that ask for its second press while it was still armed.
+    [Test]
+    public void The_words_asking_for_a_second_press_stay_for_the_pack_pressed_last()
+    {
+        string got = RunPage(Packs, Tractor27, Drill3, """
+            let now = 500;
+            const timers = [];
+            globalThis.performance = { now: () => now };
+            globalThis.setTimeout = f => timers.push(f);
+            const del = els['vc-mpdelete'];
+            del.listeners.click();
+            config.vehicle.importedPicture = '00000000000000bb';
+            now = 600; del.listeners.click();
+            now = 4500; timers[0]();
+            out(del.textContent + '|');
+            now = 4600; timers[1]();
+            out(del.textContent + '|' + sent.join(','));
+            """);
+        Assert.That(got, Is.EqualTo("Press again to delete|Delete|"));
+    }
+
     // After Sourcery's review of fork #697: a pack whose import ended after another profile was loaded was chosen for
     // that profile.
     [TestCase(false, "vehicle.importedPicture:00000000000000ee|\"New\" imported.")]
