@@ -487,6 +487,48 @@ public class MachinePictureFrameTests
             + "View only: another screen has control false"));
     }
 
+    // After Sourcery's review of fork #697 (30 Dec 2026): armed at 0, a press in the page's first 4 s deleted at once;
+    // and a second press counted for whatever pack was chosen by then.
+    [Test]
+    public void Delete_is_not_armed_when_the_page_loads_and_its_second_press_counts_only_for_the_same_pack()
+    {
+        string got = RunPage(Packs, Tractor27, Drill3, """
+            let now = 500;
+            globalThis.performance = { now: () => now };
+            globalThis.setTimeout = () => 0;
+            const del = els['vc-mpdelete'];
+            del.listeners.click();
+            out(sent.join(',') + '|' + del.textContent + '|');
+            config.vehicle.importedPicture = '00000000000000bb';
+            now = 1500; del.listeners.click();
+            out(sent.join(',') + '|');
+            now = 2500; del.listeners.click();
+            out(sent.join(',') + '|' + del.textContent);
+            """);
+        Assert.That(got, Is.EqualTo("|Press again to delete||machinePictures.delete|00000000000000bb|Delete"));
+    }
+
+    // After Sourcery's review of fork #697: a pack whose import ended after another profile was loaded was chosen for
+    // that profile.
+    [TestCase(false, "vehicle.importedPicture:00000000000000ee|\"New\" imported.")]
+    [TestCase(true, "|\"New\" imported. The profile changed while it was imported: choose it in the list.")]
+    public void An_import_is_chosen_only_for_the_profile_it_was_started_on(bool changed, string expected)
+    {
+        string got = RunPage(Packs, Tractor27, Drill3, $$"""
+            globalThis.myClientId = 'me';
+            globalThis.profiles = { activeVehicle: 'Maxxum', activeTool: 'Drill' };
+            globalThis.fetch = async () => {
+              if ({{(changed ? "true" : "false")}}) profiles.activeVehicle = 'Puma';
+              return { status: 200, ok: true, json: async () => ({ ok: true, id: '00000000000000ee', kind: 0, message: '"New" imported.' }) };
+            };
+            const file = els['vc-mpfile'];
+            file.files = [{ name: 'new.zip', size: 1000 }];
+            file.listeners.change();
+            setTimeout(() => out(sent.join(',') + '|' + els['vc-mpstatus'].textContent), 10);
+            """);
+        Assert.That(got, Is.EqualTo(expected));
+    }
+
     [Test]
     public void The_example_packs_in_the_docs_import_as_they_are_and_match_their_folders()
     {

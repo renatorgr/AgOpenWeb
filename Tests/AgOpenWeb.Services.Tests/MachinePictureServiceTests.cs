@@ -43,15 +43,24 @@ public class MachinePictureServiceTests
     {
         public string? Refuse;
         public int ShrinkBy;
+        public int PadTo;
         public int Calls;
+        public ManualResetEventSlim? Hold;
+        public readonly ManualResetEventSlim Entered = new();
 
         public byte[]? RecodePng(byte[] png, int maxSide, out int width, out int height, out string? refusal)
         {
-            Calls++;
+            Interlocked.Increment(ref Calls);
+            Entered.Set();
+            Hold?.Wait(TimeSpan.FromSeconds(10));
             refusal = Refuse;
             PngHeader.TryReadSize(png, out width, out height);
             width -= ShrinkBy;
-            return Refuse is null ? png : null;
+            if (Refuse is not null) return null;
+            if (PadTo <= png.Length) return png;
+            var padded = new byte[PadTo];
+            png.CopyTo(padded, 0);
+            return padded;
         }
     }
 
@@ -311,6 +320,91 @@ public class MachinePictureServiceTests
             Assert.That(_service.Import(Pack(TractorJson($"Tractor {i}"))).Ok, Is.True);
         Assert.That(Refusal(Pack(TractorJson("One more"))), Is.EqualTo("There are already 50 machine pictures: delete one first."));
         Assert.That(_service.Import(Pack(TractorJson("Tractor 3"))).AlreadyThere, Is.True, "one already there is still found");
+    }
+
+    // After Sourcery's review of fork #697 (30 Dec 2026): more than fifty packs copied into the folder by hand were
+    // read and only fifty listed, the rest hidden though they took room; the limit is for imports.
+    [Test]
+    public void Every_pack_that_reads_is_listed_at_the_start_more_than_fifty_too()
+    {
+        for (int i = 0; i < MachinePictureService.MaxPacks; i++)
+            Assert.That(_service.Import(Pack(TractorJson($"Tractor {i}"))).Ok, Is.True);
+        string other = _folder + "_other";
+        try
+        {
+            var elsewhere = new MachinePictureService(new FakeRecoder(), null, other);
+            elsewhere.Start();
+            var copied = elsewhere.Import(Pack(TractorJson("Copied by hand"))).Pack!;
+            string to = Path.Combine(_folder, copied.Id);
+            Directory.CreateDirectory(to);
+            foreach (var f in Directory.GetFiles(Path.Combine(other, copied.Id))) File.Copy(f, Path.Combine(to, Path.GetFileName(f)));
+        }
+        finally { if (Directory.Exists(other)) Directory.Delete(other, recursive: true); }
+
+        var next = new MachinePictureService(new FakeRecoder(), null, _folder);
+        next.Start();
+        Assert.That(next.Packs, Has.Count.EqualTo(MachinePictureService.MaxPacks + 1));
+        Assert.That(next.Packs.Select(p => p.Info.Name), Does.Contain("Copied by hand"));
+        Assert.That(next.Import(Pack(TractorJson("One more"))).Message, Is.EqualTo("There are already 50 machine pictures: delete one first."));
+    }
+
+    // After Sourcery's review of fork #697: a picture the app writes again larger than an import takes (4 MB) was kept,
+    // and its .zip saved again was refused by the next import.
+    [Test]
+    public void A_picture_kept_larger_than_an_import_takes_is_refused_so_a_saved_zip_always_imports_again()
+    {
+        _recoder.PadTo = MachinePictureService.MaxPictureBytes + 1;
+        Assert.That(Refusal(Pack(TractorJson())), Does.StartWith("picture.png takes more than 4 MB as the app keeps it"));
+        Assert.That(_service.Packs, Is.Empty);
+
+        _recoder.PadTo = MachinePictureService.MaxPictureBytes;
+        var pack = _service.Import(Pack(TractorJson())).Pack!;
+        byte[] zip = _service.BuildZip(pack.Id)!;
+        Assert.That(zip.Length, Is.LessThanOrEqualTo(MachinePictureService.MaxZipBytes));
+        Assert.That(_service.Delete(pack.Id, out _), Is.True);
+        var back = _service.Import(zip);
+        Assert.That(back.Ok, Is.True, back.Message);
+        Assert.That(back.Pack!.Id, Is.EqualTo(pack.Id));
+    }
+
+    // After Sourcery's review of fork #697: imports sent at once each decoded a whole picture (some 16 MB at 2048 px) at
+    // the same time.
+    [Test]
+    public void An_import_while_another_is_at_work_is_refused_and_decodes_nothing()
+    {
+        using var hold = new ManualResetEventSlim(false);
+        _recoder.Hold = hold;
+        var first = Task.Run(() => _service.Import(Pack(TractorJson())));
+        Assert.That(_recoder.Entered.Wait(TimeSpan.FromSeconds(10)), Is.True, "the first import is decoding");
+
+        var second = _service.Import(Pack(TractorJson("Blue tractor")));
+        Assert.That(second.Ok, Is.False);
+        Assert.That(second.Message, Is.EqualTo("Another picture is being imported: try again when it is done."));
+        Assert.That(_recoder.Calls, Is.EqualTo(1), "the second picture is not decoded");
+
+        hold.Set();
+        Assert.That(first.Wait(TimeSpan.FromSeconds(10)), Is.True);
+        Assert.That(first.Result.Ok, Is.True, first.Result.Message);
+        _recoder.Hold = null;
+        Assert.That(_service.Import(Pack(TractorJson("Blue tractor"))).Ok, Is.True, "taken once the first is done");
+    }
+
+    // After Sourcery's review of fork #697: a delete the disk stopped part way left the pack listed with half its files.
+    // The folder is moved aside first, in one step, and what is left aside goes at the next start.
+    [Test]
+    public void A_delete_moves_the_folder_aside_first_and_what_is_left_aside_goes_at_the_next_start()
+    {
+        var pack = _service.Import(Pack(TractorJson())).Pack!;
+        Assert.That(_service.Delete(pack.Id, out _), Is.True);
+        Assert.That(Directory.GetDirectories(_folder), Is.Empty, "nothing left aside when the disk lets it go");
+
+        string left = Path.Combine(_folder, ".deleting-0123");
+        Directory.CreateDirectory(left);
+        File.WriteAllBytes(Path.Combine(left, "picture.png"), FakePng(400, 800));
+        var next = new MachinePictureService(new FakeRecoder(), null, _folder);
+        next.Start();
+        Assert.That(next.Packs, Is.Empty);
+        Assert.That(Directory.Exists(left), Is.False);
     }
 
     [Test]

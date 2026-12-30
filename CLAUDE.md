@@ -4858,7 +4858,11 @@ its own scale, and the profile screen says when its wheelbase, working width or 
 tenth off the profile's (`MachinePictures.differs`). `MachinePictureService` (`Services/MachinePictures`, registered in
 `BackendServices`, started by `WebBackend.StartServices`; its class comment states its thread) keeps the packs in
 `<data folder>/MachinePictures/<id>/` (the id: the first 8 bytes of the SHA-256 of `machine.json` and the picture, so a
-pack imported twice is one; a folder of any other name is never read or deleted), 50 packs and 100 MB at most. The zip
+pack imported twice is one; a folder of any other name is never read or deleted), 50 packs and 100 MB at most imported
+(every pack the folder holds is listed at the start, more copied in by hand too), one import at a time (another is
+refused while one is read and decoded), a delete moving the folder aside in one step first (`.deleting-`, what is left
+goes at the next start, as a half-made `.importing-`), the picture as written again no more than an import takes (4 MB),
+so a pack's .zip saved again always imports again. The zip
 (`ReadZip`): at most 5 MB, the two names at its top and nothing else, each counted as it is inflated (a zip bomb stops at
 the limit), never extracted to the disk; the PNG is decoded and encoded again from its pixels (`IPictureRecoder`,
 `SkiaPictureRecoder` in RemoteServer), so nothing else in the file is kept. `POST /machine-pictures/import?client=`
@@ -4868,7 +4872,8 @@ the limit), never extracted to the disk; the PNG is decoded and encoded again fr
 `ToolConfig.ImportedPicture`, `vehicle.importedPicture` / `tool.importedPicture`, "" the app's own picture; the setter
 keeps only an id), the Config frame's tail carries both and the packs (`SceneProjector.BuildMachinePictures`, its
 fingerprint holds the service's `Version`). The page: `js/machine-pictures.js` (the choice, import, save, delete, the
-notes; a pack's words always as text), drawn from `vehicleSk` and `implementPictureSk` in `js/map-draw.js` before the
+notes; a pack's words always as text; an import chosen only for the profile it was started on; Delete's second press
+counts only for the same pack within 4 s), drawn from `vehicleSk` and `implementPictureSk` in `js/map-draw.js` before the
 app's own pictures: a tractor by its rear axle on the pivot, a combine by its front axle, an articulated tractor by the
 middle; a front or rear implement by its hitch on the 3-point hitch, a trailed one on the drawbar pin. A pack missing,
 of another kind, or still loading leaves the app's own picture (with a note on the profile screen). Phase 1 is the whole

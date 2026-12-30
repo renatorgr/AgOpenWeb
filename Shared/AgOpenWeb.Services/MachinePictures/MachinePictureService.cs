@@ -48,9 +48,10 @@ public sealed record MachinePictureImport(MachinePicturePack? Pack, string Messa
 /// are called from the web server's request threads and the host loop. A change (an import written, a delete) is made
 /// under one lock, one at a time; the list is an array replaced whole after each change, with <see cref="Version"/>
 /// moved on, so the broadcaster's thread and the request threads read <see cref="Packs"/> without the lock. Reading the
-/// zip and writing the picture again happen before the lock (work on the bytes only), the files are written under it.
-/// A file read for a screen (<see cref="ReadPicture"/>, <see cref="BuildZip"/>) that a delete takes away meanwhile is
-/// not found.
+/// zip and writing the picture again happen before that lock (work on the bytes only), the files are written under it.
+/// One import at a time reads and decodes a picture (a lock of its own, never waited for: an import while another is
+/// at work is refused), so a screen sending many at once never holds many decoded pictures in memory. A file read for
+/// a screen (<see cref="ReadPicture"/>, <see cref="BuildZip"/>) that a delete takes away meanwhile is not found.
 /// </para>
 /// </summary>
 public sealed class MachinePictureService
@@ -62,8 +63,11 @@ public sealed class MachinePictureService
     /// <summary>The most a pack's .zip may be.</summary>
     public const int MaxZipBytes = 5 * 1024 * 1024;
 
-    /// <summary>The most the picture may be unpacked, and as the app writes it again.</summary>
+    /// <summary>The most the picture may be unpacked, and as the app writes it again: kept no larger, the pack's .zip
+    /// saved again (<see cref="BuildZip"/>, the picture stored as it is) always imports again.</summary>
     public const int MaxPictureBytes = 4 * 1024 * 1024;
+
+    /// <summary>The most a kept picture may be when the folder is read at the start (the first build kept up to this).</summary>
     public const int MaxKeptPictureBytes = 8 * 1024 * 1024;
 
     /// <summary>The most pixels the picture may have each way.</summary>
@@ -74,10 +78,12 @@ public sealed class MachinePictureService
     public const long MaxTotalBytes = 100L * 1024 * 1024;
 
     private const string ImportingPrefix = ".importing-";
+    private const string DeletingPrefix = ".deleting-";
 
     private readonly IPictureRecoder _recoder;
     private readonly ILogger? _log;
     private readonly object _gate = new();
+    private readonly object _importGate = new();
     private volatile MachinePicturePack[] _packs = Array.Empty<MachinePicturePack>();
     private long _version;
 
@@ -104,7 +110,8 @@ public sealed class MachinePictureService
     public MachinePicturePack? Find(string? id) => IsId(id) ? _packs.FirstOrDefault(p => p.Id == id) : null;
 
     /// <summary>Read the packs kept in the folder (the backend's start). A folder that does not read is left as it is and
-    /// said in the log; a folder an import left half made is removed.</summary>
+    /// said in the log; a folder an import left half made, or a delete did not finish, is removed. Every pack that reads
+    /// is listed, more than <see cref="MaxPacks"/> too (copied in by hand): the limit is for imports.</summary>
     public void Start()
     {
         var found = new List<MachinePicturePack>();
@@ -115,7 +122,7 @@ public sealed class MachinePictureService
                 foreach (var dir in Directory.GetDirectories(Folder))
                 {
                     string name = Path.GetFileName(dir);
-                    if (name.StartsWith(ImportingPrefix, StringComparison.Ordinal))
+                    if (name.StartsWith(ImportingPrefix, StringComparison.Ordinal) || name.StartsWith(DeletingPrefix, StringComparison.Ordinal))
                     {
                         TryDelete(dir);
                         continue;
@@ -131,7 +138,7 @@ public sealed class MachinePictureService
         {
             _log?.LogWarning("[MachinePictures] The folder {Folder} could not be read: {Error}", Folder, ex.Message);
         }
-        lock (_gate) Publish(found.Take(MaxPacks));
+        lock (_gate) Publish(found);
         if (found.Count > 0) _log?.LogInformation("[MachinePictures] {Count} pictures: {Report}", found.Count, Report());
     }
 
@@ -169,6 +176,13 @@ public sealed class MachinePictureService
     /// </summary>
     public MachinePictureImport Import(byte[] zip)
     {
+        if (!Monitor.TryEnter(_importGate)) return Refused("Another picture is being imported: try again when it is done.");
+        try { return ImportOne(zip); }
+        finally { Monitor.Exit(_importGate); }
+    }
+
+    private MachinePictureImport ImportOne(byte[] zip)
+    {
         var (png, json, refusal) = ReadZip(zip);
         if (refusal is not null) return Refused(refusal);
 
@@ -183,8 +197,8 @@ public sealed class MachinePictureService
         var kept = _recoder.RecodePng(png!, MaxSide, out int rw, out int rh, out refusal);
         if (kept is null) return Refused(refusal ?? "picture.png could not be read.");
         if (rw != w || rh != h) return Refused("picture.png is not a PNG the app reads.");
-        if (kept.Length > MaxKeptPictureBytes)
-            return Refused($"picture.png takes more than {MaxKeptPictureBytes / (1024 * 1024)} MB as the app keeps it: draw it with fewer pixels.");
+        if (kept.Length > MaxPictureBytes)
+            return Refused($"picture.png takes more than {MaxPictureBytes / (1024 * 1024)} MB as the app keeps it, so its .zip saved again would not import: draw it with fewer pixels.");
         var keptJson = info.ToJson();
         string id = IdOf(keptJson, kept);
 
@@ -206,7 +220,7 @@ public sealed class MachinePictureService
                 File.WriteAllBytes(Path.Combine(temp, InfoFile), keptJson);
                 // A folder of this id the start could not read (the same two files, by its name) is the app's own: it
                 // goes, and this one takes its place.
-                if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
+                if (Directory.Exists(target)) MoveAsideAndDelete(target);
                 Directory.Move(temp, target);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -233,7 +247,9 @@ public sealed class MachinePictureService
         return new MachinePictureImport(null, why);
     }
 
-    /// <summary>Remove a pack and its folder. False, with why, when there is no such pack or the disk refuses.</summary>
+    /// <summary>Remove a pack and its folder. False, with why, when there is no such pack or the disk refuses. The folder
+    /// is first moved aside in one step, then deleted: a delete the disk stops part way never leaves the pack listed with
+    /// half its files; what it leaves aside goes at the next start.</summary>
     public bool Delete(string? id, out string message)
     {
         lock (_gate)
@@ -243,7 +259,7 @@ public sealed class MachinePictureService
             try
             {
                 string dir = Path.Combine(Folder, pack.Id);
-                if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+                if (Directory.Exists(dir)) MoveAsideAndDelete(dir);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -330,6 +346,15 @@ public sealed class MachinePictureService
         sha.AppendData(new byte[] { 0 });
         sha.AppendData(png);
         return Convert.ToHexString(sha.GetHashAndReset(), 0, 8).ToLowerInvariant();
+    }
+
+    /// <summary>Move a pack's folder aside (one step: it is whole, or not moved at all and the move throws), then delete
+    /// it as far as the disk lets; anything left is removed at the next start.</summary>
+    private void MoveAsideAndDelete(string dir)
+    {
+        string aside = Path.Combine(Folder, DeletingPrefix + Guid.NewGuid().ToString("N"));
+        Directory.Move(dir, aside);
+        TryDelete(aside);
     }
 
     private void TryDelete(string dir)
