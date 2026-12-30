@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using AgOpenWeb.Models.HandTests;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services.HandTests;
 
@@ -127,7 +128,7 @@ public static class HandTestSharedFolder
             if (File.Exists(dest) && File.ReadAllBytes(dest).AsSpan().SequenceEqual(mine)) return (lines, false, null);
             tmp = dest + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
             File.WriteAllBytes(tmp, mine);
-            File.Move(tmp, dest, overwrite: true);
+            AtomicJsonFile.MoveIntoPlace(tmp, dest);
             tmp = null;
             return (lines, true, null);
         }

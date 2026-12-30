@@ -11,6 +11,7 @@ using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.GeoJson;
 using AgOpenWeb.Models.Track;
 using AgOpenWeb.Services.Headland;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services.GeoJson;
 
@@ -116,14 +117,14 @@ public partial class GeoJsonFieldService
             foreach (var f in files) File.WriteAllText(f.Path + MovingSuffix, f.Text);
             foreach (var f in files)
             {
-                File.Replace(f.Path + MovingSuffix, f.Path, f.Path + BeforeMoveSuffix);
+                AtomicJsonFile.ReplaceKeeping(f.Path + MovingSuffix, f.Path, f.Path + BeforeMoveSuffix);
                 placed.Add(f.Path);
             }
         }
         catch
         {
             foreach (var p in placed)
-                try { File.Move(p + BeforeMoveSuffix, p, overwrite: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                try { AtomicJsonFile.MoveIntoPlace(p + BeforeMoveSuffix, p); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             foreach (var f in files) TryDelete(f.Path + MovingSuffix);
             throw;
         }

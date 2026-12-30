@@ -100,4 +100,24 @@ public class HeldFileSaveTests
         var file = Path.Combine(_dir, "field.geojson");
         Assert.Throws<FileNotFoundException>(() => AtomicJsonFile.MoveIntoPlace(file + ".tmp", file));
     }
+
+    /// <summary>A field's drawing moved: its files are put in place together, the ones before kept until all are. A
+    /// folder where the one before goes refuses the first try, on every system.</summary>
+    [Test]
+    public void A_file_replaced_with_the_one_before_kept_waits_out_a_moment_too()
+    {
+        var file = Path.Combine(_dir, "field.geojson");
+        var before = file + ".before-move";
+        File.WriteAllText(file, "old");
+        File.WriteAllText(file + ".moving", "new");
+        Directory.CreateDirectory(before);
+        var letGo = new Thread(() => { Thread.Sleep(50); Directory.Delete(before); }) { IsBackground = true };
+        letGo.Start();
+
+        AtomicJsonFile.ReplaceKeeping(file + ".moving", file, before);
+
+        letGo.Join();
+        Assert.That(File.ReadAllText(file), Is.EqualTo("new"));
+        Assert.That(File.ReadAllText(before), Is.EqualTo("old"));
+    }
 }

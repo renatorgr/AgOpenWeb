@@ -12,6 +12,7 @@ using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace AgOpenWeb.Services.Gps;
@@ -574,7 +575,7 @@ public sealed class StartDirectionService
             }
             stream.Flush(true);
         }
-        File.Move(aside, path, overwrite: true);
+        AtomicJsonFile.MoveIntoPlace(aside, path);
     }
 
     /// <summary>What the file holds, or null: no file, one that does not read (cut short, damaged, of a later

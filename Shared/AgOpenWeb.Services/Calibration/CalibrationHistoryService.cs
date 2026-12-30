@@ -14,6 +14,7 @@ using System.Text.Json.Serialization;
 using AgOpenWeb.Models.Calibration;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.Logging;
 
@@ -569,7 +570,7 @@ public sealed class CalibrationHistoryService
             }
             Directory.CreateDirectory(Folder);
             File.WriteAllText(aside, JsonSerializer.Serialize(_moves.Select(m => new RenameNotMade(m.Old, m.New)), Json), Utf8);
-            File.Move(aside, path, overwrite: true);
+            AtomicJsonFile.MoveIntoPlace(aside, path);
             _renamesNotKept = false;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -703,7 +704,7 @@ public sealed class CalibrationHistoryService
         }
         string aside = into + ".merging";
         File.WriteAllText(aside, string.Concat(lines.OrderBy(l => l.When).Select(l => l.Line + "\n")), Utf8);
-        File.Move(aside, into, overwrite: true);
+        AtomicJsonFile.MoveIntoPlace(aside, into);
         File.Delete(from);
     }
 

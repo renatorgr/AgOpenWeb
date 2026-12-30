@@ -15,6 +15,7 @@ using AgOpenWeb.Services.Fields;
 using AgOpenWeb.Services.HandTests;
 using AgOpenWeb.Services.Implement;
 using AgOpenWeb.Services.Logging;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services.DaySend;
 
@@ -420,7 +421,7 @@ public static class DaySendFiles
         try
         {
             File.Copy(from, tmp, overwrite: true);
-            File.Move(tmp, to, overwrite: true);
+            AtomicJsonFile.MoveIntoPlace(tmp, to);
             tmp = "";
         }
         finally
