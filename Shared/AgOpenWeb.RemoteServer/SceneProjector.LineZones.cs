@@ -154,7 +154,7 @@ public sealed partial class SceneProjector
             }
             var drawn = DrawnZoneOf(track, zone, points);
             kept.Add(track);
-            bool shown = track.IsActive || track.IsVisible;
+            bool shown = track.IsActive || (track.IsVisible && !track.LeftOut);
             zones.Add(new TrackZoneDto(i, true, track.IsActive, zone.PassesLeft, zone.PassesRight, zone.PastEndsM,
                 zone.PassWidthM, width,
                 shown ? drawn.Outline : null,

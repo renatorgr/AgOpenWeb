@@ -595,3 +595,20 @@ body.mv-steering :is(.ln-panel, .dlg-card)[data-mv="steer"] :is(button, input, s
    tablet moves its thumb before any handler of the page could refuse it). */
 body:is(.mv-moving, .mv-steering) [data-mv="stop"] :is(input, select, textarea):not([data-mv="free"], [data-mv="free"] *),
 body.mv-steering [data-mv="steer"] :is(input, select, textarea):not([data-mv="free"], [data-mv="free"] *) { pointer-events: none; }
+
+/* The list of lines a swap button opens when held (js/swap-list.js), beside the right bar. The swap buttons take a finger
+   held on them as a hold: the browser scrolls nothing and opens no menu for it. */
+#rn-cycle, #rn-cycleback { touch-action: none; -webkit-touch-callout: none; }
+#swaplist { width: 300px; gap: 8px; padding: 10px 14px 14px; z-index: 34; background: var(--panel); box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  max-height: calc(100 * var(--vh) - var(--bar-bottom) - 44px - var(--sab)); box-sizing: border-box; touch-action: manipulation; }
+#swaplist .sl-hdr { display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+#swaplist .sl-x { width: 44px; height: 40px; margin-right: -8px; border: 0; border-radius: 6px; background: none; color: var(--text-2);
+  font: 600 18px system-ui, sans-serif; cursor: pointer; }
+#swaplist .sl-note { font-size: 12px; line-height: 1.35; color: var(--text-2); }
+#sl-rows { overflow-y: auto; min-height: 52px; }
+#swaplist .sl-row { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--border); }
+#swaplist .sl-name { flex: 1; min-width: 0; font: 700 14px system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#swaplist .sl-tgl { flex: none; min-width: 72px; height: 44px; padding: 0 8px; font-size: 14px; }
+#swaplist .sl-inuse { flex: none; min-width: 72px; text-align: center; font: 700 13px system-ui, sans-serif; color: var(--text-2); }
+#sl-all { flex: none; height: 44px; font-size: 14px; }
+#sl-all:disabled { opacity: 0.4; cursor: default; }

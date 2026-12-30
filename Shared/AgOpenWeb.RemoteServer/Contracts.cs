@@ -16,8 +16,9 @@ public record TrackDto(string Id, string Name, int Type, IReadOnlyList<Vec2Dto> 
 /// <summary>One row in the Tracks-manager list: index into the field's track list,
 /// name, a display type label (Line/Curve/Path/Contour — derived host-side like native's
 /// TracksDialog), and the active/visible flags. Carries NO points (the manager only
-/// lists/selects); the render geometry rides SceneDto.Tracks.</summary>
-public record TrackInfoDto(int Index, string Name, string Type, bool Active, bool Visible);
+/// lists/selects); the render geometry rides SceneDto.Tracks. LeftOut (fork only): off in the
+/// swap buttons' list; those lines' indices end the Scene frame.</summary>
+public record TrackInfoDto(int Index, string Name, string Type, bool Active, bool Visible, bool LeftOut = false);
 
 /// <summary>One row in the Field Builder Headland tab: index into the VM's HeadlandSegments
 /// list, name, a type label (Line/Curve/Boundary/AlongPasses), the inward offset (m), and Effective

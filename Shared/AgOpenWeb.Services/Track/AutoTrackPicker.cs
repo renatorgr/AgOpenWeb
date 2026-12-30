@@ -94,7 +94,7 @@ public sealed class AutoTrackPicker
 
     /// <summary>The line to use: <paramref name="selected"/> or, as the rules above say, another of
     /// <paramref name="tracks"/>.</summary>
-    /// <param name="tracks">The field's lines; hidden ones, recorded paths and contours never count.</param>
+    /// <param name="tracks">The field's lines; hidden ones, those off in the swap buttons' list, recorded paths and contours never count.</param>
     /// <param name="selected">The line in use.</param>
     /// <param name="selectedNudge">The nudge it is driven with now (m); the others' is the one they were left with.</param>
     /// <param name="at">Where the tractor is.</param>
@@ -147,7 +147,7 @@ public sealed class AutoTrackPicker
         for (int i = 0; i < tracks.Count; i++)
         {
             var track = tracks[i];
-            if (!track.IsVisible || !track.IsGuidanceTrack || track.Points.Count < 2) continue;
+            if (!track.TakenBySwap || track.Points.Count < 2) continue;
             bool isSelected = ReferenceEquals(track, selected);
             var place = PlaceOn(track, at);
             var zone = zonesOn ? TrackZone.Of(track, on: true) : null;

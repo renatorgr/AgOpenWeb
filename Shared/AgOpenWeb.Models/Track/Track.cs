@@ -101,6 +101,7 @@ public class Track : INotifyPropertyChanged
             if (_isActive != value)
             {
                 _isActive = value;
+                if (value) LeftOut = false; // chosen by any way, it is on in the swap buttons' list again (fork only)
                 OnPropertyChanged();
             }
         }
@@ -110,6 +111,16 @@ public class Track : INotifyPropertyChanged
     /// Visibility on map.
     /// </summary>
     public bool IsVisible { get; set; } = true;
+
+    /// <summary>
+    /// Switched off in the swap buttons' list (fork only, <c>SwapListService</c>): the swap buttons and Auto Track pass it
+    /// by until it is switched on, chosen, or the field closes. Never saved: a field's lines are made new each time it
+    /// opens, so all of them are on then. Its tick in the Tracks list (<see cref="IsVisible"/>) stays as it is.
+    /// </summary>
+    public bool LeftOut { get; set; }
+
+    /// <summary>Whether the swap buttons and Auto Track may choose this line: a guidance line shown and not left out.</summary>
+    public bool TakenBySwap => IsVisible && !LeftOut && IsGuidanceTrack;
 
     /// <summary>
     /// Where the track was left, in metres (+ right of A→B): the pass worked times the pass width

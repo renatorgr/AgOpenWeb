@@ -205,6 +205,10 @@ public static class BackendServices
             sp, sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>().Field,
             sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>().UI));
 
+        // The swap buttons' list of lines (fork only): given the field state it writes, not the whole application state
+        services.AddSingleton(sp => ActivatorUtilities.CreateInstance<AgOpenWeb.Services.Track.SwapListService>(
+            sp, sp.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>().Field));
+
         // Tool position service (for trailing implements)
         services.AddSingleton<IToolPositionService, ToolPositionService>();
 

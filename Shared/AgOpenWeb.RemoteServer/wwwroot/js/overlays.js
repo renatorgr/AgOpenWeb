@@ -1169,12 +1169,13 @@ function renderRightNav() {
   const activeName = tick.activeTrackName || '';
   const showPick = visible.length > 1 && !!activeName && !op.contour;
   for (const b of [RN.cycle, RN.cycleBack, RN.autoTrack]) b.style.display = showPick ? '' : 'none';
+  SwapList.frame(showPick);
   rnIcon(RN.autoTrackI, tick.tools && tick.tools.autoTrack ? 'AutoTrack.png' : 'AutoTrackOff.png');
-  // Name and "n/total" after a cycle tap, like AgOpenGPS's guidance-line label.
+  // Name and "n/total" after a cycle tap, like AgOpenGPS's guidance-line label (of the lines on in js/swap-list.js).
   if (activeName !== rnLastTrack) {
     if (rnLastTrack !== null && Date.now() - rnCycleAt < 2000) {
-      const n = visible.findIndex(t => t.name === activeName) + 1;
-      flashHint(n > 0 ? activeName + '  ' + n + '/' + visible.length : activeName);
+      const on = visible.filter(t => !t.leftOut), n = on.findIndex(t => t.name === activeName) + 1;
+      flashHint(n > 0 ? activeName + '  ' + n + '/' + on.length : activeName);
     }
     rnLastTrack = activeName;
   }

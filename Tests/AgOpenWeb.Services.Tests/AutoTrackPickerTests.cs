@@ -123,6 +123,18 @@ public class AutoTrackPickerTests
     }
 
     [Test]
+    public void A_line_left_out_of_the_swap_buttons_is_never_taken()
+    {
+        var tracks = Corner(90, curves: false);
+        tracks[1].LeftOut = true;
+        var d = new Drive(tracks, tracks[0]).At(6, 200, 0);
+        d.Go(70).Go(10, 90).Go(60);
+        Assert.That(d.Taken, Is.Empty, "the next side is off in the swap buttons' list");
+        tracks[1].LeftOut = false;
+        Assert.That(d.Go(2).Taken, Is.EqualTo(new[] { "Next" }), "on again: taken as before");
+    }
+
+    [Test]
     public void Of_two_lines_nearly_side_by_side_the_one_whose_pass_is_driven_is_kept()
     {
         // B is 3 m beside A, a 12 m implement on A's first pass: 6 m from A, 3 m from B.

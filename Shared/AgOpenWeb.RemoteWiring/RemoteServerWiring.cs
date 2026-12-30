@@ -692,6 +692,10 @@ public static partial class RemoteServerWiring
                                     }
                                     return;
                                 }
+                                case "track.inSwap": // The swap buttons' list (fork only). arg = "index,0|1", or "all".
+                                    if (services.GetService<AgOpenWeb.Services.Track.SwapListService>()?.Apply(arg) is { } inUse)
+                                        vm.ReportFailure(inUse);
+                                    return;
                                 case "track.zone": // Tracks manager › Zone (fork only; Fork Extras › A zone for each line,
                                     // which refuses it at its door when off). arg = "index,passes left,passes right,metres
                                     // past the ends" in the pass width in use now, or "index,off".
