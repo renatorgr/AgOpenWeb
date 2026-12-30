@@ -1,0 +1,65 @@
+name: Fork new issue wakes Claude
+
+# renatorgr fork only. When an issue is opened on the fork (a report the app sends through the
+# fork's reports bot, or one a user opens by hand), this starts Renato's Claude scheduled task
+# that reads new user reports, through the task's API trigger. Claude then reads the report at
+# once, in one conversation per issue, instead of looking every hour (Renato, 30 Dec 2026: the
+# hourly look made a conversation every hour). Only the issue's number is sent; Claude reads the
+# issue and its dump itself. Issues Renato opens himself are skipped.
+#
+# Repository secret: CLAUDE_TASK_TOKEN (the task's API token, shown once when the API trigger is
+# added to the task at claude.ai/code/routines). Without it the job says so and stops, green.
+# Run it by hand (Actions > this workflow > Run workflow) to try the chain without an issue.
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Issue number to name (empty: a test run)'
+        required: false
+        default: ''
+
+permissions: {}
+
+jobs:
+  wake:
+    if: >-
+      github.repository == 'renatorgr/AgOpenWeb' &&
+      (github.event_name == 'workflow_dispatch' || github.event.issue.user.login != 'renatorgr')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Start the scheduled task
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.CLAUDE_TASK_TOKEN }}
+          NUMBER: ${{ github.event.issue.number || inputs.issue }}
+          FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_01GYnkKbYydn2SQCaQFG7KKu/fire
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::Not set up yet (no CLAUDE_TASK_TOKEN secret): nothing sent."
+            exit 0
+          fi
+          # A number only: anything else in the box of a run by hand is a test run.
+          if [[ "$NUMBER" =~ ^[0-9]+$ ]]; then
+            text="Issue #$NUMBER was opened on renatorgr/AgOpenWeb."
+          else
+            text="Test run from the fork's workflow: no issue named."
+          fi
+          body=$(jq -n --arg t "$text" '{text: $t}')
+          # The answer names the new session; it is not printed, as this log is public.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 --retry 2 \
+            -X POST "$FIRE_URL" \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "Content-Type: application/json" \
+            -d "$body") || true   # no answer at all reads 000, said below
+          if [[ "$code" == 2* ]]; then
+            echo "The scheduled task was started (HTTP $code): $text"
+          else
+            echo "::error::The scheduled task did not start (HTTP $code; 000 = no answer). A 401 is a token not set right or regenerated: add the task's new token as CLAUDE_TASK_TOKEN."
+            exit 1
+          fi
