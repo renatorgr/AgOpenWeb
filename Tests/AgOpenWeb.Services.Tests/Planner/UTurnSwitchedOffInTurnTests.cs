@@ -53,12 +53,15 @@ public class UTurnSwitchedOffInTurnTests
 
         // Along the new pass: on it, and no turn planned at its far end while the switch is off.
         double worst = 0;
+        int followed = 0;
         for (int i = 0; i < 400 && rig.AutoSteerOn; i++)
         {
             rig.Fix();
+            followed++;
             Assert.That(rig.Last!.YouTurn?.TurnPath, Is.Null, "no further turn is planned");
             if (i >= 100) worst = Math.Max(worst, Math.Abs(rig.Last.Guidance!.CrossTrackError));
         }
+        Assert.That(followed, Is.GreaterThan(200), $"AutoSteer stays on along the new pass ({rig.Last!.DisengageReason})");
         Assert.That(worst, Is.LessThan(0.1), "on the pass from 25 m after the turn");
     }
 

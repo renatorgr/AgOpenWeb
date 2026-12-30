@@ -2456,7 +2456,7 @@ near the tractor, the branch walked is a piece clearly more along the tractor's 
 After its nineteenth review: backing up, the look laps keep (this method's own) is not made either, as the planner's
 (it looks along the way the tractor faces: on a lap a tractor backing away from an obstacle in front of it was stopped).
 On the fix one of the planner's turns ends on, its look has no place to look from and the look of the method before it is
-made for that fix; since 26 Dec 2026 only where the planner has no turn (`leftToThePlanner`): with its next turn laid out
+made for that fix; since 26 Dec 2026 only where the planner has no turn (else `leftToThePlanner`): with its next turn laid out
 on that fix, or still asked for, the next fix has the planner's look and its wait. Coming out of a way round inside the turn
 line of a hard obstacle beside the pass, still at an angle and pointing at it, the old look said "ahead and no U-turn
 before it" of a turn just laid out, and AutoSteer went off between two trees (a farm job on the mini, 79.9 to 29.0 %).
