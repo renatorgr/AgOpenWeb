@@ -2,22 +2,23 @@
 // Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+using System.IO;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.Track;
+using AgOpenWeb.Services.GeoJson;
 
 namespace AgOpenWeb.ViewModels.Tests;
 
 /// <summary>
 /// The letters A and B of a line made on the map or driven are where the operator put them, however far the line was run on
-/// past the fence (Derek, an installer, 29 Dec 2026: "even though I drop the A point the system automatically uses the
-/// tractor as point A": the letter stood at the end of the run-on, up to 180 m from the tap). As AgOpenGPS, which draws them
-/// at <c>ptA</c> and <c>ptB</c>. Fork only.
+/// past the fence (#1292: they stood at the run-on's ends, up to 180 m from the taps), and still are once the field is closed
+/// and opened again. As AgOpenGPS, which draws them at <c>ptA</c> and <c>ptB</c>.
 /// </summary>
 [TestFixture]
 [NonParallelizable] // ConfigurationStore is a singleton
-public class LineLettersWhereTappedTests
+public class LettersWherePlacedTests
 {
     // A 100 m by 200 m field, the corners given as they are driven, a point every 10 m.
     private static readonly List<BoundaryPoint> Fence =
@@ -44,16 +45,30 @@ public class LineLettersWhereTappedTests
 
     private void Tap(double e, double n) => _vm.SetABPointCommand!.Execute(new Position { Easting = e, Northing = n });
 
+    // Where the letters of the line in use are, now and once the field is saved and opened again.
     private void LettersAt(string how, double aE, double aN, double bE, double bN)
     {
         var line = _vm.SelectedTrack!;
-        var ends = TrackRunOn.Ends(line);
-        Assert.That(ends, Is.Not.Null, how);
-        Assert.Multiple(() =>
+        var opened = SavedAndOpened(line);
+        foreach (var (track, when) in new[] { (line, ""), (opened, ", opened again") })
         {
-            Assert.That(GeometryMath.Distance(ends!.Value.A, new Vec2(aE, aN)), Is.LessThan(0.02), how + ": A where it was put");
-            Assert.That(GeometryMath.Distance(ends.Value.B, new Vec2(bE, bN)), Is.LessThan(0.02), how + ": B where it was put");
-        });
+            var letters = PlacedEnds.OnLine(track);
+            Assert.That(letters, Is.Not.Null, how + when);
+            Assert.That(GeometryMath.Distance(letters!.Value.A, new Vec2(aE, aN)), Is.LessThan(0.02), how + when + ": A where it was put");
+            Assert.That(GeometryMath.Distance(letters.Value.B, new Vec2(bE, bN)), Is.LessThan(0.02), how + when + ": B where it was put");
+        }
+        Assert.That(opened.Points, Has.Count.EqualTo(line.Points.Count), how + ": the line itself as it was");
+    }
+
+    private static Track SavedAndOpened(Track line)
+    {
+        var dir = Directory.CreateTempSubdirectory("aow-letters-").FullName;
+        try
+        {
+            GeoJsonFieldService.Save(new Field { Name = "F", DirectoryPath = dir, Origin = new Position { Latitude = 32.59, Longitude = -87.18 } }, [line]);
+            return GeoJsonFieldService.Load(dir).tracks.Single();
+        }
+        finally { Directory.Delete(dir, recursive: true); }
     }
 
     [Test]

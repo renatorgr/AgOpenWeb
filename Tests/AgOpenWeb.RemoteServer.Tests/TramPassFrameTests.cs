@@ -35,7 +35,7 @@ public class TramPassFrameTests
     /// <summary>The Scene frame's last bytes with no line: the count, on a tram pass, one in how many.</summary>
     public const int SceneTail = 4 + 1 + 4;
 
-    /// <summary>Its bytes and what the Scene frame holds after them, to the frame's end: the lines' zones, then the A and B put.</summary>
+    /// <summary>Its bytes and what the Scene frame holds after them, to the frame's end: the lines' zones, then where the letters A and B go.</summary>
     public const int SceneToEnd = SceneTail + LineZoneFrameTests.SceneToEnd;
 
     internal static SceneProjector Projector(ConfigurationStore config, ApplicationState state)

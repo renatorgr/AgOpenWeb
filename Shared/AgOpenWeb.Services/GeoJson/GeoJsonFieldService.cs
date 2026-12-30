@@ -55,7 +55,7 @@ public partial class GeoJsonFieldService
         FieldPropertyKeys.NoPassOffset, FieldPropertyKeys.NudgeDistance, FieldPropertyKeys.IsVisible,
         FieldPropertyKeys.PassWidth, FieldPropertyKeys.Nudge,
         FieldPropertyKeys.ZoneLeft, FieldPropertyKeys.ZoneRight, FieldPropertyKeys.ZonePastEnds, FieldPropertyKeys.ZoneWidth,
-        FieldPropertyKeys.RunOnA, FieldPropertyKeys.RunOnB,
+        FieldPropertyKeys.PlacedA, FieldPropertyKeys.PlacedB,
     };
     private static readonly HashSet<string> FlagKeys = new()
     {
@@ -580,12 +580,9 @@ public partial class GeoJsonFieldService
             props[FieldPropertyKeys.ZonePastEnds] = zone.PastEndsM;
             props[FieldPropertyKeys.ZoneWidth] = zone.PassWidthM;
         }
-        // how far it was run on past the A and B put (fork only: TrackRunOn), the two together
-        if (track.RunOn is { IsValid: true } runOn)
-        {
-            props[FieldPropertyKeys.RunOnA] = Math.Round(runOn.A, 3);
-            props[FieldPropertyKeys.RunOnB] = Math.Round(runOn.B, 3);
-        }
+        // where the operator put A and B, when known: the line is run on past them (PlacedEnds)
+        if (track.Placed is { IsKept: true } placed && geo.ToGeoJsonCoordinates(new[] { placed.A, placed.B }) is [var a, var b])
+            (props[FieldPropertyKeys.PlacedA], props[FieldPropertyKeys.PlacedB]) = (a, b);
         return new GeoJsonFeature
         {
             Geometry = new GeoJsonGeometry
@@ -761,19 +758,11 @@ public partial class GeoJsonFieldService
             PassWidth = passWidth,
             Nudge = nudge,
             Zone = ReadZone(feature),
-            RunOn = ReadRunOn(feature),
+            Placed = ReadPosition(geo, feature, FieldPropertyKeys.PlacedA) is { } a && ReadPosition(geo, feature, FieldPropertyKeys.PlacedB) is { } b
+                ? new PlacedEnds(a, b) : null, // one with no other, or that is no place, is none
             IsVisible = GetBoolPropDefault(feature, FieldPropertyKeys.IsVisible, true),
             UnknownProperties = Unknown(feature, TrackKeys),
         };
-    }
-
-    // How far a line was run on past the A and B put (fork only: TrackRunOn), read only with its two keys and kept only if
-    // it can be: anything else is none, its letters at its first and last points.
-    private static TrackRunOn? ReadRunOn(GeoJsonFeature feature)
-    {
-        if (!HasProp(feature, FieldPropertyKeys.RunOnA) || !HasProp(feature, FieldPropertyKeys.RunOnB)) return null;
-        var runOn = new TrackRunOn(GetDoubleProp(feature, FieldPropertyKeys.RunOnA), GetDoubleProp(feature, FieldPropertyKeys.RunOnB));
-        return runOn.IsValid ? runOn : null;
     }
 
     // A track's zone (fork only: TrackZone), read only with its four keys, the counts whole numbers, and kept only if it
@@ -919,6 +908,15 @@ public partial class GeoJsonFieldService
     private static bool HasProp(GeoJsonFeature f, string key) =>
         f.Properties.TryGetValue(key, out var val) && val is not null &&
         !(val is JsonElement je && je.ValueKind == JsonValueKind.Null);
+
+    // A property that is a place, [longitude, latitude], on the field's plane; null when it is not one.
+    private static Vec2? ReadPosition(Projection geo, GeoJsonFeature f, string key)
+    {
+        if (!f.Properties.TryGetValue(key, out var val) || val is not JsonElement { ValueKind: JsonValueKind.Array } je || je.GetArrayLength() < 2) return null;
+        if (je[0].ValueKind != JsonValueKind.Number || je[1].ValueKind != JsonValueKind.Number) return null;
+        double lon = je[0].GetDouble(), lat = je[1].GetDouble();
+        return Math.Abs(lon) <= 180 && Math.Abs(lat) <= 90 ? geo.ToLocal(lat, lon) : null;
+    }
 
     private static double GetDoubleProp(GeoJsonFeature f, string key)
     {

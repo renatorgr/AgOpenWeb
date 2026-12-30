@@ -138,40 +138,16 @@ public class Track : INotifyPropertyChanged
     public TrackZone? Zone { get; set; }
 
     /// <summary>
-    /// How far the line was run on past the A and B the operator put (<see cref="TrackRunOn"/>), or null when not known:
-    /// where the map draws the letters A and B. Fork only.
+    /// Where the operator put A and B, when known (<see cref="PlacedEnds"/>): the points run on past them to the fence and
+    /// beyond. Only the map's letters read it. Null for a track saved before it was kept, and for one with no run-on.
     /// </summary>
-    public TrackRunOn? RunOn { get; set; }
+    public PlacedEnds? Placed { get; set; }
 
-    /// <summary>This line, made from <paramref name="a"/> to <paramref name="b"/> and run on past them
-    /// (<see cref="RunOn"/>). Fork only.</summary>
-    public Track PutFrom(Vec3 a, Vec3 b)
+    /// <summary>This track, made from <paramref name="a"/> to <paramref name="b"/> and run on past them (<see cref="Placed"/>).</summary>
+    public Track PlacedAt(Vec3 a, Vec3 b)
     {
-        RunOn = TrackRunOn.Between(Points, a, b);
+        Placed = new PlacedEnds(a, b) is { IsKept: true } ends ? ends : null;
         return this;
-    }
-
-    /// <summary>What goes by the way the line runs, with its points already turned round: its zone's left and right, and
-    /// its run-on at each end. Fork only.</summary>
-    public void SwapSides()
-    {
-        Zone = Zone?.Mirrored();
-        RunOn = RunOn?.Swapped();
-    }
-
-    /// <summary>The line as the operator put its points in the map's editor (<see cref="TrackRunOn.Reshaped"/>). Fork only.</summary>
-    public void Reshape(List<Vec3> points)
-    {
-        RunOn = RunOn?.Reshaped(Points, points);
-        Points = points;
-    }
-
-    /// <summary>The line longer (+) or shorter (-) at one end, <paramref name="points"/> (<see cref="TrackRunOn.Moved"/>).
-    /// Fork only.</summary>
-    public void MoveEnd(List<Vec3> points, bool atStart, double meters)
-    {
-        RunOn = RunOn?.Moved(atStart, meters);
-        Points = points;
     }
 
     /// <summary>

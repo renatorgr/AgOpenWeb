@@ -179,7 +179,7 @@ window.RemoteTransport = {
               trackZones[k] = z;
             }
           }
-          // The A and B put for the line in use (fork only), read only when the frame has them; null: the line's two ends.
+          // #1292: where the active line's letters go; null: at its two ends. Read only when the frame has them (fork only).
           const abPoints = o < dv.byteLength ? optPts() : null;
           handlers.onScene && handlers.onScene({
             version, originLat, originLon, fieldName, hasField, boundaries, boundaryInner, boundaryKind, boundaryLow, tracks,

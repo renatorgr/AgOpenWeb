@@ -147,7 +147,6 @@ public class TrackCopierServiceTests
         var plane = MakePlane(40.0, -100.0);
         var src = TrackModel.FromABLine("Boundary", new Vec3(0, 0, 0), new Vec3(10, 10, 0));
         src.NoPassOffset = true;
-        src.RunOn = new TrackRunOn(3, 4); // where its A and B were put, for the map's letters
         (src.NudgeDistance, src.PassWidth, src.Nudge) = TrackPassPosition.Keep(2, 4.0, 8);
 
         var converted = new TrackCopierService().ConvertTracks(new[] { src }, plane, plane)[0];
@@ -156,7 +155,6 @@ public class TrackCopierServiceTests
         Assert.That(converted.NudgeDistance, Is.EqualTo(20).Within(1e-9));
         Assert.That(converted.PassWidth, Is.EqualTo(8));
         Assert.That(converted.Nudge, Is.EqualTo(4));
-        Assert.That(converted.RunOn, Is.EqualTo(new TrackRunOn(3, 4)));
     }
 
     [Test]
@@ -198,6 +196,19 @@ public class TrackCopierServiceTests
         Assert.That(ab.Points[0].Easting, Is.EqualTo(originalA.Easting));
         Assert.That(ab.Points[0].Northing, Is.EqualTo(originalA.Northing));
         Assert.That(ab.Points[0].Heading, Is.EqualTo(originalA.Heading));
+    }
+
+    [Test]
+    public void ConvertTracks_TakesWhereAAndBWerePut_ToTheOtherFieldsPlane()
+    {
+        var line = TrackModel.FromABLine("AB", new Vec3(0, -60, 0), new Vec3(0, 180, 0)).PlacedAt(new Vec3(0, 10, 0), new Vec3(0, 90, 0));
+
+        var copy = new TrackCopierService().ConvertTracks(new[] { line }, MakePlane(40.0, -100.0), MakePlane(40.001, -100.001))[0];
+
+        Assert.That(copy.Placed, Is.Not.Null);
+        Assert.That(GeometryMath.Distance(copy.Placed!.A, new Vec2(copy.Points[0].Easting, copy.Points[0].Northing)), Is.EqualTo(70).Within(0.01), "A 70 m along the copy");
+        Assert.That(GeometryMath.Distance(copy.Placed.B, new Vec2(copy.Points[1].Easting, copy.Points[1].Northing)), Is.EqualTo(90).Within(0.01), "B 90 m from its end");
+        Assert.That(line.Placed!.A, Is.EqualTo(new Vec2(0, 10)), "the one copied left as it was");
     }
 
     [Test]

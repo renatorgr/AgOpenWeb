@@ -246,38 +246,6 @@ public class GeoJsonFieldServiceTests
     }
 
     [Test]
-    public void SaveAndLoad_WhereALinesAAndBWerePut_IsKept_AndHalfOfItIsNone()
-    {
-        // fork only: how far the line was run on past them (TrackRunOn), for the map's letters
-        var field = CreateTestField();
-        var tracks = new List<MTrack>
-        {
-            new() { Name = "Run on", Type = MTrackType.ABLine, Points = new List<Vec3> { new(0, 0, 0), new(0, 200, 0) },
-                RunOn = new AgOpenWeb.Models.Track.TrackRunOn(20.5, 60) },
-            new() { Name = "As put", Type = MTrackType.ABLine, Points = new List<Vec3> { new(5, 0, 0), new(5, 100, 0) } },
-            new() { Name = "One end", Type = MTrackType.ABLine, Points = new List<Vec3> { new(10, 0, 0), new(10, 200, 0) },
-                RunOn = new AgOpenWeb.Models.Track.TrackRunOn(20, 60) },
-        };
-
-        GeoJsonFieldService.Save(field, tracks);
-        string path = Path.Combine(_tempDir, "field.geojson");
-        string text = File.ReadAllText(path);
-        Assert.That(System.Text.RegularExpressions.Regex.Matches(text, "\"runOnA\"").Count, Is.EqualTo(2),
-            "written only for a line run on");
-        int third = text.LastIndexOf("\"runOnA\"", StringComparison.Ordinal);
-        File.WriteAllText(path, text[..third] + "\"another\"" + text[(third + "\"runOnA\"".Length)..]);
-
-        var (_, loaded) = GeoJsonFieldService.Load(_tempDir);
-        Assert.Multiple(() =>
-        {
-            Assert.That(loaded[0].RunOn, Is.EqualTo(new AgOpenWeb.Models.Track.TrackRunOn(20.5, 60)));
-            Assert.That(loaded[0].UnknownProperties, Is.Null.Or.Empty, "a key the app reads is never kept as unknown");
-            Assert.That(loaded[1].RunOn, Is.Null);
-            Assert.That(loaded[2].RunOn, Is.Null, "one of the two missing: the letters at the line's ends");
-        });
-    }
-
-    [Test]
     public void SaveAndLoad_APassWidthOrANudgeOfAKilometreOrMore_IsNeitherWrittenNorRead()
     {
         // Sourcery on fork #615: what is written is what is read. A number typed wrong is left out both ways, and the
@@ -334,6 +302,52 @@ public class GeoJsonFieldServiceTests
         Assert.That((loaded[0].PassWidth, loaded[0].Nudge), Is.EqualTo((0.0, (double?)null)), "a nudge without its width");
         Assert.That((loaded[1].PassWidth, loaded[1].Nudge), Is.EqualTo((8.0, (double?)null)), "a nudge no double holds");
         Assert.That(loaded.Select(t => t.NudgeDistance), Is.EqualTo(new[] { 12.0, 12.0 }));
+    }
+
+    [Test]
+    public void SaveAndLoad_WhereAAndBWerePut_IsKept_AndATrackWithoutItOpensAsBefore()
+    {
+        // the line is run on past the two places, so its points don't tell them (#1292)
+        var field = CreateTestField();
+        var tracks = new List<MTrack>
+        {
+            new MTrack { Name = "Put", Type = MTrackType.Curve, Points = [new(0, -60, 0), new(5, 50, 0), new(0, 180, 0)] }
+                .PlacedAt(new Vec3(2, 10, 0), new Vec3(4, 90, 0)),
+            new() { Name = "Before", Type = MTrackType.ABLine, Points = [new(50, 0, 0), new(50, 100, 0)] },
+        };
+
+        GeoJsonFieldService.Save(field, tracks);
+        var (_, loaded) = GeoJsonFieldService.Load(_tempDir);
+
+        Assert.That(loaded[0].Placed, Is.Not.Null);
+        Assert.That(GeometryMath.Distance(loaded[0].Placed!.A, new Vec2(2, 10)), Is.LessThan(0.001), "A, to the millimetre");
+        Assert.That(GeometryMath.Distance(loaded[0].Placed!.B, new Vec2(4, 90)), Is.LessThan(0.001), "B, to the millimetre");
+        Assert.That(loaded[0].UnknownProperties, Is.Null.Or.Empty, "a key the app reads is never kept as unknown");
+        Assert.That(loaded[0].Points[0].Northing, Is.EqualTo(-60).Within(0.001), "the line itself as it was");
+        Assert.That(loaded[1].Placed, Is.Null, "a field saved before it was kept: the letters at the line's two ends");
+        Assert.That(loaded[1].Points, Has.Count.EqualTo(2));
+        var put = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(_tempDir, "field.geojson")))!["features"]!.AsArray()
+            .Select(f => f!["properties"]!).Single(p => p["placedA"] is not null);
+        Assert.That(put["placedA"]!.AsArray().Select(n => n!.GetValue<double>()), Is.EqualTo(new[] { OriginLon, OriginLat }).Within(0.001),
+            "[lon, lat], as every position in the file");
+    }
+
+    [Test]
+    [TestCase("null"), TestCase("[]"), TestCase("[-87.18]"), TestCase("\"here\""), TestCase("[\"a\", 32.59]"), TestCase("[-87.18, 1e9999]"), TestCase("[32.59, -187.18]")]
+    public void Load_APlacedPointThatIsNoPlace_IsNotRead_NorTheOther_AndTheFieldOpens(string written)
+    {
+        var field = CreateTestField();
+        GeoJsonFieldService.Save(field, [new MTrack { Name = "Put", Type = MTrackType.Curve, Points = [new(0, -60, 0), new(5, 50, 0), new(0, 180, 0)] }
+            .PlacedAt(new Vec3(2, 10, 0), new Vec3(4, 90, 0))]);
+        string path = Path.Combine(_tempDir, "field.geojson");
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
+        json["features"]!.AsArray().Single(f => f!["properties"]!["placedB"] is not null)!["properties"]!["placedB"] = "a mark";
+        File.WriteAllText(path, json.ToJsonString().Replace("\"a mark\"", written));
+
+        var (_, loaded) = GeoJsonFieldService.Load(_tempDir);
+
+        Assert.That(loaded.Single().Placed, Is.Null);
+        Assert.That(loaded.Single().Points, Has.Count.EqualTo(3));
     }
 
     [Test]
