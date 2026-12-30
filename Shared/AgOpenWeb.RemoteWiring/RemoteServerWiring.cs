@@ -109,6 +109,9 @@ public static partial class RemoteServerWiring
                     var daySend = services.GetService<AgOpenWeb.Services.DaySend.DaySendService>();
                     WireDaySend(server, daySend);
                     server.WorkTrail = services.GetService<AgOpenWeb.Services.Coverage.WorkTrail>(); // the work's pattern (fork only)
+                    // The passes of the line being drawn (fork only): track.preview (below) and its frame.
+                    var linePreview = services.GetService<AgOpenWeb.Services.Track.LinePreviewService>();
+                    if (linePreview is not null) server.LinePreviewProvider = () => linePreview.Current;
                     // The Fork Extras page's switches (fork only): their own service, not the view model.
                     var forkExtras = services.GetService<AgOpenWeb.Services.Extras.ForkExtrasService>();
                     // The installer lock (fork only): its commands, its gate (below) and its state in the Status frame.
@@ -861,6 +864,9 @@ public static partial class RemoteServerWiring
                                     }
                                     return;
                                 }
+                                case "track.preview": // the points placed so far: show the passes they give (fork only)
+                                    linePreview?.Apply(arg);
+                                    return;
                                 case "track.boundaryCurveSeg": // "Bnd. Curve": tap A + B on the boundary.
                                 {                              // arg = "aE,aN,bE,bN[,viaE,viaN]" (m, from s2w):
                                     var bc = arg.Split(',');   // via = a point on the way round picked (#450)

@@ -317,6 +317,18 @@ function setBcDir(i) {
   bcSel = i;
   bcDirBtns.forEach((b, k) => b.classList.toggle('active', k === i));
   hintEl.textContent = tr('Pick which way round, then Create'); hintEl.classList.add('show');
+  LinePreview.onFence(drawPts[0], drawPts[1], bcVia());
+}
+// A point halfway along the way round chosen: the host takes the way that passes it.
+function bcVia() {
+  const arc = bcArcs[bcSel], half = polyLen(arc) / 2;
+  let run = 0;
+  for (let i = 1; i < arc.length; i++) {
+    const a = arc[i - 1], b = arc[i], l = Math.hypot(b.e - a.e, b.n - a.n);
+    if (run + l >= half) { const u = l > 0 ? (half - run) / l : 0; return { e: a.e + u * (b.e - a.e), n: a.n + u * (b.n - a.n) }; }
+    run += l;
+  }
+  return arc[0];
 }
 function polyLen(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i].e - pts[i - 1].e, pts[i].n - pts[i - 1].n); return l; }
 // The two ways round a ring between points a and b on it: [a on in ring order to b, b on to a].
@@ -400,7 +412,7 @@ function drawTap(e, n) {                    // map-tap point captured (straight/
   transport.send('track.drawPoint|' + e.toFixed(3) + ',' + n.toFixed(3));
   // Straight = exactly 2 points; the host auto-creates the line on the 2nd, so we're done.
   if (abFlow === 'straight' && drawPts.length >= 2) { endAbFlow(); return; }
-  setAbHint(); showTractorPoint();
+  setAbHint(); showTractorPoint(); LinePreview.points(drawPts);
 }
 // A driven line's reference goes to the implement's edge on the First pass side (the host's
 // RefSideOffset), so the A/B markers and path dots go there too, not under the tractor.
@@ -455,23 +467,14 @@ function abUndo() {
   if (abFlow !== 'curve' || !drawPts.length) return;
   drawPts.pop();
   transport.send('track.drawUndo');
-  setAbHint(); showTractorPoint();
+  setAbHint(); showTractorPoint(); LinePreview.points(drawPts);
 }
 function abFinish() {
   if (abFlow === 'boundaryCurve') {
     if (drawPts.length < 2) return;
     const a = drawPts[0], b = drawPts[1], f = (v) => v.toFixed(3);
     let msg = 'track.boundaryCurveSeg|' + f(a.e) + ',' + f(a.n) + ',' + f(b.e) + ',' + f(b.n);
-    if (bcArcs) {                          // + a point halfway along the chosen way round
-      const arc = bcArcs[bcSel], half = polyLen(arc) / 2;
-      let run = 0, via = arc[0];
-      for (let i = 1; i < arc.length; i++) {
-        const l = Math.hypot(arc[i].e - arc[i - 1].e, arc[i].n - arc[i - 1].n);
-        if (run + l >= half) { const u = l > 0 ? (half - run) / l : 0; via = { e: arc[i - 1].e + u * (arc[i].e - arc[i - 1].e), n: arc[i - 1].n + u * (arc[i].n - arc[i - 1].n) }; break; }
-        run += l;
-      }
-      msg += ',' + f(via.e) + ',' + f(via.n);
-    }
+    if (bcArcs) { const via = bcVia(); msg += ',' + f(via.e) + ',' + f(via.n); } // + the chosen way round
     transport.send(msg);
   }
   else if (abFlow === 'curve') transport.send('track.drawFinish');
@@ -493,6 +496,7 @@ function endAbFlow() {
   endMapTap();
   hintEl.classList.remove('show');
   FieldView.back();                       // the view from before the drawing, made or cancelled
+  LinePreview.off();
 }
 // Drop a path dot every ~1.5 m while recording a drive-curve (between Set Point A and B), so
 // the operator sees the shape being captured. Visual only — the host records the real curve.

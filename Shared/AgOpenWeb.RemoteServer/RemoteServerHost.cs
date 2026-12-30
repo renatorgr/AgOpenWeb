@@ -287,6 +287,14 @@ public sealed class RemoteServerHost
     }
     private AgOpenWeb.Services.Coverage.WorkTrail? _workTrail;
 
+    /// <summary>The passes of the line being drawn, before Finish (fork only, <c>LinePreviewService.Current</c>).</summary>
+    public Func<AgOpenWeb.Services.Track.LinePreviewService.Preview?>? LinePreviewProvider
+    {
+        get => _linePreviewProvider;
+        set { _linePreviewProvider = value; if (_broadcaster is not null) _broadcaster.LinePreviewProvider = value; }
+    }
+    private Func<AgOpenWeb.Services.Track.LinePreviewService.Preview?>? _linePreviewProvider;
+
     /// <summary>Host-supplied persisted web-camera view (pitch radians, zoom px/m).
     /// Read once per connection and sent in the seed so the client restores its last
     /// tilt+zoom (issue #35). Set after <see cref="StartAsync"/>.</summary>
@@ -594,6 +602,7 @@ public sealed class RemoteServerHost
         _broadcaster.SprayTankProvider = _sprayTankProvider;
         _broadcaster.DaySendProvider = _daySendProvider;
         _broadcaster.WorkTrail = _workTrail;
+        _broadcaster.LinePreviewProvider = _linePreviewProvider;
         _broadcaster.ViewPrefsProvider = _viewPrefsProvider;
         _broadcaster.Projector.HeadlandSegsProvider = _headlandSegsProvider;
         _broadcaster.Projector.HeadlandCanUndoProvider = _headlandCanUndoProvider;

@@ -2660,6 +2660,21 @@ on the right). A line started while another is being made cancels that one first
 buttons). The Quick AB dialog scrolls when it is taller than the screen (`css/dialogs.css`: on 800 px its Cancel lay under
 the edge). Official develop has the same Field Builder, with the same two pictures for drawn lines, and none of the rest.
 Tests: `FieldViewPageTests` (RemoteServer, in node).
+**Every pass on the map before Finish** (30 Dec 2026, the same installer: "the only way to know if the line you selected is
+right is to zoom back out again to check"; Renato chose them shown by themselves, with no button). With two points or more
+of *Draw a curve*, and with A and B of *Bnd. Curve* at each way round chosen, the map shows every pass the line would give
+in the field, thin yellow lines under the one being drawn, in place of the extra guidelines (those of the line in use). The
+page asks at each point and each undo (`track.preview|n|points|e,n;...`, `|n|fence|A;B;via`, `|off`; `LinePreview` in
+`js/line-preview.js`), and `LinePreviewService` (`Services/Track`; its class comment states its thread) makes the line with
+the code Finish makes it with (`DrawnLine`, Models/Guidance, taken out of the view model) and its passes with the code the
+pass steered is made with (`LinePasses`: `PassGeometry`, `CurveProcessing.CurvePass`, `ExtendPass`, cut at the outer
+boundary) on a worker, the last points asked about only, 4 s at most, 400 passes at most (else one in so many); with no
+boundary 10 each side. They come in a frame of their own (`WireCodec.LinePreview`, 108, sent when they change, not in the
+seed): every screen gets it, and only the one that asked draws it (the numbers are its own). Passes under 7 px apart are
+drawn one in so many. A job's own things are left out: the nudge, the tool offset, the line's zone, the bends round Go
+around obstacles. *Draw straight* and a line driven show none. Official develop shows nothing before Finish. Tests:
+`LinePreviewServiceTests`, `DrawnLineTests` (Models), `LinePreviewPageTests` (RemoteServer), `LinePreviewCommandTests`
+(ViewModels: the wiring, and the passes shown against those of the line Finish makes).
 *XTE display filter* (`xteFilter`, **off by default**, the page only; 18 Dec 2026: an installer's customers read the
 light bar's distance wandering a centimetre or two either side of 0 as steering never still, and DaneR's AgOpenWeb has
 this filter, which he asked for): a dead band with a hold, not an average. A distance under AutoSteer's *Minimum

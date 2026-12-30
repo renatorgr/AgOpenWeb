@@ -485,6 +485,7 @@ const transport = RemoteTransport.create({
   },
   onCoverageEdge(polylines) { coverageEdges = polylines; }, // crisp worked-area perimeter (~2 Hz)
   onWorkTrail(msg) { WorkTrails.onFrame(msg); }, // where the implement went over it (fork only, js/work-trail.js)
+  onLinePreview(msg) { LinePreview.onFrame(msg); }, // the passes of the line being drawn (fork only, js/line-preview.js)
   onStatusBar(s) { statusBar = s; if (typeof PerfLog !== 'undefined') PerfLog.status(s); renderSprayerBar(); syncUnits(); if (typeof applySimBarVisible === 'function') applySimBarVisible(); syncUnsavedCov(); syncDualHeadingWarning(s); syncGpsLost(s);
     if (typeof InstallerLockPage !== 'undefined') InstallerLockPage.onStatus(); // the installer lock (fork only, js/installer-lock.js)
     if (typeof RestorePointsPage !== 'undefined') RestorePointsPage.onStatus(); }, // what the lock lets the restore page do (fork only)

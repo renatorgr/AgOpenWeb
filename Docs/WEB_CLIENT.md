@@ -69,6 +69,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/swap-list.js` | The right nav's two swap buttons (a press swaps on release) and the list of lines they open when held: each line On or Off for them and Auto Track until the field is closed (`SwapList`; fork only) |
 | `js/projection.js` | The screen matrix, `w2s` / `s2w` |
 | `js/field-view.js` | The whole field on the map while a line is drawn on it, the bars at the bottom put aside for it with the tractor standing still, and the view from before back after (fork only) |
+| `js/line-preview.js` | Every pass the line being drawn would give, on the map while its points are placed (`LinePreview`: asks the host at each point, `track.preview`, and draws the LinePreview frame; fork only) |
 | `js/overlays.js` | The per-frame DOM overlays: light bar text, HUDs, status bar, GPS and field cards, the bars' state, U-turn indicator |
 | `js/battery-sign.js` | The battery of the device AgOpenWeb runs on, in the status bar: its charge, a bolt on the charger, red without one (fork only) |
 | `js/screen-brightness.js` | Screen & Alerts › Screen Brightness: System, Fixed or Follows Light, and what the device's light sensor and screen do now (fork only) |

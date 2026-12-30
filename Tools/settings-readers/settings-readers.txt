@@ -1395,6 +1395,8 @@ tool.defaultSectionWidth
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
   app      LineNudgeQuestionService.WidthInUse  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      LineNudgeQuestionService.WidthInUse  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      LinePreviewService.Apply  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      LinePreviewService.Apply  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig.GetSectionWidth)
@@ -1684,7 +1686,7 @@ tool.length
   page     SceneProjector.BuildConfig -> Length
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       length: alerts.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, day-replay.js, field-builder.js, field-view.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, perf-log.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, view-settings.js, vt.js, web-cards.js, wizards.js, work-textures.js, work-trail.js; shown in cfg-controls.js, index.html
+  js       length: alerts.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, day-replay.js, field-builder.js, field-view.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, line-preview.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, perf-log.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, view-settings.js, vt.js, web-cards.js, wizards.js, work-textures.js, work-trail.js; shown in cfg-controls.js, index.html
   save     ToolProfileJsonService, ToolProfileService
 
 tool.lookAheadOff
@@ -1773,6 +1775,8 @@ tool.numSections
   app      JobRig.From  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
   app      LineNudgeQuestionService.WidthInUse  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      LineNudgeQuestionService.WidthInUse  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      LinePreviewService.Apply  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
+  app      LinePreviewService.Apply  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth)
@@ -2025,6 +2029,7 @@ tool.overlap
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
   app      LineNudgeQuestionService.WidthInUse
+  app      LinePreviewService.Apply
   app      LineTuneViewModel.PassSpacing
   app      MainViewModel.InitializeTrackCommands
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
@@ -2096,6 +2101,7 @@ tool.overlapSide
   app      GuidanceStep.SteeredLineNow
   app      GuidanceStep.UpdateDisplayTrack
   app      LineNudgeQuestionService.WidthInUse
+  app      LinePreviewService.Apply
   app      LineTuneViewModel.PassSpacing
   app      MainViewModel.InitializeTrackCommands
   app      MainViewModel.InitializeTrackCommands  (via VehicleToolLimits.WhyCannotSteer)
@@ -2247,6 +2253,7 @@ tool.sectionWidth
   app      JobRig.From  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      JobRig.From  (via ToolConfig.GetSectionWidth)
   app      LineNudgeQuestionService.WidthInUse  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
+  app      LinePreviewService.Apply  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      LineTuneViewModel.PassSpacing  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   app      MainViewModel.GetSectionWidths  (via ToolConfig.GetSectionWidth)
   app      MainViewModel.HeadlandCalculatedWidth  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
