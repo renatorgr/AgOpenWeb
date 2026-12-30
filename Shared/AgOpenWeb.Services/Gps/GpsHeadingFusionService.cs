@@ -253,7 +253,7 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
         // is the IMU's). Don't treat it as one: fall through to Fix, as with Dual off.
         bool wasMissing = IsDualHeadingMissing;
         IsDualHeadingMissing = con.IsDualGps && !hasDualHeading;
-        if (!IsDualHeadingMissing) _imuOffsetOwed = false;
+        if (_lastFixDual) _imuOffsetOwed = false; // (Dual GPS switched off meanwhile, it is still owed)
         if (IsDualHeadingMissing && !wasMissing)
         {
             if (dualJustBefore && _hasHeading && _isFirstHeadingSet)
