@@ -89,6 +89,12 @@ headless on Linux. `--launcher --console` shows the supervisor page (start/stop,
 instead of the UI, for a box that only serves other devices. The backend is identical in
 every mode (`BackendHost`).
 
+**The HAT build** (`-p:AgOpenWebTarget=Hat`, `deploy/linux/package.sh --hat`, #1288) is the same source
+for a Pi with the AOW HAT: headless only, the `Launcher/` folder and Photino left out of the build
+(`AGOPENWEB_HAT` in `Program.cs`, the only conditional code; none outside the Desktop shell). Its bundle
+carries the settings of a first install (`deploy/linux/hat/appsettings.seed.json`, installed only where
+the unit has no `appsettings.json`). PR CI compiles it beside the Desktop head.
+
 ## Build Commands
 
 ```bash
@@ -1897,7 +1903,8 @@ distance* ahead of the pivot, *Offset* right of the centre line; the map's pose 
 is), with the drill's look (a black antenna on a grey 15 cm plate). With Dual GPS on the second is drawn as far left as
 the first is right (`gpsAntennaPlaces`: side by side, the usual mount and the tester's, 0.75 m each side); the app has no
 setting for where it is, so with the first on the centre line only one is drawn. The height is not drawn (the map is
-seen from above). Drawing only.
+seen from above). Official's own antenna dot, a fixed size on the screen (`antennaDotSk`, #688), shows only with Map drawings
+off. Drawing only.
 
 **An implement's parts turn while it works** (fork only; asked by an installer who uses the beta, 27 Dec 2026; the rakes,
 the tedder, the mowers, the power harrows, the fertiliser and the manure spreader, the rollers behind a disc harrow, a
@@ -3294,7 +3301,7 @@ CI also runs `Tools/i18n-extract.py --check` so `en.json` stays current, `Tools/
 
 The search planner makes the turns (`Services/YouTurn/Planner`, `PlannedDrive`; `Plans/UTURN_PLANNER_BUILD_PLAN.md`;
 official #1078). With U-turns on and AutoSteer off the turn at the end ahead is shown, never taken (official #1275); a turn shown
-and then taken by AutoSteer keeps the side it goes as the work's (`_sideByHand` in `PlannedDrive.Automatic`, fork first: measured
+and then taken by AutoSteer keeps the side it goes as the work's (`_sideByHand` in `PlannedDrive`, official since #1280: measured
 again at the next end, a job started near the middle of the field went back onto the pass just worked at its second turn;
 `TurnShownByHandTests`), and the fork's guards drop only a turn AutoSteer has to stop (`UTurnStep.HasTurnToStop`). What follows is the method before it, which runs with Fork Extras › *U-turns by the search planner* off,
 with `AGOPENWEB_FEATURES=oldturn`, and for a manual turn with no field to plan in (*Features switched off*, above).
