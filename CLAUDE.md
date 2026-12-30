@@ -4327,6 +4327,19 @@ the fence, the width or the nudge change. On a tester's field the simulator drov
 AutoSteer went off, and the lap outside the fence of the boundary curve was shown. A soft boundary changes
 nothing. Tests: `HardFencePassesTests`.
 
+## A curve's pass past a bend near its end
+A curve's pass on the inside of a bend near A or B goes on past the bend, as AgOpenGPS's (fork #845, 30 Dec 2026).
+The offset takes away the bend, the curve's end and the first metres past it (30 m of them for a pass 72 m inside a 45°
+bend: the offset times the tangent of half the bend), and `ExtendPass` runs a pass on only at an end the offset kept,
+looked at 1 m past it, so a curve picked off the fence with A and B in rounded corners (an installer's test field) had
+passes that stopped in the middle of the field, and further out ones run on the wrong way. AgOpenGPS lengthens the curve
+by 199 m at each end first and offsets that (`CABCurve.GetExtendedReferenceCurve`). `CurveProcessing.PastBends` does the
+same where a pass lost its end, or points within 15 m of it: the curve offset with its 200 m run-ons on, the pass's own
+points kept with the first 10 of the run-on next to them, and `ExtendPass` runs on from there. Only where the straight
+from the pass to the run-on is as far from the curve as the pass is: a pass that does not fit between the arms of a U
+still has no tail (#694), and a curve whose ends face each other still ends at A and B. Run-ons that come together cross
+there and go on (AgOpenGPS's stop at the crossing). Tests: `CurvePassPastBendTests` (Models).
+
 ## A short AB line, and a pass with no line
 AgOpenGPS's A+ line keeps B about 1 m from A, and an offset pass leaves out every point within 1 m of the one
 before it, so every pass of such a line but the line itself had one point and no line to steer: on Couto da
