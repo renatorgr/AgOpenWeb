@@ -259,11 +259,18 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         Connect("", "", 1);
     }
 
+    /// <summary>Loads the library's native part, or throws (tests set their own). Called on the thread that starts the
+    /// terminals, where a failure is caught and said on the card: the library loads it first on a thread of its own, and
+    /// one that can't be loaded there (the Linux library in the Android app, 31 Dec 2026) closed the whole app, again at
+    /// every start as the adapter chosen is kept.</summary>
+    internal Action LoadNativeLibrary { get; set; } = () => SharpIsoTerm.Interop.IsoShim.isoshim_version();
+
     internal const int NoObjectKnown = 0xFFFF; // the library's "no object at fault is known"
 
     internal VirtualTerminalStack NewStack(FrameSender send, Func<bool> isConnected, int count, byte packetsPerCts = 0,
         IPoolStore? store = null)
     {
+        LoadNativeLibrary();
         var stack = new VirtualTerminalStack(new VirtualTerminalOptions
         {
             Send = _recorder is not { } recorder ? send : (channel, id, data, extended) =>
