@@ -130,6 +130,7 @@ public class IsoXmlImportTests
         vm.RemoteCreateFromIsoXml(entry, name);
         var running = ((IAsyncRelayCommand)vm.ConfirmIsoXmlImportDialogCommand!).ExecutionTask;
         if (running != null) await running;
+        Assert.That(b.FieldService.FlushWrites(TimeSpan.FromSeconds(10)), Is.True); // the headland is the field writer's (#1245)
         return (vm, failure);
     }
 
