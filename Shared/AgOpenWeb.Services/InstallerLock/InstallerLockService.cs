@@ -12,6 +12,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using AgOpenWeb.Models;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.Logging;
 
@@ -318,7 +319,7 @@ public sealed class InstallerLockService
         {
             Directory.CreateDirectory(Folder);
             File.WriteAllText(aside, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), new UTF8Encoding(false));
-            File.Move(aside, FilePath, overwrite: true);
+            AtomicJsonFile.MoveIntoPlace(aside, FilePath);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

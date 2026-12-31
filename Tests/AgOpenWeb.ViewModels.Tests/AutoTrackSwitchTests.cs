@@ -103,8 +103,16 @@ public class AutoTrackSwitchTests
         vm.IsAutoTrackEnabled = true;
         vm.SavedTracks.Add(Track.FromCurve("West", new() { new(0, 0, 0), new(0, 150, 0), new(0, 300, 0) }));
         vm.SavedTracks.Add(Track.FromCurve("North", new() { new(0, 300, 0), new(150, 300, 0), new(300, 300, 0) }));
-        vm.SelectedTrack = vm.SavedTracks[1];
-        vm.UpdateAutoTrackSelection(new Position { Easting = 1, Northing = 300 - PassWidth / 2, Heading = 90, Speed = -1 });
+        vm.SelectedTrack = vm.SavedTracks[0];
+        double inside = PassWidth / 2;
+        for (double n = 280; n < 290; n += 0.2)
+            vm.UpdateAutoTrackSelection(new Position { Easting = inside, Northing = n, Heading = 0, Speed = 2 });
+        Assert.That(vm.SelectedTrack?.Name, Is.EqualTo("West"));
+        for (double e = 10; e < 15; e += 0.2)
+            vm.UpdateAutoTrackSelection(new Position { Easting = e, Northing = 300 - inside, Heading = 90, Speed = 2 });
+        Assert.That(vm.SelectedTrack?.Name, Is.EqualTo("North"), "turned onto it");
+        for (double e = 15; e >= 1; e -= 0.2)
+            vm.UpdateAutoTrackSelection(new Position { Easting = e, Northing = 300 - inside, Heading = 90, Speed = -1 });
         Assert.That(vm.SelectedTrack?.Name, Is.EqualTo("North"));
     }
 }

@@ -440,6 +440,42 @@ public class StartDirectionServiceTests
     }
 
     [Test]
+    public void A_hundred_metres_backed_with_AutoSteer_on_are_dropped_when_the_next_hundred_go_forwards()
+    {
+        _rig.Stand(1);
+        _rig.Drive(150, kmh: 8);
+        _rig.AutoSteerOn = true;
+        _rig.Drive(-110, kmh: 8);
+        Assert.That(_rig.Told.Single(), Does.Contain("turned round when AutoSteer goes off"));
+        _rig.Drive(110, kmh: 8);
+        Assert.That(_rig.Told.Last(), Does.StartWith("Heading left as it is"));
+
+        _rig.AutoSteerOn = false;
+        _rig.Drive(5, kmh: 8);
+        Assert.That(Rig.Off(_rig.Shown, 0), Is.LessThan(2), "not turned round");
+        Assert.That(_rig.Fusion.IsReverse, Is.False);
+    }
+
+    [Test]
+    public void Another_vehicle_on_the_same_spot_does_not_get_the_heading_kept()
+    {
+        // One tablet, two tractors: the first one driven away without it, the second parked there the other way round.
+        _rig.Config.ActiveVehicleProfileName = "Maxxum";
+        _rig.Park();
+        _rig.StopApp();
+        Assert.That(StartDirectionService.Read(_rig.FilePath)!.Vehicle, Is.EqualTo("Maxxum"));
+
+        _rig.Config.ActiveVehicleProfileName = "Puma";
+        _rig.StartApp(imuZero: 211);
+        _rig.Stand(1);
+        Assert.That(_rig.Fusion.KnownBy, Is.EqualTo(HeadingKnownBy.None));
+
+        _rig.Config.ActiveVehicleProfileName = "MAXXUM"; // the right profile chosen while it stands, renamed by letter case since
+        _rig.Stand(1);
+        Assert.That(_rig.Fusion.KnownBy, Is.EqualTo(HeadingKnownBy.Parked));
+    }
+
+    [Test]
     public void Once_the_travel_said_forwards_no_bend_turns_the_heading_round()
     {
         _rig.Stand(1);

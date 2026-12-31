@@ -64,7 +64,11 @@ public class WindowExitTests
         var w = new FakeWindow();
         w.Exit.OnClosing();
         w.Press("exit|shown", "exit|canoff");
-        for (int i = 0; i < 5; i++) Assert.That(w.Exit.OnClosing(), Is.True);
+        for (int i = 0; i < 5; i++)
+        {
+            Assert.That(w.Exit.OnClosing(), Is.True);
+            Assert.That(w.Did.Last(), Is.EqualTo("exit|ask"), "the first box, each time");
+        }
         w.Press("exit|off");
         w.LetTimePass(pageAnswers: true);
         Assert.That(w.Did.Count(d => d is "shutdown.exe" or "close" || d.StartsWith("stop", StringComparison.Ordinal)), Is.Zero,
@@ -160,6 +164,26 @@ public class WindowExitTests
         w.PowerSeconds(5, onPower: false);
         w.Stopped(true, true);
         Assert.That(w.Did.TakeLast(2), Is.EqualTo(new[] { "shutdown.exe", "close" }));
+    }
+
+    [Test]
+    public void The_power_back_while_it_saves_leaves_the_computer_on_and_says_so()
+    {
+        // the count ended, the save takes up to 30 s, and the key is turned on again meanwhile (Sourcery on fork #757)
+        var w = Counting();
+        w.PowerSeconds(60, onPower: false);
+        Assert.That(w.Did.Last(), Is.EqualTo("stop 30 s"));
+        w.PowerSeconds(2, onPower: true);
+        w.Stopped(true, true);
+        Assert.That(w.Did.TakeLast(2), Is.EqualTo(new[] { "tell: " + SwitchOffComputer.PowerBack, "close" }));
+
+        // asked for by the operator, the power there makes no difference
+        var asked = new FakeWindow();
+        asked.Exit.OnClosing();
+        asked.Press("exit|shown", "exit|canoff", "exit|off");
+        asked.PowerSeconds(2, onPower: true);
+        asked.Stopped(true, true);
+        Assert.That(asked.Did.TakeLast(2), Is.EqualTo(new[] { "shutdown.exe", "close" }));
     }
 
     [Test]

@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using AgOpenWeb.Models;
 using AgOpenWeb.Services.HandTests;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.Logging;
 
@@ -347,7 +348,7 @@ public sealed class DaySendService
         {
             Directory.CreateDirectory(Folder);
             File.WriteAllText(tmp, text, new UTF8Encoding(false));
-            File.Move(tmp, path, overwrite: true);
+            AtomicJsonFile.MoveIntoPlace(tmp, path);
         }
         catch (Exception ex) when (DaySendFiles.IsFileError(ex)) { _log?.LogWarning("{File} could not be written: {Why}", name, ex.Message); }
     }

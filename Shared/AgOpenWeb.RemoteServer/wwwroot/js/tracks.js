@@ -531,7 +531,7 @@ function startSatBoundary(obstacle) {
   satEnabled = true; satBnd = true; satObstacle = obstacle === true; satPts = [];
   lnCloseAll();                           // close the boundary menu
   showAbBar(false, true, true);           // Undo + Finish + Cancel
-  startMapTap({ hint: satObstacle ? tr('Tap round the obstacle on the imagery — Finish when done') : tr('Tap the field corners on the imagery — Finish when done'), onTap: satTap });
+  startMapTap({ hint: satObstacle ? tr('Tap round the obstacle on the imagery — Finish when done') : tr('Tap the field corners on the imagery — Finish when done'), standing: true, onTap: satTap });
 }
 function satTap(e, n) { satPts.push({ e, n }); setSatHint(); }
 function setSatHint() {
@@ -576,7 +576,7 @@ function startHeadlandDraw(mode, offset) {
   }
   hlFlow = mode; hlOffset = offset; hlPts = [];
   showAbBar(false, true, true);   // Undo + Finish + Cancel — draw MANY lines, Finish to stop
-  startMapTap({ hint: 'Tap the start of an edge (add a line per edge to enclose the headland)', onTap: hlTap });
+  startMapTap({ hint: 'Tap the start of an edge (add a line per edge to enclose the headland)', standing: true, onTap: hlTap });
 }
 function hlTap(e, n) {
   hlPts.push(hlSnap(e, n));
@@ -670,7 +670,7 @@ document.getElementById('fb-hl-edit').addEventListener('pointerdown', e => { e.s
 drawBar.addEventListener('pointerdown', e => e.stopPropagation()); // don't pan / not a map tap
 document.getElementById('draw-setpoint').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); abSetPoint(); });
 document.getElementById('draw-undo').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); hlFlow ? hlUndo() : satBnd ? satUndo() : areaDraw ? areaUndo() : polyDraw ? polyUndo() : abUndo(); });
-document.getElementById('draw-finish').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); editSession ? saveEdit() : hlFlow ? endHeadlandDraw() : satBnd ? satFinish() : areaDraw ? areaFinish() : polyDraw ? polyFinish() : abFinish(); });
+document.getElementById('draw-finish').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if ((editSession || satBnd || (polyDraw && polyPts.length)) && mapToolLocked()) return; editSession ? saveEdit() : hlFlow ? endHeadlandDraw() : satBnd ? satFinish() : areaDraw ? areaFinish() : polyDraw ? polyFinish() : abFinish(); });
 document.getElementById('draw-cancel').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); editSession ? endEdit() : hlFlow ? endHeadlandDraw() : satBnd ? satCancel() : areaDraw ? areaCancel() : polyDraw ? polyCancel() : abCancel(); });
 // Touch cancel for bare map-tap flows (flag). stopPropagation so the pill isn't taken as a map tap.
 document.getElementById('maptap-cancel').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (mapTap && mapTap.onCancel) mapTap.onCancel(); else endMapTap(); });

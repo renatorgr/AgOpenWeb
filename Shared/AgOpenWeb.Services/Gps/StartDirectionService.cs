@@ -12,6 +12,7 @@ using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace AgOpenWeb.Services.Gps;
@@ -239,7 +240,8 @@ public sealed class StartDirectionService
             // Already moving: the first move decides, as without this. Standing elsewhere: it waits (a receiver just
             // switched on can be metres out for a while).
             if (_speedKmh >= GpsHeadingFusionService.StartSpeedKmh) _offerPending = false;
-            else if (parked.DistanceM(latitude, longitude) <= parked.SameSpotWithinM(fixQuality))
+            else if (parked.IsOf(_configStore.ActiveVehicleProfileName)
+                && parked.DistanceM(latitude, longitude) <= parked.SameSpotWithinM(fixQuality))
             {
                 _fusion.OfferParkedHeading(parked.HeadingDeg, _offerAgain);
                 _offered = true;
@@ -319,7 +321,14 @@ public sealed class StartDirectionService
                 _log?.LogInformation("[Heading] The first move was forwards: {Distance:F0} m driven at over {Speed:F0} km/h",
                     ForwardTravel.DistanceM, ForwardTravel.MinSpeedKmh);
             }
-            if (_turnWaiting && _turnWaitingBy == HeadingKnownBy.Bend)
+            if (_turnWaiting && _turnWaitingBy != HeadingKnownBy.Bend)
+            {
+                // Read as reversing that far before, and as forwards since: the tractor did back up.
+                _turnWaiting = false;
+                _log?.LogWarning("[Heading] Read as reversing for {Distance:F0} m at speed before, and as forwards since: heading left as it is", ForwardTravel.DistanceM);
+                Tell("Heading left as it is: the last 100 m driven at over 7 km/h say it is right.");
+            }
+            else if (_turnWaiting)
             {
                 // A bend said the heading was the wrong way round, and the travel since says it is right.
                 _turnWaiting = false;
@@ -427,7 +436,8 @@ public sealed class StartDirectionService
         }
         if (_nowMs - _standMs < StandMs || !ParkedHeading.IsTrusted(by) || !double.IsFinite(headingDeg)) return;
         if (by == HeadingKnownBy.Bend && _bendDoubted) return;
-        var parked = new ParkedHeading(_latitude, _longitude, ParkedHeading.Normalize(headingDeg), by, _fixQuality, DateTime.UtcNow);
+        var parked = new ParkedHeading(_latitude, _longitude, ParkedHeading.Normalize(headingDeg), by, _fixQuality, DateTime.UtcNow)
+            { Vehicle = _configStore.ActiveVehicleProfileName ?? "" };
         _onFile = parked;
         _standSaved = true;
         _offerPending = false;
@@ -569,12 +579,13 @@ public sealed class StartDirectionService
                 json.WriteNumber("headingDeg", parked.HeadingDeg);
                 json.WriteString("knownBy", parked.KnownBy.ToString());
                 json.WriteNumber("fixQuality", parked.FixQuality);
+                json.WriteString("vehicle", parked.Vehicle);
                 json.WriteString("savedUtc", parked.SavedUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
                 json.WriteEndObject();
             }
             stream.Flush(true);
         }
-        File.Move(aside, path, overwrite: true);
+        AtomicJsonFile.MoveIntoPlace(aside, path);
     }
 
     /// <summary>What the file holds, or null: no file, one that does not read (cut short, damaged, of a later
@@ -605,7 +616,10 @@ public sealed class StartDirectionService
                 && DateTime.TryParse(when.GetString(), CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var t)
                 ? t : DateTime.MinValue;
-            var parked = new ParkedHeading(latitude, longitude, ParkedHeading.Normalize(heading), by, fixQuality, saved);
+            var parked = new ParkedHeading(latitude, longitude, ParkedHeading.Normalize(heading), by, fixQuality, saved)
+            {
+                Vehicle = root.TryGetProperty("vehicle", out var vehicle) && vehicle.ValueKind == JsonValueKind.String ? vehicle.GetString() ?? "" : "",
+            };
             if (!parked.IsUsable) return NotRead(log, "its place or heading is none");
             if (!parked.Trusted) return NotRead(log, "its heading was only a first move taken as forwards");
             return parked;

@@ -12,7 +12,8 @@ namespace AgOpenWeb.Models.YouTurn
     public class YouTurnGuidanceOutput
     {
         /// <summary>
-        /// True if turn is complete (reached end of path).
+        /// True when the turn is over: the path's end reached, or the tractor more than 4 m off it
+        /// (<see cref="IsTurnLost"/>).
         /// </summary>
         public bool IsTurnComplete { get; set; }
 

@@ -4,6 +4,8 @@
 
 using System;
 
+using Microsoft.Extensions.Logging;
+
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.Interfaces;
 
@@ -22,8 +24,13 @@ namespace AgOpenWeb.Services.Audio;
 public sealed class WebClientAudioService : IAudioService
 {
     private readonly ConfigurationStore _configStore;
+    private readonly ILogger<WebClientAudioService>? _logger;
 
-    public WebClientAudioService(ConfigurationStore configStore) => _configStore = configStore;
+    public WebClientAudioService(ConfigurationStore configStore, ILogger<WebClientAudioService>? logger = null)
+    {
+        _configStore = configStore;
+        _logger = logger;
+    }
 
     /// <inheritdoc/>
     public bool IsEnabled { get; set; } = true;
@@ -64,6 +71,13 @@ public sealed class WebClientAudioService : IAudioService
                 break;
         }
 
-        EffectTriggered?.Invoke(sound);
+        // Best-effort: most alarms are played on the GPS cycle's thread, as AutoSteer goes off. A listener that threw
+        // ended the cycle there, before the stop was in force and told (Sourcery on fork #686 and #800).
+        if (EffectTriggered is not { } listeners) return;
+        foreach (var listener in listeners.GetInvocationList())
+        {
+            try { ((Action<SoundEffect>)listener)(sound); }
+            catch (Exception ex) { _logger?.LogWarning(ex, "[Audio] {Sound} could not be sent to the screens", sound); }
+        }
     }
 }

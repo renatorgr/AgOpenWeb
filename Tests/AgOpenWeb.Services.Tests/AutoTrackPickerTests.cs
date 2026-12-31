@@ -170,11 +170,16 @@ public class AutoTrackPickerTests
     [Test]
     public void Another_place_to_drive_from_is_not_driving_there()
     {
-        // The tractor put somewhere else (the simulator, a jump of the receiver): 100 m are not 2 m driven beside B.
-        var tracks = new List<TrackModel> { Line("West", 0, 0, 0, 300), Line("East", 36, 0, 36, 300) };
-        var d = new Drive(tracks, tracks[0]).At(6, 50, 0).Go(5);
-        d.At(30, 200, 0).Fix(6);
-        Assert.That(d.Taken, Is.Empty);
+        // The tractor put somewhere else (the simulator, a jump of the receiver) after 1 m along East's first pass, 4 m
+        // off West's: the 150 m are not driven there, and what was before them no longer counts.
+        var tracks = new List<TrackModel> { Line("West", 0, 0, 0, 300), Line("East", 40, 0, 40, 300) };
+        var d = new Drive(tracks, tracks[0]).At(34, 50, 0).Go(1);
+        d.At(34, 200, 0).Fix(6);
+        Assert.That(d.Taken, Is.Empty, "the jump");
+        d.Go(1.5);
+        Assert.That(d.Taken, Is.Empty, "1.5 m driven there");
+        d.Go(2);
+        Assert.That(d.Taken, Is.EqualTo(new[] { "East" }), "driven along it");
     }
 
     [TestCase(29, false)] // more than 25° off the line's way

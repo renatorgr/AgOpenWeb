@@ -22,6 +22,9 @@ public static class CalibrationKinds
     public const string LineTune = "lineTune";
     /// <summary>A trailed implement's roll zero, measured standing one way and turned round (fork only).</summary>
     public const string ImplementRollZero = "implementRollZero";
+    /// <summary>A trailed implement's roll zero, the roll it read standing on level ground (Network IO › Implement GPS ›
+    /// <i>Zero roll (on level ground)</i>; before 31 Dec 2026 kept as <see cref="ImplementRollZero"/>; fork only).</summary>
+    public const string ImplementRollZeroLevel = "implementRollZeroLevel";
     /// <summary>The tractor's roll zero, measured standing one way and turned round with the rear wheels on the same marks
     /// (the steer wizard's Roll step, or the Tractor Roll Zero card opened from Roll Correction or Vehicle › Roll; its
     /// value <c>onTheCard</c> says which: true the card, false the wizard; fork only).</summary>
@@ -40,6 +43,7 @@ public static class CalibrationKinds
         SmartWas => "Smart WAS",
         LineTune => "Tune on Line",
         ImplementRollZero => "Implement roll zero (turned round)",
+        ImplementRollZeroLevel => "Implement roll zero (on level ground)",
         RollZeroTurned => "Roll zero (turned round)",
         _ => kind,
     };

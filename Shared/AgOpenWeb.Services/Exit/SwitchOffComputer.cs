@@ -73,6 +73,9 @@ public static class SwitchOffComputer
         return "AgOpenWeb is closed, but this computer could not be switched off: Windows did not take it. Switch it off yourself.";
     }
 
+    /// <summary>What the operator reads when the power came back while AgOpenWeb saved and closed for want of it.</summary>
+    public const string PowerBack = "The power is back, so this computer was not switched off. AgOpenWeb saved its work and is closed: open it again.";
+
     private const string CheckTheField = "Open AgOpenWeb again and check the field before you switch it off.";
 
     /// <summary>Runs <paramref name="start"/> and gives its exit code, or null when it has not ended after 10 s.</summary>

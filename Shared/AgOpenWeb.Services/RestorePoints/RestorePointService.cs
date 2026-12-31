@@ -16,6 +16,7 @@ using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.RestorePoints;
 using AgOpenWeb.Services.InstallerLock;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.Logging;
 
@@ -368,7 +369,7 @@ public sealed class RestorePointService
             foreach (var path in staged)
             {
                 var target = Path.Combine(DataRoot, Rel(path));
-                File.Move(target + ".restoring", target, overwrite: true);
+                AtomicJsonFile.MoveIntoPlace(target + ".restoring", target);
                 moved.Add(path);
             }
             return true;

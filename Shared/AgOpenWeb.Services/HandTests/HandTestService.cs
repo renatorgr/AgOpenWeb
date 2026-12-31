@@ -12,6 +12,7 @@ using System.Text.Json;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.HandTests;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Services.Threading;
 using Microsoft.Extensions.Logging;
 
@@ -272,7 +273,7 @@ public sealed class HandTestService
             var path = Path.Combine(Folder, PackFile);
             var tmp = path + ".tmp";
             File.WriteAllText(tmp, json, new UTF8Encoding(false));
-            File.Move(tmp, path, overwrite: true);
+            AtomicJsonFile.MoveIntoPlace(tmp, path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -331,7 +332,7 @@ public sealed class HandTestService
             {
                 var tmp = file + ".tmp";
                 File.WriteAllText(tmp, JsonSerializer.Serialize(new { folder = path }, Json), new UTF8Encoding(false));
-                File.Move(tmp, file, overwrite: true);
+                AtomicJsonFile.MoveIntoPlace(tmp, file);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -704,7 +705,7 @@ public sealed class HandTestService
             var tmp = Path.Combine(Folder, PutBackFile + ".tmp");
             File.WriteAllText(tmp, JsonSerializer.Serialize(new { test = p.Test, title = p.Title, vehicle = p.Vehicle, tool = p.Tool }, Json),
                 new UTF8Encoding(false));
-            File.Move(tmp, Path.Combine(Folder, PutBackFile), overwrite: true);
+            AtomicJsonFile.MoveIntoPlace(tmp, Path.Combine(Folder, PutBackFile));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

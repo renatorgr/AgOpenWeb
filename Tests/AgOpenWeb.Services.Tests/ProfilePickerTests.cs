@@ -100,6 +100,35 @@ public class ProfilePickerTests
     }
 
     [Test]
+    public void A_new_tool_the_disk_refuses_is_told_and_goes_to_the_disk_with_the_next_save()
+    {
+        // thrown, only the log had it (Sourcery on fork #781); a folder in the file's place is a disk that refuses it
+        string file = Path.Combine(_tools, "Sprayer 12 m.json");
+        Directory.CreateDirectory(file);
+
+        Assert.That(Send("profile.new", "tool\tSprayer 12 m"), Does.StartWith("The tool profile 'Sprayer 12 m' is in use but not saved yet"));
+        Assert.That(_store.ActiveToolProfileName, Is.EqualTo("Sprayer 12 m"));
+
+        Directory.Delete(file);
+        _cfg.SaveProfiles(_store.ActiveVehicleProfileName, _store.ActiveToolProfileName);
+        Assert.That(File.Exists(file), Is.True);
+    }
+
+    [Test]
+    public void A_new_tool_for_an_implement_is_not_made_when_the_one_in_use_can_not_be_saved()
+    {
+        _store.Tool.Offset = 2.8;
+        string file = Path.Combine(_tools, "Sprayer.json");
+        File.Delete(file);
+        Directory.CreateDirectory(file);
+
+        Assert.That(Send("profile.new", "tool\tTwo-rotor rake\t" + (int)ToolPicture.RakeTwinCentre + "\ttrailing"),
+            Is.EqualTo("No tool profile made: the disk refused to save the ones in use"));
+        Assert.That(_store.ActiveToolProfileName, Is.EqualTo("Sprayer"));
+        Assert.That(_store.Tool.Offset, Is.EqualTo(2.8), "what was set in it is still there");
+    }
+
+    [Test]
     public void New_tool_starts_with_sections_only_not_the_picture_of_the_tool_in_use()
     {
         // A manure spreader made new with the seed drill in use was drawn as the seed drill (both trailed).
