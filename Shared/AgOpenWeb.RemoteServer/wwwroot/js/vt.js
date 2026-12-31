@@ -252,6 +252,22 @@ function vtPoolStatus(list) {
   return null;
 }
 
+// Where the terminals reach the bus over the network: the shared connection's address, or the
+// gateway by its name, else its address.
+function vtWhere(link) { return link.canlink || link.gatewayName || link.gateway; }
+
+// What Connect sends for the connection chosen in the gear, or null for nothing: no address or port
+// chosen, or the connection already in use when the number of terminals was changed too (that
+// connects it again by itself).
+function vtConnectCommand(kind, choice, link, countChanged) {
+  const l = link || {};
+  if (kind === 'adapter') return choice.port ? 'vt.adapter|' + choice.port : null;
+  if (kind === 'canlink')
+    return !choice.canlink || (countChanged && !l.adapter && choice.canlink === l.canlink) ? null : 'vt.canlink|' + choice.canlink;
+  if (countChanged && choice.address === (l.gateway || '') && choice.name === (l.gatewayName || '') && !l.adapter && !l.canlink) return null;
+  return 'vt.gateway|' + choice.address + (choice.name ? '\t' + choice.name : '');
+}
+
 // Virtual terminal cards: ISOBUS implements' own screens, one card per terminal (the host runs
 // one to four, as displays in one cab; each implement chooses its terminal in its own menu). A
 // terminal flattens its implement's object pool into draw lists (screen, soft keys, input
@@ -428,9 +444,9 @@ const Vt = (() => {
       nameEl.textContent = tr('VT {n}', { n: index + 1 }); // the same with one terminal or four
       const st = link ? link.state : 'off';
       dot.className = 'vt-dot ' + (st === 'connected' ? 'ok' : st === 'connecting' || st === 'busy' ? 'wait' : st === 'failed' ? 'bad' : '');
-      dot.title = st === 'connected' ? (link.name || link.gateway) + (link.rtt != null ? ' · ' + link.rtt + ' ms' : '') + (link.bus ? ' · ' + link.bus : '')
+      dot.title = st === 'connected' ? (link.name || vtWhere(link)) + (link.rtt != null ? ' · ' + link.rtt + ' ms' : '') + (link.bus ? ' · ' + link.bus : '')
         : st === 'busy' ? tr('In use by {who}', { who: link.why })
-        : st === 'connecting' ? (link.adapter ? tr('Waiting for the CAN adapter on {port}', { port: link.adapter }) : tr('Connecting to {gw}', { gw: link.gatewayName || link.gateway })) + (link.why ? ' (' + link.why + ')' : '') : '';
+        : st === 'connecting' ? (link.adapter ? tr('Waiting for the CAN adapter on {port}', { port: link.adapter }) : tr('Connecting to {gw}', { gw: vtWhere(link) })) + (link.why ? ' (' + link.why + ')' : '') : '';
     }
 
     function render() {
@@ -468,16 +484,16 @@ const Vt = (() => {
         const d = document.createElement('div'); d.textContent = t; el.appendChild(d);
         if (sub) { const s = document.createElement('div'); s.className = 'vt-sub'; s.textContent = sub; el.appendChild(s); }
       };
-      if (index === 0 && (showGateway || !link || link.state === 'off')) return { key: 'gw:' + (link ? [link.session, link.state, link.gateway, link.gatewayName, link.adapter, link.count].concat(link.ports || [], (link.gateways || []).map(g => g.name + '@' + g.address)).join('|') : ''), build: buildGateway }; // rebuilt when what it shows changes
+      if (index === 0 && (showGateway || !link || link.state === 'off')) return { key: 'gw:' + (link ? [link.session, link.state, link.gateway, link.gatewayName, link.adapter, link.canlink, link.count].concat(link.ports || [], (link.gateways || []).map(g => g.name + '@' + g.address)).join('|') : ''), build: buildGateway }; // rebuilt when what it shows changes
       if (!link || link.state === 'off') return { key: 'off', build: text(tr('No gateway')) };
       if (link.state === 'failed') return { key: 'failed' + link.why, build: text(tr('The terminal could not start.'), link.why) };
       if (link.state === 'busy')
-        return { key: 'busy' + link.why, build: text(tr('{gw} is in use by {who}', { gw: link.gatewayName || link.gateway, who: link.why }),
+        return { key: 'busy' + link.why, build: text(tr('{gw} is in use by {who}', { gw: vtWhere(link), who: link.why }),
           tr('This card connects when the other terminal lets it go.')) };
       if (link.state !== 'connected')
         return { key: 'conn' + link.why, build: link.adapter
           ? text(tr('Waiting for the CAN adapter on {port}', { port: link.adapter }), link.why)
-          : text(tr('Connecting to {gw}', { gw: link.gatewayName || link.gateway }), link.why) };
+          : text(tr('Connecting to {gw}', { gw: vtWhere(link) }), link.why) };
       if (!screen || !screen.ws || !screen.kind) {
         const pool = vtPoolStatus(workingSets && workingSets.list), ws = pool && pool.ws;
         if (pool && pool.kind === 'loading') return { key: 'up' + ws.progress, build: text(tr('Loading the implement\'s screens: {p}%', { p: ws.progress })) };
@@ -486,21 +502,23 @@ const Vt = (() => {
           return { key: 'hidden' + ws.address, build: text(tr('The implement\'s screens are loaded, but the implement does not let them be shown yet.'),
             tr('{implement}. It may still be waiting for this terminal; if it stays like this, make a bug report.', { implement: wsLabel(ws) })) };
         if (pool && pool.kind === 'failed') return { key: 'bad', build: text(tr('The implement\'s screens were refused.')) };
-        return { key: 'none', build: text(tr('No implement'), terms.length > 1 ? tr('Choose this VT in the implement\'s own settings.') : link.name || link.gateway) };
+        return { key: 'none', build: text(tr('No implement'), terms.length > 1 ? tr('Choose this VT in the implement\'s own settings.') : link.name || vtWhere(link)) };
       }
       return null;
     }
 
-    // The gear: how the terminals reach the bus (a gateway on the network, or an slcan adapter
-    // plugged into this device) and how many there are.
+    // The gear: how the terminals reach the bus (a gateway on the network, an slcan adapter plugged
+    // into this device, or a CAN connection on the network that several programs share) and how many
+    // there are.
     function buildGateway(el) {
       const d = document.createElement('div'); d.textContent = tr('ISOBUS connection'); el.appendChild(d);
       const kind = document.createElement('select'); kind.className = 'vt-ws';
-      for (const [v, label] of [['gateway', tr('Gateway on the network')], ['adapter', tr('CAN adapter on this device')]]) {
+      const kinds = [['gateway', tr('Gateway on the network')], ['adapter', tr('CAN adapter on this device')], ['canlink', tr('CANlink on the network')]];
+      for (const [v, label] of kinds) {
+        if (v === 'adapter' && link && link.adapters === false && !link.adapter) continue; // no USB adapters here (iOS)
         const o = document.createElement('option'); o.value = v; o.textContent = label; kind.appendChild(o);
       }
-      kind.value = link && link.adapter ? 'adapter' : 'gateway';
-      if (link && link.adapters === false && !link.adapter) kind.style.display = 'none'; // no USB adapters here (iOS)
+      kind.value = link && link.adapter ? 'adapter' : link && link.canlink ? 'canlink' : 'gateway';
       el.appendChild(kind);
       // Gateway: one of those announcing themselves on the network, by name, or an address typed.
       const found = (link && link.gateways || []).slice();
@@ -532,13 +550,20 @@ const Vt = (() => {
       const again = document.createElement('button'); again.className = 'fo-btn'; again.textContent = tr('Refresh');
       again.addEventListener('pointerdown', e => { e.preventDefault(); transport.send('vt.ports'); });
       portRow.append(port, again);
+      // A shared CAN connection: its address and port.
+      const can = document.createElement('input');
+      can.placeholder = '192.168.5.126:30002'; can.value = link && link.canlink || '';
+      can.autocapitalize = 'off'; can.spellcheck = false;
       const sub = document.createElement('div'); sub.className = 'vt-sub';
       const show = () => {
-        const adapter = kind.value === 'adapter', typed = !pick.value;
-        gwRow.style.display = adapter ? 'none' : '';
-        inp.style.display = adapter || !typed ? 'none' : '';
+        const adapter = kind.value === 'adapter', canlink = kind.value === 'canlink', typed = !pick.value;
+        gwRow.style.display = adapter || canlink ? 'none' : '';
+        inp.style.display = adapter || canlink || !typed ? 'none' : '';
         portRow.style.display = adapter ? '' : 'none';
-        sub.textContent = adapter
+        can.style.display = canlink ? '' : 'none';
+        sub.textContent = canlink
+          ? tr('A CAN connection several programs can share: a CANlink, can-tcp-hub, or a Teensy with its ISO-Bus hub on. Address and port (30000 when left out). On a Teensy each program needs its own port.')
+          : adapter
           ? (ports.length ? tr('An slcan adapter (CANable) on the implement bus, 250 kbit/s.') : tr('No adapter found: plug it in, then Refresh.'))
           : !typed ? tr('A gateway on this network, on the implement bus.')
           : found.length ? tr('Address of the AOW link gateway on the implement bus (port 2323).')
@@ -546,7 +571,7 @@ const Vt = (() => {
       };
       kind.addEventListener('change', show);
       pick.addEventListener('change', show);
-      el.append(gwRow, inp, portRow, sub);
+      el.append(gwRow, inp, portRow, can, sub);
       show();
       // How many terminals: one card each, as displays in one cab.
       const countRow = document.createElement('div'); countRow.className = 'vt-row';
@@ -563,13 +588,12 @@ const Vt = (() => {
       const ok = document.createElement('button'); ok.className = 'fo-btn'; ok.textContent = tr('Connect');
       ok.addEventListener('pointerdown', e => {
         e.preventDefault();
+        if (kind.value === 'canlink' && !can.value.trim()) { can.focus(); return; } // its address first
         if (+count.value > 1) openAdded = true;
         if (+count.value !== have) transport.send('vt.count|' + count.value);
-        const picked = pick.value ? pick.selectedOptions[0].dataset.name : '';
-        const address = pick.value || inp.value.trim();
-        if (kind.value === 'adapter') { if (port.value) transport.send('vt.adapter|' + port.value); }
-        else if (+count.value === have || address !== (link && link.gateway || '') || picked !== (link && link.gatewayName || '') || (link && link.adapter))
-          transport.send('vt.gateway|' + address + (picked ? '\t' + picked : ''));
+        const cmd = vtConnectCommand(kind.value, { port: port.value, canlink: can.value.trim(),
+          address: pick.value || inp.value.trim(), name: pick.value ? pick.selectedOptions[0].dataset.name : '' }, link, +count.value !== have);
+        if (cmd) transport.send(cmd);
         showGateway = false; msgEl.dataset.msg = ''; render();
       });
       row.appendChild(ok);

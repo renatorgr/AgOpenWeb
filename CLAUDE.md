@@ -3186,6 +3186,17 @@ iOS libraries. To work on SharpIsoTerm itself, build against a checkout instead:
 is disposed with the backend: on Android and iOS the process outlives it, and the library allows
 one stack per process.
 
+**A CAN connection on the network that several programs share** (31 Dec 2026; fork only; testers asked for the terminal and
+AOG-TaskController on one connection, with no USB adapter): the gear's *CANlink on the network* (`vt.canlink|host[:port]`,
+`AppSettings.VtCanlink`, `VirtualTerminalService.ConnectCanlink`) reaches the bus through SharpIsoTerm's `ProemionLink`
+(Proemion's byte commands over TCP, port 30000 when left out): a CANlink, gunicsba's `can-tcp-hub` on a computer, or his
+3-CAN Teensy with its ISO-Bus hub on (ports 30000 to 30002, one program a port). One connection at a time: the adapter wins
+over it, and it over the gateway; each command clears the other two but a gateway kept for later. What the device says is
+wrong with the bus (`ErrorStatusReceived`: bus off, frames lost) is in the log once and in the link's `bus`. What Connect
+sends is `vtConnectCommand` in `js/vt.js`, pure. Tried with the real `can-tcp-hub` 0.1.1 and a pretend implement on it (its
+screens on the card, the hub stopped and started again), not on a tractor nor on the Teensy. Official develop has none.
+Tests: `VirtualTerminalCanlinkTests` (a pretend CANlink), `VtCardStatusPageTests` (`Connect_sends_...`).
+
 **The library on Android** (31 Dec 2026; fork first, official develop the same: a tester's tablet closed the whole app when he
 chose his CAN adapter, and again at every start, until he deleted the app with its settings). NuGet counts Android as a Linux:
 for `android-arm64` and `android-x64` it took the package's `runtimes/linux-*/native/libisoshim.so`, the desktop Linux library,

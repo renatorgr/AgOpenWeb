@@ -24,12 +24,42 @@ public class VtCardStatusPageTests
     private const string Parsing = "{ name: '4', address: 137, state: 'parsing', progress: 100, objects: null, selectable: null }";
     private const string Refused = "{ name: '5', address: 138, state: 'failed', progress: 100, objects: null, selectable: null }";
 
-    private static string Status(string list)
+    private static string Functions()
     {
         string js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "vt.js"));
-        string functions = js.Substring(0, js.IndexOf("const Vt = ", StringComparison.Ordinal));
-        return Node(functions + "\nconst s = vtPoolStatus(" + list + ");\n"
+        return js.Substring(0, js.IndexOf("const Vt = ", StringComparison.Ordinal));
+    }
+
+    private static string Status(string list) =>
+        Node(Functions() + "\nconst s = vtPoolStatus(" + list + ");\n"
             + "console.log(s ? s.kind + ' ' + s.ws.address : 'none');\n").Trim();
+
+    private const string Choice = "{ port: 'COM4', canlink: '192.168.5.126:30002', address: '192.168.5.20', name: 'HAT' }";
+
+    /// <summary>What Connect sends for the connection chosen: the one chosen, and nothing when only the number of
+    /// terminals was changed (that connects the one in use again by itself) or nothing was chosen.</summary>
+    [TestCase("'adapter'", Choice, "null", "false", "vt.adapter|COM4")]
+    [TestCase("'canlink'", Choice, "null", "false", "vt.canlink|192.168.5.126:30002")]
+    [TestCase("'gateway'", Choice, "null", "false", "vt.gateway|192.168.5.20\tHAT")]
+    [TestCase("'canlink'", Choice, "{ canlink: '192.168.5.126:30002' }", "true", "null")]
+    [TestCase("'canlink'", Choice, "{ canlink: '192.168.5.126:30002' }", "false", "vt.canlink|192.168.5.126:30002")]
+    [TestCase("'canlink'", Choice, "{ canlink: '192.168.5.126:30001' }", "true", "vt.canlink|192.168.5.126:30002")]
+    [TestCase("'canlink'", Choice, "{ canlink: '192.168.5.126:30002', adapter: 'COM4' }", "true", "vt.canlink|192.168.5.126:30002")]
+    [TestCase("'gateway'", Choice, "{ gateway: '192.168.5.20', gatewayName: 'HAT' }", "true", "null")]
+    [TestCase("'gateway'", Choice, "{ gateway: '192.168.5.20', gatewayName: 'HAT', canlink: '192.168.5.126' }", "true", "vt.gateway|192.168.5.20\tHAT")]
+    [TestCase("'canlink'", "{ canlink: '' }", "null", "false", "null")]
+    [TestCase("'adapter'", "{ port: '' }", "null", "false", "null")]
+    public void Connect_sends_the_connection_chosen(string kind, string choice, string link, string countChanged, string sent) =>
+        Assert.That(Node(Functions() + $"\nconsole.log(String(vtConnectCommand({kind}, {choice}, {link}, {countChanged})));\n").Trim(),
+            Is.EqualTo(sent));
+
+    [Test]
+    public void The_card_names_the_connection_in_use()
+    {
+        string Where(string link) => Node(Functions() + $"\nconsole.log(vtWhere({link}));\n").Trim();
+        Assert.That(Where("{ canlink: '192.168.5.126:30002', gateway: '192.168.5.20', gatewayName: 'HAT' }"), Is.EqualTo("192.168.5.126:30002"));
+        Assert.That(Where("{ canlink: '', gateway: '192.168.5.20', gatewayName: 'HAT' }"), Is.EqualTo("HAT"));
+        Assert.That(Where("{ gateway: '192.168.5.20', gatewayName: '' }"), Is.EqualTo("192.168.5.20"));
     }
 
     [Test]
