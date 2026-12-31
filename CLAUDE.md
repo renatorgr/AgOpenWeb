@@ -4433,7 +4433,13 @@ same where a pass lost its end, or points within 15 m of it: the curve offset wi
 points kept with the first 10 of the run-on next to them, and `ExtendPass` runs on from there. Only where the straight
 from the pass to the run-on is as far from the curve as the pass is: a pass that does not fit between the arms of a U
 still has no tail (#694), and a curve whose ends face each other still ends at A and B. Run-ons that come together cross
-there and go on (AgOpenGPS's stop at the crossing). Tests: `CurvePassPastBendTests` (Models).
+there and go on (AgOpenGPS's stop at the crossing). After Fable's review of the official port (31 Dec 2026, official
+issue #1307): the first points of the run-on are kept at both ends, a bend there or not (the run-on past a sharp corner
+near A can take away the pass's points up to B, and the few left near the corner did not lie along the curve there, so
+the pass was run on the wrong way at B); the middle of a chord round the outside of a bend, a little nearer the curve
+than the pass by itself, does not refuse the run-on (`ChordNearer`, 0.5 m at most); and only a pass does so
+(`CurvePass`): a line moved sideways to be saved (a driven curve, Reference Line Nudge) is `CreateOffsetCurve`, which
+puts nothing past A and B. Tests: `CurvePassPastBendTests` (Models).
 
 ## A short AB line, and a pass with no line
 AgOpenGPS's A+ line keeps B about 1 m from A, and an offset pass leaves out every point within 1 m of the one
