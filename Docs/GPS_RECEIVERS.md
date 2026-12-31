@@ -164,6 +164,7 @@ antenna's cable), the app works as with one antenna:
   "headingDeg": 271.4,
   "knownBy": "Travel",
   "fixQuality": 4,
+  "vehicle": "Maxxum",
   "savedUtc": "2026-12-23T08:15:02Z"
 }
 ```
