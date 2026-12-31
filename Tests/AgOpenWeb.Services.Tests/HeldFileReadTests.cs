@@ -88,11 +88,14 @@ public class HeldFileReadTests
     public void A_field_read_while_it_is_saved_on_the_writers_thread_always_has_its_lines()
     {
         var fields = new FieldService();
+        // Collected, not asserted on the writer's thread: it catches what a write throws.
+        var refused = new System.Collections.Concurrent.ConcurrentQueue<string>();
         for (int i = 0; i < 200; i++)
         {
-            fields.WriteInBackground(GeoJsonFieldService.PrepareSaveFlags(_dir, Array.Empty<Flag>()), ex => Assert.Fail(ex.Message));
+            fields.WriteInBackground(GeoJsonFieldService.PrepareSaveFlags(_dir, Array.Empty<Flag>()), ex => refused.Enqueue(ex.Message));
             Assert.That(GeoJsonFieldService.LoadTracks(_dir), Has.Count.EqualTo(1), $"read {i}");
         }
         Assert.That(fields.FlushWrites(TimeSpan.FromSeconds(10)), Is.True);
+        Assert.That(refused, Is.Empty);
     }
 }
