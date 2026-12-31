@@ -832,7 +832,7 @@ public sealed class YouTurnPathingService
         }
         if (track.Points.Count > 2)
         {
-            var curve = CurveProcessing.CreateOffsetCurve(track.Points, distAway);
+            var curve = CurveProcessing.CurvePass(track.Points, distAway).Points;
             if (curve.Count < 2) yield break;
             foreach (var p in WalkAhead(curve, position, travel, Step, maxWalk))
                 yield return p;
@@ -984,7 +984,7 @@ public sealed class YouTurnPathingService
     /// </summary>
     private static List<Vec3> WalkedPass(IReadOnlyList<Vec3> points, double distAway)
     {
-        var curve = CurveProcessing.CreateOffsetCurve(points, distAway);
+        var curve = CurveProcessing.CurvePass(points, distAway).Points;
         for (int i = 1; i < curve.Count; i++)
             if (GeometryMath.DistanceSquared(curve[i - 1], curve[i]) > 4 * WalkStep * WalkStep)
                 return CurveProcessing.Densify(curve, WalkStep);
@@ -1228,11 +1228,18 @@ public sealed class YouTurnPathingService
             // 5 m as well: a curve or a headland line has a point every metre or so.
             const double CurveSampleSpacing = 5.0;
             const double SpacingSq = CurveSampleSpacing * CurveSampleSpacing;
+            // The last points at each end are all kept, and every one as near an end as a bend there is looked for:
+            // a pass runs on past its end the way they point, or past the bend, and this one must run on as the one
+            // steered does.
+            const int EndPoints = 6;
+            var way = new double[track.Points.Count];
+            for (int i = 1; i < way.Length; i++) way[i] = way[i - 1] + GeometryMath.Distance(track.Points[i - 1], track.Points[i]);
             var reference = new List<Vec3>();
-            foreach (var p in track.Points)
-                if (reference.Count == 0 || GeometryMath.DistanceSquared(reference[^1], p) >= SpacingSq)
-                    reference.Add(p);
-            if (reference.Count < 2) reference = track.Points;
+            for (int i = 0; i < way.Length; i++)
+                if (i < EndPoints || i >= way.Length - EndPoints
+                    || Math.Min(way[i], way[^1] - way[i]) <= CurveProcessing.BendAtEndMeters
+                    || GeometryMath.DistanceSquared(reference[^1], track.Points[i]) >= SpacingSq)
+                    reference.Add(track.Points[i]);
 
             double minE = double.MaxValue, maxE = double.MinValue, minN = double.MaxValue, maxN = double.MinValue;
             if (area != null)
@@ -1247,11 +1254,15 @@ public sealed class YouTurnPathingService
                 }
                 if (coarse.Count >= 3) area = coarse;
             }
-            // Every point of the offset curve is tested: the area's strip index, built once here.
+            // The pass is tested at a point every 4 to 5 m: the area's strip index, built once here.
             var areaIndex = area != null ? PolygonSlabIndex.Build(area) : null;
 
-            foreach (var p in CurveProcessing.CreateOffsetCurve(reference, distAway))
+            Vec3? last = null;
+            foreach (var p in CurveProcessing.CurvePass(reference, distAway).Points)
             {
+                // The first metres past a bend at an end have a point every 2 m: each metre counts the same.
+                if (last is { } before && GeometryMath.DistanceSquared(before, p) < 0.64 * SpacingSq) continue;
+                last = p;
                 if (area != null
                     && (p.Easting < minE || p.Easting > maxE || p.Northing < minN || p.Northing > maxN
                         || !(areaIndex?.Contains(p.Easting, p.Northing) ?? false)))
@@ -1632,8 +1643,8 @@ public sealed class YouTurnPathingService
         Func<double, double, (double From, double To)> distances;
         if (track.Points.Count > 2)
         {
-            var from = CurveProcessing.CreateOffsetCurveWithInfo(track.Points, uFrom, track.IsClosed).Points;
-            var to = CurveProcessing.CreateOffsetCurveWithInfo(track.Points, uTo, track.IsClosed).Points;
+            var from = CurveProcessing.CurvePass(track.Points, uFrom, track.IsClosed).Points;
+            var to = CurveProcessing.CurvePass(track.Points, uTo, track.IsClosed).Points;
             if (from.Count < 2 || to.Count < 2) return 0;
             distances = (e, n) => (DistanceToLine(from, e, n), DistanceToLine(to, e, n));
         }
@@ -1705,7 +1716,7 @@ public sealed class YouTurnPathingService
 
         if (track.Points.Count > 2)
         {
-            var curve = CurveProcessing.CreateOffsetCurve(track.Points, distAway);
+            var curve = CurveProcessing.CurvePass(track.Points, distAway).Points;
             if (curve.Count < 2) return points;
             // The walk below goes from point to point: a curve with long bare stretches (drawn with
             // a few taps, 10 points to a stretch whatever its length) gets a point every step, or
@@ -1754,14 +1765,21 @@ public sealed class YouTurnPathingService
                 }
                 if (!found) return points;
             }
-            double sinceLast = Step;
-            for (double back = 0; InRange(at) && back <= length && InsideAt(at); at -= fwd)
+            // Every step along the pass, not at its own points: past a bend at its end they are further apart than on
+            // the curve, and that ground counted less than the rest.
+            if (!InsideAt(at)) return points;
+            points.Add(new Vec2(curve[at].Easting, curve[at].Northing));
+            double due = Step;
+            for (double back = 0; InRange(at - fwd) && due <= length && InsideAt(at - fwd); at -= fwd)
             {
-                if (sinceLast >= Step) { points.Add(new Vec2(curve[at].Easting, curve[at].Northing)); sinceLast = 0; }
-                if (!InRange(at - fwd)) break;
                 double d = Dist(at, at - fwd);
+                for (; due <= back + d && due <= length; due += Step)
+                {
+                    double t = (due - back) / d;
+                    points.Add(new Vec2(curve[at].Easting + (curve[at - fwd].Easting - curve[at].Easting) * t,
+                        curve[at].Northing + (curve[at - fwd].Northing - curve[at].Northing) * t));
+                }
                 back += d;
-                sinceLast += d;
             }
             return points;
         }
