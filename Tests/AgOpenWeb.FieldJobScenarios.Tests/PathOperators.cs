@@ -568,6 +568,10 @@ public sealed class LapOperator : PathOperator
         }
 
         if (_cum - _lapStart < r.Frame.Length) return;
+        // In a tip of the field the next lap can end short of the tractor: moved in there, it met the
+        // lap at its corner and went round it the other way (P1's fifth lap, once a pass kept its
+        // corners, #1264). The operator drives on until the next lap runs beside, half a lap at most.
+        if (r.Frame is PolylineFrame && _cum - _lapStart < 1.5 * r.Frame.Length && !await NextLapBesideAsync(r, r.Pass + _sign)) return;
         Laps++;
         int next = r.Pass + _sign;
         double uNext = (next + 0.5) * r.Spacing;
@@ -607,6 +611,28 @@ public sealed class LapOperator : PathOperator
         await r.SendAsync(_sign > 0 ? "track.snapRight" : "track.snapLeft");
         r.InChange = true;
         _target = next; _changeFix = r.Fix; _settle = 0; _retries = 0;
+    }
+
+    /// <summary>Whether the line of lap <paramref name="pass"/> runs beside the tractor, its way: no
+    /// further than a pass and a half to the side, within 30 degrees of the tractor's heading. True
+    /// where that lap has no line, which is judged as any lap's end.</summary>
+    private async Task<bool> NextLapBesideAsync(JobRun r, int pass)
+    {
+        var line = await PassLineAsync(r, pass);
+        if (line is not { Count: > 2 }) return true;
+        double best = double.MaxValue, way = 0;
+        for (int i = 0; i + 1 < line.Count; i++)
+        {
+            double de = line[i + 1].E - line[i].E, dn = line[i + 1].N - line[i].N, len2 = de * de + dn * dn;
+            if (len2 < 1e-6) continue;
+            double t = ((r.Truth.E - line[i].E) * de + (r.Truth.N - line[i].N) * dn) / len2;
+            if (t is < 0 or > 1) continue; // beside this stretch, not past its end
+            double e = r.Truth.E - line[i].E - t * de, n = r.Truth.N - line[i].N - t * dn, d = Math.Sqrt(e * e + n * n);
+            if (d >= best) continue;
+            (best, way) = (d, Math.Atan2(de, dn));
+        }
+        return best < 1.5 * r.Spacing
+            && Math.Abs(Math.IEEERemainder(r.Truth.Heading - way, 2 * Math.PI)) < Math.PI / 6;
     }
 
     private void Finish(JobRun r, string why)
