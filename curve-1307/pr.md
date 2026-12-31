@@ -4,7 +4,7 @@ The passes beside a curve go on past a bend near A or B, to the end of the 200 m
 
 A pass is the curve offset, then extended 200 m at each end that the offset kept. On the inside of a bend near an end, the offset takes away the end of the curve and the first metres of the straight past it. The end then counted as lost, and the pass stopped there, inside the field. When only a few points were left past the bend, the direction of the extension was made from points on both sides of it, and it was wrong.
 
-`CurveProcessing.CurvePass` now makes such a pass from the curve with its extensions on, as AgOpenGPS does (`CABCurve.cs:83`, `GetExtendedReferenceCurve`, used by `BuildNewOffsetList` at line 344). It keeps the first 10 points past the curve at both ends, and `ExtendPass` goes on from there. Both the line steered and the planner's passes come from it, so both change.
+`CurveProcessing.CurvePass` now makes such a pass from the curve with its extensions on, as AgOpenGPS does (`CABCurve.cs:83`, `GetExtendedReferenceCurve`, used by `BuildNewOffsetList` at line 344). It keeps the first 10 points past the curve at both ends, and `ExtendPass` goes on from there. Both the line steered and the planner's passes come from it, so both change. The U-turn method before the planner asks its questions of the same pass too (is there room to land on it, is it worked).
 
 Two things are ours, not AgOpenGPS's:
 
@@ -28,6 +28,7 @@ Not changed:
 **Tests**
 
 - `CurvePassPastBendTests`, 21 tests: bends of several angles at A, at B and at both, a sharp corner near one end, the arms of a U, a curve whose ends face each other, a line moved to be saved. 16 of them fail on develop.
+- `PassMeasuredPastBendTests`, 2 tests: a pass that is steered is in the field, has room to land and counts as worked once it is painted.
 - Four planner and U-turn tests are adjusted, because the passes they use are longer now. In two, the place on a pass is told from the start of its stretch (the same ground as before). One case of field G25 uses pass -27 in place of -29, which now runs past the tip of the field. `CurveTurnAlignmentTests` draws the next pass as the app does.
 - Tried besides, not in the PR: 6,000 random curves with bends of up to 60°, each pass compared with the offset of the curve lengthened by 200 m at both ends. None differs.
 
