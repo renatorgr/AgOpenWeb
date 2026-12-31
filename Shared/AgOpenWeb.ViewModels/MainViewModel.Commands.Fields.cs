@@ -125,9 +125,9 @@ public partial class MainViewModel
 
             try
             {
-                // Build the new field from the source's real files (#107: this used to copy
-                // *.json names nothing writes, giving an essentially empty field), then open it
-                // through the normal path — which closes (and saves) the current field first.
+                // Build the new field from the source's real files (#107), the open field saved first when it is the source
+                // (a nudge since its last save), then open it through the normal path, which closes the current field.
+                if (ActiveField is { } open && Path.GetFullPath(open.DirectoryPath) == Path.GetFullPath(sourcePath)) SaveFieldFiles(open);
                 FieldCopyService.CreateFromExisting(_fieldService, sourcePath, newFieldPath, newFieldName,
                     CopyFlags, CopyMapping, CopyHeadland, CopyLines);
                 await OpenCreatedFieldAsync(newFieldPath, newFieldName);

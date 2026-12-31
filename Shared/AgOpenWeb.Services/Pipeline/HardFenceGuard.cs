@@ -57,14 +57,19 @@ public static class HardFenceGuard
     /// <summary>Going out by less than this over the look-ahead is driving along the fence, not out across it.</summary>
     private const double Rising = 0.05;
 
-    /// <summary>Points looked at along the look-ahead: a fence that bulges in and out again between here and there counts.</summary>
+    /// <summary>The fewest places looked at along the look-ahead: a fence that bulges in and out again between here and there counts.</summary>
     private const int Samples = 4;
+
+    /// <summary>The places along the look-ahead are at most this far apart for the fence, m.</summary>
+    private const double FenceStep = 0.5;
 
     /// <summary>
     /// How far outside <paramref name="outer"/> an end of the implement will be within
     /// <paramref name="lookAhead"/> metres along <paramref name="toolHeading"/>, when it is going out
     /// across it: further out there than <see cref="Margin"/> and further than it is now. 0 otherwise.
-    /// The ends are <paramref name="reach"/> either side of <paramref name="toolCentre"/>, across the heading.
+    /// The ends are <paramref name="reach"/> either side of <paramref name="toolCentre"/>, across the heading. The
+    /// implement between them is looked at too, a point every <see cref="ObstacleStep"/> at most: a spike of the fence
+    /// narrower than the implement came in under its middle with both ends inside (fork only).
     /// </summary>
     public static double HeadingOut(BoundaryPolygon outer, Vec3 toolCentre, double toolHeading, double reach, double lookAhead)
         => HeadingOut(outer, toolCentre, toolHeading, reach, lookAhead, default, 0);
@@ -109,16 +114,22 @@ public static class HardFenceGuard
     {
         if (outer.Points.Count < 3 || lookAhead < MinLookAhead) return 0;
         var sweep = new RigSweep(toolCentre, toolHeading, pivot, steering, trail);
-        double nowLeft = OutsideBy(outer, toolCentre.Easting - reach * sweep.RightE, toolCentre.Northing - reach * sweep.RightN);
-        double nowRight = OutsideBy(outer, toolCentre.Easting + reach * sweep.RightE, toolCentre.Northing + reach * sweep.RightN);
+        double nowE = sweep.RightE, nowN = sweep.RightN;
+        int parts = Math.Max(1, (int)Math.Ceiling(2 * reach / ObstacleStep));
+        int steps = Math.Max(Samples, (int)Math.Ceiling(lookAhead / FenceStep));
         double worst = 0;
-        for (int k = 1; k <= Samples; k++)
+        for (int k = 1; k <= steps; k++)
         {
-            sweep.To(lookAhead * k / Samples);
-            for (int side = -1; side <= 1; side += 2)
+            sweep.To(lookAhead * k / steps);
+            // Nothing of the fence within the implement's reach: all of it is inside there, no point is looked at.
+            if (outer.IsClearInside(sweep.CentreE, sweep.CentreN, reach)) continue;
+            for (int i = 0; i <= parts; i++)
             {
-                double ahead = OutsideBy(outer, sweep.CentreE + side * reach * sweep.RightE, sweep.CentreN + side * reach * sweep.RightN);
-                if (ahead > Margin && ahead > (side < 0 ? nowLeft : nowRight) + Rising) worst = Math.Max(worst, ahead);
+                double across = -reach + 2 * reach * i / parts;
+                double ahead = OutsideBy(outer, sweep.CentreE + across * sweep.RightE, sweep.CentreN + across * sweep.RightN);
+                if (ahead > Margin && ahead > worst &&
+                    ahead > OutsideBy(outer, toolCentre.Easting + across * nowE, toolCentre.Northing + across * nowN) + Rising)
+                    worst = ahead;
             }
         }
         return worst;

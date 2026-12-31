@@ -900,4 +900,26 @@ public class HardFenceGuardTests
             Assert.That(inside, Is.All.EqualTo(0), "the most: copied and measured, every point inside");
         });
     }
+
+    [TestCase(0.0)]
+    [TestCase(1.3)]
+    public void A_spike_of_the_fence_between_the_implements_ends_counts(double aside)
+    {
+        // The north fence comes 10 m into the field in a spike 3 m wide at its foot; an 8 m boom drives at its tip, both ends
+        // passing it by in the field. Looked at by its ends alone the boom went over the spike with AutoSteer on.
+        var fence = new BoundaryPolygon
+        {
+            Points = new[] { (-50.0, -50.0), (50.0, -50.0), (50.0, 50.0), (1.5, 50.0), (0.0, 40.0), (-1.5, 50.0), (-50.0, 50.0) }
+                .Select(p => new BoundaryPoint(p.Item1, p.Item2, 0)).ToList(),
+            IsHard = true,
+        };
+        double outBy = HardFenceGuard.HeadingOut(fence, new Vec3(aside, 38, 0), 0, Reach, 8.0);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(outBy, Is.GreaterThan(HardFenceGuard.Margin), "the middle of the boom goes over the spike");
+            Assert.That(HardFenceGuard.HeadingOut(fence, new Vec3(aside, 20, 0), 0, Reach, 8.0), Is.EqualTo(0), "18 m further back it does not yet");
+            Assert.That(HardFenceGuard.HeadingOut(fence, new Vec3(10, 38, 0), 0, Reach, 8.0), Is.EqualTo(0), "nor beside it");
+        });
+    }
 }

@@ -58,6 +58,7 @@ public class ToolPositionService : IToolPositionService
     private Vec3 _lastTankPos;
     private Vec3 _lastHitchPos;
     private int _startCounter;
+    private ToolMount? _lastMount;
     private const int STARTUP_FRAMES = 50;
     private const double JUMP_THRESHOLD_SQ = 400.0; // 20m squared - snap on GPS jumps
 
@@ -164,6 +165,10 @@ public class ToolPositionService : IToolPositionService
             // The point the tool hangs on (RigGeometry): a fixed tool's working point, or the
             // tractor's hitch pin for a trailed one.
             var mount = RigGeometry.Mount(tool);
+            // Another kind of tool than at the last update (a profile loaded, its type changed): the points it was
+            // followed by are the last one's, or none yet. It starts straight behind the tractor, as after a jump.
+            if (_lastMount is { } last && last != mount) _startCounter = Math.Min(_startCounter, STARTUP_FRAMES - 5);
+            _lastMount = mount;
             _hitchPosition = RigGeometry.AlongTractor(vehiclePivot, vehicleHeading, RigGeometry.AttachX(vehicle, tool));
 
             switch (mount)

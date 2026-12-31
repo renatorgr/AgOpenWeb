@@ -97,12 +97,14 @@ public class PlannedTurnSettingsTests
         var planned = rig.Last!.YouTurn!.TurnPath;
         double was = _config.Guidance.UTurnExtension;
 
+        rig.Service.HoldWorker(); // or the planner for the changed setting could be ready before it is put back
         _config.Guidance.UTurnExtension = was + 3;
         rig.Fix();
         _config.Guidance.UTurnExtension = was;
         rig.Fix();
         Assert.That(rig.Last!.YouTurn?.TurnPath, Is.SameAs(planned), "while the planner is made");
-        for (int i = 0; i < 1000 && rig.Planner == null; i++) Thread.Sleep(10);
+        rig.Service.ReleaseWorker();
+        rig.Service.WaitIdle();
         rig.Fix();
 
         Assert.That(rig.Last!.YouTurn?.TurnPath, Is.SameAs(planned));

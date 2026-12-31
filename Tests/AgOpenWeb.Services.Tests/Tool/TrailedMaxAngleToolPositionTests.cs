@@ -51,6 +51,27 @@ public class TrailedMaxAngleToolPositionTests
         }
     }
 
+    [TestCase("trailing")]
+    [TestCase("tbt")]
+    public void A_trailed_tool_that_comes_into_use_starts_straight_behind_the_tractor(string mount)
+    {
+        // A trailed drill followed north, then another tool used, a mounted one, over 8 m east; the trailed one again: it was
+        // followed on from where it was left, 8 m back, and stood across the tractor.
+        var c = Rig(mount, 0);
+        var service = new ToolPositionService(c);
+        for (int i = 0; i < 300; i++) service.Update(new Vec3(0, i * 0.2, 0), 0);
+        c.Tool.IsToolTrailing = c.Tool.IsToolTBT = false;
+        c.Tool.IsToolRearFixed = true;
+        for (int i = 0; i <= 40; i++) service.Update(new Vec3(i * 0.2, 60, 0), Math.PI / 2);
+        c.Tool.IsToolRearFixed = false;
+        c.Tool.IsToolTrailing = true;
+        c.Tool.IsToolTBT = mount == "tbt";
+
+        service.Update(new Vec3(8.2, 60, 0), Math.PI / 2);
+
+        Assert.That(Off(service.ToolHeading, Math.PI / 2), Is.LessThan(0.01));
+    }
+
     private static double Off(double a, double b) => Math.Abs(Math.IEEERemainder(a - b, 2 * Math.PI)) / Deg;
 
     /// <summary>The largest angle of the tool (a TBT tool's tank) to the tractor over the drive, degrees, and the

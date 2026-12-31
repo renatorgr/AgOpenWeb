@@ -215,7 +215,7 @@ internal sealed class PoseStep
             var clock = Clock.Current;
             var held = _rtkHold.Update(data.FixQuality, posEasting, posNorthing,
                 clock.GetTimestamp() / (double)clock.Frequency,
-                _configStore.Connections.RtkHold && !SimulatorEnabled);
+                _configStore.Connections.RtkHold && !SimulatorEnabled, data.FixTimeCentiseconds);
             RtkHoldNotice = GpsPipelineService.RtkHoldNotice(held, _rtkHold.OffsetM);
             RtkHoldLimitReached = held.What == RtkLossHold.Change.LimitReached;
             posEasting += _rtkHold.OffsetE;

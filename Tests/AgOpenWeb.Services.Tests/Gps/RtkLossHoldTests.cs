@@ -258,4 +258,49 @@ public class RtkLossHoldTests
             Math.Abs(a.Item1 - b.Item1) < 1e-9 && Math.Abs(a.Item2 - b.Item2) < 1e-9));
         Assert.That(step.StepM, Is.EqualTo(0.5).Within(1e-9));
     }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void A_fix_that_comes_late_as_RTK_goes_is_one_epoch_by_the_receivers_own_time(bool midnight)
+    {
+        // Every fix a tenth of a second on by the receiver; the one RTK is lost on comes 0.08 s late over the Wi-Fi. By the
+        // arrivals that was two epochs, and an epoch of the tractor's own travel was held as the receiver's step.
+        const int day = 24 * 3600 * 100;
+        int cs = midnight ? day - 105 : 3_600_000;
+        Step Next(int quality, double error, double late)
+        {
+            _epoch++;
+            _t += Rate + late;
+            cs = (cs + (int)Math.Round(Rate * 100)) % day;
+            var (e, n) = Truth(_epoch);
+            return _hold.Update(quality, e + error, n, _t, true, cs);
+        }
+        for (int i = 0; i < 30; i++) Next(4, 0, 0);
+
+        var step = Next(1, 0.9, 0.08);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.StepM, Is.EqualTo(0.9).Within(1e-6), "the receiver's step alone");
+            Assert.That(_hold.OffsetN, Is.EqualTo(0).Within(1e-6), "none of the tractor's own travel held");
+        });
+    }
+
+    [Test]
+    public void A_receiver_that_writes_its_time_to_the_whole_second_is_counted_by_the_arrivals()
+    {
+        // Ten fixes with one time, then one a whole second on: that one is one epoch, not ten.
+        Step Next(int quality, double error)
+        {
+            _epoch++;
+            _t += Rate;
+            var (e, n) = Truth(_epoch);
+            return _hold.Update(quality, e + error, n, _t, true, (int)Math.Floor(_epoch * Rate + 1e-9) * 100);
+        }
+        for (int i = 0; i < 39; i++) Next(4, 0);
+
+        var step = Next(1, 0.9); // the 40th: its time is a second on
+
+        Assert.That(step.StepM, Is.EqualTo(0.9).Within(1e-6));
+    }
 }

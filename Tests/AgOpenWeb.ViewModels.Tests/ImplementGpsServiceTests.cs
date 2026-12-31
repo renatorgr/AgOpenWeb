@@ -501,6 +501,24 @@ public class ImplementGpsServiceTests
         });
     }
 
+    [Test]
+    public void No_slip_is_taken_while_the_tractors_position_is_held_off_its_receiver()
+    {
+        // RTK is back on both and the hold eases out: the model's implement is off by the hold, the implement's own GPS
+        // is not. That is no slip.
+        ADrillOnAPass(steer: false);
+        var plane = PlaneAtTheAntenna();
+        SetPlane(plane);
+
+        for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08, f => f with { RtkHoldM = 0.08 });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_service.View.LineWouldM, Is.EqualTo(0), "nothing measured");
+            Assert.That(_service.View.LineMeasuring, Is.False);
+        });
+    }
+
     // ---- The line moved so the implement works on the pass (ImplementLineShift) ----
 
     private static readonly Models.Track.Track NorthLine = new()

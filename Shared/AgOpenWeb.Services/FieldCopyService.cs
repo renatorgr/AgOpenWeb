@@ -27,6 +27,25 @@ namespace AgOpenWeb.Services
             string newDirectory, string newName,
             bool copyFlags, bool copyMapping, bool copyHeadland, bool copyLines)
         {
+            bool made = !Directory.Exists(newDirectory);
+            try
+            {
+                Create(fieldService, sourceDirectory, newDirectory, newName, copyFlags, copyMapping, copyHeadland, copyLines);
+            }
+            catch when (made)
+            {
+                // Half a copy (a file held, the disk full) was a field in the list with things missing and nothing said,
+                // and its name was taken for the next try.
+                try { if (Directory.Exists(newDirectory)) Directory.Delete(newDirectory, recursive: true); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* what failed the copy is what is told */ }
+                throw;
+            }
+        }
+
+        private static void Create(IFieldService fieldService, string sourceDirectory, string newDirectory, string newName,
+            bool copyFlags, bool copyMapping, bool copyHeadland, bool copyLines)
+        {
+            fieldService.FlushWrites(TimeSpan.FromSeconds(10)); // the source as it was saved last (its saves are queued, #1245)
             var field = fieldService.PeekField(sourceDirectory);
             Directory.CreateDirectory(newDirectory);
             field.Name = newName;
@@ -38,7 +57,8 @@ namespace AgOpenWeb.Services
 
             // Tracks, flags and headland lines live in field.geojson; read from the source in
             // either format (it isn't imported), written to the copy's field.geojson.
-            GeoJsonFieldService.SaveHeadlandLine(newDirectory, fieldService.PeekHeadlandLine(sourceDirectory));
+            if (copyHeadland) // (copied without being asked for, the new field opened with the headland in force and no segment to delete)
+                GeoJsonFieldService.SaveHeadlandLine(newDirectory, fieldService.PeekHeadlandLine(sourceDirectory));
             if (copyFlags)
                 GeoJsonFieldService.SaveFlags(newDirectory, fieldService.PeekFlags(sourceDirectory));
             if (copyLines)
