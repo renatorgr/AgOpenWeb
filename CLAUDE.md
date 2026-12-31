@@ -3166,9 +3166,11 @@ format, which can-utils and SavvyCAN read, `R` heard, `T` sent) with a README. O
 VT, TP, ETP, address claims, requests, answers, working set, language), never the tractor's own traffic; the whole upload is
 in it, so the implement's screens can be rebuilt byte for byte and tried again here. The log names the object refused
 (`VT 1: screens of implement 0x80 refused at object 60000`), the screens taken and an implement gone. Since SharpIsoTerm
-0.1.5 (28 Dec 2026) screens with a graphics context (object type 36) are taken, drawn as a labelled box; an animation, a
-colour palette, an external object or a maker's own type still has all of them refused, and the library's own line says the
-object and its error codes. Its "info" lines (`LogLevel` 1: the VT version the implement asked for, what it sent) go in the
+0.1.5 (28 Dec 2026) screens with a graphics context (object type 36) are taken, drawn as a labelled box, and since 0.1.6
+(31 Dec 2026) those with an animation, an external object or an object that takes the place of one of another type; a colour
+palette or a maker's own type still has all of them refused, and the library's own line says the
+object and its error codes. Since 0.1.6 each terminal also says its language and units (PGN 65039, "en", metric): an Amazone
+sprayer sent its real screens only once it was told (fork #830, #832; its recorded screens are taken whole, 10534 objects). Its "info" lines (`LogLevel` 1: the VT version the implement asked for, what it sent) go in the
 log as Information, a dozen for each implement, as the log keeps only its last 2000 Debug lines. Tests:
 `IsobusTerminalRecorderTests`, `BugReportToRenatoCommandTests` (`A_report_holds_what_an_ISOBUS_implement_...`),
 `VirtualTerminalPoolTests` (the real library with a pretend implement).

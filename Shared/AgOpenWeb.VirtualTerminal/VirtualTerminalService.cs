@@ -298,7 +298,7 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
                 objectId == NoObjectKnown ? "not known" : objectId.ToString(CultureInfo.InvariantCulture));
             vt.ImplementLost += (address, reason) => _log?.LogWarning(
                 "VT {Terminal}: implement 0x{Address:X2} gone ({Reason})", index + 1, address,
-                reason == 0 ? "silent" : reason == 1 ? "it started again" : "reason " + reason.ToString(CultureInfo.InvariantCulture));
+                reason == 0 ? "silent" : reason == 1 ? "it started again" : reason == 2 ? "a key or an input left unanswered" : "reason " + reason.ToString(CultureInfo.InvariantCulture));
             // Screens loaded that the implement does not let be shown (not selectable): the card says so, and the log
             // once each time it comes to that (fork #830, #832: a sprayer waiting for the terminal's answer on the
             // language, which never came). By the implement's NAME, on the stack's thread only.

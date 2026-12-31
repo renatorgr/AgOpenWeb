@@ -40,9 +40,11 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <SharpIsoTermRelease>v0.1.5</SharpIsoTermRelease>
-    <SharpIsoTermVersion>0.1.5-apple</SharpIsoTermVersion>
-    <SharpIsoTermSha256>d2c8b27d4cf2568239cfd4790ad2ba2b7eb9971a3523d504bc4315b43562b32c</SharpIsoTermSha256>
+    <!-- Fork only: 0.1.6 without -apple (not out yet on 31 Dec 2026), as the fork builds no macOS and iOS app. At the
+         sync that brings the official app's 0.1.6-apple or later, take its three lines. -->
+    <SharpIsoTermRelease>v0.1.6</SharpIsoTermRelease>
+    <SharpIsoTermVersion>0.1.6</SharpIsoTermVersion>
+    <SharpIsoTermSha256>375a294107a091f2bce4cc2914fda5ea1230dfcbbf43ce1e3140dd24059fdaa5</SharpIsoTermSha256>
     <SharpIsoTermFeed>$(MSBuildThisFileDirectory)../../nuget-local/</SharpIsoTermFeed>
     <SharpIsoTermPackage>$(SharpIsoTermFeed)SharpIsoTerm.$(SharpIsoTermVersion).nupkg</SharpIsoTermPackage>
   </PropertyGroup>
