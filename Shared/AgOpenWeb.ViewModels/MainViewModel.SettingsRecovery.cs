@@ -44,23 +44,23 @@ public partial class MainViewModel
 
         // Active vehicle / tool profile pair
         var profileRecovery = _configurationService.LastRecovery;
-        if (profileRecovery is not null)
+        string? notRead = profileRecovery?.HeldText;
+        foreach (var f in profileRecovery?.Damaged.Where(f => !f.Held) ?? [])
         {
-            foreach (var f in profileRecovery.Damaged)
-            {
-                if (f.Outcome == LoadOutcome.RecoveredFromBackup)
-                    restored.Add($"• The {f.Label} profile ({DescribeBackup(f.BackupTimestamp)})");
-                else if (f.Outcome == LoadOutcome.CorruptNoBackup)
-                    lost.Add($"• The {f.Label} profile");
-            }
+            if (f.Outcome == LoadOutcome.RecoveredFromBackup)
+                restored.Add($"• The {f.Label} profile ({DescribeBackup(f.BackupTimestamp)})");
+            else if (f.Outcome == LoadOutcome.CorruptNoBackup)
+                lost.Add($"• The {f.Label} profile");
         }
 
         if (restored.Count == 0 && lost.Count == 0)
-            return; // clean startup — nothing to report
+        {
+            if (notRead is not null) ShowErrorDialog("Settings Not Read", notRead);
+            return; // else a clean startup — nothing to report
+        }
 
         bool settingsAffected = _settingsService.LastLoadStatus is
             LoadOutcome.RecoveredFromBackup or LoadOutcome.CorruptNoBackup;
-        bool profilesAffected = profileRecovery?.NeedsPrompt == true;
 
         if (restored.Count > 0)
         {
@@ -74,6 +74,7 @@ public partial class MainViewModel
                 msg += "\n\nThese had no usable backup and were reset to defaults:\n\n"
                        + string.Join("\n", lost);
             }
+            if (notRead is not null) msg += "\n\n" + notRead;
             msg += "\n\nKeep the restored settings, or start fresh with factory defaults?";
 
             ShowConfirmationDialog(
@@ -81,13 +82,14 @@ public partial class MainViewModel
                 msg,
                 confirmLabel: "New From Defaults",
                 cancelLabel: "Use Restored",
-                onConfirm: () => ResetStartupItemsToDefaults(settingsAffected, profilesAffected));
+                onConfirm: () => ResetStartupItemsToDefaults(settingsAffected, profileRecovery));
         }
         else
         {
             // Nothing was recoverable — purely informational.
             var msg = "The following were damaged on disk and no backup was available, "
-                      + "so factory defaults were loaded:\n\n" + string.Join("\n", lost);
+                      + "so factory defaults were loaded:\n\n" + string.Join("\n", lost)
+                      + (notRead is null ? "" : "\n\n" + notRead);
             ShowErrorDialog("Settings Reset", msg);
         }
     }
@@ -103,19 +105,10 @@ public partial class MainViewModel
     /// re-posted recovery check). Only resets what was actually damaged so a
     /// recovered settings file doesn't wipe healthy profiles, and vice versa.
     /// </summary>
-    private void ResetStartupItemsToDefaults(bool settingsAffected, bool profilesAffected)
+    private void ResetStartupItemsToDefaults(bool settingsAffected, Services.Profile.ProfileLoadProbe? profiles)
     {
-        if (profilesAffected)
-        {
-            var store = _configurationService.Store;
-            var vehicle = string.IsNullOrEmpty(store.ActiveVehicleProfileName)
-                ? "Default" : store.ActiveVehicleProfileName;
-            var tool = string.IsNullOrEmpty(store.ActiveToolProfileName)
-                ? vehicle : store.ActiveToolProfileName;
-
-            _configurationService.CreateProfile(vehicle);      // store → defaults
-            _configurationService.SaveProfiles(vehicle, tool); // overwrite healed files with defaults
-        }
+        if (profiles?.NeedsPrompt == true)
+            _configurationService.ResetDamagedToDefaults(profiles);
 
         if (settingsAffected)
         {
