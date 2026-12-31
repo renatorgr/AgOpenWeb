@@ -1223,14 +1223,21 @@ public sealed class ImplementGpsService : IDisposable
             return "The implement's GPS is not heard: its roll zero is not changed.";
         if (!RollTurnZero.IsStill(_liveFix))
             return "Stop the tractor first: the implement's roll zero is only set standing still on level ground. It is not changed.";
-        c.ImplementGpsRollZero = zeroDeg;
+        // more than the setting takes (20° either way) is refused by its rule and the zero stays: not told as kept, nor
+        // recorded (Sourcery on fork #784)
+        using (var sent = SettingSource.Command(_configStore, "Zero roll (on level ground)"))
+        {
+            c.ImplementGpsRollZero = zeroDeg;
+            if (sent.Refused.Count > 0)
+                return string.Join(". ", sent.Refused.Select(r => r.Reason)) + ". The implement's roll zero is not changed.";
+        }
         string F(double v) => v.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
         string say = $"Implement roll zero {F(zeroDeg)}° kept (was {F(before)}°).";
         if (_configService?.TrySaveAppSettings() != true)
             say += " It could not be saved: it is lost when AgOpenWeb closes.";
         _logger.LogInformation("[ImplementGps] Zero roll (on level ground): {Say}", say);
         Notice?.Invoke(say);
-        _configStore.Calibrations.Add(new CalibrationRecord(CalibrationKinds.ImplementRollZero, CalibrationOutcomes.Set, say)
+        _configStore.Calibrations.Add(new CalibrationRecord(CalibrationKinds.ImplementRollZeroLevel, CalibrationOutcomes.Set, say)
         {
             Vehicle = _configStore.ActiveVehicleProfileName ?? "",
         }

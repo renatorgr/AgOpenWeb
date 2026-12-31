@@ -14,6 +14,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Services.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace AgOpenWeb.Services.Logging;
@@ -785,7 +786,7 @@ public sealed class DayLogService
             text.Append(CultureInfo.InvariantCulture, $"{kind}\t{at.File}\t{at.To}\n");
         string aside = SentPath + ".new";
         File.WriteAllText(aside, text.ToString(), Utf8);
-        File.Move(aside, SentPath, overwrite: true);
+        AtomicJsonFile.MoveIntoPlace(aside, SentPath);
     }
 
     // ---- One kind of day file, written by the writer --------------------------------------------------------------

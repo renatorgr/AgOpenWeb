@@ -39,6 +39,19 @@ public class ProfilesSavedAtExitTests
     }
 
     [Test]
+    public void Profiles_the_disk_refused_are_told_as_not_saved()
+    {
+        // the computer is not switched off over them (WindowExit; Sourcery on fork #757)
+        var b = new MainViewModelBuilder();
+        var vm = b.Build();
+        ConfigurationStore.Instance.ActiveVehicleProfileName = "Puma";
+        ConfigurationStore.Instance.ActiveToolProfileName = "Sprayer";
+        b.ConfigurationService.When(c => c.SaveProfiles("Puma", "Sprayer")).Do(_ => throw new System.IO.IOException("disk full"));
+
+        Assert.That(vm.SaveOpenFieldForExit(TimeSpan.FromSeconds(1)), Is.False);
+    }
+
+    [Test]
     public void With_no_profile_loaded_nothing_is_saved()
     {
         var b = new MainViewModelBuilder();

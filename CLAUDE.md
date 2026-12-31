@@ -597,8 +597,8 @@ roll, sd, count and heading, the zero before and after, the ground's roll, the t
 never the place). The button and its hint follow the step (`implGpsTurnTexts` in `js/network.js`); the step, the first
 way's roll and the seconds to go end the Status frame's tail (u8, f32, f32 after the job's two times; `transport.js` reads
 them only when the frame has them). *Zero roll (on level ground)* asks first, with the zero before and after, on a click and never a touch
-(a finger that scrolls the list), and `ImplementGpsService.LevelRollZero` refuses it with the implement moving or not heard, then
-saves, tells, logs and records it (`ApplyImplementGpsCommand`): a touch in a U-turn took -3.9° as level in a slope test, with
+(a finger that scrolls the list), and `ImplementGpsService.LevelRollZero` refuses it with the implement moving, not heard or past the setting's 20°, then
+saves, tells, logs and records it (`CalibrationKinds.ImplementRollZeroLevel`) (`ApplyImplementGpsCommand`): a touch in a U-turn took -3.9° as level in a slope test, with
 nothing said, and the implement was placed 14 cm off (26 Dec 2026).
 **Its own card** (the same tester, 8 Dec 2026: with no marks on the ground, how does he know he is within 5°?): Network IO's
 *Zero by turning round…* opens `#rollturn` (`renderRollTurn` in `js/network.js`, drawn every frame from `renderSettings`; a
@@ -1620,7 +1620,7 @@ steered, its heading, its passes and its zone are as before. Tests: `PlacedEndsT
 AgOpenWeb may use different/improved formats from AgOpenGPS when it benefits code simplicity or features. Provide **one-way import** from AgOpenGPS formats rather than maintaining full backwards compatibility.
 
 - **Formats**: a field is `field.geojson` (origin, boundaries, headland, tracks, flags, headland lines, background image placement) beside `background.png`, `contours.geojson`, `recorded-paths.geojson` and `elevation.csv`; a job's coverage is world-anchored tiles under `jobs/<task>/coverage/`. Profiles are JSON; the spec for other programs is `Docs/FIELD_FILE_FORMATS.md` (keep it in step with the code).
-- **A file held for a moment** (Windows: an antivirus or the indexer opens a file just written, and a move over it is refused): a file written aside goes into its place with `AtomicJsonFile.MoveIntoPlace` (tried again for half a second, the refusal names the file), never a bare `File.Move`. The field, flags, coverage tiles, U-turn skip and settings files use it. Tests: `HeldFileSaveTests`.
+- **A file held for a moment** (Windows: an antivirus or the indexer opens a file just written, and a move over it is refused): a file written aside goes into its place with `AtomicJsonFile.MoveIntoPlace` (tried again for half a second, the refusal names the file), never a bare `File.Move`. Every file the app writes aside uses it (a field's drawing moved, `ReplaceKeeping`: the one before kept until all are in place). Tests: `HeldFileSaveTests`.
 - **Read while it is written** (30 Dec 2026): a field's saves go to disk on a thread of their own (official #1245), and on Windows a read is refused in the moment the file is replaced. A field with a headland saves it as it opens, and the read of its lines right after was refused: the field opened with no lines, and the close saved none over them (4 of the night's field jobs, 29 Dec 2026). `field.geojson` and its sidecars are read with `AtomicJsonFile.ReadAllText` (tried again for half a second); lines or flags still not read are never saved over (`FieldSessionData.TracksNotRead`, `FlagsNotRead`) and the operator is told to close the field and open it again. A `field.geojson` that can't be opened as the field opens is not renamed `.corrupt.` as a damaged one either (`FieldService.ReadGeoJsonField`): renamed, the field opened empty. Official since #1301. Tests: `HeldFileReadTests`, `FieldLinesNotReadTests`.
 - **Migration**: AgOpenGPS files found in a field folder are imported once (on open) and **deleted**; AgOpenWeb never writes AgOpenGPS formats. AgOpenGPS 6.8.2+ profiles copied into the data folder (`VehicleProfiles/`, `ToolProfiles/`, `Environment/environment.xml` or, on a fresh 6.8.2+ install, `DefaultEnvironment.xml`, as AgOpenGPS reads them) and AgIO's NTRIP caster (`AgIO/*.xml`; not the one AgIO ships with, and the default only if NTRIP was on there) are converted at start the same way (`AgOpenGpsProfileImport`, one mapping in `AgOpenGpsSettings`, which turns AgOpenGPS's signs and units into AgOpenWeb's; `NtripProfileService.ImportAgIoCastersAsync`), a profile of the same name left alone. An AB line under 10 m (AgOpenGPS's A+ line puts B 1 m from A) is read with B 100 m out along its heading (`Track.LengthenShortABLine`, from `field.geojson`, `TrackLines.txt` and `ABLines.txt`): an offset pass leaves out every point within 1 m of the one before, so it had no pass but the line itself. No compatibility code for files from older AgOpenWeb builds (no installed base yet). See `Plans/Completed/FILE_FORMAT_MODERNIZATION_PLAN.md`.
 
@@ -2233,7 +2233,7 @@ file read and its `Notice` joined to the view model's toast by `WebBackend.Start
 go by `StopServices`; called by the cycle's `PoseStep` round the heading fusion, `Before` and `After`, nothing allocated
 per fix; its class comment states its thread) puts it right three ways, none of them in the firmware:
 - **The heading kept where the tractor was parked** (`ParkedHeading`, `Models/GPS`; `<data folder>/ParkedHeading.json`,
-  `format` `agopenweb-parked-heading` version 1: latitude, longitude, `headingDeg`, `knownBy`, `fixQuality`, `savedUtc`;
+  `format` `agopenweb-parked-heading` version 1: latitude, longitude, `headingDeg`, `knownBy`, `fixQuality`, `vehicle`, `savedUtc`; used only with the vehicle profile it was kept with, as one tablet goes from tractor to tractor;
   written aside, flushed and moved into place, off the cycle's thread, so a power cut leaves the file before or the new
   one; one that does not read is not used, said in the log). Written once the tractor has stood 2 s within 0.10 m with a
   heading that is trusted (`ParkedHeading.IsTrusted`: Parked, Travel, Bend, Operator, Dual; never a first move only taken
@@ -2456,7 +2456,7 @@ near the tractor, the branch walked is a piece clearly more along the tractor's 
 After its nineteenth review: backing up, the look laps keep (this method's own) is not made either, as the planner's
 (it looks along the way the tractor faces: on a lap a tractor backing away from an obstacle in front of it was stopped).
 On the fix one of the planner's turns ends on, its look has no place to look from and the look of the method before it is
-made for that fix; since 26 Dec 2026 only where the planner has no turn (`leftToThePlanner`): with its next turn laid out
+made for that fix; since 26 Dec 2026 only where the planner has no turn (else `leftToThePlanner`): with its next turn laid out
 on that fix, or still asked for, the next fix has the planner's look and its wait. Coming out of a way round inside the turn
 line of a hard obstacle beside the pass, still at an angle and pointing at it, the old look said "ahead and no U-turn
 before it" of a turn just laid out, and AutoSteer went off between two trees (a farm job on the mini, 79.9 to 29.0 %).
@@ -2872,7 +2872,9 @@ shows the box within 1.5 s (hung, not loaded) gets the official Yes / No box, as
 **Never over work not saved** (`SwitchOffComputer.Finish`; AgOpenGPS asks "Continue shutdown anyway?"): the backend stops
 first, waited for 30 s at most (5 s without switching off); with the save of the open field or of the settings failed
 (`BackendHost.WorkSaved`), or the stop not done by then, the computer stays on and a box says to open AgOpenWeb again and
-check the field. Then Windows' own `shutdown /s /t 0`: never `/f` nor a wait, which means `/f`, so another program with work
+check the field; a vehicle or tool
+profile the disk refused counts as not saved too, and power that comes back while it saves at the end of the count
+(below) leaves the computer on (Sourcery on fork #757). Then Windows' own `shutdown /s /t 0`: never `/f` nor a wait, which means `/f`, so another program with work
 not saved can still hold it back; refused, a box says the computer is still on.
 **Switched off when the tractor's power goes** (`PowerGone`; App Settings › This Computer › *Switch Off When the Power Goes*,
 `#as-power`, off until switched on, shown only on Windows with a battery, `DesktopBatteryService.OnPower`; AgOpenGPS's
@@ -3028,6 +3030,11 @@ is off (Free Drive's button stops it while moving). A flag's delete (`.flg-del`,
   AutoSteer are the last Tick's (`lastTick`); with none, nothing is locked. Applies in the simulator too.
 - **Hotkeys** go through the same levels (`MoveLock.refusesHotkey`, first in `runHotkey`): CycleLines `steer`, the
   field menu, Vehicle Settings and the Steer Wizard `stop`.
+- **A map tool begun standing still** (31 Dec 2026, Sourcery on fork #831: "+ Circles" left on, each touch of the map
+  while driving added an obstacle): the taps of a tool whose button is `stop` (`startMapTap`'s `standing: true`: circles,
+  *Move*, *+ Polygon*, a boundary or an obstacle on the imagery, a headland line), a handle of a line edited on the map, and
+  *Finish* of these wait too, with the same toast; *Cancel* and Undo always answer. A flag, a selected area and a line
+  being made go on.
 - The host takes every command as before (a second screen, an old page): the lock is against a finger on this screen, not
   a security boundary.
 - **`lastTick.op`** (`js/core.js`): `lastTick` now carries the Tick's `op`. The hotkeys' screens (#1246:

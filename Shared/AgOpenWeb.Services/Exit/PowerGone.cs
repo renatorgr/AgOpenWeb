@@ -94,6 +94,7 @@ public sealed class PowerGone
     public static bool Set(string directory, bool on)
     {
         var path = Path.Combine(directory, FileName);
+        bool was = File.Exists(path);
         try
         {
             if (on)
@@ -110,6 +111,13 @@ public sealed class PowerGone
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Console.WriteLine($"[launcher] Switch off when the power goes not saved: {ex.Message}");
+            // A write refused part way (a full disk) leaves the file, which is the choice: said to be off, it was on at the
+            // next start (Sourcery on fork #757).
+            if (on && !was)
+            {
+                try { File.Delete(path); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            }
             return false;
         }
     }

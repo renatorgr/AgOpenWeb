@@ -463,8 +463,8 @@ public sealed record InstallerLockDto(byte Flags, uint Items, float RelockSecond
 /// <param name="Step">0 not started, 1 the first way measured, 2 waiting for the tractor turned round, 3 the second way.</param>
 /// <param name="FirstDeg">The first way's roll as sent; NaN before.</param>
 /// <param name="SecondsLeft">The seconds of the way being measured still to go.</param>
-/// <param name="Checks">Bits: 1 heard, 2 RTK fixed, 4 the antennas' heading, 8 standing still, 16 turned round, 32 on the
-/// first way's spot, 64 its roll read (<c>RollTurnChecks</c>); 0 while neither the card nor the Roll step is shown.</param>
+/// <param name="Checks">Bits: 1 heard, 2 RTK fixed, 4 a heading to measure by, 8 standing still, 16 turned round, 32 on the
+/// first way's spot, 64 its roll read, 128 one antenna: that heading is the drive's onto the spot (<c>RollTurnChecks</c>); 0 while neither the card nor the Roll step is shown.</param>
 /// <param name="OffRoundDeg">The heading from the first way's turned round (+ right); NaN before the first way.</param>
 /// <param name="AcrossM">The rear axle's middle from the first way's, across (+ right); NaN before.</param>
 /// <param name="AlongM">The same, along (+ ahead); NaN before.</param>
@@ -508,7 +508,8 @@ public sealed record SteerTrimDto(bool Splits, bool HasValidTrim, int WorkSample
 /// <param name="TurnFirstDeg">Its first way's roll as sent; NaN until measured. Sent in the frame's tail.</param>
 /// <param name="TurnSecondsLeft">The seconds of the way being measured still to go. Sent in the frame's tail.</param>
 /// <param name="TurnChecks">The calibration card's live checks of the last fix, bits (<c>RollTurnChecks</c>: 1 heard,
-/// 2 RTK fixed, 4 the antennas' heading, 8 standing still, 16 turned round, 32 on the first way's spot, 64 its roll read).
+/// 2 RTK fixed, 4 a heading to measure by, 8 standing still, 16 turned round, 32 on the first way's spot, 64 its roll read,
+/// 128 one antenna: that heading is the drive's onto the spot).
 /// Frame's tail.</param>
 /// <param name="TurnOffRoundDeg">How far its heading is now from the first way's turned round exactly (+ right); NaN
 /// before the first way. Frame's tail.</param>
@@ -865,8 +866,8 @@ public record WizardDto(
 /// <param name="Step">0 not started, 1 the first way measured, 2 waiting for the tractor turned round, 3 the second way.</param>
 /// <param name="FirstDeg">The first way's roll as sent; NaN before.</param>
 /// <param name="SecondsLeft">The seconds of the way being measured still to go.</param>
-/// <param name="Checks">Bits: 1 heard, 2 RTK fixed, 4 the antennas' heading, 8 standing still, 16 turned round, 32 on the
-/// first way's spot, 64 its roll read (<c>RollTurnChecks</c>).</param>
+/// <param name="Checks">Bits: 1 heard, 2 RTK fixed, 4 a heading to measure by, 8 standing still, 16 turned round, 32 on the
+/// first way's spot, 64 its roll read, 128 one antenna: that heading is the drive's onto the spot (<c>RollTurnChecks</c>).</param>
 /// <param name="OffRoundDeg">The heading from the first way's turned round (+ right); NaN before the first way.</param>
 /// <param name="AcrossM">The rear axle's middle from the first way's, across (+ right); NaN before.</param>
 /// <param name="AlongM">The same, along (+ ahead); NaN before.</param>

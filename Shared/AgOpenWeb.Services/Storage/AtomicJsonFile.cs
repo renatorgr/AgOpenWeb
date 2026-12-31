@@ -167,13 +167,20 @@ public static class AtomicJsonFile
     /// go: tried again for half a second. Refused still, the exception names the file (Windows' own does not) and
     /// the file that was there is as it was.
     /// </summary>
-    public static void MoveIntoPlace(string written, string path)
+    public static void MoveIntoPlace(string written, string path) =>
+        IntoPlace(path, () => File.Move(written, path, overwrite: true));
+
+    /// <summary>As <see cref="MoveIntoPlace"/>, the file that was there kept as <paramref name="before"/>.</summary>
+    public static void ReplaceKeeping(string written, string path, string before) =>
+        IntoPlace(path, () => File.Replace(written, path, before));
+
+    private static void IntoPlace(string path, Action move)
     {
         for (int attempt = 0; ; attempt++)
         {
             try
             {
-                File.Move(written, path, overwrite: true);
+                move();
                 return;
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException

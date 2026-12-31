@@ -74,6 +74,7 @@ public sealed class WindowExit
     private readonly PowerGone _power = new();
     private Step _step;
     private bool _shown;
+    private bool _powerBack; // the power came back while it saved to switch the computer off for want of it
     private int _asked; // which time it asked: a wait of an earlier one does nothing
     private long _askedAt; // when, for the log
 
@@ -152,6 +153,7 @@ public sealed class WindowExit
     /// <summary>One look at the power, at 1 Hz while the operator has that switched on (<see cref="PowerGone.Look"/>).</summary>
     public void OnPowerLook(double nowS, bool? onPower)
     {
+        if (_step == Step.Stopping) _powerBack |= onPower == true;
         if (_step is Step.AskingNatively or Step.Stopping or Step.Closed) return;
         switch (_power.Look(nowS, onPower, _window.Hold() != SwitchOffHold.None, _step == Step.Counting && _shown))
         {
@@ -172,7 +174,7 @@ public sealed class WindowExit
                 break;
             case PowerLook.SwitchOff:
                 _window.Log("The power-gone count ended");
-                Stop(switchOff: true);
+                Stop(switchOff: true, forPower: true);
                 break;
         }
     }
@@ -214,14 +216,19 @@ public sealed class WindowExit
         _window.Send("exit|gone");
     }
 
-    private void Stop(bool switchOff)
+    private void Stop(bool switchOff, bool forPower = false)
     {
         _step = Step.Stopping;
+        _powerBack = false;
         _window.Send(switchOff ? "exit|saving|off" : "exit|saving");
         // With the computer switched off next, a slow disk gets longer.
         _window.StopApp(TimeSpan.FromSeconds(switchOff ? 30 : 5), (stopped, saved) =>
         {
-            var stillOn = switchOff ? SwitchOffComputer.Finish(stopped, saved, _window.Run) : null;
+            // The key turned on again while it saved: somebody is there, and the count was for want of power (Sourcery on
+            // fork #757). Asked for by the operator, the power makes no difference.
+            var stillOn = !switchOff ? null
+                : forPower && _powerBack && stopped && saved ? SwitchOffComputer.PowerBack
+                : SwitchOffComputer.Finish(stopped, saved, _window.Run);
             if (stillOn != null) _window.Tell(stillOn);
             _step = Step.Closed;
             _window.Close();
