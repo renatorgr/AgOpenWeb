@@ -44,6 +44,9 @@ namespace AgOpenWeb.Services
         /// <inheritdoc/>
         public bool SaveNow(TimeSpan timeout) => Save() && _writer.Flush(timeout) && !_lastWriteFailed;
 
+        /// <summary>How long a load waits for the file when another program holds it.</summary>
+        internal TimeSpan HeldWait { get; set; } = TimeSpan.FromSeconds(5);
+
         public SettingsService() : this(ResolveDefaultDirectory()) { }
 
         /// <summary>
@@ -86,7 +89,11 @@ namespace AgOpenWeb.Services
             // power-loss-during-shutdown outcome) transparently recovers from
             // the .bak last-known-good copy instead of silently resetting to
             // defaults. The outcome is recorded so the UI can prompt the user.
+            // Held by another program (an antivirus as the computer starts), the file is whole: tried for a while, or its
+            // older copy was used and the next save wrote it over the newer one.
             var result = AtomicJsonFile.Read<AppSettings>(_settingsFilePath, options);
+            for (var waited = System.Diagnostics.Stopwatch.StartNew(); result.Held && waited.Elapsed < HeldWait;)
+                result = AtomicJsonFile.Read<AppSettings>(_settingsFilePath, options);
             LastLoadStatus = result.Outcome;
             RecoveredBackupTime = result.BackupTimestamp;
 

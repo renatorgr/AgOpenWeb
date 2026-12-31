@@ -39,6 +39,7 @@ public class RestorePointServiceTests
         _host = new Host();
         _store = new ConfigurationStore { ActiveVehicleProfileName = "Maxxum", ActiveToolProfileName = "Drill" };
         _config = Substitute.For<IConfigurationService>();
+        _config.LoadProfiles(default!, default!).ReturnsForAnyArgs(true);
         _ntrip = Substitute.For<INtripProfileService>();
         _ntrip.LoadProfilesAsync().Returns(Task.CompletedTask);
         _now = new DateTimeOffset(2026, 12, 19, 16, 30, 0, TimeSpan.Zero);
@@ -259,6 +260,17 @@ public class RestorePointServiceTests
             Assert.That(s.Points[0].Kind, Is.EqualTo(RestorePointKind.Installer), "the installer's setup first");
             Assert.That(Directory.EnumerateDirectories(s.Folder).Count(), Is.EqualTo(s.Points.Count));
         });
+    }
+
+    [Test]
+    public void A_point_put_back_whose_vehicle_does_not_load_says_so()
+    {
+        var s = New();
+        _config.LoadProfiles(default!, default!).ReturnsForAnyArgs(false);
+
+        Assert.That(s.Restore(s.Points.Single().Id, out var why), Is.True);
+
+        Assert.That(why, Does.Contain("'Maxxum' could not be loaded"));
     }
 
     [Test]

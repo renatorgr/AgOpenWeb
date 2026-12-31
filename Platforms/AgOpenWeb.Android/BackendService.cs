@@ -102,6 +102,11 @@ internal sealed class BackendService : Service
                     {
                         if (!await WaitForDataFolderAsync(host).ConfigureAwait(false)) return;
                         await host.StartAsync().ConfigureAwait(false);
+                        // Exit answered while it was starting: OnDestroy found nothing to stop yet, and it went on with
+                        // nobody owning it, on the port the next start needs.
+                        bool wanted;
+                        lock (Gate) wanted = ReferenceEquals(_host, host);
+                        if (!wanted) { await host.StopAsync().ConfigureAwait(false); return; }
                         ready.TrySetResult(host.Port);
                     }
                     catch (Exception ex)
