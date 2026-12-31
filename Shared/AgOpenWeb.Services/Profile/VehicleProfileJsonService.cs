@@ -48,12 +48,13 @@ public static class VehicleProfileJsonService
     }
 
     public static bool Load(string vehiclesDirectory, string profileName, ConfigurationStore store)
-        => Load(vehiclesDirectory, profileName, store, out _, out _);
+        => Load(vehiclesDirectory, profileName, store, out _, out _, out _);
 
     /// <summary>
     /// Load, transparently recovering from the <c>.bak</c> last-known-good copy
     /// if the primary file is damaged. <paramref name="outcome"/> reports how
-    /// the file resolved so callers can surface a recovery prompt.
+    /// the file resolved so callers can surface a recovery prompt; <paramref name="held"/> that the primary is whole
+    /// but another program held it, so what was read is an older copy.
     /// </summary>
     public static bool Load(
         string vehiclesDirectory,
@@ -61,12 +62,14 @@ public static class VehicleProfileJsonService
         ConfigurationStore store,
         out LoadOutcome outcome,
         out DateTime? backupTimestamp,
+        out bool held,
         bool quarantineOnFailure = true)
     {
         var path = GetJsonPath(vehiclesDirectory, profileName);
         var result = AtomicJsonFile.Read<VehicleProfileDto>(path, Options, quarantineOnFailure: quarantineOnFailure);
         outcome = result.Outcome;
         backupTimestamp = result.BackupTimestamp;
+        held = result.Held;
 
         if (!result.Loaded || result.Value is null)
             return false;
@@ -96,6 +99,7 @@ public static class VehicleProfileJsonService
             Label = label,
             Outcome = result.Outcome,
             BackupTimestamp = result.BackupTimestamp,
+            Held = result.Held,
         };
     }
 

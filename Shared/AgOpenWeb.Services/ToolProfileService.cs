@@ -53,11 +53,17 @@ public class ToolProfileService : IToolProfileService
             .ToList();
     }
 
+    /// <inheritdoc/>
+    public bool LastLoadHeld { get; private set; }
+
     public bool Load(string profileName, ConfigurationStore store)
     {
+        LastLoadHeld = false;
         try
         {
-            return ToolProfileJsonService.Load(ToolsDirectory, profileName, store);
+            bool loaded = ToolProfileJsonService.Load(ToolsDirectory, profileName, store, out _, out _, out bool held);
+            LastLoadHeld = held;
+            return loaded;
         }
         catch (Exception ex)
         {

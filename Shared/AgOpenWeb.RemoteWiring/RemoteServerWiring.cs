@@ -169,7 +169,7 @@ public static partial class RemoteServerWiring
                     }
                     var commandStore = services.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>();
                     server.CommandHandler = (cmd, arg) =>
-                        dispatcher.Post(() =>
+                        dispatcher.Post(ToldWhenNotSaved(vm.ReportFailure, () =>
                         {
                             // Whatever a command writes to the store is held to the settings' rules
                             // (SettingRules, #1098): a value refused is said to the operator, and the
@@ -1255,7 +1255,7 @@ public static partial class RemoteServerWiring
                                 _ => null, // unknown id → ignored (safety boundary)
                             };
                             if (c?.CanExecute(null) == true) c.Execute(null);
-                        });
+                        }));
 
                     // Every command needs fresh control authority except the few an observer
                     // may send (#397: a second browser watches, it changes nothing).
