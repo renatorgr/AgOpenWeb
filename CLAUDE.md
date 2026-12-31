@@ -597,8 +597,8 @@ roll, sd, count and heading, the zero before and after, the ground's roll, the t
 never the place). The button and its hint follow the step (`implGpsTurnTexts` in `js/network.js`); the step, the first
 way's roll and the seconds to go end the Status frame's tail (u8, f32, f32 after the job's two times; `transport.js` reads
 them only when the frame has them). *Zero roll (on level ground)* asks first, with the zero before and after, on a click and never a touch
-(a finger that scrolls the list), and `ImplementGpsService.LevelRollZero` refuses it with the implement moving or not heard, then
-saves, tells, logs and records it (`ApplyImplementGpsCommand`): a touch in a U-turn took -3.9° as level in a slope test, with
+(a finger that scrolls the list), and `ImplementGpsService.LevelRollZero` refuses it with the implement moving, not heard or past the setting's 20°, then
+saves, tells, logs and records it (`CalibrationKinds.ImplementRollZeroLevel`) (`ApplyImplementGpsCommand`): a touch in a U-turn took -3.9° as level in a slope test, with
 nothing said, and the implement was placed 14 cm off (26 Dec 2026).
 **Its own card** (the same tester, 8 Dec 2026: with no marks on the ground, how does he know he is within 5°?): Network IO's
 *Zero by turning round…* opens `#rollturn` (`renderRollTurn` in `js/network.js`, drawn every frame from `renderSettings`; a

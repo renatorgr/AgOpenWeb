@@ -452,7 +452,7 @@ public class ImplementRollTurnZeroServiceTests
             Assert.That(silent, Does.Contain("not heard").And.Contain("not changed"));
             Assert.That(moving, Does.StartWith("Stop the tractor first").And.Contain("not changed"));
             Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(0.13), "the zero as it was");
-            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZero), Is.Null);
+            Assert.That(_config.Calibrations.Latest(CalibrationKinds.ImplementRollZeroLevel), Is.Null);
             Assert.That(_notices, Is.Empty);
         });
         _configService.DidNotReceive().TrySaveAppSettings();
@@ -460,7 +460,7 @@ public class ImplementRollTurnZeroServiceTests
         Stand(Environment.TickCount64, roll: -0.4, heading: 10, fixes: 10);
         _service.StatusTick();
         string? still = Zero("-0.40");
-        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZero);
+        var rec = _config.Calibrations.Latest(CalibrationKinds.ImplementRollZeroLevel);
         Assert.Multiple(() =>
         {
             Assert.That(still, Is.Null);
@@ -468,10 +468,22 @@ public class ImplementRollTurnZeroServiceTests
             _configService.Received(1).TrySaveAppSettings();
             Assert.That(_notices, Is.EqualTo(new[] { "Implement roll zero -0.40° kept (was 0.13°)." }).AsCollection);
             Assert.That(rec!.Outcome, Is.EqualTo(CalibrationOutcomes.Set));
+            Assert.That(CalibrationKinds.Title(rec.Kind), Is.EqualTo("Implement roll zero (on level ground)"));
             Assert.That(rec.Get("zeroDeg"), Is.EqualTo(-0.4));
             Assert.That(rec.Get("zeroBeforeDeg"), Is.EqualTo(0.13));
             Assert.That(Zero("nonsense"), Is.Null, "not a number: nothing done");
             Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(-0.4));
+        });
+
+        // more than the setting takes: refused by its rule, never told as kept nor recorded (Sourcery on fork #784)
+        int kept = _config.Calibrations.Records.Count;
+        string? tooMuch = Zero("25");
+        Assert.Multiple(() =>
+        {
+            Assert.That(tooMuch, Does.Contain("20").And.EndWith("not changed."));
+            Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(-0.4));
+            Assert.That(_config.Calibrations.Records, Has.Count.EqualTo(kept));
+            Assert.That(_notices, Has.Count.EqualTo(1));
         });
     }
 
