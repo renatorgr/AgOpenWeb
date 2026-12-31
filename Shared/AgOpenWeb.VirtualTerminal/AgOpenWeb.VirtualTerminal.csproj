@@ -40,9 +40,9 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <SharpIsoTermRelease>v0.1.5</SharpIsoTermRelease>
-    <SharpIsoTermVersion>0.1.5-apple</SharpIsoTermVersion>
-    <SharpIsoTermSha256>d2c8b27d4cf2568239cfd4790ad2ba2b7eb9971a3523d504bc4315b43562b32c</SharpIsoTermSha256>
+    <SharpIsoTermRelease>v0.1.6</SharpIsoTermRelease>
+    <SharpIsoTermVersion>0.1.6-apple</SharpIsoTermVersion>
+    <SharpIsoTermSha256>fc05f27dde7f02f0b8dfec329b1aa79010b264e5619409c4d45d273225fbdde1</SharpIsoTermSha256>
     <SharpIsoTermFeed>$(MSBuildThisFileDirectory)../../nuget-local/</SharpIsoTermFeed>
     <SharpIsoTermPackage>$(SharpIsoTermFeed)SharpIsoTerm.$(SharpIsoTermVersion).nupkg</SharpIsoTermPackage>
   </PropertyGroup>
