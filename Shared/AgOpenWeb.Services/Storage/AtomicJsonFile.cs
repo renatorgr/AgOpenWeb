@@ -238,15 +238,29 @@ public static class AtomicJsonFile
     /// another program holds it: tried again for half a second. The file is replaced whole, so what is read is one
     /// save's or the next one's, never half of each. The read lets the file be replaced meanwhile.
     /// </summary>
-    public static string ReadAllText(string path)
+    public static string ReadAllText(string path) => ReadHeld(path, file =>
+    {
+        using var text = new StreamReader(file);
+        return text.ReadToEnd();
+    });
+
+    /// <summary>Copy a file that another thread may be replacing, or another program holding, as <see cref="ReadAllText"/>
+    /// reads one (a job's tiles while its field is copied). A copy already there is written over.</summary>
+    public static void CopyFile(string from, string to) => ReadHeld(from, file =>
+    {
+        using var copy = new FileStream(to, FileMode.Create, FileAccess.Write, FileShare.None);
+        file.CopyTo(copy);
+        return true;
+    });
+
+    private static T ReadHeld<T>(string path, Func<FileStream, T> read)
     {
         for (int attempt = 0; ; attempt++)
         {
             try
             {
                 using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                using var text = new StreamReader(file);
-                return text.ReadToEnd();
+                return read(file);
             }
             catch (Exception ex) when (attempt < HeldFileWaitsMs.Length && (ex is UnauthorizedAccessException
                                        or (IOException and not FileNotFoundException and not DirectoryNotFoundException)))

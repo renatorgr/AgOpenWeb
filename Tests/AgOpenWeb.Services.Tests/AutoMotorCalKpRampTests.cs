@@ -427,6 +427,23 @@ public class AutoMotorCalKpRampTests
         Assert.That(_store.AutoSteer.MinPwm, Is.EqualTo(40));
     }
 
+    [Test]
+    public async Task MotorCal_StoppedAsTheWheelsComeToRest_KeepsTheDirectionSeen()
+    {
+        // A motor wired the other way round: the second try turns the wheels right, and the test is stopped before they rest.
+        _store.AutoSteer.InvertMotor = false;
+        var step = CreateStep(kp => kp < 40 ? ModuleAt(0.0, 0) : ModuleAt(_store.AutoSteer.InvertMotor ? 2.0 : -2.0, 25));
+        var delay = step.DelayFunc;
+        int turned = 0;
+        step.DelayFunc = (ms, token) => _store.AutoSteer.InvertMotor && _store.AutoSteer.ProportionalGain >= 40 && ++turned > 1
+            ? throw new System.OperationCanceledException() : delay(ms, token);
+        SetActive(step, true);
+
+        await step.RunKpRampAsync();
+
+        Assert.That(_store.AutoSteer.InvertMotor, Is.True, "the wheels were seen turning the right way with it");
+    }
+
     [TestCase("stopped")]
     [TestCase("no movement")]
     [TestCase("wrong both ways")]

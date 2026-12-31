@@ -35,6 +35,30 @@ public class LineTuneRunTests
         }
     }
 
+    [Test]
+    public void The_runs_own_move_is_told_from_the_operators_nudge_at_every_moment()
+    {
+        // The line left for another one, or saved, in the middle of a value: what the track keeps is the operator's nudge
+        // (0.12 m here), never the run's 30 cm with it (Fable's reading of 31 Dec 2026).
+        const double home = 0.12;
+        var sim = new LineTuneSim { NudgeOffset = home };
+        Settle(sim, 10);
+        var run = NewRun(sim);
+        run.Start();
+        int moved = 0;
+        Drive(sim, run, 900, after: s =>
+        {
+            if (Math.Abs(s.NudgeOffset - home) > 0.1) moved++;
+            Assert.That(s.NudgeOffset - run.MoveOnLine(sim.Track, s.NudgeOffset, sim.Time), Is.EqualTo(home).Within(0.001), $"at {sim.Time:0.0} s");
+            Assert.That(run.MoveOnLine(new object(), s.NudgeOffset, sim.Time), Is.Zero, "another line has none of it");
+        });
+        Assert.That(moved, Is.GreaterThan(50), "the line was moved by the run");
+
+        // Ended, a nudge of the same size is the operator's.
+        for (int i = 0; i < 100; i++) sim.Cycle();
+        Assert.That(run.MoveOnLine(sim.Track, home + LineTuneRun.StepM, sim.Time), Is.Zero);
+    }
+
     private static void Settle(LineTuneSim sim, double seconds)
     {
         for (double t = 0; t < seconds; t += LineTuneSim.CycleS) sim.Cycle();

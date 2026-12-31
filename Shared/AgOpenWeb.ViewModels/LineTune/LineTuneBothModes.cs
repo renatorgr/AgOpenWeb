@@ -33,6 +33,8 @@ public interface ILineTuneSession
     void Invalidate(string why);
     void MarkAccepted(string text);
     void OnSample(in LineTuneSample s);
+    /// <summary>How much of the nudge the line shows is the run's own move (<see cref="LineTuneRun.MoveOnLine"/>).</summary>
+    double MoveOnLine(object? track, double nudge, double now);
 }
 
 /// <summary>
@@ -85,6 +87,7 @@ public sealed class LineTuneBothModes : ILineTuneSession
     public string ResultText => _result;
     public int Tried => First.Levels.Count + (Second?.Levels.Count ?? 0);
     public GuidanceGainsOverride? Found { get; private set; }
+    public double MoveOnLine(object? track, double nudge, double now) => (Second ?? First).MoveOnLine(track, nudge, now);
 
     public string Measurements
     {

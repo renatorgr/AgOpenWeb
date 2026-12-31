@@ -5,6 +5,7 @@
 using System;
 using System.IO;
 using AgOpenWeb.Services.GeoJson;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services
 {
@@ -45,7 +46,9 @@ namespace AgOpenWeb.Services
         private static void Create(IFieldService fieldService, string sourceDirectory, string newDirectory, string newName,
             bool copyFlags, bool copyMapping, bool copyHeadland, bool copyLines)
         {
-            fieldService.FlushWrites(TimeSpan.FromSeconds(10)); // the source as it was saved last (its saves are queued, #1245)
+            // The source as it was saved last (its saves are queued, #1245)
+            if (!fieldService.FlushWrites(TimeSpan.FromSeconds(10)))
+                throw new IOException("the field's last changes are still being saved. Try again in a moment.");
             var field = fieldService.PeekField(sourceDirectory);
             Directory.CreateDirectory(newDirectory);
             field.Name = newName;
@@ -68,8 +71,8 @@ namespace AgOpenWeb.Services
             if (fieldService.PeekBackground(sourceDirectory) is { } background &&
                 File.Exists(Path.Combine(sourceDirectory, background.ImageFile)))
             {
-                File.Copy(Path.Combine(sourceDirectory, background.ImageFile),
-                    Path.Combine(newDirectory, Models.FieldBackground.DefaultImageFile), overwrite: true);
+                AtomicJsonFile.CopyFile(Path.Combine(sourceDirectory, background.ImageFile),
+                    Path.Combine(newDirectory, Models.FieldBackground.DefaultImageFile));
                 GeoJsonFieldService.SaveBackground(newDirectory,
                     background with { ImageFile = Models.FieldBackground.DefaultImageFile });
             }
@@ -119,14 +122,17 @@ namespace AgOpenWeb.Services
         {
             var src = Path.Combine(fromDir, fileName);
             if (File.Exists(src))
-                File.Copy(src, Path.Combine(toDir, fileName), overwrite: true);
+                AtomicJsonFile.CopyFile(src, Path.Combine(toDir, fileName));
         }
 
         private static void CopyDirectory(string from, string to)
         {
             Directory.CreateDirectory(to);
             foreach (var f in Directory.EnumerateFiles(from))
-                File.Copy(f, Path.Combine(to, Path.GetFileName(f)), overwrite: true);
+            {
+                try { AtomicJsonFile.CopyFile(f, Path.Combine(to, Path.GetFileName(f))); }
+                catch (FileNotFoundException) { /* put in its place or taken away by the job's autosave meanwhile */ }
+            }
             foreach (var d in Directory.EnumerateDirectories(from))
                 CopyDirectory(d, Path.Combine(to, Path.GetFileName(d)));
         }

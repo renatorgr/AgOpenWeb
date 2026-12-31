@@ -457,6 +457,7 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
                     // currently driving — that's the observed MinPWM.
                     if (delta > 0)
                     {
+                        _rampDirectionConfirmed = true; // seen now: a test stopped while the wheels come to rest keeps it
                         module = await AtRestAsync(module, token);
                         DetectedMinPwm = module.PwmDisplay;
                         minPwmFound = DetectedMinPwm;
@@ -477,7 +478,7 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
                         }
                         DetectedInvertMotor = autoSteerConfig.InvertMotor;
                         detected = true;
-                        directionConfirmed = _rampDirectionConfirmed = true;
+                        directionConfirmed = true;
                         Keep(minPwmStalled ? CalibrationOutcomes.NotSet : CalibrationOutcomes.Set, minPwmStalled
                                 ? $"Minimum PWM read {DetectedMinPwm}: stalled (two thirds of the maximum PWM or more), not saved."
                                 : $"Minimum PWM {originalMinPwm} -> {DetectedMinPwm}, motor {(DetectedInvertMotor ? "inverted" : "normal")}.",

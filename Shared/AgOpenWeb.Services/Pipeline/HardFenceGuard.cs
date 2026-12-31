@@ -116,23 +116,114 @@ public static class HardFenceGuard
         var sweep = new RigSweep(toolCentre, toolHeading, pivot, steering, trail);
         double nowE = sweep.RightE, nowN = sweep.RightN;
         int parts = Math.Max(1, (int)Math.Ceiling(2 * reach / ObstacleStep));
-        int steps = Math.Max(Samples, (int)Math.Ceiling(lookAhead / FenceStep));
-        double worst = 0;
+        int steps = Math.Clamp((int)Math.Ceiling(lookAhead / FenceStep), Samples, MostPlaces);
+        // The places the implement comes to, but those with nothing of the fence within its reach: all of it is inside there.
+        Span<Place> places = stackalloc Place[MostPlaces];
+        int count = 0;
         for (int k = 1; k <= steps; k++)
         {
             sweep.To(lookAhead * k / steps);
-            // Nothing of the fence within the implement's reach: all of it is inside there, no point is looked at.
-            if (outer.IsClearInside(sweep.CentreE, sweep.CentreN, reach)) continue;
-            for (int i = 0; i <= parts; i++)
+            if (!outer.IsClearInside(sweep.CentreE, sweep.CentreN, reach))
+                places[count++] = new Place(sweep.CentreE, sweep.CentreN, sweep.RightE, sweep.RightN);
+        }
+        if (count == 0) return 0;
+
+        // The fence's edges near all of them, found once: a point outside is no further from the fence than from where an
+        // edge crosses the implement, so its nearest edge is one of these. Looked at against the whole outline, the way onto a
+        // line beside a fence (SideStep, which asks this hundreds of times) took 20 times as long.
+        Span<int> room = stackalloc int[MostNearEdges];
+        int edges = EdgesNear(outer, places[..count], 3 * reach, room);
+        ReadOnlySpan<int> near = room[..Math.Max(0, edges)];
+        // How far out each point of the implement is now, worked out when it is asked for (NaN until then).
+        Span<double> now = parts < 512 ? stackalloc double[parts + 1] : new double[parts + 1];
+        now.Fill(double.NaN);
+        double worst = 0;
+        foreach (var at in places[..count])
+        {
+            bool crossed = edges < 0 || Crosses(outer, near, at.E - reach * at.RightE, at.N - reach * at.RightN, at.E + reach * at.RightE, at.N + reach * at.RightN);
+            if (!crossed && outer.IsPointInside(at.E, at.N)) continue; // no edge between its ends: all of it is inside
+            for (int i = 0; i <= parts; i += crossed ? 1 : parts)      // (or all of it outside: its ends say how far)
             {
                 double across = -reach + 2 * reach * i / parts;
-                double ahead = OutsideBy(outer, sweep.CentreE + across * sweep.RightE, sweep.CentreN + across * sweep.RightN);
-                if (ahead > Margin && ahead > worst &&
-                    ahead > OutsideBy(outer, toolCentre.Easting + across * nowE, toolCentre.Northing + across * nowN) + Rising)
-                    worst = ahead;
+                double e = at.E + across * at.RightE, n = at.N + across * at.RightN;
+                if (outer.IsPointInside(e, n)) continue;
+                double ahead = crossed && edges >= 0 ? ToEdges(outer, near, e, n) : ToOutline(outer, e, n);
+                if (!(ahead > Margin && ahead > worst)) continue;
+                if (double.IsNaN(now[i])) now[i] = OutsideBy(outer, toolCentre.Easting + across * nowE, toolCentre.Northing + across * nowN);
+                if (ahead > now[i] + Rising) worst = ahead;
             }
         }
         return worst;
+    }
+
+    /// <summary>The implement at a place along the look-ahead: its centre and the way to its right.</summary>
+    private readonly record struct Place(double E, double N, double RightE, double RightN);
+
+    /// <summary>The most places <see cref="HeadingOut(BoundaryPolygon, Vec3, double, double, double)"/> looks at: every
+    /// <see cref="FenceStep"/> up to 32 m, two seconds at 57 km/h.</summary>
+    private const int MostPlaces = 64;
+
+    /// <summary>The most edges of the fence kept as near; with more, every point is measured against the whole outline.</summary>
+    private const int MostNearEdges = 256;
+
+    /// <summary>The edges of the outline (by their second corner) whose box comes within <paramref name="margin"/> of the box of
+    /// the places' centres; -1 when there are more than <paramref name="near"/> holds.</summary>
+    private static int EdgesNear(BoundaryPolygon outer, ReadOnlySpan<Place> places, double margin, Span<int> near)
+    {
+        double minE = double.MaxValue, maxE = double.MinValue, minN = double.MaxValue, maxN = double.MinValue;
+        foreach (var at in places)
+        {
+            minE = Math.Min(minE, at.E); maxE = Math.Max(maxE, at.E);
+            minN = Math.Min(minN, at.N); maxN = Math.Max(maxN, at.N);
+        }
+        minE -= margin; maxE += margin; minN -= margin; maxN += margin;
+        var pts = outer.Points;
+        int count = 0;
+        var a = pts[^1];
+        for (int i = 0; i < pts.Count; i++)
+        {
+            var b = pts[i];
+            if (!(a.Easting < minE && b.Easting < minE || a.Easting > maxE && b.Easting > maxE ||
+                  a.Northing < minN && b.Northing < minN || a.Northing > maxN && b.Northing > maxN))
+            {
+                if (count == near.Length) return -1;
+                near[count++] = i;
+            }
+            a = b;
+        }
+        return count;
+    }
+
+    /// <summary>Whether one of the edges meets the segment from (<paramref name="ae"/>, <paramref name="an"/>) to
+    /// (<paramref name="be"/>, <paramref name="bn"/>), touching it counted.</summary>
+    private static bool Crosses(BoundaryPolygon outer, ReadOnlySpan<int> edges, double ae, double an, double be, double bn)
+    {
+        var pts = outer.Points;
+        double de = be - ae, dn = bn - an;
+        foreach (int i in edges)
+        {
+            var p = pts[i == 0 ? pts.Count - 1 : i - 1];
+            var q = pts[i];
+            double sideP = de * (p.Northing - an) - dn * (p.Easting - ae);
+            double sideQ = de * (q.Northing - an) - dn * (q.Easting - ae);
+            if (sideP > 0 && sideQ > 0 || sideP < 0 && sideQ < 0) continue; // the edge on one side of the implement's line
+            double fe = q.Easting - p.Easting, fn = q.Northing - p.Northing;
+            double sideA = fe * (an - p.Northing) - fn * (ae - p.Easting);
+            double sideB = fe * (bn - p.Northing) - fn * (be - p.Easting);
+            if (sideA > 0 && sideB > 0 || sideA < 0 && sideB < 0) continue; // the implement on one side of the edge's line
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>The distance from (e, n) to the nearest of the edges given, as <see cref="ToOutline"/> measures it.</summary>
+    private static double ToEdges(BoundaryPolygon outer, ReadOnlySpan<int> edges, double e, double n)
+    {
+        var pts = outer.Points;
+        double best = double.MaxValue;
+        foreach (int i in edges)
+            best = Math.Min(best, ToEdge2(pts[i == 0 ? pts.Count - 1 : i - 1], pts[i], e, n));
+        return Math.Sqrt(best);
     }
 
     /// <summary>A point of the implement at most this far from the next, along the look-ahead and across the

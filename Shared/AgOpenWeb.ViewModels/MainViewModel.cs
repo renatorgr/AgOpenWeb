@@ -4234,7 +4234,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>The track keeps the pass and nudge it is driven on, from the cycle's mirror (TrackPassPosition.Driven).</summary>
     private void KeepWhereDriven(Track? track)
     {
-        if (TrackPassPosition.Driven(track, State.Guidance, ConfigStore.ActualToolWidth - Tool.Overlap) is not { } kept) return;
+        if (TrackPassPosition.Driven(track, State.Guidance, ConfigStore.ActualToolWidth - Tool.Overlap, LineTuneViewModel?.MoveOnLine(track, State.Guidance.NudgeOffset) ?? 0) is not { } kept) return;
         (track!.NudgeDistance, track.PassWidth, track.Nudge) = kept;
         _logger.LogDebug($"[NUDGE] '{track.Name}' keeps pass {State.Guidance.HowManyPathsAway}, nudge {State.Guidance.NudgeOffset:F3}m: NudgeDistance={track.NudgeDistance:F2}m");
     }

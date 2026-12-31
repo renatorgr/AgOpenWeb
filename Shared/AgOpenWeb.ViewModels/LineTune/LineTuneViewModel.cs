@@ -73,6 +73,9 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
 
     public LineTuneStage Stage => _run?.Stage ?? LineTuneStage.Idle;
     public bool Active => _run?.Active == true;
+    /// <summary>How much of <paramref name="nudge"/>, the nudge <paramref name="track"/> shows, is a run's own 30 cm: never the
+    /// operator's, so the track does not keep it (left for another line, or saved, with the move on it).</summary>
+    public double MoveOnLine(object? track, double nudge) => _run?.MoveOnLine(track, nudge, NowS()) ?? 0;
     /// <summary>Stanley steers (else Pure Pursuit): what the run tunes now, or the way of the value found.</summary>
     public bool Stanley => _run?.Stanley ?? Guidance.IsStanley;
     /// <summary>The run tunes both ways and proposes the better.</summary>
