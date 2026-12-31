@@ -13,16 +13,20 @@
 // lightbarSk, the card pane's strip) read XteFilter.shown(tick). The host steers, logs, writes the GPS log and the bug
 // report with the real distance; the light bar's slow yellow average, the XTE chart and the plough's side keep it too.
 // Off, every reader gets the tick's own distance: the screen is the official one.
+// What was shown is forgotten (a fresh hold) when no tick comes for GAP_MS, when the tick has no line in use (render, every
+// frame, as the readers do not ask then), and when the line or its pass changes (another track, a lateral move, the pass a
+// U-turn lands on): a small distance on the new line is not shown at once for the old line's side (Sourcery on fork #699).
 const XteFilter = (() => {
   // No tick for longer than this (guidance off, the link lost, the tab hidden): what was shown is forgotten.
   const GAP_MS = 1000;
-  function newState() { return { side: 0, since: 0, last: -Infinity, latched: false }; }
+  function newState() { return { side: 0, since: 0, last: -Infinity, latched: false, line: null }; }
+  function forget(st) { st.side = 0; st.last = -Infinity; st.latched = false; }
   // One step of the rule, pure (the tests run it in node). xte in metres (+ right of the line), now in ms, minCm in cm,
   // seconds in s. Either setting 0 (or not a number) is no filtering. Returns the distance to show.
   function step(st, xte, now, minCm, seconds) {
-    if (!(minCm > 0) || !(seconds > 0) || !Number.isFinite(xte)) { st.side = 0; st.last = -Infinity; st.latched = false; return xte; }
+    if (!(minCm > 0) || !(seconds > 0) || !Number.isFinite(xte)) { forget(st); return xte; }
     const side = xte > 0 ? 1 : xte < 0 ? -1 : 0;
-    if (now - st.last > GAP_MS || side !== st.side) { st.side = side; st.since = now; st.latched = false; }
+    if (now - st.last >= GAP_MS || side !== st.side) { st.side = side; st.since = now; st.latched = false; }
     st.last = now;
     if (side === 0) return 0;
     if (!st.latched && (Math.abs(xte) * 100 >= minCm || now - st.since >= seconds * 1000)) st.latched = true;
@@ -32,14 +36,18 @@ const XteFilter = (() => {
   const st = newState();
   let memoTick = null, memoVal = 0;
   function on() { return extraOn(FX.XTE_FILTER); }
+  // The line and the pass a tick is on: the track's name and the pass label ("↑5R").
+  function lineOf(t) { return (t.activeTrackName || '') + '\u0001' + (t.lineLabel || ''); }
   // The distance the light bar shows for this tick (metres, + right of the line). Each tick is stepped once, when the
   // first reader asks for it (the readout and the card pane's strip read it on the same frame).
   function shown(t) {
     const raw = (t && t.crossTrackError) || 0;
     const cfg = config && config.autosteer;
-    if (!t || !cfg || !on()) { st.side = 0; st.last = -Infinity; st.latched = false; memoTick = null; return raw; }
+    if (!t || !t.guidanceActive || !cfg || !on()) { forget(st); st.line = null; memoTick = null; return raw; }
     if (t === memoTick) return memoVal;
     memoTick = t;
+    const line = lineOf(t);
+    if (line !== st.line) { forget(st); st.line = line; }
     memoVal = step(st, raw, performance.now(), cfg.xteFilterMinCm, cfg.xteFilterSeconds);
     return memoVal;
   }
@@ -77,6 +85,8 @@ const XteFilter = (() => {
   function render() {
     const isOn = on();
     lbCore.classList.toggle('xf-tap', isOn);
+    // No line in use: the readers do not ask, so what was shown is forgotten here.
+    if (!(tick && tick.guidanceActive)) shown(null);
     if (!panel.classList.contains('open')) return;
     offEl.style.display = isOn ? 'none' : '';
     if (config !== filled || isMetric() !== filledMetric) { filled = config; filledMetric = isMetric(); populateCfgControls(panel, false); }

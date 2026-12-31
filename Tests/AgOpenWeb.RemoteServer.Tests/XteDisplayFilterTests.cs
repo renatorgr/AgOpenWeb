@@ -119,6 +119,30 @@ public class XteDisplayFilterTests
         return Node(script.ToString());
     }
 
+    /// <summary>The code of the function that starts at <paramref name="start"/>, to its closing brace, without its
+    /// <c>//</c> comments.</summary>
+    private static string Body(string js, string start)
+    {
+        js = System.Text.RegularExpressions.Regex.Replace(js, @"//[^\n]*", "");
+        int i = js.IndexOf(start, StringComparison.Ordinal);
+        Assert.That(i, Is.GreaterThanOrEqualTo(0), start);
+        int open = js.IndexOf('{', i), depth = 0;
+        for (int k = open; k < js.Length; k++)
+        {
+            if (js[k] == '{') depth++;
+            else if (js[k] == '}' && --depth == 0) return js[i..(k + 1)];
+        }
+        Assert.Fail("No end to " + start);
+        return "";
+    }
+
+    private static int Count(string text, string word)
+    {
+        int n = 0;
+        for (int i = text.IndexOf(word, StringComparison.Ordinal); i >= 0; i = text.IndexOf(word, i + word.Length, StringComparison.Ordinal)) n++;
+        return n;
+    }
+
     // ---- The rule ----
 
     [Test]
@@ -129,8 +153,8 @@ public class XteDisplayFilterTests
             const st = XteFilter.newState(), f = (t, xte) => XteFilter.step(st, xte, t, 1.5, 2).toFixed(3);
             out([
               f(0, 0.010),     // 1 cm right: 0
-              f(1000, 0.012),
-              f(1900, 0.010),  // 1.9 s on the right: still 0
+              f(900, 0.012),
+              f(1800, 0.010),  // 1.8 s on the right: still 0
               f(2000, 0.010),  // 2 s: shown
               f(2100, 0.004),  // shown until it crosses the line, however small
               f(2200, -0.005), // crossed: 0 again
@@ -140,11 +164,12 @@ public class XteDisplayFilterTests
               f(2600, 0.010),  // the other side: 0
               f(3700, 0.010),  // no tick for 1.1 s: started again here
               f(4600, 0.010),
-              f(5600, 0.010),  // 1.9 s since 3.7 s: 0
+              f(5500, 0.010),  // 1.8 s since 3.7 s: 0
               f(5700, 0.010),  // 2 s: shown
+              f(6700, 0.010),  // no tick for exactly 1 s: started again here too (Sourcery on fork #699)
             ].join(','));
             """);
-        Assert.That(r, Is.EqualTo("0.000,0.000,0.000,0.010,0.004,0.000,-0.020,-0.005,0.000,0.000,0.000,0.000,0.000,0.010"));
+        Assert.That(r, Is.EqualTo("0.000,0.000,0.000,0.010,0.004,0.000,-0.020,-0.005,0.000,0.000,0.000,0.000,0.000,0.010,0.000"));
     }
 
     [TestCase(0, 2, TestName = "A minimum deviation of 0 is no filtering")]
@@ -198,6 +223,53 @@ public class XteDisplayFilterTests
             """);
         // With no settings to go by the tick's own distance; no tick reads 0.
         Assert.That(r, Is.EqualTo("0,0,0,0,0.01,0.01,none 0.01 0"));
+    }
+
+    [Test]
+    public void The_same_tick_read_again_past_the_hold_is_not_stepped_again()
+    {
+        // The host's ticks stop (the link held up): the last tick is read again on every frame. Stepped again, a small
+        // distance would be shown after the hold with no new tick. Sourcery on fork #699.
+        var r = RunPage("""
+            const lines = [];
+            config = { forkExtrasOff: 0, autosteer: { xteFilterMinCm: 1.5, xteFilterSeconds: 2 } };
+            const t1 = { crossTrackError: 0.01, guidanceActive: true };
+            for (const c of [0, 900, 1800, 2700]) { clock = c; lines.push(XteFilter.shown(t1)); }
+            // New ticks again: no tick for longer than the gap, so a hold starts afresh with the first of them.
+            for (const c of [2800, 3700, 4600, 4800]) { clock = c; lines.push(XteFilter.shown({ crossTrackError: 0.01, guidanceActive: true })); }
+            out(lines.join(','));
+            """);
+        Assert.That(r, Is.EqualTo("0,0,0,0,0,0,0,0.01"));
+    }
+
+    [Test]
+    public void What_was_shown_is_forgotten_with_no_line_in_use_and_on_another_line_or_pass()
+    {
+        // Each time: a small distance on the right held 2 s and shown, then within the gap the same distance again after
+        // the line was off for a moment, on another pass, and on another track: a fresh hold each time, not shown at once
+        // for the old line's side. Sourcery on fork #699.
+        var r = RunPage("""
+            const lines = [];
+            config = { forkExtrasOff: 0, autosteer: { xteFilterMinCm: 1.5, xteFilterSeconds: 2 } };
+            let line = { activeTrackName: 'North', lineLabel: '\u21915R' };
+            const at = c => { clock = c; tick = Object.assign({ crossTrackError: 0.01, guidanceActive: true }, line); XteFilter.render(); return XteFilter.shown(tick); };
+            const held = from => [0, 500, 1000, 1500, 2000].map(d => at(from + d)).join(' ');
+            lines.push(held(0));
+            clock = 2300; tick = { crossTrackError: 0, guidanceActive: false }; XteFilter.render();   // no line for 0.3 s
+            lines.push('back ' + held(2600));
+            line = { activeTrackName: 'North', lineLabel: '\u21916R' };                                // a lateral move
+            lines.push('pass ' + held(4700));
+            line = { activeTrackName: 'South', lineLabel: '\u21916R' };                                // another track
+            lines.push('track ' + held(6800));
+            out(lines.join('|'));
+            """);
+        Assert.That(r.Split('|'), Is.EqualTo(new[]
+        {
+            "0 0 0 0 0.01",
+            "back 0 0 0 0 0.01",
+            "pass 0 0 0 0 0.01",
+            "track 0 0 0 0 0.01",
+        }));
     }
 
     [Test]
@@ -260,10 +332,21 @@ public class XteDisplayFilterTests
             Assert.That(layers, Does.Contain("const val = XteFilter.shown(tick), PER = cpp / 100;"));
             Assert.That(pane, Does.Contain("const xte = XteFilter.shown(tick), onLine = Math.abs(xte) < 0.05;"));
             Assert.That(pane, Does.Contain("val = XteFilter.shown(tick);"));
+            // Nothing the readers show is worked out from the tick's own distance, but the yellow average (Sourcery on
+            // fork #699: a reader could keep the line above and draw from the raw distance).
+            var readout = Body(overlays, "function updateLightbarText(");
+            Assert.That(Count(readout, "crossTrackError"), Is.EqualTo(1), "the readout: only the line that takes both");
+            Assert.That(Count(readout, "real"), Is.EqualTo(2), "the readout: the real distance only in the yellow average");
+            Assert.That(readout, Does.Contain("Math.abs(real) * 0.02"), "the yellow average");
+            Assert.That(Body(layers, "function lightbarSk("), Does.Not.Contain("crossTrackError"), "the light bar's cells");
+            Assert.That(Body(pane, "function renderStrip("), Does.Not.Contain("crossTrackError"), "the card pane's strip");
             // Every other reader of the distance keeps the real one: the XTE chart, the plough's side.
-            foreach (var name in new[] { "hud-tools.js", "map-draw.js", "overlays.js", "map-layers.js", "card-pane.js" })
+            foreach (var name in new[] { "overlays.js", "map-layers.js", "card-pane.js" })
                 Assert.That(Js(name), Does.Not.Contain("XteFilter.step").And.Not.Contain("XteFilter.newState"), name);
+            foreach (var name in new[] { "hud-tools.js", "map-draw.js" })
+                Assert.That(Js(name), Does.Not.Contain("XteFilter"), name + ": the real distance only");
             Assert.That(Js("hud-tools.js"), Does.Contain("xte: [toDisplayUnit(t.crossTrackError, 'm')]"), "the chart: the real distance");
+            Assert.That(Js("map-draw.js"), Does.Contain("const onLine = Math.abs(k.crossTrackError || 0) <= near"), "the plough's side: the real distance");
             Assert.That(Js("frame.js"), Does.Contain("XteFilter.render();"), "the number a button, the panel's live line, every frame");
         });
     }
