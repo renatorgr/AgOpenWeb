@@ -107,13 +107,7 @@ public partial class MainViewModel
                 return;
             }
 
-            var fieldsDir = _settingsService.Settings.FieldsDirectory;
-            if (string.IsNullOrWhiteSpace(fieldsDir))
-            {
-                fieldsDir = Path.Combine(
-                    AppDataRoot.Documents, "Fields");
-            }
-
+            var fieldsDir = RemoteFieldsDir();
             var sourcePath = Path.Combine(fieldsDir, FromExistingSelectedField.Name);
             var newFieldPath = Path.Combine(fieldsDir, newFieldName);
 
@@ -126,8 +120,13 @@ public partial class MainViewModel
             try
             {
                 // Build the new field from the source's real files (#107), the open field saved first when it is the source
-                // (a nudge since its last save), then open it through the normal path, which closes the current field.
-                if (ActiveField is { } open && string.Equals(Path.GetFullPath(open.DirectoryPath), Path.GetFullPath(sourcePath), StringComparison.OrdinalIgnoreCase)) SaveFieldFiles(open);
+                // (a nudge, and with Mapping the ground painted, since their last save), then open it through the normal path, which closes the current field.
+                if (ActiveField is { } open && string.Equals(Path.GetFullPath(open.DirectoryPath), Path.GetFullPath(sourcePath), StringComparison.OrdinalIgnoreCase))
+                {
+                    SaveFieldFiles(open);
+                    int worked = _coverageMapService.WorkedGeneration;
+                    if (CopyMapping && CoverageTask is { } task) await Task.Run(() => _coverageMapService.SaveToFile(open.DirectoryPath, task, worked));
+                }
                 FieldCopyService.CreateFromExisting(_fieldService, sourcePath, newFieldPath, newFieldName,
                     CopyFlags, CopyMapping, CopyHeadland, CopyLines);
                 await OpenCreatedFieldAsync(newFieldPath, newFieldName);

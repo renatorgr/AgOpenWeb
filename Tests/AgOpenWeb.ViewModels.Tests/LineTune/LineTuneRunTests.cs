@@ -57,6 +57,8 @@ public class LineTuneRunTests
         // Ended, a nudge of the same size is the operator's.
         for (int i = 0; i < 100; i++) sim.Cycle();
         Assert.That(run.MoveOnLine(sim.Track, home + LineTuneRun.StepM, sim.Time), Is.Zero);
+        // and so is one of 2.5 mm: taken for what the run moved, the line left kept 0.12 m
+        Assert.That(run.MoveOnLine(sim.Track, home + 0.0025, sim.Time), Is.Zero);
     }
 
     private static void Settle(LineTuneSim sim, double seconds)

@@ -8,6 +8,8 @@ using AgOpenWeb.Models.Base;
 using AgOpenWeb.Services;
 using AgOpenWeb.Services.GeoJson;
 using AgOpenWeb.Services.Headland;
+using AgOpenWeb.Services.Interfaces;
+using NSubstitute;
 
 namespace AgOpenWeb.Services.Tests;
 
@@ -118,11 +120,28 @@ public class FieldCopyServiceTests
     }
 
     [Test]
+    public void A_folder_another_program_makes_while_the_last_saves_are_waited_for_is_left_alone()
+    {
+        var fields = Substitute.For<IFieldService>();
+        fields.FlushWrites(Arg.Any<TimeSpan>()).Returns(_ =>
+        {
+            Directory.CreateDirectory(NewDir);
+            File.WriteAllText(Path.Combine(NewDir, "theirs.txt"), "");
+            return false; // still being written after the wait
+        });
+
+        Assert.That(() => FieldCopyService.CreateFromExisting(fields, _src, NewDir, "Copy", true, true, true, true), Throws.InstanceOf<IOException>());
+
+        Assert.That(File.Exists(Path.Combine(NewDir, "theirs.txt")));
+    }
+
+    [Test]
     public void The_jobs_autosave_at_work_meanwhile_does_not_stop_the_copy()
     {
         // A tile held for a moment as it is replaced, and one written aside that is gone when its turn comes.
         string job = Path.Combine(_src, "jobs", "job1");
-        File.CreateSymbolicLink(Path.Combine(job, "tile.tmp"), Path.Combine(_root, "not there"));
+        if (!OperatingSystem.IsWindows()) // a link needs a right there that not every account has
+            File.CreateSymbolicLink(Path.Combine(job, "tile.tmp"), Path.Combine(_root, "not there"));
         var held = new FileStream(Path.Combine(job, "coverage.bin"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         var letGo = new System.Threading.Thread(() => { System.Threading.Thread.Sleep(60); held.Dispose(); }) { IsBackground = true };
         letGo.Start();

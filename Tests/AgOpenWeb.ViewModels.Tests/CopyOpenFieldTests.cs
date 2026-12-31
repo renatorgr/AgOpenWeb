@@ -37,6 +37,38 @@ public class CopyOpenFieldTests
     [Test]
     public async Task A_nudge_made_since_the_last_save_is_in_the_copy()
     {
+        var (vm, _) = await OpenField();
+        vm.SavedTracks.Single(t => t.Name == "AB").NudgeDistance = 0.37;
+
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: false, copyHeadland: false, copyLines: true);
+        for (int i = 0; i < 500 && !(vm.IsFieldOpen && vm.CurrentFieldName == "Copy"); i++) await Task.Delay(20);
+
+        Assert.That(GeoJsonFieldService.LoadTracks(Path.Combine(_root, "Copy")).Single(t => t.Name == "AB").NudgeDistance,
+            Is.EqualTo(0.37).Within(1e-6));
+    }
+
+    [Test]
+    public async Task Ground_painted_since_the_last_save_is_in_the_copy_made_with_Mapping()
+    {
+        // The painted area is saved every 30 s: copied from the files as they were, the copy lacked the last of it.
+        var (vm, b) = await OpenField();
+        b.CoverageMapService.PatchCount.Returns(3);
+        b.CoverageMapService.When(c => c.SaveToFile(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>())).Do(call =>
+        {
+            string job = Path.Combine(call.ArgAt<string>(0), "jobs", call.ArgAt<string>(1));
+            Directory.CreateDirectory(job);
+            File.WriteAllText(Path.Combine(job, "tile"), "painted");
+        });
+
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: true);
+
+        string tile = Path.Combine(_root, "Copy", "jobs", Services.Fields.JobJsonService.UnsavedTaskName, "tile");
+        for (int i = 0; i < 200 && !File.Exists(tile); i++) await Task.Delay(20); // (the open field is asked about next: its ground has no job)
+        Assert.That(File.Exists(tile));
+    }
+
+    private async Task<(MainViewModel Vm, MainViewModelBuilder Builder)> OpenField()
+    {
         string dir = Path.Combine(_root, "F");
         Directory.CreateDirectory(dir);
         var outer = new BoundaryPolygon();
@@ -52,13 +84,6 @@ public class CopyOpenFieldTests
         b.SettingsService.Settings.Returns(new AppSettings { FieldsDirectory = _root });
         var vm = b.Build();
         await vm.OpenFieldAsync(dir, "F");
-        vm.SavedTracks.Single(t => t.Name == "AB").NudgeDistance = 0.37;
-
-        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: false, copyHeadland: false, copyLines: true);
-        string copy = Path.Combine(_root, "Copy");
-        for (int i = 0; i < 500 && !(vm.IsFieldOpen && vm.CurrentFieldName == "Copy"); i++) await Task.Delay(20);
-
-        Assert.That(GeoJsonFieldService.LoadTracks(copy).Single(t => t.Name == "AB").NudgeDistance,
-            Is.EqualTo(0.37).Within(1e-6));
+        return (vm, b);
     }
 }

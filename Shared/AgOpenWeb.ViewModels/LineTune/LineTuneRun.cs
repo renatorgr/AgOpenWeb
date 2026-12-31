@@ -297,8 +297,9 @@ public sealed class LineTuneRun : ILineTuneSession
     {
         if (track is null || !ReferenceEquals(track, _track) || double.IsNaN(_expectNudge)) return 0;
         bool onItsWay = Stage == LineTuneStage.Measuring && _phase == Phase.AwaitNudge || now < _movingBackUntil;
-        bool ours = Math.Abs(nudge - _expectNudge) <= 0.005 || onItsWay && Math.Abs(nudge - NudgeBeforeLastMove) <= 0.005;
-        return ours ? nudge - (_expectNudge - _outstanding) : 0;
+        // The run's move itself, never what the line is off it: a nudge of 2.5 mm made after the run was taken for a part of it.
+        if (Math.Abs(nudge - _expectNudge) <= 0.005) return _outstanding;
+        return onItsWay && Math.Abs(nudge - NudgeBeforeLastMove) <= 0.005 ? _outstanding - _pendingShift : 0;
     }
     /// <summary>The speed the run measures at (km/h; 0 until it starts measuring).</summary>
     public double RunSpeedKmh { get; private set; }

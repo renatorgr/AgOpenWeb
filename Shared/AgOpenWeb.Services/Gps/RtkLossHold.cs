@@ -78,7 +78,10 @@ public sealed class RtkLossHold
     // apart, and a fix the receiver skipped is two epochs of travel.
     private bool _hasStep;
     private double _stepE, _stepN;
-    private double _interval; // the usual time between fixes, s (0 until known)
+    // The usual time between fixes, s (0 until known): between their arrivals, and by the receiver's own time. A gap is
+    // counted in epochs of its own clock: a fix with no time after timed ones had its arrival gap divided by the receiver's
+    // interval, and fixes that come in pairs were two epochs then.
+    private double _interval, _timedInterval;
     private double _holdSince;
     private int _prevFixCs = -1; // the receiver's own time of the last fix, and how many in a row were newer (ReceiverApart)
     private int _timedInARow;
@@ -87,7 +90,7 @@ public sealed class RtkLossHold
     public void Reset()
     {
         _hasPrev = _hasStep = false;
-        _interval = 0;
+        _interval = _timedInterval = 0;
         _prevFixCs = -1;
         _timedInARow = 0;
         IsHolding = false;
@@ -112,8 +115,8 @@ public sealed class RtkLossHold
         // receiver's own time once it is trusted. By the arrivals a fix that came late as RTK went was two epochs,
         // and 0.1 to 0.4 m of the tractor's own travel was held as the receiver's step.
         double apart = ReceiverApart(fixTimeCs);
-        double epochTime = apart > 0 ? apart : dt;
-        int epochs = consecutive && _interval > 0 ? Math.Max(1, (int)Math.Round(epochTime / _interval)) : 1;
+        int arrived = Epochs(dt, _interval), epochs = 1;
+        if (consecutive) epochs = apart > 0 ? Epochs(apart, _timedInterval > 0 ? _timedInterval : _interval) : arrived;
         var what = Change.None;
         double taken = 0;
         if (!consecutive) _hasStep = false; // after a gap the old travel says nothing
@@ -157,8 +160,10 @@ public sealed class RtkLossHold
             _stepN = (northing - _prevN) / epochs;
             _hasStep = true;
         }
-        if (consecutive && epochTime > 0.02) // a burst says nothing about the receiver's rate
-            _interval = _interval > 0 ? _interval + 0.2 * (epochTime / epochs - _interval) : epochTime;
+        if (consecutive && dt > 0.02) // a burst says nothing about the receiver's rate
+            _interval = _interval > 0 ? _interval + 0.2 * (dt / arrived - _interval) : dt;
+        if (consecutive && apart > 0)
+            _timedInterval = _timedInterval > 0 ? _timedInterval + 0.2 * (apart / epochs - _timedInterval) : apart / epochs;
 
         if (IsHolding && (!enabled || timeS - _holdSince >= HoldLimitS))
         {
@@ -181,6 +186,8 @@ public sealed class RtkLossHold
         _prevQuality = quality;
         return new Step(what, taken);
     }
+
+    private static int Epochs(double apart, double interval) => interval > 0 && apart > 0 ? Math.Max(1, (int)Math.Round(apart / interval)) : 1;
 
     /// <summary>
     /// The seconds between this fix and the last by the receiver's own clock, or 0 when it is not to be used: no time, one that
