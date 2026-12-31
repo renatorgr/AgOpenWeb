@@ -48,15 +48,15 @@ public class PassMeasuredPastBendTests
     }
 
     // Down the west side of a field, `side` metres of it straight, both corners rounded: 45 degrees on a 15 m radius,
-    // and 20 m straight past them, a point a metre.
-    private static Models.Track.Track WestSide(int side)
+    // and `past` metres straight past them, a point a metre.
+    private static Models.Track.Track WestSide(int side, int past = 20)
     {
         const int Arc = 12;
         var pts = new List<Vec3> { new(0, 0, 0) };
         double head = GeometryMath.ToRadians(225);
-        for (int i = 0; i < 20 + Arc + side + Arc + 20; i++)
+        for (int i = 0; i < past + Arc + side + Arc + past; i++)
         {
-            if (i >= 20 && i < 20 + Arc || i >= 20 + Arc + side && i < 20 + Arc + side + Arc) head -= GeometryMath.ToRadians(45.0 / Arc);
+            if (i >= past && i < past + Arc || i >= past + Arc + side && i < past + Arc + side + Arc) head -= GeometryMath.ToRadians(45.0 / Arc);
             pts.Add(new Vec3(pts[^1].Easting + Math.Sin(head), pts[^1].Northing + Math.Cos(head), 0));
         }
         return new Models.Track.Track { Name = "West side", Points = CurveProcessing.CalculateHeadings(pts), NoPassOffset = true };
@@ -110,6 +110,45 @@ public class PassMeasuredPastBendTests
             Points = new List<BoundaryPoint> { new(-60, 100, 0), new(300, 100, 0), new(300, fence, 0), new(-60, fence, 0) },
         };
         var onIt = new Position { Easting = steered[steered.Count / 2].Easting, Northing = steered[steered.Count / 2].Northing };
+        Assert.That(_boundary.OuterBoundary.IsPointInside(onIt.Easting, onIt.Northing), Is.True, "driven from inside the field");
         Assert.That(_pathing.PassLeavesFieldAhead(track, Math.PI, Pass, _boundary, null, onIt, true), Is.True);
+    }
+
+    // Every place looked at for the cover, and how far the furthest of them is from the pass steered.
+    private double FurthestFromSteered(Models.Track.Track track, int pass, out int looked)
+    {
+        var steered = CurveProcessing.CurvePass(track.Points, pass * ToolWidth, track.IsClosed).Points;
+        var asked = new List<Vec3>();
+        _pathing.IsPassWorked(track, pass, 0, _boundary, null, (e, n) => { asked.Add(new Vec3(e, n, 0)); return false; });
+        looked = asked.Count;
+        return asked.Max(p => steered.Zip(steered.Skip(1)).Min(s => FromSegment(p, s.First, s.Second)));
+    }
+
+    private static double FromSegment(Vec3 p, Vec3 a, Vec3 b)
+    {
+        double de = b.Easting - a.Easting, dn = b.Northing - a.Northing, sq = de * de + dn * dn;
+        double t = sq > 0 ? Math.Clamp(((p.Easting - a.Easting) * de + (p.Northing - a.Northing) * dn) / sq, 0, 1) : 0;
+        return Math.Sqrt(Math.Pow(p.Easting - a.Easting - t * de, 2) + Math.Pow(p.Northing - a.Northing - t * dn, 2));
+    }
+
+    [TestCase(6)]
+    [TestCase(20)]
+    public void The_cover_is_looked_for_on_the_pass_that_is_steered_however_short_the_curve_is_past_its_bends(int past)
+    {
+        double furthest = FurthestFromSteered(WestSide(30, past), Pass, out int looked);
+        Assert.That(looked, Is.GreaterThan(3));
+        Assert.That(furthest, Is.LessThan(2));
+    }
+
+    [Test]
+    public void The_cover_of_a_lap_is_looked_for_on_the_lap_not_on_past_the_corner_it_starts_at()
+    {
+        // 151 x 103 m round, started at a corner, a point a metre: the last points short of a whole 5 m.
+        var ring = new List<Vec3> { new(0, 0, 0), new(0, -103, 0), new(151, -103, 0), new(151, 0, 0), new(0, 0, 0) };
+        var lap = Models.Track.Track.FromCurve("Lap", CurveProcessing.Densify(ring, 1), isClosed: true);
+        lap.NoPassOffset = true;
+        double furthest = FurthestFromSteered(lap, -1, out int looked);
+        Assert.That(looked, Is.GreaterThan(40));
+        Assert.That(furthest, Is.LessThan(2));
     }
 }
