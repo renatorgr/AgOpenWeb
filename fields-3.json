@@ -1,0 +1,41 @@
+[
+ {
+  "title": "No satellites: AutoSteer steers from the field's origin",
+  "What happened": "When the receiver loses its satellites but goes on sending its sentence (an antenna cable that comes loose, a shed), the sentence has no position and fix quality 0. The app takes it as a fix at 0, 0, the field's origin. With AutoSteer on, the tractor is steered as if it stood there, and AutoSteer does not go off.\n\n\"GPS data lost\" and the 1 s guidance check do not come, because sentences go on arriving.\n\nI found it while reviewing the code. I have not seen it on a tractor.",
+  "Steps to reproduce": "1. A field with an AB line, AutoSteer on, a receiver on the module's port. I sent `$PANDA` at 10 Hz from a test.\n2. Go on sending the sentence with the position empty and fix quality 0: `$PANDA,100008.10,,,,,0,00,99.9,,,4.300,900,15,0,0.00`\n\n| | Tractor on the plane | PGN 254 |\n|---|---|---|\n| Last fix | 99.9 E, 67.4 N | on, 0.0 deg |\n| 3 s with no satellites | -0.1 E, 0.0 N | on, 3.1 deg |",
+  "What you expected to happen": "No position is no fix: the tractor stays where it was, \"GPS data lost\" comes, and AutoSteer goes off after 1 s, as with a silent receiver.",
+  "Platform": "Linux, unit test on the real GPS cycle. The code is shared by every platform.",
+  "Beta build": "develop 0089370",
+  "Screenshots or anything else": "Cause: `AutoSteerService` publishes the sentence whatever its quality, and `PoseStep` puts it on the plane only with `FixQuality > 0`, so the cycle runs with easting and northing 0.\n\nI can send a fix with its tests if you want it.",
+  "note": "The dump is from the app itself (headless), with a small script as the receiver and a made-up field: `runtime_state.json` has the tractor at 0, 0 with fix quality 0, and in `gps_data_log.csv` AutoSteer stays on. The numbers above are from a unit test.",
+  "zip": "bugreport_no-satellites-autosteer-steers-from-the-field-s-origin_20261231_123608.zip",
+  "sha": "c16bd1d1662282a310dd016a6eda6ee150f483269f160da4c1a8a1a9ca29d092",
+  "size": 9845
+ },
+ {
+  "title": "A power cut can put the steering back to its defaults",
+  "What happened": "Two files are still written over in place: a vehicle's `<name>.AutoSteer.json` and a job's `job.json`. With the power cut at that moment (a tablet switched off with the tractor), half a file is left.\n\n- **AutoSteer settings:** the next start reads the half file as none and steers with the defaults. Nothing is said.\n- **Job:** `job.json` is saved every 30 s while working. Cut short, the job and its painted area are not in the list any more.\n\nI found it while reviewing the code. I have not seen it on a tractor.",
+  "Steps to reproduce": "1. Save a vehicle with Proportional Gain 15 and WAS zero 121.\n2. Close the app and cut `Vehicles/<name>.AutoSteer.json` in half, as a power cut would.\n3. Start the app.\n\n| | Gain | WAS zero | Told |\n|---|---|---|---|\n| Before | 15 | 121 | |\n| After | 50 | 3 | nothing |\n\nFor the job: cut its `job.json` in half and open Fields and Jobs.",
+  "What you expected to happen": "Both written with `AtomicJsonFile`, as the vehicle and tool profiles are: aside, then put in place whole, with the one before kept. A damaged file is read from that copy, and the operator is told.",
+  "Platform": "Linux, unit test. The code is shared by every platform.",
+  "Beta build": "develop 0089370",
+  "Screenshots or anything else": "`ConfigurationService.SaveAutoSteerConfig` (it also swallows a write the disk refuses) and `JobJsonService.Save`.\n\nI can send a fix with its tests if you want it.",
+  "note": "The dump is from the app itself (headless), after the start with the half file: `configuration.json` has the gain at 50 and the WAS zero at 3, and `logs.txt` says nothing of it.",
+  "zip": "bugreport_a-power-cut-can-put-the-steering-back-to-its-defaults_20261231_123745.zip",
+  "sha": "41b71c9abbc45e14aee1d76491241a4810e2eb248e7a428f6bfd1d3ae416fa6d",
+  "size": 10398
+ },
+ {
+  "title": "U-turn: a turn already planned keeps the radius set before",
+  "What happened": "The planner plans a U-turn up to a pass before it is driven. When the operator then changes the U-turn radius, the distance from the boundary, the tool or the fence, the planner is made again, but the turn that waits is kept and driven as it was.\n\nI found it while reviewing the code, and saw it in the simulator's test rig.",
+  "Steps to reproduce": "1. Drive towards the end of a pass with AutoSteer and U-turns on, radius 6 m, until the turn shows on the map.\n2. Set the U-turn radius to 10 m.\n3. Drive on. The turn is still made at 6 m.",
+  "What you expected to happen": "A turn not yet driven is planned again for the settings as they are now.",
+  "Platform": "Linux, unit test on the planner's rig (Olival, 6 m tool).",
+  "Beta build": "develop 0089370",
+  "Screenshots or anything else": "`PlannedDrive` keeps the turn whatever planner made it. Dropping it when the planner is another one than the turn's, and asking its end again, is enough. While the planner is being made the turn should wait: a setting touched and put back gives the same planner again.\n\nI can send a fix with its tests if you want it.",
+  "note": "The dump is from the app itself (headless), in the simulator with a made-up field: `configuration.json` has the radius at 10 m, and the turn driven in `gps_data_log.csv` is the one of 6 m.",
+  "zip": "bugreport_u-turn-a-turn-already-planned-keeps-the-radius-set-before_20261231_124247.zip",
+  "sha": "6c5ba2834312aee0cae39c3aec1d29152ea781a74466c227f641695ebb946ff3",
+  "size": 30973
+ }
+]
