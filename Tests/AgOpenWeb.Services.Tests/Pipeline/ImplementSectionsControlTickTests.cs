@@ -42,8 +42,7 @@ public class ImplementSectionsControlTickTests
         estimator.GetLatestSnapshot().Returns(new PoseSnapshot(new Vec2(0, 5), 0, 3, 0, 0, 0));
         estimator.GetPose(1).Returns(new InterpolatedPose(new Vec2(0, 5), 0, 3, 0));
         tool.HitchPosition.Returns(new Vec3(0, 2, 0));
-        tool.ToolPosition.Returns(new Vec3(0, 0, 0));
-        tool.ToolHeading.Returns(0.0);
+        tool.Pose.Returns(new ToolPose(new Vec3(0, 0, 0), 0, true));
         var heading = new ImplementSectionHeading();
         double d = 2.0 * Math.PI / 180;
         var tick = new ControlTick(tool, sections, Substitute.For<IAutoSteerService>(), estimator, heading);
@@ -68,8 +67,7 @@ public class ImplementSectionsControlTickTests
         estimator.GetLatestSnapshot().Returns(new PoseSnapshot(new Vec2(0, 5), 0, 3, 0, 0, 0));
         estimator.GetPose(Arg.Any<long>()).Returns(new InterpolatedPose(new Vec2(0, 5), 0, 3, 0));
         tool.HitchPosition.Returns(new Vec3(0, 3, 0));
-        tool.ToolPosition.Returns(new Vec3(0, 0, 0));
-        tool.ToolHeading.Returns(0.0);
+        tool.Pose.Returns(new ToolPose(new Vec3(0, 0, 0), 0, true));
         var heading = new ImplementSectionHeading();
         var tick = new ControlTick(tool, sections, Substitute.For<IAutoSteerService>(), estimator, heading);
 

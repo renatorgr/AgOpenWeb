@@ -107,11 +107,11 @@ public class SectionControlService : ISectionControlService
     // Yaw rate tracking for curve-following coverage margin
     private double _previousHeading = double.NaN;
     private double _previousVehicleHeading = double.NaN;
-    private double _yawRate = 0; // smoothed yaw rate in radians per update cycle (positive = turning right)
-    private double _instantYawRate = 0; // instantaneous (unsmoothed) yaw rate for threshold checks
+    private double _yawRate = 0; // smoothed yaw rate of the tool in rad/s (positive = turning right)
+    private double _instantYawRate = 0; // the same, unsmoothed
     private double _vehicleYawRate = 0; // vehicle (tractor) yaw rate
     private double _toolVehicleHeadingDiff = 0; // difference between tool and vehicle heading (for trailed implements)
-    private const double YAW_RATE_SMOOTHING = 0.3; // Smoothing factor (0-1, lower = smoother)
+    private const double YAW_RATE_SMOOTHING = 0.3; // Smoothing factor of a tenth of a second (0-1, lower = smoother)
 
     // Performance timing (exposed for consolidated logging)
     private static readonly Stopwatch _sectionSw = new();
@@ -296,11 +296,14 @@ public class SectionControlService : ISectionControlService
             else if (headingDelta < -Math.PI)
                 headingDelta += 2 * Math.PI;
 
-            // Store instantaneous rate for threshold checks
-            _instantYawRate = headingDelta;
+            // In rad/s, whatever the loop's rate: taken for 10 updates a second when the loop runs at 100 Hz, the
+            // look-ahead below bent a tenth of what the tool turns, and in a bend it looked nearly straight on.
+            _instantYawRate = headingDelta * TickHz;
 
-            // Exponential smoothing for curve-following: new = old * (1-α) + measured * α
-            _yawRate = _yawRate * (1 - YAW_RATE_SMOOTHING) + headingDelta * YAW_RATE_SMOOTHING;
+            // Exponential smoothing for curve-following: new = old * (1-α) + measured * α, as slow at any rate (at a
+            // fix the heading is put right in one tick)
+            double alpha = 1 - Math.Pow(1 - YAW_RATE_SMOOTHING, 10.0 / TickHz);
+            _yawRate = _yawRate * (1 - alpha) + _instantYawRate * alpha;
         }
         _previousHeading = toolHeading;
 
@@ -461,11 +464,9 @@ public class SectionControlService : ISectionControlService
         double coverageMargin = tool.CoverageMarginMeters > 0 ? tool.CoverageMarginMeters : 0;
         double halfWidthWithMargin = halfWidth + coverageMargin;
 
-        // Project forward for ON check - use curved projection to "look around the corner"
-        var onCheckPoint = ProjectForwardCurved(sectionCenter, toolHeading, lookAheadOnDist, speed);
-
-        // Project forward for OFF check - use curved projection
-        var offCheckPoint = ProjectForwardCurved(sectionCenter, toolHeading, lookAheadOffDist, speed);
+        // Project forward for the ON and the OFF check - curved, to "look around the corner"
+        var (onCheckPoint, onCheckHeading) = ProjectForwardCurved(sectionCenter, toolHeading, lookAheadOnDist, speed);
+        var (offCheckPoint, offCheckHeading) = ProjectForwardCurved(sectionCenter, toolHeading, lookAheadOffDist, speed);
 
         // Check boundary conditions using segment-based detection
         _sectionSw.Restart();
@@ -485,7 +486,7 @@ public class SectionControlService : ISectionControlService
             // with the boom's end on the boundary never opened its outer section (path job
             // scenarios EDGE-NOT-SPRAYED, a 1 m strip round the field).
             isInBoundary = SectionIsIn(sectionCenter, toolHeading, halfWidth);
-            lookOnInBoundary = SectionIsIn(onCheckPoint, toolHeading, halfWidth);
+            lookOnInBoundary = SectionIsIn(onCheckPoint, onCheckHeading, halfWidth);
             lookOffInBoundary = isInBoundary && BandIsIn(sectionCenter, toolHeading, lookAheadOffDist, speed, halfWidth);
         }
         else
@@ -494,8 +495,8 @@ public class SectionControlService : ISectionControlService
             // (#110); the look-ahead anticipates with half the section inside.
             const double BOUNDARY_THRESHOLD_LOOKAHEAD = 0.50;
             isInBoundary = GetSegmentBoundaryStatus(sectionCenter, toolHeading, halfWidthWithMargin).InsidePercent > 0;
-            lookOnInBoundary = GetSegmentBoundaryStatus(onCheckPoint, toolHeading, halfWidth).InsidePercent >= BOUNDARY_THRESHOLD_LOOKAHEAD;
-            lookOffInBoundary = GetSegmentBoundaryStatus(offCheckPoint, toolHeading, halfWidth).InsidePercent >= BOUNDARY_THRESHOLD_LOOKAHEAD;
+            lookOnInBoundary = GetSegmentBoundaryStatus(onCheckPoint, onCheckHeading, halfWidth).InsidePercent >= BOUNDARY_THRESHOLD_LOOKAHEAD;
+            lookOffInBoundary = GetSegmentBoundaryStatus(offCheckPoint, offCheckHeading, halfWidth).InsidePercent >= BOUNDARY_THRESHOLD_LOOKAHEAD;
         }
         _totalBoundaryMs += _sectionSw.Elapsed.TotalMilliseconds;
 
@@ -515,13 +516,13 @@ public class SectionControlService : ISectionControlService
         // laps work anyway.
         double headlandOnLookAhead = speed * turnOnPhaseSec;
         double headlandOffLookAhead = speed * turnOffPhaseSec;
-        var headlandOnCheckPoint = ProjectForwardCurved(sectionCenter, toolHeading, headlandOnLookAhead, speed);
-        var headlandOffCheckPoint = ProjectForwardCurved(sectionCenter, toolHeading, headlandOffLookAhead, speed);
+        var (headlandOnCheckPoint, headlandOnHeading) = ProjectForwardCurved(sectionCenter, toolHeading, headlandOnLookAhead, speed);
+        var (headlandOffCheckPoint, headlandOffHeading) = ProjectForwardCurved(sectionCenter, toolHeading, headlandOffLookAhead, speed);
 
         _sectionSw.Restart();
         bool isInHeadland = SectionInHeadland(sectionCenter, toolHeading, halfWidth);
-        bool lookOnInHeadland = SectionInHeadland(headlandOnCheckPoint, toolHeading, halfWidth);
-        bool lookOffInHeadland = SectionInHeadland(headlandOffCheckPoint, toolHeading, halfWidth);
+        bool lookOnInHeadland = SectionInHeadland(headlandOnCheckPoint, headlandOnHeading, halfWidth);
+        bool lookOffInHeadland = SectionInHeadland(headlandOffCheckPoint, headlandOffHeading, halfWidth);
         _totalHeadlandMs += _sectionSw.Elapsed.TotalMilliseconds;
 
         // Bitmap-based coverage check is O(width / cellSize) bit reads per section
@@ -555,6 +556,9 @@ public class SectionControlService : ISectionControlService
             ? tool.MinCoverage / 100.0
             : DEFAULT_COVERAGE_THRESHOLD;
         double coverageOffThreshold = COVERAGE_OFF_THRESHOLD;
+        // Never on over ground that is asked off: with MinCoverage at 100 (its default) and between 99 and 100 % covered, the
+        // section went on and off again for as long as it ran over worked ground.
+        coverageOnThreshold = Math.Min(coverageOnThreshold, coverageOffThreshold);
         bool lookOnCovered = lookOnCoverage.CoveragePercent >= coverageOnThreshold;
         bool lookOffCovered = lookOffCoverage.CoveragePercent >= coverageOffThreshold;
 
@@ -798,9 +802,9 @@ public class SectionControlService : ISectionControlService
         if (_holdPainting || ImplementHas(index) == false)
         {
             // The module is not answering, or the implement has the section off (#1102): the strip
-            // ends here (after StopMapping's own debounce, painting nothing meanwhile) and starts
-            // again when it answers.
-            StopMapping(index);
+            // ends here and starts again when it answers. At once: within StopMapping's debounce it went on
+            // from where it was left, and the ground driven meanwhile was painted.
+            CloseStrip(index);
             return;
         }
 
@@ -842,16 +846,18 @@ public class SectionControlService : ISectionControlService
         }
         section.MappingOffTimer++;
 
-        if (section.MappingOffTimer > MappingOffDelayTicks && section.IsMappingOn)
-        {
-            section.IsMappingOn = false;
-            section.MappingOffTimer = 0;
+        if (section.MappingOffTimer > MappingOffDelayTicks && section.IsMappingOn) CloseStrip(index);
+    }
 
-            _coverageMapService.StopMapping(index);
-
-            // Clear last position so next patch starts fresh
-            _lastCoveragePosition.Remove(index);
-        }
+    /// <summary>The section's strip ends now: the next one starts afresh where it paints again.</summary>
+    private void CloseStrip(int index)
+    {
+        var section = _sectionStates[index];
+        if (!section.IsMappingOn) return;
+        section.IsMappingOn = false;
+        section.MappingOffTimer = 0;
+        _coverageMapService.StopMapping(index);
+        _lastCoveragePosition.Remove(index);
     }
 
     // The coverage stream is always the section's own index. Zones group the section buttons
@@ -883,40 +889,28 @@ public class SectionControlService : ISectionControlService
     /// <param name="heading">Current heading in radians</param>
     /// <param name="distance">Distance to project forward</param>
     /// <param name="speed">Current speed in m/s</param>
-    /// <returns>Projected point along the curved path</returns>
-    private Vec2 ProjectForwardCurved(Vec2 point, double heading, double distance, double speed)
+    /// <returns>Projected point along the curved path, and the heading the tool has there</returns>
+    private (Vec2 Point, double Heading) ProjectForwardCurved(Vec2 point, double heading, double distance, double speed)
     {
-        // For very slow speeds or no turn, use straight projection
-        if (speed < 0.1 || Math.Abs(_yawRate) < 0.001)
+        // For very slow speeds or no turn (under 0.6°/s), use straight projection
+        if (speed < 0.1 || Math.Abs(_yawRate) < 0.01)
         {
-            return ProjectForward(point, heading, distance);
+            return (ProjectForward(point, heading, distance), heading);
         }
 
-        // Calculate how much heading will change over the lookahead distance
-        // yawRate is rad/update, at 10Hz that's rad per 0.1 seconds
-        // Time to travel distance: t = distance / speed
-        // Number of updates in that time: n = t * 10 = 10 * distance / speed
-        // Total heading change: Δθ = yawRate * n
-        double updateRate = 10.0; // Hz
-        double timeToTravel = distance / speed;
-        double numUpdates = timeToTravel * updateRate;
-        double headingChange = _yawRate * numUpdates;
+        // How much the heading changes over the look-ahead distance: the rate by the time it takes
+        double headingChange = _yawRate * distance / speed;
 
         // For small heading changes, project along the average heading
         // This is a good approximation for typical lookahead distances
         if (Math.Abs(headingChange) < 0.5) // Less than ~30 degrees
         {
-            double avgHeading = heading + headingChange * 0.5;
-            return new Vec2(
-                point.Easting + Math.Sin(avgHeading) * distance,
-                point.Northing + Math.Cos(avgHeading) * distance
-            );
+            return (ProjectForward(point, heading + headingChange * 0.5, distance), heading + headingChange);
         }
 
         // For larger turns, use proper arc math
-        // Turn radius: R = speed / (yawRate * updateRate) = speed / angular_velocity
-        double angularVelocity = _yawRate * updateRate; // rad/s
-        double turnRadius = speed / Math.Abs(angularVelocity);
+        // Turn radius: R = speed / angular velocity
+        double turnRadius = speed / Math.Abs(_yawRate);
 
         // Arc endpoint calculation
         // The center of the turn circle is perpendicular to heading at distance R
@@ -930,10 +924,10 @@ public class SectionControlService : ISectionControlService
 
         // Position on arc at final heading (opposite side from center)
         double finalCenterHeading = finalHeading + turnSign * Math.PI / 2.0;
-        return new Vec2(
+        return (new Vec2(
             centerEasting - Math.Sin(finalCenterHeading) * turnRadius,
             centerNorthing - Math.Cos(finalCenterHeading) * turnRadius
-        );
+        ), finalHeading);
     }
 
     /// <summary>
@@ -969,9 +963,15 @@ public class SectionControlService : ISectionControlService
     {
         const double Step = 0.5;
         for (double d = Step; d < distance; d += Step)
-            if (!SectionIsIn(ProjectForwardCurved(center, heading, d, speed), heading, halfWidth))
+            if (!SectionIsIn(d))
                 return false;
-        return SectionIsIn(ProjectForwardCurved(center, heading, distance, speed), heading, halfWidth);
+        return SectionIsIn(distance);
+
+        bool SectionIsIn(double ahead)
+        {
+            var (at, facing) = ProjectForwardCurved(center, heading, ahead, speed);
+            return this.SectionIsIn(at, facing, halfWidth);
+        }
     }
 
     /// <summary>How far a section's end may be over the boundary, or into an obstacle, before
@@ -1197,6 +1197,7 @@ public class SectionControlService : ISectionControlService
             _sectionStates[i].PositionRight = 0;
             if (_sectionStates[i].IsOn || _sectionStates[i].IsMappingOn)
                 UpdateSectionOff(i);
+            CloseStrip(i); // no update comes for it any more: left open, it went on from its old place when the section came back
         }
     }
 
@@ -1227,7 +1228,8 @@ public class SectionControlService : ISectionControlService
     /// at 0 the off wait is the turn-off delay, a plain overrun the valve follows too (#707).
     /// </summary>
     private static bool IsCommandedOn(SectionControlState s, bool earlyOff)
-        => s.IsOn ? !(earlyOff && s.SectionOffRequest) : s.SectionOnRequest;
+        => s.ButtonState != SectionButtonState.Off // switched off while the tick worked it out: its request came after
+            && (s.IsOn ? !(earlyOff && s.SectionOffRequest) : s.SectionOnRequest);
 
     /// <summary>
     /// Section on/off as a 64-bit mask (sections 1–64 in bits 0–63). The low

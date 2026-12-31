@@ -106,8 +106,7 @@ public class ToolTipSpeedPgnTests
         double heading = 0;
         estimator.GetLatestSnapshot().Returns(new PoseSnapshot(new Vec2(0, radius), Math.PI / 2, Kmh8, 0, 0, 0));
         estimator.GetPose(Arg.Any<long>()).Returns(_ => new InterpolatedPose(middle, heading, Kmh8, 0));
-        tool.ToolPosition.Returns(_ => new Vec3(middle.Easting, middle.Northing, heading));
-        tool.ToolHeading.Returns(_ => heading);
+        tool.Pose.Returns(_ => new ToolPose(new Vec3(middle.Easting, middle.Northing, heading), heading, true));
 
         for (int i = 0; i <= 300; i++)
         {
@@ -137,7 +136,7 @@ public class ToolTipSpeedPgnTests
         Vec2 middle = default;
         estimator.GetLatestSnapshot().Returns(new PoseSnapshot(new Vec2(0, 0), 0, Kmh8, 0, 0, 0));
         estimator.GetPose(Arg.Any<long>()).Returns(_ => new InterpolatedPose(middle, 0, Kmh8, 0));
-        tool.ToolPosition.Returns(_ => new Vec3(middle.Easting, middle.Northing, 0));
+        tool.Pose.Returns(_ => new ToolPose(new Vec3(middle.Easting, middle.Northing, 0), 0, true));
         var states = new List<SectionControlState> { new() { PositionLeft = -3, PositionRight = 3 } };
         sections.SectionStates.Returns(states);
         sections.NumSections.Returns(1);
@@ -169,7 +168,7 @@ public class ToolTipSpeedPgnTests
         Vec2 middle = default;
         estimator.GetLatestSnapshot().Returns(new PoseSnapshot(new Vec2(0, 0), 0, Kmh8, 0, 0, 0));
         estimator.GetPose(Arg.Any<long>()).Returns(_ => new InterpolatedPose(middle, 0, Kmh8, 0));
-        tool.ToolPosition.Returns(_ => new Vec3(middle.Easting, middle.Northing, 0));
+        tool.Pose.Returns(_ => new ToolPose(new Vec3(middle.Easting, middle.Northing, 0), 0, true));
         sections.SectionStates.Returns(new List<SectionControlState> { new() { PositionLeft = -3, PositionRight = 3 } });
         sections.NumSections.Returns(1);
         var tick = new ControlTick(tool, sections, autoSteer, estimator);

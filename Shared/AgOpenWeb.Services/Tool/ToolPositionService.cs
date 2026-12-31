@@ -471,13 +471,11 @@ public class ToolPositionService : IToolPositionService
 
             _hitchPosition = RigGeometry.AlongTractor(vehiclePivot, vehicleHeading, RigGeometry.AttachX(vehicle, tool));
 
-            if (RigGeometry.Mount(tool) == ToolMount.TBT)
+            switch (RigGeometry.Mount(tool))
             {
-                SnapTBTBehindVehicle(vehicleHeading, tool);
-            }
-            else
-            {
-                SnapToolBehindVehicle(vehicleHeading, tool);
+                case ToolMount.TBT: SnapTBTBehindVehicle(vehicleHeading, tool); break;
+                case ToolMount.Trailing: SnapToolBehindVehicle(vehicleHeading, tool); break;
+                default: CalculateFixedToolPosition(vehiclePivot, vehicleHeading, tool); break; // (a drawbar behind it, until the next update)
             }
 
             PublishSnapshot(RigStamp(rigBefore, vehicle, tool));

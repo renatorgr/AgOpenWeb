@@ -250,11 +250,14 @@ public class SafetyReadingTests
         steer.Received(20).SetSectionsHeldOff(true);
         Assert.That(told, Is.EqualTo(1));
 
+        // Worked out again: the bits of that tick go, as the service takes them (none while held off)
+        bool held = true;
+        ulong sent = 0;
+        steer.When(s => s.SetSectionsHeldOff(Arg.Any<bool>())).Do(c => held = c.Arg<bool>());
+        steer.When(s => s.SetSectionBits(Arg.Any<ulong>())).Do(c => sent = held ? 0 : c.Arg<ulong>());
         fail = false;
-        steer.ClearReceivedCalls();
         tick.Run(100);
-        steer.Received(1).SetSectionBits(5);
-        steer.Received(1).SetSectionsHeldOff(false);
+        Assert.That((held, sent), Is.EqualTo((false, 5ul)));
     }
 
     private sealed class CoverageMapServiceProbe

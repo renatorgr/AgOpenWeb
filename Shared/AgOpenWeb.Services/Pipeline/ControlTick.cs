@@ -176,8 +176,9 @@ public sealed class ControlTick
             _toolPositionService.Update(
                 new Vec3(p.Position.Easting, p.Position.Northing, p.Heading),
                 p.Heading);
-            var toolPosition = _toolPositionService.ToolPosition;
-            double toolHeading = _toolPositionService.ToolHeading;
+            var pose = _toolPositionService.Pose; // one read: a heading reset between two paired the old place with the new heading
+            var toolPosition = pose.Position;
+            double toolHeading = pose.Heading;
             // A trailed implement's sections and painted area where its own GPS puts it, turned about the pin from the
             // model's (fork only, off by default; ImplementSectionHeading): the tool's position itself stays the
             // model's, for the guidance, the guards and the implement GPS's own measure against it. The map draws the
@@ -200,7 +201,9 @@ public sealed class ControlTick
         // Hand this tick's section bits to the sender (#311). The GPS cycle writes them
         // too, but only once per fix; an edge decided here, or a section button tapped
         // between fixes, must not wait for the next one.
-        _autoSteerService.SetSectionBits(_sectionControlService.GetSectionBits64());
+        ulong bits = _sectionControlService.GetSectionBits64();
+        if (_failedTicks > 0) _autoSteerService.SetSectionsHeldOff(false); // worked out again: this tick's go
+        _autoSteerService.SetSectionBits(bits);
         _autoSteerService.SetToolTipSpeeds(_tipSpeeds.LeftMps, _tipSpeeds.RightMps);
     }
 

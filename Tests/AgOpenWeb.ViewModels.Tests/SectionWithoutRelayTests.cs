@@ -3,7 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Generic;
+using System.Linq;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Services.Interfaces;
+using NSubstitute;
 using NUnit.Framework;
 
 namespace AgOpenWeb.ViewModels.Tests;
@@ -19,6 +22,7 @@ namespace AgOpenWeb.ViewModels.Tests;
 public class SectionWithoutRelayTests
 {
     private MainViewModel _vm = null!;
+    private MainViewModelBuilder _builder = null!;
     private readonly List<string> _said = new();
 
     private void Build(int sections, bool moduleHeard)
@@ -27,7 +31,8 @@ public class SectionWithoutRelayTests
         var store = ConfigurationStore.Instance;
         store.NumSections = sections;
         for (int i = 0; i < sections; i++) store.Tool.SetSectionWidth(i, 100);
-        _vm = new MainViewModelBuilder().Build();
+        _builder = new MainViewModelBuilder();
+        _vm = _builder.Build();
         _vm.IsFieldOpen = true; // the section buttons need a field (fork: SectionButtonsNeedAFieldTests)
         _said.Clear();
         _vm.FailureReported += m => _said.Add(m);
@@ -45,6 +50,28 @@ public class SectionWithoutRelayTests
         _vm.ToggleSectionMasterCommand!.Execute(null);   // off
         _vm.ToggleSectionMasterCommand!.Execute(null);   // on again: said already
         Assert.That(_said, Has.Count.EqualTo(1));
+    }
+
+    // Switched on from a rate controller or a switch box (PGN 234), the same sections opened no valve and nothing said so.
+    [Test]
+    public void Switched_on_by_a_remote_switch_they_are_told_too()
+    {
+        Build(8, moduleHeard: true);
+        var states = Enumerable.Range(0, 8).Select(_ => new SectionControlState()).ToList();
+        _builder.SectionControlService.SectionStates.Returns(states);
+        void Remote(SectionButtonState to)
+        {
+            _builder.ModuleCommunicationService.CheckRemoteSwitches(Arg.Any<byte[]>(), Arg.Any<bool>(), Arg.Any<IReadOnlyList<SectionControlState>>())
+                .Returns(new RemoteSwitchDecision(RemoteMasterCommand.None, Enumerable.Repeat(to, 8).ToArray()));
+            _vm.ApplyRemoteSwitches(new byte[9]);
+        }
+
+        Remote(SectionButtonState.Off);
+        Assert.That(_said, Is.Empty);
+        Remote(SectionButtonState.Auto);
+        Remote(SectionButtonState.Auto);
+        Assert.That(_said, Has.Count.EqualTo(1));
+        Assert.That(_said[0], Does.Contain("section(s) 7, 8"));
     }
 
     [Test]
