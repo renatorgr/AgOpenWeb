@@ -225,6 +225,16 @@ public class LinePreviewServiceTests
     }
 
     [Test]
+    public void A_curve_through_all_the_corners_has_no_more_passes_than_are_worked_out()
+    {
+        var square = new List<Vec2> { new(-1000, -1000), new(1000, -1000), new(1000, 1000), new(-1000, 1000) };
+        var line = TrackModel.FromCurve("", square.Select(p => new Vec3(p.Easting, p.Northing, 0)).ToList(), isClosed: false);
+        var found = LinePasses.Of(line, 2, square, CancellationToken.None);
+        Assert.That(found.Pieces.Select(p => p.Pass).Distinct().Count(), Is.LessThanOrEqualTo(LinePasses.Most + 2), "twice as many fit in the field");
+        Assert.That(found.Whole, Is.False);
+    }
+
+    [Test]
     public void Out_of_time_the_passes_nearest_the_line_are_kept()
     {
         var line = TrackModel.FromCurve("", new List<Vec3> { new(-50, -40, 0), new(10, 15, 0), new(60, 5, 0) }, isClosed: false);

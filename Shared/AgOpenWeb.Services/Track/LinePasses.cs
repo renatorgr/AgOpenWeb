@@ -66,8 +66,11 @@ public static class LinePasses
         int every = Math.Max(1, (int)Math.Ceiling((furthestLeft + furthestRight) / passWidth / Most));
 
         bool right = true, left = true;
+        int made = 0; // passes with ground in the field
         for (int n = 0; right || left; n += every)
         {
+            // A curve through all the field's corners has none further out to count its passes by.
+            if (made > Most) return new Result(pieces, every, false);
             // 0 is the first pass on the right of the line, -1 the first on its left.
             if (right) right = Add(n, furthestRight);
             if (left && n > 0) left = Add(-n, furthestLeft);
@@ -106,6 +109,7 @@ public static class LinePasses
                     }
                 }
             }
+            if (found) made++;
             return Math.Abs(at) <= furthest || (found && ring != null);
         }
     }

@@ -67,6 +67,23 @@ public class LinePreviewPageTests
     }
 
     [Test]
+    public void A_line_being_made_ends_on_the_screen_with_its_field()
+    {
+        string own = Body(Js("tracks.js"), "function endDrawingOfAnotherField(was, now)") + "\n}";
+        Assert.That(Page(own + """
+
+            let ended = 0; const endAbFlow = () => { ended++; abFlow = null; };
+            const go = (was, now, flow) => { abFlow = flow; ended = 0; endDrawingOfAnotherField(was, now); out(ended); };
+            go({ fieldName: 'North' }, { fieldName: 'North' }, 'curve');   // the same field's next scene
+            go({ fieldName: 'North' }, { fieldName: '' }, 'curve');        // closed
+            go({ fieldName: 'North' }, { fieldName: 'South' }, 'driveAB'); // another
+            go({ fieldName: 'North' }, { fieldName: 'South' }, null);      // nothing being made
+            go(null, { fieldName: 'North' }, 'curve');                     // the page's first scene
+            """), Is.EqualTo("01100"));
+        Assert.That(Js("core.js"), Does.Match(@"endDrawingOfAnotherField\(scene, s\);\s+scene = s;"));
+    }
+
+    [Test]
     public void Two_screens_ask_with_numbers_of_their_own()
     {
         const string ask = "LinePreview.points([{ e: 0, n: 0 }, { e: 1, n: 1 }]); out(sent[0].split('|')[1]);";
