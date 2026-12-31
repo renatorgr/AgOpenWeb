@@ -33,6 +33,12 @@ public interface IVehicleProfileService
     bool Load(string profileName, ConfigurationStore store);
 
     /// <summary>
+    /// Whether another program held the file as the last <see cref="Load"/> read it: the file is whole and newer than
+    /// the copy that was read in its place, or than nothing.
+    /// </summary>
+    bool LastLoadHeld { get; }
+
+    /// <summary>
     /// Whether the last <see cref="Load"/> read a combined file (a v1 profile or AgOpenGPS XML), which sets the tool
     /// and its sections too, not only the vehicle (fork only: the picker says where the tool settings in use are from
     /// when the tool profile does not read, Sourcery on fork #618).

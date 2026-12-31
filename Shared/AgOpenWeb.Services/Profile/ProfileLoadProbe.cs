@@ -14,6 +14,8 @@ public enum ProfileKind
 {
     Vehicle,
     Tool,
+    /// <summary>The vehicle's AutoSteer settings, in a file of their own beside its profile.</summary>
+    AutoSteer,
 }
 
 /// <summary>
@@ -21,7 +23,7 @@ public enum ProfileKind
 /// probe (no store mutation, no quarantine) so the UI can decide whether to
 /// prompt before loading.
 /// </summary>
-public sealed class ProfileFileProbe
+public sealed record ProfileFileProbe
 {
     public required ProfileKind Kind { get; init; }
 
@@ -32,6 +34,9 @@ public sealed class ProfileFileProbe
 
     /// <summary>Last-write time of the recoverable backup, when <see cref="Outcome"/> is <see cref="LoadOutcome.RecoveredFromBackup"/>.</summary>
     public DateTime? BackupTimestamp { get; init; }
+
+    /// <summary>The file is whole but another program held it: nothing is written over it (<see cref="LoadResult{T}.Held"/>).</summary>
+    public bool Held { get; init; }
 }
 
 /// <summary>
@@ -48,10 +53,30 @@ public sealed class ProfileLoadProbe
     /// <summary>At least one file was damaged with no usable backup.</summary>
     public bool AnyUnrecoverable => Files.Any(f => f.Outcome == LoadOutcome.CorruptNoBackup);
 
+    /// <summary>At least one file is whole but another program holds it.</summary>
+    public bool AnyHeld => Files.Any(f => f.Held);
+
+    /// <summary>What to tell the operator of the files another program held, or null: they are not damaged.</summary>
+    public string? HeldText => !AnyHeld ? null
+        : "Another program had these files open, so they were not read. They are whole. Before you steer, load the "
+          + "profile again in Vehicle & Tool:\n\n" + string.Join("\n", Files.Where(f => f.Held).Select(f => $"• The {f.Label} (in use: "
+          + (f.Outcome != LoadOutcome.RecoveredFromBackup ? "the factory defaults)"
+              : f.BackupTimestamp is { } when ? $"an older copy, saved {when:g})" : "an older copy)")));
+
     /// <summary>Whether the caller should surface a recovery prompt before/after loading.</summary>
     public bool NeedsPrompt => AnyRecovered || AnyUnrecoverable;
 
     /// <summary>Only the damaged files (the ones worth mentioning in a prompt).</summary>
     public IEnumerable<ProfileFileProbe> Damaged =>
         Files.Where(f => f.Outcome is LoadOutcome.RecoveredFromBackup or LoadOutcome.CorruptNoBackup);
+}
+
+/// <summary>
+/// A save that left a profile's file as it is, with something changed in the settings used in its place: another
+/// program held the file as the profile was loaded, so it is whole and newer than they are. Loading it again reads it.
+/// </summary>
+public sealed class ProfileNotReadException(IReadOnlyList<ProfileKind> files) : System.IO.IOException(
+    $"another program had the file open as it was loaded ({string.Join(", ", files)}): load the profile again")
+{
+    public IReadOnlyList<ProfileKind> Files { get; } = files;
 }
