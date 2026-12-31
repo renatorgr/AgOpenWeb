@@ -1,0 +1,36 @@
+# Temporary (Claude, 31 Dec 2026): starts the fork's Android app in an emulator with a CAN adapter chosen for the VT card,
+# to see why the app closes at every start. Never merged; the branch goes when it is done.
+name: Android VT start (temporary)
+on:
+  push:
+    branches: [debug/android-vt-start]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Let the emulator use the processor's virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Get the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash get-app.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disable-animations: true
+          script: bash try.sh
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: vt-start
+          path: out
