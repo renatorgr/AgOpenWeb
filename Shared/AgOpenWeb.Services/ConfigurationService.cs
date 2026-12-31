@@ -218,8 +218,12 @@ public class ConfigurationService(
         Store.HasUnsavedChanges = false;
 
         LastRecovery = probe.NeedsPrompt ? probe : null;
+        // The tool asked for did not load, so the one before it is still in use: not read before, it is not read now.
+        var toolNotRead = LastToolProfileNotRead && toolName != Store.ActiveToolProfileName
+            && NotRead(ProfileKind.Tool, Store.ActiveToolProfileName) ? _notRead[ProfileKind.Tool] : default;
         _notRead = probe.Files.Where(f => f.Held).ToDictionary(f => f.Kind,
             f => (f.Kind == ProfileKind.Tool ? toolName : vehicleName, AsSaved(f.Kind)));
+        if (toolNotRead.Name != null) _notRead[ProfileKind.Tool] = toolNotRead;
 
         // Heal forward: if a primary file was damaged but recovered from its
         // backup, rewrite a fresh, healthy primary from the now-correct store
@@ -304,7 +308,11 @@ public class ConfigurationService(
 
     public void CreateProfile(string name, bool vehicle, bool tool)
     {
+        // The vehicle's defaults set the tool too (a combined profile's): the tool in use stays as it is, or the next save
+        // wrote those defaults over its profile.
+        var keptTool = vehicle && !tool ? ToolProfileJsonService.ToDto(Store) : null;
         if (vehicle) profileService.CreateDefaultProfile(name, Store);
+        if (keptTool != null) ToolProfileJsonService.ApplyDtoToStore(keptTool, Store.ActiveToolProfileName, Store.ActiveToolProfilePath, Store);
         if (tool) toolProfileService.CreateDefaultProfile(name, Store);
         if (vehicle && NotRead(ProfileKind.Vehicle, name)) _notRead.Remove(ProfileKind.Vehicle);
         if (tool && NotRead(ProfileKind.Tool, name)) _notRead.Remove(ProfileKind.Tool);
@@ -950,6 +958,9 @@ public class ConfigurationService(
             var a = Store.AutoSteer;
             var read = AtomicJsonFile.Read<AutoSteerConfigDto>(path, JsonOptions, quarantineOnFailure: false);
             if (read.Held) return; // the file is whole: not written over with its older copy; saved with the profile
+            if (read.Outcome == LoadOutcome.CorruptNoBackup) return; // steering not sent yet would be saved with them
+            if (read.Recovered) // damaged since it was loaded: set aside, or it took the place of its last good copy
+                AtomicJsonFile.Read<AutoSteerConfigDto>(path, JsonOptions);
             var saved = read.Value;
             // No file yet: everything as it is now, as a profile save would write it.
             var dto = (saved ?? a.ToDto()) with
