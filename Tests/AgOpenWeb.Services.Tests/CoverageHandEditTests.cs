@@ -282,6 +282,29 @@ public class CoverageHandEditTests
         });
     }
 
+    // On a large field a map cell is 25 cells of 0.1 m and turns darker once half of them are painted twice (#1306).
+    [Test]
+    public void Ground_painted_twice_is_counted_from_nothing_again_after_an_erase()
+    {
+        var svc = new CoverageMapService(_store);
+        svc.SetFieldBounds(-1673, 1673, -607, 607);
+        Assert.That(svc.DisplayDimensions!.Value.CellSize, Is.EqualTo(0.5).Within(1e-9), "the case needs coarse cells");
+        void TwoPassesALittleOver()
+        {
+            PaintStrip(svc, 0, 4, 0, 20);
+            PaintStrip(svc, 3.8, 8, 0, 20); // 0.2 m over: 10 cells of the 25 in the map cell at 3.5 to 4.0
+        }
+
+        TwoPassesALittleOver();
+        ushort light = PixelAt(svc, 1.2, 10.2);
+        Assert.That(PixelAt(svc, 3.7, 10.2), Is.EqualTo(light), "less than half painted twice");
+
+        svc.EditByHand(Box(-1, -1, 9, 21), clip: null, paint: false);
+        Assert.That(PixelAt(svc, 3.7, 10.2), Is.Zero, "erased");
+        TwoPassesALittleOver();
+        Assert.That(PixelAt(svc, 3.7, 10.2), Is.EqualTo(light), "the cells painted twice before the erase don't count");
+    }
+
     [Test]
     public void The_crisp_edge_lines_in_an_area_erased_go_and_the_rest_stay()
     {
