@@ -83,6 +83,42 @@ public class CopyOpenFieldTests
         Assert.That(File.Exists(tile));
     }
 
+    [Test]
+    public async Task While_the_painted_ground_is_saved_for_the_copy_a_second_press_is_refused_and_changes_nothing()
+    {
+        var (vm, b) = await OpenField();
+        using var disk = new ManualResetEventSlim();
+        b.CoverageMapService.PatchCount.Returns(3);
+        b.CoverageMapService.When(c => c.SaveToFile(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>())).Do(_ => disk.Wait(5000));
+
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: true);
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: false);
+        Assert.That(vm.StatusMessage, Does.Contain("Wait until the field is saved"));
+
+        disk.Set();
+        string copy = Path.Combine(_root, "Copy");
+        for (int i = 0; i < 200 && !File.Exists(Path.Combine(copy, "field.geojson")); i++) await Task.Delay(20);
+        await Task.Delay(100);
+        Assert.That(GeoJsonFieldService.LoadTracks(copy).Select(t => t.Name), Is.EqualTo(new[] { "AB" }), "made as first asked, with its lines");
+    }
+
+    [Test]
+    public async Task The_field_closed_while_its_painted_ground_is_saved_is_not_copied()
+    {
+        var (vm, b) = await OpenField();
+        using var disk = new ManualResetEventSlim();
+        b.CoverageMapService.PatchCount.Returns(3);
+        b.CoverageMapService.When(c => c.SaveToFile(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>())).Do(_ => disk.Wait(5000));
+
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: true);
+        vm.State.Field.ActiveField = null;
+        disk.Set();
+        for (int i = 0; i < 200 && !vm.StatusMessage.Contains("not copied"); i++) await Task.Delay(20);
+
+        Assert.That(vm.StatusMessage, Does.Contain("not copied"));
+        Assert.That(Directory.Exists(Path.Combine(_root, "Copy")), Is.False);
+    }
+
     private async Task<(MainViewModel Vm, MainViewModelBuilder Builder)> OpenField()
     {
         string dir = Path.Combine(_root, "F");

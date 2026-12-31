@@ -45,12 +45,7 @@ public partial class MainViewModel
         // Field Selection Dialog
         ShowFieldSelectionDialogCommand = new RelayCommand(() =>
         {
-            var fieldsDir = _settingsService.Settings.FieldsDirectory;
-            if (string.IsNullOrWhiteSpace(fieldsDir))
-            {
-                fieldsDir = Path.Combine(
-                    AppDataRoot.Documents, "Fields");
-            }
+            var fieldsDir = RemoteFieldsDir();
             PopulateAvailableFields(fieldsDir);
             State.UI.ShowDialog(DialogType.FieldSelection);
         });
@@ -64,12 +59,7 @@ public partial class MainViewModel
             }
             NewFieldName = checkedName;
 
-            var fieldsDir = _settingsService.Settings.FieldsDirectory;
-            if (string.IsNullOrWhiteSpace(fieldsDir))
-            {
-                fieldsDir = Path.Combine(
-                    AppDataRoot.Documents, "Fields");
-            }
+            var fieldsDir = RemoteFieldsDir();
 
             var fieldPath = Path.Combine(fieldsDir, NewFieldName);
             if (FieldNames.ExistingTwin(fieldsDir, NewFieldName) is { } twin)
@@ -111,11 +101,14 @@ public partial class MainViewModel
             var sourcePath = Path.Combine(fieldsDir, FromExistingSelectedField.Name);
             var newFieldPath = Path.Combine(fieldsDir, newFieldName);
 
-            if (Directory.Exists(newFieldPath))
+            // One at a time (a second tap): the wait below lets another command in
+            if ((Directory.Exists(newFieldPath) ? $"Field '{newFieldName}' already exists"
+                : State.UI.IsBusy ? "Wait until the field is saved or opened before copying it" : null) is { } refused)
             {
-                ReportFailure($"Field '{newFieldName}' already exists");
+                ReportFailure(refused);
                 return;
             }
+            var (flags, mapping, headland, lines) = (CopyFlags, CopyMapping, CopyHeadland, CopyLines); // as asked now
 
             try
             {
@@ -125,10 +118,16 @@ public partial class MainViewModel
                 {
                     SaveFieldFiles(open);
                     int worked = _coverageMapService.WorkedGeneration;
-                    if (CopyMapping && CoverageTask is { } task) await Task.Run(() => _coverageMapService.SaveToFile(open.DirectoryPath, task, worked));
+                    if (mapping && CoverageTask is { } task)
+                    {
+                        StopCoverageAutosave(); // one starting meanwhile wrote the job's files while they were copied
+                        State.UI.IsBusy = true;
+                        try { await Task.Run(() => _coverageMapService.SaveToFile(open.DirectoryPath, task, worked)); }
+                        finally { State.UI.IsBusy = false; }
+                        if (ActiveField?.DirectoryPath != open.DirectoryPath) { ReportFailure("The field was not copied: another was opened or this one closed meanwhile"); return; }
+                    }
                 }
-                FieldCopyService.CreateFromExisting(_fieldService, sourcePath, newFieldPath, newFieldName,
-                    CopyFlags, CopyMapping, CopyHeadland, CopyLines);
+                FieldCopyService.CreateFromExisting(_fieldService, sourcePath, newFieldPath, newFieldName, flags, mapping, headland, lines);
                 await OpenCreatedFieldAsync(newFieldPath, newFieldName);
                 StatusMessage = $"Created field from existing: {newFieldName}";
             }
@@ -136,6 +135,7 @@ public partial class MainViewModel
             {
                 ReportFailure($"Error creating field: {ex.Message}");
             }
+            finally { if (IsFieldOpen) StartCoverageAutosave(); } // (not copied: the open field's goes on)
         });
 
         ConfirmKmlImportDialogCommand = new AsyncRelayCommand(async () =>
@@ -166,12 +166,7 @@ public partial class MainViewModel
                 return;
             }
 
-            var fieldsDir = _settingsService.Settings.FieldsDirectory;
-            if (string.IsNullOrWhiteSpace(fieldsDir))
-            {
-                fieldsDir = Path.Combine(
-                    AppDataRoot.Documents, "Fields");
-            }
+            var fieldsDir = RemoteFieldsDir();
 
             var newFieldPath = Path.Combine(fieldsDir, newFieldName);
             if (FieldNames.ExistingTwin(fieldsDir, newFieldName) is { } twin)
@@ -238,12 +233,7 @@ public partial class MainViewModel
                 return;
             }
 
-            var fieldsDir = _settingsService.Settings.FieldsDirectory;
-            if (string.IsNullOrWhiteSpace(fieldsDir))
-            {
-                fieldsDir = Path.Combine(
-                    AppDataRoot.Documents, "Fields");
-            }
+            var fieldsDir = RemoteFieldsDir();
 
             var newFieldPath = Path.Combine(fieldsDir, newFieldName);
             if (FieldNames.ExistingTwin(fieldsDir, newFieldName) is { } twin)

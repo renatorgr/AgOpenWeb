@@ -41,7 +41,8 @@ public static class HardFenceGuard
     /// <summary>Seconds of travel looked ahead.</summary>
     public const double LookAheadSeconds = 2.0;
 
-    /// <summary>Shorter than this (slower than walking pace) nothing is looked at.</summary>
+    /// <summary>Shorter than this nothing is looked at: the pipeline looks this far at least while the tractor moves
+    /// (<see cref="MovingSpeed"/>).</summary>
     public const double MinLookAhead = 1.0;
 
     /// <summary>Faster than this (m/s) the tractor is moving: off the line, beside a hard obstacle,

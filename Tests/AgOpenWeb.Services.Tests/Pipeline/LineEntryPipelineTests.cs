@@ -509,6 +509,29 @@ public class LineEntryPipelineTests
         Assert.That(Cycle(0.2, 0, Math.PI / 2).LineEntryPath, Is.SameAs(way));
     }
 
+    [Test]
+    public void An_obstacle_marked_elsewhere_leaves_the_way_alone()
+    {
+        OpenField(LineEntryMode.PassStart);
+        var way = Cycle(0, 0, Math.PI / 2).LineEntryPath!;
+        SetObstacle(-60, 200, 3, ObstacleAction.Turn);
+        Assert.That(Cycle(0.2, 0, Math.PI / 2).LineEntryPath, Is.SameAs(way));
+        SetObstacle(-60, 210, 3, ObstacleAction.Turn);
+        Assert.That(Cycle(0.4, 0, Math.PI / 2).LineEntryPath, Is.SameAs(way));
+    }
+
+    [Test]
+    public void No_way_left_after_an_obstacle_is_marked_is_told()
+    {
+        OpenField(LineEntryMode.PassStart);
+        Assert.That(Cycle(0, 0, Math.PI / 2).LineEntryPath, Is.Not.Null);
+        var way = _results[^1].LineEntryPath!;
+        SetObstacle(way[^1].Easting, way[^1].Northing, 14, ObstacleAction.Turn);
+        var after = Cycle(0.2, 0, Math.PI / 2);
+        Assert.That(after.LineEntryPath, Is.Null);
+        Assert.That(after.LineEntryNotice, Does.Contain("from here any more"));
+    }
+
     // The fence of OpenField handed over again, with a square obstacle in it (none with no action).
     private void SetObstacle(double e, double n, double radius, ObstacleAction? action)
     {

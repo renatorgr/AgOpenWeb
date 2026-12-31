@@ -92,6 +92,21 @@ public class YouTurnDirectionToggleTests
     }
 
     [Test]
+    public void ToggleUTurnDirection_PressedAgainBeforeATurnTookIt_GoesBackToTheOtherSide()
+    {
+        // The first press came while a cycle ran, whose result cleared this copy; the cycle after it has the side, no turn has
+        // used it yet and the arrow shows it. The next press starts from what the arrow shows, not from the planned turn's side.
+        var builder = new MainViewModelBuilder();
+        var vm = builder.Build();
+        vm.State.YouTurn.IsTurnLeft = true;
+        vm.State.YouTurn.NextUTurnDirectionLeftOverride = false; // asked: right
+
+        vm.ToggleUTurnDirection();
+
+        builder.GpsPipelineService.Received(1).SetNextUTurnDirectionLeftOverride(Arg.Is<bool?>(v => v == true));
+    }
+
+    [Test]
     public void ToggleUTurnDirection_WhileExecuting_IsNoOp()
     {
         // Mid-arc flips are unsafe — the controller is actively chasing

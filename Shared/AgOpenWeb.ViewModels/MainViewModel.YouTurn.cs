@@ -333,11 +333,11 @@ public partial class MainViewModel
         // Flip what the arrow shows. The web's U-turn arrow draws
         // State.YouTurn.IsTurnLeft, the planned turn's side (SceneProjector),
         // so a tap must start from that, or from a swap the cycle hasn't
-        // taken yet. Reading the override alone (null = right) made every
+        // taken yet, or has and not used (its own mirror). Reading the override alone (null = right) made every
         // tap ask for a left turn: the cycle takes the override in the same
         // tick, the cache drops back to null, and a left turn never changed
         // (#411).
-        bool currentDisplayLeft = NextUTurnDirectionLeftOverride ?? State.YouTurn.IsTurnLeft;
+        bool currentDisplayLeft = NextUTurnDirectionLeftOverride ?? State.YouTurn.NextUTurnDirectionLeftOverride ?? State.YouTurn.IsTurnLeft;
 
         NextUTurnDirectionLeftOverride = !currentDisplayLeft;
         StatusMessage = NextUTurnDirectionLeftOverride == true

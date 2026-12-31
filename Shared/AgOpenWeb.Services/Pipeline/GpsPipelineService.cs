@@ -3487,18 +3487,21 @@ public sealed class GpsPipelineService : IGpsPipelineService
                 || Math.Abs(nudgeOffset - _lineEntryNudge) > 1e-6 || intents.ManualYouTurn.HasValue))
             _lineEntryPath = null;
 
-        // The fence, an obstacle or the headland changed under it: planned again from here for the field as it is now, or
-        // the way led through an obstacle marked since. The dead end's way is its own step's (HeadlandWayStep).
-        if (_lineEntryPath != null && _lineEntryField is { } field && field != HeadlandWayStep.FieldStamp(boundary!, headlandLine!))
+        // The fence, an obstacle or the headland changed under it: driven on where what is left of it still fits, else planned
+        // again from here, or the way led through an obstacle marked since. The dead end's way is its own step's (HeadlandWayStep).
+        if (_lineEntryPath is { } way && _lineEntryField is { } planned && HeadlandWayStep.FieldStamp(boundary!, headlandLine!) is var field && planned != field)
         {
-            bool chosen = _lineEntryChosen;
-            _lineEntryPath = null;
-            var again = PlanLineEntry(config, track!, passNumber, nudgeOffset, headlandLine!, boundary!, e, n, headingRad);
-            _logger.LogInformation("[LineEntry] The field changed under the way to pass {Pass}: {Outcome}", PassName(passNumber), again.Outcome);
-            if (again.Outcome == LineEntryOutcome.Planned)
-                StartLineEntry(again, passNumber, nudgeOffset, HeadlandWayStep.FieldStamp(boundary!, headlandLine!), chosen);
-            else if (again.Outcome == LineEntryOutcome.NoRoom)
-                _lineEntryNotice = $"No way through the headland to the start of pass {PassName(passNumber)} from here any more - joining it at the nearest point";
+            if (_youTurnStateMachine.EntryWayStillFits(way, new Vec3(e, n, headingRad), headlandLine!, boundary!)) _lineEntryField = field;
+            else
+            {
+                bool chosen = _lineEntryChosen;
+                _lineEntryPath = null;
+                var again = PlanLineEntry(config, track!, passNumber, nudgeOffset, headlandLine!, boundary!, e, n, headingRad);
+                _logger.LogInformation("[LineEntry] The field changed under the way to pass {Pass}: {Outcome}", PassName(passNumber), again.Outcome);
+                if (again.Outcome == LineEntryOutcome.Planned) StartLineEntry(again, passNumber, nudgeOffset, field, chosen);
+                else if (again.Outcome != LineEntryOutcome.NotNeeded) // (on the pass already)
+                    _lineEntryNotice = $"No way through the headland to the start of pass {PassName(passNumber)} from here any more - joining it at the nearest point";
+            }
         }
 
         // An offer runs out with its time, when the line or the mode changes, when a manual U-turn
