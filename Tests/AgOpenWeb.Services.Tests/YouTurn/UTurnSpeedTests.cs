@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using AgOpenWeb.Models;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.YouTurn;
@@ -325,5 +326,122 @@ public class UTurnSpeedTests
         var told = w.Check(new object(), 0, true, Turn(), 0, -20, 0, 14, Tractor(0), 0.3); // 15°/s goes 0.25 m past it
         Assert.That(told, Is.Not.Null);
         Assert.That(told!.Value.LogLine, Does.Contain("wheels 15°/s (not measured"));
+    }
+
+    // ── One message for a U-turn: the official turn-speed notice beside this warning (hand test 79) ──
+
+    [Test]
+    public void The_official_speed_worked_out_in_the_cycle_is_the_one_its_notice_tells()
+    {
+        // Worked out with nothing made (the GPS cycle asks it), it must be what the notice itself says, to the km/h.
+        for (double radius = 1; radius <= 40; radius += 0.05)
+            foreach (double kmh in new[] { 3.0, 8, 10.5, 11.8, 12, 14, 16.3, 20, 25 })
+            {
+                var notice = TurnSpeed.Notice(kmh / 3.6, radius);
+                Assert.That(UTurnSpeedWarning.PlannerKmhAt(kmh, radius), Is.EqualTo(UTurnSpeedWarning.PlannerKmhOf(notice?.Wire)),
+                    $"radius {radius:F2} m at {kmh} km/h");
+            }
+        Assert.That(UTurnSpeedWarning.PlannerKmhAt(14, double.NaN), Is.Null, "no radius: the warning alone");
+        Assert.That(UTurnSpeedWarning.PlannerKmhAt(double.NaN, 6), Is.Null);
+        Assert.That(UTurnSpeedWarning.PlannerKmhOf(TurnSpeed.Notice(14 / 3.6, 6)!.Wire), Is.EqualTo(11));
+    }
+
+    [Test]
+    public void Only_the_official_turn_speed_notice_is_read_for_its_speed()
+    {
+        Assert.That(UTurnSpeedWarning.PlannerKmhOf(null), Is.Null);
+        Assert.That(UTurnSpeedWarning.PlannerKmhOf("Slow down to 9 km/h for the U-turn"), Is.Null);
+        Assert.That(UTurnSpeedWarning.PlannerKmhOf("Slow to {speed} for the turn."), Is.Null, "no value");
+        string wire = TurnSpeed.Notice(14 / 3.6, 6)!.Wire;
+        Assert.That(UTurnSpeedWarning.PlannerKmhOf(wire + OperatorText.SentenceMark + "U-turn made early"), Is.Null,
+            "more after it: another message");
+        Assert.That(UTurnSpeedWarning.PlannerKmhOf(OperatorText.Say("No turn fits here.").Wire), Is.Null);
+    }
+
+    [Test]
+    public void Both_due_the_warning_tells_the_lower_speed_and_the_official_notice_is_left_out()
+    {
+        var w = new UTurnSpeedWarning();
+        var track = new object();
+        // 14 km/h, wheels 12°/s: the model's speed is well under 14; a 6 m radius is comfortable up to 11 km/h.
+        var alone = new UTurnSpeedWarning().Check(track, 0, true, Turn(), 0, -25, 0, 14, Tractor(12), 2)!.Value;
+        var told = w.Check(track, 0, true, Turn(), 0, -25, 0, 14, Tractor(12), 2, plannerRadius: 6);
+        Assert.That(told, Is.Not.Null);
+        Assert.That(told!.Value.SafeKmh, Is.EqualTo(alone.SafeKmh), "the model's own speed unchanged");
+        Assert.That(told.Value.PlannerKmh, Is.EqualTo(11));
+        Assert.That(told.Value.ToldKmh, Is.EqualTo(Math.Min(alone.SafeKmh, 11)));
+        Assert.That(told.Value.Notice, Is.EqualTo($"Slow down to {told.Value.ToldKmh} km/h for the U-turn"));
+        Assert.That(told.Value.LogLine, Does.Contain("comfortable up to 11 km/h"));
+        Assert.That(w.TellPlanner(track, 0, true, 11), Is.False, "the official notice of the same turn: left out");
+        Assert.That(w.TellPlanner(track, 1, true, 11), Is.True, "another pass's end: told");
+
+        // The official speed the lower one: told in the warning's words, and the notice left out.
+        var lower = new UTurnSpeedWarning().Check(track, 0, true, Turn(), 0, -25, 0, 14, Tractor(12), 2, plannerRadius: 2);
+        Assert.That(lower!.Value.PlannerKmh, Is.LessThan(alone.SafeKmh), "a 2 m radius: comfortable only up to 6 km/h");
+        Assert.That(lower.Value.ToldKmh, Is.EqualTo(lower.Value.PlannerKmh));
+        Assert.That(lower.Value.Notice, Is.EqualTo($"Slow down to {lower.Value.PlannerKmh} km/h for the U-turn"));
+        Assert.That(lower.Value.LogLine, Does.Contain("the lower: told"));
+
+        // Not due at that speed (an 8 m radius is comfortable up to 12.5, the notice from 13.5): the warning's own.
+        var notDue = new UTurnSpeedWarning().Check(track, 0, true, Turn(), 0, -25, 0, 13, Tractor(12), 2, plannerRadius: 8);
+        Assert.That(notDue!.Value.PlannerKmh, Is.Null);
+        Assert.That(notDue.Value.LogLine, Does.Not.Contain("comfortable"));
+    }
+
+    [Test]
+    public void The_official_notice_told_first_keeps_a_later_warning_only_for_a_slower_speed()
+    {
+        var w = new UTurnSpeedWarning();
+        var track = new object();
+        Assert.That(w.TellPlanner(track, 0, true, 6), Is.True, "nothing told at this end: the official notice is told");
+        Assert.That(w.TellPlanner(track, 0, true, 6), Is.False, "the same turn planned again: told once");
+        // The warning finds a speed no slower than 6: not told again.
+        var quick = new UTurnSpeedWarning().Check(track, 0, true, Turn(), 0, -25, 0, 14, Tractor(12), 2)!.Value;
+        Assume.That(quick.SafeKmh, Is.GreaterThanOrEqualTo(6));
+        Assert.That(w.Check(track, 0, true, Turn(), 0, -25, 0, 14, Tractor(12), 2), Is.Null);
+
+        // Told 12 first, the warning's slower speed is told.
+        var w2 = new UTurnSpeedWarning();
+        Assert.That(w2.TellPlanner(track, 0, true, 12), Is.True);
+        Assert.That(w2.Check(track, 0, true, Turn(), 0, -25, 0, 14, Tractor(12), 2), Is.Not.Null, "slower than 12: told");
+        Assert.That(w2.TellPlanner(track, 0, true, 12), Is.False);
+
+        // A turn driven forgets the end: the next one is told again.
+        w2.Forget();
+        Assert.That(w2.TellPlanner(track, 0, true, 12), Is.True);
+    }
+
+    [Test]
+    public void The_official_notice_left_out_keeps_the_pass_end_note_and_is_asked_only_when_it_would_be_told()
+    {
+        var turn = new List<Vec3> { new(0, 0, 0), new(0, 1, 0) };
+        var slow = TurnSpeed.Notice(15 / 3.6, 6)!;
+        var effects = new YouTurnEffects { OperatorNotice = slow.Wire };
+        int asked = 0;
+        Assert.That(GpsPipelineService.YouTurnNoticeOf(effects, turn, _ => { asked++; return true; }), Is.EqualTo(slow.Wire));
+        Assert.That(GpsPipelineService.YouTurnNoticeOf(effects, turn, _ => { asked++; return false; }), Is.Null, "left out");
+        Assert.That(asked, Is.EqualTo(2));
+
+        effects.PassEndNotice = "about 20 m of this pass is left to do";
+        effects.PassEndNoticeFor = turn;
+        Assert.That(GpsPipelineService.YouTurnNoticeOf(effects, turn, _ => false), Is.EqualTo(effects.PassEndNotice),
+            "the note is still told");
+
+        // Something the state machine must tell takes the notice's place: the notice is not asked about.
+        effects.TellOperator = true;
+        effects.StatusMessage = "U-turn missed";
+        Assert.That(GpsPipelineService.YouTurnNoticeOf(effects, turn, _ => { asked++; return false; }),
+            Is.EqualTo("U-turn missed. " + effects.PassEndNotice));
+        Assert.That(asked, Is.EqualTo(2), "not asked: the notice was not to be told");
+    }
+
+    [Test]
+    public void With_no_U_turn_looked_at_this_cycle_the_official_notice_is_told()
+    {
+        // The warning switched off on the Fork Extras page, AutoSteer off, reversing: the official app's notice, as it is.
+        var step = Step(Substitute.For<IAudioService>(), new LinesLogger());
+        string wire = TurnSpeed.Notice(15 / 3.6, 6)!.Wire;
+        Assert.That(step.TellsTurnSpeedNotice(wire), Is.True);
+        Assert.That(step.TellsTurnSpeedNotice(wire), Is.True, "nothing kept: told every time the U-turn tick gives it");
     }
 }

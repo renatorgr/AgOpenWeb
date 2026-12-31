@@ -2935,7 +2935,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
             FixTimeCentiseconds = data.FixTimeCentiseconds,
             DriftEasting = driftE,
             DriftNorthing = driftN,
-            YouTurnNotice = YouTurnNoticeOf(youTurnTickEffects, _uTurnStep.TurnPath),
+            // The official turn-speed notice is left out where the warning to slow down already told this U-turn
+            // a speed no faster (one message for a turn; fork only). After SlowDownNotice, which it reads.
+            YouTurnNotice = YouTurnNoticeOf(youTurnTickEffects, _uTurnStep.TurnPath, _tellsTurnSpeedNotice ??= _guidance.TellsTurnSpeedNotice),
             LineEntryPath = _lineEntryPath ?? _lineEntryOffer ?? _sideStepPath ?? _headlandWay.OfferDrawn,
             LineEntryOfferPass = _lineEntryPath == null && _lineEntryOffer != null ? PassName(_lineEntryOfferPass)
                 : _lineEntryPath == null && _lineEntryOffer == null && _sideStepPath == null && _headlandWay.Offer is { } deadEnd
@@ -3222,16 +3224,22 @@ public sealed class GpsPipelineService : IGpsPipelineService
     private int _perfGpsCycleCount;
     private DateTime _perfGpsWindowStart = DateTime.UtcNow;
 
+    // GuidanceStep.TellsTurnSpeedNotice, made once (the result is built at every fix).
+    private Func<string, bool>? _tellsTurnSpeedNotice;
+
     /// <summary>
     /// The U-turn toast of a cycle: what the state machine must tell the operator, and the note
     /// that a turn seated back for an obstacle leaves the end of the pass to do, while that turn
     /// is still the one planned; both when a cycle has both, so neither hides the other. Fork only.
     /// </summary>
-    internal static string? YouTurnNoticeOf(YouTurnEffects? effects, List<Vec3>? plannedTurn)
+    internal static string? YouTurnNoticeOf(YouTurnEffects? effects, List<Vec3>? plannedTurn,
+        Func<string, bool>? tellsTurnSpeedNotice = null)
     {
         if (effects == null) return null;
-        // Not told otherwise, the turn-speed notice (official #1069, an OperatorText wire).
-        string? told = effects.TellOperator ? effects.StatusMessage : effects.OperatorNotice;
+        // Not told otherwise, the turn-speed notice (official #1069, an OperatorText wire), unless the warning to slow
+        // down already told this U-turn a speed no faster (fork only).
+        string? told = effects.TellOperator ? effects.StatusMessage
+            : effects.OperatorNotice is { } notice && (tellsTurnSpeedNotice?.Invoke(notice) ?? true) ? notice : null;
         string? passEnd = effects.PassEndNoticeFor is { } noticeFor && ReferenceEquals(noticeFor, plannedTurn)
             ? effects.PassEndNotice : null;
         if (string.IsNullOrEmpty(told)) return passEnd;
