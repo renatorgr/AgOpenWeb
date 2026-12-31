@@ -115,12 +115,12 @@ public class PassMeasuredPastBendTests
     }
 
     // Every place looked at for the cover, and how far the furthest of them is from the pass steered.
-    private double FurthestFromSteered(Models.Track.Track track, int pass, out int looked)
+    private double FurthestFromSteered(Models.Track.Track track, int pass, out List<Vec3> looked)
     {
         var steered = CurveProcessing.CurvePass(track.Points, pass * ToolWidth, track.IsClosed).Points;
         var asked = new List<Vec3>();
         _pathing.IsPassWorked(track, pass, 0, _boundary, null, (e, n) => { asked.Add(new Vec3(e, n, 0)); return false; });
-        looked = asked.Count;
+        looked = asked;
         return asked.Max(p => steered.Zip(steered.Skip(1)).Min(s => FromSegment(p, s.First, s.Second)));
     }
 
@@ -131,13 +131,16 @@ public class PassMeasuredPastBendTests
         return Math.Sqrt(Math.Pow(p.Easting - a.Easting - t * de, 2) + Math.Pow(p.Northing - a.Northing - t * dn, 2));
     }
 
-    [TestCase(6)]
-    [TestCase(20)]
-    public void The_cover_is_looked_for_on_the_pass_that_is_steered_however_short_the_curve_is_past_its_bends(int past)
+    [TestCase(6, 30, Pass)]
+    [TestCase(20, 30, Pass)]
+    [TestCase(17, 130, -1)] // the offset takes the curve's points from 15 m before its end
+    public void The_cover_is_looked_for_on_the_pass_that_is_steered_however_short_the_curve_is_past_its_bends(int past, int side, int pass)
     {
-        double furthest = FurthestFromSteered(WestSide(30, past), Pass, out int looked);
-        Assert.That(looked, Is.GreaterThan(3));
+        double furthest = FurthestFromSteered(WestSide(side, past), pass, out var looked);
+        Assert.That(looked, Has.Count.GreaterThan(3));
         Assert.That(furthest, Is.LessThan(2));
+        var steered = CurveProcessing.CurvePass(WestSide(side, past).Points, pass * ToolWidth).Points;
+        Assert.That(steered.Max(p => looked.Min(l => GeometryMath.Distance(l, p))), Is.LessThan(6), "all of the pass is looked at");
     }
 
     [Test]
@@ -147,8 +150,8 @@ public class PassMeasuredPastBendTests
         var ring = new List<Vec3> { new(0, 0, 0), new(0, -103, 0), new(151, -103, 0), new(151, 0, 0), new(0, 0, 0) };
         var lap = Models.Track.Track.FromCurve("Lap", CurveProcessing.Densify(ring, 1), isClosed: true);
         lap.NoPassOffset = true;
-        double furthest = FurthestFromSteered(lap, -1, out int looked);
-        Assert.That(looked, Is.GreaterThan(40));
+        double furthest = FurthestFromSteered(lap, -1, out var looked);
+        Assert.That(looked, Has.Count.GreaterThan(40));
         Assert.That(furthest, Is.LessThan(2));
     }
 
