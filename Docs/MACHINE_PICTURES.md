@@ -144,9 +144,12 @@ What a pack may be, so a pack from anyone can be imported safely:
 - The zip: at most 5 MB, two files (`picture.png`, `machine.json`), no folders. The app reads only those two names; it
   counts the sizes as it unpacks them, so a zip that would unpack far larger is refused.
 - The picture: a PNG, at most 2048 pixels each way and 4 MB. The app makes a new PNG from its pixels only, so nothing
-  else in the file is kept.
+  else in the file is kept; that new PNG must be 4 MB at most too, so a pack saved again from the app always imports
+  again (a picture of 4 to 8 MB kept by a beta from before this limit stays listed and drawn, but its saved zip is
+  refused).
 - `machine.json`: at most 16 KB, the fields above only.
-- At most 50 packs and 100 MB in all. Nothing in a pack runs: it is a picture and a few numbers.
+- At most 50 packs imported and 100 MB in all (packs copied into the folder by hand are all listed). One import at a
+  time. Nothing in a pack runs: it is a picture and a few numbers.
 
 The packs are kept in `<data folder>/MachinePictures/<id>/`, each in a folder named by the app (the id is made from
 the picture and its `machine.json`: the same pack imported twice is one). A bug report's `system_info.txt` lists the

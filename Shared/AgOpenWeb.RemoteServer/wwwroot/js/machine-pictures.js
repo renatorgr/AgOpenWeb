@@ -141,10 +141,17 @@ const MachinePictures = (() => {
 
   function say(name, text) { status[name] = text || ''; render(name); }
 
+  // The profile in use for a block, and what it is: an import is chosen only for the profile it was started on.
+  function profileNow(name) {
+    const p = typeof profiles !== 'undefined' && profiles ? profiles : null;
+    return (p ? String(name === 'vehicle' ? p.activeVehicle : p.activeTool) : '') + '\n' + blocks[name].kindOf();
+  }
+
   // The file picked is sent as it is, the screen's id with it: the host takes it only from the screen in control.
   async function importFile(name, file) {
     const b = blocks[name];
     if (!file) return;
+    const startedOn = profileNow(name);
     if (file.size > MAX_ZIP_BYTES) { say(name, tr('{name} is too large (5 MB at most)', { name: file.name })); return; }
     say(name, tr('Importing {name}…', { name: file.name }));
     let res;
@@ -162,8 +169,11 @@ const MachinePictures = (() => {
     let reply;
     try { reply = await res.json(); } catch (_) { say(name, tr('The app gave no answer that reads.')); return; }
     if (!reply.ok) { say(name, String(reply.message || '')); return; }
-    // Imported (or already there): chosen at once where it fits, else said where it goes.
-    if (reply.kind === b.kindOf()) {
+    // Imported (or already there): chosen at once where it fits, else said where it goes. Another profile loaded, or
+    // another vehicle or tool type chosen, while it was on its way: not chosen for it, only said.
+    if (profileNow(name) !== startedOn) {
+      say(name, String(reply.message || '') + ' ' + tr('The profile changed while it was imported: choose it in the list.'));
+    } else if (reply.kind === b.kindOf()) {
       cfgSend(b.key, reply.id);
       say(name, String(reply.message || ''));
     } else {
@@ -184,21 +194,24 @@ const MachinePictures = (() => {
       file.click();
     });
     file.addEventListener('change', () => importFile(name, file.files && file.files[0]));
-    // Delete asks for a second press within 4 s: the pack is gone from the app (a copy saved, or the file it came from,
-    // imports it again).
+    // Delete asks for a second press within 4 s, for the same pack: the pack is gone from the app (a copy saved, or the
+    // file it came from, imports it again). Not armed at first (armed at 0, a press in the page's first 4 s deleted).
     const del = el(b, 'delete');
-    let armed = 0;
+    let armed = -Infinity, armedFor = null;
     del.addEventListener('click', () => {
       const id = b.chosen();
       if (!iHoldControl) { say(name, tr('View only: another screen has control')); return; }
       if (!find(id)) return;
-      if (performance.now() - armed > 4000) {
-        armed = performance.now();
+      if (performance.now() - armed > 4000 || armedFor !== id) {
+        const at = armed = performance.now();
+        armedFor = id;
         del.textContent = tr('Press again to delete');
-        setTimeout(() => { if (performance.now() - armed >= 3900) del.textContent = tr('Delete'); }, 4000);
+        // Only this press's own: another pack armed meanwhile keeps the words until its own 4 s are over.
+        setTimeout(() => { if (armed === at) del.textContent = tr('Delete'); }, 4000);
         return;
       }
-      armed = 0;
+      armed = -Infinity;
+      armedFor = null;
       del.textContent = tr('Delete');
       transport.send('machinePictures.delete|' + id);
       say(name, '');
