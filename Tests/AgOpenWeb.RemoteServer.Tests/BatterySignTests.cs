@@ -30,7 +30,7 @@ public class BatterySignTests
     /// <summary>The tail's bytes after them.</summary>
     public const int After = OwnFirmwareInfoTests.TailBytes + OwnFirmwareInfoTests.After;
 
-    internal static byte[] Frame(BatteryStatus? battery, SteerFirmware? steerFirmware = null)
+    internal static byte[] Frame(BatteryStatus? battery, SteerFirmware? steerFirmware = null, Action<ApplicationState, SceneProjector>? change = null)
     {
         var settings = Substitute.For<ISettingsService>();
         settings.Settings.Returns(new AppSettings { FieldsDirectory = "" });
@@ -38,13 +38,15 @@ public class BatterySignTests
         persist.State.Returns(new PersistentAppState());
         var udp = Substitute.For<IUdpCommunicationService>();
         udp.GetLocalIpAddresses().Returns(new[] { "192.168.5.10" });
-        var projector = new SceneProjector(new ApplicationState(), Substitute.For<ISectionControlService>(), Substitute.For<IToolPositionService>(),
+        var state = new ApplicationState();
+        var projector = new SceneProjector(state, Substitute.For<ISectionControlService>(), Substitute.For<IToolPositionService>(),
             new ConfigurationStore(), Substitute.For<ICoverageMapService>(), Substitute.For<IJobService>(),
             Substitute.For<IConfigurationService>(), Substitute.For<IAutoSteerService>(), Substitute.For<ISmartWasCalibrationService>(), udp,
             Substitute.For<INtripProfileService>(), Substitute.For<IFieldService>(), settings,
             Substitute.For<IVehicleProfileService>(), persist);
         if (battery is { } b) projector.BatteryProvider = () => b;
         if (steerFirmware != null) projector.SteerFirmwareProvider = () => steerFirmware;
+        change?.Invoke(state, projector);
         return WireCodec.EncodeStatus(projector.BuildStatus());
     }
 
@@ -128,7 +130,7 @@ public class BatterySignTests
             """);
     }
 
-    private static string Node(string script)
+    internal static string Node(string script)
     {
         var path = Path.Combine(Path.GetTempPath(), "aow-battery-" + Guid.NewGuid().ToString("N") + ".js");
         File.WriteAllText(path, script);
@@ -152,7 +154,7 @@ public class BatterySignTests
         finally { File.Delete(path); }
     }
 
-    private static string Js(string file) => File.ReadAllText(Path.Combine(WwwRoot(), "js", file));
+    internal static string Js(string file) => File.ReadAllText(Path.Combine(WwwRoot(), "js", file));
 
     private static string WwwRoot()
     {

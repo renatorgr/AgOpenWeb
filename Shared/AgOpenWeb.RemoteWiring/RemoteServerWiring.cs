@@ -117,6 +117,7 @@ public static partial class RemoteServerWiring
                     // The installer lock (fork only): its commands, its gate (below) and its state in the Status frame.
                     var installerLock = services.GetService<AgOpenWeb.Services.InstallerLock.InstallerLockService>();
                     if (installerLock is not null) server.InstallerLockProvider = () => InstallerLockDtoOf(installerLock.ViewAt());
+                    if (services.GetService<IGpsService>() is { } gps) server.GpsHasNoPositionProvider = () => gps.HasNoPosition;
                     // The battery of the device this runs on (fork only): the status bar's sign (js/battery-sign.js).
                     if (services.GetService<IBatteryService>() is { } battery) server.BatteryProvider = () => battery.CurrentStatus;
                     // The steer module's firmware (fork only): the settings another one does not take are locked (js/own-firmware.js).
