@@ -470,7 +470,7 @@ public class StartDirectionServiceTests
         _rig.Stand(1);
         Assert.That(_rig.Fusion.KnownBy, Is.EqualTo(HeadingKnownBy.None));
 
-        _rig.Config.ActiveVehicleProfileName = "Maxxum"; // the right profile chosen while it stands
+        _rig.Config.ActiveVehicleProfileName = "MAXXUM"; // the right profile chosen while it stands, renamed by letter case since
         _rig.Stand(1);
         Assert.That(_rig.Fusion.KnownBy, Is.EqualTo(HeadingKnownBy.Parked));
     }

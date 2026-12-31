@@ -103,7 +103,7 @@ public sealed record ParkedHeading(double Latitude, double Longitude, double Hea
     public string Vehicle { get; init; } = "";
 
     /// <summary>Whether it is this vehicle profile's.</summary>
-    public bool IsOf(string? vehicle) => Vehicle.Length == 0 || string.Equals(Vehicle, vehicle, StringComparison.Ordinal);
+    public bool IsOf(string? vehicle) => Vehicle.Length == 0 || string.Equals(Vehicle, vehicle, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The same spot with RTK fixed now and when it was kept, metres. A tractor can't turn round in
     /// less than its own length or so: standing within this of where it was parked, it faces the way it faced then
