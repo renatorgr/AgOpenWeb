@@ -10,6 +10,8 @@ const dialogHost = document.getElementById('dialoghost');
 let _confirmCb = null;
 let _confirmBack = null; // reopens the dialog the confirm was asked from, after OK or Cancel
 function openDialog(cardId) {
+  // A question another card takes the place of is over: whoever asked it (a roll zero as the tractor drives off) never closes that card.
+  if (cardId !== 'dlg-confirm') _confirmCb = _confirmBack = null;
   for (const c of dialogHost.querySelectorAll('.dlg-card')) c.classList.toggle('open', c.id === cardId);
   dialogHost.classList.add('open');
 }

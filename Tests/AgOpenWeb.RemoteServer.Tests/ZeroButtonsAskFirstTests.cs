@@ -229,6 +229,28 @@ public class ZeroButtonsAskFirstTests
             """.Replace("\r\n", "\n")));
     }
 
+    /// <summary>The unsaved work's question comes from the host at any time: over a roll zero's question, it was closed as
+    /// the tractor drove off, and the field's close waited for an answer nobody was asked for (Sourcery on fork #797).</summary>
+    [Test]
+    public void A_question_another_dialog_takes_the_place_of_is_over()
+    {
+        string run = Node("""
+            const cards = ['dlg-confirm', 'dlg-unsavedcov'].map(id => ({ id, open: false, classList: { toggle(_, on) { this.card.open = on; } } }));
+            for (const c of cards) c.classList.card = c;
+            const dialogHost = { querySelectorAll: () => cards, classList: { add() {} } };
+            const document = { getElementById: () => ({}) }, tr = t => t;
+            let _confirmCb = null, _confirmBack = null;
+
+            """ + Slice(Js("dialogs.js"), "function openDialog(", "\n}\n") + Slice(Js("dialogs.js"), "function showConfirm(", "\n}\n") + """
+
+            showConfirm('Zero?', '', () => {}, () => {});
+            const asked = !!_confirmCb && !!_confirmBack;
+            openDialog('dlg-unsavedcov');
+            process.stdout.write([asked, _confirmCb, _confirmBack, cards.filter(c => c.open).map(c => c.id)].join());
+            """);
+        Assert.That(run, Is.EqualTo("true,,,dlg-unsavedcov"));
+    }
+
     [Test]
     public void The_page_calls_the_tractor_moving_as_the_host_does()
     {
