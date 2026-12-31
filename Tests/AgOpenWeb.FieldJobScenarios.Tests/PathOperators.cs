@@ -613,26 +613,35 @@ public sealed class LapOperator : PathOperator
         _target = next; _changeFix = r.Fix; _settle = 0; _retries = 0;
     }
 
-    /// <summary>Whether the line of lap <paramref name="pass"/> runs beside the tractor, its way: no
-    /// further than a pass and a half to the side, within 30 degrees of the tractor's heading. True
-    /// where that lap has no line, which is judged as any lap's end.</summary>
+    // The next lap's line, made once and kept while the operator drives on to where it runs beside.
+    private (int Pass, List<(double E, double N)>? Line)? _nextLap;
+
+    /// <summary>Whether the line of lap <paramref name="pass"/> runs beside the tractor. True where
+    /// that lap has no line, which is judged as any lap's end.</summary>
     private async Task<bool> NextLapBesideAsync(JobRun r, int pass)
     {
-        var line = await PassLineAsync(r, pass);
-        if (line is not { Count: > 2 }) return true;
+        if (_nextLap is not { } next || next.Pass != pass) _nextLap = next = (pass, await PassLineAsync(r, pass));
+        return next.Line is not { Count: > 1 } line || RunsBeside(line, (r.Truth.E, r.Truth.N), r.Truth.Heading, r.Spacing);
+    }
+
+    /// <summary>Whether <paramref name="line"/> runs beside a tractor at <paramref name="at"/>, its
+    /// way: no further than a pass and a half to the side of a stretch of it, that stretch within 30
+    /// degrees of <paramref name="heading"/> (radians, clockwise from north).</summary>
+    internal static bool RunsBeside(IReadOnlyList<(double E, double N)> line, (double E, double N) at, double heading, double spacing)
+    {
         double best = double.MaxValue, way = 0;
         for (int i = 0; i + 1 < line.Count; i++)
         {
             double de = line[i + 1].E - line[i].E, dn = line[i + 1].N - line[i].N, len2 = de * de + dn * dn;
             if (len2 < 1e-6) continue;
-            double t = ((r.Truth.E - line[i].E) * de + (r.Truth.N - line[i].N) * dn) / len2;
+            double t = ((at.E - line[i].E) * de + (at.N - line[i].N) * dn) / len2;
             if (t is < 0 or > 1) continue; // beside this stretch, not past its end
-            double e = r.Truth.E - line[i].E - t * de, n = r.Truth.N - line[i].N - t * dn, d = Math.Sqrt(e * e + n * n);
+            double e = at.E - line[i].E - t * de, n = at.N - line[i].N - t * dn, d = Math.Sqrt(e * e + n * n);
             if (d >= best) continue;
             (best, way) = (d, Math.Atan2(de, dn));
         }
-        return best < 1.5 * r.Spacing
-            && Math.Abs(Math.IEEERemainder(r.Truth.Heading - way, 2 * Math.PI)) < Math.PI / 6;
+        return best < 1.5 * spacing
+            && Math.Abs(Math.IEEERemainder(heading - way, 2 * Math.PI)) < Math.PI / 6;
     }
 
     private void Finish(JobRun r, string why)
