@@ -670,6 +670,22 @@ public static partial class RemoteServerWiring
                 turn.SecondsLeft, (byte)turn.Checks, turn.OffRoundDeg, turn.AcrossM, turn.AlongM));
     }
 
+    /// <summary>
+    /// A command from a screen that ends in a save the disk refused, or one that would write over a profile's file not
+    /// read (<see cref="AgOpenWeb.Services.Profile.ProfileNotReadException"/>): the operator is told, by its kind
+    /// (the system's text can name the data folder), and it goes on to the host loop's log. The log alone had it.
+    /// </summary>
+    internal static Action ToldWhenNotSaved(Action<string> tell, Action command) => () =>
+    {
+        try { command(); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            tell("Not saved: " + (ex is AgOpenWeb.Services.Profile.ProfileNotReadException ? ex.Message
+                : ex is UnauthorizedAccessException ? "no permission to write to the data folder" : "the disk refused it"));
+            throw;
+        }
+    };
+
     // Vehicle & Tool picker hub (Phase 9). Mirrors LoadVehicleToolDialogViewModel's
     // orchestration against IConfigurationService (the VM is dialog-scoped + Avalonia-
     // bound, so the web can't use it). Confirmations happen client-side. Args are

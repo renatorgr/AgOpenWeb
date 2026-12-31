@@ -30,7 +30,7 @@ public static class ToolProfilePassWidths
             var store = new ConfigurationStore();
             try
             {
-                if (!ToolProfileJsonService.Load(toolsDirectory, Path.GetFileNameWithoutExtension(file), store, out _, out _,
+                if (!ToolProfileJsonService.Load(toolsDirectory, Path.GetFileNameWithoutExtension(file), store, out _, out _, out _,
                         quarantineOnFailure: false))
                     continue;
             }
