@@ -22,12 +22,21 @@ public class PlannedTurnSettingsTests
 {
     private ConfigurationStore _config = null!;
 
-    private PlannedTurnRig OnPassBeforeItsEnd(int fixesToAnswer = 0)
+    private PlannedTurnRig OnPassBeforeItsEnd(int fixesToAnswer = 0, bool inline = true)
     {
         var rig = new PlannedTurnRig(PlannerCorpus.Cases().Single(c => c.Id == "Olival|AB 159 deg|6m-r6|hard|normal"),
-            configure: c => _config = c, fixesToAnswer: fixesToAnswer);
+            inline: inline, configure: c => _config = c, fixesToAnswer: fixesToAnswer);
         var start = rig.Planner!.Stretches(-6)[^1];
         rig.PutOn(-6, start.Entry(Along.WithTrack) + 5, Along.WithTrack);
+        return rig;
+    }
+
+    // Where the planner has a turn to either side, its answers two fixes after they are asked.
+    private PlannedTurnRig InTheMiddleOfAPass()
+    {
+        var rig = OnPassBeforeItsEnd(fixesToAnswer: 2);
+        rig.PutOn(-4, rig.Planner!.Stretches(-4).MaxBy(s => s.Length)!.Exit(Along.WithTrack) - 100, Along.WithTrack);
+        for (int i = 0; i < 10; i++) rig.Fix();
         return rig;
     }
 
@@ -70,6 +79,67 @@ public class PlannedTurnSettingsTests
         Assert.That((rig.Last!.YouTurn?.IsExecuting, rig.AutoSteerOn), Is.EqualTo(((bool?)false, false)), "AutoSteer off at the end of the pass, as with no turn there");
     }
 
+    /// <summary>A setting touched and put back while the turn waits: the planner is the one there was, and so is the turn.
+    /// Dropped as the planner was looked at again, it could be too late to plan another before the end of the pass.</summary>
+    [Test]
+    public void A_turn_waits_while_a_setting_is_changed_and_put_back()
+    {
+        using var rig = OnPassBeforeItsEnd(inline: false);
+        // The answers come on the planner's own worker: the tractor waits for them.
+        for (int i = 0; i < 2000 && rig.Last?.YouTurn?.TurnPath is not { Count: > 2 }; i++)
+        {
+            rig.Fix();
+            Thread.Sleep(5);
+        }
+        Assert.That(rig.Last!.YouTurn?.TurnPath, Has.Count.GreaterThan(2), "a turn is planned");
+        var planned = rig.Last!.YouTurn!.TurnPath;
+        double was = _config.Guidance.UTurnExtension;
+
+        _config.Guidance.UTurnExtension = was + 3;
+        rig.Fix();
+        _config.Guidance.UTurnExtension = was;
+        rig.Fix();
+        Assert.That(rig.Last!.YouTurn?.TurnPath, Is.SameAs(planned), "while the planner is made");
+        for (int i = 0; i < 1000 && rig.Planner == null; i++) Thread.Sleep(10);
+        rig.Fix();
+
+        Assert.That(rig.Last!.YouTurn?.TurnPath, Is.SameAs(planned));
+    }
+
+    [TestCase(false, false, TestName = "A_manual_turn_asked_in_the_middle_of_a_pass_is_driven_as_it_is_answered")]
+    [TestCase(true, false, TestName = "A_manual_turn_answered_after_the_steering_changed_is_not_driven")]
+    [TestCase(true, true, TestName = "Nor_is_the_one_pressed_first_when_the_second_press_is_refused")]
+    public void Manual_turn_asked_before_the_steering_changed(bool changed, bool pressedAgain)
+    {
+        using var rig = InTheMiddleOfAPass();
+        rig.Manual(left: true);
+        rig.Fix();
+        Assert.That(rig.Pipeline.PlannerDrive!.ManualAsked, Is.True, "not answered yet");
+
+        if (changed) _config.Vehicle.MaxSteerAngle = 15;
+        if (pressedAgain) rig.Manual(left: true);
+
+        Assert.That(rig.DriveUntil(r => r.YouTurn?.IsExecuting == true, 12), Is.EqualTo(!changed));
+        Assert.That(rig.Notices.Select(n => n.Text), changed ? Has.Some.Contains("tighter than AutoSteer steers") : Is.Empty);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void A_turn_left_for_contour_leaves_the_tractor_on_the_nearer_of_its_two_passes(bool pastTheMiddle)
+    {
+        using var rig = OnPassBeforeItsEnd();
+        Assert.That(rig.DriveUntil(r => r.YouTurn?.IsExecuting == true, 4000), Is.True, "a turn is driven");
+        var path = rig.Last!.YouTurn!.TurnPath!;
+        int from = rig.Last.Guidance!.HowManyPathsAway, to = rig.Last.YouTurn.ReturnPassTargetPath!.Value;
+        var middle = path[path.Count * (pastTheMiddle ? 6 : 3) / 10];
+        Assert.That(rig.DriveUntil(_ => GeometryMath.Distance(rig.Position, new Vec2(middle.Easting, middle.Northing)) < 1, 400), Is.True);
+
+        rig.Pipeline.SetContourMode(true);
+        rig.Fix();
+
+        Assert.That(rig.Last!.Guidance!.HowManyPathsAway, Is.EqualTo(pastTheMiddle ? to : from));
+    }
+
     [Test]
     public void A_turn_left_for_contour_is_not_driven_again_when_contour_goes_off()
     {
@@ -88,8 +158,7 @@ public class PlannedTurnSettingsTests
     [Test]
     public void A_manual_turn_asked_for_is_called_off_when_the_line_is_moved_to_another_pass()
     {
-        using var rig = OnPassBeforeItsEnd(fixesToAnswer: 6);
-        for (int i = 0; i < 20; i++) rig.Fix();
+        using var rig = InTheMiddleOfAPass();
         rig.Manual(left: true);
         rig.Fix();
         Assert.That(rig.Pipeline.PlannerDrive!.ManualAsked, Is.True, "not answered yet");

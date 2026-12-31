@@ -3624,8 +3624,10 @@ turns from the on-screen buttons) with paths built by `YouTurnCreationService`:
   and its end asked again. The planner's turns, the button's too, are never tighter than AutoSteer steers
   (`YouTurnStateMachine.RadiusTighterThanSteered`, as the method before it): no turn, the operator told the radius that is,
   asked again when Max Steer Angle or the wheelbase change. A turn left for contour or a recorded path is over (kept as
-  driven, it was steered back to as contour went off), and a manual turn asked for is called off when the line is moved to
-  another pass before the answer. Tests: `PlannedTurnSettingsTests`.
+  driven, it was steered back to as contour went off), more than half driven on the pass it lands on (`Complete`), and a
+  manual turn asked for is called off when the line is moved to another pass before the answer. While the planner is being
+  made (`_beingMade`) the turn waits and is not started: inputs that come out the same keep the planner, and the turn with
+  it. A manual turn's answer is held to what AutoSteer steers then. Tests: `PlannedTurnSettingsTests`.
 
 Key parameters:
 - `UTurnDistanceFromBoundary` - the turn line's distance in from the fence: the turn keeps the tractor inside it (not the implement, as AgOpenGPS). Never negative (the setter makes it 0: a negative one put the turn line outside the field), and a value that is no number is the default, 2 m

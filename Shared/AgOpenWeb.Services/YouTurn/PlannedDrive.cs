@@ -369,16 +369,18 @@ internal sealed class PlannedDrive
         YouTurnEffects? effects = null;
         TellDriven(view);
         // Contour or a recorded path steers now (fork only): the turn is over. Kept as driven, the tractor was steered back
-        // to its path as contour went off, from wherever it was by then.
-        if (!tickable && _turn != null)
+        // to its path as contour went off, from wherever it was by then. More than half driven it is over on the pass it
+        // lands on: left on the pass it came from, the line took the tractor back across the headland.
+        if (!tickable && _turn is { } left)
         {
-            TurnDropped(turn);
             effects = new YouTurnEffects { SyncTurnPathToMap = true, SyncNextTrackToMap = true, IsInYouTurnMapFlag = false };
+            if (left.Driven && left.Progress * 2 > left.Path.Count) Complete(left, guidance, turn, effects);
+            else TurnDropped(turn);
         }
         // On AutoSteer or by hand: the turns round the tractor are found before they are asked for.
         if (tickable && automatic) view.FillAround(Mode(in ctx), guidance.HowManyPathsAway);
-        if (manualPress is { } left && tickable)
-            PressManual(left, engaged, in ctx, guidance, turn, view, effects = new YouTurnEffects());
+        if (manualPress is { } toLeft && tickable)
+            PressManual(toLeft, engaged, in ctx, guidance, turn, view, effects = new YouTurnEffects());
         // A manual turn asked and not answered is no longer wanted without AutoSteer or a track.
         if (!engaged || !tickable) CallOffManual();
         // Nor once the line was moved to another pass (fork only): it is a turn from the pass left, begun on this one.
@@ -569,11 +571,13 @@ internal sealed class PlannedDrive
 
         // Made for other settings than now (fork only): the planner is made again for each change of the field, the
         // implement, the U-turn radius or the distance from the boundary, and what AutoSteer steers is asked here. The turn
-        // waiting to be driven was kept as it was, up to a pass long, and driven.
+        // waiting to be driven was kept as it was, up to a pass long, and driven. While the planner is being made it waits
+        // (Trigger does not start it): inputs that came out the same keep the planner they had, and the turn with it.
         var steering = (_config.Vehicle.MinTurningRadius, _config.Vehicle.MaxSteerAngle);
         bool steeredOtherwise = _steering is { } was && was != steering;
         _steering = steering;
-        if (_turn is { Driven: false } waiting && (steeredOtherwise || !ReferenceEquals(waiting.MadeBy, view.Planner)))
+        _beingMade = view is { Planner: null, HasInputs: true, Failure: null };
+        if (_turn is { Driven: false } waiting && (steeredOtherwise || (!_beingMade && !ReferenceEquals(waiting.MadeBy, view.Planner))))
         {
             _logger.LogInformation("[YouTurn] The field, the implement or a U-turn setting changed since the turn was planned - planning it again");
             DropPlanned(turn);
@@ -1232,7 +1236,8 @@ internal sealed class PlannedDrive
         if (YouTurnStateMachine.IsOnPath(path, position, headingRadians))
         {
             // By hand the turn stays shown while the operator drives along it; it is not taken (#702).
-            if (_byHand) return;
+            // Nor while the planner is being made: it may be for another field, implement or setting than the turn's.
+            if (_byHand || _beingMade) return;
             planned.Driven = true;
             // The turn shown by hand is taken on AutoSteer: its side is the work's from here (#1276: left as that
             // end's only, the side was measured again at the next end, and the second turn went back onto the
@@ -1432,6 +1437,7 @@ internal sealed class PlannedDrive
         }
         if (TighterThanSteered() is { } tooTight)
         {
+            CallOffManual();                       // one asked before the steering changed is not driven after this answer
             effects.StatusMessage = tooTight.Wire; // the turn planned went as the steering changed, or was never made
             return;
         }
@@ -1483,6 +1489,12 @@ internal sealed class PlannedDrive
     {
         if (_manual is not { Question: { IsDone: true } question } manual) return;
         _manual = null;
+        // Max Steer Angle, the wheelbase or the radius changed since the press (fork only).
+        if (TighterThanSteered() is { } tooTight)
+        {
+            TellManual(effects, tooTight);
+            return;
+        }
 
         if (question.Answer is { Path: { Count: > 2 } path, Lands: { } lands } answer)
         {
@@ -1515,6 +1527,9 @@ internal sealed class PlannedDrive
         _logger.LogDebug("[ManualYouTurn] Planner: no turn: {Why}", why?.Sentence());
         TellManual(effects, OperatorText.Say("No U-turn:").Then(why?.Text() ?? OperatorText.Say("No turn was found.")));
     }
+
+    // The planner for the field and the settings as they are now is not made yet (fork only).
+    private bool _beingMade;
 
     // What AutoSteer steers as this fix began (fork only).
     private (double Tightest, double MaxSteerAngle)? _steering;
