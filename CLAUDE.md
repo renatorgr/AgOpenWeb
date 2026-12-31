@@ -3225,6 +3225,13 @@ zooms again before it writes them, another tab's zoom followed (`storage`). The 
 key heard on its way down (capture), so a button that stops its event does not keep the first alert silent (`js/alerts.js`;
 official has the same). Tests: `MdnsHttpBrowserTests`, `WebPageScannerTests`, `WebCardSearchPageTests` (RemoteServer).
 
+**A floating card stays in reach** (31 Dec 2026, a tester's sprayer screen; official develop the same as it was): the
+status bar is drawn over the cards, and a card dragged under it could be neither moved nor closed. `cardPlace` in
+`js/hud-tools.js` keeps its header under the bar's measured bottom (`hudBarBottom`), above the window's lower edge and
+whole across (wider than the window: its right end, with the ✕), as it is dragged (`putCard`) and as it opens, changes
+size, comes out of the pane, or the window, the bar or the UI size changes (`keepCardInReach`). Charts, VT and web cards.
+Tests: `CardStaysInReachTests`.
+
 **Card pane** (#456): Screen & Alerts › VT & Web Cards sets Floating (the default), Left or Right,
 per browser. In a split layout the open VT and web cards sit in a pane on that side, two to a
 tab, and the map has the rest of the window (`CardPane` in `js/card-pane.js`; cards call `track`, `shown`
