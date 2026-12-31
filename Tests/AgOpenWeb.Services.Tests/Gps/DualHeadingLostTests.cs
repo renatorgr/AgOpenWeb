@@ -219,6 +219,21 @@ public class DualHeadingLostTests
     // ── The antennas' heading standing in for the IMU (Auto dual fix) ────────────────────────────
 
     [Test]
+    public void Dual_GPS_switched_off_before_the_IMUs_first_heading_it_is_still_set_on_the_heading_kept()
+    {
+        // The second antenna gone, the operator switches Dual GPS off, and only then the IMU's heading comes.
+        DriveDual(3);
+        DriveLost(0.4, null);
+        _config.Connections.IsDualGps = false;
+        Watch();
+        DriveLost(0.4, null);
+        double h = DriveLost(3, ImuZero);
+        Assert.That(_worstOff, Is.LessThan(1), "never at the IMU's own zero");
+        Assert.That(Off(h, Faces), Is.LessThan(1));
+        Assert.That(_sawReverse, Is.False);
+    }
+
+    [Test]
     public void The_dual_heading_standing_in_for_the_IMU_and_lost_at_speed_the_heading_goes_on()
     {
         // Auto dual fix: above the switch speed the antennas' heading stands in for the IMU on the fix-to-fix path.
