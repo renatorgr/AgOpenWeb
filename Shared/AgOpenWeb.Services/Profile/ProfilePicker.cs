@@ -49,7 +49,17 @@ public static class ProfilePicker
         {
             if ((Unknown("vehicle", vehicle) ?? Unknown("tool", tool)) is { } missing) return missing;
             string wasVehicle = store.ActiveVehicleProfileName, wasTool = store.ActiveToolProfileName;
-            cfg.SaveProfiles(wasVehicle, wasTool);
+            // A file another program holds is whole: the pair in use stays until it can be read.
+            if (cfg.ProbeProfiles(vehicle, tool)?.Files.FirstOrDefault(f => f.Held) is { } busy)
+                return $"Another program has the file open: {busy.Label}. Nothing was changed: load it again in a moment";
+            // One in use that was not read as the app started is not written over: loading it again is what reads it.
+            string? notKept = null;
+            try { cfg.SaveProfiles(wasVehicle, wasTool); }
+            catch (ProfileNotReadException ex)
+            {
+                log?.LogWarning("[Profile] {Command}: {Vehicle} / {Tool} not saved, {Why}", cmd, wasVehicle, wasTool, ex.Message);
+                notKept = $"What was changed in '{wasVehicle}' / '{wasTool}' since AgOpenWeb started was not kept: another program had its file open";
+            }
             if (!cfg.LoadProfiles(vehicle, tool)) return $"The vehicle profile '{vehicle}' could not be read";
             // The pair in use now, as the store has it, is what the log says (Sourcery on fork #598): the tool is
             // read best-effort (ConfigurationService.LoadProfiles), so a tool file that does not read leaves the tool
@@ -59,21 +69,21 @@ public static class ProfilePicker
             // combined kind (v1, AgOpenGPS XML) sets the tool as it is read, so after it the tool settings in use are
             // its own, under the name from before (Sourcery on fork #618's third round: they were said to be the tool's
             // before the load).
-            string? note = null;
+            string? note = notKept;
             string nowVehicle = store.ActiveVehicleProfileName, nowTool = store.ActiveToolProfileName;
             if (cfg.LastToolSettingsFromVehicle)
             {
                 log?.LogWarning("[Profile] {Command}: the tool profile {Tool} could not be read; the tool settings in use are the ones in the vehicle profile {Vehicle} (an older combined profile), named {NowTool} (was {WasVehicle} / {WasTool})",
                     cmd, tool, nowVehicle, nowTool, wasVehicle, wasTool);
-                note = $"The tool profile '{tool}' could not be read: the tool settings in use are the ones in the vehicle profile '{nowVehicle}'";
+                Tell($"The tool profile '{tool}' could not be read: the tool settings in use are the ones in the vehicle profile '{nowVehicle}'");
             }
             else if (cfg.LastToolProfileNotRead || nowTool != tool)
             {
                 log?.LogWarning("[Profile] {Command}: the tool profile {Tool} could not be read; {Vehicle} / {NowTool} in use (was {WasVehicle} / {WasTool})",
                     cmd, tool, nowVehicle, nowTool, wasVehicle, wasTool);
-                note = nowTool == tool
+                Tell(nowTool == tool
                     ? $"The tool profile '{tool}' could not be read: its settings in use are kept"
-                    : $"The tool profile '{tool}' could not be read: '{nowTool}' is still in use";
+                    : $"The tool profile '{tool}' could not be read: '{nowTool}' is still in use");
             }
             else
                 log?.LogInformation("[Profile] {Command}: {Vehicle} / {Tool} loaded (was {WasVehicle} / {WasTool})",
@@ -93,17 +103,18 @@ public static class ProfilePicker
                         _ => $"Damaged on the disk: {f.Label}. There is no good copy: the defaults are in use, set them again before you steer",
                     };
                     log?.LogWarning("[Profile] {Command}: {Told}", cmd, told);
-                    note = note is null ? told : note + ". " + told;
+                    Tell(told);
                 }
             // A combine takes only a front implement, its header (#111): the type picker keeps
             // to that, so a load does too.
             if (store.Vehicle.Type == VehicleType.Harvester && !store.Tool.IsToolFrontFixed)
             {
                 store.Tool.SetToolType("front");
-                const string front = "Implement set to front: a combine takes only a front implement";
-                return note is null ? front : note + ". " + front;
+                Tell("Implement set to front: a combine takes only a front implement");
             }
             return note;
+
+            void Tell(string text) => note = note is null ? text : note + ". " + text;
         }
 
         switch (cmd)

@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -73,7 +74,7 @@ public class ConfigurationService(
         // Units are a display concern — take the authoritative AppSettings value, not
         // `temp` (which carries only the profile's own values).
         var temp = new ConfigurationStore();
-        bool ok = VehicleProfileJsonService.Load(ProfilesDirectory, name, temp, out _, out _, quarantineOnFailure: false)
+        bool ok = VehicleProfileJsonService.Load(ProfilesDirectory, name, temp, out _, out _, out _, quarantineOnFailure: false)
                || ProfileJsonServiceV1.Load(ProfilesDirectory, name, temp);
         return ok ? FormatVehicle(temp, PreviewIsMetric) : $"Vehicle profile '{name}'\n(file not found / unreadable)";
     }
@@ -83,7 +84,7 @@ public class ConfigurationService(
         if (string.Equals(name, Store.ActiveToolProfileName, StringComparison.OrdinalIgnoreCase))
             return FormatTool(Store, PreviewIsMetric);
         var temp = new ConfigurationStore();
-        bool ok = ToolProfileJsonService.Load(ToolsDirectory, name, temp, out _, out _, quarantineOnFailure: false)
+        bool ok = ToolProfileJsonService.Load(ToolsDirectory, name, temp, out _, out _, out _, quarantineOnFailure: false)
                || ProfileJsonServiceV1.Load(ProfilesDirectory, name, temp);
         return ok ? FormatTool(temp, PreviewIsMetric) : $"Tool profile '{name}'\n(file not found / unreadable)";
     }
@@ -168,6 +169,10 @@ public class ConfigurationService(
         // Capture corruption status up-front (no mutation, no quarantine) so we
         // can record it for the startup recovery prompt after the load.
         var probe = ProbeProfiles(vehicleName, toolName);
+        // As the app starts nothing can wait for another try: a file another program holds is given longer.
+        for (var waited = Stopwatch.StartNew(); !_loadedOnce && probe.AnyHeld && waited.Elapsed < HeldAtStartWait;)
+            probe = ProbeProfiles(vehicleName, toolName);
+        _loadedOnce = true;
         Store.ProfileMigrationNote = null;
         LastToolProfileNotRead = false;
         LastToolSettingsFromVehicle = false;
@@ -196,7 +201,13 @@ public class ConfigurationService(
 
         // What this read found, not the look before it: the file can be let go of, or taken, between the two.
         var steer = LoadAutoSteerConfig(vehicleName);
-        probe = new ProfileLoadProbe { Files = probe.Files.Where(f => f.Kind != ProfileKind.AutoSteer).Append(steer).ToArray() };
+        probe = new ProfileLoadProbe
+        {
+            Files = probe.Files.Where(f => f.Kind != ProfileKind.AutoSteer)
+                .Select(f => AsRead(f, f.Kind == ProfileKind.Tool ? toolProfileService.LastLoadHeld : profileService.LastLoadHeld,
+                    f.Kind != ProfileKind.Tool || !LastToolProfileNotRead))
+                .Append(steer).ToArray(),
+        };
 
         // IsMetric source-of-truth lives in AppSettings. A legacy profile
         // may have written into Store.IsMetric above; either it's a fresh
@@ -207,21 +218,20 @@ public class ConfigurationService(
         Store.HasUnsavedChanges = false;
 
         LastRecovery = probe.NeedsPrompt ? probe : null;
+        _notRead = probe.Files.Where(f => f.Held).ToDictionary(f => f.Kind,
+            f => (f.Kind == ProfileKind.Tool ? toolName : vehicleName, AsSaved(f.Kind)));
 
         // Heal forward: if a primary file was damaged but recovered from its
         // backup, rewrite a fresh, healthy primary from the now-correct store
         // so the user isn't re-prompted on every subsequent load. (The damaged
-        // primary was quarantined during the recovering read.) Never over a file
-        // another program only held: it is whole, and newer than its backup.
-        if (probe.AnyRecovered && !probe.Files.Any(f => f.Held))
-        {
-            SaveProfiles(vehicleName, toolName);
-        }
-        // A tool converted to the hitch on the vehicle (format 3, HitchMigration) is saved at once
+        // primary was quarantined during the recovering read.) Or
+        // a tool converted to the hitch on the vehicle (format 3, HitchMigration) is saved at once
         // with its vehicle: a tool saved later without the vehicle's new hitch would move.
-        else if (Store.ProfileMigrationNote != null)
+        if (probe.AnyRecovered || Store.ProfileMigrationNote != null)
         {
-            SaveProfiles(vehicleName, toolName);
+            // Refused, the pair is loaded all the same: the next save writes it, and the notices below are due.
+            try { SaveProfiles(vehicleName, toolName); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Store.HasUnsavedChanges = true; }
         }
 
         // Persist the active pair so the next startup restores the same
@@ -248,14 +258,19 @@ public class ConfigurationService(
         // shares (Sourcery on fork #674)
         outcome.VehicleProfileNotSaved = true;
         outcome.ProfilesWritten = false;
-        bool vehicleWritten = profileService.Save(vehicleName, Store);
+        // A file not read as its profile was loaded is whole, and newer than what is in use: never written over.
+        bool vehicleNotRead = NotRead(ProfileKind.Vehicle, vehicleName);
+        bool vehicleWritten = !vehicleNotRead && profileService.Save(vehicleName, Store);
         outcome.VehicleProfileNotSaved = !vehicleWritten;
-        toolProfileService.Save(toolName, Store);
-        SaveAutoSteerConfig(vehicleName);
+        if (!NotRead(ProfileKind.Tool, toolName)) toolProfileService.Save(toolName, Store);
+        if (!NotRead(ProfileKind.AutoSteer, vehicleName)) SaveAutoSteerConfig(vehicleName);
+        var changed = _notRead.Where(n => NotRead(n.Key, n.Key == ProfileKind.Tool ? toolName : vehicleName)
+                                          && n.Value.InUse != AsSaved(n.Key)).Select(n => n.Key).ToList();
+        if (changed.Count > 0) throw new ProfileNotReadException(changed);
         // past the saves: a throw from here on is a subscriber's of the notices below, not a file (Sourcery on fork #674)
         outcome.ProfilesWritten = true;
         // a vehicle profile not written leaves what was changed unsaved (Sourcery on fork #674)
-        if (vehicleWritten) Store.HasUnsavedChanges = false;
+        if (vehicleWritten || vehicleNotRead) Store.HasUnsavedChanges = false;
         Store.OnProfileSaved();
         ProfileSaved?.Invoke(this, vehicleName);
     }
@@ -277,8 +292,11 @@ public class ConfigurationService(
     {
         var vehicle = string.IsNullOrEmpty(Store.ActiveVehicleProfileName) ? "Default" : Store.ActiveVehicleProfileName;
         var tool = string.IsNullOrEmpty(Store.ActiveToolProfileName) ? vehicle : Store.ActiveToolProfileName;
-        if (damaged.Damaged.Any(f => f.Kind != ProfileKind.AutoSteer)) CreateProfile(vehicle);
-        if (damaged.Damaged.Any(f => f.Kind == ProfileKind.AutoSteer)) Store.AutoSteer.ResetToDefaults();
+        // One another program held is whole: it is read again, not reset.
+        var files = damaged.Damaged.Where(f => !f.Held).ToList();
+        if (files.Any(f => f.Kind == ProfileKind.Vehicle)) CreateProfile(vehicle, vehicle: true, tool: false);
+        if (files.Any(f => f.Kind == ProfileKind.Tool)) CreateProfile(tool, vehicle: false, tool: true);
+        if (files.Any(f => f.Kind == ProfileKind.AutoSteer)) Store.AutoSteer.ResetToDefaults();
         SaveProfiles(vehicle, tool); // overwrite healed files with defaults
     }
 
@@ -288,6 +306,8 @@ public class ConfigurationService(
     {
         if (vehicle) profileService.CreateDefaultProfile(name, Store);
         if (tool) toolProfileService.CreateDefaultProfile(name, Store);
+        if (vehicle && NotRead(ProfileKind.Vehicle, name)) _notRead.Remove(ProfileKind.Vehicle);
+        if (tool && NotRead(ProfileKind.Tool, name)) _notRead.Remove(ProfileKind.Tool);
         Store.HasUnsavedChanges = false;
     }
 
@@ -336,6 +356,8 @@ public class ConfigurationService(
     /// <summary>The active pointer and the listeners follow a vehicle profile to its new name.</summary>
     private void FollowVehicleRename(string oldName, string newName)
     {
+        FollowNotRead(ProfileKind.Vehicle, oldName, newName);
+        FollowNotRead(ProfileKind.AutoSteer, oldName, newName);
         if (string.Equals(Store.ActiveVehicleProfileName, oldName, StringComparison.OrdinalIgnoreCase))
         {
             Store.ActiveVehicleProfileName = newName;
@@ -353,6 +375,7 @@ public class ConfigurationService(
     {
         if (!toolProfileService.Rename(oldName, newName))
             return false;
+        FollowNotRead(ProfileKind.Tool, oldName, newName);
 
         if (string.Equals(Store.ActiveToolProfileName, oldName, StringComparison.OrdinalIgnoreCase))
         {
@@ -879,17 +902,44 @@ public class ConfigurationService(
 
     private void SaveAutoSteerConfig(string profileName, AutoSteerConfig config)
     {
-        var dto = config.ToDto();
-        // Settings read in place of a file another program held are not written over it while nothing was changed:
-        // the file is whole, and loading the vehicle again (which saves first) reads it.
-        if (_inUseForHeldFile is { } held && held.Vehicle == profileName && held.Settings == dto)
-            return;
-        AtomicJsonFile.WriteJson(GetAutoSteerConfigPath(profileName), dto, JsonOptions);
-        _inUseForHeldFile = null;
+        AtomicJsonFile.WriteJson(GetAutoSteerConfigPath(profileName), config.ToDto(), JsonOptions);
     }
 
-    // The vehicle whose AutoSteer file could not be opened as it was loaded, and what is in use instead (host loop).
-    private (string Vehicle, AutoSteerConfigDto Settings)? _inUseForHeldFile;
+    // The files another program held as the pair in use was loaded: the profile's name and what is in use instead, as
+    // it would be saved (host loop, as every load and save).
+    private Dictionary<ProfileKind, (string Name, string InUse)> _notRead = new();
+    private bool _loadedOnce;
+
+    /// <summary>How long a start waits for a profile file another program holds.</summary>
+    internal TimeSpan HeldAtStartWait { get; set; } = TimeSpan.FromSeconds(5);
+
+    // The look before a load, put right by what the load found.
+    private static ProfileFileProbe AsRead(ProfileFileProbe look, bool held, bool loaded) => look.Held == held ? look
+        : look with
+        {
+            Held = held,
+            Outcome = !held ? LoadOutcome.Ok : loaded ? LoadOutcome.RecoveredFromBackup : LoadOutcome.CorruptNoBackup,
+            BackupTimestamp = null,
+        };
+
+    private bool NotRead(ProfileKind kind, string name) => _notRead.TryGetValue(kind, out var n) && n.Name == name;
+
+    private void FollowNotRead(ProfileKind kind, string oldName, string newName)
+    {
+        if (NotRead(kind, oldName)) _notRead[kind] = (newName, _notRead[kind].InUse);
+    }
+
+    private string AsSaved(ProfileKind kind) => kind switch
+    {
+        ProfileKind.Vehicle => JsonSerializer.Serialize(VehicleProfileJsonService.ToDto(Store), AsSavedOptions),
+        ProfileKind.Tool => JsonSerializer.Serialize(ToolProfileJsonService.ToDto(Store), AsSavedOptions),
+        _ => JsonSerializer.Serialize(Store.AutoSteer.ToDto(), AsSavedOptions),
+    };
+
+    private static readonly JsonSerializerOptions AsSavedOptions = new()
+    {
+        NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
+    };
 
     /// <inheritdoc/>
     public void SaveAutoSteerDisplaySettings()
@@ -898,7 +948,9 @@ public class ConfigurationService(
         {
             var path = GetAutoSteerConfigPath(Store.ActiveVehicleProfileName);
             var a = Store.AutoSteer;
-            var saved = AtomicJsonFile.Read<AutoSteerConfigDto>(path, JsonOptions, quarantineOnFailure: false).Value;
+            var read = AtomicJsonFile.Read<AutoSteerConfigDto>(path, JsonOptions, quarantineOnFailure: false);
+            if (read.Held) return; // the file is whole: not written over with its older copy; saved with the profile
+            var saved = read.Value;
             // No file yet: everything as it is now, as a profile save would write it.
             var dto = (saved ?? a.ToDto()) with
             {
@@ -955,7 +1007,6 @@ public class ConfigurationService(
         {
             Store.AutoSteer.ResetToDefaults();
         }
-        _inUseForHeldFile = read.Held ? (profileName, Store.AutoSteer.ToDto()) : null;
         return ToProbe(profileName, read);
     }
 

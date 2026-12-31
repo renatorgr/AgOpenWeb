@@ -74,6 +74,34 @@ public class ProfilePickerTests
         Assert.That(Send("profile.load", "Vineyard\tSprayer"), Is.EqualTo(told));
     }
 
+    [Test]
+    public void A_pair_whose_file_another_program_holds_is_not_loaded_and_the_one_in_use_stays()
+    {
+        using (new FileStream(Path.Combine(_vehicles, "Vineyard.AutoSteer.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Assert.That(Send("profile.load", "Vineyard\tSprayer"), Is.EqualTo("Another program has the file open: AutoSteer settings of "
+                + "the vehicle 'Vineyard'. Nothing was changed: load it again in a moment"));
+        Assert.That(_store.ActiveVehicleProfileName, Is.EqualTo("Puma"));
+
+        Assert.That(Send("profile.load", "Vineyard\tSprayer"), Is.Null);
+        Assert.That(_store.ActiveVehicleProfileName, Is.EqualTo("Vineyard"));
+    }
+
+    [Test]
+    public void A_pair_not_read_as_the_app_started_is_read_when_loaded_again_and_what_was_changed_is_told()
+    {
+        double saved = _store.Vehicle.Wheelbase;
+        _cfg.SaveProfiles("Puma", "Sprayer");
+        _cfg.HeldAtStartWait = TimeSpan.Zero;
+        using (new FileStream(Path.Combine(_vehicles, "Puma.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Assume.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
+        _store.Vehicle.Wheelbase = 1.5;
+
+        Assert.That(Send("profile.load", "Puma\tSprayer"), Is.EqualTo("What was changed in 'Puma' / 'Sprayer' since AgOpenWeb started was not "
+            + "kept: another program had its file open"));
+
+        Assert.That(_store.Vehicle.Wheelbase, Is.EqualTo(saved));
+    }
+
     private double SavedWheelbase(string vehicle)
     {
         var probe = new ConfigurationStore();

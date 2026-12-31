@@ -67,13 +67,18 @@ public class VehicleProfileService : IVehicleProfileService
     /// <inheritdoc/>
     public bool LastLoadCarriedTool { get; private set; }
 
+    /// <inheritdoc/>
+    public bool LastLoadHeld { get; private set; }
+
     public bool Load(string profileName, ConfigurationStore store)
     {
-        LastLoadCarriedTool = false;
+        LastLoadCarriedTool = LastLoadHeld = false;
         try
         {
             // Prefer v2 vehicle-only format (#346) — JSON with FormatVersion >= 2.
-            if (VehicleProfileJsonService.Load(VehiclesDirectory, profileName, store))
+            bool loaded = VehicleProfileJsonService.Load(VehiclesDirectory, profileName, store, out _, out _, out bool held);
+            LastLoadHeld = held;
+            if (loaded)
                 return true;
 
             // Fall back to v1 combined JSON. V1 hydrates the entire store

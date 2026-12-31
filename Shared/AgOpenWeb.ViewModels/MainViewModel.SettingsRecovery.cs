@@ -44,19 +44,20 @@ public partial class MainViewModel
 
         // Active vehicle / tool profile pair
         var profileRecovery = _configurationService.LastRecovery;
-        if (profileRecovery is not null)
+        string? notRead = profileRecovery?.HeldText;
+        foreach (var f in profileRecovery?.Damaged.Where(f => !f.Held) ?? [])
         {
-            foreach (var f in profileRecovery.Damaged)
-            {
-                if (f.Outcome == LoadOutcome.RecoveredFromBackup)
-                    restored.Add($"• The {f.Label} profile ({DescribeBackup(f.BackupTimestamp)}{(f.Held ? "; another program held the file" : "")})");
-                else if (f.Outcome == LoadOutcome.CorruptNoBackup)
-                    lost.Add($"• The {f.Label} profile");
-            }
+            if (f.Outcome == LoadOutcome.RecoveredFromBackup)
+                restored.Add($"• The {f.Label} profile ({DescribeBackup(f.BackupTimestamp)})");
+            else if (f.Outcome == LoadOutcome.CorruptNoBackup)
+                lost.Add($"• The {f.Label} profile");
         }
 
         if (restored.Count == 0 && lost.Count == 0)
-            return; // clean startup — nothing to report
+        {
+            if (notRead is not null) ShowErrorDialog("Settings Not Read", notRead);
+            return; // else a clean startup — nothing to report
+        }
 
         bool settingsAffected = _settingsService.LastLoadStatus is
             LoadOutcome.RecoveredFromBackup or LoadOutcome.CorruptNoBackup;
@@ -73,6 +74,7 @@ public partial class MainViewModel
                 msg += "\n\nThese had no usable backup and were reset to defaults:\n\n"
                        + string.Join("\n", lost);
             }
+            if (notRead is not null) msg += "\n\n" + notRead;
             msg += "\n\nKeep the restored settings, or start fresh with factory defaults?";
 
             ShowConfirmationDialog(
@@ -86,7 +88,8 @@ public partial class MainViewModel
         {
             // Nothing was recoverable — purely informational.
             var msg = "The following were damaged on disk and no backup was available, "
-                      + "so factory defaults were loaded:\n\n" + string.Join("\n", lost);
+                      + "so factory defaults were loaded:\n\n" + string.Join("\n", lost)
+                      + (notRead is null ? "" : "\n\n" + notRead);
             ShowErrorDialog("Settings Reset", msg);
         }
     }

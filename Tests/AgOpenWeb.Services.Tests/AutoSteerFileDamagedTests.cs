@@ -7,6 +7,7 @@ using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Profile;
 using AgOpenWeb.Services.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -39,7 +40,10 @@ public class AutoSteerFileDamagedTests
         var settings = Substitute.For<ISettingsService>();
         settings.Settings.Returns(new AppSettings());
         _store = new ConfigurationStore();
-        _config = new ConfigurationService(new TestVehicleProfileService(_vehicles), new TestToolProfileService(tools), settings, _store);
+        _config = new ConfigurationService(new TestVehicleProfileService(_vehicles), new TestToolProfileService(tools), settings, _store)
+        {
+            HeldAtStartWait = TimeSpan.Zero, // each load here may be the first
+        };
     }
 
     [TearDown]
@@ -150,13 +154,19 @@ public class AutoSteerFileDamagedTests
         Assert.That(_config.LastRecovery, Is.Null);
     }
 
+    /// <summary>The next start of the app, another program holding the vehicle's file all along.</summary>
+    private void StartWithHeld(string file)
+    {
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+    }
+
     [Test]
     public void A_file_held_longer_is_neither_set_aside_nor_written_over_and_is_read_when_let_go()
     {
         Save("Puma", 14, 120);
         Save("Puma", 15, 121);
-        using (new FileStream(FileOf("Puma"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-            Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+        StartWithHeld(FileOf("Puma"));
         Assert.That(InUse, Is.EqualTo((14, 120)), "its older copy meanwhile");
         Assert.That(_config.LastRecovery!.Damaged.Select(f => f.Held), Is.EqualTo(new[] { true }));
 
@@ -165,6 +175,95 @@ public class AutoSteerFileDamagedTests
 
         Assert.That(InUse, Is.EqualTo((15, 121)));
         Assert.That(Directory.GetFiles(_vehicles, "*.corrupt.*"), Is.Empty);
+    }
+
+    [Test]
+    public void A_change_made_on_the_older_copy_is_told_as_not_saved_and_the_file_stays()
+    {
+        Save("Puma", 14, 120);
+        Save("Puma", 15, 121);
+        StartWithHeld(FileOf("Puma"));
+
+        _store.AutoSteer.NudgeDistance = 7;   // nothing to do with the steering
+        _config.SaveAutoSteerDisplaySettings();
+        _store.AutoSteer.WasOffset = 300;
+        Assert.That(() => _config.SaveProfiles("Puma", "Tool"), Throws.InstanceOf<ProfileNotReadException>());
+        Assert.That(_config.RenameVehicleProfile("Puma", "Puma 180"), Is.True);
+        Assert.That(() => _config.SaveProfiles("Puma 180", "Tool"), Throws.InstanceOf<ProfileNotReadException>(), "renamed too");
+
+        Assert.That(_config.LoadProfiles("Puma 180", "Tool"), Is.True);
+        Assert.That(InUse, Is.EqualTo((15, 121)));
+        Assert.That(_config.LastRecovery, Is.Null);
+        _store.AutoSteer.WasOffset = 300;
+        _config.SaveProfiles("Puma 180", "Tool");   // read, it is saved as any other
+    }
+
+    [Test]
+    public void A_vehicle_or_tool_file_held_is_not_written_over_either()
+    {
+        foreach (double at in new[] { 2.5, 2.9 })
+        {
+            _store.Vehicle.Wheelbase = at;
+            _store.Tool.Offset = at == 2.9 ? 0.9 : 0.5;
+            Save("Puma", 14, 120);
+        }
+        foreach (var file in new[] { Path.Combine(_vehicles, "Puma.json"), Path.Combine(_root, "Tools", "Tool.json") })
+        {
+            StartWithHeld(file);
+            _config.SaveProfiles("Puma", "Tool");
+            bool vehicle = file.EndsWith("Puma.json");
+            if (vehicle) _store.Vehicle.Wheelbase = 1.1; else _store.Tool.Offset = 1.1;
+            Assert.That(() => _config.SaveProfiles("Puma", "Tool"), Throws.InstanceOf<ProfileNotReadException>(), file);
+
+            Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+            Assert.That((_store.Vehicle.Wheelbase, _store.Tool.Offset), Is.EqualTo((2.9, 0.9)).Within(1e-9), file);
+        }
+    }
+
+    [Test]
+    public void A_start_waits_for_a_file_let_go_after_a_second()
+    {
+        Save("Puma", 14, 120);
+        Save("Puma", 15, 121);
+        _config.HeldAtStartWait = TimeSpan.FromSeconds(20);
+        var held = new FileStream(FileOf("Puma"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var letGo = new Thread(() => { Thread.Sleep(1200); held.Dispose(); }) { IsBackground = true };
+        letGo.Start();
+
+        var loaded = _config.LoadProfiles("Puma", "Tool");
+
+        letGo.Join();
+        Assert.That((loaded, InUse, _config.LastRecovery), Is.EqualTo((true, (15, 121), (ProfileLoadProbe?)null)));
+    }
+
+    [Test]
+    public void New_from_defaults_leaves_a_file_that_was_only_held()
+    {
+        _store.Vehicle.Wheelbase = 2.88;
+        Save("Puma", 14, 120);
+        Save("Puma", 15, 121);
+        StartWithHeld(FileOf("Puma"));
+        Assert.That(_config.LastRecovery!.HeldText, Does.Contain("AutoSteer settings of the vehicle 'Puma' (in use: an older copy, saved "));
+
+        _config.ResetDamagedToDefaults(_config.LastRecovery!);
+
+        Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+        Assert.That((InUse, _store.Vehicle.Wheelbase), Is.EqualTo(((15, 121), 2.88)));
+    }
+
+    [Test]
+    public void A_recovered_file_that_cannot_be_written_again_yet_does_not_stop_the_load()
+    {
+        Save("Puma", 14, 120);
+        Save("Puma", 15, 121);
+        CutShort("Puma");
+        Directory.CreateDirectory(FileOf("Puma") + AtomicJsonFile.TempSuffix);
+        int loaded = 0;
+        _config.ProfileLoaded += (_, _) => loaded++;
+
+        Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+
+        Assert.That((InUse, loaded, _store.HasUnsavedChanges), Is.EqualTo(((14, 120), 1, true)));
     }
 
     [Test]
