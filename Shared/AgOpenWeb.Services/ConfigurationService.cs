@@ -439,13 +439,13 @@ public class ConfigurationService(
         {
             // Delete v2 vehicle JSON
             var jsonPath = Path.Combine(ProfilesDirectory, $"{name}.json");
-            if (File.Exists(jsonPath)) { File.Delete(jsonPath); deleted = true; }
+            if (File.Exists(jsonPath)) { AtomicJsonFile.DeleteWithCopy(jsonPath); deleted = true; }
 
             // Delete v2 tool JSON (paired by name; rare to delete vehicle and
             // not its same-name tool — the picker dialog manages independent
             // delete for mismatched names).
             var toolPath = Path.Combine(ToolsDirectory, $"{name}.json");
-            if (File.Exists(toolPath)) { File.Delete(toolPath); deleted = true; }
+            if (File.Exists(toolPath)) { AtomicJsonFile.DeleteWithCopy(toolPath); deleted = true; }
 
             // Legacy AOG XML (vehicle side only) and AutoSteer sidecar.
             var xmlPath = Path.Combine(ProfilesDirectory, $"{name}.XML");

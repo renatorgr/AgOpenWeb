@@ -188,6 +188,27 @@ public static class AtomicJsonFile
         MoveIntoPlace(tmp, path);
     }
 
+    /// <summary>Delete a file and its last good copy, the copy first: left alone, it is read as the file of the next one
+    /// made under this name (a tool deleted, another made with its name and damaged by a power cut: the old one's measures).</summary>
+    public static void DeleteWithCopy(string path)
+    {
+        File.Delete(path + BackupSuffix);
+        File.Delete(path);
+    }
+
+    /// <summary>Move a file to another name with its last good copy, in the place of any copy under the new name. The copy
+    /// follows if it can: held by another program, it stays, and is no more than a copy of a name nobody has.</summary>
+    public static void RenameWithCopy(string from, string to, bool overwrite)
+    {
+        File.Move(from, to, overwrite);
+        try
+        {
+            if (File.Exists(from + BackupSuffix)) File.Move(from + BackupSuffix, to + BackupSuffix, overwrite: true);
+            else if (!string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) File.Delete(to + BackupSuffix);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
     /// <summary>The waits between the tries of <see cref="MoveIntoPlace"/> and <see cref="ReadAllText"/>, half a
     /// second in all.</summary>
     private static readonly int[] HeldFileWaitsMs = { 10, 20, 40, 80, 150, 200 };

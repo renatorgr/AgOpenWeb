@@ -10,6 +10,7 @@ using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Profile;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services;
 
@@ -186,7 +187,7 @@ public class VehicleProfileService : IVehicleProfileService
             !string.Equals(oldPath, newPath, StringComparison.OrdinalIgnoreCase))
             return false;
 
-        File.Move(oldPath, newPath, overwrite: caseOnly);
+        AtomicJsonFile.RenameWithCopy(oldPath, newPath, overwrite: caseOnly);
         return true;
     }
 
@@ -197,7 +198,7 @@ public class VehicleProfileService : IVehicleProfileService
         var path = Path.Combine(VehiclesDirectory, $"{profileName}.json");
         if (!File.Exists(path))
             return false;
-        File.Delete(path);
+        AtomicJsonFile.DeleteWithCopy(path);
         return true;
     }
 

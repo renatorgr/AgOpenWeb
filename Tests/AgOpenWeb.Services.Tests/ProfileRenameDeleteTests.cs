@@ -408,4 +408,28 @@ public class ProfileRenameDeleteTests
         public TestToolProfileService(string dir)
             : base(NullLogger<ToolProfileService>.Instance, dir) { }
     }
+
+    // A profile's last good copy (.bak) goes where the profile goes: left behind, it was read as the measures of the next one
+    // made under that name, when that one's file was damaged by a power cut.
+    [Test]
+    public void A_profile_deleted_or_renamed_takes_its_last_good_copy_with_it([Values] bool tool, [Values] bool renamed)
+    {
+        string dir = tool ? _toolsDir : _vehiclesDir;
+        string Old(string ext) => Path.Combine(dir, "Old.json" + ext);
+        string New(string ext) => Path.Combine(dir, "New.json" + ext);
+        File.WriteAllText(Old(""), "{ \"now\": 1 }");
+        File.WriteAllText(Old(".bak"), "{ \"before\": 1 }");
+        File.WriteAllText(New(".bak"), "{ \"another one deleted long ago\": 1 }");
+
+        bool done = renamed ? (tool ? _toolService.Rename("Old", "New") : _vehicleService.Rename("Old", "New"))
+            : tool ? _toolService.Delete("Old") : _vehicleService.Delete("Old");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(done, Is.True);
+            Assert.That(File.Exists(Old("")), Is.False);
+            Assert.That(File.Exists(Old(".bak")), Is.False, "nothing is left under the old name");
+            if (renamed) Assert.That(File.ReadAllText(New(".bak")), Does.Contain("before"), "its own copy, not another one's");
+        });
+    }
 }
