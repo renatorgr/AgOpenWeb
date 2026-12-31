@@ -63,6 +63,17 @@ public class ProfilePickerTests
 
     private string? Send(string cmd, string arg) => ProfilePicker.Apply(_store, _cfg, cmd, arg);
 
+    [TestCase(true, "Damaged on the disk: AutoSteer settings of the vehicle 'Vineyard'. The last good copy is in use")]
+    [TestCase(false, "Damaged on the disk: AutoSteer settings of the vehicle 'Vineyard'. There is no good copy: the defaults are in use, set them again before you steer")]
+    public void A_vehicles_damaged_AutoSteer_settings_are_told_as_it_is_loaded(bool copy, string told)
+    {
+        var file = Path.Combine(_vehicles, "Vineyard.AutoSteer.json");
+        if (copy) File.Copy(file, file + ".bak", overwrite: true); else File.Delete(file + ".bak");
+        File.WriteAllText(file, "{\"ProportionalGain\":");
+
+        Assert.That(Send("profile.load", "Vineyard\tSprayer"), Is.EqualTo(told));
+    }
+
     private double SavedWheelbase(string vehicle)
     {
         var probe = new ConfigurationStore();

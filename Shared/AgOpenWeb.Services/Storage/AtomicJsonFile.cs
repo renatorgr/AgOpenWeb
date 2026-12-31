@@ -296,7 +296,8 @@ public static class AtomicJsonFile
         value = default;
         try
         {
-            var json = File.ReadAllText(path);
+            // Held for a moment by another program, it is not a damaged one: tried again before its backup is used.
+            var json = ReadAllText(path);
 
             // Truncated / zero-length files are the most common power-loss
             // outcome; treat them as corrupt rather than letting the
