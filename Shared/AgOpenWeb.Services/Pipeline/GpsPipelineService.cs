@@ -2842,6 +2842,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             autoSteerDisengaged = true;
             disengageReason = "AutoSteer disengaged - RTK fix lost";
             lock (_stateLock) _autoSteerEngaged = false;
+            _autoSteerService.Disengage(); // the next PGN 254 (the 100 Hz tick's), as for the stops above
         }
 
         // ── Step 15: the snapshot. The section arrays first ──────────────

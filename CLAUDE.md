@@ -505,9 +505,11 @@ meanwhile; a cycle that takes AutoSteer off lets the module go in that cycle (`A
 PGNs), not when the host loop gets to it; the 100 Hz loop and the 100 ms module loop go on after a look that throws (said
 in the log; the module loop's told once); Free Drive is refused with AutoSteer on, AutoSteer with Free Drive on, and the
 module's steer bit in Free Drive is never the operator's button; the work and the steer switch changing in one PGN 253 are
-one press of the section master; a section's strip starts again after a step over 5 m; the painted area is neither
-cleared nor loaded over while a save reads it (`_saveLock`), and a bug report's save that comes late is not written into
-another job (`SaveToFile` with the `WorkedGeneration` it was asked with); and the grace after a screen is lost runs even
+one press of the section master; a section's strip starts again after a step over 5 m; the painted area cleared while a
+save reads it is left whole for the save (`CoverageMapService.EmptyArrays`: new arrays then, nobody waits for the disk), and
+a save that comes late (the autosave's, a bug report's) is not written into another job (`SaveToFile` with the
+`WorkedGeneration` it was asked with); with the sections failing on every control tick the PGNs still go, and after half a
+second the modules are told every section off and the operator why (`ControlTick.Failing`, `SetSectionsHeldOff`); and the grace after a screen is lost runs even
 when ending Free Drive or the wizard fails. Tests: `NoPositionFromReceiverTests`, `SafetyReadingTests` (Services),
 `GpsLostWhyTests` (RemoteServer), `GpsLostTests`, `AutoSteerOffReasonTests`, `ControlLossGraceTests` (ViewModels).
 

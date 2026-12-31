@@ -186,7 +186,7 @@ public sealed class SteerMachineLoopService : ISteerMachineLoopService, IDisposa
         _failed++;
         long now = Clock.Current.GetTimestamp();
         if (_failedToldTs != 0 && Clock.Current.ElapsedSeconds(_failedToldTs, now) < 1.0) return;
-        _logger?.LogError(ex, "[Control loop] A tick failed ({Failed} so far): nothing was sent to the modules in it", _failed);
+        _logger?.LogError(ex, "[Control loop] A tick failed ({Failed} so far)", _failed);
         _failedToldTs = now;
     }
 

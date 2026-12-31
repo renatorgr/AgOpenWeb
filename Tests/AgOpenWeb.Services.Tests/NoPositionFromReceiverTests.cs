@@ -86,7 +86,7 @@ public class NoPositionFromReceiverTests
 
     // One epoch of a tractor going north at 8 km/h on the line, or with no satellites: what the AiO board sends then,
     // its speed from the wheels or the last one.
-    private void Send(double? northing, int step, string noFix = "0,00,99.9", bool gga = false)
+    private void Send(double? northing, int step, string noFix = "0,00,99.9", bool gga = false, int quality = 4)
     {
         string place = ",,,";
         if (northing is { } n)
@@ -98,11 +98,25 @@ public class NoPositionFromReceiverTests
         }
         var t = TimeSpan.FromHours(10) + TimeSpan.FromSeconds(step * 0.1);
         string head = string.Create(CultureInfo.InvariantCulture,
-            $"{(gga ? "GNGGA" : "PANDA")},{t:hhmmss}.{t.Milliseconds / 10:00},{place},{(northing is null ? noFix + "," : "4,14,0.6,100.0")}");
+            $"{(gga ? "GNGGA" : "PANDA")},{t:hhmmss}.{t.Milliseconds / 10:00},{place},{(northing is null ? noFix + "," : $"{quality},14,0.6,100.0")}");
         string body = head + (gga ? ",M,50.0,M,1.0,0001" : northing is null ? ",,4.300,900,15,0,0.00" : ",1.0,4.300,900,15,0,0.00");
         byte sum = 0;
         foreach (char c in body) sum ^= (byte)c;
         _steer.ProcessGpsDatagram(Encoding.ASCII.GetBytes($"${body}*{sum:X2}\r\n"), GpsSource.ModulePort);
+    }
+
+    /// <summary>A receiver can give a place and call the fix 0 (its last one again, an INS still aligning): the cycle never
+    /// put such a place on the plane, so the tractor was at the origin then too.</summary>
+    [Test]
+    public void A_place_the_receiver_calls_no_fix_does_not_move_the_tractor_either()
+    {
+        for (int i = 0; i < 20; i++) Send(50 + i * 0.22, i);
+        int before = _cycles.Count;
+        for (int i = 20; i < 40; i++) Send(50 + i * 0.22, i, quality: 0);
+
+        Assert.That(_cycles, Has.Count.EqualTo(before));
+        Assert.That(_cycles[^1].Northing, Is.EqualTo(50 + 19 * 0.22).Within(0.3));
+        Assert.That(_gps.HasNoPosition, Is.True);
     }
 
     [TestCase("0,00,99.9", false)]
@@ -137,6 +151,25 @@ public class NoPositionFromReceiverTests
         for (int i = 95; i < 98; i++) Send(50 + i * 0.22, i, gga: gga);
         Assert.That((_cycles[^1].Easting, _cycles[^1].Northing > before.Northing), Is.EqualTo((100.0, true)).Within(0.2), "the satellites are back");
         Assert.That(_gps.WhyNoFix("GPS data lost"), Is.EqualTo("GPS data lost"));
+    }
+
+    /// <summary>"Alarm stops AutoSteer" as RTK is lost: found after the cycle's own PGNs, it is in the control tick's.</summary>
+    [Test]
+    public void The_stop_as_RTK_is_lost_is_in_the_next_PGN_254_too()
+    {
+        ConfigurationStore.Instance.Connections.RtkLostAlarm = true;
+        ConfigurationStore.Instance.Connections.RtkLostAction = 1;
+        for (int i = 0; i < 60; i++) Send(50 + i * 0.22, i);
+        _steer.Engage();
+        _pipeline.SetAutoSteerEngaged(true);
+        for (int i = 60; i < 70; i++) Send(50 + i * 0.22, i);
+        _steer.SendPgnsForControlTick();
+        Assume.That(_asked.Status, Is.EqualTo(1));
+
+        Send(50 + 70 * 0.22, 70, quality: 1);
+        _steer.SendPgnsForControlTick();
+
+        Assert.That(_asked.Status, Is.Zero);
     }
 
     /// <summary>A stop of the GPS cycle reached PGN 254 only once the host loop had applied its result: held up, it left

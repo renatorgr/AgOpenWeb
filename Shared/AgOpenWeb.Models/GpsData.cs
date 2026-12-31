@@ -95,7 +95,8 @@ public class GpsData
     /// <summary>
     /// Whether it says where the tractor is. A receiver that sees no satellites (indoors, under a roof, the antenna's
     /// cable) goes on sending its sentence at 10 Hz with no position in it and quality 0; the IMU's roll in it is good.
-    /// The simulator's and a replay's place is on the plane already, whatever the quality.
+    /// A place the receiver itself calls no fix (quality 0) is none either: the cycle never put it on the plane, and the
+    /// tractor was at the plane's origin. The simulator's and a replay's place is on the plane already, whatever the quality.
     /// </summary>
     public bool HasPosition => FixQuality > 0 || IsValid || CurrentPosition.Easting != 0 || CurrentPosition.Northing != 0;
 

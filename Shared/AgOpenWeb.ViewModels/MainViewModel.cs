@@ -758,8 +758,7 @@ public partial class MainViewModel : ObservableObject
                 catch (Exception ex)
                 {
                     _logger.Log(ex.Message == told ? LogLevel.Debug : LogLevel.Error, ex, "The module check failed; tried again in 100 ms");
-                    if (ex.Message != told) ReportFailure("Module check error");
-                    told = ex.Message;
+                    if (ex.Message != told) { told = ex.Message; try { ReportFailure("Module check error"); } catch { /* in the log above */ } }
                 }
                 await System.Threading.Tasks.Task.Delay(100, _backendStopping.Token); // Check every 100ms for fast response
             }

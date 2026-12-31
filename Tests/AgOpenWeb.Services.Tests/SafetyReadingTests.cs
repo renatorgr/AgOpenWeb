@@ -169,27 +169,67 @@ public class SafetyReadingTests
     }
 
     [Test]
-    public void The_painted_area_is_not_cleared_nor_loaded_over_while_a_save_reads_it()
+    public void The_painted_area_cleared_while_a_save_reads_it_stays_whole_for_the_save()
     {
         // The save writes its tiles outside the coverage lock, for as long as the disk takes; what stands for one here
-        // is its own lock, held.
+        // is its own lock, held by another thread. Nobody waits for it: the screens and the commands would stand still.
+        var map = Painted(-200);
+        static object Field(object of, string name) => typeof(CoverageMapService).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(of)!;
+        int whole = ((byte[])Field(map, "_detectionBits")).Sum(b => System.Numerics.BitOperations.PopCount(b));
+        Assume.That(whole, Is.GreaterThan(1000));
+
+        foreach (Action empty in new Action[] { map.ClearAll, () => { map.ClearFieldBounds(); map.SetFieldBounds(-400, 400, -400, 400); } })
+        {
+            var read = (byte[])Field(map, "_detectionBits");
+            lock (Field(map, "_saveLock"))
+                Assert.That(Task.Run(empty).Wait(5000), Is.True, "not held up by the save");
+            Assert.That(read.Sum(b => System.Numerics.BitOperations.PopCount(b)), Is.EqualTo(whole), "what the save reads is whole");
+            Assert.That(map.PatchCount, Is.EqualTo(0));
+            Assert.That(map.IsPointCovered(-200, 10), Is.False, "and nothing is painted for who reads it now");
+            map = Painted(-200);
+        }
+    }
+
+    [Test]
+    public void A_job_is_not_read_while_its_save_is_being_written()
+    {
         var map = Painted(-200);
         map.SaveToFile(_dir, "First job");
-        int whole = map.PatchCount;
         object saving = typeof(CoverageMapService).GetField("_saveLock", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(map)!;
-
-        foreach (Action over in new Action[] { map.ClearAll, () => map.LoadFromFile(_dir, "Another job") })
+        Task load;
+        lock (saving)
         {
-            Task change;
-            lock (saving)
-            {
-                change = Task.Run(over);
-                Assert.That(change.Wait(300), Is.False, "it waits for the save");
-                Assert.That(map.PatchCount, Is.EqualTo(whole), "what the save reads is whole");
-            }
-            Assert.That(change.Wait(10_000), Is.True, "and goes on after it");
-            map.LoadFromFile(_dir, "First job");
+            load = Task.Run(() => map.LoadFromFile(_dir, "First job"));
+            Assert.That(load.Wait(300), Is.False);
         }
+        Assert.That(load.Wait(10_000), Is.True);
+    }
+
+    /// <summary>What places the implement or switches the sections failing at every tick: nothing went to the modules, so
+    /// the steering went on by its last PGN 254 and the sections stayed as they were, with nothing said.</summary>
+    [Test]
+    public void With_the_sections_failing_the_modules_are_still_sent_to_and_told_them_off()
+    {
+        var sections = Substitute.For<ISectionControlService>();
+        bool fail = true;
+        sections.GetSectionBits64().Returns(_ => fail ? throw new InvalidOperationException("sections") : 5ul);
+        var steer = Substitute.For<IAutoSteerService>();
+        var tick = new ControlTick(Substitute.For<IToolPositionService>(), sections, steer);
+        int told = 0;
+        tick.Failing += _ => told++;
+
+        for (int i = 0; i < 49; i++) Assert.That(() => tick.Run(i), Throws.InvalidOperationException);
+        steer.Received(49).SendPgnsForControlTick();
+        steer.DidNotReceive().SetSectionsHeldOff(true);
+        for (int i = 0; i < 20; i++) Assert.That(() => tick.Run(i), Throws.InvalidOperationException);
+        steer.Received(20).SetSectionsHeldOff(true);
+        Assert.That(told, Is.EqualTo(1));
+
+        fail = false;
+        steer.ClearReceivedCalls();
+        tick.Run(100);
+        steer.Received(1).SetSectionBits(5);
+        steer.Received(1).SetSectionsHeldOff(false);
     }
 
     private sealed class CoverageMapServiceProbe

@@ -153,7 +153,7 @@ public class LeavingAFieldKeepsCoverageTests
 
         await vm.TryAutosaveCoverageAsync();
 
-        _b.CoverageMapService.Received(1).SaveToFile(_dir, "_unsaved");
+        _b.CoverageMapService.Received(1).SaveToFile(_dir, "_unsaved", Arg.Any<int>());
     }
 
     [Test]
@@ -163,7 +163,7 @@ public class LeavingAFieldKeepsCoverageTests
 
         await vm.TryAutosaveCoverageAsync();
 
-        _b.CoverageMapService.DidNotReceive().SaveToFile(Arg.Any<string>(), Arg.Any<string>());
+        _b.CoverageMapService.DidNotReceive().SaveToFile(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>());
     }
 
     [Test]
@@ -174,8 +174,8 @@ public class LeavingAFieldKeepsCoverageTests
 
         await vm.TryAutosaveCoverageAsync();
 
-        _b.CoverageMapService.Received(1).SaveToFile(_dir, "Spraying");
-        _b.CoverageMapService.DidNotReceive().SaveToFile(_dir, "_unsaved");
+        _b.CoverageMapService.Received(1).SaveToFile(_dir, "Spraying", Arg.Any<int>());
+        _b.CoverageMapService.DidNotReceive().SaveToFile(_dir, "_unsaved", Arg.Any<int>());
     }
 
     // A close that comes with no job and coverage still painted (no prompt on its way) keeps it in
