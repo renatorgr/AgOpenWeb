@@ -399,34 +399,35 @@ public class PlannedGoAroundTests
     }
 
     [Test]
-    public void An_obstacle_added_after_a_planner_turn_was_planned_and_before_it_starts_is_judged_as_it_starts()
+    public void A_planner_turn_is_planned_again_when_an_obstacle_is_added_on_it_before_it_starts()
     {
-        // Stamped as it started, an obstacle edited between the turn being planned and its start was taken as one the
-        // turn was made with, and the tractor was steered along the turn into it (Sourcery on fork #677). Stamped as it
-        // is planned, the rest of the turn is held to the obstacles as they are when it starts (fork only).
+        // Kept, the turn was held to the obstacles as it started and AutoSteer went off in front of the new one (Sourcery
+        // on fork #677); planned again for the field as it is now, it keeps clear of it (31 Dec 2026, fork only).
         using var rig = new PlannedTurnRig(Case("6m-r6", 2.0));
         Choose(rig, ObstacleAction.GoRound);
         var on = rig.Planner!.Stretches(2)[^1];
         rig.PutOn(2, on.Exit(Along.WithTrack) - 60, Along.WithTrack);
         string? why = null;
-        bool added = false, started = false;
+        Vec3? added = null;
+        double nearest = double.MaxValue;
         for (int i = 0; i < 1500 && rig.Turns.Count < 1; i++)
         {
             var r = rig.Fix();
             if (!rig.AutoSteerOn) { why = r.DisengageReason; break; }
-            if (r.YouTurn?.IsExecuting == true) started = true;
-            if (!added && !started && r.YouTurn?.TurnPath is { Count: > 10 } path)
+            if (added is { } at) nearest = Math.Min(nearest, Math.Sqrt(Math.Pow(rig.Position.Easting - at.Easting, 2) + Math.Pow(rig.Position.Northing - at.Northing, 2)));
+            else if (r.YouTurn is { IsExecuting: false, TurnPath: { Count: > 10 } path })
             {
                 // A hard obstacle, 2 m round, on the turn planned, half way along it.
+                added = path[path.Count / 2];
                 AddHardObstacle(rig, ObstacleAction.GoRound, path[path.Count / 2], 2);
-                added = true;
             }
         }
         Assert.Multiple(() =>
         {
-            Assert.That(added, Is.True, "the turn was planned before it started");
-            Assert.That(why, Is.EqualTo("AutoSteer off: Inner 2 changed under the turn. Steer by hand."));
-            Assert.That(rig.Turns, Is.Empty, "the turn was not driven into it");
+            Assert.That(added, Is.Not.Null, "the turn was planned before it started");
+            Assert.That(why, Is.Null, "AutoSteer stays on");
+            Assert.That(rig.Turns, Has.Count.EqualTo(1), "a turn is driven");
+            Assert.That(nearest, Is.GreaterThan(4), "clear of the obstacle, with the implement");
         });
     }
 

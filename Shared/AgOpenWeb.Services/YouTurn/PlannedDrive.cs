@@ -181,6 +181,8 @@ internal sealed class PlannedDrive
     /// shows of it.</summary>
     private sealed class PlannedTurn(List<Vec3> path, NextStretch onto, double leavesAt, double landsAt)
     {
+        /// <summary>The planner that made it, and so the field, the implement and the settings it was made for (fork only).</summary>
+        public ITurnPlanner? MadeBy { get; init; }
         public List<Vec3> Path { get; } = path;
         public NextStretch Onto { get; } = onto;
         public double LeavesAt { get; } = leavesAt;
@@ -366,12 +368,25 @@ internal sealed class PlannedDrive
     {
         YouTurnEffects? effects = null;
         TellDriven(view);
+        // Contour or a recorded path steers now (fork only): the turn is over. Kept as driven, the tractor was steered back
+        // to its path as contour went off, from wherever it was by then.
+        if (!tickable && _turn != null)
+        {
+            TurnDropped(turn);
+            effects = new YouTurnEffects { SyncTurnPathToMap = true, SyncNextTrackToMap = true, IsInYouTurnMapFlag = false };
+        }
         // On AutoSteer or by hand: the turns round the tractor are found before they are asked for.
         if (tickable && automatic) view.FillAround(Mode(in ctx), guidance.HowManyPathsAway);
         if (manualPress is { } left && tickable)
             PressManual(left, engaged, in ctx, guidance, turn, view, effects = new YouTurnEffects());
         // A manual turn asked and not answered is no longer wanted without AutoSteer or a track.
         if (!engaged || !tickable) CallOffManual();
+        // Nor once the line was moved to another pass (fork only): it is a turn from the pass left, begun on this one.
+        if (_manual is { } waiting && waiting.Pass != guidance.HowManyPathsAway)
+        {
+            CallOffManual();
+            TellManual(effects ??= new YouTurnEffects(), OperatorText.Say("No U-turn: the line was moved to another pass while the turn was searched - press again."));
+        }
         // By hand with U-turns on, the turn at the end ahead is shown and its alarm sounds, as AgOpenGPS plans
         // its turns whether AutoSteer is on or not (#702). It is not triggered: AutoSteer off is how a turn is stopped.
         bool shown = tickable && automatic && !engaged && !Turning;
@@ -552,6 +567,25 @@ internal sealed class PlannedDrive
         // A manual turn asked for: nothing else is planned until it is answered.
         PollManual(in ctx, track, guidance, turn, effects, view);
 
+        // Made for other settings than now (fork only): the planner is made again for each change of the field, the
+        // implement, the U-turn radius or the distance from the boundary, and what AutoSteer steers is asked here. The turn
+        // waiting to be driven was kept as it was, up to a pass long, and driven.
+        var steering = (_config.Vehicle.MinTurningRadius, _config.Vehicle.MaxSteerAngle);
+        bool steeredOtherwise = _steering is { } was && was != steering;
+        _steering = steering;
+        if (_turn is { Driven: false } waiting && (steeredOtherwise || !ReferenceEquals(waiting.MadeBy, view.Planner)))
+        {
+            _logger.LogInformation("[YouTurn] The field, the implement or a U-turn setting changed since the turn was planned - planning it again");
+            DropPlanned(turn);
+            effects.SyncTurnPathToMap = true;
+            effects.SyncNextTrackToMap = true;
+        }
+        else if (steeredOtherwise && !Turning && _end != null)
+        {
+            _end.CallOff();
+            _end = null; // asked, and told, again
+        }
+
         // The operator's arrow with a turn planned and not yet driven: planned again to that side.
         if (turn.NextUTurnDirectionLeftOverride.HasValue && _turn is { Driven: false })
         {
@@ -703,6 +737,13 @@ internal sealed class PlannedDrive
         // AutoSteer engaged on the end looked at by hand: the work starts here, and its side is the work's (#1276).
         else if (!_byHand) _sideByHand = false;
         if (end.Outcome != EndOutcome.Asking) return;
+
+        // Never tighter than AutoSteer steers (fork only, as the method before the planner): the tractor ran metres wide.
+        if (TighterThanSteered() is { } tooTight)
+        {
+            NoTurn(end, effects, tooTight);
+            return;
+        }
 
         if (end.Candidates == null)
         {
@@ -1109,7 +1150,7 @@ internal sealed class PlannedDrive
         YouTurnEffects effects, EndAhead end, NextStretch onto, TurnAnswer answer, IReadOnlyList<Vec3> path)
     {
         end.Outcome = EndOutcome.Turn;
-        _turn = new PlannedTurn(WithLeadOut(end.Planner, path, onto), onto, answer.LeavesAt, answer.LandsAt) { From = (end.From, end.Way) };
+        _turn = new PlannedTurn(WithLeadOut(end.Planner, path, onto), onto, answer.LeavesAt, answer.LandsAt) { From = (end.From, end.Way), MadeBy = end.Planner };
         Aim(_turn, track, abHeading, guidance, effects, "Planner");
         turn.YouTurnCounter = 0;
         effects.SyncTurnPathToMap = true;
@@ -1389,6 +1430,11 @@ internal sealed class PlannedDrive
             effects.StatusMessage = OperatorText.Say("Invalid track").Wire;
             return;
         }
+        if (TighterThanSteered() is { } tooTight)
+        {
+            effects.StatusMessage = tooTight.Wire; // the turn planned went as the steering changed, or was never made
+            return;
+        }
 
         // An automatic turn planned and not yet driven gives way to the button, as in the present method.
         if (_turn != null)
@@ -1469,6 +1515,12 @@ internal sealed class PlannedDrive
         _logger.LogDebug("[ManualYouTurn] Planner: no turn: {Why}", why?.Sentence());
         TellManual(effects, OperatorText.Say("No U-turn:").Then(why?.Text() ?? OperatorText.Say("No turn was found.")));
     }
+
+    // What AutoSteer steers as this fix began (fork only).
+    private (double Tightest, double MaxSteerAngle)? _steering;
+
+    private OperatorText? TighterThanSteered() =>
+        YouTurnStateMachine.RadiusTighterThanSteered(_config.Vehicle, _config.Guidance.UTurnRadius) is { } why ? OperatorText.Say(why) : null;
 
     private bool AskManualAgain(ManualAsk manual, in YouTurnStateMachine.TickContext ctx, IPlannerView view)
     {
