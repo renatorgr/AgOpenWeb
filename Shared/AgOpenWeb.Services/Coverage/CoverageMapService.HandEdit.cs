@@ -295,6 +295,8 @@ public partial class CoverageMapService
             if (next == now) continue;
             log.AddPixel(dy, x, now);
             _displayPixels[index] = next;
+            // Its ground starts again: what was painted twice there is no longer counted (#1306).
+            if (ReferenceEquals(_againCountsFor, _displayPixels)) _againCounts![index] = 0;
             ExpandDirty(localX, localY);
             _dirtyDisplayTiles.Add(CoverageTileStore.Key(x >> CoverageTileStore.DisplayTileShift, dy >> CoverageTileStore.DisplayTileShift));
             _lastDisplayTileKey = long.MinValue;
