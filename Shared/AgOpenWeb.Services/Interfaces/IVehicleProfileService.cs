@@ -33,10 +33,9 @@ public interface IVehicleProfileService
     bool Load(string profileName, ConfigurationStore store);
 
     /// <summary>
-    /// Whether another program held the file as the last <see cref="Load"/> read it: the file is whole and newer than
-    /// the copy that was read in its place, or than nothing.
+    /// How the profile's own file read in the last <see cref="Load"/>, whatever an older file then gave in its place.
     /// </summary>
-    bool LastLoadHeld { get; }
+    Profile.ProfileFileRead LastLoad { get; }
 
     /// <summary>
     /// Whether the last <see cref="Load"/> read a combined file (a v1 profile or AgOpenGPS XML), which sets the tool

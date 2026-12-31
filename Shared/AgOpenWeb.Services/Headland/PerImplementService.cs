@@ -14,6 +14,7 @@ using AgOpenWeb.Models.Guidance;
 using AgOpenWeb.Models.Headland;
 using AgOpenWeb.Services.GeoJson;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Services.Threading;
 using AgOpenWeb.Services.YouTurn;
 using Microsoft.Extensions.Logging;
@@ -179,7 +180,7 @@ public sealed class PerImplementService
             _logger.LogWarning("[Implement] The field's files are still being written in {Dir}: the line kept may be the one before", dir);
         return new(
             ReadField(dir),
-            SkipPerField ? UTurnSkipFileService.Load(dir) : null,
+            SkipPerField ? UTurnSkipFileService.Look(dir) : null,
             ReadLine(dir));
     }
 
@@ -239,13 +240,13 @@ public sealed class PerImplementService
 
                 if (now.Skip is { } skipNow && PerImplementFile.Skip(root, tool) is { } ownSkip && ownSkip != skipNow)
                 {
-                    if (UTurnSkipFileService.Save(dir, ownSkip))
-                    {
-                        undo.Add(() => UTurnSkipFileService.Save(dir, skipNow));
-                        changed = true;
-                        told.Add($"U-turn skip {DescribeSkip(ownSkip)}");
-                    }
-                    else _logger.LogWarning("[Implement] Could not write {Tool}'s U-turn skip in {Dir}", tool, dir);
+                    // Refused, the switch is put back as for the headland: gone on with, the skip still in the file was kept
+                    // as this implement's at the next one.
+                    undo.Add(() => UTurnSkipFileService.Save(dir, skipNow, kept: true));
+                    if (!UTurnSkipFileService.Save(dir, ownSkip, kept: true))
+                        throw new IOException($"{tool}'s U-turn skip could not be written in the field");
+                    changed = true;
+                    told.Add($"U-turn skip {DescribeSkip(ownSkip)}");
                 }
 
                 if (PerImplementFile.Line(root, tool) is { } ownLine && !string.Equals(ownLine, now.Line, StringComparison.Ordinal))
@@ -373,7 +374,13 @@ public sealed class PerImplementService
     // offered in whole passes of its width when that is another headland.
     private void Offer(string dir, string tool)
     {
-        var current = ReadField(dir);
+        ImplementHeadland current;
+        try { current = ReadField(dir); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning("[Headland] None offered to {Tool}: {Message}", tool, ex.Message);
+            return;
+        }
         if (current.IsNone) return;
         int at = WholeBoundarySegment(current);
         if (at < 0)
@@ -433,14 +440,15 @@ public sealed class PerImplementService
     /// <summary>The field's headland as its files hold it.</summary>
     public static ImplementHeadland ReadField(string dir)
     {
-        var segments = HeadlandSegmentFileService.Load(dir);
+        var segments = HeadlandSegmentFileService.Look(dir); // held by another program: throws, not none of its own
         var path = GeoJsonFieldService.LoadHeadlandLine(dir).Tracks.FirstOrDefault(t => t.TrackPoints.Count > 0);
         return new ImplementHeadland(segments, path?.TrackPoints.ToList(), path?.MoveDistance ?? 0);
     }
 
+    // Over a file not read as the field opened too: this switch has read it and keeps what it held.
     private static void WriteField(string dir, ImplementHeadland h)
     {
-        HeadlandSegmentFileService.Save(dir, h.Segments);
+        HeadlandSegmentFileService.Save(dir, h.Segments, kept: true);
         var line = new HeadlandLine();
         if (h.Line is { Count: > 0 } points)
             line.Tracks.Add(new HeadlandPath { Name = "Headland", TrackPoints = points.ToList(), MoveDistance = h.Distance });
@@ -457,7 +465,7 @@ public sealed class PerImplementService
     {
         var path = Path.Combine(dir, PerImplementFile.ChosenLineFileName);
         if (!File.Exists(path)) return null;
-        var name = File.ReadAllText(path).Trim();
+        var name = AtomicJsonFile.ReadAllText(path).Trim();
         return name.Length > 0 ? name : null;
     }
 
@@ -466,7 +474,7 @@ public sealed class PerImplementService
     {
         var path = Path.Combine(dir, PerImplementFile.ChosenLineFileName);
         if (name == null) File.Delete(path);
-        else File.WriteAllText(path, name);
+        else AtomicJsonFile.WriteWhole(path, name);
     }
 
     // The whole headland the field's files hold: segments, line (headings too) and distance (Sourcery on fork #480:

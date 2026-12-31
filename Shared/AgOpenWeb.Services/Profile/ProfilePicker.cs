@@ -95,12 +95,14 @@ public static class ProfilePicker
                 {
                     bool copy = f.Outcome == Storage.LoadOutcome.RecoveredFromBackup;
                     if (!copy && f.Kind == ProfileKind.Tool) continue; // told above: the tool's settings in use are kept
+                    // A vehicle with no copy did not load at all, but from an older file of the same name.
+                    string instead = f.Kind == ProfileKind.Vehicle ? "the settings of an older file are" : "the defaults are";
                     var told = (f.Held, copy) switch
                     {
                         (true, true) => $"Another program holds the file: {f.Label}. An older copy is in use: load it again in a moment",
-                        (true, false) => $"Another program holds the file: {f.Label}. The defaults are in use: load it again before you steer",
+                        (true, false) => $"Another program holds the file: {f.Label}. Load it again before you steer: {instead} in use",
                         (false, true) => $"Damaged on the disk: {f.Label}. The last good copy is in use",
-                        _ => $"Damaged on the disk: {f.Label}. There is no good copy: the defaults are in use, set them again before you steer",
+                        _ => $"Damaged on the disk: {f.Label}. There is no good copy: {instead} in use, set them again before you steer",
                     };
                     log?.LogWarning("[Profile] {Command}: {Told}", cmd, told);
                     Tell(told);

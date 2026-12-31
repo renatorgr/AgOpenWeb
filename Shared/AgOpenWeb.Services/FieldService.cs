@@ -40,7 +40,19 @@ public class FieldService : IFieldService
     public bool FlushWrites(TimeSpan timeout) => _writer.Flush(timeout);
 
     public void WriteInBackground(GeoJsonFieldService.FieldWrite write, Action<Exception> failed) =>
-        _writer.Write(write.Key, () => { try { write.Write(); } catch (Exception ex) { failed(ex); } });
+        _writer.Write(write.Key, () => { try { write.Write(); } catch (Exception ex) { failed(ex); TellNotSaved(ex); } });
+
+    public event Action<string>? NotSaved;
+
+    // One a minute: a disk that is full refuses every save. The writer's thread only.
+    private long _toldNotSaved = -60_000;
+
+    private void TellNotSaved(Exception ex)
+    {
+        if (Environment.TickCount64 - _toldNotSaved < 60_000) return;
+        _toldNotSaved = Environment.TickCount64;
+        NotSaved?.Invoke($"The field's last change was not saved: {ex.Message}. It is tried again with the next change and as the field closes");
+    }
 
     // A field is read, saved whole or deleted only after the writes queued for it: else it is read without
     // them, or a queued write lands after the save or in a deleted folder (#1245). Nothing queued: no wait.
@@ -75,6 +87,7 @@ public class FieldService : IFieldService
     public Field LoadField(string fieldDirectory)
     {
         Settle();
+        GeoJsonFieldService.FinishMove(fieldDirectory);
         int obstaclesNowUTurn = 0;
         if (HasAgOpenGpsFieldFiles(fieldDirectory))
         {
@@ -84,7 +97,7 @@ public class FieldService : IFieldService
             foreach (var name in AgOpenGpsFieldFiles)
                 DeleteIfPresent(fieldDirectory, name);
         }
-        var field = ReadGeoJsonField(fieldDirectory);
+        var field = ReadGeoJsonField(fieldDirectory, setAside: true);
         // The AgOpenGPS obstacles that get a U-turn are only known from its files, now deleted.
         if (field.Boundary != null) field.Boundary.ObstaclesNowUTurn += obstaclesNowUTurn;
 
@@ -255,7 +268,7 @@ public class FieldService : IFieldService
         Settle();
         return HasAgOpenGpsFieldFiles(fieldDirectory)
             ? ReadAgOpenGpsField(fieldDirectory)
-            : ReadGeoJsonField(fieldDirectory);
+            : ReadGeoJsonField(fieldDirectory, setAside: false);
     }
 
     private static bool HasAgOpenGpsFieldFiles(string fieldDirectory) =>
@@ -268,7 +281,9 @@ public class FieldService : IFieldService
         return field;
     }
 
-    private Field ReadGeoJsonField(string fieldDirectory)
+    // setAside: only as the field is opened, which tells it, as is its copy put in its place. Set aside by a look at it (the field list), it opened as a
+    // field with no file, empty and with nothing said.
+    private static Field ReadGeoJsonField(string fieldDirectory, bool setAside)
     {
         if (!GeoJsonFieldService.Exists(fieldDirectory))
             throw new FileNotFoundException("No field.geojson (and no AgOpenGPS field to import)",
@@ -276,7 +291,7 @@ public class FieldService : IFieldService
         Field field;
         try
         {
-            (field, _) = GeoJsonFieldService.Load(fieldDirectory);
+            (field, _) = GeoJsonFieldService.Load(fieldDirectory, restore: setAside);
         }
         catch (Exception ex)
         {
@@ -286,8 +301,8 @@ public class FieldService : IFieldService
             var path = Path.Combine(fieldDirectory, "field.geojson");
             try
             {
-                if (ex is not (IOException or UnauthorizedAccessException))
-                    File.Move(path, Path.Combine(fieldDirectory, $"field.geojson.corrupt.{DateTime.UtcNow:yyyyMMdd_HHmmss}"));
+                if (setAside && ex is not (IOException or UnauthorizedAccessException))
+                    File.Move(path, Storage.AtomicJsonFile.DamagedName(path));
             }
             catch
             {

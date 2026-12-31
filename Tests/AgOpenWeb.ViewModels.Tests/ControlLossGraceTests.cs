@@ -136,6 +136,23 @@ public class ControlLossGraceTests
     }
 
     [Test]
+    public void The_work_still_ends_with_the_grace_when_ending_the_tests_fails()
+    {
+        // The wizard's profile save refused by the disk, for one: the grace never started, and the sections went on
+        // with no screen to end them.
+        _b.AutoSteerService.IsInFreeDriveMode.Returns(true);
+        _b.AutoSteerService.When(a => a.DisableFreeDrive()).Do(_ => throw new IOException("refused"));
+        var states = new List<SectionControlState> { new() { Index = 0, ButtonState = SectionButtonState.On } };
+        _b.SectionControlService.SectionStates.Returns(states);
+
+        Assert.That(() => _grace.Ended(Disconnected, involuntary: true, nowMs: 0), Throws.InstanceOf<IOException>());
+
+        Assert.That(_grace.Pending, Is.True);
+        Assert.That(() => _grace.Check(ControlLossGrace.GraceMs), Throws.InstanceOf<IOException>());
+        _b.SectionControlService.Received().SetSectionState(0, SectionButtonState.Off);
+    }
+
+    [Test]
     public void The_steer_wizard_closes_at_once_on_an_accidental_loss()
     {
         var b = new MainViewModelBuilder { ConfigurationService = Config() };

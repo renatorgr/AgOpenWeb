@@ -107,6 +107,7 @@ public partial class MainViewModel
         }
 
         var savePath = field.DirectoryPath;
+        int worked = _coverageMapService.WorkedGeneration; // another job's by the time it is saved: not written here
         try
         {
             // Same call shape as the close-save path (MainViewModel.cs
@@ -114,7 +115,7 @@ public partial class MainViewModel
             // large field; the GPS cycle must not block on it.
             await Task.Run(() =>
             {
-                _coverageMapService.SaveToFile(savePath, taskName);
+                _coverageMapService.SaveToFile(savePath, taskName, worked);
                 // The job's work time and ground painted (JobPace) with it, so a crash keeps the pace
                 // up to here too; the job's other members are as they were (fork).
                 if (activeJob != null && ReferenceEquals(_jobService.ActiveJob, activeJob))

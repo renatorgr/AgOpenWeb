@@ -78,6 +78,26 @@ public class SettingsSaveOffThreadTests
         Assert.That(settings.Settings.LastUsedVehicleProfile, Is.EqualTo("Case Puma"));
     }
 
+    /// <summary>Its older copy was used at once, and the next save wrote it over the newer file.</summary>
+    [Test]
+    public void A_load_waits_for_a_file_another_program_holds_for_a_moment()
+    {
+        var settings = new SettingsService(_dir);
+        foreach (var vehicle in new[] { "Case Puma", "Maxxum" })
+        {
+            settings.Settings.LastUsedVehicleProfile = vehicle;
+            Assert.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.True);
+        }
+        var held = new FileStream(Path.Combine(_dir, "appsettings.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var letGo = Task.Delay(1500).ContinueWith(_ => held.Dispose());
+
+        var again = new SettingsService(_dir);
+        Assert.That(again.Load(), Is.True);
+
+        letGo.Wait();
+        Assert.That(again.Settings.LastUsedVehicleProfile, Is.EqualTo("Maxxum"));
+    }
+
     [Test]
     public void SaveNow_says_whether_the_disk_took_the_file()
     {

@@ -286,6 +286,12 @@ public interface IAutoSteerService
     void SetSectionBits(ulong sectionBits);
 
     /// <summary>
+    /// The modules told every section off, whatever the bits given: the control tick could not work them out for half a
+    /// second (<see cref="Pipeline.ControlTick"/>), and the last ones would stay as they were.
+    /// </summary>
+    void SetSectionsHeldOff(bool held);
+
+    /// <summary>
     /// How fast the implement's left and right tips go, m/s, for PGN 229's bytes 13 and 14 (Lspeed, Rspeed), which a
     /// rate controller's turn compensation reads. Called by the host control loop on every tick, after section control
     /// ran (<c>ToolTipSpeeds</c>).

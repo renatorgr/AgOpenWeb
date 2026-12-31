@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AgOpenWeb.Models.Job;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services.Fields;
 
@@ -58,8 +59,11 @@ public static class JobJsonService
     public static string JobFilePath(string fieldDirectory, string taskName) =>
         Path.Combine(JobDirectory(fieldDirectory, taskName), JobFileName);
 
-    public static bool Exists(string fieldDirectory, string taskName) =>
-        File.Exists(JobFilePath(fieldDirectory, taskName));
+    public static bool Exists(string fieldDirectory, string taskName) => IsThere(JobFilePath(fieldDirectory, taskName));
+
+    // The copy of the save before alone is a job too: a power cut as the file is replaced can leave that (Windows moves
+    // the old one aside, then the new one in).
+    private static bool IsThere(string path) => File.Exists(path) || File.Exists(path + AtomicJsonFile.BackupSuffix);
 
     /// <summary>
     /// List task names of every job in this field's <c>jobs/</c> folder.
@@ -71,7 +75,7 @@ public static class JobJsonService
         if (!Directory.Exists(root)) return Array.Empty<string>();
 
         return Directory.GetDirectories(root)
-            .Where(d => File.Exists(Path.Combine(d, JobFileName)))
+            .Where(d => IsThere(Path.Combine(d, JobFileName)))
             .Select(Path.GetFileName)
             .Where(n => !string.IsNullOrEmpty(n))
             .Cast<string>()
@@ -109,7 +113,7 @@ public static class JobJsonService
     /// <summary>A job.json read for a bug report (<see cref="WithoutTreatment"/>), never in the middle of a save.</summary>
     public static string ReadWithoutTreatment(string path)
     {
-        lock (FileGate) return WithoutTreatment(File.ReadAllText(path));
+        lock (FileGate) return WithoutTreatment(AtomicJsonFile.ReadAllText(path));
     }
 
     /// <summary>A job.json's text without its treatment record, for a bug report: the record holds who applied it and
@@ -153,7 +157,9 @@ public static class JobJsonService
         var dto = JobDto.FromJob(job);
         change?.Invoke(dto);
         var json = JsonSerializer.Serialize(dto, SerializerOptions);
-        File.WriteAllText(path, json);
+        // Whole, on the disk, the one before kept (.bak): written over in place every 30 s while working, a power cut could
+        // leave it cut short, and the job with its painted area was no longer listed.
+        AtomicJsonFile.WriteAtomic(path, json);
         return true;
     }
 
@@ -172,7 +178,7 @@ public static class JobJsonService
         if (!File.Exists(path)) return CurrentSchemaVersion;
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            using var doc = JsonDocument.Parse(AtomicJsonFile.ReadAllText(path));
             foreach (var p in doc.RootElement.EnumerateObject())
                 if (string.Equals(p.Name, "schemaVersion", StringComparison.OrdinalIgnoreCase)
                     && p.Value.TryGetInt32(out int v))
@@ -184,27 +190,45 @@ public static class JobJsonService
 
     /// <summary>
     /// Load a single job by task name. Returns null if the directory or
-    /// <c>job.json</c> is missing.
+    /// <c>job.json</c> is missing. A damaged one is read from the copy of the save before; with none, a job
+    /// with a painted area is made again from its folder, so that can still be opened (any other is an exception). One another program holds is an
+    /// <see cref="IOException"/>, never its older copy.
     /// </summary>
     public static Job? Load(string fieldDirectory, string taskName)
     {
         var path = JobFilePath(fieldDirectory, taskName);
-        string json;
         lock (FileGate)
         {
-            if (!File.Exists(path)) return null;
-            json = File.ReadAllText(path);
+            if (!IsThere(path)) return null;
+            var read = AtomicJsonFile.Read<JobDto>(path, SerializerOptions, quarantineOnFailure: false);
+            if (read.Held) throw new IOException($"{JobFileName} of '{taskName}' is in use by another program");
+            if (read.Recovered)
+            {
+                // Whole again at once: the next save would put the damaged one in the place of its good copy.
+                try { AtomicJsonFile.WriteWhole(path, AtomicJsonFile.ReadAllText(path + AtomicJsonFile.BackupSuffix)); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            var fieldName = ResolveFieldName(fieldDirectory);
+            if (read.Value is { } dto) return dto.ToJob(fieldName: fieldName, taskName: taskName);
+            if (!Directory.Exists(Path.Combine(Path.GetDirectoryName(path)!, "coverage")))
+                throw new InvalidDataException($"{JobFileName} of '{taskName}' does not read");
+            var when = Directory.GetLastWriteTime(Path.GetDirectoryName(path)!);
+            return new Job
+            {
+                FieldName = fieldName,
+                TaskName = taskName,
+                Notes = "This job's file was damaged: its painted area is kept, its notes and times are not.",
+                StartedAt = when,
+                LastOpenedAt = when,
+                Status = JobStatus.InProgress,
+            };
         }
-        var dto = JsonSerializer.Deserialize<JobDto>(json, SerializerOptions)
-                  ?? throw new InvalidDataException($"job.json at {path} deserialized to null");
-
-        return dto.ToJob(fieldName: ResolveFieldName(fieldDirectory), taskName: taskName);
     }
 
     /// <summary>
-    /// Load every job in this field's <c>jobs/</c> folder. Skips entries
-    /// whose <c>job.json</c> fails to parse — caller can log the skip if
-    /// desired by listing task names separately.
+    /// Load every job in this field's <c>jobs/</c> folder. Skips one another
+    /// program holds, or that is damaged with nothing painted — caller can log the skip if desired by listing task
+    /// names separately.
     /// </summary>
     public static IReadOnlyList<Job> LoadAll(string fieldDirectory)
     {

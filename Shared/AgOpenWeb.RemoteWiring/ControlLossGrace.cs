@@ -82,10 +82,12 @@ internal sealed class ControlLossGrace
             _end(reason, involuntary, true);
             return;
         }
-        _end(reason, true, false);
+        // The grace is running before the tests end: one that can't be ended (the wizard's save refused by the disk)
+        // left the work on with nothing to end it.
         _reason = reason;
         _lostAt = nowMs;
         _log($"{work} left on for {Secs(GraceMs)} s with no screen in control ({reason})");
+        _end(reason, true, false);
     }
 
     /// <summary>A screen took control. Within the grace: nothing was turned off, and the notice for that screen says

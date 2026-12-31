@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.GeoJson;
 using AgOpenWeb.Models.Track;
@@ -97,7 +98,13 @@ public partial class GeoJsonFieldService
                 return;
             }
         }
-        var fc = File.Exists(path) ? ReadCollection(path) : new GeoJsonFeatureCollection();
+        var fc = new GeoJsonFeatureCollection();
+        if (File.Exists(path))
+        {
+            // Damaged at its end (a power cut as strips were added): kept beside, and the new ones start another.
+            try { fc = ReadCollection(path); }
+            catch (Exception ex) when (IsDamage(ex)) { File.Copy(path, AtomicJsonFile.DamagedName(path), overwrite: true); }
+        }
         fc.Features.AddRange(features);
         Write(path, fc);
     }

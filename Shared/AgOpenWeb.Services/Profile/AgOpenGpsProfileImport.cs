@@ -102,8 +102,10 @@ public static class AgOpenGpsProfileImport
                 var store = new ConfigurationStore();
                 reportTo?.ReportRefusalsOf(store); // a refused value keeps the default
                 AgOpenGpsSettings.ApplyToStore(Merge(environment, fromImplements, own), name, file, store);
-                VehicleProfileJsonService.Save(vehiclesDirectory, name, store);
+                // The vehicle last: with it there the file is not imported again, and its AutoSteer settings, refused by the
+                // disk, were left out for good.
                 saveAutoSteer(name, store.AutoSteer);
+                VehicleProfileJsonService.Save(vehiclesDirectory, name, store);
             }
             catch (Exception)
             {

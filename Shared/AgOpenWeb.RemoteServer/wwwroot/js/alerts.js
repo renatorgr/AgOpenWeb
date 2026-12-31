@@ -106,6 +106,10 @@ function syncGpsLost(s) {
       : tr('Disconnect one of the two.');
   }
   document.getElementById('gpslost').classList.toggle('show', !!s.gpsLost && !two);
+  const why = s.gpsLost === 2 ? tr('The receiver sees no satellites. Look at its antenna and the sky above it.')
+    : tr('Reconnect the GPS module, or start the simulator.');
+  const el = document.getElementById('gpslost-why');
+  if (el.textContent !== why) el.textContent = why;
 }
 let toastMsg = '';
 function showToast(msg, ms = 4000) {

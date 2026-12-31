@@ -25,14 +25,14 @@ public partial class CoverageMapService
 
     /// <summary>The trail beside the job's coverage, when it changed. Never fails the coverage's save. Caller holds
     /// _saveLock.</summary>
-    private void SaveWorkTrail(string dir)
+    private void SaveWorkTrail(string dir, int? workedGeneration)
     {
         if (_workTrail == null) return;
         (IReadOnlyList<WorkTrailFile.Run> Runs, long Version)? save;
         lock (_coverageLock)
         {
             // A field closed: its trail is cleared, and that is not what the job's file should say.
-            if (!_fieldBoundsSet) return;
+            if (!_fieldBoundsSet || IsAnotherJobsNow(workedGeneration)) return;
             save = _workTrail.ForSave(always: dir != _workTrailDirectory);
             _workTrailDirectory = dir;
         }

@@ -361,6 +361,7 @@ const transport = RemoteTransport.create({
   onFrame() { sendPresence(); },   // js/control.js; the deadman heartbeat (#766)
   onHandled(ms, isTick) { noteHostFrame(ms, isTick); if (isTick && typeof PerfLog !== 'undefined') PerfLog.tick(); }, // js/alerts.js; where the page's time goes; the log's numbers (fork only, js/perf-log.js)
   onScene(s) {
+    endDrawingOfAnotherField(scene, s);
     scene = s;
     originLat = s.originLat; originLon = s.originLon; // for the satellite underlay geo math
     if (isFollowMode() && (!tick || !tick.pose) && s.boundaries.length && s.boundaries[0].length) {

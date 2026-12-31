@@ -80,11 +80,13 @@ public partial class GeoJsonFieldService
     };
 
     /// <summary>
-    /// Check whether a field directory contains a GeoJSON field file.
+    /// Check whether a field directory contains a GeoJSON field file, or the copy of its save before alone: a power cut
+    /// as the file is replaced can leave that (Windows moves the old one aside, then the new one in).
     /// </summary>
     public static bool Exists(string fieldDirectory)
     {
-        return File.Exists(Path.Combine(fieldDirectory, FileName));
+        var path = Path.Combine(fieldDirectory, FileName);
+        return File.Exists(path) || File.Exists(path + AtomicJsonFile.BackupSuffix);
     }
 
     // Several savers read-modify-write the file at different times, some off the UI thread.
@@ -275,20 +277,74 @@ public partial class GeoJsonFieldService
             .ToList();
     }
 
-    private static GeoJsonFeatureCollection ReadCollection(string path)
+    private static GeoJsonFeatureCollection ReadCollection(string path, bool restore = true)
     {
         if (!File.Exists(path))
-            throw new FileNotFoundException("field.geojson not found", path);
-        return JsonSerializer.Deserialize<GeoJsonFeatureCollection>(AtomicJsonFile.ReadAllText(path), SerializerOptions)
-            ?? throw new InvalidDataException("Failed to deserialize GeoJSON");
+            return FromCopy(path, restore) ?? throw new FileNotFoundException("field.geojson not found", path);
+        var text = AtomicJsonFile.ReadAllText(path); // held by another program: an IOException, the file as it is
+        try { return Parse(path, text); }
+        catch (Exception ex) when (IsDamage(ex))
+        {
+            if (FromCopy(path, restore) is { } before) return before;
+            throw;
+        }
     }
+
+    private static bool IsDamage(Exception ex) => ex is InvalidDataException or JsonException;
+
+    private static GeoJsonFeatureCollection Parse(string path, string text)
+    {
+        var fc = JsonSerializer.Deserialize<GeoJsonFeatureCollection>(text, SerializerOptions)
+            ?? throw new InvalidDataException("Failed to deserialize GeoJSON");
+        if (Path.GetFileName(path) == FileName) MetadataOf(fc); // a field's file with no origin is no field
+        return fc;
+    }
+
+    // The file is damaged (the power cut on an older build, a bad disk): the copy kept at the save before takes its place
+    // and the damaged one stays beside it. Not to <restore> only reads the copy: who looks at a field leaves it as it is.
+    // Null with no copy, or one that does not read either.
+    private static GeoJsonFeatureCollection? FromCopy(string path, bool restore)
+    {
+        var copy = path + AtomicJsonFile.BackupSuffix;
+        if (!File.Exists(copy)) return null;
+        lock (FileLock)
+        {
+            try
+            {
+                bool there = File.Exists(path);
+                try { if (there) return Parse(path, AtomicJsonFile.ReadAllText(path)); } // put right meanwhile
+                catch (Exception ex) when (IsDamage(ex)) { }
+                var text = AtomicJsonFile.ReadAllText(copy);
+                var before = Parse(path, text);
+                if (!restore) return before;
+                var saved = File.GetLastWriteTime(copy);
+                try
+                {
+                    if (there) File.Copy(path, AtomicJsonFile.DamagedName(path), overwrite: true);
+                    AtomicJsonFile.WriteWhole(path, text);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // the next save writes it whole
+                Restored[path] = saved;
+                return before;
+            }
+            catch (Exception ex) when (IsDamage(ex) || ex is IOException or UnauthorizedAccessException) { return null; }
+        }
+    }
+
+    // When the copy was saved that took a damaged field.geojson's place, for the operator to be told as the field opens.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> Restored = new();
+
+    /// <summary>When the copy was saved that took this field's damaged file's place since this was last asked; null for
+    /// none.</summary>
+    public static DateTime? TakeRestored(string fieldDirectory) =>
+        Restored.TryRemove(Path.Combine(fieldDirectory, FileName), out var saved) ? saved : null;
 
     /// <summary>The format version of the field's file (1 when it has none, or no file).</summary>
     public static int FormatVersion(string fieldDirectory)
     {
         var path = Path.Combine(fieldDirectory, FileName);
         if (!File.Exists(path)) return CurrentFormatVersion;
-        try { return FormatVersionOf(ReadCollection(path)); }
+        try { return FormatVersionOf(ReadCollection(path, restore: false)); }
         catch (Exception ex) when (ex is InvalidDataException or JsonException or IOException) { return CurrentFormatVersion; }
     }
 
@@ -337,22 +393,19 @@ public partial class GeoJsonFieldService
 
     private static void Write(string path, GeoJsonFeatureCollection fc)
     {
-        var json = JsonSerializer.Serialize(fc, SerializerOptions);
-        File.WriteAllText(path + ".tmp", json);
-        AtomicJsonFile.MoveIntoPlace(path + ".tmp", path);
+        // On the disk before it takes the place of the one before, which is kept beside it (.bak): a power cut leaves one
+        // of the two whole (renamed only, the new one could be there with nothing in it).
+        AtomicJsonFile.WriteAtomic(path, JsonSerializer.Serialize(fc, SerializerOptions));
     }
 
     /// <summary>
     /// Load a field from a GeoJSON FeatureCollection.
     /// Returns the field and any tracks found.
     /// </summary>
-    public static (Models.Field field, List<Models.Track.Track> tracks) Load(string fieldDirectory)
+    public static (Models.Field field, List<Models.Track.Track> tracks) Load(string fieldDirectory, bool restore = true)
     {
         var path = Path.Combine(fieldDirectory, FileName);
-        if (!File.Exists(path))
-            throw new FileNotFoundException("field.geojson not found", path);
-
-        var fc = ReadCollection(path);
+        var fc = ReadCollection(path, restore);
 
         // We need the origin first to set up coordinate conversion
         var metaFeature = MetadataOf(fc);

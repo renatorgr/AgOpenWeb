@@ -334,7 +334,11 @@ public sealed class RestorePointService
                 vehicle = _store.ActiveVehicleProfileName ?? "";
             if (tool.Length == 0 || !File.Exists(Path.Combine(DataRoot, "Tools", tool + ".json")))
                 tool = _store.ActiveToolProfileName ?? "";
-            if (vehicle.Length > 0 && tool.Length > 0) _config.LoadProfiles(vehicle, tool);
+            if (vehicle.Length > 0 && tool.Length > 0 && !_config.LoadProfiles(vehicle, tool))
+            {
+                _log?.LogWarning("[Restore points] {Id} put back, but the vehicle '{Vehicle}' did not load", p.Id, vehicle);
+                why = $"The settings were put back, but the vehicle '{vehicle}' could not be loaded: load it in Vehicle & Tool before you steer.";
+            }
             _ntrip?.LoadProfilesAsync().ContinueWith(
                 t => _log?.LogWarning(t.Exception, "[Restore points] The NTRIP profiles were not read again"),
                 System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);

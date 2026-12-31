@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services.Tram;
 
@@ -39,21 +40,13 @@ public static class TramConfigFileService
 
     public static void Save(string fieldDirectory, TramConfig tram)
     {
-        try
+        var dto = new TramConfigDto
         {
-            var dto = new TramConfigDto
-            {
-                Alpha = tram.Alpha,
-                IsDisplayTramControl = tram.IsDisplayTramControl,
-                IsEnabled = tram.IsEnabled,
-            };
-            File.WriteAllText(Path.Combine(fieldDirectory, FileName),
-                JsonSerializer.Serialize(dto, Options));
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[Tram] Save config failed: {ex.Message}");
-        }
+            Alpha = tram.Alpha,
+            IsDisplayTramControl = tram.IsDisplayTramControl,
+            IsEnabled = tram.IsEnabled,
+        };
+        SmallFieldFile.Write(Path.Combine(fieldDirectory, FileName), JsonSerializer.Serialize(dto, Options));
     }
 
     /// <summary>
@@ -63,26 +56,8 @@ public static class TramConfigFileService
     /// </summary>
     public static void Load(string fieldDirectory, TramConfig tram)
     {
-        var path = Path.Combine(fieldDirectory, FileName);
-        TramConfigDto dto;
-        if (File.Exists(path))
-        {
-            try
-            {
-                dto = JsonSerializer.Deserialize<TramConfigDto>(File.ReadAllText(path), Options)
-                      ?? new TramConfigDto();
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[Tram] Load config failed: {ex.Message}");
-                dto = new TramConfigDto();
-            }
-        }
-        else
-        {
-            dto = new TramConfigDto();
-        }
-
+        var dto = SmallFieldFile.Read(Path.Combine(fieldDirectory, FileName), new TramConfigDto(),
+            text => JsonSerializer.Deserialize<TramConfigDto>(text, Options));
         tram.Alpha = dto.Alpha;
         tram.IsDisplayTramControl = dto.IsDisplayTramControl;
         tram.IsEnabled = dto.IsEnabled;

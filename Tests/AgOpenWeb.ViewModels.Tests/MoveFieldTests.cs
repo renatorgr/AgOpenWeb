@@ -212,6 +212,11 @@ public class MoveFieldTests
             add => _real.ActiveFieldChanged += value;
             remove => _real.ActiveFieldChanged -= value;
         }
+        public event Action<string>? NotSaved
+        {
+            add => _real.NotSaved += value;
+            remove => _real.NotSaved -= value;
+        }
         public Field? ActiveField => _real.ActiveField;
         public List<string> GetAvailableFields(string root) => _real.GetAvailableFields(root);
         public Field LoadField(string dir) => FailLoad ? throw new InvalidDataException("field.geojson is unreadable") : _real.LoadField(dir);

@@ -289,6 +289,28 @@ public class PerImplementTests
         Assert.That((Skip(), Line()), Is.EqualTo(((1, 2), "A+ 15:45")), "the sprayer's, after a new start");
     }
 
+    /// <summary>The skip's file held by another program as the field opened is not written over; let go of since, a switch
+    /// reads it, keeps what it held as the last implement's and puts the other's in. Refused and gone on with, the last
+    /// implement's skip was kept as the other's.</summary>
+    [Test]
+    public async Task A_skip_file_held_as_the_field_opened_keeps_each_implements_own_at_the_next_switch()
+    {
+        await SprayersHeadlandAsync();
+        _vm.ToggleUTurnSkipRowsCommand!.Execute(null);  // the sprayer's: Alternative, 1 row
+        Drill();
+        _vm.ToggleUTurnSkipRowsCommand!.Execute(null);  // the drill's: Ignore worked tracks
+        Sprayer();
+        Assert.That(Skip(), Is.EqualTo((1, 1)));
+        await _vm.CloseFieldAsync();
+        using (new FileStream(Path.Combine(_dir, Services.YouTurn.UTurnSkipFileService.FileName), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            await OpenAsync();
+
+        Drill();
+        Assert.That(Skip(), Is.EqualTo((2, 1)));
+        Sprayer();
+        Assert.That(Skip(), Is.EqualTo((1, 1)));
+    }
+
     [Test]
     public async Task A_line_chosen_and_not_yet_written_is_the_implements_that_chose_it()
     {

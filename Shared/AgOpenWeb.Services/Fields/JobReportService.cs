@@ -289,7 +289,7 @@ public sealed class JobReportService
         try
         {
             string path = System.IO.Path.Combine(folder, ReportFileName);
-            System.IO.File.WriteAllText(path, TextOf(view, _config.IsMetric, Now()));
+            Storage.AtomicJsonFile.WriteWhole(path, TextOf(view, _config.IsMetric, Now()));
             _logger.LogInformation("[Job report] Saved {Field} / {Job} to {File}", fieldName, taskName, ReportFileName);
             return $"Job report saved: jobs/{taskName}/{ReportFileName} in the field's folder";
         }

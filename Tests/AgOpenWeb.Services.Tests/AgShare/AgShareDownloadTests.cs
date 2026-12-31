@@ -148,7 +148,8 @@ public class AgShareDownloadTests
             Assert.That(File.Exists(Path.Combine(dir, "TrackLines.txt")), Is.False, "tracks live in field.geojson");
             Assert.That(File.Exists(Path.Combine(dir, "Headland.txt")), Is.False, "the headland lives in field.geojson");
             Assert.That(File.Exists(Path.Combine(dir, "field.geojson")), Is.True);
-            Assert.That(Directory.GetFiles(dir).Select(Path.GetFileName),
+            // .bak: the copy of the save before, as every save of the field keeps
+            Assert.That(Directory.GetFiles(dir).Select(Path.GetFileName).Where(n => !n!.EndsWith(".bak")),
                 Is.EquivalentTo(new[] { "agshare.txt", "field.geojson" }));
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }

@@ -150,6 +150,7 @@ public class DebugDumpJobContentTests
         File.WriteAllText(Path.Combine(fieldDir, "field.geojson"), "{}");
         File.WriteAllText(Path.Combine(job, "job.json"), jobJson);
         File.WriteAllText(Path.Combine(job, "treatment.txt"), "Applied by: R. Silva");
+        File.WriteAllText(Path.Combine(job, "treatment.txt.tmp"), "Applied by: R. Silva"); // a save the power cut short
         var state = new ApplicationState();
         state.Field.ActiveField = new Field { Name = "monte", DirectoryPath = fieldDir };
 

@@ -728,6 +728,26 @@ public partial class CoverageMapService : ICoverageMapService
             return _readGrid;
     }
 
+    // The painted cells emptied. In place, as the arrays are large; but a save under way reads them tile by tile with
+    // _coverageLock let go, for as long as the disk takes: emptied under it, the tiles it had not come to were saved as
+    // empty. It keeps them then, and new ones are used here: nobody waits for the disk. No save starts meanwhile
+    // (SaveToFile takes _saveLock first, asked here without waiting). Caller holds _coverageLock.
+    private void EmptyArrays(bool display, bool detection)
+    {
+        bool noSave = Monitor.TryEnter(_saveLock);
+        try
+        {
+            if (display && _displayPixels is { } pixels)
+                if (noSave) Array.Clear(pixels); else _displayPixels = new ushort[pixels.LongLength];
+            if (detection && _detectionBits is { } bits)
+                if (noSave) Array.Clear(bits); else _detectionBits = new byte[bits.LongLength];
+        }
+        finally
+        {
+            if (noSave) Monitor.Exit(_saveLock);
+        }
+    }
+
     /// <summary>Put the grid as it is now before the threads that read it with no lock. Caller holds _coverageLock.</summary>
     private void PublishReadGrid() =>
         _readGrid = new CoverageBits(_detectionBits!, _bitmapOriginE, _bitmapOriginN, _bitmapWidth, _bitmapHeight, BITMAP_CELL_SIZE);
@@ -1485,13 +1505,11 @@ public partial class CoverageMapService : ICoverageMapService
             Interlocked.Increment(ref _workedGeneration);
             RequireFullSave(detection: true, display: true);
             // Clear display pixel buffer and detection bits in lockstep
-            if (_displayPixels != null)
-                Array.Clear(_displayPixels, 0, _displayPixels.Length);
+            EmptyArrays(display: true, detection: true);
+            if (_readGrid != null) PublishReadGrid();
             _againCountsFor = null;
             ExpandDirtyAll();
             _newCellsServer.Clear();
-            if (_detectionBits != null)
-                Array.Clear(_detectionBits, 0, _detectionBits.Length);
             if (_marginOnlyBits != null) Array.Clear(_marginOnlyBits);
             _cellCountPerZone.Clear();
             System.Threading.Interlocked.Exchange(ref _coveredCells, 0);
@@ -1637,7 +1655,7 @@ public partial class CoverageMapService : ICoverageMapService
         // by less than a cell) would clear the very array it copies from.
         if (!_inExpansion && _detectionBits != null && _detectionBits.LongLength == totalBytes)
         {
-            Array.Clear(_detectionBits, 0, _detectionBits.Length);
+            EmptyArrays(display: false, detection: true);
             if (_marginOnlyBits?.LongLength == totalBytes) Array.Clear(_marginOnlyBits);
             else _marginOnlyBits = new byte[totalBytes];
         }
@@ -1659,7 +1677,7 @@ public partial class CoverageMapService : ICoverageMapService
         SetDisplayGrid(_displayCellSize);
         long totalDisplayPixels = (long)_displayWidth * _displayHeight;
         if (!_inExpansion && _displayPixels != null && _displayPixels.LongLength == totalDisplayPixels)
-            Array.Clear(_displayPixels, 0, _displayPixels.Length);
+            EmptyArrays(display: true, detection: false);
         else
             _displayPixels = new ushort[totalDisplayPixels];
         _againCountsFor = null;
@@ -2126,7 +2144,13 @@ public partial class CoverageMapService : ICoverageMapService
         double MinE, double MaxE, double MinN, double MaxN,
         bool DetectFull, bool DisplayFull, HashSet<long> DetectKeys, HashSet<long> DisplayKeys);
 
-    public void SaveToFile(string fieldDirectory)
+    public void SaveToFile(string fieldDirectory) => SaveToFile(fieldDirectory, (int?)null);
+
+    // Queued for a job closed since: what is in memory is another job's, and it would take that one's place. Asked where
+    // what is saved is taken (the caller holds _coverageLock): asked before it, the job could change in between.
+    private bool IsAnotherJobsNow(int? workedGeneration) => workedGeneration is { } asked && asked != _workedGeneration;
+
+    private void SaveToFile(string fieldDirectory, int? workedGeneration)
     {
         lock (_saveLock)
         {
@@ -2136,11 +2160,11 @@ public partial class CoverageMapService : ICoverageMapService
             var store = new CoverageTileStore(dir);
             if (store.IsNewerFormat)
                 return; // a newer build's coverage: this build would replace its manifest and tiles
-            SaveWorkTrail(dir); // fork only: also when the pass went over ground painted before
+            SaveWorkTrail(dir, workedGeneration); // fork only: also when the pass went over ground painted before
             TileSave save;
             lock (_coverageLock)
             {
-                if (!_fieldBoundsSet)
+                if (!_fieldBoundsSet || IsAnotherJobsNow(workedGeneration))
                     return;
                 // A different job folder, or one whose tiles we didn't write: write all of it.
                 bool newTarget = dir != _savedDirectory || !store.ManifestExists;
@@ -2329,6 +2353,11 @@ public partial class CoverageMapService : ICoverageMapService
     }
 
     public void LoadFromFile(string fieldDirectory)
+    {
+        lock (_saveLock) LoadCoverage(fieldDirectory); // never into the arrays a save is reading (ClearAll)
+    }
+
+    private void LoadCoverage(string fieldDirectory)
     {
         string dir = Path.GetFullPath(fieldDirectory);
         var store = new CoverageTileStore(dir);
@@ -2565,11 +2594,16 @@ public partial class CoverageMapService : ICoverageMapService
         return (setBits > 0, displayTiles > 0);
     }
 
-    public void SaveToFile(string fieldDirectory, string taskName)
+    public void SaveToFile(string fieldDirectory, string taskName) => SaveJob(fieldDirectory, taskName, null);
+
+    public void SaveToFile(string fieldDirectory, string taskName, int workedGeneration) =>
+        SaveJob(fieldDirectory, taskName, workedGeneration);
+
+    private void SaveJob(string fieldDirectory, string taskName, int? workedGeneration)
     {
         var jobDir = ResolveJobDirectory(fieldDirectory, taskName);
         Directory.CreateDirectory(jobDir);
-        SaveToFile(jobDir);
+        SaveToFile(jobDir, workedGeneration);
     }
 
     public void LoadFromFile(string fieldDirectory, string taskName) =>

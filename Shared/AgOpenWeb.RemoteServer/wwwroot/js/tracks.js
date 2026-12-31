@@ -498,6 +498,11 @@ function endAbFlow() {
   FieldView.back();                       // the view from before the drawing, made or cancelled
   LinePreview.off();
 }
+// The host cancels a line being made as its field closes (CloseRecordings): its points, its buttons and its passes stayed
+// on this screen, over the next field.
+function endDrawingOfAnotherField(was, now) {
+  if (abFlow && was && (was.fieldName || '') !== (now.fieldName || '')) endAbFlow();
+}
 // Drop a path dot every ~1.5 m while recording a drive-curve (between Set Point A and B), so
 // the operator sees the shape being captured. Visual only — the host records the real curve.
 function sampleCurveMark() {

@@ -320,6 +320,36 @@ public struct VehicleState
         PgnSentTicks = Stopwatch.GetTimestamp();
     }
 
+    /// <summary>
+    /// Take what a GPS sentence says from <paramref name="read"/>, a copy it was parsed into, and nothing else. Copied
+    /// back whole, the copy undid what another thread had written meanwhile: AutoSteer taken off stayed on in the state.
+    /// </summary>
+    public void TakeSentence(in VehicleState read)
+    {
+        Latitude = read.Latitude;
+        Longitude = read.Longitude;
+        Altitude = read.Altitude;
+        Speed = read.Speed;
+        Heading = read.Heading;
+        HeadingRadians = read.HeadingRadians;
+        FixQuality = read.FixQuality;
+        Satellites = read.Satellites;
+        Hdop = read.Hdop;
+        DifferentialAge = read.DifferentialAge;
+        Roll = read.Roll;
+        RollValid = read.RollValid;
+        RollSent = read.RollSent;
+        Pitch = read.Pitch;
+        YawRate = read.YawRate;
+        ImuHeading = read.ImuHeading;
+        ImuValid = read.ImuValid;
+        HasDualHeading = read.HasDualHeading;
+        SentenceType = read.SentenceType;
+        ParseStartTicks = read.ParseStartTicks;
+        ParseEndTicks = read.ParseEndTicks;
+        GpsValid = read.GpsValid;
+    }
+
     public override readonly string ToString()
     {
         return $"VehicleState: ({Latitude:F7}, {Longitude:F7}) " +

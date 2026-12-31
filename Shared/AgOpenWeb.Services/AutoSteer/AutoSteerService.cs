@@ -972,7 +972,7 @@ public class AutoSteerService : IAutoSteerService
     public void SetMachineState(ulong sectionBits, bool isInUTurn, byte hydLiftState = 0, bool outOfBounds = false,
         bool toolInHeadland = false)
     {
-        _state.SectionStates = sectionBits;
+        SetSectionBits(sectionBits);
         _state.IsInUTurn = isInUTurn;
         _state.HydLiftState = hydLiftState;
         _state.GeoStopState = outOfBounds ? (byte)1 : (byte)0; // PGN 239 byte 9 (#494)
@@ -982,7 +982,22 @@ public class AutoSteerService : IAutoSteerService
     // The tool wholly in the headland: no tram lights (AgOpenGPS OpenGL.Designer.cs zeroes tram.controlByte).
     private bool _toolInHeadland;
 
-    public void SetSectionBits(ulong sectionBits) => _state.SectionStates = sectionBits;
+    public void SetSectionBits(ulong sectionBits)
+    {
+        _state.SectionStates = _sectionsHeldOff ? 0 : sectionBits;
+        Interlocked.MemoryBarrier(); // the GPS cycle writes them too: held off meanwhile by the control tick, they stay off
+        if (_sectionsHeldOff) _state.SectionStates = 0;
+    }
+
+    private volatile bool _sectionsHeldOff;
+
+    /// <inheritdoc/>
+    public void SetSectionsHeldOff(bool held)
+    {
+        _sectionsHeldOff = held;
+        Interlocked.MemoryBarrier();
+        if (held) _state.SectionStates = 0;
+    }
 
     // How fast the implement's tips go, in tenths of m/s as PGN 229 carries them (bytes 13 and 14): the left
     // tip (the left edge of section 1) in the low byte, the right tip (the right edge of the last section) in the high
@@ -1116,7 +1131,7 @@ public class AutoSteerService : IAutoSteerService
                             if (probe.RollValid) SetImuRoll(probe.RollSent);
                             continue;
                         }
-                        _state = probe;
+                        _state.TakeSentence(probe);
                     }
                     // The receiver's own time on this fix's position sentence, set for every fix (none
                     // is -1, never the time of a sentence before). A fix of several sentences has its
@@ -1139,6 +1154,8 @@ public class AutoSteerService : IAutoSteerService
                     // Publish the parsed fix to GpsService. This is the sole event the
                     // cycle worker listens to; everything else runs there.
                     PublishGpsData();
+                    // No position, no cycle (GpsData.HasPosition): the state's readers get the roll from here.
+                    if (_state.FixQuality <= 0) NotifyStateUpdated();
                 }
             }
         }

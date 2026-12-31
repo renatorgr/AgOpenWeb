@@ -309,6 +309,13 @@ public interface ICoverageMapService
     void SaveToFile(string fieldDirectory, string taskName);
 
     /// <summary>
+    /// <see cref="SaveToFile(string, string)"/> for a save that runs later than it was asked for:
+    /// <paramref name="workedGeneration"/> is the <see cref="WorkedGeneration"/> it was asked with, and nothing is
+    /// written once it is another one (the job closed, another opened).
+    /// </summary>
+    void SaveToFile(string fieldDirectory, string taskName, int workedGeneration);
+
+    /// <summary>
     /// Load coverage from the owning job's folder.
     /// </summary>
     void LoadFromFile(string fieldDirectory, string taskName);
