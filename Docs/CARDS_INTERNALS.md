@@ -6,7 +6,8 @@ The inside of the two card kinds and the card pane, for work on AgOpenWeb itself
 The VT cards show ISOBUS implements' own screens. `Shared/AgOpenWeb.VirtualTerminal`
 (`IVirtualTerminalService`) runs SharpIsoTerm's terminal stack on the implement bus through
 an AOW link gateway (`AppSettings.VtGateway`, port 2323; the HAT's `aow-linkd`) or an slcan USB
-adapter on the device itself (`AppSettings.VtAdapter`, a CANable; not on iOS). Gateways announcing
+adapter on the device itself (`AppSettings.VtAdapter`, a CANable; not on iOS), or a CAN connection on the
+network that several programs share (`AppSettings.VtCanlink`, Proemion's CANlink protocol, port 30000). Gateways announcing
 themselves by DNS-SD (`_aowlink._tcp`) are listed in the card's gear by name (`AowLinkBrowser`); one
 picked from the list is kept by name too (`VtGatewayName`) and followed to a new address. One to four
 terminals (`AppSettings.VtCount`), as displays in one cab, each implement choosing its terminal in

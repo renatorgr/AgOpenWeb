@@ -188,12 +188,15 @@ number" or "preferred VT"); AgOpenWeb doesn't move implements between terminals.
 
 ### Reaching the bus
 
-AgOpenWeb runs on a tablet or PC, so the implement bus reaches it one of two ways:
+AgOpenWeb runs on a tablet or PC, so the implement bus reaches it one of three ways:
 
 - **A USB CAN adapter** on the device itself, speaking slcan (a CANable or a clone). Windows,
   macOS, Linux and Android; not iOS, whose apps can't reach USB adapters.
 - **A gateway on the machine network**, speaking the **AOW link**: the HAT's `aow-linkd`, the ESP32
   reference gateway, or your own. Every platform, iOS included.
+- **A CAN connection on the network that several programs share**, speaking Proemion's CANlink protocol
+  (TCP, port 30000 unless given): a Proemion CANlink, `can-tcp-hub`, or a board that serves its ISO-Bus the same way.
+  AOG-TaskController speaks it too, so the terminal and the sections can use one connection. Every platform.
 
 ### Building a gateway
 

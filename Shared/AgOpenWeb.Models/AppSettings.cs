@@ -204,6 +204,12 @@ namespace AgOpenWeb.Models
         /// gateway.</summary>
         public string VtAdapter { get; set; } = string.Empty;
 
+        /// <summary>A CAN connection on the network that several programs share, used instead of the gateway:
+        /// "host" or "host:port" (port 30000 when left out). A Proemion CANlink, can-tcp-hub, or a board that serves its
+        /// ISO-Bus the same way, so the terminals and AOG-TaskController can use one connection. Empty: not used.
+        /// Fork only.</summary>
+        public string VtCanlink { get; set; } = string.Empty;
+
         /// <summary>The add-on pages a web card can show (Plans/ADD_ON_CARDS_PLAN.md): the same
         /// list on every browser. Replaced whole on a change, never edited in place.</summary>
         public List<WebCardBookmark> WebCards { get; set; } = new();

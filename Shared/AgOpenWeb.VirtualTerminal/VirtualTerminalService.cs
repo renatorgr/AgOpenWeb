@@ -16,7 +16,10 @@ namespace AgOpenWeb.VirtualTerminal;
 /// The VT cards' terminals: SharpIsoTerm's terminal stack on the implement bus, one to four
 /// terminals (AppSettings.VtCount; as displays in one cab, each implement choosing one), reached
 /// through an AOW link gateway (AppSettings.VtGateway, TCP port 2323 unless given) or an slcan
-/// adapter plugged into this device (AppSettings.VtAdapter, its serial port; it wins when set).
+/// adapter plugged into this device (AppSettings.VtAdapter, its serial port; it wins when set), or a CAN connection
+/// on the network that several programs share (AppSettings.VtCanlink, Proemion's CANlink protocol, TCP port 30000 unless
+/// given: a CANlink, can-tcp-hub, a steer-ready Teensy with its ISO-Bus hub on), so the terminals and
+/// AOG-TaskController can use one connection.
 /// Gateways announcing themselves on the network are listed for the gear (AowLinkBrowser); one
 /// picked by name (AppSettings.VtGatewayName) is followed to a new address. Pools the
 /// implements ask to keep are stored under VtPools in the data folder, by NAME and version
@@ -40,10 +43,11 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
     private VirtualTerminalStack? _stack;
     private AowLink? _link;
     private SlcanLink? _adapter;
+    private ProemionLink? _canlink;
     private KeyRepeater? _keys;
     private int _session, _count = 1;
     private bool _disposed;
-    private string _gateway = "", _adapterPort = "", _state = "off", _why = "", _gatewayName = "", _bus = "";
+    private string _gateway = "", _adapterPort = "", _canlinkAddress = "", _state = "off", _why = "", _gatewayName = "", _bus = "";
     private string[] _ports = [];
     private readonly AowLinkBrowser _browser = new();
     private FoundGateway[] _gateways = [];
@@ -85,6 +89,7 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         _settings.Settings.VtGateway = gateway.Trim();
         _settings.Settings.VtGatewayName = gateway.Trim().Length == 0 ? "" : name.Trim();
         _settings.Settings.VtAdapter = "";
+        _settings.Settings.VtCanlink = "";
         _settings.Save();
         Reconnect();
     }
@@ -92,6 +97,15 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
     public void SetAdapter(string port)
     {
         _settings.Settings.VtAdapter = port.Trim();
+        _settings.Settings.VtCanlink = "";
+        _settings.Save();
+        Reconnect();
+    }
+
+    public void SetCanlink(string address)
+    {
+        _settings.Settings.VtCanlink = address.Trim();
+        _settings.Settings.VtAdapter = "";
         _settings.Save();
         Reconnect();
     }
@@ -138,7 +152,8 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         }
         var s = _settings.Settings;
         // Renamed on its own page: the same gateway at the same address, under a new name.
-        var renamed = s.VtGatewayName.Length > 0 && s.VtAdapter.Length == 0 && list.All(g => g.Name != s.VtGatewayName)
+        bool onGateway = s.VtAdapter.Length == 0 && s.VtCanlink.Length == 0;
+        var renamed = s.VtGatewayName.Length > 0 && onGateway && list.All(g => g.Name != s.VtGatewayName)
             ? list.FirstOrDefault(g => Address(g) == s.VtGateway) : null;
         if (renamed is not null)
         {
@@ -146,7 +161,7 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
             s.VtGatewayName = renamed.Name;
             _settings.Save();
         }
-        var moved = s.VtGatewayName.Length > 0 && s.VtAdapter.Length == 0 && state != "connected"
+        var moved = s.VtGatewayName.Length > 0 && onGateway && state != "connected"
             ? list.FirstOrDefault(g => g.Name == s.VtGatewayName && Address(g) != s.VtGateway) : null;
         if (moved is not null)
         {
@@ -162,9 +177,9 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
     private void Reconnect()
     {
         var s = _settings.Settings;
-        string gateway = s.VtGateway, adapter = s.VtAdapter;
+        string gateway = s.VtGateway, adapter = s.VtAdapter, canlink = s.VtCanlink;
         int count = s.VtCount;
-        Task.Run(() => Connect(gateway, adapter, count));
+        Task.Run(() => Connect(gateway, adapter, canlink, count));
     }
 
     public void Key(int terminal, bool button, ushort objectId, VtKeyAction action)
@@ -205,27 +220,32 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
 
     // ── The terminals and their link ───────────────────────────────────────────────────────
 
-    private void Connect(string gateway, string adapter, int count)
+    // The adapter wins over the shared connection, and that over the gateway.
+    private void Connect(string gateway, string adapter, string canlink, int count)
     {
         lock (_connecting)
         {
             VirtualTerminalStack? oldStack;
             AowLink? oldLink;
             SlcanLink? oldAdapter;
+            ProemionLink? oldCanlink;
             KeyRepeater? oldKeys;
             lock (_gate)
             {
-                oldStack = _stack; oldLink = _link; oldAdapter = _adapter; oldKeys = _keys;
-                _stack = null; _link = null; _adapter = null; _keys = null;
+                oldStack = _stack; oldLink = _link; oldAdapter = _adapter; oldCanlink = _canlink; oldKeys = _keys;
+                _stack = null; _link = null; _adapter = null; _canlink = null; _keys = null;
             }
             // Keys released first, then the link, then the terminals (the library's order).
             oldKeys?.AbortAll();
             oldLink?.Stop();
             oldAdapter?.Stop();
+            oldCanlink?.Stop();
             oldStack?.Stop();
             if (_disposed) return;
 
             count = Math.Clamp(count, 1, 4);
+            if (adapter.Length > 0) canlink = "";
+            bool any = adapter.Length > 0 || canlink.Length > 0 || gateway.Length > 0;
             var ports = ListPorts();
             bool wasOff;
             lock (_gate)
@@ -234,18 +254,20 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
                 _count = count;
                 _gateway = gateway;
                 _adapterPort = adapter;
+                _canlinkAddress = canlink;
                 _ports = ports;
                 wasOff = _state == "off";
-                _state = gateway.Length == 0 && adapter.Length == 0 ? "off" : "connecting";
+                _state = any ? "connecting" : "off";
                 _why = _gatewayName = _bus = "";
                 _rtt = double.NaN;
             }
             // A new stack: its terminals start again from nothing, and the implements send their screens again.
-            if (adapter.Length > 0 || gateway.Length > 0)
-                WriteLinkLine(LogLevel.Information, $"VT link: {(count == 1 ? "1 terminal" : $"{count} terminals")} started, on {Via(adapter, gateway, "", connected: false)}");
+            if (any)
+                WriteLinkLine(LogLevel.Information, $"VT link: {(count == 1 ? "1 terminal" : $"{count} terminals")} started, on {Via(adapter, canlink, gateway, "", connected: false)}");
             else if (!wasOff) WriteLinkLine(LogLevel.Information, "VT link: off");
             PublishLink(force: true);
             if (adapter.Length > 0) ConnectAdapter(adapter, count);
+            else if (canlink.Length > 0) ConnectCanlink(canlink, count);
             else if (gateway.Length > 0) ConnectGateway(gateway, count);
         }
     }
@@ -256,7 +278,7 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
     {
         _disposed = true;
         _browser.Stop();
-        Connect("", "", 1);
+        Connect("", "", "", 1);
     }
 
     internal const int NoObjectKnown = 0xFFFF; // the library's "no object at fault is known"
@@ -350,17 +372,59 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         }
     }
 
+    /// <summary>"host" or "host:port"; what follows the colon is a port only when it is one (1 to 65535).</summary>
+    internal static (string Host, int Port) HostAndPort(string address, int defaultPort)
+    {
+        int colon = address.LastIndexOf(':');
+        return colon > 0 && int.TryParse(address[(colon + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out var port)
+            && port is > 0 and <= 65535
+            ? (address[..colon], port) : (address, defaultPort);
+    }
+
+    // A CAN connection on the network that several programs share: each program its own connection (on a Teensy its own
+    // port, where a second program on the same one takes its place). No round trip to show; the device's own errors are.
+    private void ConnectCanlink(string address, int count)
+    {
+        var (host, port) = HostAndPort(address, ProemionLink.DefaultPort);
+        try
+        {
+            var link = new ProemionLink(host, port);
+            var stack = NewStack(link.Send, () => link.IsConnected, count);
+            if (_recorder is { } recorder)
+                link.FrameReceived += (channel, id, data, extended, _) => recorder.Received(channel, id, data, extended);
+            stack.Attach(link);
+            link.HandlerFailed += e => _log?.LogWarning(e, "VT CANlink handler failed");
+            link.Connected += info => SetLink("connected", "", info);
+            void Down(LinkCloseReason why, string text) =>
+                SetLink("connecting", text.Length > 0 ? $"{why}: {text}" : why.ToString(), null);
+            link.Disconnected += Down;
+            link.ConnectFailed += Down;
+            // On connecting and at each change: a bus with nobody on it, frames lost.
+            link.ErrorStatusReceived += (errors, _) =>
+            {
+                bool changed;
+                string bus = errors == ProemionErrors.None ? "" : errors.ToString();
+                lock (_gate) { changed = _bus != bus; _bus = bus; }
+                if (!changed) return;
+                WriteLinkLine(bus.Length > 0 ? LogLevel.Warning : LogLevel.Information,
+                    bus.Length > 0 ? $"VT link: the CANlink at {address} reports {bus}" : $"VT link: the CANlink at {address} reports no errors");
+                PublishLink(force: true);
+            };
+            stack.Start();
+            link.Start();
+            lock (_gate) { _stack = stack; _canlink = link; _keys = new KeyRepeater(stack, Observe); }
+        }
+        catch (Exception e)
+        {
+            // No native library for this runtime, another stack in the process, ...
+            _log?.LogError(e, "VT could not start");
+            SetLink("failed", e.GetBaseException().Message, null);
+        }
+    }
+
     private void ConnectGateway(string gateway, int count)
     {
-        var host = gateway;
-        int port = AowLink.DefaultPort;
-        int colon = gateway.LastIndexOf(':');
-        if (colon > 0 && int.TryParse(gateway[(colon + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out var p))
-        {
-            host = gateway[..colon];
-            port = p;
-        }
-
+        var (host, port) = HostAndPort(gateway, AowLink.DefaultPort);
         try
         {
             var link = new AowLink(host, port, name: "AgOpenWeb on " + DeviceName());
@@ -420,7 +484,7 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
     internal void SetLink(string state, string why, string? gatewayName)
     {
         bool changed;
-        string adapter, gateway, name;
+        string adapter, canlink, gateway, name;
         lock (_gate)
         {
             changed = _state != state || _why != why;
@@ -428,18 +492,18 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
             _why = why;
             if (gatewayName is not null) _gatewayName = gatewayName;
             if (state != "connected") _rtt = double.NaN;
-            adapter = _adapterPort; gateway = _gateway; name = _gatewayName;
+            adapter = _adapterPort; canlink = _canlinkAddress; gateway = _gateway; name = _gatewayName;
         }
-        if (changed && LinkLine(state, why, adapter, gateway, name) is { } line) WriteLinkLine(line.Level, line.Text);
+        if (changed && LinkLine(state, why, adapter, gateway, name, canlink) is { } line) WriteLinkLine(line.Level, line.Text);
         PublishLink(force: true);
     }
 
     /// <summary>What the log says of the link come to this state, or null for none ("failed": the line beside the
     /// exception says it). A bug report said nothing of an adapter that came and went (fork #830, #832).</summary>
     internal static (LogLevel Level, string Text)? LinkLine(string state, string why, string adapter, string gateway,
-        string gatewayName)
+        string gatewayName, string canlink = "")
     {
-        string via = Via(adapter, gateway, gatewayName, connected: state == "connected");
+        string via = Via(adapter, canlink, gateway, gatewayName, connected: state == "connected");
         return state switch
         {
             "connected" => (LogLevel.Information, $"VT link: connected to {via}"),
@@ -451,9 +515,11 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         };
     }
 
-    // The adapter by its port (connected: by what it said, the port and its version), the gateway by its name and address.
-    private static string Via(string adapter, string gateway, string gatewayName, bool connected) =>
+    // The adapter and the CANlink by their port or address (connected: by what they said of themselves too), the gateway
+    // by its name and address.
+    private static string Via(string adapter, string canlink, string gateway, string gatewayName, bool connected) =>
         adapter.Length > 0 ? connected && gatewayName.Length > 0 ? "the CAN adapter " + gatewayName : "the CAN adapter on " + adapter
+        : canlink.Length > 0 ? "the CANlink at " + (connected && gatewayName.Length > 0 ? gatewayName : canlink)
         : gatewayName.Length > 0 ? $"the gateway {gatewayName} at {gateway}" : "the gateway at " + gateway;
 
     // At most LinkLinesPerMinute a minute; the ones left out are counted in the first line of the next minute.
@@ -487,7 +553,8 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
     // most every 2 s (the gateway reports both every second). "session" changes with every new
     // stack: the cards then drop the old one's pictures and screens. "count": the terminals, one
     // card each. "adapter": the serial port when an adapter on this device is used instead of the
-    // gateway; "ports": the serial ports there are, for choosing one; "adapters": false where an
+    // gateway; "canlink": the address of a CAN connection shared on the network, when that is used;
+    // "ports": the serial ports there are, for choosing one; "adapters": false where an
     // app can't reach a USB adapter (iOS), so the gear offers only the gateway. "gatewayName": the
     // gateway's announced name when it was picked from "gateways", the ones found on the network.
     private void PublishLink(bool force)
@@ -499,7 +566,7 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
             if (!force && now - _linkSentAt < 2000) return;
             _linkSentAt = now;
             json = System.Text.Json.JsonSerializer.Serialize(new LinkMessage("link", _session, _count, _gateway,
-                _settings.Settings.VtGatewayName, _gateways, _adapterPort, _ports, !OperatingSystem.IsIOS(),
+                _settings.Settings.VtGatewayName, _gateways, _adapterPort, _canlinkAddress, _ports, !OperatingSystem.IsIOS(),
                 _state, _why, _gatewayName, double.IsNaN(_rtt) ? null : Math.Round(_rtt, 1), _bus), LinkJsonContext.Default.LinkMessage);
         }
         Message?.Invoke(-1, json);
@@ -569,6 +636,7 @@ internal sealed record LinkMessage(
     [property: JsonPropertyName("gatewayName")] string GatewayName,
     [property: JsonPropertyName("gateways")] FoundGateway[] Gateways,
     [property: JsonPropertyName("adapter")] string Adapter,
+    [property: JsonPropertyName("canlink")] string Canlink,
     [property: JsonPropertyName("ports")] string[] Ports,
     [property: JsonPropertyName("adapters")] bool Adapters,
     [property: JsonPropertyName("state")] string State,

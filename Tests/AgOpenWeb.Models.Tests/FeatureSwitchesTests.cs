@@ -49,6 +49,7 @@ public class FeatureSwitchesTests
 
     [TestCase("vt.key", "0,s,5000,p")]
     [TestCase("vt.gateway", "192.168.5.10")]
+    [TestCase("vt.canlink", "192.168.5.126:30002")]
     [TestCase("webcard.save", "-1\tHAT\thttp://{host}/")]
     [TestCase("webcard.delete", "0")]
     [TestCase("agshare.upload", "0\tField 1")]

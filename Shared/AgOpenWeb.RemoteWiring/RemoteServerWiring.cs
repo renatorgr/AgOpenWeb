@@ -365,6 +365,9 @@ public static partial class RemoteServerWiring
                                 case "vt.adapter": // arg = an slcan adapter's serial port on this device; "" back to the gateway
                                     vt?.SetAdapter(arg);
                                     return;
+                                case "vt.canlink": // arg = a shared CAN connection on the network, "host" or "host:port"; "" back to the gateway
+                                    vt?.SetCanlink(arg);
+                                    return;
                                 case "vt.ports": // look for serial ports and gateways again (the gear's lists)
                                     vt?.RefreshPorts();
                                     return;

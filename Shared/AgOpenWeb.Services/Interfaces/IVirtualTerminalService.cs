@@ -43,6 +43,10 @@ public interface IVirtualTerminalService
     /// gateway; "" goes back to the gateway.</summary>
     void SetAdapter(string port);
 
+    /// <summary>Saves a CAN connection shared on the network (Proemion's CANlink protocol: "host" or "host:port", port
+    /// 30000 when left out) and uses it instead of the gateway or an adapter; "" goes back to the gateway.</summary>
+    void SetCanlink(string address);
+
     /// <summary>Looks for serial ports and gateways again now, and sends the link message.</summary>
     void RefreshPorts();
 
