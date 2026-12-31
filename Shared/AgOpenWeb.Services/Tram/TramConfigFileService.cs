@@ -40,21 +40,13 @@ public static class TramConfigFileService
 
     public static void Save(string fieldDirectory, TramConfig tram)
     {
-        try
+        var dto = new TramConfigDto
         {
-            var dto = new TramConfigDto
-            {
-                Alpha = tram.Alpha,
-                IsDisplayTramControl = tram.IsDisplayTramControl,
-                IsEnabled = tram.IsEnabled,
-            };
-            SmallFieldFile.Write(Path.Combine(fieldDirectory, FileName),
-                JsonSerializer.Serialize(dto, Options));
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[Tram] Save config failed: {ex.Message}");
-        }
+            Alpha = tram.Alpha,
+            IsDisplayTramControl = tram.IsDisplayTramControl,
+            IsEnabled = tram.IsEnabled,
+        };
+        SmallFieldFile.Write(Path.Combine(fieldDirectory, FileName), JsonSerializer.Serialize(dto, Options));
     }
 
     /// <summary>

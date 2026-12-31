@@ -6,6 +6,7 @@ using AgOpenWeb.Models;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services;
 using AgOpenWeb.Services.GeoJson;
+using AgOpenWeb.Services.YouTurn;
 
 namespace AgOpenWeb.ViewModels.Tests;
 
@@ -69,6 +70,41 @@ public class DamagedFieldTests
             Assert.That(File.Exists(FieldFile), Is.False, "no empty field in its place");
             Assert.That(File.ReadAllText(Directory.GetFiles(_dir, "field.geojson.corrupt.*").Single()), Is.EqualTo("{ \"type\": \"Fea"));
         });
+    }
+
+    /// <summary>The field list reads each field's origin and area: it set the damaged file aside with nothing said, and the
+    /// field then opened as one with no file, empty, at the origin it was made with.</summary>
+    [Test]
+    public async Task Looked_at_by_the_field_list_first_the_damage_is_still_told()
+    {
+        File.WriteAllText(Path.Combine(_dir, "field.origin"), "52.0,5.0");
+        File.WriteAllText(FieldFile, "{ \"type\": \"Fea");
+        Assert.That(() => new FieldService().PeekField(_dir), Throws.InstanceOf<InvalidDataException>());
+        Assert.That(File.Exists(FieldFile), Is.True, "a look changes nothing");
+
+        await _vm.OpenFieldAsync(_dir, "F");
+
+        Assert.That(_vm.IsFieldOpen, Is.False);
+        Assert.That(_told, Has.Some.Contains("damaged"));
+
+        await _vm.OpenFieldAsync(_dir, "F"); // told: a new field now, where it was made
+        Assert.That((_vm.IsFieldOpen, _vm.State.Field.OriginLatitude, _vm.State.Field.OriginLongitude), Is.EqualTo((true, 52.0, 5.0)));
+    }
+
+    [Test]
+    public async Task A_small_file_held_as_the_field_opens_is_told_and_the_close_does_not_say_it_again()
+    {
+        string skip = Path.Combine(_dir, UTurnSkipFileService.FileName);
+        UTurnSkipFileService.Save(_dir, new UTurnSkipFileService.Choice(1, 2));
+        using (new FileStream(skip, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            await _vm.OpenFieldAsync(_dir, "F");
+        Assert.That(_told, Has.Some.Contains(UTurnSkipFileService.FileName));
+        _told.Clear();
+
+        await _vm.CloseFieldAsync();
+
+        Assert.That(_told, Is.Empty);
+        Assert.That(UTurnSkipFileService.Load(_dir), Is.EqualTo(new UTurnSkipFileService.Choice(1, 2)));
     }
 
     [Test]

@@ -77,8 +77,10 @@ public class FieldFilesPowerCutTests
         var listed = JobJsonService.LoadAll(_dir).Single();
         Assert.That((listed.TaskName, listed.Notes, listed.StartedAt), Is.EqualTo(("Sowing", "first", new DateTime(2026, 11, 2))));
 
+        listed.Notes = "third";
         JobJsonService.Save(listed, _dir);
-        Assert.That(JobJsonService.Load(_dir, "Sowing")!.Notes, Is.EqualTo("first"), "whole again after the next save");
+        CutShort(JobFile);
+        Assert.That(JobJsonService.Load(_dir, "Sowing")!.Notes, Is.EqualTo("first"), "the damaged one never took the place of its good copy");
     }
 
     [Test]
@@ -94,6 +96,22 @@ public class FieldFilesPowerCutTests
         Assert.That(listed.TaskName, Is.EqualTo("Sowing"));
         Assert.That(listed.Notes, Does.Contain("damaged"));
         Assert.That(listed.Status, Is.EqualTo(JobStatus.InProgress), "so the field's next open goes on with it");
+    }
+
+    /// <summary>Windows replaces a file in two steps, the old one aside and the new one in: the cut between them left the
+    /// copy alone, and nobody looked at it.</summary>
+    [Test]
+    public void A_job_or_a_field_with_only_the_copy_of_its_save_before_is_still_there()
+    {
+        SavedJob("first");
+        File.Move(JobFile, JobFile + ".bak");
+        Assert.That(JobJsonService.LoadAll(_dir).Single().Notes, Is.EqualTo("first"));
+        Assert.That(File.Exists(JobFile), Is.True, "whole again at once");
+
+        File.Move(FieldFile, FieldFile + ".bak", overwrite: true);
+        Assert.That(GeoJsonFieldService.Exists(_dir), Is.True);
+        Assert.That(new FieldService().LoadField(_dir).Name, Is.EqualTo("Cut"));
+        Assert.That(GeoJsonFieldService.LoadTracks(_dir).Single().Name, Is.EqualTo("AB 1"));
     }
 
     [Test]
@@ -221,6 +239,7 @@ public class FieldFilesPowerCutTests
         File.WriteAllText(path, "[{\"Name\":");
 
         Assert.That(HeadlandSegmentFileService.Load(_dir), Is.Empty);
+        Assert.That(HeadlandSegmentFileService.Load(_dir), Is.Empty); // opened again with nothing saved: one copy
         HeadlandSegmentFileService.Save(_dir, new[] { new HeadlandSegment { Name = "New" } });
 
         Assert.That(HeadlandSegmentFileService.Load(_dir).Single().Name, Is.EqualTo("New"));

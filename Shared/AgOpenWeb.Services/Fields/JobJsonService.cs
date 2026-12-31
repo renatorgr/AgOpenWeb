@@ -59,8 +59,11 @@ public static class JobJsonService
     public static string JobFilePath(string fieldDirectory, string taskName) =>
         Path.Combine(JobDirectory(fieldDirectory, taskName), JobFileName);
 
-    public static bool Exists(string fieldDirectory, string taskName) =>
-        File.Exists(JobFilePath(fieldDirectory, taskName));
+    public static bool Exists(string fieldDirectory, string taskName) => IsThere(JobFilePath(fieldDirectory, taskName));
+
+    // The copy of the save before alone is a job too: a power cut as the file is replaced can leave that (Windows moves
+    // the old one aside, then the new one in).
+    private static bool IsThere(string path) => File.Exists(path) || File.Exists(path + AtomicJsonFile.BackupSuffix);
 
     /// <summary>
     /// List task names of every job in this field's <c>jobs/</c> folder.
@@ -72,7 +75,7 @@ public static class JobJsonService
         if (!Directory.Exists(root)) return Array.Empty<string>();
 
         return Directory.GetDirectories(root)
-            .Where(d => File.Exists(Path.Combine(d, JobFileName)))
+            .Where(d => IsThere(Path.Combine(d, JobFileName)))
             .Select(Path.GetFileName)
             .Where(n => !string.IsNullOrEmpty(n))
             .Cast<string>()
@@ -196,14 +199,20 @@ public static class JobJsonService
         var path = JobFilePath(fieldDirectory, taskName);
         lock (FileGate)
         {
-            if (!File.Exists(path)) return null;
+            if (!IsThere(path)) return null;
             var read = AtomicJsonFile.Read<JobDto>(path, SerializerOptions, quarantineOnFailure: false);
             if (read.Held) throw new IOException($"{JobFileName} of '{taskName}' is in use by another program");
+            if (read.Recovered)
+            {
+                // Whole again at once: the next save would put the damaged one in the place of its good copy.
+                try { AtomicJsonFile.WriteWhole(path, AtomicJsonFile.ReadAllText(path + AtomicJsonFile.BackupSuffix)); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
             var fieldName = ResolveFieldName(fieldDirectory);
             if (read.Value is { } dto) return dto.ToJob(fieldName: fieldName, taskName: taskName);
             if (!Directory.Exists(Path.Combine(Path.GetDirectoryName(path)!, "coverage")))
                 throw new InvalidDataException($"{JobFileName} of '{taskName}' does not read");
-            var when = File.GetLastWriteTime(path);
+            var when = Directory.GetLastWriteTime(Path.GetDirectoryName(path)!);
             return new Job
             {
                 FieldName = fieldName,

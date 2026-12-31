@@ -97,7 +97,7 @@ public class FieldService : IFieldService
             foreach (var name in AgOpenGpsFieldFiles)
                 DeleteIfPresent(fieldDirectory, name);
         }
-        var field = ReadGeoJsonField(fieldDirectory);
+        var field = ReadGeoJsonField(fieldDirectory, setAside: true);
         // The AgOpenGPS obstacles that get a U-turn are only known from its files, now deleted.
         if (field.Boundary != null) field.Boundary.ObstaclesNowUTurn += obstaclesNowUTurn;
 
@@ -268,7 +268,7 @@ public class FieldService : IFieldService
         Settle();
         return HasAgOpenGpsFieldFiles(fieldDirectory)
             ? ReadAgOpenGpsField(fieldDirectory)
-            : ReadGeoJsonField(fieldDirectory);
+            : ReadGeoJsonField(fieldDirectory, setAside: false);
     }
 
     private static bool HasAgOpenGpsFieldFiles(string fieldDirectory) =>
@@ -281,7 +281,9 @@ public class FieldService : IFieldService
         return field;
     }
 
-    private Field ReadGeoJsonField(string fieldDirectory)
+    // setAside: only as the field is opened, which tells it. Set aside by a look at it (the field list), it opened as a
+    // field with no file, empty and with nothing said.
+    private static Field ReadGeoJsonField(string fieldDirectory, bool setAside)
     {
         if (!GeoJsonFieldService.Exists(fieldDirectory))
             throw new FileNotFoundException("No field.geojson (and no AgOpenGPS field to import)",
@@ -299,7 +301,7 @@ public class FieldService : IFieldService
             var path = Path.Combine(fieldDirectory, "field.geojson");
             try
             {
-                if (ex is not (IOException or UnauthorizedAccessException))
+                if (setAside && ex is not (IOException or UnauthorizedAccessException))
                     File.Move(path, Storage.AtomicJsonFile.DamagedName(path));
             }
             catch

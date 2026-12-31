@@ -374,7 +374,13 @@ public sealed class PerImplementService
     // offered in whole passes of its width when that is another headland.
     private void Offer(string dir, string tool)
     {
-        var current = ReadField(dir);
+        ImplementHeadland current;
+        try { current = ReadField(dir); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning("[Headland] None offered to {Tool}: {Message}", tool, ex.Message);
+            return;
+        }
         if (current.IsNone) return;
         int at = WholeBoundarySegment(current);
         if (at < 0)

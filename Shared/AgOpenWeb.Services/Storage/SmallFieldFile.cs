@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.IO;
+using System.Linq;
 
 namespace AgOpenWeb.Services.Storage;
 
@@ -55,17 +56,30 @@ public static class SmallFieldFile
             if (parse(text) is { } read) return read;
         }
         catch (Exception) { /* whatever is wrong with it: it is damaged */ }
-        if (keepDamaged) File.Copy(path, AtomicJsonFile.DamagedName(path), overwrite: true);
+        if (keepDamaged)
+            try { File.Move(path, AtomicJsonFile.DamagedName(path), overwrite: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // written over by the next save
         return none;
     }
 
-    /// <summary>Written whole (<see cref="AtomicJsonFile.WriteWhole"/>); an <see cref="IOException"/> over one that could
-    /// not be read: what is in use is not what it holds.</summary>
+    /// <summary>The field's files that could not be read, by name: what is in use is not what they hold.</summary>
+    public static string[] NotReadIn(string fieldDirectory)
+    {
+        var dir = Path.TrimEndingDirectorySeparator(Path.GetFullPath(fieldDirectory));
+        return NotRead.Keys.Where(p => Path.GetDirectoryName(p) == dir && File.Exists(p)).Select(p => Path.GetFileName(p)!).Order().ToArray();
+    }
+
+    /// <summary>Written whole (<see cref="AtomicJsonFile.WriteWhole"/>); a <see cref="FileNotReadException"/> over one
+    /// that could not be read.</summary>
     public static void Write(string path, string contents)
     {
         if (NotRead.ContainsKey(Path.GetFullPath(path)) && File.Exists(path))
-            throw new IOException($"{Path.GetFileName(path)} could not be read when the field opened: it is left as it was. Close the field and open it again.");
+            throw new FileNotReadException(Path.GetFileName(path));
         AtomicJsonFile.WriteWhole(path, contents);
         NotRead.TryRemove(Path.GetFullPath(path), out _);
     }
 }
+
+/// <summary>A field's small file left as it is by a save, as it could not be read when the field opened.</summary>
+public sealed class FileNotReadException(string name)
+    : IOException($"{name} could not be read when the field opened: it is left as it was. Close the field and open it again.");

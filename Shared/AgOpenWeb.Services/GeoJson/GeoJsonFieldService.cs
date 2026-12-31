@@ -80,11 +80,13 @@ public partial class GeoJsonFieldService
     };
 
     /// <summary>
-    /// Check whether a field directory contains a GeoJSON field file.
+    /// Check whether a field directory contains a GeoJSON field file, or the copy of its save before alone: a power cut
+    /// as the file is replaced can leave that (Windows moves the old one aside, then the new one in).
     /// </summary>
     public static bool Exists(string fieldDirectory)
     {
-        return File.Exists(Path.Combine(fieldDirectory, FileName));
+        var path = Path.Combine(fieldDirectory, FileName);
+        return File.Exists(path) || File.Exists(path + AtomicJsonFile.BackupSuffix);
     }
 
     // Several savers read-modify-write the file at different times, some off the UI thread.
@@ -278,7 +280,7 @@ public partial class GeoJsonFieldService
     private static GeoJsonFeatureCollection ReadCollection(string path)
     {
         if (!File.Exists(path))
-            throw new FileNotFoundException("field.geojson not found", path);
+            return FromCopy(path) ?? throw new FileNotFoundException("field.geojson not found", path);
         var text = AtomicJsonFile.ReadAllText(path); // held by another program: an IOException, the file as it is
         try { return Parse(path, text); }
         catch (Exception ex) when (IsDamage(ex))
@@ -308,14 +310,15 @@ public partial class GeoJsonFieldService
         {
             try
             {
-                try { return Parse(path, AtomicJsonFile.ReadAllText(path)); } // put right meanwhile
+                bool there = File.Exists(path);
+                try { if (there) return Parse(path, AtomicJsonFile.ReadAllText(path)); } // put right meanwhile
                 catch (Exception ex) when (IsDamage(ex)) { }
                 var text = AtomicJsonFile.ReadAllText(copy);
                 var before = Parse(path, text);
                 var saved = File.GetLastWriteTime(copy);
                 try
                 {
-                    File.Copy(path, AtomicJsonFile.DamagedName(path), overwrite: true);
+                    if (there) File.Copy(path, AtomicJsonFile.DamagedName(path), overwrite: true);
                     AtomicJsonFile.WriteWhole(path, text);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // the next save writes it whole
@@ -400,9 +403,6 @@ public partial class GeoJsonFieldService
     public static (Models.Field field, List<Models.Track.Track> tracks) Load(string fieldDirectory)
     {
         var path = Path.Combine(fieldDirectory, FileName);
-        if (!File.Exists(path))
-            throw new FileNotFoundException("field.geojson not found", path);
-
         var fc = ReadCollection(path);
 
         // We need the origin first to set up coordinate conversion

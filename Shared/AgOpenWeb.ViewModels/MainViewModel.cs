@@ -1463,7 +1463,7 @@ public partial class MainViewModel : ObservableObject
     private void SaveFieldFiles(Field field)
     {
         Exception? refused = null;
-        void Save(Action file) { try { file(); } catch (Exception ex) { refused ??= ex; } }
+        void Save(Action file) { try { file(); } catch (Services.Storage.FileNotReadException) { /* told as the field opened */ } catch (Exception ex) { refused ??= ex; } }
         if (ConfigStore.Tram.Systems.Count > 0)
             Save(() => Services.Tram.TramSystemFileService.Save(field.DirectoryPath, ConfigStore.Tram.Systems));
         Save(() => Services.Tram.TramConfigFileService.Save(field.DirectoryPath, ConfigStore.Tram));
