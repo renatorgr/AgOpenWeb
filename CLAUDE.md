@@ -3254,6 +3254,13 @@ zooms again before it writes them, another tab's zoom followed (`storage`). The 
 key heard on its way down (capture), so a button that stops its event does not keep the first alert silent (`js/alerts.js`;
 official has the same). Tests: `MdnsHttpBrowserTests`, `WebPageScannerTests`, `WebCardSearchPageTests` (RemoteServer).
 
+**A floating card stays in reach** (31 Dec 2026, a tester's sprayer screen; official develop the same as it was): the
+status bar is drawn over the cards, and a card dragged under it could be neither moved nor closed. `cardPlace` in
+`js/hud-tools.js` keeps its header under the bar's measured bottom (`hudBarBottom`), above the window's lower edge and
+whole across (wider than the window: its right end, with the ✕), as it is dragged (`putCard`) and as it opens, changes
+size, comes out of the pane, or the window, the bar or the UI size changes (`keepCardInReach`). Charts, VT and web cards.
+Tests: `CardStaysInReachTests`.
+
 **Card pane** (#456): Screen & Alerts › VT & Web Cards sets Floating (the default), Left or Right,
 per browser. In a split layout the open VT and web cards sit in a pane on that side, two to a
 tab, and the map has the rest of the window (`CardPane` in `js/card-pane.js`; cards call `track`, `shown`
@@ -4007,8 +4014,20 @@ with a look-ahead of nothing).
 A turn driven forgets the end told too (28 Dec 2026): the search planner cuts a pass at each obstacle, so one pass driven
 the same way has several ends, and told by pass and way alone only the first one ever was; sped up again after it, the
 beta robot lost the next turns (Quinta Torta, 7 of 12 lost).
+**One message for a U-turn** (31 Dec 2026; Renato's choice, hand test 79, where the robot read two at once): the official
+app's own notice, "Slow to N for the turn." 20 m before a turn the U-turn radius makes uncomfortable at that speed
+(`TurnSpeed`, official #1069), asks for the same turn. When both are due the operator reads one message, this warning's,
+at its time and with its sound, with the lower of the two speeds (`UTurnSpeedWarning.Check`'s `plannerRadius`,
+`PlannerKmhAt`: the official speed worked out with nothing made, held by a test to what its notice says), and the official
+notice of that end is left out (`GuidanceStep.TellsTurnSpeedNotice`, asked by `GpsPipelineService.YouTurnNoticeOf`, a
+`[U-turn] Not told again` log line). Either told first, the lowest speed told at an end is what a later message there must
+beat (`TellPlanner`, the warning's `_told`). Each alone is told as before; with the warning switched off, or no U-turn
+looked at in the cycle (AutoSteer off, reversing), the official notice is the official app's. The approach alarm 20 m out
+is the turn's own and still sounds. A bend round an obstacle told in the same cycle keeps its own message. Only a
+warning: nothing steers or slows. Official develop has only its own notice.
 Tests: `UTurnSpeedTests`, `UTurnSpeedRigTests` (its explicit `Table`: rig and model by wheel speed, radius, distance from
-boundary and speed), `PlannedGoAroundTests` (`The_warning_to_slow_down_is_given_at_each_end_...`), `WheelSpeedSettingTests` (Models).
+boundary and speed), `UTurnOneSlowDownMessageTests` (the rig: both due, either speed the lower, each alone, switched off),
+`PlannedGoAroundTests` (`The_warning_to_slow_down_is_given_at_each_end_...`), `WheelSpeedSettingTests` (Models).
 
 **A boundary curve's laps** (closed tracks) are bent too (fork only). They were not: on a tester's field
 (Eucaliptal, 22 Nov 2026, the real tractor, an 8 m front boom) lap 2 was shown and steered straight through two

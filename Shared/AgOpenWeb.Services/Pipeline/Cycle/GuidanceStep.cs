@@ -123,6 +123,9 @@ internal sealed class GuidanceStep
     // when the cycle leaves AutoSteer on (TakeSlowDownNotice).
     private string? _slowDownNotice;
     private readonly List<string> _slowDownLog = new(2);
+    // The pass end the U-turn warning looked at this cycle (CheckUTurnSpeed), set again at every Run: the official
+    // turn-speed notice of the same cycle is held to what was told there (TellsTurnSpeedNotice). The cycle's thread only.
+    private (Models.Track.Track Track, int Pass, bool SameWay)? _uTurnSpeedEnd;
     // The two warnings, for their tests: what each told is forgotten here (TakeSlowDownNotice, DropUntoldSlowDown).
     internal GoAroundSpeedWarning GoAroundSpeedWarning => _goAroundSpeed;
     internal UTurnSpeedWarning UTurnSpeedWarning => _uTurnSpeed;
@@ -184,6 +187,24 @@ internal sealed class GuidanceStep
     {
         _slowDownNotice = JoinNotices(_slowDownNotice, notice);
         _slowDownLog.Add(logLine);
+    }
+
+    /// <summary>
+    /// Whether the official turn-speed notice of this cycle (<see cref="TurnSpeed.Notice"/>, the U-turn tick's
+    /// <c>OperatorNotice</c>) is told: not when the warning to slow down for this U-turn already told a speed no
+    /// faster at this end, so the operator reads one message for the turn, with the lower speed (Renato, 31 Dec 2026,
+    /// hand test 79). Told when the warning did not look at a U-turn this cycle (switched off on the Fork Extras page,
+    /// AutoSteer off, reversing), and for any other message: the official app's, as it is. Asked after
+    /// <see cref="TakeSlowDownNotice"/>, so a warning found in a cycle that took AutoSteer off holds nothing back.
+    /// Fork only.
+    /// </summary>
+    public bool TellsTurnSpeedNotice(string notice)
+    {
+        if (_uTurnSpeedEnd is not { } end || UTurnSpeedWarning.PlannerKmhOf(notice) is not int kmh) return true;
+        if (_uTurnSpeed.TellPlanner(end.Track, end.Pass, end.SameWay, kmh)) return true;
+        _logger.LogInformation("[U-turn] Not told again: {Notice} (a speed no faster was told for this U-turn)",
+            OperatorText.English(notice));
+        return false;
     }
 
     /// <summary>A slow-down notice added to one given earlier in the cycle (a bend and a U-turn both ahead): both told.</summary>
@@ -449,6 +470,7 @@ internal sealed class GuidanceStep
         // ── (6) Guidance calculation ────────────────────────────────────
         // A tuning run's gains for this cycle, taken once (see _cycleGains).
         _cycleGains = _gainsOverride;
+        _uTurnSpeedEnd = null;
         steerAngle = 0;
         crossTrackError = 0;
         goalE = 0; goalN = 0;
@@ -1727,8 +1749,11 @@ internal sealed class GuidanceStep
     {
         var c = _configStore;
         var tractor = UTurnSpeed.TractorOf(c, plannerTurn);
-        if (_uTurnSpeed.Check(track, pass, _guidanceWorking.IsHeadingSameWay, path, e, n, headingRad, kmh, tractor,
-                c.Guidance.UTurnDistanceFromBoundary) is { } slow)
+        bool sameWay = _guidanceWorking.IsHeadingSameWay;
+        _uTurnSpeedEnd = (track, pass, sameWay);
+        // The official turn-speed notice's radius: due at this speed too, one message tells the lower speed.
+        if (_uTurnSpeed.Check(track, pass, sameWay, path, e, n, headingRad, kmh, tractor,
+                c.Guidance.UTurnDistanceFromBoundary, c.Guidance.UTurnRadius) is { } slow)
             AddSlowDown(slow.Notice, "[U-turn] " + slow.LogLine);
     }
 
