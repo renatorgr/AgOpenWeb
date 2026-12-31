@@ -1,0 +1,54 @@
+[
+ {
+  "title": "Steer wizard: a motor test stopped part way saves Invert Motor the wrong way",
+  "What happened": "Auto Motor Calibration turns *Invert Motor* round when the first movement of the wheels looks the wrong way, and tries again. If the test ends before the wheels are seen turning the right way, the setting stays turned round, and the wizard saves it with the vehicle.\n\nThe next time AutoSteer is engaged, the motor drives the wheels away from the line. The runaway check then takes AutoSteer off.\n\nI found it while reviewing the code. I have not seen it on a tractor.",
+  "Steps to reproduce": "1. A steering that is wired right, *Invert Motor* off.\n2. Start Auto Motor Calibration with a hand on the steering wheel, so that the first movement is a little the wrong way.\n3. While the second try runs, press Stop or Cancel, or take hold of the wheel so that nothing moves.\n4. Look at AutoSteer: *Invert Motor* is on.\n\nIt is the same when the test ends with \"The wheels don't move\" or when the second try goes the wrong way too.",
+  "What you expected to happen": "A test that did not find the direction leaves the setting as it was, as it already does with the gain and the minimum PWM.",
+  "Platform": "Linux, unit test (four ways to end the test, all four leave it on). The code is shared by every platform.",
+  "Beta build": "develop 23baafc",
+  "Screenshots or anything else": "`AutoMotorCalibrationStepViewModel.RestoreOperatorSettings` puts back the gain and the minimum PWM, not `InvertMotor`.\n\nI can send a fix with its tests if you want it.",
+  "note": "The dump is from the app itself (headless), with a small script as the steer module: the first movement was 2.5\u00b0 the wrong way and the wizard was closed with Cancel during the second try. *Invert Motor* was off before and is on in `configuration.json`.",
+  "zip": "bugreport_motor-test-stopped-part-way.zip",
+  "sha": "b58745f5f3f69bb9af2aedf80e39c568d82ea30d26a28026ae88161a8e875c6b",
+  "size": 7555
+ },
+ {
+  "title": "Contour: engaging AutoSteer first steers to the angle of the last time it was on",
+  "What happened": "While AutoSteer is off, a normal line leaves the steer angle at 0, but contour and a recorded path leave it as it was. When AutoSteer is engaged again, PGN 254 goes out with \"steer\" and the old angle until new guidance comes.\n\n- With a contour line near, that is until the next fix, a tenth of a second.\n- With contour on and no line near yet, no guidance comes, so the old angle is steered to for a full second, until AutoSteer goes off by itself. If it was last on in a tight bend, the wheels turn to that.\n\nI found it while reviewing the code. I have not seen it on a tractor.",
+  "Steps to reproduce": "1. Contour on, AutoSteer on, in a tight bend.\n2. Take AutoSteer off in the bend and drive by hand to a part of the field with nothing worked.\n3. Engage AutoSteer. The wheels turn towards the bend's angle.",
+  "What you expected to happen": "The wheels start straight, as on an AB line, until the first guidance of this engagement.",
+  "Platform": "Linux, unit test on `AutoSteerService`: guidance at 25\u00b0, off, on again: PGN 254 has status 1 and 25\u00b0.",
+  "Beta build": "develop 23baafc",
+  "Screenshots or anything else": "Setting the angle to 0 in `Engage()` is enough, with the deadzone started afresh, or it would hold the 0.\n\nI can send a fix with its tests if you want it.",
+  "note": "The dump is from the app itself (headless), with a small script as the receiver and a made-up field: AutoSteer off in a bend at -14\u00b0, engaged again 40 m from the worked ground, and PGN 254 went out with status 1 and -14\u00b0 for a second.",
+  "zip": "bugreport_contour-engaged-again.zip",
+  "sha": "fae2dacc560ffd96bc443f7f9efd7cd5b899bc2069692fdc2e98d31a4f7f49af",
+  "size": 28404
+ },
+ {
+  "title": "Swap A/B with a Ref Nudge not saved yet saves the line with its pass and nudge reversed",
+  "What happened": "A line moved with Ref Nudge and not saved yet is written to the field file as it was before the move. If A and B are swapped at that moment, the file gets the line unswapped, but with the pass number and the nudge already mirrored. When the field is opened again, the tractor's pass is on the other side of the line.\n\nIt is the same with an open Smooth panel. Extend or shorten, and an edit in the Field Builder, are lost the same way at the next step or Undo.\n\nI found it while reviewing the code, and saw it in a unit test.",
+  "Steps to reproduce": "1. Choose a line and nudge it 20 cm.\n2. Press a Ref Nudge step. Do not press Save.\n3. In Tracks, Swap A/B on that line.\n4. Close the field and open it again: the nudge is on the other side, 40 cm from where it was.",
+  "What you expected to happen": "One unsaved change to a line at a time, as Ref Nudge and Smooth already do with each other: \"Save or undo the reference line move first\".",
+  "Platform": "Linux, unit test. The code is shared by every platform.",
+  "Beta build": "develop 23baafc",
+  "Screenshots or anything else": "`SwapTrackAB`, `MoveSelectedTrackEnd` and `RemoteSaveTrackEdit` do not ask whether `_refNudgeSaved` or the Smooth panel holds the line.\n\nI can send a fix with its tests if you want it.",
+  "note": "The dump is from the app itself (headless), in the simulator with a made-up field: the line opened again 20 cm to the left, and in `field/field.geojson` it has A and B as before the swap and `nudge` -0.2.",
+  "zip": "bugreport_swap-ab-with-ref-nudge-not-saved.zip",
+  "sha": "1abadd99ac4c64dc3d1e884adf4f258267774542b3c74c0e8cacf19cd0ef10b9",
+  "size": 10542
+ },
+ {
+  "title": "Create from existing copies the headland when Headland is not ticked",
+  "What happened": "A field made from another one, with *Headland* not ticked, still gets the other field's headland line. It opens with that headland working, and there is no headland segment in the list to delete.\n\nI found it while reviewing the code, and saw it in a unit test.",
+  "Steps to reproduce": "1. A field with a headland.\n2. Create from existing, only *Lines* ticked.\n3. Open the new field: the headland is there.",
+  "What you expected to happen": "No headland, as asked.",
+  "Platform": "Linux, unit test. The code is shared by every platform.",
+  "Beta build": "develop 23baafc",
+  "Screenshots or anything else": "`FieldCopyService.CreateFromExisting` calls `SaveHeadlandLine` whatever `copyHeadland` says.\n\nI can send a fix with its tests if you want it.",
+  "note": "The dump is from the app itself (headless), with a made-up field: the copy has a `headland-line` in `field/field.geojson`, and `runtime_state.json` has the headland on.",
+  "zip": "bugreport_create-from-existing-headland.zip",
+  "sha": "e20a892c48a03f6fe3587563ea968b57b2f6fc4e2a0d2213a6ef3059e5b0a3b4",
+  "size": 10154
+ }
+]
