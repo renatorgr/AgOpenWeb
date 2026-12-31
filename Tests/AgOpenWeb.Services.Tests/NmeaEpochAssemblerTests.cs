@@ -208,6 +208,16 @@ public class NmeaEpochAssemblerTests
         Assert.That(_state.DifferentialAge, Is.EqualTo(1.5));
     }
 
+    /// <summary>A mode letter with no place beside it (an INS still aligning) is no fix, as in the GGA.</summary>
+    [TestCase("4807.038,N,,E")]
+    [TestCase(",N,01131.000,E")]
+    public void A_GNS_with_half_a_position_is_no_fix(string place)
+    {
+        Feed($"GNGNS,{Utc(0)},{place},RR,12,0.9,545.4,46.9,1.5,0000,V");
+        Feed($"GNGNS,{Utc(1)},{place},RR,12,0.9,545.4,46.9,1.5,0000,V");
+        Assert.That(_state.FixQuality, Is.Zero);
+    }
+
     [Test]
     public void A_different_UTC_or_a_repeated_kind_starts_a_new_epoch()
     {

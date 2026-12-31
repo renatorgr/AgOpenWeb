@@ -709,6 +709,7 @@ public class NmeaParserServiceFast
             int q = mode switch { (byte)'R' => 4, (byte)'F' => 5, (byte)'D' => 2, (byte)'P' => 2, (byte)'A' => 1, (byte)'E' => 6, _ => 0 };
             if (Rank(q) > Rank(m.FixQuality)) m.FixQuality = q;
         }
+        if (GetField(data, commas, 2).Length == 0 || GetField(data, commas, 4).Length == 0) m.FixQuality = 0;
         var sats = GetField(data, commas, 7);
         if (sats.Length > 0) Utf8Parser.TryParse(sats, out m.Satellites, out _);
         var hdop = GetField(data, commas, 8);

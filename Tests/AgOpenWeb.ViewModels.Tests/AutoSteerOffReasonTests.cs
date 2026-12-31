@@ -93,6 +93,12 @@ public class AutoSteerOffReasonTests
         _vm.ToggleAutoSteerCommand!.Execute(null);
         Assert.That(_vm.IsAutoSteerEngaged, Is.False);
         Assert.That(msg, Is.EqualTo("AutoSteer is off while Free Drive is on"));
+
+        // the same press with Free Drive over: it does reach AutoSteer
+        _b.AutoSteerService.IsInFreeDriveMode.Returns(false);
+        _b.AutoSteerService.LastSteerData.Returns(new SteerModuleData { SteerSwitchActive = true });
+        _vm.UpdateModuleSwitches();
+        Assert.That(_vm.IsAutoSteerEngaged, Is.True);
     }
 
     [Test]

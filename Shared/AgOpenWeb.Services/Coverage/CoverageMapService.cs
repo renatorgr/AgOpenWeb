@@ -2146,23 +2146,25 @@ public partial class CoverageMapService : ICoverageMapService
 
     public void SaveToFile(string fieldDirectory) => SaveToFile(fieldDirectory, (int?)null);
 
+    // Queued for a job closed since: what is in memory is another job's, and it would take that one's place. Asked where
+    // what is saved is taken (the caller holds _coverageLock): asked before it, the job could change in between.
+    private bool IsAnotherJobsNow(int? workedGeneration) => workedGeneration is { } asked && asked != _workedGeneration;
+
     private void SaveToFile(string fieldDirectory, int? workedGeneration)
     {
         lock (_saveLock)
         {
-            // Queued for a job closed since: what is in memory is another job's, and it would take that one's place.
-            if (workedGeneration is { } asked && asked != WorkedGeneration) return;
             string dir = Path.GetFullPath(fieldDirectory);
             if (dir == _newerFormatDirectory)
                 return;
             var store = new CoverageTileStore(dir);
             if (store.IsNewerFormat)
                 return; // a newer build's coverage: this build would replace its manifest and tiles
-            SaveWorkTrail(dir); // fork only: also when the pass went over ground painted before
+            SaveWorkTrail(dir, workedGeneration); // fork only: also when the pass went over ground painted before
             TileSave save;
             lock (_coverageLock)
             {
-                if (!_fieldBoundsSet)
+                if (!_fieldBoundsSet || IsAnotherJobsNow(workedGeneration))
                     return;
                 // A different job folder, or one whose tiles we didn't write: write all of it.
                 bool newTarget = dir != _savedDirectory || !store.ManifestExists;

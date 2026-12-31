@@ -510,7 +510,10 @@ save reads it is left whole for the save (`CoverageMapService.EmptyArrays`: new 
 a save that comes late (the autosave's, a bug report's) is not written into another job (`SaveToFile` with the
 `WorkedGeneration` it was asked with); with the sections failing on every control tick the PGNs still go, and after half a
 second the modules are told every section off and the operator why (`ControlTick.Failing`, `SetSectionsHeldOff`); and the grace after a screen is lost runs even
-when ending Free Drive or the wizard fails. Tests: `NoPositionFromReceiverTests`, `SafetyReadingTests` (Services),
+when ending Free Drive or the wizard fails. After Sourcery's review of fork #861: a save that comes late looks at whose job
+it is where it takes what it writes (under the coverage lock, the work trail's too: asked before it, the job could change in
+between), and a GNS sentence with half a position is no fix, whatever its mode letters. Official develop has all of these too
+(read in its code, 31 Dec 2026). Tests: `NoPositionFromReceiverTests`, `SafetyReadingTests` (Services),
 `GpsLostWhyTests` (RemoteServer), `GpsLostTests`, `AutoSteerOffReasonTests`, `ControlLossGraceTests` (ViewModels).
 
 ### A GPS on a trailed implement

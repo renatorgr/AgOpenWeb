@@ -168,6 +168,31 @@ public class SafetyReadingTests
         Assert.That(new CoverageMapServiceProbe(_dir).Covered(300, 0), Is.False);
     }
 
+    /// <summary>The job changed between a save's start and where it takes what it writes: it waits here on the painted
+    /// area, which the change holds, and must look at whose it is only once it has it.</summary>
+    [Test]
+    public void A_save_begun_as_the_job_changes_never_writes_the_next_one_over_it()
+    {
+        var map = Painted(-200);
+        map.SaveToFile(_dir, "First job");
+        int first = CellsOnDisk();
+        int asked = map.WorkedGeneration;
+        object painted = typeof(CoverageMapService).GetField("_coverageLock", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(map)!;
+
+        var save = new Thread(() => map.SaveToFile(_dir, "First job", asked)) { IsBackground = true };
+        lock (painted)
+        {
+            save.Start();
+            Assert.That(SpinWait.SpinUntil(() => (save.ThreadState & System.Threading.ThreadState.WaitSleepJoin) != 0, 5000), Is.True, "the save waits");
+            map.ClearAll();
+            Paint(map, 300);
+        }
+        Assert.That(save.Join(10_000), Is.True);
+
+        Assert.That(CellsOnDisk(), Is.EqualTo(first).And.GreaterThan(0));
+        Assert.That(new CoverageMapServiceProbe(_dir).Covered(300, 0), Is.False);
+    }
+
     [Test]
     public void The_painted_area_cleared_while_a_save_reads_it_stays_whole_for_the_save()
     {
