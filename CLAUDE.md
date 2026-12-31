@@ -352,6 +352,13 @@ guard, the screen button), the module reporting "steering" is its answer to that
 each time (Button, a bench module with the simulator driving it). After the module's own stop (its button, a
 kickout) the next press counts at once. Fork only.
 
+**Engaged, the wheels are straight until this engagement's own guidance comes** (31 Dec 2026, CodeRabbit; official develop the
+same): `Engage` puts the angle of PGN 254 at 0, as a track leaves it while AutoSteer is off, and the first angle is taken
+whatever the deadzone held. Contour and a recorded path write no angle while it is off, so the last engagement's, a tight turn
+maybe, was steered to until the next fix, or for a second with no contour line near. The two flags of "on" change in one step
+(`_engageGate`). A section master the work switch asks for is pressed at once on the host loop, not queued: on and off again
+between two of its turns left the sections on. Tests: `GuidanceStaleWatchdogTests`, `WorkSwitchTests`.
+
 **A stop that answers the app's own pause** (fork only): while reversing with Steer in reverse off, or while a single
 antenna can't yet tell the direction, the cycle pauses the steering (PGN 254 status 0, AutoSteer still on), and a
 module with its switch set to Button or None takes status 0 for the screen's button: the AiO latches its switch off

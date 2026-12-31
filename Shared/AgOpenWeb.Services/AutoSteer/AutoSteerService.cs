@@ -266,7 +266,7 @@ public class AutoSteerService : IAutoSteerService
         UnsubscribeFromConfigChanges();
         _sectionSettleTimer.Change(Timeout.Infinite, Timeout.Infinite);
         _isEnabled = false;
-        _isEngaged = false;
+        Disengage();
     }
 
     private void SubscribeToConfigChanges()
@@ -744,9 +744,7 @@ public class AutoSteerService : IAutoSteerService
     // Every PGN 250 above the trip point lands here; tell the app once, on the kickout itself.
     private void Kickout(string sensor, int tripPoint)
     {
-        bool wasEngaged = _isEngaged;
-        Disengage();
-        if (wasEngaged)
+        if (TakeOff())
             SensorKickout?.Invoke(this, FormattableString.Invariant(
                 $"{sensor} sensor {_sensorPercent:F0}% reached the trip point ({tripPoint}%)"));
     }
@@ -800,10 +798,23 @@ public class AutoSteerService : IAutoSteerService
             // Start the freshness clock now so the first cycle after engaging has the
             // full limit to deliver guidance.
             Volatile.Write(ref _lastGuidanceTicks, Stopwatch.GetTimestamp());
-            _isEngaged = true;
-            _state.IsAutoSteerEngaged = true;
+            lock (_engageGate)
+            {
+                // The wheels straight until this engagement's own guidance comes, as on a track, which leaves 0 while AutoSteer
+                // is off. Contour and a recorded path write no angle then: the last one of the engagement before, a tight turn
+                // maybe, was steered to until the next fix, or for a second with no contour line near.
+                if (!_isEngaged) { _state.SteerAngle = 0; _engagedAnew = true; }
+                _isEngaged = true;
+                _state.IsAutoSteerEngaged = true;
+            }
         }
     }
+
+    /// <summary>AutoSteer on or off is two flags (this service's, and the state's that PGN 254 is built from), changed together:
+    /// a sensor kickout on a receive thread in the middle of <see cref="Engage"/> left PGN 254 at "steer" with the check that
+    /// guidance is fresh taking AutoSteer for off.</summary>
+    private readonly object _engageGate = new();
+    private volatile bool _engagedAnew;
 
     /// <summary>
     /// How long AutoSteer may stay engaged without a guidance update before steering is
@@ -831,16 +842,23 @@ public class AutoSteerService : IAutoSteerService
         long last = Volatile.Read(ref _lastGuidanceTicks);
         if (Stopwatch.GetElapsedTime(last, nowTicks) <= GuidanceStaleLimit) return false;
 
-        _isEngaged = false;
-        _state.IsAutoSteerEngaged = false;
+        Disengage();
         GuidanceLost?.Invoke(this, EventArgs.Empty);
         return true;
     }
 
-    public void Disengage()
+    public void Disengage() => TakeOff();
+
+    /// <summary>AutoSteer off; whether it was on.</summary>
+    private bool TakeOff()
     {
-        _isEngaged = false;
-        _state.IsAutoSteerEngaged = false;
+        lock (_engageGate)
+        {
+            bool was = _isEngaged;
+            _isEngaged = false;
+            _state.IsAutoSteerEngaged = false;
+            return was;
+        }
     }
 
     /// <inheritdoc/>
@@ -1042,8 +1060,10 @@ public class AutoSteerService : IAutoSteerService
         // stop updating the steer angle sent in PGN 254, so the motor holds instead of
         // hunting. Off when not engaged, paused or reversing (#110).
         var a = _configStore.AutoSteer;
+        bool first = _engagedAnew; // this engagement's first angle is always taken (the one sent until now is straight ahead)
+        if (first) { _engagedAnew = false; _deadZoneSince = null; }
         bool steering = _state.IsAutoSteerEngaged && !_state.IsSteerPaused && !_isReverse;
-        if (steering && a.DeadzoneHeading > 0
+        if (steering && !first && a.DeadzoneHeading > 0
             && Math.Abs(steerAngle - _state.ActualSteerAngle) < a.DeadzoneHeading)
         {
             _deadZoneSince ??= Stopwatch.GetTimestamp();

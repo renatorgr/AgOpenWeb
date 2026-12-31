@@ -196,4 +196,34 @@ public class WorkSwitchTests
 
         Assert.That(_vm.IsAutoSteerEngaged, Is.False);
     }
+
+    /// <summary>The host loop with work of its own queued: what is posted runs later.</summary>
+    private sealed class BusyHostLoop : AgOpenWeb.Services.Interfaces.IUiDispatcher
+    {
+        public readonly Queue<Action> Later = new();
+        public bool CheckAccess() => true;
+        public void Post(Action action, AgOpenWeb.Services.Interfaces.UiDispatcherPriority priority = default) => Later.Enqueue(action);
+        public Task InvokeAsync(Action action, AgOpenWeb.Services.Interfaces.UiDispatcherPriority priority = default) { action(); return Task.CompletedTask; }
+    }
+
+    [Test]
+    public void The_work_switch_on_and_off_again_leaves_the_sections_off_with_the_host_loop_busy()
+    {
+        // Two looks in a row before what the first one asked for ran: the second read the master as off, asked for nothing,
+        // and the press then turned the sections on with the switch off (CodeRabbit, 31 Dec 2026).
+        var loop = new BusyHostLoop();
+        _builder.Dispatcher = loop;
+        _vm = _builder.Build();
+        _vm.IsFieldOpen = true;
+        var tool = ConfigurationStore.Instance.Tool;
+        (tool.IsWorkSwitchEnabled, tool.IsWorkSwitchActiveLow, tool.IsWorkSwitchManualSections) = (true, true, false);
+        WorkSwitch(closed: false);
+        while (loop.Later.TryDequeue(out var first)) first();
+
+        WorkSwitch(closed: true);
+        WorkSwitch(closed: false);
+        while (loop.Later.TryDequeue(out var next)) next();
+
+        Assert.That(_vm.IsSectionMasterOn, Is.False);
+    }
 }

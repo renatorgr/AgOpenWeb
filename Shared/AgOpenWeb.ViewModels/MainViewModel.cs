@@ -1115,15 +1115,11 @@ public partial class MainViewModel : ObservableObject
 
     private void OnSectionMasterToggleRequested(object? sender, SectionMasterToggleEventArgs e)
     {
-        _dispatcher.Post(() =>
-        {
-            // Toggle the section button the module communication service asked for
-            // (replaces WinForms PerformClick on btnSectionMasterAuto / Manual).
-            if (e.Button == SectionMasterToggleEventArgs.SectionMasterButton.Manual)
-                ToggleManualModeCommand?.Execute(null);
-            else
-                ToggleSectionMasterCommand?.Execute(null);
-        });
+        // The section button the module communication service asked for (replaces WinForms PerformClick on btnSectionMasterAuto /
+        // Manual), pressed at once: UpdateModuleSwitches runs on the host loop. Queued, it ran after the next look, which had
+        // read the master as it was before it: the work switch on and off again left the sections on.
+        void Press() => (e.Button == SectionMasterToggleEventArgs.SectionMasterButton.Manual ? ToggleManualModeCommand : ToggleSectionMasterCommand)?.Execute(null);
+        if (_dispatcher.CheckAccess()) Press(); else _dispatcher.Post(Press);
     }
 
     /// <summary>
