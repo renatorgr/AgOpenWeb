@@ -1250,7 +1250,7 @@ public sealed class YouTurnPathingService
                 }
                 if (coarse.Count >= 3) area = coarse;
             }
-            // Every point of the offset curve is tested: the area's strip index, built once here.
+            // The pass is tested at a point every 4 to 5 m: the area's strip index, built once here.
             var areaIndex = area != null ? PolygonSlabIndex.Build(area) : null;
 
             Vec3? last = null;
@@ -1761,14 +1761,21 @@ public sealed class YouTurnPathingService
                 }
                 if (!found) return points;
             }
-            double sinceLast = Step;
-            for (double back = 0; InRange(at) && back <= length && InsideAt(at); at -= fwd)
+            // Every step along the pass, not at its own points: past a bend at its end they are further apart than on
+            // the curve, and that ground counted less than the rest.
+            if (!InsideAt(at)) return points;
+            points.Add(new Vec2(curve[at].Easting, curve[at].Northing));
+            double due = Step;
+            for (double back = 0; InRange(at - fwd) && due <= length && InsideAt(at - fwd); at -= fwd)
             {
-                if (sinceLast >= Step) { points.Add(new Vec2(curve[at].Easting, curve[at].Northing)); sinceLast = 0; }
-                if (!InRange(at - fwd)) break;
                 double d = Dist(at, at - fwd);
+                for (; due <= back + d && due <= length; due += Step)
+                {
+                    double t = (due - back) / d;
+                    points.Add(new Vec2(curve[at].Easting + (curve[at - fwd].Easting - curve[at].Easting) * t,
+                        curve[at].Northing + (curve[at - fwd].Northing - curve[at].Northing) * t));
+                }
                 back += d;
-                sinceLast += d;
             }
             return points;
         }

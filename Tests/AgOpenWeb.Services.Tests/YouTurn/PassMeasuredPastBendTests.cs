@@ -151,4 +151,29 @@ public class PassMeasuredPastBendTests
         Assert.That(looked, Is.GreaterThan(40));
         Assert.That(furthest, Is.LessThan(2));
     }
+
+    [Test]
+    public void The_piece_at_the_end_of_a_pass_is_looked_at_a_metre_at_a_time_past_the_bend_too()
+    {
+        double furthestApart = 0;
+        for (int turned = 0; turned < 360; turned += 5)
+        {
+            // The same side turned round the first point; the pass driven down it, its end past the bend ahead.
+            double a = GeometryMath.ToRadians(turned), sin = Math.Sin(a), cos = Math.Cos(a);
+            var side = WestSide(130);
+            var points = side.Points.Select(p => new Vec3(p.Easting * cos + p.Northing * sin, p.Northing * cos - p.Easting * sin, 0)).ToList();
+            var track = new Models.Track.Track { Name = "Side", Points = CurveProcessing.CalculateHeadings(points), NoPassOffset = true };
+            var steered = CurveProcessing.CurvePass(track.Points, Pass * ToolWidth).Points;
+            _boundary.OuterBoundary = new BoundaryPolygon
+            {
+                Points = new List<BoundaryPoint> { new(-900, 900, 0), new(900, 900, 0), new(900, -900, 0), new(-900, -900, 0) },
+            };
+            var onIt = new Position { Easting = steered[steered.Count / 2].Easting, Northing = steered[steered.Count / 2].Northing };
+            var asked = new List<Vec3>();
+            _pathing.IsPassOpenAtThisEnd(track, Math.PI + a, Pass, 0, _boundary, null, onIt, true, 100, (e, n) => { asked.Add(new Vec3(e, n, 0)); return false; });
+            Assert.That(asked, Has.Count.EqualTo(21).Within(1), $"20 m of it, turned {turned} degrees");
+            furthestApart = Math.Max(furthestApart, asked.Zip(asked.Skip(1), GeometryMath.Distance).Max());
+        }
+        Assert.That(furthestApart, Is.LessThan(1.01));
+    }
 }
