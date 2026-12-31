@@ -132,6 +132,8 @@ public static class SideStep
 
         double look = HardFenceGuard.LookAheadSeconds * Math.Max(Math.Abs(speed), MinCheckSpeed);
         double near = NearFence + Math.Abs(tool.Along);
+        // Round the pivot as far as the implement's ends are from it: a wide one hit a tree the box did not reach.
+        double nearObstacle = NearFence + Math.Sqrt(tool.Along * tool.Along + tool.Reach * tool.Reach);
         bool first = true;
         foreach (var shape in shapes)
         {
@@ -145,7 +147,7 @@ public static class SideStep
                 first = false;
                 if (!FenceNear(samples, frame, outer, tool, near)) return SideStepPlan.NotNeeded;
             }
-            if (ObstacleNear(samples, obstacles, near)) return SideStepPlan.NotNeeded;
+            if (ObstacleNear(samples, obstacles, nearObstacle)) return SideStepPlan.NotNeeded;
             if (!Fits(samples, frame, outer, tool, look, cultivated)) continue;
 
             var path = new List<Vec3>();

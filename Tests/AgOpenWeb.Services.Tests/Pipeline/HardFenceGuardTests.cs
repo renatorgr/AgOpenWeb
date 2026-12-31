@@ -86,6 +86,20 @@ public class HardFenceGuardTests
     }
 
     [Test]
+    public void An_implement_in_a_bay_of_the_fence_it_just_fits_in_counts_by_its_middle()
+    {
+        // A bay 8.2 m wide goes 20 m into the field; an 8 m implement goes up it with 0.1 m either side: its ends stay
+        // near the bay's sides, its middle is out by the way it has gone.
+        var bay = new BoundaryPolygon
+        {
+            Points = new[] { (-50.0, -50.0), (50, -50), (50, 60), (4.1, 60), (4.1, 40), (-4.1, 40), (-4.1, 60), (-50, 60) }
+                .Select(p => new BoundaryPoint(p.Item1, p.Item2, 0)).ToList(),
+            IsHard = true,
+        };
+        Assert.That(HardFenceGuard.HeadingOut(bay, new Vec3(0, 39.9, 0), 0, 4, 4.0), Is.EqualTo(3.9).Within(0.2));
+    }
+
+    [Test]
     public void Far_inside_the_field_nothing_counts()
     {
         double h = Rad(90);

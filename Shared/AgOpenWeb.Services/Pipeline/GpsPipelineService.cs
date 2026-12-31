@@ -2510,6 +2510,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
             && hardOuter.IsPointInside(driftedEasting, driftedNorthing))
         {
             double lookAhead = HardFenceGuard.LookAheadSeconds * Math.Abs(pos.Speed);
+            // Moving, a metre at least, as the look off the line below: under 1.8 km/h two seconds are less than the
+            // least the guard looks at, and a front boom was driven out over the fence with nothing looked at.
+            if (Math.Abs(pos.Speed) > HardFenceGuard.MovingSpeed) lookAhead = Math.Max(lookAhead, HardFenceGuard.MinLookAhead);
             lookAhead = LookToTurnToJoin(lookAhead, driftedEasting, driftedNorthing, headingRad);
             // The implement's ends: half its width either side of its own centre, the offset (+ = right)
             // across its heading from the tool's point, as the sections are laid. Half the width plus
