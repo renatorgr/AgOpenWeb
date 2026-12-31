@@ -124,7 +124,11 @@ addEventListener('pointerdown', e => {
   // Stage-4 edit: grab a handle if the press starts on one (else fall through to pan).
   if (editSession) {
     const hi = editHitTest(e.clientX - mapL, e.clientY);
-    if (hi >= 0) { editDragIdx = hi; gestureOnMap = false; dragging = false; return; }
+    if (hi >= 0) {
+      gestureOnMap = false; dragging = false;
+      if (!mapToolLocked()) editDragIdx = hi;
+      return;
+    }
   }
   gestureOnMap = true; dragging = true; moved = false;
   tapSlop = e.pointerType === 'mouse' ? TAP_SLOP : TAP_SLOP_TOUCH;
@@ -138,7 +142,7 @@ addEventListener('pointerup', e => {
   // A clean tap while a map-tap capture mode is armed → unproject and dispatch.
   if (gestureOnMap && !moved && mapTap) {
     const w = s2w(e.clientX - mapL, e.clientY);
-    if (w) mapTap.onTap(w.e, w.n, e.timeStamp); // when the tap was, for a double tap
+    if (w && !(mapTap.standing && mapToolLocked())) mapTap.onTap(w.e, w.n, e.timeStamp); // when the tap was, for a double tap
   } else if (gestureOnMap && !moved && !editSession) {
     // With the boundary menu open a tap on an obstacle picks its row (hud-tools.js).
     if (!boundaryMenuTap(e.clientX - mapL, e.clientY)) vehicleTap(e.clientX - mapL, e.clientY);
@@ -181,8 +185,11 @@ addEventListener('pointermove', e => {
 // A feature arms capture with startMapTap({hint, onTap}); the next clean tap unprojects via
 // s2w and calls onTap(e,n,t) (field metres; t the release's event time, on performance.now()'s
 // clock). One mode at a time; the map stays pan/zoomable (only a tap captures) so the operator
-// can frame the view first. Esc / endMapTap() exits.
+// can frame the view first. Esc / endMapTap() exits. standing: true marks a tool whose button is locked while the
+// tractor moves or steers (an obstacle, a boundary, a headland line): begun standing still, its taps wait too (fork
+// only, js/move-lock.js; Sourcery on fork #831: each touch of the map while driving added an obstacle).
 let mapTap = null;
+const mapToolLocked = () => typeof MoveLock !== 'undefined' && MoveLock.refuses('stop');
 function startMapTap(cfg) {
   mapTap = cfg;
   document.body.classList.add('maptap'); // crosshair cursor (CSS)

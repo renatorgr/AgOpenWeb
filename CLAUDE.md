@@ -3028,6 +3028,11 @@ is off (Free Drive's button stops it while moving). A flag's delete (`.flg-del`,
   AutoSteer are the last Tick's (`lastTick`); with none, nothing is locked. Applies in the simulator too.
 - **Hotkeys** go through the same levels (`MoveLock.refusesHotkey`, first in `runHotkey`): CycleLines `steer`, the
   field menu, Vehicle Settings and the Steer Wizard `stop`.
+- **A map tool begun standing still** (31 Dec 2026, Sourcery on fork #831: "+ Circles" left on, each touch of the map
+  while driving added an obstacle): the taps of a tool whose button is `stop` (`startMapTap`'s `standing: true`: circles,
+  *Move*, *+ Polygon*, a boundary or an obstacle on the imagery, a headland line), a handle of a line edited on the map, and
+  *Finish* of these wait too, with the same toast; *Cancel* and Undo always answer. A flag, a selected area and a line
+  being made go on.
 - The host takes every command as before (a second screen, an old page): the lock is against a finger on this screen, not
   a security boundary.
 - **`lastTick.op`** (`js/core.js`): `lastTick` now carries the Tick's `op`. The hotkeys' screens (#1246:

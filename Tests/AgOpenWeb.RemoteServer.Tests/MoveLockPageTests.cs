@@ -377,6 +377,51 @@ public class MoveLockPageTests
         });
     }
 
+    [Test]
+    public void A_map_tool_begun_standing_still_takes_no_tap_while_the_tractor_moves_or_steers()
+    {
+        // its button is locked then, but the tool was open already: each touch of the map added an obstacle (Sourcery on
+        // fork #831). A flag or a line's taps go on; an edited line's points are not taken hold of.
+        var input = File.ReadAllText(Path.Combine(WwwRoot(), "js", "map-input.js")).Replace("\r\n", "\n");
+        var press = Regex.Match(input, @"\nconst TAP_SLOP = 5.*?(?=\naddEventListener\('pointermove')", RegexOptions.Singleline);
+        var locked = Regex.Match(input, @"\nconst mapToolLocked = .*?;\n");
+        Assert.That(press.Success && locked.Success, Is.True, "the map's press and its lock are in js/map-input.js");
+        Assert.That(RunLock("""
+            globalThis.mapL = 0;
+            globalThis.s2w = () => ({ e: 1, n: 2 });
+            globalThis.boundaryMenuTap = () => false; globalThis.vehicleTap = () => {};
+            globalThis.editHitTest = () => 3;
+            let editSession = null, editDragIdx = -1, mapTap = null, taps = 0;
+            """ + locked.Value + press.Value + """
+
+            const on = (type, e) => { for (const l of listeners[type]) if (!l.capture) l.fn(e); };
+            const touch = () => { const e = { clientX: 5, clientY: 5, pointerType: 'touch', timeStamp: 1 }; on('pointerdown', e); const held = editDragIdx; on('pointerup', e); return held; };
+            const row = name => {
+              taps = 0; mapTap = { standing: true, onTap: () => taps++ }; touch(); const tool = taps;
+              taps = 0; mapTap = { onTap: () => taps++ }; touch(); const flag = taps;
+              mapTap = null; editSession = {}; const held = touch(); editSession = null; editDragIdx = -1;
+              out(name + ': obstacle ' + tool + ', flag ' + flag + ', handle ' + held + '\n');
+            };
+            parked(); row('parked');
+            tick(3, false); row('by hand');
+            tick(0, true); row('steering');
+            """), Is.EqualTo("""
+            parked: obstacle 1, flag 1, handle 3
+            by hand: obstacle 0, flag 1, handle -1
+            steering: obstacle 0, flag 1, handle -1
+
+            """.Replace("\r\n", "\n")));
+
+        // the tools whose buttons are locked say so, and Finish of a boundary, an obstacle or an edit waits as well
+        string Js(string file) => File.ReadAllText(Path.Combine(WwwRoot(), "js", file));
+        Assert.Multiple(() =>
+        {
+            Assert.That(Regex.Matches(Js("hud-tools.js"), @"standing: true").Count, Is.EqualTo(3), "+ Circles, Move, + Polygon");
+            Assert.That(Regex.Matches(Js("tracks.js"), @"standing: true").Count, Is.EqualTo(2), "a boundary or an obstacle on the imagery, a headland line");
+            Assert.That(Js("tracks.js"), Does.Contain("if ((editSession || satBnd || (polyDraw && polyPts.length)) && mapToolLocked()) return;"));
+        });
+    }
+
     // ---- Harness ----
 
     private static string ReadLock(byte[] frame)

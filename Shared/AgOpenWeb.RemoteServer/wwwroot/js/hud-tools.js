@@ -667,7 +667,7 @@ document.getElementById('bm-circ-add').addEventListener('pointerdown', ev => {
   if (mapTap && mapTap.bmTool === 'add') { endCircleTaps(); return; }
   if (mapTap) endMapTap();
   startMapTap({
-    bmTool: 'add', hint: tr('Tap the centre of each tree. Tap "+ Circles" again to stop.'), onCancel: endCircleTaps,
+    bmTool: 'add', standing: true, hint: tr('Tap the centre of each tree. Tap "+ Circles" again to stop.'), onCancel: endCircleTaps,
     onTap: (te, tn) => {
       const there = obstacleRingAt(te, tn);
       if (there >= 0) { transport.send('boundary.select|' + there); return; }
@@ -692,7 +692,7 @@ function startPolyDraw() {
   polyDraw = true; polyPts = []; polySent = 0; polyLastTap = null;
   lnCloseAll();                           // close the boundary menu
   showAbBar(false, true, true);           // Undo + Finish + Cancel
-  startMapTap({ hint: tr('Tap the corners of the obstacle, past the fence where it reaches it — double-tap the last one to close it'), onTap: polyTap });
+  startMapTap({ hint: tr('Tap the corners of the obstacle, past the fence where it reaches it — double-tap the last one to close it'), standing: true, onTap: polyTap });
 }
 // Two map positions this close on the screen are one place for a double tap.
 function polyNear(a, b) {
@@ -753,7 +753,7 @@ document.getElementById('bm-circ-move').addEventListener('pointerdown', ev => {
   if (mapTap) endMapTap();
   const circle = bmCircleOf(it, boundary);
   startMapTap({
-    bmTool: 'move', circle, hint: tr('Tap the new centre of {name}', { name: it.boundaryType }), onCancel: endCircleTaps,
+    bmTool: 'move', circle, standing: true, hint: tr('Tap the new centre of {name}', { name: it.boundaryType }), onCancel: endCircleTaps,
     onTap: (te, tn) => {
       const still = bmStillTheCircle(circle, boundary);
       endCircleTaps();
