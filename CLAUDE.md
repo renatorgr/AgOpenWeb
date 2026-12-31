@@ -2233,7 +2233,7 @@ file read and its `Notice` joined to the view model's toast by `WebBackend.Start
 go by `StopServices`; called by the cycle's `PoseStep` round the heading fusion, `Before` and `After`, nothing allocated
 per fix; its class comment states its thread) puts it right three ways, none of them in the firmware:
 - **The heading kept where the tractor was parked** (`ParkedHeading`, `Models/GPS`; `<data folder>/ParkedHeading.json`,
-  `format` `agopenweb-parked-heading` version 1: latitude, longitude, `headingDeg`, `knownBy`, `fixQuality`, `savedUtc`;
+  `format` `agopenweb-parked-heading` version 1: latitude, longitude, `headingDeg`, `knownBy`, `fixQuality`, `vehicle`, `savedUtc`; used only with the vehicle profile it was kept with, as one tablet goes from tractor to tractor;
   written aside, flushed and moved into place, off the cycle's thread, so a power cut leaves the file before or the new
   one; one that does not read is not used, said in the log). Written once the tractor has stood 2 s within 0.10 m with a
   heading that is trusted (`ParkedHeading.IsTrusted`: Parked, Travel, Bend, Operator, Dual; never a first move only taken

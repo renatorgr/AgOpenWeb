@@ -98,6 +98,13 @@ public sealed class ForwardTravel
 public sealed record ParkedHeading(double Latitude, double Longitude, double HeadingDeg, HeadingKnownBy KnownBy,
     int FixQuality, DateTime SavedUtc)
 {
+    /// <summary>The vehicle profile it was kept with: one tablet goes from tractor to tractor, and another one parked on
+    /// the same spot may face the other way. "" when not known (a file from before it was kept): taken as this one.</summary>
+    public string Vehicle { get; init; } = "";
+
+    /// <summary>Whether it is this vehicle profile's.</summary>
+    public bool IsOf(string? vehicle) => Vehicle.Length == 0 || string.Equals(Vehicle, vehicle, StringComparison.Ordinal);
+
     /// <summary>The same spot with RTK fixed now and when it was kept, metres. A tractor can't turn round in
     /// less than its own length or so: standing within this of where it was parked, it faces the way it faced then
     /// unless it was driven away with the app off and parked back on the spot the other way round (the first bend
