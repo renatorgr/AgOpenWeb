@@ -1459,19 +1459,19 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>The field's own files, as a close writes them: tram systems and settings, the
     /// U-turn skip choice, the elevation log, the tracks and field.geojson. Coverage is the
-    /// caller's (it needs the job).</summary>
+    /// caller's (it needs the job). One that is refused does not keep the others from being saved; it is thrown after them.</summary>
     private void SaveFieldFiles(Field field)
     {
+        Exception? refused = null;
+        void Save(Action file) { try { file(); } catch (Exception ex) { refused ??= ex; } }
         if (ConfigStore.Tram.Systems.Count > 0)
-        {
-            Services.Tram.TramSystemFileService.Save(field.DirectoryPath, ConfigStore.Tram.Systems);
-            _logger.LogDebug($"[Tram] Saved {ConfigStore.Tram.Systems.Count} tram systems");
-        }
-        Services.Tram.TramConfigFileService.Save(field.DirectoryPath, ConfigStore.Tram);
-        SaveUTurnSkipToField(field); // written at each change too; again here in case that failed
-        _elevationLogService.Flush(field.DirectoryPath);
-        SaveTracksToFile();
-        _fieldService.SaveField(field);
+            Save(() => Services.Tram.TramSystemFileService.Save(field.DirectoryPath, ConfigStore.Tram.Systems));
+        Save(() => Services.Tram.TramConfigFileService.Save(field.DirectoryPath, ConfigStore.Tram));
+        Save(() => SaveUTurnSkipToField(field)); // written at each change too; again here in case that failed
+        Save(() => _elevationLogService.Flush(field.DirectoryPath));
+        Save(SaveTracksToFile);
+        Save(() => _fieldService.SaveField(field));
+        if (refused != null) throw new IOException(refused.Message, refused);
     }
 
     /// <summary>
@@ -1590,7 +1590,8 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"[Field] Error saving field: {ActiveField.Name}");
+            _logger.LogError(ex, $"[Field] Error saving field: {ActiveField?.Name}");
+            ReportFailure($"Field {ActiveField?.Name} was not saved whole as it closed: {ex.Message}");
         }
         finally
         {
@@ -2188,7 +2189,7 @@ public partial class MainViewModel : ObservableObject
         {
             try
             {
-                if (name != null) System.IO.File.WriteAllText(file, name);
+                if (name != null) Services.Storage.AtomicJsonFile.WriteWhole(file, name);
                 else if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
             }
             catch (Exception ex) { _logger.LogWarning(ex, "[TrackFiles] Failed to save the last used track"); }

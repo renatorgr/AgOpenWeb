@@ -48,7 +48,7 @@ public static class TramConfigFileService
                 IsDisplayTramControl = tram.IsDisplayTramControl,
                 IsEnabled = tram.IsEnabled,
             };
-            AtomicJsonFile.WriteWhole(Path.Combine(fieldDirectory, FileName),
+            SmallFieldFile.Write(Path.Combine(fieldDirectory, FileName),
                 JsonSerializer.Serialize(dto, Options));
         }
         catch (Exception ex)
@@ -64,26 +64,8 @@ public static class TramConfigFileService
     /// </summary>
     public static void Load(string fieldDirectory, TramConfig tram)
     {
-        var path = Path.Combine(fieldDirectory, FileName);
-        TramConfigDto dto;
-        if (File.Exists(path))
-        {
-            try
-            {
-                dto = JsonSerializer.Deserialize<TramConfigDto>(AtomicJsonFile.ReadAllText(path), Options)
-                      ?? new TramConfigDto();
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[Tram] Load config failed: {ex.Message}");
-                dto = new TramConfigDto();
-            }
-        }
-        else
-        {
-            dto = new TramConfigDto();
-        }
-
+        var dto = SmallFieldFile.Read(Path.Combine(fieldDirectory, FileName), new TramConfigDto(),
+            text => JsonSerializer.Deserialize<TramConfigDto>(text, Options));
         tram.Alpha = dto.Alpha;
         tram.IsDisplayTramControl = dto.IsDisplayTramControl;
         tram.IsEnabled = dto.IsEnabled;

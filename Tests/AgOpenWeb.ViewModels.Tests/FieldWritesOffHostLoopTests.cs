@@ -39,7 +39,7 @@ public class FieldWritesOffHostLoopTests
     [Test]
     public async Task The_host_loop_runs_while_the_active_track_is_saved()
     {
-        string file = Path.Combine(_dir, "ActiveTrack.txt");
+        string file = Path.Combine(_dir, "ActiveTrack.txt.tmp"); // written aside, then put in place
         using (var made = Process.Start(new ProcessStartInfo("mkfifo") { ArgumentList = { file } })!) made.WaitForExit();
 
         using var loop = new HostLoopDispatcher();

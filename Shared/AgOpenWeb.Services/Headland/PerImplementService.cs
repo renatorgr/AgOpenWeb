@@ -180,7 +180,7 @@ public sealed class PerImplementService
             _logger.LogWarning("[Implement] The field's files are still being written in {Dir}: the line kept may be the one before", dir);
         return new(
             ReadField(dir),
-            SkipPerField ? UTurnSkipFileService.Load(dir) : null,
+            SkipPerField ? UTurnSkipFileService.Look(dir) : null,
             ReadLine(dir));
     }
 
@@ -434,7 +434,7 @@ public sealed class PerImplementService
     /// <summary>The field's headland as its files hold it.</summary>
     public static ImplementHeadland ReadField(string dir)
     {
-        var segments = HeadlandSegmentFileService.Load(dir);
+        var segments = HeadlandSegmentFileService.Look(dir); // held by another program: throws, not none of its own
         var path = GeoJsonFieldService.LoadHeadlandLine(dir).Tracks.FirstOrDefault(t => t.TrackPoints.Count > 0);
         return new ImplementHeadland(segments, path?.TrackPoints.ToList(), path?.MoveDistance ?? 0);
     }
@@ -467,7 +467,7 @@ public sealed class PerImplementService
     {
         var path = Path.Combine(dir, PerImplementFile.ChosenLineFileName);
         if (name == null) File.Delete(path);
-        else File.WriteAllText(path, name);
+        else AtomicJsonFile.WriteWhole(path, name);
     }
 
     // The whole headland the field's files hold: segments, line (headings too) and distance (Sourcery on fork #480:

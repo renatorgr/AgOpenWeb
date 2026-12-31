@@ -214,6 +214,8 @@ public class DomainCharacterizationTests
             // The ISO-XML export is written in the background when the field closes, so it may be
             // missing, half written or whole when read here; its content has tests of its own.
             if (Path.GetRelativePath(_dir, f).StartsWith("zISOXML", StringComparison.Ordinal)) continue;
+            // The copy of the save before, kept beside each file (FieldFilesPowerCutTests).
+            if (f.EndsWith(".bak", StringComparison.Ordinal)) continue;
             // Indented JSON breaks its lines with the system's line ending (CRLF on Windows).
             string text = File.ReadAllText(f).ReplaceLineEndings("\n");
             text = Regex.Replace(text, @"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", "id");

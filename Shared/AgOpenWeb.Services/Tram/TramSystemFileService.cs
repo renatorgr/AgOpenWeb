@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using AgOpenWeb.Models.Tram;
 using AgOpenWeb.Services.Storage;
@@ -43,44 +44,23 @@ public static class TramSystemFileService
         }
 
         var json = JsonSerializer.Serialize(data, _options);
-        AtomicJsonFile.WriteWhole(Path.Combine(fieldDirectory, FileName), json);
+        SmallFieldFile.Write(Path.Combine(fieldDirectory, FileName), json);
     }
 
-    public static List<TramSystem> Load(string fieldDirectory)
-    {
-        var filePath = Path.Combine(fieldDirectory, FileName);
-        if (!File.Exists(filePath))
-            return new List<TramSystem>();
-
-        try
-        {
-            var json = AtomicJsonFile.ReadAllText(filePath);
-            var data = JsonSerializer.Deserialize<List<TramSystemDto>>(json);
-            if (data == null) return new List<TramSystem>();
-
-            var result = new List<TramSystem>();
-            foreach (var dto in data)
+    public static List<TramSystem> Load(string fieldDirectory) =>
+        SmallFieldFile.Read(Path.Combine(fieldDirectory, FileName), new List<TramSystem>(), text =>
+            JsonSerializer.Deserialize<List<TramSystemDto>>(text)?.Select(dto => new TramSystem
             {
-                result.Add(new TramSystem
-                {
-                    Name = dto.Name ?? "",
-                    ReferenceTrackName = dto.ReferenceTrackName,
-                    ReferenceBoundaryIndex = dto.ReferenceBoundaryIndex,
-                    TramWidth = dto.TramWidth,
-                    Mode = Enum.TryParse<TramSystemMode>(dto.Mode, out var m) ? m : TramSystemMode.TrackLine,
-                    Offset = dto.Offset,
-                    Direction = Enum.TryParse<TramDirection>(dto.Direction, out var d) ? d : TramDirection.Symmetric,
-                    PassCount = dto.PassCount,
-                    IsEnabled = dto.IsEnabled
-                });
-            }
-            return result;
-        }
-        catch
-        {
-            return new List<TramSystem>();
-        }
-    }
+                Name = dto.Name ?? "",
+                ReferenceTrackName = dto.ReferenceTrackName,
+                ReferenceBoundaryIndex = dto.ReferenceBoundaryIndex,
+                TramWidth = dto.TramWidth,
+                Mode = Enum.TryParse<TramSystemMode>(dto.Mode, out var m) ? m : TramSystemMode.TrackLine,
+                Offset = dto.Offset,
+                Direction = Enum.TryParse<TramDirection>(dto.Direction, out var d) ? d : TramDirection.Symmetric,
+                PassCount = dto.PassCount,
+                IsEnabled = dto.IsEnabled
+            }).ToList());
 
     private class TramSystemDto
     {

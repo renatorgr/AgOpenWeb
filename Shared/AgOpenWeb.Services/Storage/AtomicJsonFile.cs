@@ -102,18 +102,32 @@ public static class AtomicJsonFile
         var bak = path + BackupSuffix;
 
         // 1. Write the scratch file and force OS buffers down to the media.
-        WriteScratch(tmp, contents);
-
         // 2. Promote the scratch file over the primary, preserving the prior
         //    good copy as the backup.
-        Promote(tmp, path, bak);
+        ScratchThen(tmp, contents, () => Promote(tmp, path, bak));
     }
 
+    // A file refused its place leaves nothing beside it.
+    private static void ScratchThen(string tmp, string contents, Action place)
+    {
+        try
+        {
+            WriteScratch(tmp, contents);
+            place();
+        }
+        catch
+        {
+            try { File.Delete(tmp); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
+    }
+
+    /// <summary>Write a file aside, on the disk when this returns: for a caller that puts it in place itself.</summary>
     // Flush(flushToDisk: true) maps to fsync / FlushFileBuffers; without
     // it a power loss can lose the bytes still sitting in the cache.
-    private static void WriteScratch(string tmp, string contents)
+    public static void WriteScratch(string tmp, string contents)
     {
-        using var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None);
+        using var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.Read);
         using var writer = new StreamWriter(fs);
         writer.Write(contents);
         writer.Flush();
@@ -124,11 +138,11 @@ public static class AtomicJsonFile
     /// As <see cref="WriteAtomic"/>, with no backup kept: for a field's own small files. A power cut leaves the file
     /// before or the new one, never half of one; one that another program holds is as it was, and the exception says so.
     /// </summary>
-    public static void WriteWhole(string path, string contents)
-    {
-        WriteScratch(path + TempSuffix, contents);
-        MoveIntoPlace(path + TempSuffix, path);
-    }
+    public static void WriteWhole(string path, string contents) =>
+        ScratchThen(path + TempSuffix, contents, () => MoveIntoPlace(path + TempSuffix, path));
+
+    /// <summary>The name a damaged file is kept under beside its own.</summary>
+    public static string DamagedName(string path) => $"{path}.corrupt.{DateTime.UtcNow:yyyyMMdd_HHmmss}";
 
     private static void Promote(string tmp, string path, string bak)
     {

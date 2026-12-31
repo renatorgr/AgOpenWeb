@@ -103,35 +103,16 @@ public partial class MainViewModel
         try
         {
             var fieldInfo = loadedField = _fieldService.LoadField(fieldPath);
+            if (Services.GeoJson.GeoJsonFieldService.TakeRestored(fieldPath) is { } saved)
+                ReportFailure(FormattableString.Invariant($"The field's file was damaged: the copy of its save before ({saved:d MMM HH:mm}) is used. Check the lines and the boundary"));
 
             // Recovery: if the field has no origin or a zero origin, fall back to field.origin, a
             // separate file written at field-create time and never touched by close-save (the pre-#270
             // save-with-zero bug); next close writes the real origin back to field.geojson.
-            if (fieldInfo.Origin == null
-                || (fieldInfo.Origin.Latitude == 0 && fieldInfo.Origin.Longitude == 0))
+            if (fieldInfo.Origin is null or { Latitude: 0, Longitude: 0 } && Services.Fields.FieldOriginFile.Read(fieldPath) is { } made)
             {
-                var originBackupPath = Path.Combine(fieldPath, "field.origin");
-                if (File.Exists(originBackupPath))
-                {
-                    var originLine = File.ReadAllText(originBackupPath).Trim();
-                    var parts = originLine.Split(',');
-                    if (parts.Length == 2
-                        && double.TryParse(parts[0], System.Globalization.NumberStyles.Float,
-                            System.Globalization.CultureInfo.InvariantCulture, out var backupLat)
-                        && double.TryParse(parts[1], System.Globalization.NumberStyles.Float,
-                            System.Globalization.CultureInfo.InvariantCulture, out var backupLon)
-                        && (backupLat != 0 || backupLon != 0)
-                        && backupLat >= -90 && backupLat <= 90
-                        && backupLon >= -180 && backupLon <= 180)
-                    {
-                        fieldInfo.Origin = new Position
-                        {
-                            Latitude = backupLat,
-                            Longitude = backupLon,
-                        };
-                        _logger.LogDebug($"[Field] Recovered origin from field.origin backup: {backupLat}, {backupLon}");
-                    }
-                }
+                fieldInfo.Origin = made;
+                _logger.LogDebug($"[Field] Recovered origin from field.origin backup: {made.Latitude}, {made.Longitude}");
             }
 
             if (fieldInfo.Origin != null)
@@ -152,6 +133,12 @@ public partial class MainViewModel
             // Its file is still there, held by another program: opened without it, the close wrote it anew at another origin.
             if (loadedField == null && Services.GeoJson.GeoJsonFieldService.Exists(fieldPath))
                 throw new IOException("its file is in use by another program. Nothing in it was changed: try again in a moment.", ex);
+            // Damaged with no copy of the save before (set aside), or missing: opened empty it was saved so, where the last field
+            // was. Only once the damage has been told is it a new field, at the origin it was made with.
+            var made = Services.Fields.FieldOriginFile.Read(fieldPath);
+            if (loadedField == null && (made == null || ex is InvalidDataException) && Directory.Exists(fieldPath))
+                throw new IOException("its file (field.geojson) is damaged or missing, with no copy. What is left of it is kept in the field's folder, with its jobs.", ex);
+            if (loadedField == null && made != null) SetFieldOrigin(made.Latitude, made.Longitude);
         }
         o.LoadedField = loadedField;
         return Task.CompletedTask;

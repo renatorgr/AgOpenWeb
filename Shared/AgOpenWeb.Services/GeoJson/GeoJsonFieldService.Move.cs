@@ -85,7 +85,7 @@ public partial class GeoJsonFieldService
 
             // The Field Builder's headland segments keep their own copy of the boundary stretch
             // they were built from and of their offset line, in plane metres.
-            var segments = HeadlandSegmentFileService.Load(fieldDirectory);
+            var segments = HeadlandSegmentFileService.Look(fieldDirectory);
             if (segments.Count > 0)
             {
                 foreach (var s in segments)
@@ -96,6 +96,8 @@ public partial class GeoJsonFieldService
                 files.Add((Path.Combine(fieldDirectory, HeadlandSegmentFileService.FileName), HeadlandSegmentFileService.Serialize(segments)));
             }
             // And each implement's own copy of them (fork only).
+            if (PerImplementFile.Exists(fieldDirectory) && PerImplementFile.Load(fieldDirectory) is null)
+                throw new IOException($"{PerImplementFile.FileName} does not read: the headlands in it could not be moved");
             if (PerImplementFile.MovedText(fieldDirectory, dEasting, dNorthing) is { } perImplement)
                 files.Add((Path.Combine(fieldDirectory, PerImplementFile.FileName), perImplement));
             PutInPlace(files);
@@ -114,7 +116,7 @@ public partial class GeoJsonFieldService
         var placed = new List<string>(files.Count);
         try
         {
-            foreach (var f in files) File.WriteAllText(f.Path + MovingSuffix, f.Text);
+            foreach (var f in files) AtomicJsonFile.WriteScratch(f.Path + MovingSuffix, f.Text);
             foreach (var f in files)
             {
                 AtomicJsonFile.ReplaceKeeping(f.Path + MovingSuffix, f.Path, f.Path + BeforeMoveSuffix);
@@ -128,7 +130,36 @@ public partial class GeoJsonFieldService
             foreach (var f in files) TryDelete(f.Path + MovingSuffix);
             throw;
         }
-        foreach (var p in placed) TryDelete(p + BeforeMoveSuffix);
+        foreach (var p in placed) MoveMade(p);
+    }
+
+    // The copy of the save before is where the field was before the move, and goes with it.
+    private static void MoveMade(string path)
+    {
+        TryDelete(path + AtomicJsonFile.BackupSuffix);
+        TryDelete(path + BeforeMoveSuffix);
+    }
+
+    /// <summary>
+    /// A move the power cut short, looked for as the field opens: with a file still waiting to be put in place
+    /// (<c>.moving</c>) those already put in place go back, else the move was made and only its leftovers go. Left so,
+    /// the boundary was moved and its headland not.
+    /// </summary>
+    internal static void FinishMove(string fieldDirectory)
+    {
+        var files = new[] { FileName, HeadlandSegmentFileService.FileName, PerImplementFile.FileName }
+            .Select(n => Path.Combine(fieldDirectory, n)).ToList();
+        lock (FileLock)
+        {
+            var before = files.Where(p => File.Exists(p + BeforeMoveSuffix)).ToList();
+            var waiting = files.Where(p => File.Exists(p + MovingSuffix)).ToList();
+            if (waiting.Count == 0) foreach (var p in before) MoveMade(p);
+            else
+            {
+                foreach (var p in before) AtomicJsonFile.MoveIntoPlace(p + BeforeMoveSuffix, p);
+                foreach (var p in waiting) TryDelete(p + MovingSuffix);
+            }
+        }
     }
 
     internal const string MovingSuffix = ".moving", BeforeMoveSuffix = ".before-move";

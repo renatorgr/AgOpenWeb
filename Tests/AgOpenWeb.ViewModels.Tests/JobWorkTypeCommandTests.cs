@@ -143,6 +143,7 @@ public class JobWorkTypeCommandTests
     {
         OnHost(() => { _jobs.CreateJob("Tapada", "", "", "2026-12-16"); _jobs.SuspendCurrentJob(); });
         File.WriteAllText(Path.Combine(FieldDir, "jobs", "2026-12-16", "job.json"), "{ not json");
+        File.Delete(Path.Combine(FieldDir, "jobs", "2026-12-16", "job.json.bak")); // nor the copy of the save before
 
         var said = RemoteServerWiring.ApplyJobWorkType(_jobs, "Tapada\t2026-12-16\tseeding");
         Assert.That(said, Does.StartWith("The work type of 2026-12-16 could not be changed: "));

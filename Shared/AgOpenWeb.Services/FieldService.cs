@@ -40,7 +40,19 @@ public class FieldService : IFieldService
     public bool FlushWrites(TimeSpan timeout) => _writer.Flush(timeout);
 
     public void WriteInBackground(GeoJsonFieldService.FieldWrite write, Action<Exception> failed) =>
-        _writer.Write(write.Key, () => { try { write.Write(); } catch (Exception ex) { failed(ex); } });
+        _writer.Write(write.Key, () => { try { write.Write(); } catch (Exception ex) { failed(ex); TellNotSaved(ex); } });
+
+    public event Action<string>? NotSaved;
+
+    // One a minute: a disk that is full refuses every save. The writer's thread only.
+    private long _toldNotSaved = -60_000;
+
+    private void TellNotSaved(Exception ex)
+    {
+        if (Environment.TickCount64 - _toldNotSaved < 60_000) return;
+        _toldNotSaved = Environment.TickCount64;
+        NotSaved?.Invoke($"The field's last change was not saved: {ex.Message}. It is tried again with the next change and as the field closes");
+    }
 
     // A field is read, saved whole or deleted only after the writes queued for it: else it is read without
     // them, or a queued write lands after the save or in a deleted folder (#1245). Nothing queued: no wait.
@@ -75,6 +87,7 @@ public class FieldService : IFieldService
     public Field LoadField(string fieldDirectory)
     {
         Settle();
+        GeoJsonFieldService.FinishMove(fieldDirectory);
         int obstaclesNowUTurn = 0;
         if (HasAgOpenGpsFieldFiles(fieldDirectory))
         {
@@ -287,7 +300,7 @@ public class FieldService : IFieldService
             try
             {
                 if (ex is not (IOException or UnauthorizedAccessException))
-                    File.Move(path, Path.Combine(fieldDirectory, $"field.geojson.corrupt.{DateTime.UtcNow:yyyyMMdd_HHmmss}"));
+                    File.Move(path, Storage.AtomicJsonFile.DamagedName(path));
             }
             catch
             {

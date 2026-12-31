@@ -152,6 +152,9 @@ public sealed class WebBackend
             lowObstacles.Notice += vm.ReportFailure;
             lowObstacles.Start();
         }
+        // A change of the field the disk refused was only in the log; told from the writer's thread.
+        if (sp.GetService<IFieldService>() is { } fields && sp.GetService<IUiDispatcher>() is { } host)
+            fields.NotSaved += text => host.Post(() => vm.ReportFailure(text));
         if (sp.GetService<Services.Fields.JobReportService>() is { } jobReport)
         {   // the job's report (fork only): hears what the view model tells the operator, for why AutoSteer went off
             vm.FailureReported += jobReport.Told;

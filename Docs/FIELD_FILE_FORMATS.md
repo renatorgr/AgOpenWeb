@@ -35,6 +35,8 @@ A field is a folder named after the field, under the user's Fields folder (defau
 | `jobs/<task>/coverage/` | That job's worked area | Tiles (section 5) | Carry; decode to display |
 | `jobs/<task>/work-trail.bin` | Where the implement went while it worked, for the pattern drawn on the worked area (fork only; section 5) | Binary, plane metres | Carry as an opaque file |
 
+Beside `field.geojson`, `recorded-paths.geojson` and `job.json` there can be a `.bak` (the save before) and a `.corrupt.<time>` (a damaged file set aside), and for a moment a `.tmp`. They are AgOpenWeb's own: leave them out when a field is carried.
+
 A folder may still contain AgOpenGPS files (`Field.txt`, `Boundary.txt`, `TrackLines.txt` and so on) until AgOpenWeb next opens it, at which point they are imported and deleted. AgShare should never write them into an AgOpenWeb field folder.
 
 ## 3. field.geojson

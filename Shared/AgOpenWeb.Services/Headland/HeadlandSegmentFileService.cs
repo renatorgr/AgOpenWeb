@@ -25,7 +25,7 @@ public static class HeadlandSegmentFileService
     };
 
     public static void Save(string fieldDirectory, IReadOnlyList<HeadlandSegment> segments) =>
-        AtomicJsonFile.WriteWhole(Path.Combine(fieldDirectory, FileName), Serialize(segments));
+        SmallFieldFile.Write(Path.Combine(fieldDirectory, FileName), Serialize(segments));
 
     /// <summary>The segments as the file holds them (a JSON array), for a copy kept elsewhere: each implement's
     /// headland in <c>PerImplement.json</c> (fork only).</summary>
@@ -54,55 +54,49 @@ public static class HeadlandSegmentFileService
         return JsonSerializer.Serialize(data, _options);
     }
 
-    public static List<HeadlandSegment> Load(string fieldDirectory)
-    {
-        var filePath = Path.Combine(fieldDirectory, FileName);
-        if (!File.Exists(filePath))
-            return new List<HeadlandSegment>();
-        try
-        {
-            return Deserialize(AtomicJsonFile.ReadAllText(filePath));
-        }
-        catch
-        {
-            return new List<HeadlandSegment>();
-        }
-    }
+    /// <summary>The field's segments; none with no file, one another program holds (nothing is then written over it)
+    /// or one that does not read.</summary>
+    public static List<HeadlandSegment> Load(string fieldDirectory) =>
+        SmallFieldFile.Read(Path.Combine(fieldDirectory, FileName), new List<HeadlandSegment>(), Parse);
+
+    /// <summary><see cref="Load"/> for a copy kept elsewhere or the field's move: throws when another program holds the
+    /// file, so none is not taken for what the field has.</summary>
+    public static List<HeadlandSegment> Look(string fieldDirectory) =>
+        SmallFieldFile.Look(Path.Combine(fieldDirectory, FileName), new List<HeadlandSegment>(), Parse);
 
     /// <summary>The segments of <see cref="Serialize"/>'s text; none for text that does not read.</summary>
     public static List<HeadlandSegment> Deserialize(string json)
     {
-        try
-        {
-            var data = JsonSerializer.Deserialize<List<SegmentDto>>(json);
-            if (data == null) return new List<HeadlandSegment>();
+        try { return Parse(json) ?? new List<HeadlandSegment>(); }
+        catch { return new List<HeadlandSegment>(); }
+    }
 
-            var result = new List<HeadlandSegment>();
-            foreach (var dto in data)
-            {
-                var seg = new HeadlandSegment
-                {
-                    Name = dto.Name ?? "",
-                    Type = Enum.TryParse<HeadlandSegmentType>(dto.Type, out var t) ? t : HeadlandSegmentType.Line,
-                    Offset = dto.Offset,
-                    SideOffset = dto.SideOffset ?? 0,
-                    PassHeading = dto.PassHeading ?? 0,
-                    StartExtension = dto.StartExtension,
-                    EndExtension = dto.EndExtension,
-                    BoundaryIndex = dto.BoundaryIndex,
-                    BoundaryStartIndex = dto.BoundaryStartIndex,
-                    BoundaryEndIndex = dto.BoundaryEndIndex,
-                    BoundaryPoints = ConvertFromDto(dto.BoundaryPoints),
-                    OffsetPoints = ConvertFromDto(dto.OffsetPoints)
-                };
-                result.Add(seg);
-            }
-            return result;
-        }
-        catch
+    private static List<HeadlandSegment>? Parse(string json)
+    {
+        var data = JsonSerializer.Deserialize<List<SegmentDto>>(json);
+        if (data == null) return null;
+
+        var result = new List<HeadlandSegment>();
+        foreach (var dto in data)
         {
-            return new List<HeadlandSegment>();
+            var seg = new HeadlandSegment
+            {
+                Name = dto.Name ?? "",
+                Type = Enum.TryParse<HeadlandSegmentType>(dto.Type, out var t) ? t : HeadlandSegmentType.Line,
+                Offset = dto.Offset,
+                SideOffset = dto.SideOffset ?? 0,
+                PassHeading = dto.PassHeading ?? 0,
+                StartExtension = dto.StartExtension,
+                EndExtension = dto.EndExtension,
+                BoundaryIndex = dto.BoundaryIndex,
+                BoundaryStartIndex = dto.BoundaryStartIndex,
+                BoundaryEndIndex = dto.BoundaryEndIndex,
+                BoundaryPoints = ConvertFromDto(dto.BoundaryPoints),
+                OffsetPoints = ConvertFromDto(dto.OffsetPoints)
+            };
+            result.Add(seg);
         }
+        return result;
     }
 
     private static List<double[]> ConvertPoints(List<Vec3> points)
