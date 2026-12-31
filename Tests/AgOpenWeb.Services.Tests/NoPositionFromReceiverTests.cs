@@ -186,9 +186,24 @@ public class NoPositionFromReceiverTests
 
         ConfigurationStore.Instance.AutoSteer.MaxSteerSpeed = 5; // driving at 8 km/h
         Send(50 + 61 * 0.22, 61);
-        Assume.That(_cycles[^1].AutoSteerDisengagedThisCycle, Is.True);
+        Assert.That(_cycles[^1].AutoSteerDisengagedThisCycle, Is.True);
         _steer.SendPgnsForControlTick();
 
         Assert.That(_asked.Status, Is.Zero, "with no host loop to apply the result yet");
+    }
+
+    /// <summary>A cycle's result reaches the host loop after a sentence with no position has come: it says the GPS was
+    /// heard then, and the reason must go on being the satellites.</summary>
+    [Test]
+    public void A_cycle_applied_late_does_not_hide_that_there_is_no_position()
+    {
+        for (int i = 0; i < 20; i++) Send(50 + i * 0.22, i);
+        Send(null, 20);
+        Assert.That(_gps.HasNoPosition, Is.True);
+        Thread.Sleep(5);
+        _gps.MarkGpsReceived();
+        Assert.That(_gps.HasNoPosition, Is.True);
+        Send(50 + 21 * 0.22, 21);
+        Assert.That(_gps.HasNoPosition, Is.False);
     }
 }

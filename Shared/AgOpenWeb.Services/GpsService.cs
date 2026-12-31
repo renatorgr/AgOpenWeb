@@ -52,7 +52,7 @@ public class GpsService : IGpsService
     private DateTime _lastWithoutPosition = DateTime.MinValue; // written as _lastGpsDataReceived is
 
     /// <inheritdoc/>
-    public bool HasNoPosition => _lastWithoutPosition > _lastGpsDataReceived
+    public bool HasNoPosition => !CurrentData.HasPosition // the newest reading, whatever a cycle applied late says
         && (Clock.Current.Now - _lastWithoutPosition).TotalMilliseconds < GPS_LIVE_TIMEOUT_MS;
 
     /// <inheritdoc/>

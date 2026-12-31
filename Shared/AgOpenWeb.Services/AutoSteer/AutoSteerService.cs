@@ -982,7 +982,12 @@ public class AutoSteerService : IAutoSteerService
     // The tool wholly in the headland: no tram lights (AgOpenGPS OpenGL.Designer.cs zeroes tram.controlByte).
     private bool _toolInHeadland;
 
-    public void SetSectionBits(ulong sectionBits) => _state.SectionStates = _sectionsHeldOff ? 0 : sectionBits;
+    public void SetSectionBits(ulong sectionBits)
+    {
+        _state.SectionStates = _sectionsHeldOff ? 0 : sectionBits;
+        Interlocked.MemoryBarrier(); // the GPS cycle writes them too: held off meanwhile by the control tick, they stay off
+        if (_sectionsHeldOff) _state.SectionStates = 0;
+    }
 
     private volatile bool _sectionsHeldOff;
 
@@ -990,6 +995,7 @@ public class AutoSteerService : IAutoSteerService
     public void SetSectionsHeldOff(bool held)
     {
         _sectionsHeldOff = held;
+        Interlocked.MemoryBarrier();
         if (held) _state.SectionStates = 0;
     }
 

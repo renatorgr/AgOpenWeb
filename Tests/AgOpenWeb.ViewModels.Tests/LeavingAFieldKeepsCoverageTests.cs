@@ -151,9 +151,10 @@ public class LeavingAFieldKeepsCoverageTests
     {
         var vm = FieldOnlyWithCoverage();
 
+        _b.CoverageMapService.WorkedGeneration.Returns(37); // asked with, so a job opened meanwhile is not written over
         await vm.TryAutosaveCoverageAsync();
 
-        _b.CoverageMapService.Received(1).SaveToFile(_dir, "_unsaved", Arg.Any<int>());
+        _b.CoverageMapService.Received(1).SaveToFile(_dir, "_unsaved", 37);
     }
 
     [Test]
@@ -172,9 +173,10 @@ public class LeavingAFieldKeepsCoverageTests
         var vm = FieldOnlyWithCoverage();
         _activeJob = new Job { FieldName = "North", TaskName = "Spraying" };
 
+        _b.CoverageMapService.WorkedGeneration.Returns(37); // asked with, so a job opened meanwhile is not written over
         await vm.TryAutosaveCoverageAsync();
 
-        _b.CoverageMapService.Received(1).SaveToFile(_dir, "Spraying", Arg.Any<int>());
+        _b.CoverageMapService.Received(1).SaveToFile(_dir, "Spraying", 37);
         _b.CoverageMapService.DidNotReceive().SaveToFile(_dir, "_unsaved", Arg.Any<int>());
     }
 
