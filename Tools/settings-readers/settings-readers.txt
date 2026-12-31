@@ -298,6 +298,8 @@ autosteer.maxSteerAngle
   app      MaxSteeringAngleStepViewModel.OnEntering
   app      MaxSteeringAngleStepViewModel.RunMaxAngleMeasurementAsync
   app      PgnBuilder.BuildVehicleGeometryPgn
+  app      PlannedDrive.Automatic
+  app      PlannedDrive.Automatic  (via VehicleConfig.MinTurningRadius)
   app      SteerSettingsLog.VehicleSettings
   app      UTurnSpeed.TractorOf
   app      YouTurnStateMachine (initializer)  (via VehicleConfig.MinTurningRadius)
@@ -2743,6 +2745,7 @@ uturn.radius
   app      MainViewModel.RecalculateDubinsPreview
   app      MainViewModel.StartDrivingRecordedPath
   app      PerImplementService.Offer
+  app      PlannedDrive.TighterThanSteered
   app      PlannedDrive.Trigger
   app      PlannerInputsFromApp.Build
   app      UTurnPlannerLink.KeyOf
@@ -3114,6 +3117,7 @@ vehicle.wheelbase
   app      MainViewModel.LoadDefaultVehicleProfile
   app      MainViewModel.SteeringGeometry
   app      PgnBuilder.BuildVehicleGeometryPgn
+  app      PlannedDrive.Automatic  (via VehicleConfig.MinTurningRadius)
   app      StartDirectionService.After
   app      UTurnSpeed.TractorOf
   app      VehicleDimensionsStepViewModel.OnEntering

@@ -202,6 +202,9 @@ public sealed class PlannedTurnRig : IDisposable
     /// <summary>The operator presses the manual U-turn button, left or right; it is taken on the next fix.</summary>
     public void Manual(bool left) => _intents.RequestManualYouTurn(left);
 
+    /// <summary>The operator moves the line a pass over (the lateral arrows); taken on the next fix.</summary>
+    public void MoveOver(bool left) => _intents.RequestGuidanceSnap(left);
+
     /// <summary>The tractor put on a pass at <paramref name="s"/> metres along it (the way the track runs), heading
     /// <paramref name="way"/>, AutoSteer off for three fixes and then on, as an operator starts a pass. The planner is
     /// made on the first fix. <paramref name="arrowLeft"/> is the operator's U-turn arrow, if pressed.</summary>
