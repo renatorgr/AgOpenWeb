@@ -98,6 +98,8 @@ public class AutoSteerOffReasonTests
         _b.AutoSteerService.IsInFreeDriveMode.Returns(false);
         _b.AutoSteerService.LastSteerData.Returns(new SteerModuleData { SteerSwitchActive = true });
         _vm.UpdateModuleSwitches();
+        _b.AutoSteerService.LastSteerData.Returns(new SteerModuleData { SteerSwitchActive = false });
+        _vm.UpdateModuleSwitches();
         Assert.That(_vm.IsAutoSteerEngaged, Is.True);
     }
 
