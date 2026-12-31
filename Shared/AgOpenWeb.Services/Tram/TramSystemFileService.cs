@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using AgOpenWeb.Models.Tram;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services.Tram;
 
@@ -42,7 +43,7 @@ public static class TramSystemFileService
         }
 
         var json = JsonSerializer.Serialize(data, _options);
-        File.WriteAllText(Path.Combine(fieldDirectory, FileName), json);
+        AtomicJsonFile.WriteWhole(Path.Combine(fieldDirectory, FileName), json);
     }
 
     public static List<TramSystem> Load(string fieldDirectory)
@@ -53,7 +54,7 @@ public static class TramSystemFileService
 
         try
         {
-            var json = File.ReadAllText(filePath);
+            var json = AtomicJsonFile.ReadAllText(filePath);
             var data = JsonSerializer.Deserialize<List<TramSystemDto>>(json);
             if (data == null) return new List<TramSystem>();
 

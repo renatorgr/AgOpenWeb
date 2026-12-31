@@ -5,7 +5,9 @@
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Base;
 using TrackType = AgOpenWeb.Models.Track.TrackType;
+using AgOpenWeb.Models.Headland;
 using AgOpenWeb.Services.GeoJson;
+using AgOpenWeb.Services.Headland;
 
 namespace AgOpenWeb.Services.Tests;
 
@@ -81,6 +83,24 @@ public class HeldFileReadTests
 
         Assert.That(Directory.GetFiles(_dir).Select(Path.GetFileName), Is.EqualTo(new[] { "field.geojson" }));
         Assert.That(new FieldService().LoadField(_dir).Name, Is.EqualTo("Held"));
+    }
+
+    /// <summary>The field's small files beside it were read once: the headland's lines came back as none with nothing
+    /// said, and the next edit or change of implement saved that over them.</summary>
+    [Test]
+    public void The_headlands_segments_are_read_when_their_file_is_held_for_a_moment()
+    {
+        HeadlandSegmentFileService.Save(_dir, new[] { new HeadlandSegment { Name = "North", Offset = 12 } });
+        var held = new FileStream(Path.Combine(_dir, HeadlandSegmentFileService.FileName), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var letGo = new Thread(() => { Thread.Sleep(60); held.Dispose(); }) { IsBackground = true };
+        letGo.Start();
+
+        var segments = HeadlandSegmentFileService.Load(_dir);
+
+        letGo.Join();
+        Assert.That(segments.Select(s => (s.Name, s.Offset)), Is.EqualTo(new[] { ("North", 12.0) }));
+        Assert.That(Directory.GetFiles(_dir).Select(Path.GetFileName),
+            Is.EquivalentTo(new[] { "field.geojson", HeadlandSegmentFileService.FileName }), "nothing left beside it");
     }
 
     /// <summary>What happened in the field jobs: a save on the writer's thread and a read, over and over.</summary>

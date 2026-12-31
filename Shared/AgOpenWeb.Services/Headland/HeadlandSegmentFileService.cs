@@ -8,6 +8,7 @@ using System.IO;
 using System.Text.Json;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Headland;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services.Headland;
 
@@ -24,7 +25,7 @@ public static class HeadlandSegmentFileService
     };
 
     public static void Save(string fieldDirectory, IReadOnlyList<HeadlandSegment> segments) =>
-        File.WriteAllText(Path.Combine(fieldDirectory, FileName), Serialize(segments));
+        AtomicJsonFile.WriteWhole(Path.Combine(fieldDirectory, FileName), Serialize(segments));
 
     /// <summary>The segments as the file holds them (a JSON array), for a copy kept elsewhere: each implement's
     /// headland in <c>PerImplement.json</c> (fork only).</summary>
@@ -60,7 +61,7 @@ public static class HeadlandSegmentFileService
             return new List<HeadlandSegment>();
         try
         {
-            return Deserialize(File.ReadAllText(filePath));
+            return Deserialize(AtomicJsonFile.ReadAllText(filePath));
         }
         catch
         {

@@ -98,19 +98,32 @@ public static class AtomicJsonFile
         var bak = path + BackupSuffix;
 
         // 1. Write the scratch file and force OS buffers down to the media.
-        //    Flush(flushToDisk: true) maps to fsync / FlushFileBuffers; without
-        //    it a power loss can lose the bytes still sitting in the cache.
-        using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-        using (var writer = new StreamWriter(fs))
-        {
-            writer.Write(contents);
-            writer.Flush();
-            fs.Flush(flushToDisk: true);
-        }
+        WriteScratch(tmp, contents);
 
         // 2. Promote the scratch file over the primary, preserving the prior
         //    good copy as the backup.
         Promote(tmp, path, bak);
+    }
+
+    // Flush(flushToDisk: true) maps to fsync / FlushFileBuffers; without
+    // it a power loss can lose the bytes still sitting in the cache.
+    private static void WriteScratch(string tmp, string contents)
+    {
+        using var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None);
+        using var writer = new StreamWriter(fs);
+        writer.Write(contents);
+        writer.Flush();
+        fs.Flush(flushToDisk: true);
+    }
+
+    /// <summary>
+    /// As <see cref="WriteAtomic"/>, with no backup kept: for a field's own small files. A power cut leaves the file
+    /// before or the new one, never half of one; one that another program holds is as it was, and the exception says so.
+    /// </summary>
+    public static void WriteWhole(string path, string contents)
+    {
+        WriteScratch(path + TempSuffix, contents);
+        MoveIntoPlace(path + TempSuffix, path);
     }
 
     private static void Promote(string tmp, string path, string bak)

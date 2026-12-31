@@ -14,6 +14,7 @@ using AgOpenWeb.Models.Guidance;
 using AgOpenWeb.Models.Headland;
 using AgOpenWeb.Services.GeoJson;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Services.Threading;
 using AgOpenWeb.Services.YouTurn;
 using Microsoft.Extensions.Logging;
@@ -457,7 +458,7 @@ public sealed class PerImplementService
     {
         var path = Path.Combine(dir, PerImplementFile.ChosenLineFileName);
         if (!File.Exists(path)) return null;
-        var name = File.ReadAllText(path).Trim();
+        var name = AtomicJsonFile.ReadAllText(path).Trim();
         return name.Length > 0 ? name : null;
     }
 

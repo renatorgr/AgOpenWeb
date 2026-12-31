@@ -2164,7 +2164,7 @@ public partial class MainViewModel : ObservableObject
         {
             var file = System.IO.Path.Combine(fieldPath, LastTrackFileName);
             if (!System.IO.File.Exists(file)) return;
-            var name = System.IO.File.ReadAllText(file).Trim();
+            var name = Services.Storage.AtomicJsonFile.ReadAllText(file).Trim();
             if (name.Length == 0) return;
             var track = SavedTracks.FirstOrDefault(t => t.IsVisible && t.Name == name);
             if (track == null) return;

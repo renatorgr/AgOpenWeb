@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Headland;
+using AgOpenWeb.Services.Storage;
 using AgOpenWeb.Services.YouTurn;
 
 namespace AgOpenWeb.Services.Headland;
@@ -64,7 +65,7 @@ public static class PerImplementFile
         if (!File.Exists(path)) return new JsonObject();
         try
         {
-            return JsonNode.Parse(File.ReadAllText(path)) as JsonObject;
+            return JsonNode.Parse(AtomicJsonFile.ReadAllText(path)) as JsonObject;
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
@@ -73,7 +74,7 @@ public static class PerImplementFile
     }
 
     public static void Save(string fieldDirectory, JsonObject root) =>
-        File.WriteAllText(Path.Combine(fieldDirectory, FileName), root.ToJsonString(Indented));
+        AtomicJsonFile.WriteWhole(Path.Combine(fieldDirectory, FileName), root.ToJsonString(Indented));
 
     /// <summary>The implement whose headland the field's own files hold, or null when not known (a field from
     /// before, from AgOpenGPS, or this extra switched off).</summary>
@@ -161,7 +162,7 @@ public static class PerImplementFile
     public static void Move(string fieldDirectory, double dEasting, double dNorthing)
     {
         if (MovedText(fieldDirectory, dEasting, dNorthing) is { } text)
-            File.WriteAllText(Path.Combine(fieldDirectory, FileName), text);
+            AtomicJsonFile.WriteWhole(Path.Combine(fieldDirectory, FileName), text);
     }
 
     /// <summary>The file's text after <see cref="Move"/>, written nowhere: for the field's move, which puts it in place

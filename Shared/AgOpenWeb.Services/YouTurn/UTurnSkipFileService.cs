@@ -74,7 +74,7 @@ public static class UTurnSkipFileService
         if (!File.Exists(path)) return Choice.Normal;
         try
         {
-            var dto = JsonSerializer.Deserialize<ChoiceDto>(File.ReadAllText(path), Options);
+            var dto = JsonSerializer.Deserialize<ChoiceDto>(AtomicJsonFile.ReadAllText(path), Options);
             return dto == null ? Choice.Normal : new Choice(dto.Mode, dto.Rows).Clamped();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)

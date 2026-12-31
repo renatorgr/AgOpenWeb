@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services.Tram;
 
@@ -47,7 +48,7 @@ public static class TramConfigFileService
                 IsDisplayTramControl = tram.IsDisplayTramControl,
                 IsEnabled = tram.IsEnabled,
             };
-            File.WriteAllText(Path.Combine(fieldDirectory, FileName),
+            AtomicJsonFile.WriteWhole(Path.Combine(fieldDirectory, FileName),
                 JsonSerializer.Serialize(dto, Options));
         }
         catch (Exception ex)
@@ -69,7 +70,7 @@ public static class TramConfigFileService
         {
             try
             {
-                dto = JsonSerializer.Deserialize<TramConfigDto>(File.ReadAllText(path), Options)
+                dto = JsonSerializer.Deserialize<TramConfigDto>(AtomicJsonFile.ReadAllText(path), Options)
                       ?? new TramConfigDto();
             }
             catch (Exception ex)
