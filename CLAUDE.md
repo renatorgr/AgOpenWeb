@@ -2872,7 +2872,9 @@ shows the box within 1.5 s (hung, not loaded) gets the official Yes / No box, as
 **Never over work not saved** (`SwitchOffComputer.Finish`; AgOpenGPS asks "Continue shutdown anyway?"): the backend stops
 first, waited for 30 s at most (5 s without switching off); with the save of the open field or of the settings failed
 (`BackendHost.WorkSaved`), or the stop not done by then, the computer stays on and a box says to open AgOpenWeb again and
-check the field. Then Windows' own `shutdown /s /t 0`: never `/f` nor a wait, which means `/f`, so another program with work
+check the field; a vehicle or tool
+profile the disk refused counts as not saved too, and power that comes back while it saves at the end of the count
+(below) leaves the computer on (Sourcery on fork #757). Then Windows' own `shutdown /s /t 0`: never `/f` nor a wait, which means `/f`, so another program with work
 not saved can still hold it back; refused, a box says the computer is still on.
 **Switched off when the tractor's power goes** (`PowerGone`; App Settings › This Computer › *Switch Off When the Power Goes*,
 `#as-power`, off until switched on, shown only on Windows with a battery, `DesktopBatteryService.OnPower`; AgOpenGPS's
