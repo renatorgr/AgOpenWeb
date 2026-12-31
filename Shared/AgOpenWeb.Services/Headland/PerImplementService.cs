@@ -240,13 +240,13 @@ public sealed class PerImplementService
 
                 if (now.Skip is { } skipNow && PerImplementFile.Skip(root, tool) is { } ownSkip && ownSkip != skipNow)
                 {
-                    if (UTurnSkipFileService.Save(dir, ownSkip))
-                    {
-                        undo.Add(() => UTurnSkipFileService.Save(dir, skipNow));
-                        changed = true;
-                        told.Add($"U-turn skip {DescribeSkip(ownSkip)}");
-                    }
-                    else _logger.LogWarning("[Implement] Could not write {Tool}'s U-turn skip in {Dir}", tool, dir);
+                    // Refused, the switch is put back as for the headland: gone on with, the skip still in the file was kept
+                    // as this implement's at the next one.
+                    undo.Add(() => UTurnSkipFileService.Save(dir, skipNow, kept: true));
+                    if (!UTurnSkipFileService.Save(dir, ownSkip, kept: true))
+                        throw new IOException($"{tool}'s U-turn skip could not be written in the field");
+                    changed = true;
+                    told.Add($"U-turn skip {DescribeSkip(ownSkip)}");
                 }
 
                 if (PerImplementFile.Line(root, tool) is { } ownLine && !string.Equals(ownLine, now.Line, StringComparison.Ordinal))
@@ -445,9 +445,10 @@ public sealed class PerImplementService
         return new ImplementHeadland(segments, path?.TrackPoints.ToList(), path?.MoveDistance ?? 0);
     }
 
+    // Over a file not read as the field opened too: this switch has read it and keeps what it held.
     private static void WriteField(string dir, ImplementHeadland h)
     {
-        HeadlandSegmentFileService.Save(dir, h.Segments);
+        HeadlandSegmentFileService.Save(dir, h.Segments, kept: true);
         var line = new HeadlandLine();
         if (h.Line is { Count: > 0 } points)
             line.Tracks.Add(new HeadlandPath { Name = "Headland", TrackPoints = points.ToList(), MoveDistance = h.Distance });

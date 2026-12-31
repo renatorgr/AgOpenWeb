@@ -311,6 +311,24 @@ public class AgOpenGpsProfileImportTests
         Assert.That(AgOpenGpsProfileImport.Run(_root, vehicles, tools, (_, _) => { }).Any, Is.False, "nothing the second time");
     }
 
+    /// <summary>The vehicle was saved first: with it there the file was never imported again, and its AutoSteer settings,
+    /// refused by the disk, were lost.</summary>
+    [Test]
+    public void Run_AutoSteerSettingsRefused_ImportsTheTractorTheNextTime()
+    {
+        string file = Write("VehicleProfiles/Case.xml", DateTime.UtcNow, ("setVehicle_wheelbase", "2.76"), ("setAS_Kp", "120"));
+        string vehicles = Path.Combine(_root, "Vehicles");
+        Directory.CreateDirectory(vehicles);
+        var tools = new Tools(Path.Combine(_root, "Tools"));
+
+        var refused = AgOpenGpsProfileImport.Run(_root, vehicles, tools, (_, _) => throw new IOException("the disk is full"));
+        Assert.That((refused.Vehicles, File.Exists(file), Directory.GetFiles(vehicles)), Is.EqualTo((Array.Empty<string>(), true, Array.Empty<string>())));
+
+        AutoSteerConfig? steer = null;
+        var result = AgOpenGpsProfileImport.Run(_root, vehicles, tools, (_, a) => steer = a);
+        Assert.That((result.Vehicles.Single(), steer!.ProportionalGain), Is.EqualTo(("Case", 120)));
+    }
+
     [Test]
     public void Run_SwitchesMachineModuleAndTramSide_GoWithTheImplement()
     {

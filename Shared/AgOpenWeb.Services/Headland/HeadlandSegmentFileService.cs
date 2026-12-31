@@ -24,8 +24,8 @@ public static class HeadlandSegmentFileService
         WriteIndented = true
     };
 
-    public static void Save(string fieldDirectory, IReadOnlyList<HeadlandSegment> segments) =>
-        SmallFieldFile.Write(Path.Combine(fieldDirectory, FileName), Serialize(segments));
+    public static void Save(string fieldDirectory, IReadOnlyList<HeadlandSegment> segments, bool kept = false) =>
+        SmallFieldFile.Write(Path.Combine(fieldDirectory, FileName), Serialize(segments), kept);
 
     /// <summary>The segments as the file holds them (a JSON array), for a copy kept elsewhere: each implement's
     /// headland in <c>PerImplement.json</c> (fork only).</summary>

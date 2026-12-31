@@ -93,7 +93,7 @@ public class ProfilePickerTests
         _cfg.SaveProfiles("Puma", "Sprayer");
         _cfg.HeldAtStartWait = TimeSpan.Zero;
         using (new FileStream(Path.Combine(_vehicles, "Puma.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-            Assume.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
+            Assert.That(_cfg.LoadProfiles("Puma", "Sprayer"), Is.True);
         _store.Vehicle.Wheelbase = 1.5;
 
         Assert.That(Send("profile.load", "Puma\tSprayer"), Is.EqualTo("What was changed in 'Puma' / 'Sprayer' since AgOpenWeb started was not "

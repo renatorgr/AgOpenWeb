@@ -277,15 +277,15 @@ public partial class GeoJsonFieldService
             .ToList();
     }
 
-    private static GeoJsonFeatureCollection ReadCollection(string path)
+    private static GeoJsonFeatureCollection ReadCollection(string path, bool restore = true)
     {
         if (!File.Exists(path))
-            return FromCopy(path) ?? throw new FileNotFoundException("field.geojson not found", path);
+            return FromCopy(path, restore) ?? throw new FileNotFoundException("field.geojson not found", path);
         var text = AtomicJsonFile.ReadAllText(path); // held by another program: an IOException, the file as it is
         try { return Parse(path, text); }
         catch (Exception ex) when (IsDamage(ex))
         {
-            if (FromCopy(path) is { } before) return before;
+            if (FromCopy(path, restore) is { } before) return before;
             throw;
         }
     }
@@ -301,8 +301,9 @@ public partial class GeoJsonFieldService
     }
 
     // The file is damaged (the power cut on an older build, a bad disk): the copy kept at the save before takes its place
-    // and the damaged one stays beside it. Null with no copy, or one that does not read either.
-    private static GeoJsonFeatureCollection? FromCopy(string path)
+    // and the damaged one stays beside it. Not to <restore> only reads the copy: who looks at a field leaves it as it is.
+    // Null with no copy, or one that does not read either.
+    private static GeoJsonFeatureCollection? FromCopy(string path, bool restore)
     {
         var copy = path + AtomicJsonFile.BackupSuffix;
         if (!File.Exists(copy)) return null;
@@ -315,6 +316,7 @@ public partial class GeoJsonFieldService
                 catch (Exception ex) when (IsDamage(ex)) { }
                 var text = AtomicJsonFile.ReadAllText(copy);
                 var before = Parse(path, text);
+                if (!restore) return before;
                 var saved = File.GetLastWriteTime(copy);
                 try
                 {
@@ -342,7 +344,7 @@ public partial class GeoJsonFieldService
     {
         var path = Path.Combine(fieldDirectory, FileName);
         if (!File.Exists(path)) return CurrentFormatVersion;
-        try { return FormatVersionOf(ReadCollection(path)); }
+        try { return FormatVersionOf(ReadCollection(path, restore: false)); }
         catch (Exception ex) when (ex is InvalidDataException or JsonException or IOException) { return CurrentFormatVersion; }
     }
 
@@ -400,10 +402,10 @@ public partial class GeoJsonFieldService
     /// Load a field from a GeoJSON FeatureCollection.
     /// Returns the field and any tracks found.
     /// </summary>
-    public static (Models.Field field, List<Models.Track.Track> tracks) Load(string fieldDirectory)
+    public static (Models.Field field, List<Models.Track.Track> tracks) Load(string fieldDirectory, bool restore = true)
     {
         var path = Path.Combine(fieldDirectory, FileName);
-        var fc = ReadCollection(path);
+        var fc = ReadCollection(path, restore);
 
         // We need the origin first to set up coordinate conversion
         var metaFeature = MetadataOf(fc);

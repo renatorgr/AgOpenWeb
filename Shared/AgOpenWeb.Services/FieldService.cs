@@ -281,7 +281,7 @@ public class FieldService : IFieldService
         return field;
     }
 
-    // setAside: only as the field is opened, which tells it. Set aside by a look at it (the field list), it opened as a
+    // setAside: only as the field is opened, which tells it, as is its copy put in its place. Set aside by a look at it (the field list), it opened as a
     // field with no file, empty and with nothing said.
     private static Field ReadGeoJsonField(string fieldDirectory, bool setAside)
     {
@@ -291,7 +291,7 @@ public class FieldService : IFieldService
         Field field;
         try
         {
-            (field, _) = GeoJsonFieldService.Load(fieldDirectory);
+            (field, _) = GeoJsonFieldService.Load(fieldDirectory, restore: setAside);
         }
         catch (Exception ex)
         {

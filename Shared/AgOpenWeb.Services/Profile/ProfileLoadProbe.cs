@@ -18,6 +18,10 @@ public enum ProfileKind
     AutoSteer,
 }
 
+/// <summary>How one read of a profile's file went: what came of it, when the copy it was read from was saved, and
+/// whether another program held the file itself (it is then left as it is, newer than what was read).</summary>
+public readonly record struct ProfileFileRead(LoadOutcome Outcome, DateTime? BackupTimestamp, bool Held);
+
 /// <summary>
 /// Corruption status of a single profile file, established by a read-only
 /// probe (no store mutation, no quarantine) so the UI can decide whether to
@@ -35,7 +39,7 @@ public sealed record ProfileFileProbe
     /// <summary>Last-write time of the recoverable backup, when <see cref="Outcome"/> is <see cref="LoadOutcome.RecoveredFromBackup"/>.</summary>
     public DateTime? BackupTimestamp { get; init; }
 
-    /// <summary>The file is whole but another program held it: nothing is written over it (<see cref="LoadResult{T}.Held"/>).</summary>
+    /// <summary>Another program held the file: nothing is written over it (<see cref="LoadResult{T}.Held"/>).</summary>
     public bool Held { get; init; }
 }
 
@@ -53,12 +57,12 @@ public sealed class ProfileLoadProbe
     /// <summary>At least one file was damaged with no usable backup.</summary>
     public bool AnyUnrecoverable => Files.Any(f => f.Outcome == LoadOutcome.CorruptNoBackup);
 
-    /// <summary>At least one file is whole but another program holds it.</summary>
+    /// <summary>At least one file another program holds.</summary>
     public bool AnyHeld => Files.Any(f => f.Held);
 
     /// <summary>What to tell the operator of the files another program held, or null: they are not damaged.</summary>
     public string? HeldText => !AnyHeld ? null
-        : "Another program had these files open, so they were not read. They are whole. Before you steer, load the "
+        : "Another program had these files open, so they were not read. They are left as they are. Before you steer, load the "
           + "profile again in Vehicle & Tool:\n\n" + string.Join("\n", Files.Where(f => f.Held).Select(f => $"• The {f.Label} (in use: "
           + (f.Outcome != LoadOutcome.RecoveredFromBackup ? "not its settings)" // the defaults, or an older combined profile's
               : f.BackupTimestamp is { } when ? $"an older copy, saved {when:g})" : "an older copy)")));

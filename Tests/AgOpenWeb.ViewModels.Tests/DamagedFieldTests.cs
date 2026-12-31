@@ -107,6 +107,25 @@ public class DamagedFieldTests
         Assert.That(UTurnSkipFileService.Load(_dir), Is.EqualTo(new UTurnSkipFileService.Choice(1, 2)));
     }
 
+    /// <summary>One file refused threw past the job's end: still in use, it was saved into the next field opened.</summary>
+    [TestCase("TramConfig.json")]
+    [TestCase("jobs/Sowing/job.json")]
+    public async Task A_job_ends_with_its_field_whatever_the_disk_refuses(string refused)
+    {
+        var jobs = new JobService(() => Path.GetDirectoryName(_dir)!);
+        _vm = new MainViewModelBuilder { FieldService = new FieldService(), JobService = jobs }.Build();
+        _vm.FailureReported += _told.Add;
+        await _vm.OpenFieldAsync(_dir, Path.GetFileName(_dir));
+        jobs.CreateJob(Path.GetFileName(_dir), "", "", "Sowing");
+        Assert.That(jobs.ActiveJob, Is.Not.Null);
+        Directory.CreateDirectory(Path.Combine(_dir, refused + ".tmp")); // a folder in the way of the file written aside
+
+        await _vm.CloseFieldAsync();
+
+        Assert.That(jobs.ActiveJob, Is.Null);
+        Assert.That(_told, Has.Some.Contains("was not saved whole as it closed"));
+    }
+
     [Test]
     public async Task A_field_that_can_not_be_saved_as_it_closes_is_told()
     {

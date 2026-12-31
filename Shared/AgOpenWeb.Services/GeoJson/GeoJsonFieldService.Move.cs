@@ -125,9 +125,12 @@ public partial class GeoJsonFieldService
         }
         catch
         {
+            bool back = true;
             foreach (var p in placed)
-                try { AtomicJsonFile.MoveIntoPlace(p + BeforeMoveSuffix, p); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            foreach (var f in files) TryDelete(f.Path + MovingSuffix);
+                try { AtomicJsonFile.MoveIntoPlace(p + BeforeMoveSuffix, p); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { back = false; }
+            // One that could not go back: what still waits stays, and FinishMove puts them back as the field opens.
+            if (back) foreach (var f in files) TryDelete(f.Path + MovingSuffix);
             throw;
         }
         foreach (var p in placed) MoveMade(p);

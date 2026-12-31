@@ -128,6 +128,19 @@ public class FieldFilesPowerCutTests
     }
 
     [Test]
+    public void A_look_at_a_damaged_field_reads_its_copy_and_leaves_the_folder_as_it_is()
+    {
+        GeoJsonFieldService.SaveTracks(_dir, new[] { Line("AB 1") });
+        CutShort(FieldFile);
+        var before = Directory.GetFiles(_dir).ToDictionary(f => f, File.ReadAllText);
+
+        Assert.That(new FieldService().PeekField(_dir).Origin.Latitude, Is.EqualTo(40).Within(1e-9));
+
+        Assert.That(Directory.GetFiles(_dir).ToDictionary(f => f, File.ReadAllText), Is.EqualTo(before));
+        Assert.That(GeoJsonFieldService.TakeRestored(_dir), Is.Null, "told as it is opened");
+    }
+
+    [Test]
     public void A_damaged_field_opens_from_the_save_before_and_says_so()
     {
         GeoJsonFieldService.SaveTracks(_dir, new[] { Line("AB 1"), Line("AB 2") });

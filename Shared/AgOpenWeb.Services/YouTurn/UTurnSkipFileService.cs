@@ -48,7 +48,7 @@ public static class UTurnSkipFileService
 
     /// <summary>Write the choice, whole (<see cref="SmallFieldFile.Write"/>). Normal for a field without the file writes nothing: a field whose choice
     /// was never changed stays without one. Returns false when the folder is gone or not writable.</summary>
-    public static bool Save(string fieldDirectory, Choice choice)
+    public static bool Save(string fieldDirectory, Choice choice, bool kept = false)
     {
         if (string.IsNullOrEmpty(fieldDirectory) || !Directory.Exists(fieldDirectory)) return false;
         try
@@ -56,7 +56,7 @@ public static class UTurnSkipFileService
             var c = choice.Clamped();
             var path = Path.Combine(fieldDirectory, FileName);
             if (c == Choice.Normal && !File.Exists(path)) return true;
-            SmallFieldFile.Write(path, JsonSerializer.Serialize(new ChoiceDto { Mode = c.Mode, Rows = c.Rows }, Options));
+            SmallFieldFile.Write(path, JsonSerializer.Serialize(new ChoiceDto { Mode = c.Mode, Rows = c.Rows }, Options), kept);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

@@ -1460,9 +1460,8 @@ public partial class MainViewModel : ObservableObject
     /// <summary>The field's own files, as a close writes them: tram systems and settings, the
     /// U-turn skip choice, the elevation log, the tracks and field.geojson. Coverage is the
     /// caller's (it needs the job). One that is refused does not keep the others from being saved; it is thrown after them.</summary>
-    private void SaveFieldFiles(Field field)
+    private void SaveFieldFiles(Field field, Exception? refused = null, Action? job = null)
     {
-        Exception? refused = null;
         void Save(Action file) { try { file(); } catch (Services.Storage.FileNotReadException) { /* told as the field opened */ } catch (Exception ex) { refused ??= ex; } }
         if (ConfigStore.Tram.Systems.Count > 0)
             Save(() => Services.Tram.TramSystemFileService.Save(field.DirectoryPath, ConfigStore.Tram.Systems));
@@ -1471,6 +1470,7 @@ public partial class MainViewModel : ObservableObject
         Save(() => _elevationLogService.Flush(field.DirectoryPath));
         Save(SaveTracksToFile);
         Save(() => _fieldService.SaveField(field));
+        if (job != null) Save(job);
         if (refused != null) throw new IOException(refused.Message, refused);
     }
 
@@ -1572,21 +1572,21 @@ public partial class MainViewModel : ObservableObject
             var activeJob = _jobService.ActiveJob;
             var taskName = activeJob?.TaskName
                 ?? (_coverageMapService.PatchCount > 0 ? Services.Fields.JobJsonService.UnsavedTaskName : null);
+            Exception? refused = null; // told once the rest is saved, and the job let go with its field
             if (taskName != null)
             {
-                await Task.Run(() => _coverageMapService.SaveToFile(savePath, taskName));
+                try { await Task.Run(() => _coverageMapService.SaveToFile(savePath, taskName)); }
+                catch (Exception ex) { refused = ex; }
                 _logger.LogDebug($"[Coverage] Saved coverage to {savePath} job={taskName}");
             }
             if (activeJob != null || taskName == null)
                 _jobService.DiscardUnsavedCoverage(ActiveField.Name);
 
             await Task.Run(() => _fieldService.FlushWrites(TimeSpan.FromSeconds(10))); // the queued ones first (#1245)
-            SaveFieldFiles(ActiveField);
-            _elevationLogService.Clear();
-
             // Suspend rather than close: no operator action closes a job, so the field's next open
             // resumes it. Its totals are written, the area the coverage's just saved under it (#1195).
-            _jobService.SuspendCurrentJob(_coverageMapService.TotalWorkedArea);
+            SaveFieldFiles(ActiveField, refused, () => _jobService.SuspendCurrentJob(_coverageMapService.TotalWorkedArea));
+            _elevationLogService.Clear();
         }
         catch (Exception ex)
         {

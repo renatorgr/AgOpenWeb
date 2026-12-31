@@ -70,10 +70,10 @@ public static class SmallFieldFile
     }
 
     /// <summary>Written whole (<see cref="AtomicJsonFile.WriteWhole"/>); a <see cref="FileNotReadException"/> over one
-    /// that could not be read.</summary>
-    public static void Write(string path, string contents)
+    /// that could not be read, unless <paramref name="kept"/>: the writer has looked at it since and kept what it held.</summary>
+    public static void Write(string path, string contents, bool kept = false)
     {
-        if (NotRead.ContainsKey(Path.GetFullPath(path)) && File.Exists(path))
+        if (!kept && NotRead.ContainsKey(Path.GetFullPath(path)) && File.Exists(path))
             throw new FileNotReadException(Path.GetFileName(path));
         AtomicJsonFile.WriteWhole(path, contents);
         NotRead.TryRemove(Path.GetFullPath(path), out _);

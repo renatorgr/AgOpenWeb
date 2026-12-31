@@ -150,11 +150,46 @@ public class AutoSteerFileDamagedTests
         File.WriteAllText(Path.Combine(tools, "Plough.json"), "{ \"tool\"");
 
         Assert.That(_config.LoadProfiles("Puma", "Plough"), Is.True);
-        Assume.That((_store.ActiveToolProfileName, _store.Tool.Offset), Is.EqualTo(("Tool", 0.5)), "the one before, from its older copy");
+        Assert.That((_store.ActiveToolProfileName, _store.Tool.Offset), Is.EqualTo(("Tool", 0.5)), "the one before, from its older copy");
         _config.SaveProfiles("Puma", "Tool");
 
         Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
         Assert.That(_store.Tool.Offset, Is.EqualTo(0.9), "the file as it was");
+    }
+
+    [Test]
+    public void A_recovered_steering_file_does_not_write_the_tool_in_use_as_one_that_did_not_load()
+    {
+        Save("Puma", 14, 120);
+        Save("Puma", 15, 121);
+        CutShort("Puma");
+        string plough = Path.Combine(_root, "Tools", "Plough.json");
+        File.WriteAllText(plough, "{ \"tool\"");
+
+        Assert.That(_config.LoadProfiles("Puma", "Plough"), Is.True);
+
+        Assert.That(_config.LastRecovery!.AnyRecovered, Is.True);
+        Assert.That(File.Exists(plough), Is.False, "the damaged one stays beside, and none is made from another tool's settings");
+    }
+
+    [Test]
+    public void What_the_load_found_is_told_not_the_look_before_it()
+    {
+        // Whole, or held, as it was looked at, and damaged as it was read.
+        var tools = Substitute.For<IToolProfileService>();
+        tools.ToolsDirectory.Returns(Path.Combine(_root, "Tools"));
+        tools.Load("Tool", _store).Returns(true);
+        var saved = new DateTime(2026, 12, 30, 18, 0, 0);
+        tools.LastLoad.Returns(new ProfileFileRead(LoadOutcome.RecoveredFromBackup, saved, false));
+        var settings = Substitute.For<ISettingsService>();
+        settings.Settings.Returns(new AppSettings());
+        Save("Puma", 14, 120);
+        var config = new ConfigurationService(new TestVehicleProfileService(_vehicles), tools, settings, _store) { HeldAtStartWait = TimeSpan.Zero };
+
+        Assert.That(config.LoadProfiles("Puma", "Tool"), Is.True);
+
+        var tool = config.LastRecovery!.Damaged.Single();
+        Assert.That((tool.Kind, tool.BackupTimestamp), Is.EqualTo((ProfileKind.Tool, (DateTime?)saved)));
     }
 
     [Test]
@@ -332,6 +367,7 @@ public class AutoSteerFileDamagedTests
         Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
 
         _config.ResetDamagedToDefaults(_config.LastRecovery!);
+        Assert.That(File.Exists(FileOf("Puma")), Is.True, "saved, not only in use");
 
         var defaults = new ConfigurationStore().AutoSteer;
         Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
@@ -352,6 +388,20 @@ public class AutoSteerFileDamagedTests
         Assert.That(_config.LoadProfiles("Tractor", "Tool"), Is.True);
         Assert.That(InUse, Is.EqualTo((15, 121)));
         Assert.That(_config.LastRecovery, Is.Null);
+    }
+
+    [Test]
+    public void A_rename_whose_copy_the_disk_refuses_puts_the_file_back()
+    {
+        Save("Tractor", 14, 120);
+        Save("Tractor", 15, 121);
+        Directory.CreateDirectory(Path.Combine(FileOf("Puma") + AtomicJsonFile.BackupSuffix, "in the way"));
+
+        Assert.That(() => _config.RenameVehicleProfile("Tractor", "Puma"), Throws.InstanceOf<IOException>());
+
+        Assert.That(File.Exists(FileOf("Puma")), Is.False);
+        Assert.That(_config.LoadProfiles("Tractor", "Tool"), Is.True);
+        Assert.That(InUse, Is.EqualTo((15, 121)));
     }
 
     [Test]
