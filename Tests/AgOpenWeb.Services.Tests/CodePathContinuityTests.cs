@@ -76,10 +76,15 @@ public class CodePathContinuityTests
     public void ControlTick_HandsSectionBitsToTheSender_BeforeItSends()
     {
         var src = File.ReadAllText(Path.Combine(RepoRoot(), "Shared", "AgOpenWeb.Services", "Pipeline", "ControlTick.cs"));
-        int start = src.IndexOf("void RunTick(", StringComparison.Ordinal);
-        Assert.That(start, Is.GreaterThan(0), "ControlTick.RunTick not found; update this test");
-        var body = src.Substring(start, src.IndexOf("\n    }", start, StringComparison.Ordinal) - start);
-        int set = body.IndexOf("_autoSteerService.SetSectionBits(", StringComparison.Ordinal);
+        string Body(string method)
+        {
+            int start = src.IndexOf($"void {method}(", StringComparison.Ordinal);
+            Assert.That(start, Is.GreaterThan(0), $"ControlTick.{method} not found; update this test");
+            return src.Substring(start, src.IndexOf("\n    }", start, StringComparison.Ordinal) - start);
+        }
+        var body = Body("RunTick");
+        Assert.That(Body("PlaceAndSwitch"), Does.Contain("_autoSteerService.SetSectionBits("));
+        int set = body.IndexOf("PlaceAndSwitch(timestampTicks)", StringComparison.Ordinal); // which sets them
         int send = body.IndexOf("_autoSteerService.SendPgnsForControlTick(", StringComparison.Ordinal);
         Assert.That(set >= 0 && send > set,
             "The 100 Hz control tick must call IAutoSteerService.SetSectionBits before " +

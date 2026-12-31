@@ -74,6 +74,52 @@ public class AutoSteerOffReasonTests
         Assert.That(msg, Is.EqualTo("AutoSteer disengaged - outside boundary"), "only the app knows why: say it on screen");
     }
 
+    /// <summary>Free Drive asks the module to steer, and with its switch set to Button the module's answer reads as the
+    /// operator's press: AutoSteer went on, and as Free Drive ended the wheels went to the line.</summary>
+    [Test]
+    public void Free_Drive_never_puts_AutoSteer_on()
+    {
+        _b.AutoSteerService.IsInFreeDriveMode.Returns(true);
+        string? msg = null; _vm.FailureReported += m => msg = m;
+        ConfigurationStore.Instance.AutoSteer.ExternalEnable = 2; // the module's button
+        _b.AutoSteerService.LastSteerData.Returns(new SteerModuleData { SteerSwitchActive = true });
+
+        _vm.UpdateModuleSwitches();
+        _b.AutoSteerService.LastSteerData.Returns(new SteerModuleData { SteerSwitchActive = false });
+        _vm.UpdateModuleSwitches();
+        Assert.That(_vm.IsAutoSteerEngaged, Is.False);
+        Assert.That(msg, Is.Null, "the module's answer is no one's press: nothing is said");
+
+        _vm.ToggleAutoSteerCommand!.Execute(null);
+        Assert.That(_vm.IsAutoSteerEngaged, Is.False);
+        Assert.That(msg, Is.EqualTo("AutoSteer is off while Free Drive is on"));
+
+        // the same press with Free Drive over: it does reach AutoSteer
+        _b.AutoSteerService.IsInFreeDriveMode.Returns(false);
+        _b.AutoSteerService.LastSteerData.Returns(new SteerModuleData { SteerSwitchActive = true });
+        _vm.UpdateModuleSwitches();
+        _b.AutoSteerService.LastSteerData.Returns(new SteerModuleData { SteerSwitchActive = false });
+        _vm.UpdateModuleSwitches();
+        Assert.That(_vm.IsAutoSteerEngaged, Is.True);
+    }
+
+    [Test]
+    public async Task A_module_check_that_fails_is_tried_again_and_told_once()
+    {
+        _b.UdpService.IsConnected.Returns(true);
+        int looks = 0, told = 0;
+        _b.UdpService.GetModuleSubnet().Returns(_ => ++looks <= 3 ? throw new InvalidOperationException("one look") : "192.168.5");
+        _vm.FailureReported += m => { if (m == "Module check error") told++; };
+
+        var loop = _vm.StartHelloTimerAsync();
+        for (int i = 0; i < 50 && looks < 5; i++) await Task.Delay(50);
+        _vm.StopBackgroundLoops();
+        await loop;
+
+        Assert.That(looks, Is.GreaterThanOrEqualTo(5), "GPS lost and a silent module are looked at in the same loop");
+        Assert.That(told, Is.EqualTo(1));
+    }
+
     [Test]
     public void Button_shows_no_notice()
     {

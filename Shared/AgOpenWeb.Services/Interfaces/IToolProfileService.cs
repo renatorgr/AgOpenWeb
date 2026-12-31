@@ -34,10 +34,9 @@ public interface IToolProfileService
     bool Load(string profileName, ConfigurationStore store);
 
     /// <summary>
-    /// Whether another program held the file as the last <see cref="Load"/> read it: the file is whole and newer than
-    /// the copy that was read in its place, or than nothing.
+    /// How the profile's file read in the last <see cref="Load"/>.
     /// </summary>
-    bool LastLoadHeld { get; }
+    Profile.ProfileFileRead LastLoad { get; }
 
     /// <summary>
     /// Saves the current ConfigurationStore tool/section state as a JSON

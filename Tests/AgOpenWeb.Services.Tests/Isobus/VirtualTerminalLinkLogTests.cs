@@ -58,6 +58,30 @@ public class VirtualTerminalLinkLogTests
         });
     }
 
+    /// <summary>31 Dec 2026, a tester's Android tablet: the 64-bit app carried the Linux library, and choosing his CAN
+    /// adapter closed the whole app, then every start of it, until he deleted it with all its settings.</summary>
+    [TestCase("COM4", "")]
+    [TestCase("", "192.0.2.1:2323")]
+    public void A_native_library_that_cannot_be_loaded_is_said_on_the_card_and_the_app_goes_on(string adapter, string gateway)
+    {
+        var log = new Lines();
+        var settings = new TestSettingsService(_folder);
+        settings.Settings.VtAdapter = adapter;
+        settings.Settings.VtGateway = gateway;
+        var said = new ConcurrentQueue<string>();
+        using var service = new VirtualTerminalService(settings, log)
+        {
+            LoadNativeLibrary = () => throw new DllNotFoundException("isoshim"),
+        };
+        service.Message += (_, json) => said.Enqueue(json);
+
+        service.Start();
+
+        Assert.That(() => said.Any(m => m.Contains("\"state\":\"failed\"") && m.Contains("isoshim")), Is.True.After(10_000, 20),
+            string.Join('\n', said));
+        Assert.That(log.All.Any(l => l.Level == LogLevel.Error && l.Text == "VT could not start"), Is.True);
+    }
+
     [Test]
     public void A_change_of_the_link_is_said_once()
     {

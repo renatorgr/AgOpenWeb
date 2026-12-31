@@ -132,7 +132,38 @@ public sealed class ControlTick
 #endif
     }
 
+    /// <summary>The sections could not be worked out for half a second: told once, in words for the operator, on the
+    /// loop's thread.</summary>
+    public event Action<string>? Failing;
+
+    // Half a second of ticks that failed one after another: the modules are then told every section off.
+    private const int FailedTicksToHold = 50;
+    private int _failedTicks;
+
     private void RunTick(long timestampTicks)
+    {
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? fault = null;
+        try
+        {
+            PlaceAndSwitch(timestampTicks);
+            _failedTicks = 0;
+        }
+        catch (Exception ex)
+        {
+            // The PGNs go all the same: without them the module steered on its last ones, with nobody looking whether the
+            // guidance was still coming (SendPgnsForControlTick does), and the sections stayed as they were.
+            fault = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex);
+            _failedTicks++;
+        }
+        _autoSteerService.SetSectionsHeldOff(_failedTicks >= FailedTicksToHold);
+        _autoSteerService.SendPgnsForControlTick();
+        if (fault == null) return;
+        if (_failedTicks == FailedTicksToHold)
+            Failing?.Invoke("The sections are off: a fault in the program. Make a bug report, close AgOpenWeb and open it again");
+        fault.Throw(); // for the loop, which says it in the log
+    }
+
+    private void PlaceAndSwitch(long timestampTicks)
     {
         // Only run the section/tool pipeline once a GPS sample exists; before
         // then the estimator returns default(InterpolatedPose) which would
@@ -171,7 +202,6 @@ public sealed class ControlTick
         // between fixes, must not wait for the next one.
         _autoSteerService.SetSectionBits(_sectionControlService.GetSectionBits64());
         _autoSteerService.SetToolTipSpeeds(_tipSpeeds.LeftMps, _tipSpeeds.RightMps);
-        _autoSteerService.SendPgnsForControlTick();
     }
 
     // The implement's left and right tips' speed (PGN 229 bytes 13 and 14, as AgOpenGPS): the left edge of

@@ -204,8 +204,7 @@ public class ConfigurationService(
         probe = new ProfileLoadProbe
         {
             Files = probe.Files.Where(f => f.Kind != ProfileKind.AutoSteer)
-                .Select(f => AsRead(f, f.Kind == ProfileKind.Tool ? toolProfileService.LastLoadHeld : profileService.LastLoadHeld,
-                    f.Kind != ProfileKind.Tool || !LastToolProfileNotRead))
+                .Select(f => AsRead(f, f.Kind == ProfileKind.Tool ? toolProfileService.LastLoad : profileService.LastLoad))
                 .Append(steer).ToArray(),
         };
 
@@ -233,8 +232,9 @@ public class ConfigurationService(
         // with its vehicle: a tool saved later without the vehicle's new hitch would move.
         if (probe.AnyRecovered || Store.ProfileMigrationNote != null)
         {
-            // Refused, the pair is loaded all the same: the next save writes it, and the notices below are due.
-            try { SaveProfiles(vehicleName, toolName); }
+            // Refused, the pair is loaded all the same: the next save writes it, and the notices below are due. A tool that
+            // did not load has nothing in use to be written in its name, but what an older vehicle file brought for it.
+            try { SaveProfiles(vehicleName, toolName, new ProfilesSaveOutcome(), withTool: !LastToolProfileNotRead || LastToolSettingsFromVehicle); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Store.HasUnsavedChanges = true; }
         }
 
@@ -254,7 +254,10 @@ public class ConfigurationService(
         SaveProfiles(vehicleName, toolName, new ProfilesSaveOutcome());
 
     /// <inheritdoc/>
-    public void SaveProfiles(string vehicleName, string toolName, ProfilesSaveOutcome outcome)
+    public void SaveProfiles(string vehicleName, string toolName, ProfilesSaveOutcome outcome) =>
+        SaveProfiles(vehicleName, toolName, outcome, withTool: true);
+
+    private void SaveProfiles(string vehicleName, string toolName, ProfilesSaveOutcome outcome, bool withTool)
     {
         // fork: whether the vehicle profile was written is told to this save's caller: not until its save says so (a
         // save that throws before it, or leaves a newer build's file as it is, is no save), and so after it whatever the
@@ -266,7 +269,7 @@ public class ConfigurationService(
         bool vehicleNotRead = NotRead(ProfileKind.Vehicle, vehicleName);
         bool vehicleWritten = !vehicleNotRead && profileService.Save(vehicleName, Store);
         outcome.VehicleProfileNotSaved = !vehicleWritten;
-        if (!NotRead(ProfileKind.Tool, toolName)) toolProfileService.Save(toolName, Store);
+        if (withTool && !NotRead(ProfileKind.Tool, toolName)) toolProfileService.Save(toolName, Store);
         if (!NotRead(ProfileKind.AutoSteer, vehicleName)) SaveAutoSteerConfig(vehicleName);
         var changed = _notRead.Where(n => NotRead(n.Key, n.Key == ProfileKind.Tool ? toolName : vehicleName)
                                           && n.Value.InUse != AsSaved(n.Key)).Select(n => n.Key).ToList();
@@ -414,8 +417,9 @@ public class ConfigurationService(
 
     private void DeleteAutoSteerConfig(string name)
     {
-        File.Delete(GetAutoSteerConfigPath(name));
+        // The copy first: left alone, it would be read as the settings of a vehicle made later under this name.
         File.Delete(GetAutoSteerConfigPath(name) + AtomicJsonFile.BackupSuffix);
+        File.Delete(GetAutoSteerConfigPath(name));
     }
 
     /// <summary>
@@ -854,24 +858,25 @@ public class ConfigurationService(
         var to = GetAutoSteerConfigPath(newName);
         if (string.Equals(from, to, StringComparison.Ordinal))
             return;
-        // Its last good copy first (left, it would be another profile's under this name), and back again when the
-        // file itself can't follow: both under one name, or neither.
+        // The file first, then its last good copy (left, it would be another profile's under this name): cut short between
+        // the two, the renamed profile has its settings. The file goes back when its copy can't follow: both under one
+        // name, or neither.
         var (fromBackup, toBackup) = (from + AtomicJsonFile.BackupSuffix, to + AtomicJsonFile.BackupSuffix);
-        bool backup = File.Exists(fromBackup);
-        if (backup)
-            File.Move(fromBackup, toBackup, overwrite: true);
-        else if (File.Exists(toBackup))
-            File.Delete(toBackup);
+        bool moved = File.Exists(from);
+        if (moved)
+            File.Move(from, to, overwrite: true);
+        else if (File.Exists(to))
+            File.Delete(to);
         try
         {
-            if (File.Exists(from))
-                File.Move(from, to, overwrite: true);
-            else if (File.Exists(to))
-                File.Delete(to);
+            if (File.Exists(fromBackup))
+                File.Move(fromBackup, toBackup, overwrite: true);
+            else if (File.Exists(toBackup))
+                File.Delete(toBackup);
         }
-        catch (Exception ex) when (backup && ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (moved && ex is IOException or UnauthorizedAccessException)
         {
-            try { File.Move(toBackup, fromBackup, overwrite: true); } catch (Exception back) when (back is IOException or UnauthorizedAccessException) { /* only the copy stays there */ }
+            try { File.Move(to, from, overwrite: true); } catch (Exception back) when (back is IOException or UnauthorizedAccessException) { /* only the copy stays there */ }
             throw;
         }
     }
@@ -922,13 +927,8 @@ public class ConfigurationService(
     internal TimeSpan HeldAtStartWait { get; set; } = TimeSpan.FromSeconds(5);
 
     // The look before a load, put right by what the load found.
-    private static ProfileFileProbe AsRead(ProfileFileProbe look, bool held, bool loaded) => look.Held == held ? look
-        : look with
-        {
-            Held = held,
-            Outcome = !held ? LoadOutcome.Ok : loaded ? LoadOutcome.RecoveredFromBackup : LoadOutcome.CorruptNoBackup,
-            BackupTimestamp = null,
-        };
+    private static ProfileFileProbe AsRead(ProfileFileProbe look, ProfileFileRead read) =>
+        look with { Outcome = read.Outcome, BackupTimestamp = read.BackupTimestamp, Held = read.Held };
 
     private bool NotRead(ProfileKind kind, string name) => _notRead.TryGetValue(kind, out var n) && n.Name == name;
 

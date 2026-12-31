@@ -340,11 +340,11 @@ public class JobService : IJobService
 
         // Bump LastOpenedAt so the cross-field history reflects this most-recent
         // touch. Status and EndedAt deliberately untouched — see Decision #3.
+        // Let go even when the disk refuses it: still in use, it was saved into the next field opened.
         ActiveJob.LastOpenedAt = DateTime.Now;
         TakeWorkedArea(ActiveJob, workedAreaSquareMetres);
-        JobJsonService.Save(ActiveJob, fieldDir);
-
-        SetActiveJob(null);
+        try { JobJsonService.Save(ActiveJob, fieldDir); }
+        finally { SetActiveJob(null); }
     }
 
     public void SaveActiveJob(double? workedAreaSquareMetres = null)

@@ -119,6 +119,17 @@ namespace AgOpenWeb.Services
             }
         }
 
+        // A master button asked to change is taken as changed for the rest of this look: the work switch and the steer
+        // switch moving in one PGN 253 both read the button as it was before, and the two toggles cancelled each other.
+        private void Toggle(ModuleSwitchState state, SectionMasterToggleEventArgs e)
+        {
+            SectionMasterToggleRequested?.Invoke(this, e);
+            bool manual = e.Button == SectionMasterToggleEventArgs.SectionMasterButton.Manual;
+            bool off = (manual ? state.ManualButtonState : state.AutoButtonState) != ButtonStates.Off;
+            state.ManualButtonState = manual && !off ? ButtonStates.On : ButtonStates.Off;
+            state.AutoButtonState = !manual && !off ? ButtonStates.Auto : ButtonStates.Off;
+        }
+
         /// <summary>
         /// Check work switch state and request section master button toggles
         /// </summary>
@@ -136,7 +147,7 @@ namespace AgOpenWeb.Services
                 {
                     if (currentState.ManualButtonState != ButtonStates.On)
                     {
-                        SectionMasterToggleRequested?.Invoke(this, new SectionMasterToggleEventArgs
+                        Toggle(currentState, new SectionMasterToggleEventArgs
                         {
                             Button = SectionMasterToggleEventArgs.SectionMasterButton.Manual
                         });
@@ -146,7 +157,7 @@ namespace AgOpenWeb.Services
                 {
                     if (currentState.AutoButtonState != ButtonStates.Auto)
                     {
-                        SectionMasterToggleRequested?.Invoke(this, new SectionMasterToggleEventArgs
+                        Toggle(currentState, new SectionMasterToggleEventArgs
                         {
                             Button = SectionMasterToggleEventArgs.SectionMasterButton.Auto
                         });
@@ -159,14 +170,14 @@ namespace AgOpenWeb.Services
                 // Check both buttons and turn off whichever is on
                 if (currentState.AutoButtonState != ButtonStates.Off)
                 {
-                    SectionMasterToggleRequested?.Invoke(this, new SectionMasterToggleEventArgs
+                    Toggle(currentState, new SectionMasterToggleEventArgs
                     {
                         Button = SectionMasterToggleEventArgs.SectionMasterButton.Auto
                     });
                 }
                 if (currentState.ManualButtonState != ButtonStates.Off)
                 {
-                    SectionMasterToggleRequested?.Invoke(this, new SectionMasterToggleEventArgs
+                    Toggle(currentState, new SectionMasterToggleEventArgs
                     {
                         Button = SectionMasterToggleEventArgs.SectionMasterButton.Manual
                     });
@@ -192,7 +203,7 @@ namespace AgOpenWeb.Services
                 {
                     if (currentState.ManualButtonState != ButtonStates.On)
                     {
-                        SectionMasterToggleRequested?.Invoke(this, new SectionMasterToggleEventArgs
+                        Toggle(currentState, new SectionMasterToggleEventArgs
                         {
                             Button = SectionMasterToggleEventArgs.SectionMasterButton.Manual
                         });
@@ -202,7 +213,7 @@ namespace AgOpenWeb.Services
                 {
                     if (currentState.AutoButtonState != ButtonStates.Auto)
                     {
-                        SectionMasterToggleRequested?.Invoke(this, new SectionMasterToggleEventArgs
+                        Toggle(currentState, new SectionMasterToggleEventArgs
                         {
                             Button = SectionMasterToggleEventArgs.SectionMasterButton.Auto
                         });
@@ -215,14 +226,14 @@ namespace AgOpenWeb.Services
                 // Check both buttons and turn off whichever is on
                 if (currentState.AutoButtonState != ButtonStates.Off)
                 {
-                    SectionMasterToggleRequested?.Invoke(this, new SectionMasterToggleEventArgs
+                    Toggle(currentState, new SectionMasterToggleEventArgs
                     {
                         Button = SectionMasterToggleEventArgs.SectionMasterButton.Auto
                     });
                 }
                 if (currentState.ManualButtonState != ButtonStates.Off)
                 {
-                    SectionMasterToggleRequested?.Invoke(this, new SectionMasterToggleEventArgs
+                    Toggle(currentState, new SectionMasterToggleEventArgs
                     {
                         Button = SectionMasterToggleEventArgs.SectionMasterButton.Manual
                     });

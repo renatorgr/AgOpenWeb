@@ -46,8 +46,16 @@
     <SharpIsoTermFeed>$(MSBuildThisFileDirectory)../../nuget-local/</SharpIsoTermFeed>
     <SharpIsoTermPackage>$(SharpIsoTermFeed)SharpIsoTerm.$(SharpIsoTermVersion).nupkg</SharpIsoTermPackage>
   </PropertyGroup>
+  <!-- Android without the package's runtimes/ folder: NuGet counts Android as a Linux and gave the 64-bit app
+       runtimes/linux-arm64 (linux-x64 in an emulator), the desktop Linux library, which took the place of the
+       Android one in the package's .aar and can't be loaded there. The app closed at once when an adapter or a
+       gateway was chosen, and again at every start (31 Dec 2026). A head takes this choice with the reference.
+       PR CI looks at the library in the APK (build-and-release.yml). -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+    <SharpIsoTermLeftOut>native</SharpIsoTermLeftOut>
+  </PropertyGroup>
   <ItemGroup Condition="'$(SharpIsoTermDir)' == ''">
-    <PackageReference Include="SharpIsoTerm" Version="$(SharpIsoTermVersion)" />
+    <PackageReference Include="SharpIsoTerm" Version="$(SharpIsoTermVersion)" ExcludeAssets="$(SharpIsoTermLeftOut)" />
   </ItemGroup>
   <ItemGroup Condition="'$(SharpIsoTermDir)' != ''">
     <!-- The desktop build takes only the library's desktop target (no mobile workloads needed). -->

@@ -121,7 +121,7 @@ public sealed class TreatmentRecordService
         try
         {
             if (record == null) { if (File.Exists(txt)) File.Delete(txt); }
-            else if (ViewOf(fieldName, taskName) is { } view) File.WriteAllText(txt, TextOf(view, Now()));
+            else if (ViewOf(fieldName, taskName) is { } view) Storage.AtomicJsonFile.WriteWhole(txt, TextOf(view, Now()));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

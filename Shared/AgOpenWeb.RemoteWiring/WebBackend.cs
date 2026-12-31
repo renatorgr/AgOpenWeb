@@ -142,6 +142,9 @@ public sealed class WebBackend
         // and its one line in the log says how many turns it planned and how long it took.
         Services.YouTurn.YouTurnWarmUp.Start(
             sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger("YouTurnWarmUp"));
+        var host = sp.GetService<IUiDispatcher>();
+        if (sp.GetService<Services.Pipeline.ControlTick>() is { } tick && host != null)
+            tick.Failing += text => host.Post(() => vm.ReportFailure(text)); // told from the loop's thread
         sp.GetService<ISteerMachineLoopService>()?.Start(); // the 100 Hz control loop (#313)
         // Chart data collection from the start, so a chart opened mid-session shows recent
         // history (rolling buffers of a few hundred points).
@@ -152,6 +155,9 @@ public sealed class WebBackend
             lowObstacles.Notice += vm.ReportFailure;
             lowObstacles.Start();
         }
+        // A change of the field the disk refused was only in the log; told from the writer's thread.
+        if (sp.GetService<IFieldService>() is { } fields && host != null)
+            fields.NotSaved += text => host.Post(() => vm.ReportFailure(text));
         if (sp.GetService<Services.Fields.JobReportService>() is { } jobReport)
         {   // the job's report (fork only): hears what the view model tells the operator, for why AutoSteer went off
             vm.FailureReported += jobReport.Told;

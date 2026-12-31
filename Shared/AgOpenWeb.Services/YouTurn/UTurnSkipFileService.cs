@@ -41,12 +41,14 @@ public static class UTurnSkipFileService
     {
         public int Mode { get; set; }
         public int Rows { get; set; }
+
+        [System.Text.Json.Serialization.JsonIgnore]
+        public Choice Choice => new Choice(Mode, Rows).Clamped();
     }
 
-    /// <summary>Write the choice; a temporary file first, so a power cut mid-write leaves the
-    /// old file whole. Normal for a field without the file writes nothing: a field whose choice
+    /// <summary>Write the choice, whole (<see cref="SmallFieldFile.Write"/>). Normal for a field without the file writes nothing: a field whose choice
     /// was never changed stays without one. Returns false when the folder is gone or not writable.</summary>
-    public static bool Save(string fieldDirectory, Choice choice)
+    public static bool Save(string fieldDirectory, Choice choice, bool kept = false)
     {
         if (string.IsNullOrEmpty(fieldDirectory) || !Directory.Exists(fieldDirectory)) return false;
         try
@@ -54,8 +56,7 @@ public static class UTurnSkipFileService
             var c = choice.Clamped();
             var path = Path.Combine(fieldDirectory, FileName);
             if (c == Choice.Normal && !File.Exists(path)) return true;
-            File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(new ChoiceDto { Mode = c.Mode, Rows = c.Rows }, Options));
-            AtomicJsonFile.MoveIntoPlace(path + ".tmp", path);
+            SmallFieldFile.Write(path, JsonSerializer.Serialize(new ChoiceDto { Mode = c.Mode, Rows = c.Rows }, Options), kept);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -70,17 +71,15 @@ public static class UTurnSkipFileService
     public static Choice Load(string fieldDirectory)
     {
         if (string.IsNullOrEmpty(fieldDirectory)) return Choice.Normal;
-        var path = Path.Combine(fieldDirectory, FileName);
-        if (!File.Exists(path)) return Choice.Normal;
-        try
-        {
-            var dto = JsonSerializer.Deserialize<ChoiceDto>(File.ReadAllText(path), Options);
-            return dto == null ? Choice.Normal : new Choice(dto.Mode, dto.Rows).Clamped();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-        {
-            System.Diagnostics.Debug.WriteLine($"[UTurnSkip] Load failed: {ex.Message}");
-            return Choice.Normal;
-        }
+        return SmallFieldFile.Read(Path.Combine(fieldDirectory, FileName), None, Parse).Choice;
     }
+
+    /// <summary><see cref="Load"/> for a copy kept elsewhere (each implement's own): throws when another program holds
+    /// the file, so Normal is not taken for what the field has.</summary>
+    public static Choice Look(string fieldDirectory) =>
+        SmallFieldFile.Look(Path.Combine(fieldDirectory, FileName), None, Parse).Choice;
+
+    private static ChoiceDto None => new() { Mode = Choice.Normal.Mode, Rows = Choice.Normal.Rows };
+
+    private static ChoiceDto? Parse(string text) => JsonSerializer.Deserialize<ChoiceDto>(text, Options);
 }

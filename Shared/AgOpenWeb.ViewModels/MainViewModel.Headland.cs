@@ -131,7 +131,7 @@ public partial class MainViewModel
         }
         catch (System.Exception ex)
         {
-            _logger.LogDebug($"[Headland] Failed to save headland segments: {ex.Message}");
+            ReportFailure($"The headland was not saved: {ex.Message}"); // in the log too, as every toast
         }
     }
 

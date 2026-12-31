@@ -87,6 +87,10 @@ public interface IFieldService
     /// The field's reads, its whole save and its delete wait for the writes queued before them.</summary>
     void WriteInBackground(GeoJson.GeoJsonFieldService.FieldWrite write, Action<Exception> failed);
 
+    /// <summary>A queued save the disk refused (its tries included), in words for the operator, once a minute at most.
+    /// Raised on the writer's thread.</summary>
+    event Action<string>? NotSaved;
+
     /// <summary>Wait until the field writes given so far are done (a field closing, the app
     /// stopping). False when <paramref name="timeout"/> ran out first.</summary>
     bool FlushWrites(TimeSpan timeout);

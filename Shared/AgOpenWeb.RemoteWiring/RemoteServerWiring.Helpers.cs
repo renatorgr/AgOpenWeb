@@ -963,6 +963,7 @@ public static partial class RemoteServerWiring
                 catch (Exception ex) { state.BugReportStatus = "Error: " + ex.Message; return; }
                 var job = ActiveJobForDump(services, state);
                 var coverage = services.GetRequiredService<ICoverageMapService>();
+                int worked = coverage.WorkedGeneration;
                 var ui = services.GetRequiredService<IUiDispatcher>();
                 _ = Task.Run(() =>
                 {
@@ -972,7 +973,7 @@ public static partial class RemoteServerWiring
                     {
                         if (job is { } j)
                         {
-                            try { coverage.SaveToFile(j.FieldDir, j.Task); }
+                            try { coverage.SaveToFile(j.FieldDir, j.Task, worked); }
                             catch { /* the dump still carries the last autosave */ }
                         }
                         string? device = null;

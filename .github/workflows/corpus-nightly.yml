@@ -27,6 +27,7 @@ env:
   DOTNET_VERSION: '10.0.404'   # as build-and-release.yml
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  Optimize: true               # renatorgr fork: as the test job of build-and-release.yml
 
 concurrency:
   group: corpus-nightly-${{ github.ref }}

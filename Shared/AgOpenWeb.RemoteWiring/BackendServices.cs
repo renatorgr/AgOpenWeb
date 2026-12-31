@@ -258,7 +258,8 @@ public static class BackendServices
         services.AddSingleton<IPositionEstimator, PositionEstimator>();
         // Host control loop (#313): runs at 100 Hz on its own thread, sends PGN 254 every tick to
         // match the firmware autosteer cadence, and PGN 239 and 229 when they change (#802).
-        services.AddSingleton<ISteerMachineLoopService>(_ => new SteerMachineLoopService(frequencyHz: 100.0));
+        services.AddSingleton<ISteerMachineLoopService>(sp => new SteerMachineLoopService(frequencyHz: 100.0,
+            sp.GetService<Microsoft.Extensions.Logging.ILogger<SteerMachineLoopService>>()));
         // The work of each control tick (WebBackend.WireCrossServices joins it to the loop).
         services.AddSingleton<ControlTick>();
         // The map's pose between fixes, on the host loop (started by WebBackend.StartServices).

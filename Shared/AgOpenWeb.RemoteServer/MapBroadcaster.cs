@@ -153,6 +153,9 @@ public sealed class MapBroadcaster : IAsyncDisposable
             frames.Add(WireCodec.EncodeSprayTank(st.Json));
         if (DaySendProvider?.Invoke() is { } ds)
             frames.Add(WireCodec.EncodeDaySend(ds.Json));
+        // A screen whose link dropped keeps the line it draws: the passes that came meanwhile (its own number tells it).
+        if (LinePreviewProvider?.Invoke() is { } lp)
+            frames.Add(WireCodec.EncodeLinePreview(lp));
         if (HeldToastsProvider?.Invoke() is { } held)
             frames.AddRange(held);
         if (ViewPrefsProvider?.Invoke() is { } vp)

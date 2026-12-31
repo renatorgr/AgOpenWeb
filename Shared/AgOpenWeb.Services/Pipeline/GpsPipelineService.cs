@@ -1660,6 +1660,16 @@ public sealed class GpsPipelineService : IGpsPipelineService
 
     private void OnGpsDataUpdated(object? sender, GpsData data)
     {
+        // A receiver that sees no satellites: its sentence has no position, and read as one the tractor stood at 0, 0,
+        // the field's origin, and AutoSteer steered from there with nothing to take it off. No cycle, as with a silent
+        // receiver: the 1 s guidance check and "GPS data lost" take AutoSteer and the sections off, saying why.
+        // PGN 214 still tells the programs that listen to it that there is no fix.
+        if (!data.HasPosition)
+        {
+            _autoSteerService.SendGpsData(data, toLoopback: _configStore.Connections.SendCorrectedPosition);
+            return;
+        }
+
         if (SynchronousMode)
         {
             // Test mode: process inline, no back-pressure, no threading
@@ -2813,6 +2823,10 @@ public sealed class GpsPipelineService : IGpsPipelineService
             _autoSteerRules.IsOutOfBounds,
             toolInHeadland);
 
+        // A stop of this cycle is in the next PGN 254, not once the host loop has applied the result: held up (a field
+        // saved, a slow broadcast), it left the module steering up to a second after a guard had stopped it.
+        if (autoSteerDisengaged) _autoSteerService.Disengage();
+
         // ── Step 13: the PGNs ────────────────────────────────────────────
         SendPgns(data, pos, headingPlane, driftedEasting, driftedNorthing, headingRad, hasActiveField, driftE, driftN);
 
@@ -2828,6 +2842,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             autoSteerDisengaged = true;
             disengageReason = "AutoSteer disengaged - RTK fix lost";
             lock (_stateLock) _autoSteerEngaged = false;
+            _autoSteerService.Disengage(); // the next PGN 254 (the 100 Hz tick's), as for the stops above
         }
 
         // ── Step 15: the snapshot. The section arrays first ──────────────
