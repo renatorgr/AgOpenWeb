@@ -4,7 +4,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
+using AgOpenWeb.Models;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.YouTurn;
 using AgOpenWeb.Services.YouTurn;
@@ -21,6 +23,13 @@ namespace AgOpenWeb.Services.Pipeline;
 /// slower speed). It only warns: it never steers nor changes speed. A manual turn starts at once, so it has no
 /// warning; a K-turn backs up in the middle, which the model does not drive, and a tractor under
 /// <see cref="UTurnSpeed.LowestKmh"/> is not looked at.
+/// <para>
+/// <b>One message for a U-turn</b> (Renato, 31 Dec 2026, hand test 79): the official app tells "Slow to N for the turn."
+/// 20 m before a turn it is not comfortable to sit through at that speed (<see cref="TurnSpeed"/>). When both are due,
+/// the operator reads one message, this one, with the lower of the two speeds (<see cref="Check"/>'s
+/// <c>plannerRadius</c>, <see cref="PlannerKmhAt"/>), and the official one is left out at that end
+/// (<see cref="TellPlanner"/>); each alone is told as before. The lowest speed told at an end, by either, is what a later message there must beat.
+/// </para>
 /// <para>
 /// Slow steering (a hydraulic valve turning the wheels at 15°/s) goes wide toward the fence above about 10 km/h
 /// (the closed-loop obstacle rig, 23 Nov 2026), so the warning comes from the tractor's own wheel speed, measured by
@@ -50,20 +59,30 @@ public sealed class UTurnSpeedWarning
     // The drives' look-ahead, from the tractor's look-ahead settings the drives are kept by (one delegate).
     private Func<double, double, double>? _lookAhead;
 
-    // The pass end already told about, and the speed told: told again only at another pass, or the other end, or
-    // for a turn planned again there that asks for a slower speed, or once a turn was driven (Forget).
-    private (object? Track, int Pass, bool SameWay, int SafeKmh)? _told;
+    // The pass end already told about, and the lowest speed told there, by this warning or the official turn-speed
+    // notice (TellPlanner): told again only at another pass, or the other end, or for a turn planned again there that
+    // asks for a slower speed, or once a turn was driven (Forget).
+    private (object? Track, int Pass, bool SameWay, int Kmh)? _told;
+
+    // The official turn-speed notice's sentence, as its wire starts (TurnSpeed.Notice): its speed is read from there.
+    private const string PlannerTemplate = "Slow to {speed} for the turn.";
+    private static readonly string PlannerSpeedKey = PlannerTemplate + OperatorText.ValueMark + "speed:kmh=";
 
     /// <summary>How many drives were made in the model (the tests: none made again for nothing).</summary>
     internal int DrivesRun { get; private set; }
 
     /// <summary>What a warning found, for the operator and the log.</summary>
+    /// <param name="SafeKmh">The fastest whole km/h the model drives the turn well at; 0: none from 2 km/h.</param>
+    /// <param name="PlannerKmh">The official turn-speed notice's speed, when it is due at this speed too; else null.</param>
     public readonly record struct Warning(double AheadM, double Kmh, UTurnSpeed.Drive Drive, double Room, int SafeKmh,
-        UTurnSpeed.Drive AtSafe, double WheelSpeed, bool WheelSpeedKnown)
+        UTurnSpeed.Drive AtSafe, double WheelSpeed, bool WheelSpeedKnown, int? PlannerKmh = null)
     {
+        /// <summary>The speed told: the lower of the two (none from 2 km/h is the lowest).</summary>
+        public int ToldKmh => SafeKmh > 0 && PlannerKmh is int p && p > 0 && p < SafeKmh ? p : SafeKmh;
+
         /// <summary>What the operator is told.</summary>
-        public string Notice => SafeKmh > 0
-            ? $"Slow down to {SafeKmh} km/h for the U-turn"
+        public string Notice => ToldKmh > 0
+            ? $"Slow down to {ToldKmh} km/h for the U-turn"
             : "Slow right down for this U-turn: the steering can't follow it well even at 2 km/h";
 
         /// <summary>The numbers behind it, for the log.</summary>
@@ -71,7 +90,11 @@ public sealed class UTurnSpeedWarning
             $"U-turn {AheadM:F0} m ahead at {Kmh:F1} km/h, wheels {WheelSpeed:F0}°/s{(WheelSpeedKnown ? "" : " (not measured: Tune steering measures it)")}: ")
             + What(Drive)
             + FormattableString.Invariant($"; {Room:F2} m allowed past the turn, {UTurnSpeed.LandTolerance:F1} m off the next pass; ")
-            + (SafeKmh > 0 ? FormattableString.Invariant($"at {SafeKmh} km/h ") + What(AtSafe) : "no speed from 2 km/h drives it well");
+            + (SafeKmh > 0 ? FormattableString.Invariant($"at {SafeKmh} km/h ") + What(AtSafe) : "no speed from 2 km/h drives it well")
+            + (PlannerKmh is int p
+                ? FormattableString.Invariant($"; the turn is comfortable up to {p} km/h") + (ToldKmh < SafeKmh ? ", the lower: told" : "")
+                    + " (one message for both)"
+                : "");
 
         private static string What(UTurnSpeed.Drive d) => d.Lost
             ? FormattableString.Invariant($"the steering would lose the turn ({d.OffPath:F1} m off it)")
@@ -101,10 +124,12 @@ public sealed class UTurnSpeedWarning
     /// <paramref name="n"/>) heading <paramref name="headingRad"/> at <paramref name="kmh"/>. Returns the warning to
     /// give now, or null. The drives are steered with the look-ahead worked out from <paramref name="tractor"/>'s
     /// <see cref="UTurnSpeed.Tractor.LookAhead"/>, the settings they are kept by, so a drive kept is never one made
-    /// with other settings (Sourcery on fork #462).
+    /// with other settings (Sourcery on fork #462). <paramref name="plannerRadius"/> is the U-turn radius the official
+    /// turn-speed notice is worked out from: when that notice is due at this speed too (<see cref="PlannerKmhAt"/>),
+    /// the warning tells the lower of the two speeds, as one message. NaN: the warning alone.
     /// </summary>
     public Warning? Check(object track, int pass, bool sameWay, List<Vec3> path, double e, double n, double headingRad,
-        double kmh, UTurnSpeed.Tractor tractor, double uTurnDistanceFromBoundary)
+        double kmh, UTurnSpeed.Tractor tractor, double uTurnDistanceFromBoundary, double plannerRadius = double.NaN)
     {
         if (path.Count < 3 || kmh < UTurnSpeed.LowestKmh || tractor.IsKTurn) return null;
         bool toldHere = _told is { } told && ReferenceEquals(told.Track, track) && told.Pass == pass && told.SameWay == sameWay;
@@ -131,11 +156,53 @@ public sealed class UTurnSpeedWarning
         // The fastest whole km/h at or below the speed (a whole km/h within the tolerance below it is fine too).
         int safe = UTurnSpeed.SafeKmh(v => DriveAt(v).Fine(room), kmh);
         if (safe > 0 && kmh <= safe + ToleranceKmh) return null;
-        // Told at this end already (the turn planned again: a nudge, the skip, the arrow): again only for a slower speed.
-        if (toldHere && safe >= _told!.Value.SafeKmh) return null;
-        _told = (track, pass, sameWay, safe);
-        return new Warning(Math.Max(0, ahead), kmh, drive, room, safe, safe > 0 ? DriveAt(safe) : default,
-            tractor.WheelSpeed, tractor.WheelSpeedKnown);
+        var warning = new Warning(Math.Max(0, ahead), kmh, drive, room, safe, safe > 0 ? DriveAt(safe) : default,
+            tractor.WheelSpeed, tractor.WheelSpeedKnown, PlannerKmhAt(kmh, plannerRadius));
+        // Told at this end already (the turn planned again: a nudge, the skip, the arrow; or the official notice told
+        // first): again only for a slower speed.
+        if (toldHere && warning.ToldKmh >= _told!.Value.Kmh) return null;
+        _told = (track, pass, sameWay, warning.ToldKmh);
+        return warning;
+    }
+
+    /// <summary>
+    /// Whether the official turn-speed notice ("Slow to <paramref name="kmh"/> km/h for the turn.") is told at this
+    /// end of <paramref name="pass"/> of <paramref name="track"/> driven <paramref name="sameWay"/>: not when this
+    /// warning, or the notice itself, already told a speed no faster there, so the operator reads one message for
+    /// the U-turn. Told, its speed is the one a later message at this end must beat.
+    /// </summary>
+    public bool TellPlanner(object track, int pass, bool sameWay, int kmh)
+    {
+        if (_told is { } told && ReferenceEquals(told.Track, track) && told.Pass == pass && told.SameWay == sameWay
+            && kmh >= told.Kmh)
+            return false;
+        _told = (track, pass, sameWay, kmh);
+        return true;
+    }
+
+    /// <summary>The speed the official turn-speed notice tells at <paramref name="kmh"/> before a turn of
+    /// <paramref name="radius"/> metres, whole km/h as the operator reads it (<see cref="OperatorText.Speed"/>
+    /// rounds), or null when it is not due (<see cref="TurnSpeed.Notice"/>'s rule). Worked out with nothing made, as it
+    /// is asked in the GPS cycle; the tests hold it to the notice's own wire (<see cref="PlannerKmhOf"/>).</summary>
+    public static int? PlannerKmhAt(double kmh, double radius)
+    {
+        if (!(radius > 0) || !double.IsFinite(kmh)) return null;
+        double comfortableKmh = TurnSpeed.Comfortable(radius) * 3.6;
+        if (Math.Abs(kmh) < comfortableKmh + TurnSpeed.NoticeOverKmh) return null;
+        return (int)Math.Round(comfortableKmh, MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>The speed of the official turn-speed notice (<see cref="TurnSpeed.Notice"/>'s wire), whole km/h as the
+    /// operator reads it; null for any other message (a change of its words there: each is then told on its own).</summary>
+    public static int? PlannerKmhOf(string? wire)
+    {
+        if (wire == null || !wire.StartsWith(PlannerSpeedKey, StringComparison.Ordinal)) return null;
+        int end = PlannerSpeedKey.Length;
+        while (end < wire.Length && char.IsAsciiDigit(wire[end])) end++;
+        return end > PlannerSpeedKey.Length && end == wire.Length
+            && int.TryParse(wire.AsSpan(PlannerSpeedKey.Length, end - PlannerSpeedKey.Length), NumberStyles.None,
+                CultureInfo.InvariantCulture, out int kmh)
+            ? kmh : null;
     }
 
     private UTurnSpeed.Drive DriveAt(double kmh)
