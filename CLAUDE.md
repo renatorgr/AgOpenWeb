@@ -3157,6 +3157,16 @@ iOS libraries. To work on SharpIsoTerm itself, build against a checkout instead:
 is disposed with the backend: on Android and iOS the process outlives it, and the library allows
 one stack per process.
 
+**The library on Android** (31 Dec 2026; fork first, official develop the same: a tester's tablet closed the whole app when he
+chose his CAN adapter, and again at every start, until he deleted the app with its settings). NuGet counts Android as a Linux:
+for `android-arm64` and `android-x64` it took the package's `runtimes/linux-*/native/libisoshim.so`, the desktop Linux library,
+over Android's own in the package's `.aar` (32-bit Android had the right one, as there is no `linux-arm`). The Android target of
+`AgOpenWeb.VirtualTerminal.csproj` now takes the package without its `native` assets, and PR CI reads the library in the APK
+(`[libc.so]`, never `libc.so.6`). A library that can't be loaded is said on the card (*The terminal could not start*):
+`VirtualTerminalService.LoadNativeLibrary` loads it on the thread that starts the terminals, inside the `try`, as SharpIsoTerm
+loads it on a thread of its own, where the exception ended the process. Tests: `VirtualTerminalLinkLogTests`
+(`A_native_library_that_cannot_be_loaded_...`).
+
 **What an implement and the terminals said is in the bug report** (24 Dec 2026; fork only: an installer's implement sent its
 screens to 99 %, every time, and then failed, and nothing in the app told why; one object of a kind the library does not
 read refuses them all, SharpIsoTerm #10). `IsobusTerminalRecorder` (`Services/Isobus`, one for the process's backend, in
