@@ -1,4 +1,5 @@
 # Each start: is the app's process alive and its page served after 40 s?
+mkdir -p out
 P=com.agopenweb.android.fork
 D=/storage/emulated/0/Android/data/$P/files/AgOpenWeb
 adb root; sleep 3; adb wait-for-device
@@ -14,7 +15,9 @@ start() {
   adb logcat -d > out/logcat-$1.txt
   adb exec-out screencap -p > out/screen-$1.png
   echo "RESULT $1: process ${PID:-GONE}, page $PAGE, deaths $(grep -cE "Process $P \(pid [0-9]+\) has died|Force finishing activity" out/logcat-$1.txt)" | tee -a out/result.txt
-  grep -hE "FATAL|DllNotFound|dlopen|isoshim|libc\.so\.6|libstdc|VT |Unhandled|AndroidRuntime" out/logcat-$1.txt | cut -c1-260 | head -25 | tee -a out/result.txt
+  grep -hE "FATAL|DllNotFound|dlopen failed.*isoshim|VT link|VT could|Unhandled" out/logcat-$1.txt | cut -c1-260 | head -6
+  adb shell tail -c 4000 $D/../logcat.txt 2>/dev/null | head -2
+  python3 vtstate.py $1 || true
 }
 stop() { adb shell am force-stop $P; sleep 2; }
 set_vt() {  # adapter, gateway
