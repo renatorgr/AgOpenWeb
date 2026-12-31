@@ -4439,7 +4439,11 @@ near A can take away the pass's points up to B, and the few left near the corner
 the pass was run on the wrong way at B); the middle of a chord round the outside of a bend, a little nearer the curve
 than the pass by itself, does not refuse the run-on (`ChordNearer`, 0.5 m at most); and only a pass does so
 (`CurvePass`): a line moved sideways to be saved (a driven curve, Reference Line Nudge) is `CreateOffsetCurve`, which
-puts nothing past A and B. Tests: `CurvePassPastBendTests` (Models).
+puts nothing past A and B. The U-turn method before the planner asks its questions of a pass (`YouTurnPathingService`:
+in the field, its landing, the look ahead, worked, its piece at an end) on that same `CurvePass`; `PassCover` takes a point at most
+every 4 m of it, as the metres of the run-on have one every 2 m (CodeRabbit and Sourcery on fork #872: asked of the
+plain offset, a pass that is steered had no landing). Tests: `CurvePassPastBendTests` (Models),
+`PassMeasuredPastBendTests`.
 
 ## A short AB line, and a pass with no line
 AgOpenGPS's A+ line keeps B about 1 m from A, and an offset pass leaves out every point within 1 m of the one

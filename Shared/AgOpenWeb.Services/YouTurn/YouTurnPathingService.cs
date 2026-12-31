@@ -832,7 +832,7 @@ public sealed class YouTurnPathingService
         }
         if (track.Points.Count > 2)
         {
-            var curve = CurveProcessing.CreateOffsetCurve(track.Points, distAway);
+            var curve = CurveProcessing.CurvePass(track.Points, distAway).Points;
             if (curve.Count < 2) yield break;
             foreach (var p in WalkAhead(curve, position, travel, Step, maxWalk))
                 yield return p;
@@ -984,7 +984,7 @@ public sealed class YouTurnPathingService
     /// </summary>
     private static List<Vec3> WalkedPass(IReadOnlyList<Vec3> points, double distAway)
     {
-        var curve = CurveProcessing.CreateOffsetCurve(points, distAway);
+        var curve = CurveProcessing.CurvePass(points, distAway).Points;
         for (int i = 1; i < curve.Count; i++)
             if (GeometryMath.DistanceSquared(curve[i - 1], curve[i]) > 4 * WalkStep * WalkStep)
                 return CurveProcessing.Densify(curve, WalkStep);
@@ -1250,8 +1250,12 @@ public sealed class YouTurnPathingService
             // Every point of the offset curve is tested: the area's strip index, built once here.
             var areaIndex = area != null ? PolygonSlabIndex.Build(area) : null;
 
-            foreach (var p in CurveProcessing.CreateOffsetCurve(reference, distAway))
+            Vec3? last = null;
+            foreach (var p in CurveProcessing.CurvePass(reference, distAway).Points)
             {
+                // The first metres past a bend at an end have a point every 2 m: each metre counts the same.
+                if (last is { } before && GeometryMath.DistanceSquared(before, p) < 0.64 * SpacingSq) continue;
+                last = p;
                 if (area != null
                     && (p.Easting < minE || p.Easting > maxE || p.Northing < minN || p.Northing > maxN
                         || !(areaIndex?.Contains(p.Easting, p.Northing) ?? false)))
@@ -1632,8 +1636,8 @@ public sealed class YouTurnPathingService
         Func<double, double, (double From, double To)> distances;
         if (track.Points.Count > 2)
         {
-            var from = CurveProcessing.CreateOffsetCurveWithInfo(track.Points, uFrom, track.IsClosed).Points;
-            var to = CurveProcessing.CreateOffsetCurveWithInfo(track.Points, uTo, track.IsClosed).Points;
+            var from = CurveProcessing.CurvePass(track.Points, uFrom, track.IsClosed).Points;
+            var to = CurveProcessing.CurvePass(track.Points, uTo, track.IsClosed).Points;
             if (from.Count < 2 || to.Count < 2) return 0;
             distances = (e, n) => (DistanceToLine(from, e, n), DistanceToLine(to, e, n));
         }
@@ -1705,7 +1709,7 @@ public sealed class YouTurnPathingService
 
         if (track.Points.Count > 2)
         {
-            var curve = CurveProcessing.CreateOffsetCurve(track.Points, distAway);
+            var curve = CurveProcessing.CurvePass(track.Points, distAway).Points;
             if (curve.Count < 2) return points;
             // The walk below goes from point to point: a curve with long bare stretches (drawn with
             // a few taps, 10 points to a stretch whatever its length) gets a point every step, or
