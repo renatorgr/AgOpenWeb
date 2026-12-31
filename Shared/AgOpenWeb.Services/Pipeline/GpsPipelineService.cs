@@ -2823,6 +2823,10 @@ public sealed class GpsPipelineService : IGpsPipelineService
             _autoSteerRules.IsOutOfBounds,
             toolInHeadland);
 
+        // A stop of this cycle is in the next PGN 254, not once the host loop has applied the result: held up (a field
+        // saved, a slow broadcast), it left the module steering up to a second after a guard had stopped it.
+        if (autoSteerDisengaged) _autoSteerService.Disengage();
+
         // ── Step 13: the PGNs ────────────────────────────────────────────
         SendPgns(data, pos, headingPlane, driftedEasting, driftedNorthing, headingRad, hasActiveField, driftE, driftN);
 

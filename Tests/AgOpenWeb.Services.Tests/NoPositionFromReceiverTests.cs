@@ -138,4 +138,24 @@ public class NoPositionFromReceiverTests
         Assert.That((_cycles[^1].Easting, _cycles[^1].Northing > before.Northing), Is.EqualTo((100.0, true)).Within(0.2), "the satellites are back");
         Assert.That(_gps.WhyNoFix("GPS data lost"), Is.EqualTo("GPS data lost"));
     }
+
+    /// <summary>A stop of the GPS cycle reached PGN 254 only once the host loop had applied its result: held up, it left
+    /// the module steering up to a second after a guard had stopped it.</summary>
+    [Test]
+    public void A_stop_of_the_cycle_is_in_the_next_PGN_254()
+    {
+        for (int i = 0; i < 60; i++) Send(50 + i * 0.22, i);
+        _steer.Engage();
+        _pipeline.SetAutoSteerEngaged(true);
+        Send(50 + 60 * 0.22, 60);
+        _steer.SendPgnsForControlTick();
+        Assume.That(_asked.Status, Is.EqualTo(1));
+
+        ConfigurationStore.Instance.AutoSteer.MaxSteerSpeed = 5; // driving at 8 km/h
+        Send(50 + 61 * 0.22, 61);
+        Assume.That(_cycles[^1].AutoSteerDisengagedThisCycle, Is.True);
+        _steer.SendPgnsForControlTick();
+
+        Assert.That(_asked.Status, Is.Zero, "with no host loop to apply the result yet");
+    }
 }

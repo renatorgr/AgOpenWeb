@@ -442,6 +442,9 @@ public partial class AutoSteerConfigViewModel : ObservableObject
     {
         ToggleFreeDriveCommand = new RelayCommand(() =>
         {
+            // Never in the place of a line being steered (the page's button is off then): it would go back to the line
+            // as Free Drive ends.
+            if (!IsFreeDriveMode && _autoSteerService?.IsEngaged == true) return;
             IsFreeDriveMode = !IsFreeDriveMode;
             if (IsFreeDriveMode)
             {

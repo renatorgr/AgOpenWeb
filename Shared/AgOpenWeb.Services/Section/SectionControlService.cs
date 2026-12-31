@@ -804,6 +804,17 @@ public class SectionControlService : ISectionControlService
             return;
         }
 
+        // A jump of the place (the simulator handed over to a receiver, a receiver that found another solution) is no
+        // ground worked: the strip starts again there. Painted, it was a band from the old place to the new one, and
+        // its box was walked in 0.1 m cells on this tick, seconds of it for a jump of a kilometre.
+        if (_lastCoveragePosition.TryGetValue(index, out var was)
+            && GeometryMath.DistanceSquared(was, new Vec2((leftEdge.Easting + rightEdge.Easting) / 2, (leftEdge.Northing + rightEdge.Northing) / 2))
+               > Coverage.WorkTrail.JumpM * Coverage.WorkTrail.JumpM)
+        {
+            _coverageMapService.StopMapping(index);
+            _coverageMapService.StartMapping(index, leftEdge, rightEdge);
+        }
+
         // The section's own edges: the coverage service paints them widened by the coverage
         // margin (no hairline seams between sections or quads) and counts the worked area
         // without it, as AgOpenGPS's patches do.

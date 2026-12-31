@@ -746,84 +746,83 @@ public partial class MainViewModel : ObservableObject
         MotionClock.SetScale(1.0);   // the time-lapse ends with the backend (fork only)
     }
 
-    private async Task StartHelloTimerAsync()
+    internal async Task StartHelloTimerAsync()
     {
+        string? told = null;
         try
         {
-            int helloCounter = 0;
-            while (_udpService.IsConnected && !_backendStopping.IsCancellationRequested)
+            for (int tick = 0; _udpService.IsConnected && !_backendStopping.IsCancellationRequested; tick++)
             {
-                // Send hello packet every second (every 10 ticks * 100ms)
-                if (helloCounter++ % 10 == 0)
+                // One look that fails is one look: it ended the loop for good, and "GPS data lost" with it.
+                try { CheckModules(hello: tick % 10 == 0); }
+                catch (Exception ex)
                 {
-                    _udpService.SendHelloPacket();
+                    _logger.Log(ex.Message == told ? LogLevel.Debug : LogLevel.Error, ex, "The module check failed; tried again in 100 ms");
+                    if (ex.Message != told) ReportFailure("Module check error");
+                    told = ex.Message;
                 }
-
-                // Check module status using appropriate method for each:
-                // - AutoSteer: Data flow (sends PGN 250/253 regularly)
-                // - Machine: Hello reply, or its own PGN 237 (and a sprayer's 160/161)
-                // - IMU: Hello only (only sends when active)
-                // - GPS: Data flow (sends NMEA regularly)
-
-                var steerOk = _udpService.IsModuleDataOk(ModuleType.AutoSteer);
-                var machineOk = _udpService.IsModuleHelloOk(ModuleType.Machine)
-                    || _udpService.IsModuleDataOk(ModuleType.Machine);
-                var imuOk = _udpService.IsModuleHelloOk(ModuleType.IMU);
-                var gpsOk = _gpsService.IsGpsDataOk();
-
-                DropBenchChoiceWhenSteerModuleGoesSilent(steerOk);
-                UpdateMachineModuleLost(machineOk);
-                if (_isobus != null)
-                {
-                    var isobus = _isobus.Status;
-                    UpdateIsobusLost(isobus);
-                    UpdateIsobusSectionCount(isobus);
-                }
-                UpdateCorrectionsUnused();
-                UpdateDataQuality();
-
-                // Update centralized state (single source of truth)
-                State.Connections.IsAutoSteerDataOk = steerOk;
-                State.Connections.IsMachineDataOk = machineOk;
-                State.Connections.IsImuDataOk = imuOk;
-                State.Connections.IsGpsDataOk = gpsOk;
-                State.Connections.IsGpsConnected = gpsOk;
-                State.Connections.AutoSteerIpAddress = _udpService.GetModuleIpAddress(ModuleType.AutoSteer);
-                State.Connections.MachineIpAddress = _udpService.GetModuleIpAddress(ModuleType.Machine);
-                State.Connections.ImuIpAddress = _udpService.GetModuleIpAddress(ModuleType.IMU);
-                // GPS IP: the sender of the position sentences (else a PGN 203 scan reply).
-                // The subnet is only known after a scan reply.
-                State.Connections.GpsIpAddress = _udpService.GetModuleIpAddress(ModuleType.GPS);
-                State.Connections.ModuleSubnet = _udpService.GetModuleSubnet();
-                State.Connections.ScanReplySubnet = _udpService.GetScanReplySubnet();
-                UpdateSecondLinks(_udpService.GetSecondLinks());
-
-                // Legacy property updates (for existing bindings - will be removed in Phase 5)
-                IsAutoSteerDataOk = steerOk;
-                IsMachineDataOk = machineOk;
-                IsImuDataOk = imuOk;
-                IsGpsDataOk = gpsOk;
-
-                UpdateGpsLost(gpsOk, Clock.Current.Now);
-
-                if (!gpsOk)
-                {
-                    StatusMessage = "GPS Timeout";
-                    FixQuality = "No Fix";
-                }
-                else
-                {
-                    UpdateStatusMessage();
-                }
-
                 await System.Threading.Tasks.Task.Delay(100, _backendStopping.Token); // Check every 100ms for fast response
             }
         }
         catch (OperationCanceledException) { /* the backend stopped */ }
-        catch (Exception ex)
+    }
+
+    // One look at the modules, on the host loop; a hello goes out every tenth (a second).
+    internal void CheckModules(bool hello)
+    {
+        if (hello) _udpService.SendHelloPacket();
+
+        // AutoSteer and GPS by their data (PGN 250/253, sentences), the machine by its hello reply or its own data
+        // (PGN 237, a sprayer's 160/161), the IMU by its hello only (it sends when active).
+        var steerOk = _udpService.IsModuleDataOk(ModuleType.AutoSteer);
+        var machineOk = _udpService.IsModuleHelloOk(ModuleType.Machine)
+            || _udpService.IsModuleDataOk(ModuleType.Machine);
+        var imuOk = _udpService.IsModuleHelloOk(ModuleType.IMU);
+        var gpsOk = _gpsService.IsGpsDataOk();
+
+        DropBenchChoiceWhenSteerModuleGoesSilent(steerOk);
+        UpdateMachineModuleLost(machineOk);
+        if (_isobus != null)
         {
-            _logger.LogError(ex, "HelloTimer error");
-            ReportFailure("Module check error");
+            var isobus = _isobus.Status;
+            UpdateIsobusLost(isobus);
+            UpdateIsobusSectionCount(isobus);
+        }
+        UpdateCorrectionsUnused();
+        UpdateDataQuality();
+
+        // Update centralized state (single source of truth)
+        State.Connections.IsAutoSteerDataOk = steerOk;
+        State.Connections.IsMachineDataOk = machineOk;
+        State.Connections.IsImuDataOk = imuOk;
+        State.Connections.IsGpsDataOk = gpsOk;
+        State.Connections.IsGpsConnected = gpsOk;
+        State.Connections.AutoSteerIpAddress = _udpService.GetModuleIpAddress(ModuleType.AutoSteer);
+        State.Connections.MachineIpAddress = _udpService.GetModuleIpAddress(ModuleType.Machine);
+        State.Connections.ImuIpAddress = _udpService.GetModuleIpAddress(ModuleType.IMU);
+        // GPS IP: the sender of the position sentences (else a PGN 203 scan reply).
+        // The subnet is only known after a scan reply.
+        State.Connections.GpsIpAddress = _udpService.GetModuleIpAddress(ModuleType.GPS);
+        State.Connections.ModuleSubnet = _udpService.GetModuleSubnet();
+        State.Connections.ScanReplySubnet = _udpService.GetScanReplySubnet();
+        UpdateSecondLinks(_udpService.GetSecondLinks());
+
+        // Legacy property updates (for existing bindings - will be removed in Phase 5)
+        IsAutoSteerDataOk = steerOk;
+        IsMachineDataOk = machineOk;
+        IsImuDataOk = imuOk;
+        IsGpsDataOk = gpsOk;
+
+        UpdateGpsLost(gpsOk, Clock.Current.Now);
+
+        if (!gpsOk)
+        {
+            StatusMessage = "GPS Timeout";
+            FixQuality = "No Fix";
+        }
+        else
+        {
+            UpdateStatusMessage();
         }
     }
 
@@ -1077,9 +1076,9 @@ public partial class MainViewModel : ObservableObject
     {
         void Toggle()
         {
-            // The module arming for a steer-wizard Free Drive test isn't a request to steer:
-            // ignore it quietly (ToggleAutoSteerCommand would refuse it anyway, #154).
-            if (IsSteerWizardOpen && !IsAutoSteerEngaged)
+            // The module arming for Free Drive (the steer wizard's, or the AutoSteer page's) isn't a request to
+            // steer: ignored quietly. Taken for one, the wheels went to the line as Free Drive ended.
+            if ((IsSteerWizardOpen || _autoSteerService.IsInFreeDriveMode) && !IsAutoSteerEngaged)
                 return;
 
             if (!IsAutoSteerEngaged && IsModuleAnsweringTheApp())
@@ -1140,7 +1139,7 @@ public partial class MainViewModel : ObservableObject
     /// </list>
     /// Nothing called this before, so all of it was inert.
     /// </summary>
-    private void UpdateModuleSwitches()
+    internal void UpdateModuleSwitches()
     {
         AssertHostLoop();
         UpdateModuleSteeringState();

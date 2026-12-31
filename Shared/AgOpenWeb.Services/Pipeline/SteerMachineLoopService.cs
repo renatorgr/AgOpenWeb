@@ -6,6 +6,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using AgOpenWeb.Models.Timing;
+using Microsoft.Extensions.Logging;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Threading;
 
@@ -43,8 +44,11 @@ public sealed class SteerMachineLoopService : ISteerMachineLoopService, IDisposa
     private double _measuredHz;
     private double _worstTickMs;
 
-    public SteerMachineLoopService(double frequencyHz = 100.0)
+    private readonly ILogger<SteerMachineLoopService>? _logger;
+
+    public SteerMachineLoopService(double frequencyHz = 100.0, ILogger<SteerMachineLoopService>? logger = null)
     {
+        _logger = logger;
         if (frequencyHz <= 0)
             throw new ArgumentOutOfRangeException(nameof(frequencyHz),
                 "FrequencyHz must be positive");
@@ -162,13 +166,28 @@ public sealed class SteerMachineLoopService : ISteerMachineLoopService, IDisposa
                 // tick's pose on the motion clock, in real time or in the simulator's
                 // time-lapse (fork only).
                 Measure(Clock.Current.GetTimestamp());
-                Ticked?.Invoke(MotionClock.GetTimestamp());
+                // A tick that throws is one tick: it ended the loop for good, and with it every PGN 254, 239 and 229,
+                // the sections left as they were and the screens still showing AutoSteer on. Told once a second.
+                try { Ticked?.Invoke(MotionClock.GetTimestamp()); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { Failed(ex); }
             }
         }
         catch (OperationCanceledException)
         {
             // Normal shutdown path.
         }
+    }
+
+    private int _failed;
+    private long _failedToldTs;
+
+    private void Failed(Exception ex)
+    {
+        _failed++;
+        long now = Clock.Current.GetTimestamp();
+        if (_failedToldTs != 0 && Clock.Current.ElapsedSeconds(_failedToldTs, now) < 1.0) return;
+        _logger?.LogError(ex, "[Control loop] A tick failed ({Failed} so far): nothing was sent to the modules in it", _failed);
+        _failedToldTs = now;
     }
 
     /// <summary>

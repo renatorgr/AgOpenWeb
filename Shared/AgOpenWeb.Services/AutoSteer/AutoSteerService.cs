@@ -1116,7 +1116,7 @@ public class AutoSteerService : IAutoSteerService
                             if (probe.RollValid) SetImuRoll(probe.RollSent);
                             continue;
                         }
-                        _state = probe;
+                        _state.TakeSentence(probe);
                     }
                     // The receiver's own time on this fix's position sentence, set for every fix (none
                     // is -1, never the time of a sentence before). A fix of several sentences has its

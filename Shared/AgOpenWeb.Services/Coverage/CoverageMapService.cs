@@ -1479,6 +1479,9 @@ public partial class CoverageMapService : ICoverageMapService
     public void ClearAll()
     {
         System.Threading.Interlocked.Increment(ref _timesCleared);
+        // A save under way reads these arrays tile by tile outside the lock below: it ends first (_saveLock before
+        // _coverageLock, as in SaveToFile). Cleared under it, the tiles it had not come to were saved as empty.
+        lock (_saveLock)
         lock (_coverageLock) // the cycle thread paints concurrently
         {
             _coverageGeneration++;
@@ -2126,10 +2129,14 @@ public partial class CoverageMapService : ICoverageMapService
         double MinE, double MaxE, double MinN, double MaxN,
         bool DetectFull, bool DisplayFull, HashSet<long> DetectKeys, HashSet<long> DisplayKeys);
 
-    public void SaveToFile(string fieldDirectory)
+    public void SaveToFile(string fieldDirectory) => SaveToFile(fieldDirectory, (int?)null);
+
+    private void SaveToFile(string fieldDirectory, int? workedGeneration)
     {
         lock (_saveLock)
         {
+            // Queued for a job closed since: what is in memory is another job's, and it would take that one's place.
+            if (workedGeneration is { } asked && asked != WorkedGeneration) return;
             string dir = Path.GetFullPath(fieldDirectory);
             if (dir == _newerFormatDirectory)
                 return;
@@ -2329,6 +2336,11 @@ public partial class CoverageMapService : ICoverageMapService
     }
 
     public void LoadFromFile(string fieldDirectory)
+    {
+        lock (_saveLock) LoadCoverage(fieldDirectory); // never into the arrays a save is reading (ClearAll)
+    }
+
+    private void LoadCoverage(string fieldDirectory)
     {
         string dir = Path.GetFullPath(fieldDirectory);
         var store = new CoverageTileStore(dir);
@@ -2565,11 +2577,16 @@ public partial class CoverageMapService : ICoverageMapService
         return (setBits > 0, displayTiles > 0);
     }
 
-    public void SaveToFile(string fieldDirectory, string taskName)
+    public void SaveToFile(string fieldDirectory, string taskName) => SaveJob(fieldDirectory, taskName, null);
+
+    public void SaveToFile(string fieldDirectory, string taskName, int workedGeneration) =>
+        SaveJob(fieldDirectory, taskName, workedGeneration);
+
+    private void SaveJob(string fieldDirectory, string taskName, int? workedGeneration)
     {
         var jobDir = ResolveJobDirectory(fieldDirectory, taskName);
         Directory.CreateDirectory(jobDir);
-        SaveToFile(jobDir);
+        SaveToFile(jobDir, workedGeneration);
     }
 
     public void LoadFromFile(string fieldDirectory, string taskName) =>

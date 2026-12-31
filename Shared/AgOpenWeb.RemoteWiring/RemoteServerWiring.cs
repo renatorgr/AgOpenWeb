@@ -1288,6 +1288,7 @@ public static partial class RemoteServerWiring
                         vt?.AbortKeys(); // a VT key held by the last holder ends here
                         if (held)
                         {
+                            controlLostReason = null; // taken back before the loss was told: the next release is one
                             System.Diagnostics.Debug.WriteLine($"[remote] control taken by {name}");
                             // What the last loss of control switched off, or kept on through its grace,
                             // told to the screen that has control now (the one that came back, or another).
@@ -1304,11 +1305,17 @@ public static partial class RemoteServerWiring
                         controlLostReason = null;
                         dispatcher.Post(() =>
                         {
-                            grace.Ended(offReason, involuntary, Environment.TickCount64);
-                            // The seat is kept for the lost screen while the work it left on goes on; nothing on,
-                            // any screen may take it at once.
-                            if (grace.Pending) graceTimer.Start(); else server.FreeKeptSeat();
-                            wizardActive = false;
+                            try
+                            {
+                                grace.Ended(offReason, involuntary, Environment.TickCount64);
+                            }
+                            finally // the grace's timer too when something of the ending fails
+                            {
+                                // The seat is kept for the lost screen while the work it left on goes on; nothing on,
+                                // any screen may take it at once.
+                                if (grace.Pending) graceTimer.Start(); else server.FreeKeptSeat();
+                                wizardActive = false;
+                            }
                         });
                     };
 
