@@ -28,7 +28,7 @@ Not changed:
 **Tests**
 
 - `CurvePassPastBendTests`, 21 tests: bends of several angles at A, at B and at both, a sharp corner near one end, the arms of a U, a curve whose ends face each other, a line moved to be saved. 16 of them fail on develop.
-- `PassMeasuredPastBendTests`, 2 tests: a pass that is steered is in the field, has room to land and counts as worked once it is painted.
+- `PassMeasuredPastBendTests`, 3 tests: a pass that is steered is in the field, has room to land and counts as worked once it is painted, and its cover is looked for on the line that is steered.
 - Four planner and U-turn tests are adjusted, because the passes they use are longer now. In two, the place on a pass is told from the start of its stretch (the same ground as before). One case of field G25 uses pass -27 in place of -29, which now runs past the tip of the field. `CurveTurnAlignmentTests` draws the next pass as the app does.
 - Tried besides, not in the PR: 6,000 random curves with bends of up to 60°, each pass compared with the offset of the curve lengthened by 200 m at both ends. None differs.
 
