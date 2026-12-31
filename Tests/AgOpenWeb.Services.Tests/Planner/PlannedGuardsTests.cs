@@ -147,9 +147,10 @@ public class PlannedGuardsTests
         // tractor still 17 degrees off the pass, pointing at the hedge. On that fix the planner has no place to look
         // from, and this method's own look took the next way round, laid out on the same fix, for none before the
         // hedge: AutoSteer went off between the two (a farm job, 26 Dec 2026). The same while the planner is still
-        // asked for it: it is waited for from the next fix on, as anywhere else.
+        // asked for it: it is waited for from the next fix on, as anywhere else. The hedge is on the right: along the
+        // tree's outline (official #1310) the way round goes by on its left and comes back pointing right.
         const double x = 101.5;
-        var hedge = new List<Vec2> { new(x - 7, 113), new(x - 3, 113), new(x - 3, 133), new(x - 7, 133) };
+        var hedge = new List<Vec2> { new(x + 3, 113), new(x + 7, 113), new(x + 7, 133), new(x + 3, 133) };
         var fence = new List<Vec2> { new(0, 0), new(200, 0), new(200, FenceN), new(0, FenceN) };
         var field = new CorpusField("Two trees and a hedge", fence, new List<IReadOnlyList<Vec2>> { Tree(x, 100), hedge, Tree(x, 160) },
             new List<(string, IReadOnlyList<Vec3>)> { ("AB", new List<Vec3> { new(100, 10, 0), new(100, 290, 0) }) });
@@ -192,7 +193,7 @@ public class PlannedGuardsTests
         // The same with the second tree 45 m past the first: the planner has no way round it, so the look on the fix the
         // first way round ends on is this method's, as before, and AutoSteer goes off.
         const double x = 101.5;
-        var hedge = new List<Vec2> { new(x - 7, 112), new(x - 3.4, 112), new(x - 3.4, 132), new(x - 7, 132) };
+        var hedge = new List<Vec2> { new(x + 3.4, 112), new(x + 7, 112), new(x + 7, 132), new(x + 3.4, 132) };
         var fence = new List<Vec2> { new(0, 0), new(200, 0), new(200, FenceN), new(0, FenceN) };
         var field = new CorpusField("Two trees and a hedge", fence, new List<IReadOnlyList<Vec2>> { Tree(x, 100), hedge, Tree(x, 145) },
             new List<(string, IReadOnlyList<Vec3>)> { ("AB", new List<Vec3> { new(100, 10, 0), new(100, 290, 0) }) });

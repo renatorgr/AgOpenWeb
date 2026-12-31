@@ -1110,7 +1110,7 @@ kept to the field less its obstacles (with no boundary, all of it), or its paint
 (`coverage.paint`, `coverage.erase`, `coverage.undo`, the Fork Extras page's *Field tools*). The map does it
 (`CoverageMapService.EditByHand`, `UndoHandEdit`, `CanUndoHandEdit` in `CoverageMapService.HandEdit.cs`): the detection
 cells whose centres are inside (`CoverageAreaCount.ForEachRun`, the count's own row walk), a display row at a time under the
-lock, a display pixel painted in the first zone's colour when a cell under it is and it was not, cleared when none is, one
+lock, a display pixel painted in the first zone's colour when a cell under it is and it was not, cleared when none is (its count of ground painted twice, official #1306, starts again), one
 already painted keeping its colour; the worked area grows by the ground painted and an erase takes the ground erased off it,
 never below the ground still painted; painting makes a grid round the area with none yet, and grows one it goes past; the
 tiles touched are saved by the next save (an empty one deleted), and the screens get the whole coverage again. An erase moves
@@ -1570,7 +1570,7 @@ line's pass stays where it was with Auto Track on (`AutoTrackPicker.IsAlong`, as
 picked by the nearest one, the line came across the turn with the tractor. Each change is logged (`[Auto Track] 'North' ->
 'East'`). The rule before took the line nearest the antenna at 1 Hz, standing or backing up too, a curve whatever its
 heading: turned onto the next side of a headland and backed into the corner, the tractor was given the side it had left.
-Official develop still has that rule (70c1f4c1). Tests: `AutoTrackPickerTests`, `AutoTrackZoneTests`,
+Official since #1299, but for the zones and the lines off in the swap buttons' list. Tests: `AutoTrackPickerTests`, `AutoTrackZoneTests`,
 `AutoTrackPassHeldTests` (the cycle), `AutoTrackSwitchTests` (ViewModels).
 
 **The swap buttons' list of lines** (fork only; the same installer, 30 Dec 2026: 4 to 8 headland lines in a field, and the
@@ -1621,7 +1621,7 @@ AgOpenWeb may use different/improved formats from AgOpenGPS when it benefits cod
 
 - **Formats**: a field is `field.geojson` (origin, boundaries, headland, tracks, flags, headland lines, background image placement) beside `background.png`, `contours.geojson`, `recorded-paths.geojson` and `elevation.csv`; a job's coverage is world-anchored tiles under `jobs/<task>/coverage/`. Profiles are JSON; the spec for other programs is `Docs/FIELD_FILE_FORMATS.md` (keep it in step with the code).
 - **A file held for a moment** (Windows: an antivirus or the indexer opens a file just written, and a move over it is refused): a file written aside goes into its place with `AtomicJsonFile.MoveIntoPlace` (tried again for half a second, the refusal names the file), never a bare `File.Move`. Every file the app writes aside uses it (a field's drawing moved, `ReplaceKeeping`: the one before kept until all are in place). Tests: `HeldFileSaveTests`.
-- **Read while it is written** (30 Dec 2026): a field's saves go to disk on a thread of their own (official #1245), and on Windows a read is refused in the moment the file is replaced. A field with a headland saves it as it opens, and the read of its lines right after was refused: the field opened with no lines, and the close saved none over them (4 of the night's field jobs, 29 Dec 2026). `field.geojson` and its sidecars are read with `AtomicJsonFile.ReadAllText` (tried again for half a second); lines or flags still not read are never saved over (`FieldSessionData.TracksNotRead`, `FlagsNotRead`) and the operator is told to close the field and open it again. A `field.geojson` that can't be opened as the field opens is not renamed `.corrupt.` as a damaged one either (`FieldService.ReadGeoJsonField`): renamed, the field opened empty. Tests: `HeldFileReadTests`, `FieldLinesNotReadTests`.
+- **Read while it is written** (30 Dec 2026): a field's saves go to disk on a thread of their own (official #1245), and on Windows a read is refused in the moment the file is replaced. A field with a headland saves it as it opens, and the read of its lines right after was refused: the field opened with no lines, and the close saved none over them (4 of the night's field jobs, 29 Dec 2026). `field.geojson` and its sidecars are read with `AtomicJsonFile.ReadAllText` (tried again for half a second); lines or flags still not read are never saved over (`FieldSessionData.TracksNotRead`, `FlagsNotRead`) and the operator is told to close the field and open it again. A `field.geojson` that can't be opened as the field opens is not renamed `.corrupt.` as a damaged one either (`FieldService.ReadGeoJsonField`): renamed, the field opened empty. Official since #1301. Tests: `HeldFileReadTests`, `FieldLinesNotReadTests`.
 - **Migration**: AgOpenGPS files found in a field folder are imported once (on open) and **deleted**; AgOpenWeb never writes AgOpenGPS formats. AgOpenGPS 6.8.2+ profiles copied into the data folder (`VehicleProfiles/`, `ToolProfiles/`, `Environment/environment.xml` or, on a fresh 6.8.2+ install, `DefaultEnvironment.xml`, as AgOpenGPS reads them) and AgIO's NTRIP caster (`AgIO/*.xml`; not the one AgIO ships with, and the default only if NTRIP was on there) are converted at start the same way (`AgOpenGpsProfileImport`, one mapping in `AgOpenGpsSettings`, which turns AgOpenGPS's signs and units into AgOpenWeb's; `NtripProfileService.ImportAgIoCastersAsync`), a profile of the same name left alone. An AB line under 10 m (AgOpenGPS's A+ line puts B 1 m from A) is read with B 100 m out along its heading (`Track.LengthenShortABLine`, from `field.geojson`, `TrackLines.txt` and `ABLines.txt`): an offset pass leaves out every point within 1 m of the one before, so it had no pass but the line itself. No compatibility code for files from older AgOpenWeb builds (no installed base yet). See `Plans/Completed/FILE_FORMAT_MODERNIZATION_PLAN.md`.
 
 ### Moving a field's drawing
@@ -3042,7 +3042,7 @@ is off (Free Drive's button stops it while moving). A flag's delete (`.flg-del`,
 - **`lastTick.op`** (`js/core.js`): `lastTick` now carries the Tick's `op`. The hotkeys' screens (#1246:
   `hotkeyScreenRefused`), the AutoSteer key acting at once when it turns AutoSteer off, and the Steer Wizard's question
   read `lastTick.op.autoSteer`, which was never set, so with AutoSteer on and the tractor standing a key opened the wizard,
-  Vehicle Settings or the field menu, and the wizard opened without asking (official develop the same).
+  Vehicle Settings or the field menu, and the wizard opened without asking (official since #1297).
 Stated limits: a dialog opened from a locked button while standing, answered after the tractor moves off, still acts; a
 panel's (i) inside a greyed row looks grey and still opens. Official develop locks no screen button (only the hotkeys'
 screens, #1246, and the card drawer at walking pace); AgOpenGPS locks none (its manual U-turn and lateral move are refused
@@ -4034,7 +4034,7 @@ line holds every stretch of the bend past the spike to the rig's fit. Tests: `Fe
 
 **With the search planner** (fork only; 13 Dec 2026, after official #1078 made the planner the U-turn method). The planner
 drives round an obstacle on a pass itself, whatever its choice (`PassOrder.Next`: a stretch whose end ahead is an obstacle is
-followed by the rest of the same pass), and its way round hands back to the pass beyond it; the bend round a Go around
+followed by the rest of the same pass), and its way round (along the obstacle's own outline since official #1310, 31 Dec 2026) hands back to the pass beyond it; the bend round a Go around
 obstacle was the line steered after that hand-back, the guidance aimed at the bend on the obstacle's other side, 7.8 to
 19.8 m off, and the wheels went to full lock (40°), and with a 12 m wide tree the bend had moved the tractor 0.41 m off the
 pass before the way round began. So with the planner making the turns and automatic U-turns on
