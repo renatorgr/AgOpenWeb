@@ -101,7 +101,10 @@ public static class HardFencePasses
             return (pts[i].Easting + re * distAway, pts[i].Northing + rn * distAway);
         }
 
-        if (!closed)
+        // An end that faces the other one is the line's own (a boundary curve with an opening): guidance does not run it on,
+        // and run on here it came into the field and an outside pass was taken for one inside.
+        var (startIsEnd, endIsEnd) = closed ? (true, true) : CurveProcessing.EndsFacingEachOther(pts);
+        if (!startIsEnd)
         {
             // Straight on before the start, along the first stretch.
             var (e0, n0) = At(0);
@@ -132,7 +135,7 @@ public static class HardFencePasses
             prev = next;
         }
 
-        if (!closed)
+        if (!endIsEnd)
         {
             // Straight on past the end, along the last stretch.
             var (e1, n1) = At(count - 1);

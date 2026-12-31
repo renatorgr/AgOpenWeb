@@ -66,6 +66,18 @@ public class HardFencePassesTests
     }
 
     [Test]
+    public void The_ends_of_a_curve_that_face_each_other_do_not_run_into_the_field()
+    {
+        // A curve round the outside of the square with its ends facing each other across an opening: guidance does not run
+        // them on. Run on here, the opening's straight went through the field and the curve was taken for one inside.
+        var corners = new[] { (10.0, -60.0), (10.0, -80.0), (-52.0, -80.0), (-52.0, 80.0), (10.0, 80.0), (10.0, 60.0) };
+        var track = Models.Track.Track.FromCurve("Curve", CurveProcessing.CalculateHeadings(
+            CurveProcessing.DensifyLoop(corners.Select(c => new Vec3(c.Item1, c.Item2, 0)).ToList()).TakeWhile(p => !(Math.Abs(p.Easting - 10) < 0.01 && p.Northing < 60 && p.Northing > -60)).ToList()));
+        Assume.That(CurveProcessing.EndsFacingEachOther(track.Points), Is.EqualTo((true, true)));
+        Assert.That(HardFencePasses.WhollyOutside(track, 0, Square), Is.True);
+    }
+
+    [Test]
     public void A_lap_of_a_boundary_curve_outside_the_fence_is_outside()
     {
         var fence = Round(30);

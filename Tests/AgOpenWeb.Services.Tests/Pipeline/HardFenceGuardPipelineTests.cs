@@ -140,7 +140,7 @@ public class HardFenceGuardPipelineTests
         _pipeline.SetAutoSteerEngaged(true);
     }
 
-    private GpsCycleResult Cycle(double e, double n, double headingRad)
+    private GpsCycleResult Cycle(double e, double n, double headingRad, double kmh = SpeedKmh)
     {
         // The control loop places the implement between fixes; here at the fix.
         _toolPosition.Update(new Vec3(e, n, headingRad), headingRad);
@@ -150,7 +150,7 @@ public class HardFenceGuardPipelineTests
             CurrentPosition = new Position
             {
                 Latitude = w.Latitude, Longitude = w.Longitude,
-                Heading = headingRad * 180.0 / Math.PI, Speed = SpeedKmh / 3.6, // m/s
+                Heading = headingRad * 180.0 / Math.PI, Speed = kmh / 3.6, // m/s
             },
             FixQuality = 4,
             IsValid = true,
@@ -188,5 +188,34 @@ public class HardFenceGuardPipelineTests
         }
         TestContext.Out.WriteLine($"driven {gone:F0} m, the boom's end at most {worstOut:F2} m over the fence");
         Assert.That(worstOut, Is.LessThan(HardFenceGuard.Margin));
+    }
+
+    // A line 15 degrees off a hard fence, an 8 m boom 4.5 m ahead: its outer end comes to the fence long before the tractor.
+    // Under 1.8 km/h two seconds of travel are less than the metre the guard needs, and it looked at nothing.
+    [Test]
+    public void Slanting_out_over_the_fence_AutoSteer_goes_off_at_a_crawl_too([Values(1.0, 8.0)] double kmh)
+    {
+        double h = 15 * Math.PI / 180, right = 0;
+        _pipeline.SetBoundary(new Boundary
+        {
+            OuterBoundary = new BoundaryPolygon
+            {
+                Points = [new(-100, -100, 0), new(-100, 200, 0), new(0, 200, 0), new(0, -100, 0)],
+                IsHard = true,
+            },
+        });
+        var track = Models.Track.Track.FromABLine("AB", new Vec3(-60 * Math.Sin(h), -60 * Math.Cos(h), h), new Vec3(60 * Math.Sin(h), 60 * Math.Cos(h), h));
+        track.NoPassOffset = true;
+        _pipeline.SetActiveTrack(track, passNumber: 0, nudgeOffset: 0);
+        _pipeline.SetAutoSteerEngaged(true);
+        for (double s = -25; s < 0 && _pipeline.IsAutoSteerEngaged; s += kmh / 36)
+        {
+            right = (s + Hitch) * Math.Sin(h) + Reach * Math.Cos(h); // the boom's outer end, + over the fence
+            Cycle(s * Math.Sin(h), s * Math.Cos(h), h, kmh);
+        }
+
+        Assert.That(_pipeline.IsAutoSteerEngaged, Is.False, "the tractor drove to the fence");
+        Assert.That(_results[^1].DisengageReason, Does.Contain("hard boundary"));
+        Assert.That(right, Is.LessThan(HardFenceGuard.Margin), "metres over the fence");
     }
 }

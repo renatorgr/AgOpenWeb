@@ -285,6 +285,32 @@ public partial class YouTurnCreationService
         return null;
     }
 
+    /// <summary>
+    /// Does the rest of a way being driven, planned for the field as it was, fit the field as it is now (an obstacle marked, the
+    /// fence or the headland moved, maybe far from it)? The checks a way is planned with, from the tractor on.
+    /// </summary>
+    public bool EntryWayStillFits(IReadOnlyList<Vec3> path, Vec3 pivot, IReadOnlyList<Vec3> headlandLine, Boundary boundary)
+    {
+        int from = 0;
+        double nearest = double.MaxValue;
+        for (int i = 0; i < path.Count; i++)
+        {
+            double d = GeometryMath.DistanceSquared(path[i], pivot);
+            if (d < nearest && Math.Cos(path[i].Heading - pivot.Heading) > 0) (from, nearest) = (i, d);
+        }
+        var rest = new List<Vec3>(path.Count - from);
+        bool inCrop = false;
+        for (int i = from; i < path.Count; i++)
+        {
+            bool crop = GeometryMath.IsPointInPolygon(headlandLine, path[i].Easting, path[i].Northing);
+            if (inCrop && !crop) return false; // across a corner of the crop
+            inCrop = crop;
+            rest.Add(path[i]);
+        }
+        return !LeavesField(rest, boundary) && ManualTurnClearsHardBoundary(rest, boundary, _configStore, out _)
+            && ClearsTurnObstacles(rest, boundary, _configStore, out _, promoted: _goAround.CurrentBlocked);
+    }
+
     /// <summary>True when no point of <paramref name="path"/> before <paramref name="upTo"/> is in
     /// the cultivated area.</summary>
     private static bool KeepsToHeadland(IReadOnlyList<Vec3> path, int upTo, IReadOnlyList<Vec3> headlandLine)

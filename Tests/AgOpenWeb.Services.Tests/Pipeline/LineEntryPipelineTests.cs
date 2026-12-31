@@ -57,6 +57,7 @@ public class LineEntryPipelineTests
     private List<GpsCycleResult> _results = null!;
     private ConfigurationStore _config = null!;
     private HookedGuidance _lineGuidance = null!;
+    private IGpsHeadingFusionService _headingFusion = null!;
 
     /// <summary>The real line guidance, with a look at what each call is given (and a moment, part way through a GPS
     /// cycle, for a test to do what the host loop does then).</summary>
@@ -94,7 +95,7 @@ public class LineEntryPipelineTests
         var sectionControl = new SectionControlService(toolPosition, coverage, _config);
         var autoSteer = new AutoSteerService(new TrackGuidanceService(),
             Substitute.For<IUdpCommunicationService>(), _gpsService, _config);
-        var headingFusion = Substitute.For<IGpsHeadingFusionService>();
+        var headingFusion = _headingFusion = Substitute.For<IGpsHeadingFusionService>();
         headingFusion.FuseHeading(Arg.Any<double>(), Arg.Any<double>(), Arg.Any<bool>(),
                 Arg.Any<double>(), Arg.Any<double>(), Arg.Any<double>(), Arg.Any<bool>())
             .Returns(ci => ci.ArgAt<double>(0));
@@ -482,6 +483,90 @@ public class LineEntryPipelineTests
         var moved = Cycle(0.2, 0, Math.PI / 2);
         Assert.That(moved.LineEntryPath, Is.Not.Null);
         Assert.That(moved.LineEntryPath![^1].Easting, Is.EqualTo(_passLineE + 6).Within(0.05), "to the start of the next pass");
+    }
+
+    [TestCase(3, TestName = "An_obstacle_marked_on_the_way_as_it_is_driven_is_gone_round_or_the_way_is_dropped")]
+    public void An_obstacle_marked_on_the_way(double radius)
+    {
+        OpenField(LineEntryMode.PassStart);
+        var way = Cycle(0, 0, Math.PI / 2).LineEntryPath!;
+        var on = way[way.Count / 2];
+        double Nearest(IReadOnlyList<Vec3> path) => path.Min(p => GeometryMath.Distance(new Vec2(p.Easting, p.Northing), new Vec2(on.Easting, on.Northing)));
+
+        SetObstacle(on.Easting, on.Northing, radius, ObstacleAction.Turn);
+        var after = Cycle(0.2, 0, Math.PI / 2);
+
+        Assert.That(after.LineEntryPath == null || Nearest(after.LineEntryPath) > radius, Is.True, "never through it");
+        Assert.That(after.LineEntryPath ?? way, Is.Not.SameAs(way).Or.Matches<object>(_ => after.LineEntryPath == null));
+    }
+
+    [Test]
+    public void A_field_that_stays_as_it_is_leaves_the_way_alone()
+    {
+        OpenField(LineEntryMode.PassStart);
+        var way = Cycle(0, 0, Math.PI / 2).LineEntryPath!;
+        SetObstacle(-60, 200, 3, null); // the same fence, handed over again
+        Assert.That(Cycle(0.2, 0, Math.PI / 2).LineEntryPath, Is.SameAs(way));
+    }
+
+    [Test]
+    public void An_obstacle_marked_elsewhere_leaves_the_way_alone()
+    {
+        OpenField(LineEntryMode.PassStart);
+        var way = Cycle(0, 0, Math.PI / 2).LineEntryPath!;
+        SetObstacle(-60, 200, 3, ObstacleAction.Turn);
+        Assert.That(Cycle(0.2, 0, Math.PI / 2).LineEntryPath, Is.SameAs(way));
+        SetObstacle(-60, 210, 3, ObstacleAction.Turn);
+        Assert.That(Cycle(0.4, 0, Math.PI / 2).LineEntryPath, Is.SameAs(way));
+    }
+
+    [Test]
+    public void No_way_left_after_an_obstacle_is_marked_is_told()
+    {
+        OpenField(LineEntryMode.PassStart);
+        Assert.That(Cycle(0, 0, Math.PI / 2).LineEntryPath, Is.Not.Null);
+        var way = _results[^1].LineEntryPath!;
+        SetObstacle(way[^1].Easting, way[^1].Northing, 14, ObstacleAction.Turn);
+        var after = Cycle(0.2, 0, Math.PI / 2);
+        Assert.That(after.LineEntryPath, Is.Null);
+        Assert.That(after.LineEntryNotice, Does.Contain("from here any more"));
+    }
+
+    // The fence of OpenField handed over again, with a square obstacle in it (none with no action).
+    private void SetObstacle(double e, double n, double radius, ObstacleAction? action)
+    {
+        var boundary = new Boundary
+        {
+            OuterBoundary = new BoundaryPolygon { Points = new List<BoundaryPoint> { new(-100, -10, 0), new(100, -10, 0), new(100, 290, 0), new(-100, 290, 0) } },
+        };
+        if (action is { } at)
+            boundary.InnerBoundaries.Add(new BoundaryPolygon
+            {
+                Points = new List<BoundaryPoint> { new(e - radius, n - radius, 0), new(e + radius, n - radius, 0), new(e + radius, n + radius, 0), new(e - radius, n + radius, 0) },
+                AtObstacle = at,
+            });
+        _pipeline.SetBoundary(boundary);
+    }
+
+    [Test]
+    public void AutoSteer_engaged_and_a_manual_U_turn_asked_on_one_fix_plans_no_way()
+    {
+        OpenField(LineEntryMode.PassStart);
+        _intents.RequestManualYouTurn(turnLeft: true);
+        Assert.That(Cycle(0, 0, Math.PI / 2).LineEntryPath, Is.Null, "it was driven before the turn asked for");
+    }
+
+    [Test]
+    public void Off_the_line_with_a_Go_around_obstacle_in_front_AutoSteer_goes_off_but_not_backing_away_from_it([Values] bool reverse)
+    {
+        _config.AutoSteer.SteerInReverse = true;
+        _headingFusion.IsReverse.Returns(reverse);
+        OpenField(LineEntryMode.Nearest);
+        SetObstacle(20, 109, 3, ObstacleAction.GoRound);
+
+        for (int i = 0; i < 3; i++) Cycle(20, 100, 0);
+
+        Assert.That(_pipeline.IsAutoSteerEngaged, Is.EqualTo(reverse), _results.Select(r => r.DisengageReason).FirstOrDefault(r => r != null));
     }
 
     [Test]

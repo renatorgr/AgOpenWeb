@@ -41,7 +41,8 @@ public static class HardFenceGuard
     /// <summary>Seconds of travel looked ahead.</summary>
     public const double LookAheadSeconds = 2.0;
 
-    /// <summary>Shorter than this (slower than walking pace) nothing is looked at.</summary>
+    /// <summary>Shorter than this nothing is looked at: the pipeline looks this far at least while the tractor moves
+    /// (<see cref="MovingSpeed"/>).</summary>
     public const double MinLookAhead = 1.0;
 
     /// <summary>Faster than this (m/s) the tractor is moving: off the line, beside a hard obstacle,
@@ -142,7 +143,8 @@ public static class HardFenceGuard
         {
             bool crossed = edges < 0 || Crosses(outer, near, at.E - reach * at.RightE, at.N - reach * at.RightN, at.E + reach * at.RightE, at.N + reach * at.RightN);
             if (!crossed && outer.IsPointInside(at.E, at.N)) continue; // no edge between its ends: all of it is inside
-            for (int i = 0; i <= parts; i += crossed ? 1 : parts)      // (or all of it outside: its ends say how far)
+            // (all of it outside: its ends and its middle say how far, the middle for a bay of the fence it just fits in)
+            for (int i = 0; i <= parts; i += crossed ? 1 : i < parts / 2 ? parts / 2 : parts > i ? parts - i : 1)
             {
                 double across = -reach + 2 * reach * i / parts;
                 double e = at.E + across * at.RightE, n = at.N + across * at.RightN;

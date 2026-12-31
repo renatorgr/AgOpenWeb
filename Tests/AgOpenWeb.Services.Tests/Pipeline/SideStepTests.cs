@@ -138,6 +138,17 @@ public class SideStepTests
     }
 
     [Test]
+    public void Near_an_obstacle_beside_the_way_counts_by_the_implements_ends()
+    {
+        // A tree 7 m to the tractor's right: further than the boom is ahead (4.5 m and 2 m of room), nearer than the
+        // boom's end can come to it.
+        double e = Tractor().Easting + 7;
+        BoundaryPolygon Tree(double at) => new() { Points = new List<BoundaryPoint> { new(at, -80, 0), new(at, -79, 0), new(at + 1, -79, 0), new(at + 1, -80, 0) } };
+        Assert.That(SideStep.Plan(Tractor(), Speed, Line(), false, Field(), new[] { Tree(e) }, FrontBoom, MinRadius).Outcome, Is.EqualTo(SideStepOutcome.NotNeeded));
+        Assert.That(SideStep.Plan(Tractor(), Speed, Line(), false, Field(), new[] { Tree(e + 3) }, FrontBoom, MinRadius).Outcome, Is.EqualTo(SideStepOutcome.Planned), "out of its reach");
+    }
+
+    [Test]
     public void A_long_thin_obstacle_across_the_S_is_seen_though_its_corners_are_far_off()
     {
         // A row of trees 1 m wide from N -160 to N 60, between the tractor and the lap: every corner

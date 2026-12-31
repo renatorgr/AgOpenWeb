@@ -287,6 +287,29 @@ public class RtkLossHoldTests
     }
 
     [Test]
+    public void A_fix_with_no_time_as_RTK_goes_is_counted_by_the_arrivals_when_they_come_in_pairs()
+    {
+        // A link that hands the fixes over two at a time, 0 and 0.2 s apart, each with the receiver's time but the one RTK is
+        // lost on: its arrival gap over the receiver's own tenth of a second was two epochs, and one of travel was held.
+        Step Next(int quality, double error, int cs)
+        {
+            _epoch++;
+            if (_epoch % 2 == 0) _t += 2 * Rate;
+            var (e, n) = Truth(_epoch);
+            return _hold.Update(quality, e + error, n, _t, true, cs);
+        }
+        for (int i = 0; i < 41; i++) Next(4, 0, 3_600_000 + 10 * i);
+
+        var step = Next(1, 0.9, -1);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.StepM, Is.EqualTo(0.9).Within(1e-6), "the receiver's step alone");
+            Assert.That(_hold.OffsetN, Is.EqualTo(0).Within(1e-6), "none of the tractor's own travel held");
+        });
+    }
+
+    [Test]
     public void A_receiver_that_writes_its_time_to_the_whole_second_is_counted_by_the_arrivals()
     {
         // Ten fixes with one time, then one a whole second on: that one is one epoch, not ten.

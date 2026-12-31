@@ -75,6 +75,9 @@ public partial class MainViewModel
         _ = TryAutosaveCoverageAsync();
     }
 
+    /// <summary>The job the coverage is saved under; with none (field-only open) jobs/_unsaved, so a power cut loses none (#1244).</summary>
+    private string? CoverageTask => _jobService.ActiveJob?.TaskName ?? (_coverageMapService.PatchCount > 0 ? Services.Fields.JobJsonService.UnsavedTaskName : null);
+
     /// <summary>
     /// Persist the coverage to disk (the active job's, or with none jobs/_unsaved) if a field is
     /// open and no save is currently in flight. Internal so UI tests can drive
@@ -90,11 +93,8 @@ public partial class MainViewModel
         if (field == null || string.IsNullOrEmpty(field.DirectoryPath))
             return;
 
-        // No job (field-only open): coverage goes to jobs/_unsaved, so a power cut loses none (#1244).
         var activeJob = _jobService.ActiveJob;
-        var taskName = activeJob?.TaskName
-            ?? (_coverageMapService.PatchCount > 0 ? Services.Fields.JobJsonService.UnsavedTaskName : null);
-        if (taskName == null)
+        if (CoverageTask is not { } taskName)
             return;
 
         // Re-entrancy guard. Interlocked CAS so two ticks racing on the

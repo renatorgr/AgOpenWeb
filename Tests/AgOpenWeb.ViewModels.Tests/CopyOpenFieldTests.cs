@@ -37,6 +37,90 @@ public class CopyOpenFieldTests
     [Test]
     public async Task A_nudge_made_since_the_last_save_is_in_the_copy()
     {
+        var (vm, _) = await OpenField();
+        vm.SavedTracks.Single(t => t.Name == "AB").NudgeDistance = 0.37;
+
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: false, copyHeadland: false, copyLines: true);
+        for (int i = 0; i < 500 && !(vm.IsFieldOpen && vm.CurrentFieldName == "Copy"); i++) await Task.Delay(20);
+
+        Assert.That(GeoJsonFieldService.LoadTracks(Path.Combine(_root, "Copy")).Single(t => t.Name == "AB").NudgeDistance,
+            Is.EqualTo(0.37).Within(1e-6));
+    }
+
+    [Test]
+    public async Task A_field_opened_while_the_cycle_moved_the_origin_keeps_its_own()
+    {
+        var (vm, _) = await OpenField();
+        var own = vm.State.Field.LocalPlane;
+        Assert.That(own, Is.Not.Null);
+
+        // A result of a cycle that began with no field open, the receiver just moved 60 km away.
+        vm.ApplyGpsCycleResult(new AgOpenWeb.Models.State.GpsCycleResult
+        {
+            ReplacementLocalPlane = new LocalPlane(new Wgs84(40.0, -7.0), new SharedFieldProperties()), ReplacementDistanceKm = 60,
+        });
+
+        Assert.That(vm.State.Field.LocalPlane, Is.SameAs(own));
+    }
+
+    [Test]
+    public async Task Ground_painted_since_the_last_save_is_in_the_copy_made_with_Mapping()
+    {
+        // The painted area is saved every 30 s: copied from the files as they were, the copy lacked the last of it.
+        var (vm, b) = await OpenField();
+        b.CoverageMapService.PatchCount.Returns(3);
+        b.CoverageMapService.When(c => c.SaveToFile(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>())).Do(call =>
+        {
+            string job = Path.Combine(call.ArgAt<string>(0), "jobs", call.ArgAt<string>(1));
+            Directory.CreateDirectory(job);
+            File.WriteAllText(Path.Combine(job, "tile"), "painted");
+        });
+
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: true);
+
+        string tile = Path.Combine(_root, "Copy", "jobs", Services.Fields.JobJsonService.UnsavedTaskName, "tile");
+        for (int i = 0; i < 200 && !File.Exists(tile); i++) await Task.Delay(20); // (the open field is asked about next: its ground has no job)
+        Assert.That(File.Exists(tile));
+    }
+
+    [Test]
+    public async Task While_the_painted_ground_is_saved_for_the_copy_a_second_press_is_refused_and_changes_nothing()
+    {
+        var (vm, b) = await OpenField();
+        using var disk = new ManualResetEventSlim();
+        b.CoverageMapService.PatchCount.Returns(3);
+        b.CoverageMapService.When(c => c.SaveToFile(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>())).Do(_ => disk.Wait(5000));
+
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: true);
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: false);
+        Assert.That(vm.StatusMessage, Does.Contain("Wait until the field is saved"));
+
+        disk.Set();
+        string copy = Path.Combine(_root, "Copy");
+        for (int i = 0; i < 200 && !File.Exists(Path.Combine(copy, "field.geojson")); i++) await Task.Delay(20);
+        await Task.Delay(100);
+        Assert.That(GeoJsonFieldService.LoadTracks(copy).Select(t => t.Name), Is.EqualTo(new[] { "AB" }), "made as first asked, with its lines");
+    }
+
+    [Test]
+    public async Task The_field_closed_while_its_painted_ground_is_saved_is_not_copied()
+    {
+        var (vm, b) = await OpenField();
+        using var disk = new ManualResetEventSlim();
+        b.CoverageMapService.PatchCount.Returns(3);
+        b.CoverageMapService.When(c => c.SaveToFile(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>())).Do(_ => disk.Wait(5000));
+
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: true);
+        vm.State.Field.ActiveField = null;
+        disk.Set();
+        for (int i = 0; i < 200 && !vm.StatusMessage.Contains("not copied"); i++) await Task.Delay(20);
+
+        Assert.That(vm.StatusMessage, Does.Contain("not copied"));
+        Assert.That(Directory.Exists(Path.Combine(_root, "Copy")), Is.False);
+    }
+
+    private async Task<(MainViewModel Vm, MainViewModelBuilder Builder)> OpenField()
+    {
         string dir = Path.Combine(_root, "F");
         Directory.CreateDirectory(dir);
         var outer = new BoundaryPolygon();
@@ -52,13 +136,6 @@ public class CopyOpenFieldTests
         b.SettingsService.Settings.Returns(new AppSettings { FieldsDirectory = _root });
         var vm = b.Build();
         await vm.OpenFieldAsync(dir, "F");
-        vm.SavedTracks.Single(t => t.Name == "AB").NudgeDistance = 0.37;
-
-        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: false, copyHeadland: false, copyLines: true);
-        string copy = Path.Combine(_root, "Copy");
-        for (int i = 0; i < 500 && !(vm.IsFieldOpen && vm.CurrentFieldName == "Copy"); i++) await Task.Delay(20);
-
-        Assert.That(GeoJsonFieldService.LoadTracks(copy).Single(t => t.Name == "AB").NudgeDistance,
-            Is.EqualTo(0.37).Within(1e-6));
+        return (vm, b);
     }
 }

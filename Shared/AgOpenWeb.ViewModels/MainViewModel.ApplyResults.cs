@@ -134,6 +134,7 @@ public partial class MainViewModel
         {
             IsAutoSteerEngaged = false;
             _autoSteerService.Disengage();
+            _gpsPipelineService.SetAutoSteerEngaged(false); // a sync made since the cycle ended had put its flag on again
             _audioService.Play(Services.Interfaces.SoundEffect.AutoSteerOff);
             // The cycle's own kickouts (boundary, speed limits, RTK lost): only the app knows
             // why, so say it on screen. The steer module only sees PGN 254 stop.
@@ -316,7 +317,7 @@ public partial class MainViewModel
         // Origin guard: live GPS jumped beyond the temp-origin threshold while
         // no field was loaded. Overwrite the existing observable plane (the
         // cycle has already swapped its own cache) and surface a status toast.
-        if (result.ReplacementLocalPlane != null)
+        if (result.ReplacementLocalPlane != null && !IsFieldOpen) // (one opened since the cycle began keeps its own)
         {
             State.Field.LocalPlane = result.ReplacementLocalPlane;
             StatusMessage =
