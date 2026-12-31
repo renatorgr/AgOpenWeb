@@ -117,6 +117,7 @@ public static partial class RemoteServerWiring
                     // The installer lock (fork only): its commands, its gate (below) and its state in the Status frame.
                     var installerLock = services.GetService<AgOpenWeb.Services.InstallerLock.InstallerLockService>();
                     if (installerLock is not null) server.InstallerLockProvider = () => InstallerLockDtoOf(installerLock.ViewAt());
+                    if (services.GetService<IGpsService>() is { } gps) server.GpsHasNoPositionProvider = () => gps.HasNoPosition;
                     // The battery of the device this runs on (fork only): the status bar's sign (js/battery-sign.js).
                     if (services.GetService<IBatteryService>() is { } battery) server.BatteryProvider = () => battery.CurrentStatus;
                     // The steer module's firmware (fork only): the settings another one does not take are locked (js/own-firmware.js).
@@ -1287,6 +1288,7 @@ public static partial class RemoteServerWiring
                         vt?.AbortKeys(); // a VT key held by the last holder ends here
                         if (held)
                         {
+                            controlLostReason = null; // taken back before the loss was told: the next release is one
                             System.Diagnostics.Debug.WriteLine($"[remote] control taken by {name}");
                             // What the last loss of control switched off, or kept on through its grace,
                             // told to the screen that has control now (the one that came back, or another).
@@ -1303,11 +1305,17 @@ public static partial class RemoteServerWiring
                         controlLostReason = null;
                         dispatcher.Post(() =>
                         {
-                            grace.Ended(offReason, involuntary, Environment.TickCount64);
-                            // The seat is kept for the lost screen while the work it left on goes on; nothing on,
-                            // any screen may take it at once.
-                            if (grace.Pending) graceTimer.Start(); else server.FreeKeptSeat();
-                            wizardActive = false;
+                            try
+                            {
+                                grace.Ended(offReason, involuntary, Environment.TickCount64);
+                            }
+                            finally // the grace's timer too when something of the ending fails
+                            {
+                                // The seat is kept for the lost screen while the work it left on goes on; nothing on,
+                                // any screen may take it at once.
+                                if (grace.Pending) graceTimer.Start(); else server.FreeKeptSeat();
+                                wizardActive = false;
+                            }
                         });
                     };
 

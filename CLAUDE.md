@@ -489,6 +489,30 @@ the rate's filter afresh. A Unicore log (`#INSPVAXA`) has no time of day read fr
 arrivals. Tests: `PositionEstimatorTests`,
 `GpsPipelinePositionEstimatorTests` (`Fixes_that_reach_the_cycle_together_in_a_bend...`), `GpsIngestTests`. Fork only.
 
+### No position from the receiver
+A receiver with no satellites (its antenna off, a shed) still has its module send sentences: fix quality 0 and an empty
+position. That was published as a fix at 0, 0, which is the field's origin: the tractor was put there and AutoSteer went
+on steering from it, and nothing took it off, as the sentences fed both "GPS lost" checks (31 Dec 2026; official develop
+the same). `GpsData.HasPosition` (quality over 0 and a place that is a number) now says whether there is one: without it
+`GpsPipelineService.OnGpsDataUpdated` runs no GPS cycle (PGN 214 still goes out) and the fix is not counted as heard, so
+AutoSteer goes off within a second, "the receiver sees no satellites", and the tractor stays where it was
+(`GpsService.HasNoPosition`, `WhyNoFix`; the status bar's fix and the IMU's roll go on, `VehicleState.UpdateWithoutPosition`).
+The GPS-lost box says the same: the Status frame's gpsLost byte is 2 then (`js/alerts.js`). An empty latitude or longitude
+is quality 0 in the parser and never turns the sign of the place before.
+With it, from the same reading of the steering and section code: the sentence of a receiver heard while the simulator is
+the source is taken into `VehicleState` alone (`TakeSentence`), not by writing the whole state back over a stop made
+meanwhile; a cycle that takes AutoSteer off lets the module go in that cycle (`AutoSteerService.Disengage` before the
+PGNs), not when the host loop gets to it; the 100 Hz loop and the 100 ms module loop go on after a look that throws (said
+in the log; the module loop's told once); Free Drive is refused with AutoSteer on, AutoSteer with Free Drive on, and the
+module's steer bit in Free Drive is never the operator's button; the work and the steer switch changing in one PGN 253 are
+one press of the section master; a section's strip starts again after a step over 5 m; the painted area cleared while a
+save reads it is left whole for the save (`CoverageMapService.EmptyArrays`: new arrays then, nobody waits for the disk), and
+a save that comes late (the autosave's, a bug report's) is not written into another job (`SaveToFile` with the
+`WorkedGeneration` it was asked with); with the sections failing on every control tick the PGNs still go, and after half a
+second the modules are told every section off and the operator why (`ControlTick.Failing`, `SetSectionsHeldOff`); and the grace after a screen is lost runs even
+when ending Free Drive or the wizard fails. Tests: `NoPositionFromReceiverTests`, `SafetyReadingTests` (Services),
+`GpsLostWhyTests` (RemoteServer), `GpsLostTests`, `AutoSteerOffReasonTests`, `ControlLossGraceTests` (ViewModels).
+
 ### A GPS on a trailed implement
 Network IO › *Implement GPS* (`Connections.ImplementGpsEnabled`, `conn.implementGps*`, in AppSettings, **off by default**;
 fork only). The app models a trailed implement: it follows the tractor's pin and never slides. On a slope a trailed drill

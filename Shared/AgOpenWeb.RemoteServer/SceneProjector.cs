@@ -88,6 +88,8 @@ public sealed partial class SceneProjector : System.IDisposable
     public System.Func<InstallerLockDto?>? InstallerLockProvider { get; set; }
     /// <summary>The battery of the device AgOpenWeb runs on (fork only), in every Status frame. None writes no battery.</summary>
     public System.Func<AgOpenWeb.Models.BatteryStatus>? BatteryProvider { get; set; }
+    /// <summary>A receiver is heard with no position in its sentences (IGpsService): why the GPS is lost.</summary>
+    public System.Func<bool>? GpsHasNoPositionProvider { get; set; }
 
     /// <summary>The steer module's firmware (fork only): null in a host with none, which reads as not known.</summary>
     public System.Func<AgOpenWeb.Models.SteerFirmware>? SteerFirmwareProvider { get; set; }
@@ -689,7 +691,8 @@ public sealed partial class SceneProjector : System.IDisposable
             _state.Simulator.WheelsAreReal,
             BatteryProvider?.Invoke() ?? default,
             SteerFirmwareProvider?.Invoke(),
-            ScreenBrightnessProvider?.Invoke());
+            ScreenBrightnessProvider?.Invoke(),
+            GpsHasNoPositionProvider?.Invoke() ?? false);
     }
 
     // What Smart WAS learned of the implement's angle in work, and what is added now (fork only).

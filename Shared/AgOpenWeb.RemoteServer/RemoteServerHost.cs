@@ -455,6 +455,14 @@ public sealed class RemoteServerHost
     }
     private Func<AgOpenWeb.Models.BatteryStatus>? _batteryProvider;
 
+    /// <summary>A receiver is heard with no position in its sentences: why the GPS is lost.</summary>
+    public Func<bool>? GpsHasNoPositionProvider
+    {
+        get => _broadcaster?.Projector.GpsHasNoPositionProvider;
+        set { _gpsHasNoPositionProvider = value; if (_broadcaster is not null) _broadcaster.Projector.GpsHasNoPositionProvider = value; }
+    }
+    private Func<bool>? _gpsHasNoPositionProvider;
+
     /// <summary>The steer module's firmware, for the settings only the fork's own takes (fork only; the wiring sets it).</summary>
     public Func<AgOpenWeb.Models.SteerFirmware>? SteerFirmwareProvider
     {
@@ -624,6 +632,7 @@ public sealed class RemoteServerHost
         _broadcaster.Projector.TractorRollTurnProvider = _tractorRollTurnProvider;
         _broadcaster.Projector.InstallerLockProvider = _installerLockProvider;
         _broadcaster.Projector.BatteryProvider = _batteryProvider;
+        _broadcaster.Projector.GpsHasNoPositionProvider = _gpsHasNoPositionProvider;
         _broadcaster.Projector.SteerFirmwareProvider = _steerFirmwareProvider;
         _broadcaster.Projector.ScreenBrightnessProvider = _screenBrightnessProvider;
         _broadcaster.Projector.HandEditProvider = _handEditProvider;

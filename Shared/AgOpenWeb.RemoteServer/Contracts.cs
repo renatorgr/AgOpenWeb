@@ -442,7 +442,9 @@ public record StatusDto(
     AgOpenWeb.Models.SteerFirmware? SteerFirmware = null,
     // The light sensor and the screen's brightness of the device AgOpenWeb runs on (fork only, ScreenBrightnessService):
     // Screen & Alerts › Screen Brightness. The tail's last.
-    AgOpenWeb.Models.Display.ScreenBrightnessView? ScreenBrightness = null);
+    AgOpenWeb.Models.Display.ScreenBrightnessView? ScreenBrightness = null,
+    // With GpsLost: the receiver is heard, but sees no satellites. Written in GpsLost's own byte (2).
+    bool GpsHasNoPosition = false);
 
 /// <summary>The installer lock (fork only; File › Installer Lock, <c>InstallerLockService</c>): the Status frame's tail,
 /// last.</summary>
