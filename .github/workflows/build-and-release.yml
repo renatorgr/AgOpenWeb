@@ -184,7 +184,17 @@ jobs:
       # it is merged.
       - name: Run Service Tests
         if: env.CODE == 'true'
-        run: dotnet test Tests/AgOpenWeb.Services.Tests/ --verbosity normal --filter "TestCategory!=HotPath&TestCategory!=Corpus"
+        # renatorgr fork: in two parts side by side, the U-turn planner's tests and all the others (each about half of
+        # the time; between them every test, as with one filter). The planner's part is printed after the other.
+        run: |
+          dotnet build Tests/AgOpenWeb.Services.Tests/
+          part() { dotnet test Tests/AgOpenWeb.Services.Tests/ --no-build --verbosity normal --filter "TestCategory!=HotPath&TestCategory!=Corpus&$1"; }
+          part 'FullyQualifiedName~.Planner.' > "$RUNNER_TEMP/planner.log" 2>&1 &
+          failed=0
+          part 'FullyQualifiedName!~.Planner.' || failed=1
+          wait $! || failed=1
+          cat "$RUNNER_TEMP/planner.log"
+          exit $failed
 
       - name: Run ViewModels Tests
         if: env.CODE == 'true'
