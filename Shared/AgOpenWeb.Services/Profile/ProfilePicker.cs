@@ -115,9 +115,26 @@ public static class ProfilePicker
                         return "A combine takes only a front implement (its header)";
                     picture = (ToolPicture)id;
                 }
-                if (kind == "vehicle") cfg.SaveProfilesAs(name, store.ActiveToolProfileName);
-                else
+                // What the disk refused is told (Sourcery on fork #781): thrown, only the log had it. Refused before the
+                // new name is in use, nothing has changed; after it, the new profile is in use with its settings and goes
+                // to the disk with the next save, at the latest as AgOpenWeb closes.
+                try { Make(); }
+                catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
                 {
+                    log?.LogError(ex, "[Profile] {Command}: the disk refused the new {Kind} profile {Name}", cmd, kind, name);
+                    bool inUse = name == (kind == "vehicle" ? store.ActiveVehicleProfileName : store.ActiveToolProfileName);
+                    return inUse ? $"The {kind} profile '{name}' is in use but not saved yet: the disk refused it. Save it again."
+                        : $"No {kind} profile made: the disk refused to save the ones in use";
+                }
+                return null;
+
+                void Make()
+                {
+                    if (kind == "vehicle")
+                    {
+                        cfg.SaveProfilesAs(name, store.ActiveToolProfileName);
+                        return;
+                    }
                     // Made for an implement chosen in the list, it is another implement, and starts with the app's
                     // own first values and that one's picture and type (fork only): a rake made with a side mower
                     // in use kept the mower's 2.8 m offset, seen only because the picture stood beside the
@@ -136,7 +153,6 @@ public static class ProfilePicker
                     store.Tool.ImportedPicture = "";
                     cfg.SaveProfilesAs(store.ActiveVehicleProfileName, name);
                 }
-                return null;
             }
             case "profile.delete": // <kind>\t<name>
             {
