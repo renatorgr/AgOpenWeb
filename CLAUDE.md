@@ -3626,6 +3626,17 @@ turns from the on-screen buttons) with paths built by `YouTurnCreationService`:
   for a turn built over GPS cycles that the tractor sped up during (`BuildTurnPath`). Tests: `NearCropTurnPlanTests`,
   `CropEdgeRoomTests` (Models), `YouTurnTrackSwitchTests` (`TurnsNearTheCrop_...`), `ToolProfileUTurnTramTests`.
 
+- **A planner turn waiting to be driven** (31 Dec 2026, fork only, safety; `PlannedDrive`): planned up to a pass ahead,
+  it was kept and driven when the U-turn radius, the distance from boundary, the implement or the fence had changed since
+  (the planner is made again for each, the turn was not: `PlannedTurn.MadeBy`). It is now dropped as the planner changes
+  and its end asked again. The planner's turns, the button's too, are never tighter than AutoSteer steers
+  (`YouTurnStateMachine.RadiusTighterThanSteered`, as the method before it): no turn, the operator told the radius that is,
+  asked again when Max Steer Angle or the wheelbase change. A turn left for contour or a recorded path is over (kept as
+  driven, it was steered back to as contour went off), more than half driven on the pass it lands on (`Complete`), and a
+  manual turn asked for is called off when the line is moved to another pass before the answer. While the planner is being
+  made (`_beingMade`) the turn waits and is not started: inputs that come out the same keep the planner, and the turn with
+  it. A manual turn's answer is held to what AutoSteer steers then. Tests: `PlannedTurnSettingsTests`.
+
 Key parameters:
 - `UTurnDistanceFromBoundary` - the turn line's distance in from the fence: the turn keeps the tractor inside it (not the implement, as AgOpenGPS). Never negative (the setter makes it 0: a negative one put the turn line outside the field), and a value that is no number is the default, 2 m
 - `UTurnRadius` - the operator's turning radius (never filled in from the tractor). **Never tighter than AutoSteer steers** (fork only; the Maxxum, 5 Dec 2026: a 4.3 m radius with Max Steer Angle 23° on a 2.7 m wheelbase, 6.4 m, ran 2.8 m wide): under wheelbase / tan(Max Steer Angle), no automatic or manual turn is made and the operator is told the radius that is (`YouTurnStateMachine.RadiusTighterThanSteered`). After Sourcery's review of fork #572 (5 Dec 2026): Max Steer Angle 0 or less, or no number, turns no wheels and refuses every turn (it read as no limit); a turn planned and not yet driven is dropped, and planned again or refused, when the radius, the wheelbase or Max Steer Angle change (`SteeringStamp`, `_plannedSteering`; a turn being driven is left alone; `EndKey` holds the two); a manual turn refused drops the automatic turn planned before it. After Sourcery's review of fork #574 (5 Dec 2026): the stamp is the steering as the cycle first read it (`_cycleSteering`), before the radius is checked and the turn built: the settings are changed from another thread and a build takes up to a quarter of a second, so stamped once built, a turn built while a setting changed was kept as made for the new one; the turn as planned put in a near-crop turn's place keeps the stamp of its build; and the steering is looked at once more as a turn starts (`DropTurnOfAnotherSteering`: on its path, made from here, or by the button, which then says to press again), as a turn being driven is left alone. Tests: `UTurnRadiusTighterThanSteeredTests`, `NearCropTurnPlanTests` (`The_turn_as_planned_is_not_taken_for_a_steering_changed_since_it_was_built`)
