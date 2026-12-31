@@ -78,14 +78,21 @@ public static class ProfilePicker
             else
                 log?.LogInformation("[Profile] {Command}: {Vehicle} / {Tool} loaded (was {WasVehicle} / {WasTool})",
                     cmd, nowVehicle, nowTool, wasVehicle, wasTool);
-            // A file damaged on the disk: what is in use instead is told, the AutoSteer settings above all.
+            // A file damaged on the disk, or held by another program: what is in use instead is told, the AutoSteer
+            // settings above all.
             if (cfg.LastRecovery is { } recovery)
                 foreach (var f in recovery.Damaged)
                 {
                     bool copy = f.Outcome == Storage.LoadOutcome.RecoveredFromBackup;
                     if (!copy && f.Kind == ProfileKind.Tool) continue; // told above: the tool's settings in use are kept
-                    log?.LogWarning("[Profile] {Command}: the {Label} were damaged on the disk; {InUse} in use", cmd, f.Label, copy ? "their last good copy is" : "the defaults are");
-                    var told = $"Damaged on the disk: {f.Label}. " + (copy ? "The last good copy is in use" : "There is no good copy: the defaults are in use, set them again before you steer");
+                    var told = (f.Held, copy) switch
+                    {
+                        (true, true) => $"Another program holds the file: {f.Label}. An older copy is in use: load it again in a moment",
+                        (true, false) => $"Another program holds the file: {f.Label}. The defaults are in use: load it again before you steer",
+                        (false, true) => $"Damaged on the disk: {f.Label}. The last good copy is in use",
+                        _ => $"Damaged on the disk: {f.Label}. There is no good copy: the defaults are in use, set them again before you steer",
+                    };
+                    log?.LogWarning("[Profile] {Command}: {Told}", cmd, told);
                     note = note is null ? told : note + ". " + told;
                 }
             // A combine takes only a front implement, its header (#111): the type picker keeps

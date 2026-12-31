@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Base;
@@ -193,7 +194,9 @@ public class ConfigurationService(
         if (Store.VehicleThreePointHitchMissing) Store.Vehicle.ThreePointHitchLength = Store.Vehicle.HitchLength;
         Store.VehicleHitchMissing = Store.VehicleThreePointHitchMissing = false;
 
-        LoadAutoSteerConfig(vehicleName);
+        // What this read found, not the look before it: the file can be let go of, or taken, between the two.
+        var steer = LoadAutoSteerConfig(vehicleName);
+        probe = new ProfileLoadProbe { Files = probe.Files.Where(f => f.Kind != ProfileKind.AutoSteer).Append(steer).ToArray() };
 
         // IsMetric source-of-truth lives in AppSettings. A legacy profile
         // may have written into Store.IsMetric above; either it's a fresh
@@ -208,8 +211,9 @@ public class ConfigurationService(
         // Heal forward: if a primary file was damaged but recovered from its
         // backup, rewrite a fresh, healthy primary from the now-correct store
         // so the user isn't re-prompted on every subsequent load. (The damaged
-        // primary was quarantined during the recovering read.)
-        if (probe.AnyRecovered)
+        // primary was quarantined during the recovering read.) Never over a file
+        // another program only held: it is whole, and newer than its backup.
+        if (probe.AnyRecovered && !probe.Files.Any(f => f.Held))
         {
             SaveProfiles(vehicleName, toolName);
         }
@@ -266,6 +270,16 @@ public class ConfigurationService(
         settingsService.Settings.LastUsedToolProfile = toolName;
         settingsService.Save();
         SaveProfiles(vehicleName, toolName);
+    }
+
+    /// <inheritdoc/>
+    public void ResetDamagedToDefaults(ProfileLoadProbe damaged)
+    {
+        var vehicle = string.IsNullOrEmpty(Store.ActiveVehicleProfileName) ? "Default" : Store.ActiveVehicleProfileName;
+        var tool = string.IsNullOrEmpty(Store.ActiveToolProfileName) ? vehicle : Store.ActiveToolProfileName;
+        if (damaged.Damaged.Any(f => f.Kind != ProfileKind.AutoSteer)) CreateProfile(vehicle);
+        if (damaged.Damaged.Any(f => f.Kind == ProfileKind.AutoSteer)) Store.AutoSteer.ResetToDefaults();
+        SaveProfiles(vehicle, tool); // overwrite healed files with defaults
     }
 
     public void CreateProfile(string name) => CreateProfile(name, vehicle: true, tool: true);
@@ -358,7 +372,19 @@ public class ConfigurationService(
     {
         if (string.Equals(Store.ActiveVehicleProfileName, name, StringComparison.OrdinalIgnoreCase))
             return false;
-        return profileService.Delete(name);
+        if (!profileService.Delete(name))
+            return false;
+        // Its AutoSteer settings go with it: a vehicle made later under this name kept them as its last good copy.
+        if (InProfilesFolder(name))
+            try { DeleteAutoSteerConfig(name); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* the profile is gone; a rename onto the name clears it */ }
+        return true;
+    }
+
+    private void DeleteAutoSteerConfig(string name)
+    {
+        File.Delete(GetAutoSteerConfigPath(name));
+        File.Delete(GetAutoSteerConfigPath(name) + AtomicJsonFile.BackupSuffix);
     }
 
     /// <summary>
@@ -390,8 +416,7 @@ public class ConfigurationService(
             var xmlPath = Path.Combine(ProfilesDirectory, $"{name}.XML");
             if (File.Exists(xmlPath)) { File.Delete(xmlPath); deleted = true; }
 
-            var autoSteerPath = Path.Combine(ProfilesDirectory, $"{name}.AutoSteer.json");
-            if (File.Exists(autoSteerPath)) File.Delete(autoSteerPath);
+            DeleteAutoSteerConfig(name);
         }
         catch
         {
@@ -798,16 +823,26 @@ public class ConfigurationService(
         var to = GetAutoSteerConfigPath(newName);
         if (string.Equals(from, to, StringComparison.Ordinal))
             return;
-        if (File.Exists(from))
-            File.Move(from, to, overwrite: true);
-        else if (File.Exists(to))
-            File.Delete(to);
-        // Its last good copy goes the same way: left, it would be another profile's under this name.
+        // Its last good copy first (left, it would be another profile's under this name), and back again when the
+        // file itself can't follow: both under one name, or neither.
         var (fromBackup, toBackup) = (from + AtomicJsonFile.BackupSuffix, to + AtomicJsonFile.BackupSuffix);
-        if (File.Exists(fromBackup))
+        bool backup = File.Exists(fromBackup);
+        if (backup)
             File.Move(fromBackup, toBackup, overwrite: true);
         else if (File.Exists(toBackup))
             File.Delete(toBackup);
+        try
+        {
+            if (File.Exists(from))
+                File.Move(from, to, overwrite: true);
+            else if (File.Exists(to))
+                File.Delete(to);
+        }
+        catch (Exception ex) when (backup && ex is IOException or UnauthorizedAccessException)
+        {
+            try { File.Move(toBackup, fromBackup, overwrite: true); } catch (Exception back) when (back is IOException or UnauthorizedAccessException) { /* only the copy stays there */ }
+            throw;
+        }
     }
 
     /// <summary>
@@ -837,22 +872,24 @@ public class ConfigurationService(
     /// <summary>
     /// Save AutoSteerConfig to JSON file alongside the profile. Written aside and put in its place whole, the one
     /// before kept as its last good copy (<see cref="AtomicJsonFile"/>), as the vehicle and tool profiles are:
-    /// written over in place, a power cut left half a file, and the next start steered with the defaults.
+    /// written over in place, a power cut left half a file, and the next start steered with the defaults. Throws what
+    /// the disk said when it refused, as theirs do: swallowed, a WAS zero or gains not written were told as saved.
     /// </summary>
     private void SaveAutoSteerConfig(string profileName) => SaveAutoSteerConfig(profileName, Store.AutoSteer);
 
     private void SaveAutoSteerConfig(string profileName, AutoSteerConfig config)
     {
-        try
-        {
-            var path = GetAutoSteerConfigPath(profileName);
-            AtomicJsonFile.WriteJson(path, config.ToDto(), JsonOptions);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Failed to save AutoSteer config: {ex.Message}");
-        }
+        var dto = config.ToDto();
+        // Settings read in place of a file another program held are not written over it while nothing was changed:
+        // the file is whole, and loading the vehicle again (which saves first) reads it.
+        if (_inUseForHeldFile is { } held && held.Vehicle == profileName && held.Settings == dto)
+            return;
+        AtomicJsonFile.WriteJson(GetAutoSteerConfigPath(profileName), dto, JsonOptions);
+        _inUseForHeldFile = null;
     }
+
+    // The vehicle whose AutoSteer file could not be opened as it was loaded, and what is in use instead (host loop).
+    private (string Vehicle, AutoSteerConfigDto Settings)? _inUseForHeldFile;
 
     /// <inheritdoc/>
     public void SaveAutoSteerDisplaySettings()
@@ -886,54 +923,40 @@ public class ConfigurationService(
     }
 
     /// <summary>Whether the vehicle's AutoSteer file reads, as the profiles' own probes: told with them.</summary>
-    private ProfileFileProbe ProbeAutoSteer(string vehicleName)
+    private ProfileFileProbe ProbeAutoSteer(string vehicleName) => ToProbe(vehicleName,
+        AtomicJsonFile.Read<AutoSteerConfigDto>(GetAutoSteerConfigPath(vehicleName), JsonOptions, quarantineOnFailure: false));
+
+    private static ProfileFileProbe ToProbe(string vehicleName, LoadResult<AutoSteerConfigDto> read) => new()
     {
-        var read = AtomicJsonFile.Read<AutoSteerConfigDto>(GetAutoSteerConfigPath(vehicleName), JsonOptions, quarantineOnFailure: false);
-        return new ProfileFileProbe
-        {
-            Kind = ProfileKind.Vehicle,
-            Label = $"AutoSteer settings of the vehicle '{vehicleName}'",
-            Outcome = read.Outcome,
-            BackupTimestamp = read.BackupTimestamp,
-        };
-    }
+        Kind = ProfileKind.AutoSteer,
+        Label = $"AutoSteer settings of the vehicle '{vehicleName}'",
+        Outcome = read.Outcome,
+        BackupTimestamp = read.BackupTimestamp,
+        Held = read.Held,
+    };
 
     /// <summary>
     /// Load AutoSteerConfig from JSON file, or its last good copy when the file is damaged. If there is none, the
     /// defaults; damaged with no copy, the defaults too, never the vehicle's before it (<see cref="LastRecovery"/>
-    /// tells the operator).
+    /// tells the operator). Returns what the read found.
     /// </summary>
-    private void LoadAutoSteerConfig(string profileName)
+    private ProfileFileProbe LoadAutoSteerConfig(string profileName)
     {
-        try
+        var read = AtomicJsonFile.Read<AutoSteerConfigDto>(GetAutoSteerConfigPath(profileName), JsonOptions);
+        if (read.Value is { } dto)
         {
-            var path = GetAutoSteerConfigPath(profileName);
-            var read = AtomicJsonFile.Read<AutoSteerConfigDto>(path, JsonOptions);
-            if (read.Outcome == LoadOutcome.Missing)
-            {
-                // A vehicle read from an AgOpenGPS settings file brought its own AutoSteer
-                // settings (AgOpenGpsSettings.ApplyAutoSteer): keep them until the first save
-                // writes the AutoSteer file. Otherwise there is none yet: the defaults.
-                if (!IsAgOpenGpsFile(Store.ActiveVehicleProfilePath))
-                    Store.AutoSteer.ResetToDefaults();
-                return;
-            }
-
-            if (read.Value is { } dto)
-            {
-                using var source = SettingSource.File(Store, $"AutoSteer settings of '{profileName}'");
-                Store.AutoSteer.ApplyFromDto(dto);
-            }
-            else
-            {
-                Store.AutoSteer.ResetToDefaults();
-            }
+            using var source = SettingSource.File(Store, $"AutoSteer settings of '{profileName}'");
+            Store.AutoSteer.ApplyFromDto(dto);
         }
-        catch (Exception ex)
+        // A vehicle read from an AgOpenGPS settings file brought its own AutoSteer
+        // settings (AgOpenGpsSettings.ApplyAutoSteer): keep them until the first save
+        // writes the AutoSteer file. Otherwise there is none yet: the defaults.
+        else if (read.Outcome != LoadOutcome.Missing || !IsAgOpenGpsFile(Store.ActiveVehicleProfilePath))
         {
-            System.Diagnostics.Debug.WriteLine($"Failed to load AutoSteer config: {ex.Message}");
-            // On error, keep current values
+            Store.AutoSteer.ResetToDefaults();
         }
+        _inUseForHeldFile = read.Held ? (profileName, Store.AutoSteer.ToDto()) : null;
+        return ToProbe(profileName, read);
     }
 
     #endregion

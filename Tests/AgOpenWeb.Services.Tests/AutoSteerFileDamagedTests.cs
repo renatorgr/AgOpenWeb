@@ -150,6 +150,78 @@ public class AutoSteerFileDamagedTests
         Assert.That(_config.LastRecovery, Is.Null);
     }
 
+    [Test]
+    public void A_file_held_longer_is_neither_set_aside_nor_written_over_and_is_read_when_let_go()
+    {
+        Save("Puma", 14, 120);
+        Save("Puma", 15, 121);
+        using (new FileStream(FileOf("Puma"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+        Assert.That(InUse, Is.EqualTo((14, 120)), "its older copy meanwhile");
+        Assert.That(_config.LastRecovery!.Damaged.Select(f => f.Held), Is.EqualTo(new[] { true }));
+
+        _config.SaveProfiles("Puma", "Tool");   // the picker saves the pair in use before it loads one
+        Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+
+        Assert.That(InUse, Is.EqualTo((15, 121)));
+        Assert.That(Directory.GetFiles(_vehicles, "*.corrupt.*"), Is.Empty);
+    }
+
+    [Test]
+    public void New_from_defaults_with_only_the_AutoSteer_file_damaged_leaves_the_vehicle_and_the_tool()
+    {
+        _store.Vehicle.Wheelbase = 2.88;
+        _store.Tool.Offset = 0.4;
+        Save("Puma", 14, 120);
+        Save("Puma", 15, 121);
+        CutShort("Puma");
+        Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+
+        _config.ResetDamagedToDefaults(_config.LastRecovery!);
+
+        var defaults = new ConfigurationStore().AutoSteer;
+        Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+        Assert.That(InUse, Is.EqualTo((defaults.ProportionalGain, defaults.WasOffset)));
+        Assert.That((_store.Vehicle.Wheelbase, _store.Tool.Offset), Is.EqualTo((2.88, 0.4)));
+    }
+
+    [Test]
+    public void A_rename_the_disk_refuses_half_way_leaves_the_file_and_its_copy_under_the_old_name()
+    {
+        Save("Tractor", 14, 120);
+        Save("Tractor", 15, 121);
+        Directory.CreateDirectory(Path.Combine(FileOf("Puma"), "in the way")); // the file can't go there, its copy can
+
+        Assert.That(() => _config.RenameVehicleProfile("Tractor", "Puma"), Throws.InstanceOf<IOException>());
+
+        Assert.That(File.Exists(FileOf("Tractor")) && File.Exists(FileOf("Tractor") + AtomicJsonFile.BackupSuffix), Is.True);
+        Assert.That(_config.LoadProfiles("Tractor", "Tool"), Is.True);
+        Assert.That(InUse, Is.EqualTo((15, 121)));
+        Assert.That(_config.LastRecovery, Is.Null);
+    }
+
+    [Test]
+    public void A_deleted_vehicles_settings_are_not_the_last_good_copy_of_a_new_one_with_its_name()
+    {
+        Save("Puma", 14, 120);
+        Save("Puma", 15, 121);
+        Save("Maxxum", 40, 900);
+
+        Assert.That(_config.DeleteVehicleProfile("Puma"), Is.True);
+
+        Assert.That(Directory.GetFiles(_vehicles, "Puma.AutoSteer*"), Is.Empty);
+    }
+
+    [Test]
+    public void Settings_the_disk_refuses_are_not_told_as_saved()
+    {
+        Directory.CreateDirectory(Path.Combine(FileOf("Puma"), "in the way"));
+
+        var outcome = new ProfilesSaveOutcome();
+        Assert.That(() => _config.SaveProfiles("Puma", "Tool", outcome), Throws.InstanceOf<IOException>().Or.InstanceOf<UnauthorizedAccessException>());
+        Assert.That(outcome.ProfilesWritten, Is.False);
+    }
+
     private sealed class TestVehicleProfileService(string dir) : VehicleProfileService(NullLogger<VehicleProfileService>.Instance, dir);
 
     private sealed class TestToolProfileService(string dir) : ToolProfileService(NullLogger<ToolProfileService>.Instance, dir);
