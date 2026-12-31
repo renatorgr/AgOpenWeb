@@ -48,6 +48,22 @@ public class CopyOpenFieldTests
     }
 
     [Test]
+    public async Task A_field_opened_while_the_cycle_moved_the_origin_keeps_its_own()
+    {
+        var (vm, _) = await OpenField();
+        var own = vm.State.Field.LocalPlane;
+        Assert.That(own, Is.Not.Null);
+
+        // A result of a cycle that began with no field open, the receiver just moved 60 km away.
+        vm.ApplyGpsCycleResult(new AgOpenWeb.Models.State.GpsCycleResult
+        {
+            ReplacementLocalPlane = new LocalPlane(new Wgs84(40.0, -7.0), new SharedFieldProperties()), ReplacementDistanceKm = 60,
+        });
+
+        Assert.That(vm.State.Field.LocalPlane, Is.SameAs(own));
+    }
+
+    [Test]
     public async Task Ground_painted_since_the_last_save_is_in_the_copy_made_with_Mapping()
     {
         // The painted area is saved every 30 s: copied from the files as they were, the copy lacked the last of it.

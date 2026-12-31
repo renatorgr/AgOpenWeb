@@ -178,6 +178,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
     // The way being driven is to the pass AutoSteer chose itself as the nearest still to do
     // (NearestOpenPassEntry): kept whatever the entry mode, as the pass was not the operator's.
     private bool _lineEntryChosen;
+    // The field the way was planned in (HeadlandWayStep.FieldStamp); null for the dead end's way.
+    private long? _lineEntryField;
 
     /// <summary>How long the way to the start of the pass stays offered (Ask), ms.</summary>
     internal const long LineEntryOfferMs = 30_000;
@@ -2174,7 +2176,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
             // no place to look from (plannerLooks, above), so the net still runs then, the off-line measured from the
             // unbent pass the turn has just handed back to (Sourcery on fork #679), where the planner has no turn
             // (leftToThePlanner, above).
-            else if (!plannerLooks && !leftToThePlanner && !_uTurnStep.IsExecuting && Math.Abs(_guidance.LastLineXte) > GoAroundOffLine)
+            // Nor backing up, as the looks above: it looks the way the tractor faces, and took AutoSteer off for an obstacle being left.
+            else if (!plannerLooks && !leftToThePlanner && !_uTurnStep.IsExecuting && !_poseStep.IsReverse && Math.Abs(_guidance.LastLineXte) > GoAroundOffLine)
             {
                 int round = _goAround.ObstacleAhead(boundary, driftedEasting, driftedNorthing, headingRad, reach);
                 if (round >= 0)
@@ -3001,6 +3004,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // NudgeDistance) instead of jumping to the pass nearest a parked tractor. Laterals,
         // nudges and U-turns still change the pass normally; we don't pin it here.
         noPassOffset = track != null && track.NoPassOffset;
+        // The operator's own headland, as the cycle took it at its start: read from the field here, the host loop could take
+        // it away between the look and the use, and the fix was lost.
+        workHeadland = headlandOn && headlandLine is { Count: >= 3 } ? headlandLine : null;
 
         // No-headland workflow: substitute the outer-boundary TURN LINE for the
         // missing headland line — the AgOpen model (CTurn.BuildTurnLines): the
@@ -3034,8 +3040,6 @@ public sealed class GpsPipelineService : IGpsPipelineService
             var tl = _uTurnStep.GetOrComputeSyntheticHeadland(boundary);
             if (tl.Line != null && tl.Line.Count >= 3) turnLine = tl.Line;
         }
-        workHeadland = headlandOn && _headlandLine != null && _headlandLine.Count >= 3 ? _headlandLine : null;
-
     }
 
     /// <summary>Step 6, this fix's pose to the estimator the control tick and the render pull read.</summary>
@@ -3469,7 +3473,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
         bool canPlan = autoSteerEngaged && !otherGuidance
             && track != null && track.Points.Count >= 2 && !track.IsClosed
             && headlandLine is { Count: >= 3 } && boundary?.OuterBoundary is { IsValid: true }
-            && !_poseStep.IsReverse && !_uTurnStep.IsExecuting;
+            && !_poseStep.IsReverse && !_uTurnStep.IsExecuting
+            && !intents.ManualYouTurn.HasValue; // the operator's own turn, asked on this fix: a way planned now was driven before it
         bool possible = mode != LineEntryMode.Nearest && canPlan;
 
         // A way being driven belongs to its pass: dropped when the line or the mode changes or a
@@ -3478,6 +3483,20 @@ public sealed class GpsPipelineService : IGpsPipelineService
         if (_lineEntryPath != null && (!(_lineEntryChosen ? canPlan : possible) || trackSwitched || passNumber != _lineEntryPass
                 || Math.Abs(nudgeOffset - _lineEntryNudge) > 1e-6 || intents.ManualYouTurn.HasValue))
             _lineEntryPath = null;
+
+        // The fence, an obstacle or the headland changed under it: planned again from here for the field as it is now, or
+        // the way led through an obstacle marked since. The dead end's way is its own step's (HeadlandWayStep).
+        if (_lineEntryPath != null && _lineEntryField is { } field && field != HeadlandWayStep.FieldStamp(boundary!, headlandLine!))
+        {
+            bool chosen = _lineEntryChosen;
+            _lineEntryPath = null;
+            var again = PlanLineEntry(config, track!, passNumber, nudgeOffset, headlandLine!, boundary!, e, n, headingRad);
+            _logger.LogInformation("[LineEntry] The field changed under the way to pass {Pass}: {Outcome}", PassName(passNumber), again.Outcome);
+            if (again.Outcome == LineEntryOutcome.Planned)
+                StartLineEntry(again, passNumber, nudgeOffset, HeadlandWayStep.FieldStamp(boundary!, headlandLine!), chosen);
+            else if (again.Outcome == LineEntryOutcome.NoRoom)
+                _lineEntryNotice = $"No way through the headland to the start of pass {PassName(passNumber)} from here any more - joining it at the nearest point";
+        }
 
         // An offer runs out with its time, when the line or the mode changes, when a manual U-turn
         // is asked for (the operator's own move, made or refused), and when the tractor has left the
@@ -3543,7 +3562,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
                     if (mode == LineEntryMode.Ask)
                         OfferLineEntry(c.Plan, c.Pass, nudgeOffset);
                     else
-                        StartLineEntry(c.Plan, c.Pass, nudgeOffset, chosen: true);
+                        StartLineEntry(c.Plan, c.Pass, nudgeOffset, HeadlandWayStep.FieldStamp(boundary!, headlandLine!), chosen: true);
                 }
                 return joined;
             }
@@ -3563,7 +3582,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             {
                 if (mode == LineEntryMode.PassStart)
                 {
-                    StartLineEntry(plan, passNumber, nudgeOffset);
+                    StartLineEntry(plan, passNumber, nudgeOffset, HeadlandWayStep.FieldStamp(boundary!, headlandLine!));
                 }
                 else
                 {
@@ -3586,7 +3605,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
                 var plan = PlanLineEntry(config, track!, passNumber, nudgeOffset, headlandLine!, boundary!, e, n, headingRad);
                 if (plan.Outcome == LineEntryOutcome.Planned)
                 {
-                    StartLineEntry(plan, passNumber, nudgeOffset);
+                    StartLineEntry(plan, passNumber, nudgeOffset, HeadlandWayStep.FieldStamp(boundary!, headlandLine!));
                     _lineEntryOfferUntaken = false;
                 }
                 else
@@ -3654,7 +3673,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
                     if (k == 0) onWorkedPass = true;
                     continue;
                 }
-                if (planned++ >= NearestOpenPassMaxPlans) return null;
+                if (planned++ >= NearestOpenPassMaxPlans) return best is { } found ? (found.Pass, found.Plan) : null; // one found on the first side is used
                 var plan = PlanLineEntry(config, track, pass, nudgeOffset, headlandLine, boundary, e, n, headingRad);
                 double length = plan.Outcome switch
                 {
@@ -3766,9 +3785,10 @@ public sealed class GpsPipelineService : IGpsPipelineService
         _audioService.Play(SoundEffect.YouTurnApproach);
     }
 
-    private void StartLineEntry(LineEntryPlan plan, int passNumber, double nudgeOffset, bool chosen = false)
+    private void StartLineEntry(LineEntryPlan plan, int passNumber, double nudgeOffset, long field, bool chosen = false)
     {
         _lineEntryPath = plan.Path;
+        _lineEntryField = field;
         _lineEntryChosen = chosen;
         _lineEntryPass = passNumber;
         _lineEntryNudge = nudgeOffset;
@@ -3878,6 +3898,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             {
                 var way = outcome.Way!;
                 _lineEntryPath = way.Path;
+                _lineEntryField = null; // looked after by its own step
                 _lineEntryChosen = true; // whatever the line-entry mode: the way is the dead end's
                 _lineEntryPass = passNumber;
                 _lineEntryNudge = nudgeOffset;

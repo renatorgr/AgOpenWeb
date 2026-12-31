@@ -74,6 +74,18 @@ public class AutoSteerOffReasonTests
         Assert.That(msg, Is.EqualTo("AutoSteer disengaged - outside boundary"), "only the app knows why: say it on screen");
     }
 
+    [Test]
+    public void A_stop_of_the_cycles_own_is_told_back_to_it()
+    {
+        // The guidance synced between the cycle's end and here (an offset, a boundary) puts its AutoSteer on again.
+        Engage();
+        _b.GpsPipelineService.ClearReceivedCalls();
+
+        _vm.ApplyGpsCycleResult(new GpsCycleResult { AutoSteerDisengagedThisCycle = true, DisengageReason = "AutoSteer off: outside" });
+
+        _b.GpsPipelineService.Received().SetAutoSteerEngaged(false);
+    }
+
     /// <summary>Free Drive asks the module to steer, and with its switch set to Button the module's answer reads as the
     /// operator's press: AutoSteer went on, and as Free Drive ended the wheels went to the line.</summary>
     [Test]

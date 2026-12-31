@@ -160,12 +160,11 @@ public class YouTurnDirectionToggleTests
             "Snapshot reported the working state's override as null "
             + "(consumed). UI cache must follow so the pipeline's "
             + "cycle-overwrite stops re-writing the stale value.");
-        // The clear path goes through the property setter, which calls
-        // the pipeline with null. That's the wire that ensures the
-        // pipeline cache also drops to null.
+        // Nothing goes back to the pipeline (fork only): it took the side as its cycle began, once.
+        // Told null here, it lost an arrow pressed while that cycle ran.
         builder.GpsPipelineService
-            .Received(1)
-            .SetNextUTurnDirectionLeftOverride(Arg.Is<bool?>(v => v == null));
+            .DidNotReceiveWithAnyArgs()
+            .SetNextUTurnDirectionLeftOverride(default);
     }
 
     [Test]
