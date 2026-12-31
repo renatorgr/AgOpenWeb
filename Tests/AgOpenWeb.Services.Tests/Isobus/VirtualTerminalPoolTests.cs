@@ -14,8 +14,9 @@ namespace AgOpenWeb.Services.Tests.Isobus;
 /// <summary>
 /// The VT cards' terminal, with the SharpIsoTerm package the app is built with, takes an implement's screens: a set with
 /// a graphics context in it (object type 36) is taken, where SharpIsoTerm before 0.1.5 refused all of them once they were
-/// sent, and of a set it refuses the app's log, and so a bug report, says which object it was and why. The implement is
-/// the library's own pretend one, on its second channel: every frame of either goes to the other.
+/// sent, and so is one with an animation (44) or with an object that takes the place of one of another type, refused
+/// before 0.1.6; of a set it refuses the app's log, and so a bug report, says which object it was and why. The
+/// implement is the library's own pretend one, on its second channel: every frame of either goes to the other.
 /// </summary>
 [TestFixture, NonParallelizable] // the library allows one stack per process
 public class VirtualTerminalPoolTests
@@ -28,9 +29,14 @@ public class VirtualTerminalPoolTests
         [0x60, 0xEA, 36, 100, 0, 50, 0, 0, 0, 0, 0, 100, 0, 50, 0, 0, 0, 0x80, 0x3F, 0, 0, 0, 0, 0, 1,
             0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 2, 0, 0];
 
-    // Object 60000 as an animation: 100 x 50, a picture every 100 ms, no pictures and no macros. The library doesn't read
-    // this type.
+    // Object 60000 as an animation: 100 x 50, a picture every 100 ms, no pictures and no macros.
     private static readonly byte[] Animation = [0x60, 0xEA, 44, 100, 0, 50, 0, 100, 0, 0, 1, 0, 0, 0, 0, 0, 0];
+
+    // Object 60000 as a colour palette with no colours. The library doesn't read this type.
+    private static readonly byte[] ColourPalette = [0x60, 0xEA, 45, 0, 0, 0];
+
+    // Object 60000 as a number variable, then as an object pointer to nothing: the second takes its place.
+    private static readonly byte[] ReplacedByAnotherType = [0x60, 0xEA, 21, 0, 0, 0, 0, 0x60, 0xEA, 27, 0xFF, 0xFF];
 
     /// <summary>The least an implement sends: its working set (object 0) and one empty data mask, and the object
     /// added.</summary>
@@ -104,10 +110,55 @@ public class VirtualTerminalPoolTests
             l.Level == LogLevel.Information && l.Text.EndsWith("taken, 3 objects")));
     }
 
+    /// <summary>An Amazone sprayer's screens replace some of their own objects by ones of another type, and were all
+    /// refused for it (fork #830, #832).</summary>
+    [Test]
+    public async Task Screens_with_an_object_replaced_by_one_of_another_type_are_taken()
+    {
+        var (refused, log) = await Upload(ScreensWith(ReplacedByAnotherType));
+
+        Assert.That(refused, Is.Null, string.Join('\n', log.Select(l => l.Text)));
+    }
+
+    [Test]
+    public async Task Screens_with_an_animation_are_taken()
+    {
+        var (refused, log) = await Upload(ScreensWith(Animation));
+
+        Assert.That(refused, Is.Null, string.Join('\n', log.Select(l => l.Text)));
+    }
+
+    /// <summary>The terminal says its language and units (the Language Command, PGN 65039) once it has its address: the
+    /// same sprayer sent its real screens only after it was told, and was never answered (fork #830, #832).</summary>
+    [Test]
+    public void The_terminal_tells_the_implements_its_language()
+    {
+        var folder = Directory.CreateTempSubdirectory("vt-language-").FullName;
+        try
+        {
+            var sent = new ConcurrentQueue<(uint Id, byte[] Data)>();
+            using var service = new VirtualTerminalService(new TestSettingsService(folder), new Lines());
+            var stack = service.NewStack((_, id, data, _) => sent.Enqueue((id, data.ToArray())), () => true, 1,
+                store: new MemoryPoolStore());
+            try
+            {
+                stack.Start();
+                Assert.That(() => sent.Any(f => (f.Id >> 8 & 0xFFFF) == 0xFE0F && f.Data[0] == 'e' && f.Data[1] == 'n'),
+                    Is.True.After(10_000, 50));
+            }
+            finally { stack.Stop(); }
+        }
+        catch (DllNotFoundException e)
+        {
+            Assert.Ignore("No native library for this computer: " + e.Message);
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
     [Test]
     public async Task The_log_says_which_object_was_refused_and_why()
     {
-        var (refused, log) = await Upload(ScreensWith(Animation));
+        var (refused, log) = await Upload(ScreensWith(ColourPalette));
 
         Assert.That(refused, Is.EqualTo(Added));
         string all = string.Join('\n', log.Select(l => $"{l.Level}: {l.Text}"));

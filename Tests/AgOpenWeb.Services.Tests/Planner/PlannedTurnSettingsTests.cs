@@ -5,6 +5,7 @@
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.Track;
+using AgOpenWeb.Services.YouTurn;
 using AgOpenWeb.Services.YouTurn.Planner;
 
 namespace AgOpenWeb.Services.Tests.Planner;
@@ -85,11 +86,12 @@ public class PlannedTurnSettingsTests
     public void A_turn_waits_while_a_setting_is_changed_and_put_back()
     {
         using var rig = OnPassBeforeItsEnd(inline: false);
-        // The answers come on the planner's own worker: the tractor waits for them.
+        // The answers come on the planner's own worker: the tractor all but stands while one is asked for. At a fix every
+        // 5 ms it was at the end of its pass before a slow computer had answered.
         for (int i = 0; i < 2000 && rig.Last?.YouTurn?.TurnPath is not { Count: > 2 }; i++)
         {
             rig.Fix();
-            Thread.Sleep(5);
+            Thread.Sleep(rig.Planner == null || rig.Pipeline.PlannerDrive?.End == EndOutcome.Asking ? 200 : 5);
         }
         Assert.That(rig.Last!.YouTurn?.TurnPath, Has.Count.GreaterThan(2), "a turn is planned");
         var planned = rig.Last!.YouTurn!.TurnPath;
