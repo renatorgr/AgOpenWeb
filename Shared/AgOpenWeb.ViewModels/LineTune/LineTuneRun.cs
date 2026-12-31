@@ -290,6 +290,16 @@ public sealed class LineTuneRun : ILineTuneSession
     /// <summary>Where the line still is while the run's last move has not shown on it yet (the cycle's frame):
     /// until <see cref="MoveBackDueS"/> a line there is the move back on its way, not the operator's hand.</summary>
     public double NudgeBeforeLastMove => _expectNudge - _pendingShift;
+    /// <summary>How much of <paramref name="nudge"/>, the nudge the line shows (the cycle's frame), is this run's own move:
+    /// out, or on its way back and not on the line yet at <paramref name="now"/> (s). 0 for another line, or a nudge that is
+    /// not where the run put it.</summary>
+    public double MoveOnLine(object? track, double nudge, double now)
+    {
+        if (track is null || !ReferenceEquals(track, _track) || double.IsNaN(_expectNudge)) return 0;
+        bool onItsWay = Stage == LineTuneStage.Measuring && _phase == Phase.AwaitNudge || now < _movingBackUntil;
+        bool ours = Math.Abs(nudge - _expectNudge) <= 0.005 || onItsWay && Math.Abs(nudge - NudgeBeforeLastMove) <= 0.005;
+        return ours ? nudge - (_expectNudge - _outstanding) : 0;
+    }
     /// <summary>The speed the run measures at (km/h; 0 until it starts measuring).</summary>
     public double RunSpeedKmh { get; private set; }
     /// <summary>What the run does, one line each (a value started, how a move went, why it waits

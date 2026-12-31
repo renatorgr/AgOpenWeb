@@ -119,4 +119,45 @@ public class NtripProfileCrudTests
         var again = await Restarted();
         Assert.That(again.Profiles.Single().Name, Is.EqualTo("../escaped/caster: 2101"), "the name is kept, only the file name is made safe");
     }
+
+    [Test]
+    public async Task A_new_profile_never_takes_another_ones_file()
+    {
+        // "Farm" renamed "Base" keeps Farm.json; a new "Farm" was written over it, and after a restart that login was gone.
+        var svc = Service();
+        await svc.LoadProfilesAsync();
+        async Task Add(string name, string mount)
+        {
+            var p = svc.CreateNewProfile(name);
+            (p.CasterHost, p.MountPoint) = ("rtk.example.com", mount);
+            await svc.SaveProfileAsync(p);
+        }
+        await Add("Farm", "ONE");
+        var renamed = svc.Profiles.Single();
+        renamed.Name = "Base";
+        await svc.SaveProfileAsync(renamed);
+        await Add("Farm", "TWO");
+        await Add("A/B", "THREE");
+        await Add("A_B", "FOUR");
+        await Add("a_b", "FIVE");
+
+        var after = await Restarted();
+
+        Assert.That(after.Profiles.Select(p => p.Name + " " + p.MountPoint), Is.EquivalentTo(new[] { "Base ONE", "Farm TWO", "A/B THREE", "A_B FOUR", "a_b FIVE" }));
+        Assert.That(after.Profiles.Select(p => Path.GetFileName(p.FilePath).ToLowerInvariant()), Is.Unique, "also where the letter case makes no difference");
+    }
+
+    [Test]
+    public async Task A_profile_deleted_leaves_no_copy_behind()
+    {
+        var svc = Service();
+        await svc.LoadProfilesAsync();
+        var p = svc.CreateNewProfile("Farm");
+        await svc.SaveProfileAsync(p);
+        await svc.SaveProfileAsync(p); // the second save keeps the first as its last good copy
+
+        await svc.DeleteProfileAsync(p.Id);
+
+        Assert.That(Directory.GetFiles(Path.GetDirectoryName(p.FilePath)!, "Farm*"), Is.Empty);
+    }
 }

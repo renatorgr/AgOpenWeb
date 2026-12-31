@@ -4,6 +4,8 @@
 
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.Pipeline;
+using AgOpenWeb.Models.State;
 using AgOpenWeb.Models.Track;
 using AgOpenWeb.Services.Interfaces;
 using NSubstitute;
@@ -96,6 +98,33 @@ public class TrackLeftKeepsItsNudgeTests
                 "line A keeps where it was left, so the next save writes it to the field");
             Assert.That(TrackPassPosition.Read(a, 3).Nudge, Is.EqualTo(0.8).Within(1e-9));
         });
+    }
+
+    [Test]
+    public void A_line_left_in_the_middle_of_Tune_on_Line_does_not_keep_the_runs_30_cm()
+    {
+        var (vm, builder, a, _) = TwoLines(); // line A on pass 12, nudged 0.8 m
+        builder.ConfigurationService.Store.Returns(ConfigurationStore.Instance);
+        var tune = vm.EnsureLineTuneViewModel();
+        double now = 0, moved = 0;
+        tune.NowS = () => now;
+        tune.StartCommand.Execute(null);
+        for (int i = 0; i < 400 && moved == 0; i++)
+        {
+            now += 0.1;
+            tune.OnCycle(new GpsCycleResult
+            {
+                GpsValid = true, FixQuality = 4, Speed = 8 / 3.6, IsAutoSteerEngaged = true,
+                Guidance = new GuidanceSnapshot { IsGuidanceActive = true, NudgeOffset = 0.8, IsHeadingSameWay = true, HowManyPathsAway = 12 },
+            }, a);
+            moved = tune.MoveOnLine(a, 0.8 + 0.3);
+        }
+        Assert.That(moved, Is.EqualTo(0.3).Within(1e-9), "the run has moved the line");
+        Mirror(vm, a, 12, 1.1); // the cycle shows it
+
+        vm.SelectTrackAt(1); // B, from the Tracks list
+
+        Assert.That(TrackPassPosition.Read(a, 3).Nudge, Is.EqualTo(0.8).Within(1e-9), "the operator's own nudge");
     }
 
     [Test]

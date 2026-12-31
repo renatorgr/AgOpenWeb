@@ -5,6 +5,7 @@
 using System;
 using System.IO;
 using AgOpenWeb.Services.GeoJson;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services
 {
@@ -27,6 +28,27 @@ namespace AgOpenWeb.Services
             string newDirectory, string newName,
             bool copyFlags, bool copyMapping, bool copyHeadland, bool copyLines)
         {
+            bool made = !Directory.Exists(newDirectory);
+            try
+            {
+                Create(fieldService, sourceDirectory, newDirectory, newName, copyFlags, copyMapping, copyHeadland, copyLines);
+            }
+            catch when (made)
+            {
+                // Half a copy (a file held, the disk full) was a field in the list with things missing and nothing said,
+                // and its name was taken for the next try.
+                try { if (Directory.Exists(newDirectory)) Directory.Delete(newDirectory, recursive: true); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* what failed the copy is what is told */ }
+                throw;
+            }
+        }
+
+        private static void Create(IFieldService fieldService, string sourceDirectory, string newDirectory, string newName,
+            bool copyFlags, bool copyMapping, bool copyHeadland, bool copyLines)
+        {
+            // The source as it was saved last (its saves are queued, #1245)
+            if (!fieldService.FlushWrites(TimeSpan.FromSeconds(10)))
+                throw new IOException("the field's last changes are still being saved. Try again in a moment.");
             var field = fieldService.PeekField(sourceDirectory);
             Directory.CreateDirectory(newDirectory);
             field.Name = newName;
@@ -38,7 +60,8 @@ namespace AgOpenWeb.Services
 
             // Tracks, flags and headland lines live in field.geojson; read from the source in
             // either format (it isn't imported), written to the copy's field.geojson.
-            GeoJsonFieldService.SaveHeadlandLine(newDirectory, fieldService.PeekHeadlandLine(sourceDirectory));
+            if (copyHeadland) // (copied without being asked for, the new field opened with the headland in force and no segment to delete)
+                GeoJsonFieldService.SaveHeadlandLine(newDirectory, fieldService.PeekHeadlandLine(sourceDirectory));
             if (copyFlags)
                 GeoJsonFieldService.SaveFlags(newDirectory, fieldService.PeekFlags(sourceDirectory));
             if (copyLines)
@@ -48,8 +71,8 @@ namespace AgOpenWeb.Services
             if (fieldService.PeekBackground(sourceDirectory) is { } background &&
                 File.Exists(Path.Combine(sourceDirectory, background.ImageFile)))
             {
-                File.Copy(Path.Combine(sourceDirectory, background.ImageFile),
-                    Path.Combine(newDirectory, Models.FieldBackground.DefaultImageFile), overwrite: true);
+                AtomicJsonFile.CopyFile(Path.Combine(sourceDirectory, background.ImageFile),
+                    Path.Combine(newDirectory, Models.FieldBackground.DefaultImageFile));
                 GeoJsonFieldService.SaveBackground(newDirectory,
                     background with { ImageFile = Models.FieldBackground.DefaultImageFile });
             }
@@ -99,14 +122,17 @@ namespace AgOpenWeb.Services
         {
             var src = Path.Combine(fromDir, fileName);
             if (File.Exists(src))
-                File.Copy(src, Path.Combine(toDir, fileName), overwrite: true);
+                AtomicJsonFile.CopyFile(src, Path.Combine(toDir, fileName));
         }
 
         private static void CopyDirectory(string from, string to)
         {
             Directory.CreateDirectory(to);
             foreach (var f in Directory.EnumerateFiles(from))
-                File.Copy(f, Path.Combine(to, Path.GetFileName(f)), overwrite: true);
+            {
+                try { AtomicJsonFile.CopyFile(f, Path.Combine(to, Path.GetFileName(f))); }
+                catch (FileNotFoundException) { /* put in its place or taken away by the job's autosave meanwhile */ }
+            }
             foreach (var d in Directory.EnumerateDirectories(from))
                 CopyDirectory(d, Path.Combine(to, Path.GetFileName(d)));
         }

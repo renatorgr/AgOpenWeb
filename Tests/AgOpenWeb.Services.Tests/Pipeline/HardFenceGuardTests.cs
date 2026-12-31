@@ -900,4 +900,78 @@ public class HardFenceGuardTests
             Assert.That(inside, Is.All.EqualTo(0), "the most: copied and measured, every point inside");
         });
     }
+
+    [TestCase(0.0)]
+    [TestCase(1.3)]
+    public void A_spike_of_the_fence_between_the_implements_ends_counts(double aside)
+    {
+        // The north fence comes 10 m into the field in a spike 3 m wide at its foot; an 8 m boom drives at its tip, both ends
+        // passing it by in the field. Looked at by its ends alone the boom went over the spike with AutoSteer on.
+        var fence = new BoundaryPolygon
+        {
+            Points = new[] { (-50.0, -50.0), (50.0, -50.0), (50.0, 50.0), (1.5, 50.0), (0.0, 40.0), (-1.5, 50.0), (-50.0, 50.0) }
+                .Select(p => new BoundaryPoint(p.Item1, p.Item2, 0)).ToList(),
+            IsHard = true,
+        };
+        double outBy = HardFenceGuard.HeadingOut(fence, new Vec3(aside, 38, 0), 0, Reach, 8.0);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(outBy, Is.GreaterThan(HardFenceGuard.Margin), "the middle of the boom goes over the spike");
+            Assert.That(HardFenceGuard.HeadingOut(fence, new Vec3(aside, 20, 0), 0, Reach, 8.0), Is.EqualTo(0), "18 m further back it does not yet");
+            Assert.That(HardFenceGuard.HeadingOut(fence, new Vec3(10, 38, 0), 0, Reach, 8.0), Is.EqualTo(0), "nor beside it");
+        });
+    }
+
+    /// <summary>Every point of the implement at every place against the whole outline: what HeadingOut must say.</summary>
+    private static double HeadingOutPlain(BoundaryPolygon outer, Vec3 centre, double heading, double reach, double look)
+    {
+        int parts = Math.Max(1, (int)Math.Ceiling(2 * reach / 0.25)), steps = Math.Max(4, (int)Math.Ceiling(look / 0.5));
+        double rightE = Math.Cos(heading), rightN = -Math.Sin(heading), worst = 0;
+        for (int k = 1; k <= steps; k++)
+            for (int i = 0; i <= parts; i++)
+            {
+                double across = -reach + 2 * reach * i / parts, d = look * k / steps;
+                double e = centre.Easting + across * rightE, n = centre.Northing + across * rightN;
+                double ahead = HardFenceGuard.OutsideBy(outer, e + d * Math.Sin(heading), n + d * Math.Cos(heading));
+                if (ahead > HardFenceGuard.Margin && ahead > HardFenceGuard.OutsideBy(outer, e, n) + 0.05) worst = Math.Max(worst, ahead);
+            }
+        return worst;
+    }
+
+    [Test]
+    public void The_quick_look_says_what_every_point_against_the_whole_fence_says()
+    {
+        // The edges near the look are found once: the way onto a line beside a fence asks this hundreds of times in one
+        // GPS cycle, and against the whole outline it took 20 times as long (Fable's review of fork #877).
+        var random = new Random(5);
+        int looks = 0, goingOut = 0;
+        for (int f = 0; f < 300; f++)
+        {
+            int corners = random.Next(3, 120);
+            var points = new List<BoundaryPoint>();
+            for (int i = 0; i < corners; i++)
+            {
+                double angle = 2 * Math.PI * i / corners, radius = 30 + 40 * random.NextDouble();
+                points.Add(new BoundaryPoint(radius * Math.Cos(angle), radius * Math.Sin(angle), 0));
+            }
+            var fence = new BoundaryPolygon { Points = points };
+            for (int j = 0; j < 30; j++)
+            {
+                var centre = new Vec3(random.NextDouble() * 120 - 60, random.NextDouble() * 120 - 60, 0);
+                double heading = random.NextDouble() * 7, reach = 1 + 17 * random.NextDouble(), look = 1 + 9 * random.NextDouble();
+                if (!fence.IsPointInside(centre.Easting, centre.Northing)) continue; // (the implement in the field, as when the guard is asked)
+                double plain = HeadingOutPlain(fence, centre, heading, reach, look);
+                double quick = HardFenceGuard.HeadingOut(fence, centre, heading, reach, look);
+                looks++;
+                if (plain > 0) goingOut++;
+                Assert.That(quick > 0, Is.EqualTo(plain > 0), $"field {f} look {j}: whether it is going out");
+                // How far too, but for an implement that gets wholly outside: there its two ends say how far.
+                bool middleStaysIn = Enumerable.Range(1, 40).All(k =>
+                    fence.IsPointInside(centre.Easting + look * k / 40 * Math.Sin(heading), centre.Northing + look * k / 40 * Math.Cos(heading)));
+                if (middleStaysIn) Assert.That(quick, Is.EqualTo(plain).Within(1e-9), $"field {f} look {j}: how far");
+            }
+        }
+        Assert.That(goingOut, Is.InRange(looks / 10, looks * 9 / 10), "both kinds were looked at");
+    }
 }

@@ -86,6 +86,54 @@ public class FieldCopyServiceTests
     }
 
     [Test]
+    public void The_headland_line_goes_with_the_headland_only()
+    {
+        // Copied with Headland unticked, the line alone put the source's headland in force in the new field.
+        GeoJsonFieldService.SaveHeadlandLine(_src, new AgOpenWeb.Models.Guidance.HeadlandLine
+        {
+            Tracks = { new AgOpenWeb.Models.Guidance.HeadlandPath { TrackPoints = { new Vec3(10, 10, 0), new Vec3(90, 10, 0), new Vec3(90, 70, 0), new Vec3(10, 70, 0) } } },
+        });
+        FieldCopyService.CreateFromExisting(_fields, _src, NewDir, "Copy", false, false, false, true);
+        string other = Path.Combine(_root, "With it");
+        FieldCopyService.CreateFromExisting(_fields, _src, other, "With it", false, false, true, true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_fields.PeekHeadlandLine(NewDir).Tracks, Is.Empty, "Headland unticked");
+            Assert.That(_fields.PeekHeadlandLine(other).Tracks, Has.Count.EqualTo(1), "Headland ticked");
+        });
+    }
+
+    [Test]
+    public void A_copy_that_fails_leaves_no_field_behind()
+    {
+        // Another program holds a file of the applied area: the copy fails near its end.
+        using (new FileStream(Path.Combine(_src, "jobs", "job1", "coverage.bin"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Assert.That(() => FieldCopyService.CreateFromExisting(_fields, _src, NewDir, "Copy", true, true, true, true), Throws.InstanceOf<IOException>());
+        Assert.Multiple(() =>
+        {
+            Assert.That(Directory.Exists(NewDir), Is.False, "no half field in the list");
+            Assert.That(_fields.LoadField(_src).Boundary?.OuterBoundary?.Points, Has.Count.EqualTo(4), "the source is as it was");
+        });
+    }
+
+    [Test]
+    public void The_jobs_autosave_at_work_meanwhile_does_not_stop_the_copy()
+    {
+        // A tile held for a moment as it is replaced, and one written aside that is gone when its turn comes.
+        string job = Path.Combine(_src, "jobs", "job1");
+        File.CreateSymbolicLink(Path.Combine(job, "tile.tmp"), Path.Combine(_root, "not there"));
+        var held = new FileStream(Path.Combine(job, "coverage.bin"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var letGo = new System.Threading.Thread(() => { System.Threading.Thread.Sleep(60); held.Dispose(); }) { IsBackground = true };
+        letGo.Start();
+
+        FieldCopyService.CreateFromExisting(_fields, _src, NewDir, "Copy", true, true, true, true);
+
+        letGo.Join();
+        Assert.That(File.Exists(Path.Combine(NewDir, "jobs", "job1", "coverage.bin")), "the applied area is there");
+    }
+
+    [Test]
     public void Options_On_CopyTheRealFiles()
     {
         FieldCopyService.CreateFromExisting(_fields, _src, NewDir, "Copy", true, true, true, true);

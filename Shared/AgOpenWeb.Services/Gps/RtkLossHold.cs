@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using AgOpenWeb.Services.Pipeline;
 
 namespace AgOpenWeb.Services.Gps;
 
@@ -79,12 +80,16 @@ public sealed class RtkLossHold
     private double _stepE, _stepN;
     private double _interval; // the usual time between fixes, s (0 until known)
     private double _holdSince;
+    private int _prevFixCs = -1; // the receiver's own time of the last fix, and how many in a row were newer (ReceiverApart)
+    private int _timedInARow;
 
     /// <summary>Forget everything: a new plane (field opened or closed), the simulator switched.</summary>
     public void Reset()
     {
         _hasPrev = _hasStep = false;
         _interval = 0;
+        _prevFixCs = -1;
+        _timedInARow = 0;
         IsHolding = false;
         OffsetE = OffsetN = 0;
     }
@@ -97,13 +102,18 @@ public sealed class RtkLossHold
     /// <param name="northing">The receiver's position on the field's plane, m.</param>
     /// <param name="timeS">When it arrived, s (any origin).</param>
     /// <param name="enabled">The operator's setting: off, no new step is taken out and an offset left goes to 0.</param>
-    public Step Update(int quality, double easting, double northing, double timeS, bool enabled)
+    /// <param name="fixTimeCs">The receiver's own time of the fix, hundredths of a second of the day; -1 when it has none.</param>
+    public Step Update(int quality, double easting, double northing, double timeS, bool enabled, int fixTimeCs = -1)
     {
         if (quality <= 0) return default; // no position: the next fix measures across the gap
         double dt = _hasPrev ? timeS - _prevT : double.NaN;
         bool consecutive = dt >= 0 && dt <= MaxGapS;
-        // How many of the receiver's epochs since the last fix (1 in a burst or before the rate is known).
-        int epochs = consecutive && _interval > 0 ? Math.Max(1, (int)Math.Round(dt / _interval)) : 1;
+        // How many of the receiver's epochs since the last fix (1 in a burst or before the rate is known): by the
+        // receiver's own time once it is trusted. By the arrivals a fix that came late as RTK went was two epochs,
+        // and 0.1 to 0.4 m of the tractor's own travel was held as the receiver's step.
+        double apart = ReceiverApart(fixTimeCs);
+        double epochTime = apart > 0 ? apart : dt;
+        int epochs = consecutive && _interval > 0 ? Math.Max(1, (int)Math.Round(epochTime / _interval)) : 1;
         var what = Change.None;
         double taken = 0;
         if (!consecutive) _hasStep = false; // after a gap the old travel says nothing
@@ -147,8 +157,8 @@ public sealed class RtkLossHold
             _stepN = (northing - _prevN) / epochs;
             _hasStep = true;
         }
-        if (consecutive && dt > 0.02) // a burst says nothing about the receiver's rate
-            _interval = _interval > 0 ? _interval + 0.2 * (dt / epochs - _interval) : dt;
+        if (consecutive && epochTime > 0.02) // a burst says nothing about the receiver's rate
+            _interval = _interval > 0 ? _interval + 0.2 * (epochTime / epochs - _interval) : epochTime;
 
         if (IsHolding && (!enabled || timeS - _holdSince >= HoldLimitS))
         {
@@ -170,5 +180,22 @@ public sealed class RtkLossHold
         _prevT = timeS;
         _prevQuality = quality;
         return new Step(what, taken);
+    }
+
+    /// <summary>
+    /// The seconds between this fix and the last by the receiver's own clock, or 0 when it is not to be used: no time, one that
+    /// is not newer or more than <see cref="MaxGapS"/> on, and the first <see cref="PositionEstimator.TimedFixesToTrust"/>
+    /// fixes after any of those (a receiver that writes its time to the whole second is never trusted).
+    /// </summary>
+    private double ReceiverApart(int fixTimeCs)
+    {
+        const int day = 24 * 3600 * 100;
+        int last = _prevFixCs;
+        _prevFixCs = fixTimeCs;
+        int apart = fixTimeCs < 0 || last < 0 ? 0 : fixTimeCs - last;
+        if (apart < -day / 2) apart += day; // midnight
+        if (apart <= 0 || apart > MaxGapS * 100) { _timedInARow = 0; return 0; }
+        if (_timedInARow < PositionEstimator.TimedFixesToTrust) { _timedInARow++; return 0; }
+        return apart / 100.0;
     }
 }

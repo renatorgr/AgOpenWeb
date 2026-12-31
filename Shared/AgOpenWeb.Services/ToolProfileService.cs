@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Profile;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Services;
 
@@ -93,7 +94,7 @@ public class ToolProfileService : IToolProfileService
             !string.Equals(oldPath, newPath, StringComparison.OrdinalIgnoreCase))
             return false;
 
-        File.Move(oldPath, newPath, overwrite: caseOnly);
+        AtomicJsonFile.RenameWithCopy(oldPath, newPath, overwrite: caseOnly);
         return true;
     }
 
@@ -104,7 +105,7 @@ public class ToolProfileService : IToolProfileService
         var path = Path.Combine(ToolsDirectory, $"{profileName}.json");
         if (!File.Exists(path))
             return false;
-        File.Delete(path);
+        AtomicJsonFile.DeleteWithCopy(path);
         return true;
     }
 

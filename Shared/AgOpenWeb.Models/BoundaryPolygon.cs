@@ -396,6 +396,14 @@ public class BoundaryPolygon
     }
 
     /// <summary>
+    /// Whether the point is inside with nothing of the outline within <paramref name="radius"/> of it, by the index's grid
+    /// (<see cref="PolygonClearGrid"/>): no edge walked and nothing allocated. False says nothing: the outline may be near,
+    /// or the grid too coarse to tell.
+    /// </summary>
+    public bool IsClearInside(double easting, double northing, double radius)
+        => Points.Count >= 3 && Current().Clear is { } clear && clear.IsClearInside(easting, northing, radius);
+
+    /// <summary>
     /// Whether the polygon's bounding box overlaps the box given. Read from the polygon's index (as
     /// <see cref="IsPointInside"/>): nothing more once it is built (the first read after <see cref="Points"/> is replaced
     /// or changes length builds it), so a look for a piece near the outline leaves out an outline whose

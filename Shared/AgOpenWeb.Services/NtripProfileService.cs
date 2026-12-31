@@ -230,8 +230,15 @@ public class NtripProfileService : INtripProfileService
         // Generate file path if not set
         if (string.IsNullOrEmpty(profile.FilePath))
         {
+            // A file of its own: a profile renamed keeps its file, and two names can make one file name (letter case, "A/B"
+            // and "A_B"), so the plain name can be another profile's file: written there, that caster's login was gone.
             var safeFileName = SanitizeFileName(profile.Name);
-            profile.FilePath = Path.Combine(ProfilesDirectory, $"{safeFileName}.json");
+            string file = $"{safeFileName}.json";
+            for (int n = 2; File.Exists(Path.Combine(ProfilesDirectory, file)) || _profiles.Any(p => p.Id != profile.Id &&
+                     string.Equals(Path.GetFileName(p.FilePath), file, StringComparison.OrdinalIgnoreCase)); n++)
+                file = $"{safeFileName} ({n}).json";
+            profile.FilePath = Path.Combine(ProfilesDirectory, file);
+            File.Delete(profile.FilePath + AtomicJsonFile.BackupSuffix); // the last good copy of one deleted before
         }
 
         // If this profile is being set as default, clear default on others
@@ -270,7 +277,7 @@ public class NtripProfileService : INtripProfileService
         // Delete file
         if (!string.IsNullOrEmpty(profile.FilePath) && File.Exists(profile.FilePath))
         {
-            await Task.Run(() => File.Delete(profile.FilePath));
+            await Task.Run(() => AtomicJsonFile.DeleteWithCopy(profile.FilePath));
         }
 
         // Remove from in-memory list

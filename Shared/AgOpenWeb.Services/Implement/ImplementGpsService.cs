@@ -695,12 +695,17 @@ public sealed class ImplementGpsService : IDisposable
 
     private readonly record struct LinePass(Models.Track.Track Track, int Pass, bool SameWay);
 
+    /// <summary>The tractor's position is its receiver's own: no more than this held or eased out (RtkLossHold), m.</summary>
+    private const double RtkHoldNone = 0.005;
+
     /// <summary>A slip measured on this fix that can be trusted: both receivers RTK fixed, the same instant, the tractor's
-    /// fix taken by the fix checks (not one kept for its corrections' age alone), the implement in work by its board's WORK
+    /// fix taken by the fix checks (not one kept for its corrections' age alone) and not held off its receiver (while the hold
+    /// eases out after RTK is back, the pin is where the tractor is held and the implement where its receiver is: up to
+    /// 40 cm of the hold read as slip, and the line was moved by it), the implement in work by its board's WORK
     /// input, the tractor moving and the implement nearly behind the model's.</summary>
     internal static bool SlipTrusted(in ImplementGpsSample s, bool workActiveLow) =>
         s.Pose is { } p && s.Paired && s.Fix.FixQuality == 4 && s.Tractor.FixQuality == 4 && !s.Tractor.OldCorrections
-        && s.Tractor.SpeedKmh >= SlipMinSpeedKmh && Math.Abs(p.HeadingDiffDeg) <= SlipMaxHeadingDiffDeg
+        && Math.Abs(s.Tractor.RtkHoldM) <= RtkHoldNone && s.Tractor.SpeedKmh >= SlipMinSpeedKmh && Math.Abs(p.HeadingDiffDeg) <= SlipMaxHeadingDiffDeg
         && ImplementWorkSwitch.InWork(s.Fix.WorkInput, workActiveLow);
 
     /// <param name="pass">What the tractor is on now (<see cref="PassOf"/>): the slips drained are taken only when
@@ -809,7 +814,7 @@ public sealed class ImplementGpsService : IDisposable
         // a fix with no RTK has no pose either: said as what it is
         s.Pose is null && s.NoPose != ImplementGpsNoPose.NotRtk ? ImplementSectionsWhy.NoPose
         : s.Pose is null || s.Fix.FixQuality != 4 || s.Tractor.FixQuality != 4 ? ImplementSectionsWhy.NotRtkFixed
-        : s.Tractor.OldCorrections || Math.Abs(s.Tractor.RtkHoldM) > 0.005 ? ImplementSectionsWhy.TractorFixNotUsed
+        : s.Tractor.OldCorrections || Math.Abs(s.Tractor.RtkHoldM) > RtkHoldNone ? ImplementSectionsWhy.TractorFixNotUsed
         : !s.Paired ? ImplementSectionsWhy.NotRecent
         : ImplementSectionsWhy.None;
 
