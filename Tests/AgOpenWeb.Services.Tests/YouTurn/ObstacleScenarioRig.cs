@@ -58,8 +58,10 @@ public sealed class ObstacleScenarioRig : IDisposable
     /// <param name="hitchLength">A trailed tool's hitch pin to its axle (m); for a rigid tool or a header,
     /// the axle to the implement; NaN: 4 m for a trailed tool or a header, the app's default for a rigid tool.</param>
     /// <param name="headlandWidth">The headland's width (m): the U-turn planner's room for the turn at the field's edge.</param>
+    /// <param name="logLines">The services' own log lines in <see cref="Log"/>, for a test that reads them (as
+    /// AGOPENWEB_SCENARIO_VERBOSE=1 does).</param>
     public ObstacleScenarioRig(ObstacleTestField.Built field, string toolType, double toolWidth = 6, double toolOffset = 0, double hitchLength = double.NaN,
-        double headlandWidth = ObstacleTestField.HeadlandWidth)
+        double headlandWidth = ObstacleTestField.HeadlandWidth, bool logLines = false)
     {
         Field = field;
         ToolWidth = toolWidth;
@@ -68,7 +70,7 @@ public sealed class ObstacleScenarioRig : IDisposable
         if (RearSteer) toolType = "front";
         _obstacles = field.Obstacles.ToList();
         // AGOPENWEB_SCENARIO_VERBOSE=1 puts the U-turn services' own debug lines into the log.
-        bool verbose = Environment.GetEnvironmentVariable("AGOPENWEB_SCENARIO_VERBOSE") is "1" or "true";
+        bool verbose = logLines || Environment.GetEnvironmentVariable("AGOPENWEB_SCENARIO_VERBOSE") is "1" or "true";
         ILogger<T> LoggerFor<T>() => verbose ? new CapturingLogger<T>(this) : NullLogger<T>.Instance;
 
         // The pipeline's clock: the pose estimator extrapolates between fixes by it and the pass pick
@@ -207,6 +209,9 @@ public sealed class ObstacleScenarioRig : IDisposable
     public List<string> Log { get; } = new();
     /// <summary>What the host said to slow down for a Go around bend, and where the tractor was then.</summary>
     public List<(string Text, double E, double N)> SpeedNotices { get; } = new();
+    /// <summary>The U-turn toasts the host gave (<c>GpsCycleResult.YouTurnNotice</c>: the official turn-speed notice
+    /// among them), as the operator reads them, with where the tractor was.</summary>
+    public List<(string Text, double E, double N)> YouTurnNotices { get; } = new();
 
     public bool Executing => _last?.YouTurn?.IsExecuting == true;
     public bool Planned => _last?.YouTurn?.TurnPath != null;
@@ -282,6 +287,12 @@ public sealed class ObstacleScenarioRig : IDisposable
         {
             SpeedNotices.Add((r.SlowDownNotice, _e, _n));
             Note($"host: {r.SlowDownNotice}");
+        }
+        if (r.YouTurnNotice != null)
+        {
+            string told = Models.OperatorText.English(r.YouTurnNotice);
+            YouTurnNotices.Add((told, _e, _n));
+            Note($"host: {told}");
         }
         if (planned && !_wasPlanned)
         {
