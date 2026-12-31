@@ -118,6 +118,61 @@ public class AutoSteerFileDamagedTests
         Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
         Assert.That(InUse, Is.EqualTo((14, 120)));
         Assert.That(_store.AutoSteer.LineWidth, Is.EqualTo(5));
+        CutShort("Puma"); // the damaged file did not take the place of the last good copy
+        Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+        Assert.That(InUse, Is.EqualTo((14, 120)));
+    }
+
+    [Test]
+    public void A_display_setting_with_the_file_damaged_and_no_copy_saves_no_steering_not_sent()
+    {
+        Save("Puma", 14, 120);
+        CutShort("Puma");
+        string damaged = File.ReadAllText(FileOf("Puma"));
+        _store.AutoSteer.ProportionalGain = 99;   // changed on the page, not sent
+
+        _store.AutoSteer.LineWidth = 5;
+        _config.SaveAutoSteerDisplaySettings();
+
+        Assert.That(File.ReadAllText(FileOf("Puma")), Is.EqualTo(damaged));
+    }
+
+    [Test]
+    public void A_tool_not_read_stays_so_when_another_tool_asked_for_does_not_load()
+    {
+        string tools = Path.Combine(_root, "Tools");
+        foreach (double offset in new[] { 0.5, 0.9 })
+        {
+            _store.Tool.Offset = offset;
+            Save("Puma", 14, 120);
+        }
+        StartWithHeld(Path.Combine(tools, "Tool.json"));
+        File.WriteAllText(Path.Combine(tools, "Plough.json"), "{ \"tool\"");
+
+        Assert.That(_config.LoadProfiles("Puma", "Plough"), Is.True);
+        Assume.That((_store.ActiveToolProfileName, _store.Tool.Offset), Is.EqualTo(("Tool", 0.5)), "the one before, from its older copy");
+        _config.SaveProfiles("Puma", "Tool");
+
+        Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+        Assert.That(_store.Tool.Offset, Is.EqualTo(0.9), "the file as it was");
+    }
+
+    [Test]
+    public void A_vehicle_put_back_to_its_defaults_leaves_the_tool_in_use()
+    {
+        _store.Vehicle.Wheelbase = 2.88;
+        _store.Tool.Offset = 0.4;
+        _store.Tool.Width = 8;
+        _store.NumSections = 3;
+        Save("Puma", 14, 120);
+        Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+
+        _config.CreateProfile("Default", vehicle: true, tool: false);
+        _config.SaveProfiles("Default", "Tool");
+
+        Assert.That(_store.Vehicle.Wheelbase, Is.Not.EqualTo(2.88));
+        Assert.That(_config.LoadProfiles("Puma", "Tool"), Is.True);
+        Assert.That((_store.Tool.Offset, _store.Tool.Width, _store.NumSections), Is.EqualTo((0.4, 8.0, 3)));
     }
 
     [Test]

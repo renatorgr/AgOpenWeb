@@ -60,7 +60,7 @@ public sealed class ProfileLoadProbe
     public string? HeldText => !AnyHeld ? null
         : "Another program had these files open, so they were not read. They are whole. Before you steer, load the "
           + "profile again in Vehicle & Tool:\n\n" + string.Join("\n", Files.Where(f => f.Held).Select(f => $"• The {f.Label} (in use: "
-          + (f.Outcome != LoadOutcome.RecoveredFromBackup ? "the factory defaults)"
+          + (f.Outcome != LoadOutcome.RecoveredFromBackup ? "not its settings)" // the defaults, or an older combined profile's
               : f.BackupTimestamp is { } when ? $"an older copy, saved {when:g})" : "an older copy)")));
 
     /// <summary>Whether the caller should surface a recovery prompt before/after loading.</summary>
