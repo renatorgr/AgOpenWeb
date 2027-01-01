@@ -41,7 +41,7 @@ const AogImport = (() => {
   let ticked = new Set();   // the places ticked in the list numbered listOf
   let listOf = -1;
   let choosing = false;     // another folder is being chosen over a list
-  let welcome = false;      // opened by itself at a first start: says so until something else is shown
+  let asked = false;        // this screen asked to open by itself at a first start: it does on the host's answer
   let said = '';            // what this page says of a .zip (sending, refused), until the next frame
 
   const isOpen = () => panel.classList.contains('open');
@@ -175,7 +175,7 @@ const AogImport = (() => {
       return came === of ? tr('Imported: {n}', { n: came }) : tr('Imported: {a} of {b}', { a: came, b: of });
     }
     if (s.problem) return (s.source ? s.source + ': ' : '') + why(s.problem);
-    if (stage() === 'listed' && welcome) return tr('AgOpenGPS was found on this computer ({source}). Tick what to bring over and press Import, or close this to start with nothing: it stays in File › Import from AgOpenGPS.', { source: s.source });
+    if (stage() === 'listed' && s.byItself) return tr('AgOpenGPS was found on this computer ({source}). Tick what to bring over and press Import, or close this to start with nothing: it stays in File › Import from AgOpenGPS.', { source: s.source });
     if (stage() === 'listed') return tr('Found in {source}. Tick what to import.', { source: s.source });
     return tr('No AgOpenGPS folder was found on this computer by itself.');
   }
@@ -204,13 +204,20 @@ const AogImport = (() => {
   function set(s) {
     const before = stage();
     state = s;
-    if (stage() !== before || s.list !== listOf) { said = ''; welcome = false; }
+    if (stage() !== before || s.list !== listOf) said = '';
     if (stage() === 'listed' && s.list !== listOf) {
       listOf = s.list;
       choosing = false;
       tickNew();
     }
     if (before === 'copying' && stage() === 'done') send('lists.refresh'); // the profiles and fields lists of every panel
+    if (asked && !s.offer) { // answered: the folder is being read for this screen, or there is something here by now
+      asked = false;
+      if (s.byItself && !isOpen()) {
+        if (free()) openPanel(); else letGo();
+        return;
+      }
+    }
     if (isOpen()) render();
     else if (before === 'reading' && stage() === 'listed') letGo(); // closed while it was read
   }
@@ -291,26 +298,28 @@ const AogImport = (() => {
 
   LN_NAV_PANELS.push('aogimport');
   panel.addEventListener('pointerdown', e => e.stopPropagation());
-  const openPanel = byItself => lnOpen('aogimport', 'ln-filemenu', () => {
-    welcome = !!byItself;
+  const openPanel = () => lnOpen('aogimport', 'ln-filemenu', () => {
     choosing = false;
     said = '';
     if (iHoldControl && stage() !== 'done') send('aogimport.open'); // the host looks for AgOpenGPS's folder on its computer, unless a list is there
     render();
   });
-  $('fm-aogimport').addEventListener('pointerdown', e => { e.stopPropagation(); openPanel(false); });
-  $('fm-aogimport').addEventListener('click', e => { if (e.detail === 0) openPanel(false); }); // Enter on the button
+  $('fm-aogimport').addEventListener('pointerdown', e => { e.stopPropagation(); openPanel(); });
+  $('fm-aogimport').addEventListener('click', e => { if (e.detail === 0) openPanel(); }); // Enter on the button
 
   // A first start beside AgOpenGPS (the host's `offer`): the panel opens by itself, once, on the screen in control, with
-  // nothing else open, no field open and the tractor standing. Only just after the page came up: later the operator is at
-  // work, and it waits for the next start. Opened, the host does not offer it again (aogimport.open).
-  const OFFER_FOR_MS = 120000;
-  const ATWORK = '.ln-panel.open, #dialoghost.open, #wizard-overlay.open, .bn-flyout.open, #osk:not([hidden])';
-  function offer() {
-    if (!state || !state.offer || !iHoldControl || connState !== 'connected' || performance.now() > OFFER_FOR_MS) return;
+  // nothing else open, nothing being drawn or tapped on the map, no field open and the tractor standing. The host is asked
+  // first: it looks again at whether there is still nothing of the operator's here, and then reads the folder.
+  const AT_WORK = '.ln-panel.open, #dialoghost.open, #wizard-overlay.open, .bn-flyout.open, #osk:not([hidden]), #ht-win:not([hidden]), '
+    + '#exitbox:not([hidden]), .rf-panel:not([hidden]), #draw-toolbar.show, #maptap-hint.show';
+  function free() {
     const t = lastTick;
-    if (document.querySelector(ATWORK) || (scene && scene.hasField) || (t && (Math.abs(t.speed || 0) * 3.6 > 2 || (t.op && t.op.autoSteer)))) return;
-    openPanel(true);
+    return !document.querySelector(AT_WORK) && !(scene && scene.hasField) && !(t && (Math.abs(t.speed || 0) * 3.6 > 2 || (t.op && t.op.autoSteer)));
+  }
+  function offer() {
+    if (!state || !state.offer || !iHoldControl || connState !== 'connected' || !free()) return;
+    asked = true;
+    send('aogimport.offer');
   }
 
   return { set, render, offer, closing, ticked: () => [...ticked] };

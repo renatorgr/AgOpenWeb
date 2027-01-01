@@ -3230,11 +3230,14 @@ an Android tablet or another computer. **The mapping is not in it**: the same im
 nameFor)`; `LoadProfilesAsync` for the caster, its file copied to the data folder's `AgIO`; a field copied, converted the first
 time it is opened). The tractor's hitches and gains are still read from every implement there, ticked or not.
 - **Offered once by itself at a first start** (Renato, the same day): with nothing of the operator's in AgOpenWeb (no field,
-  no vehicle or tool but *Default*) and an AgOpenGPS folder found on this computer with something to bring in, the service
-  reads it as the backend starts (`OfferAtFirstStart`) and the panel opens by itself (`AogImport.offer` in
-  `js/aog-import.js`, 1 Hz from `js/frame.js`), on the screen in control, in the page's first 2 minutes, with nothing else
-  open, no field open and the tractor standing. Nothing comes in until Import is pressed. Opened once, by itself or by the
-  operator, it is never offered again (`AppSettings.AgOpenGpsImportOffered`).
+  no vehicle or tool but *Default*) and an AgOpenGPS folder on this computer, the service tells the page as the backend
+  starts (`OfferAtFirstStart`, the frame's `offer`; the folder is only looked for, never read then: a big one would be read
+  at every start). The screen in control asks for it (`aogimport.offer`, `AogImport.offer` in `js/aog-import.js`, 1 Hz from
+  `js/frame.js`) with nothing else open, nothing being drawn or tapped on the map, no field open and the tractor standing;
+  the host looks again at whether there is still nothing here (`TakeOffer`: something made since, the offer goes), reads the
+  folder and that screen opens the panel (`byItself`). Nothing comes in until Import is pressed. Opened once, by itself or by
+  the operator (refused with AutoSteer on counts too), it is never offered again (`AppSettings.AgOpenGpsImportOffered`; the
+  settings reset with nothing here yet is a first start again).
 - **AgOpenGPS's folder is only read, and nothing of ours is written over**: a name taken is off by definition and comes in
   beside ours as "name (AOG)", "name (AOG 2)" (`AgOpenGpsFolder.FreeName`: a name no other of the folder has either; every
   one's name is settled before any comes in). So no restore point
@@ -3258,7 +3261,7 @@ time it is opened). The tractor's hitches and gains are still read from every im
   fields come in. The log says what came in and what did not; the report names AgIO's caster as it is called here and says
   when it became the default one. The units do not come over (nor by hand: `setMenu_isMetric` is read into a store that is
   not kept), and the report says so.
-- **Commands** `aogimport.open`, `aogimport.look|folder`, `aogimport.run|list;0,3,4` (the list's number, which starts anywhere, so a choice made on an
+- **Commands** `aogimport.open`, `aogimport.look|folder`, `aogimport.offer`, `aogimport.run|list;0,3,4` (the list's number, which starts anywhere, so a choice made on an
   older list, or on the one of the app before a restart, is not taken), `aogimport.close`; the AgOpenGpsImport frame (109, one JSON object, in the seed; the caster's
   host and mount, never its login). The page is `js/aog-import.js`, `#aogimport`.
 Official develop has the importers and no wizard. Tests: `AgOpenGpsImportServiceTests`, `AgOpenGpsImportPageTests` (RemoteServer:

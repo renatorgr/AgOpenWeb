@@ -32,15 +32,22 @@ public class AgOpenGpsImportCommandTests
                 "2026-04-02 10:30:00", "$FieldDir", field, "$Offsets", "0,0", "Convergence", "0", "StartFix", "38.5,-8.1",
             });
         }
-        var settings = Substitute.For<ISettingsService>();
-        settings.Settings.Returns(new AppSettings { FieldsDirectory = Path.Combine(_base, "AgOpenWeb", "Fields") });
+        _settings = Substitute.For<ISettingsService>();
+        _settings.Settings.Returns(new AppSettings { FieldsDirectory = Path.Combine(_base, "AgOpenWeb", "Fields") });
+        _told.Clear();
+        _import = Import(_base + "-nowhere");
+    }
+
+    private ISettingsService _settings = null!;
+
+    private AgOpenGpsImportService Import(string place)
+    {
         var vehicles = Substitute.For<IVehicleProfileService>();
         vehicles.GetAvailableProfiles().Returns(new List<string>());
         var tools = Substitute.For<IToolProfileService>();
         tools.GetAvailableProfiles().Returns(new List<string>());
-        _told.Clear();
-        _import = new AgOpenGpsImportService(new AgOpenWeb.Services.Threading.InlineUiDispatcher(), Substitute.For<IConfigurationService>(), vehicles, tools,
-            new FieldService(), settings, dataRoot: Path.Combine(_base, "AgOpenWeb"), places: new[] { _base + "-nowhere" }, worker: job => job());
+        return new AgOpenGpsImportService(new AgOpenWeb.Services.Threading.InlineUiDispatcher(), Substitute.For<IConfigurationService>(), vehicles, tools,
+            new FieldService(), _settings, dataRoot: Path.Combine(_base, "AgOpenWeb"), places: new[] { place }, worker: job => job());
     }
 
     [TearDown]
@@ -66,6 +73,30 @@ public class AgOpenGpsImportCommandTests
         Assert.That(_told, Is.Empty);
         Send("aogimport.close");
         Assert.That(_import.Snapshot.Json, Does.Contain("\"stage\":\"none\""));
+    }
+
+    private bool Offer => System.Text.Json.JsonDocument.Parse(_import.Snapshot.Json).RootElement.GetProperty("offer").GetBoolean();
+
+    [Test]
+    public void A_screen_takes_the_offer_of_a_first_start_and_the_folder_is_read_for_it()
+    {
+        _import = Import(_base);
+        _import.Start();
+        Assert.That(Offer, Is.True);
+        Send("aogimport.offer");
+        Assert.That(_import.Snapshot.Json, Does.Contain("\"stage\":\"listed\"").And.Contain("\"byItself\":true").And.Contain("\"offer\":false"));
+        Assert.That(_told, Is.Empty);
+    }
+
+    [Test]
+    public void Opened_by_the_operator_with_AutoSteer_on_it_is_refused_and_not_offered_again()
+    {
+        _import = Import(_base);
+        _import.Start();
+        Send("aogimport.open", autoSteerOn: true);
+        Assert.That(_told, Is.EqualTo(new[] { "Turn AutoSteer off before importing." }));
+        Assert.That(Offer, Is.False);
+        Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.True);
     }
 
     [Test]
