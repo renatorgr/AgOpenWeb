@@ -27,10 +27,10 @@ const LinePreview = (() => {
 
   return {
     step,
-    // The points of a curve so far: from the second one on they make a line.
+    // The points of a curve so far, or A and B of a straight line: from the second one on they make a line.
     points(pts) {
-      if (abFlow !== 'curve') return;
-      if (pts.length >= 2) ask('points', pts); else this.off();
+      if (abFlow !== 'curve' && abFlow !== 'straight') return;
+      if (pts.length >= 2) ask(abFlow === 'straight' ? 'straight' : 'points', pts); else this.off();
     },
     // A and B on the fence, and a point on the way round chosen.
     onFence(a, b, via) { ask('fence', [a, b, via]); },

@@ -170,14 +170,14 @@ function renderRefNudge(hasTrack) {
 
 // ---- AB-line creation (Quick AB / Draw AB) ----
 // All four modes run the host's own commands (no geometry in JS):
-//   straight/curve   — DrawAB/DrawCurve: tap points on the map (s2w → track.drawPoint)
+//   straight/curve   — DrawAB/DrawCurve: tap points on the map (s2w → track.drawPoint), Finish to create
 //   driveAB          — set A then B at the vehicle's live GPS (track.setABGps)
 //   recordCurve      — record a curve by driving, Finish to create
 // The client only captures input, mirrors a live preview for the map-tap modes, and
 // ships points/commands. `drawMode` drives the map-tap preview; `abFlow` is the active
 // creation flow (any of the four) that the bottom toolbar + hint follow.
 let drawMode = null;     // 'straight' | 'curve' (map-tap modes only) — drives the preview
-let drawPts = [];        // [{e,n}] captured so far — preview only (host holds the real list)
+let drawPts = [];        // [{e,n}] captured so far: of a straight line the page's own until Finish, else an echo of the host's
 let abFlow = null;       // 'straight' | 'curve' | 'driveAB' | 'recordCurve' | null
 let driveStep = 0;       // Drive-AB / record-curve step: 0 → next press sets A/Start, 1 → sets B/End
 let curveMarks = [];     // client-side path dots dropped while driving a record-curve (Set Start→End)
@@ -186,7 +186,7 @@ const drawBar = document.getElementById('draw-toolbar');
 const hintEl = document.getElementById('maptap-hint');
 function abHint() {
   switch (abFlow) {
-    case 'straight': return drawPts.length === 0 ? tr('Tap Point A') : tr('Tap Point B');
+    case 'straight': return drawPts.length === 0 ? tr('Tap Point A') : drawPts.length === 1 ? tr('Tap Point B') : tr('Tap to move B, or Finish');
     case 'curve': return tr('Tap points ({n}) — Finish when done', { n: drawPts.length });
     case 'driveAB': return driveStep === 0 ? tr('Drive to A, then Set Point') : tr('Drive to B, then Set Point');
     case 'recordCurve': return recPivot
@@ -209,7 +209,7 @@ function abLabelColor(i) { return i === 0 ? AB_A_COLOR : i === 1 ? AB_B_COLOR : 
 function updateAbCursorLabel(x, y) {
   if (!abLabelEl) return;
   if (mapTap && (abFlow === 'straight' || abFlow === 'curve')) {
-    const i = drawPts.length;
+    const i = abFlow === 'straight' ? Math.min(drawPts.length, 1) : drawPts.length; // a third tap moves B
     abLabelEl.textContent = abLetter(i);
     abLabelEl.style.color = abLabelColor(i);
     if (x != null) { abLabelEl.style.left = x + 'px'; abLabelEl.style.top = y + 'px'; }
@@ -249,7 +249,7 @@ function showAbBar(setPoint, undo, finish) {
 function startDrawTrack(mode) {           // map-tap straight/curve
   abFlow = mode; drawMode = mode; drawPts = [];
   transport.send(mode === 'straight' ? 'track.drawStraight' : 'track.drawCurve');
-  showAbBar(true, mode === 'curve', mode === 'curve');
+  showAbBar(true, true, true);
   showTractorPoint();
   startMapTap({ hint: abHint(), onTap: drawTap });
   FieldView.show();
@@ -408,12 +408,14 @@ function snapToFence(e, n, reach = FENCE_SNAP_PX) {
 }
 function drawTap(e, n) {                    // map-tap point captured (straight/curve)
   ({ e, n } = snapToFence(e, n));
-  drawPts.push({ e, n });
-  transport.send('track.drawPoint|' + e.toFixed(3) + ',' + n.toFixed(3));
-  // Straight = exactly 2 points; the host auto-creates the line on the 2nd, so we're done.
-  if (abFlow === 'straight' && drawPts.length >= 2) { endAbFlow(); return; }
+  // A straight line has an A and a B: a tap after them moves B. The host makes the line at its second point, so it gets
+  // neither before Finish, and the line and its passes are on the map until then (fork only).
+  if (abFlow === 'straight') drawPts.splice(1, 1, { e, n });
+  else { drawPts.push({ e, n }); sendDrawPoint({ e, n }); }
   setAbHint(); showTractorPoint(); LinePreview.points(drawPts);
 }
+function sendDrawPoint(p) { transport.send('track.drawPoint|' + p.e.toFixed(3) + ',' + p.n.toFixed(3)); }
+const LEAST_AB_M = 1; // the host makes no line of an A and a B nearer than this (SetABPointCommand)
 // A driven line's reference goes to the implement's edge on the First pass side (the host's
 // RefSideOffset), so the A/B markers and path dots go there too, not under the tractor.
 let driveRaw = [];       // Drive-AB A/B at the vehicle, to re-place both on the A→B heading
@@ -464,18 +466,27 @@ function abSetPoint() {                     // Set-point button — drives Drive
   }
 }
 function abUndo() {
-  if (abFlow !== 'curve' || !drawPts.length) return;
+  if ((abFlow !== 'curve' && abFlow !== 'straight') || !drawPts.length) return;
   drawPts.pop();
-  transport.send('track.drawUndo');
+  if (abFlow === 'curve') transport.send('track.drawUndo'); // the host has no point of a straight line yet
   setAbHint(); showTractorPoint(); LinePreview.points(drawPts);
 }
 function abFinish() {
+  // With no link nothing is sent: what was drawn stays, for Finish to be pressed again once the link is back.
+  if (abFlow && connState !== 'connected') { showToast(tr('No connection to AgOpenWeb')); return; }
   if (abFlow === 'boundaryCurve') {
     if (drawPts.length < 2) return;
     const a = drawPts[0], b = drawPts[1], f = (v) => v.toFixed(3);
     let msg = 'track.boundaryCurveSeg|' + f(a.e) + ',' + f(a.n) + ',' + f(b.e) + ',' + f(b.n);
     if (bcArcs) { const via = bcVia(); msg += ',' + f(via.e) + ',' + f(via.n); } // + the chosen way round
     transport.send(msg);
+  }
+  else if (abFlow === 'straight') {
+    const [a, b] = drawPts;
+    if (!b) return;
+    // The drawing goes on, for B to be moved: refused by the host, both points were gone.
+    if (Math.hypot(b.e - a.e, b.n - a.n) < LEAST_AB_M) { showToast(tr('A and B must be at least 1 m apart')); return; }
+    sendDrawPoint(a); sendDrawPoint(b);     // the host makes the line at the second one
   }
   else if (abFlow === 'curve') transport.send('track.drawFinish');
   else if (abFlow === 'recordCurve') transport.send('track.finishCurve');
