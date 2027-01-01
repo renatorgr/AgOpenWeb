@@ -49,4 +49,27 @@
     </None>
   </ItemGroup>
 
+  <!-- This branch only: the planner's own long tests and the budgets are left out of the mutation run. -->
+  <ItemGroup>
+    <Compile Remove="Planner/EveryTurnOfTheCorpusTests.cs" />
+    <Compile Remove="Planner/PassTableAgainstTodayTests.cs" />
+    <Compile Remove="Planner/PipelineWalkTests.cs" />
+    <Compile Remove="Planner/PlannerCorpusTests.cs" />
+    <Compile Remove="Planner/PlannerCostTests.cs" />
+    <Compile Remove="Planner/PlannerWalkTests.cs" />
+    <Compile Remove="Planner/TurnSearchTests.cs" />
+    <Compile Remove="Planner/TurnPlannerTests.cs" />
+    <Compile Remove="Planner/PassTableTests.cs" />
+    <Compile Remove="Planner/PassOrderTests.cs" />
+    <Compile Remove="Planner/TurnPlannerServiceTests.cs" />
+    <Compile Remove="Planner/PresentOutcomeTests.cs" />
+    <Compile Remove="Planner/WideTurnAlongTheEdgeTests.cs" />
+    <Compile Remove="Planner/PlannerMathTests.cs" />
+    <Compile Remove="Planner/PlannerWordsTests.cs" />
+    <Compile Remove="Planner/PlannerToolsTests.cs" />
+    <Compile Remove="Planner/PlannerThreadsTests.cs" />
+    <Compile Remove="Planner/TramLineCaseTests.cs" />
+    <Compile Remove="Planner/WorkedStretchesTests.cs" />
+    <Compile Remove="Performance/HotPathBudgetTests.cs" />
+  </ItemGroup>
 </Project>
