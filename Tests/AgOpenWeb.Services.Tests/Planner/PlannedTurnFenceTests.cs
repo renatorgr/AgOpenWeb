@@ -48,7 +48,8 @@ public class PlannedTurnFenceTests
     // A farm field of the corpus, its first track, an implement 1 m behind the pivot, a hard fence, the turns in order;
     // wheels turning at most rate degrees a second. Each case also says how its run ends, so a stop for another reason
     // before the turns that went over the fence (Sourcery on fork #681) fails it: the fence guard takes AutoSteer off
-    // with the implement inside the fence, but for Quinta Torta at 15°/s, where the turns go on. A turn lost takes
+    // with the implement inside the fence, but for Quinta Torta, where the turns go on (at 10°/s until the planner has
+    // no turn before an obstacle; the fence guard with its ways round along the outline, off here). A turn lost takes
     // AutoSteer off by itself since 27 Dec 2026, and the runs go on as if engaged again there. The two on Baetas' second
     // track are the ones the guard's look alone keeps in: stopped at a planned turn's start whatever the turn, as before
     // the fix, the implement is 1.78 m and 1.08 m over the fence (chosen again 31 Dec 2026, from 156 runs: with the
@@ -56,7 +57,7 @@ public class PlannedTurnFenceTests
     // tractor on Olival no longer came to the fence).
     [TestCase("Baetas", "6m-r6", 15.0, FenceStop), TestCase("Tapada da Casa", "21m-r8", 5.0, FenceStop),
      TestCase("Baetas", "3m-r6", 7.5, FenceStop, 1, "skip1"), TestCase("Baetas", "12m-r8", 7.5, FenceStop, 1, "snake"),
-     TestCase("Quinta Torta", "6m-r6", 15.0, NoStop), TestCase("Quinta Torta", "6m-r6", 10.0, FenceStop)]
+     TestCase("Quinta Torta", "6m-r6", 15.0, NoStop), TestCase("Quinta Torta", "6m-r6", 10.0, "no U-turn before it")]
     public void With_slow_wheels_the_implement_never_goes_over_a_hard_fence(string fieldName, string rigName, double rate, string end,
         int track = 0, string modeName = "normal")
     {
