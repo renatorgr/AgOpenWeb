@@ -1,0 +1,427 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using System.IO.Compression;
+using System.Text.Json;
+using AgOpenWeb.Models;
+using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Services.FromAgOpenGps;
+using AgOpenWeb.Services.InstallerLock;
+using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Tool;
+using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
+
+namespace AgOpenWeb.Services.Tests;
+
+/// <summary>
+/// The import wizard (File › Import from AgOpenGPS, fork only): a small made-up AgOpenGPS 6.8.6 folder is listed and what is
+/// ticked comes in, on the real profile, field and NTRIP services; AgOpenGPS's folder stays byte for byte as it was, and
+/// nothing AgOpenWeb has is written over.
+/// </summary>
+[TestFixture]
+[NonParallelizable] // AGOPENWEB_DATA is process-wide
+public class AgOpenGpsImportServiceTests
+{
+    private string _base = null!, _aog = null!, _data = null!;
+    private string? _oldEnv;
+    private readonly Host _host = new();
+    private NtripProfileService _ntrip = null!;
+    private ConfigurationStore _store = null!;
+    private Vehicles _vehicles = null!;
+    private Tools _tools = null!;
+    private ISettingsService _settings = null!;
+    private InstallerLockService? _lock;
+
+    private sealed class Vehicles(string dir) : VehicleProfileService(NullLogger<VehicleProfileService>.Instance, dir);
+    private sealed class Tools(string dir) : ToolProfileService(NullLogger<ToolProfileService>.Instance, dir);
+
+    [SetUp]
+    public void SetUp()
+    {
+        _base = Path.Combine(Path.GetTempPath(), "aow-aogwizard-" + Guid.NewGuid().ToString("N"));
+        _aog = Path.Combine(_base, "AgOpenGPS");
+        _data = Path.Combine(_base, "AgOpenWeb");
+        Directory.CreateDirectory(Path.Combine(_data, "Vehicles"));
+        Directory.CreateDirectory(Path.Combine(_data, "Tools"));
+        _oldEnv = Environment.GetEnvironmentVariable(AppDataRoot.EnvVar);
+        Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, _base);
+        _store = new ConfigurationStore();
+        _vehicles = new Vehicles(Path.Combine(_data, "Vehicles"));
+        _tools = new Tools(Path.Combine(_data, "Tools"));
+        _settings = Substitute.For<ISettingsService>();
+        _settings.Settings.Returns(new AppSettings { FieldsDirectory = Path.Combine(_data, "Fields") });
+        _ntrip = new NtripProfileService(_settings, NullLogger<NtripProfileService>.Instance);
+        _lock = null;
+        WriteAgOpenGps();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, _oldEnv);
+        try { Directory.Delete(_base, true); } catch { }
+    }
+
+    private AgOpenGpsImportService Service(params string[] places) => new(_host,
+        new ConfigurationService(_vehicles, _tools, _settings, _store), _vehicles, _tools, new FieldService(), _settings, _ntrip,
+        _lock, dataRoot: _data, places: places.Length == 0 ? null : places, worker: job => job());
+
+    private JsonElement State(AgOpenGpsImportService s)
+    {
+        _host.RunAll();
+        return JsonDocument.Parse(s.Snapshot.Json).RootElement;
+    }
+
+    private static List<(string Kind, string Name, string As, string Why)> Rows(JsonElement state, string list) =>
+        state.GetProperty(list).EnumerateArray().Select(r => (r.GetProperty("kind").GetString()!, r.GetProperty("name").GetString()!,
+            r.GetProperty("comesInAs").GetString()!, r.GetProperty("why").GetString()!)).ToList();
+
+    private string? Import(AgOpenGpsImportService s, Func<(string Kind, string Name, string As, string Why), bool>? which = null)
+    {
+        var state = State(s);
+        var rows = Rows(state, "items");
+        var why = s.Import(state.GetProperty("list").GetInt64(),
+            rows.Select((r, i) => (r, i)).Where(x => which?.Invoke(x.r) ?? true).Select(x => x.i).ToList(), autoSteerOn: false);
+        _host.RunAll();
+        return why;
+    }
+
+    [Test]
+    public void The_folder_beside_ours_is_found_and_listed_and_all_of_it_comes_in()
+    {
+        string before = TreeOf(_aog);
+        var s = Service();
+        s.Open();
+        var state = State(s);
+        Assert.That(state.GetProperty("stage").GetString(), Is.EqualTo("listed"));
+        Assert.That(state.GetProperty("source").GetString(), Is.EqualTo(_aog));
+        var rows = Rows(state, "items");
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows.Where(r => r.Kind == "vehicle").Select(r => r.Name), Is.EquivalentTo(new[] { "Case Maxxum 135", "Valtra N134" }));
+            Assert.That(rows.Where(r => r.Kind == "tool").Select(r => r.Name), Is.EquivalentTo(new[] { "Pulverizador 8 m", "Semeador 3 m" }));
+            Assert.That(rows.Count(r => r.Kind == "caster"), Is.EqualTo(1));
+            Assert.That(rows.Count(r => r.Kind == "field"), Is.EqualTo(Directory.GetDirectories(Path.Combine(_aog, "Fields")).Length));
+            Assert.That(rows.Any(r => r.Kind == "combined"), Is.False, "a combined file AgOpenGPS converted is not listed beside what it became");
+            Assert.That(rows.All(r => r.Why == "" && r.As.Length > 0), Is.True);
+            Assert.That(state.GetProperty("items").EnumerateArray().Where(r => r.GetProperty("kind").GetString() == "field")
+                .All(r => r.GetProperty("ha").GetDouble() > 0), Is.True, "each field with its area");
+        });
+
+        Assert.That(Import(s), Is.Null);
+        var report = Rows(State(s), "report");
+        Assert.Multiple(() =>
+        {
+            Assert.That(report.Count, Is.EqualTo(rows.Count));
+            Assert.That(report.Where(r => r.Why != ""), Is.Empty);
+            Assert.That(_vehicles.GetAvailableProfiles(), Is.EquivalentTo(new[] { "Case Maxxum 135", "Valtra N134" }));
+            Assert.That(_tools.GetAvailableProfiles(), Is.EquivalentTo(new[] { "Pulverizador 8 m", "Semeador 3 m" }));
+            Assert.That(_ntrip.Profiles, Has.Count.EqualTo(1));
+            Assert.That(TreeOf(_aog), Is.EqualTo(before), "AgOpenGPS's folder is only read");
+            Assert.That(Directory.Exists(Path.Combine(_data, AgOpenGpsImportService.StagingFolder)), Is.False, "nothing of the import is left");
+        });
+        // The measures of each, as the importer at a start reads them.
+        var store = new ConfigurationStore();
+        _vehicles.Load("Case Maxxum 135", store);
+        Assert.That((store.Vehicle.Wheelbase, store.Vehicle.AntennaOffset), Is.EqualTo((2.7, 0.3)));
+        // A field opens as any copied from AgOpenGPS: converted then, in our copy.
+        string field = Directory.GetDirectories(Path.Combine(_data, "Fields")).First();
+        Assert.That(new FieldService().LoadField(field).Boundary?.AreaHectares, Is.GreaterThan(0));
+        Assert.That(TreeOf(_aog), Is.EqualTo(before));
+    }
+
+    [Test]
+    public void One_implement_alone_keeps_the_hitches_of_the_others_and_nothing_else_comes_in()
+    {
+        var all = Service();
+        all.Open();
+        Import(all);
+        var whole = new ConfigurationStore();
+        _tools.Load("Semeador 3 m", whole);
+        var wholeTractor = new ConfigurationStore();
+        _vehicles.Load("Case Maxxum 135", wholeTractor);
+
+        foreach (var f in Directory.GetFiles(Path.Combine(_data, "Tools")).Concat(Directory.GetFiles(Path.Combine(_data, "Vehicles")))) File.Delete(f);
+        var s = Service();
+        s.Open();
+        Import(s, r => r.Name is "Semeador 3 m" or "Case Maxxum 135");
+        Assert.That(_tools.GetAvailableProfiles(), Is.EqualTo(new[] { "Semeador 3 m" }));
+        Assert.That(_vehicles.GetAvailableProfiles(), Is.EqualTo(new[] { "Case Maxxum 135" }));
+        var one = new ConfigurationStore();
+        _tools.Load("Semeador 3 m", one);
+        var tractor = new ConfigurationStore();
+        _vehicles.Load("Case Maxxum 135", tractor);
+        Assert.Multiple(() =>
+        {
+            Assert.That(JsonSerializer.Serialize(one.Tool), Is.EqualTo(JsonSerializer.Serialize(whole.Tool)));
+            Assert.That(JsonSerializer.Serialize(tractor.Vehicle), Is.EqualTo(JsonSerializer.Serialize(wholeTractor.Vehicle)),
+                "the tractor's hitches come from the implements, chosen or not");
+        });
+    }
+
+    [Test]
+    public void What_we_have_is_never_written_over()
+    {
+        var first = Service();
+        first.Open();
+        Import(first);
+        string ours = TreeOf(_data);
+
+        var s = Service();
+        s.Open();
+        var rows = Rows(State(s), "items");
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows.Where(r => r.Kind != "caster").All(r => r.As == r.Name + " (AOG)" && r.Why == ""), Is.True, "each offered beside ours");
+            Assert.That(rows.Single(r => r.Kind == "caster").Why, Is.EqualTo(AgOpenGpsReason.HaveCaster));
+        });
+        Assert.That(TreeOf(_data), Is.EqualTo(ours), "looking changes nothing");
+        Import(s, r => r.Name == "Valtra N134" || r.Kind == "field");
+        Assert.Multiple(() =>
+        {
+            Assert.That(_vehicles.GetAvailableProfiles(), Is.EquivalentTo(new[] { "Case Maxxum 135", "Valtra N134", "Valtra N134 (AOG)" }));
+            Assert.That(Directory.GetDirectories(Path.Combine(_data, "Fields")), Has.Length.EqualTo(2 * rows.Count(r => r.Kind == "field")));
+        });
+        var again = Service();
+        again.Open();
+        Assert.That(Rows(State(again), "items").Single(r => r.Name == "Valtra N134").As, Is.EqualTo("Valtra N134 (AOG 2)"));
+    }
+
+    [TestCase("AgOpenGPS/")]
+    [TestCase("")]
+    public void A_zip_of_the_folder_or_of_what_is_in_it_reads_the_same_and_keeps_the_newest_implement(string inZip)
+    {
+        var folder = Service();
+        folder.Open();
+        var listed = Rows(State(folder), "items");
+
+        var s = Service(_base + "-nowhere");
+        s.Open();
+        Assert.That(State(s).GetProperty("stage").GetString(), Is.EqualTo("none"), "no folder on this computer");
+        Assert.That(s.TakeZip(Zip(inZip), @"C:\Users\me\AgOpenGPS.zip"), Is.Null);
+        Assert.That(s.TakeZip(Zip(inZip), "again.zip"), Is.EqualTo("busy"), "one at a time");
+        var state = State(s);
+        Assert.Multiple(() =>
+        {
+            Assert.That(state.GetProperty("source").GetString(), Is.EqualTo("AgOpenGPS.zip"));
+            Assert.That(Rows(state, "items"), Is.EqualTo(listed), "the newest profiles first, as in the folder");
+        });
+        Assert.That(Import(s), Is.Null);
+        Assert.That(Rows(State(s), "report").Where(r => r.Why != ""), Is.Empty);
+        Assert.That(Directory.Exists(Path.Combine(_data, AgOpenGpsImportService.StagingFolder)), Is.False, "the .zip's files, a login among them, are gone");
+    }
+
+    [Test]
+    public void A_zip_gives_only_the_files_we_read_and_never_a_path_of_its_own()
+    {
+        string into = Path.Combine(_base, "into");
+        var bytes = MakeZip(("AgOpenGPS/Fields/Vinha/Field.txt", "x"), ("AgOpenGPS/Fields/../../evil.txt", "x"), ("AgOpenGPS/Fields/Vinha/../../../evil.xml", "x"),
+            ("../evil.xml", "x"), ("/AgOpenGPS/VehicleProfiles/..\\..\\evil.xml", "x"), ("AgOpenGPS/VehicleProfiles/run.exe", "x"),
+            ("AgOpenGPS/VehicleProfiles/CON.xml", "x"), ("AgOpenGPS\\ToolProfiles\\Drill.xml", "x"), ("AgOpenGPS/Fields/Vinha/zISOXML/TASKDATA.XML", "x"));
+        Assert.That(AgOpenGpsFolder.Unpack(bytes, into), Is.Null);
+        Assert.That(Directory.GetFiles(_base, "*", SearchOption.AllDirectories).Where(f => !f.StartsWith(_aog, StringComparison.Ordinal))
+            .Select(f => Path.GetRelativePath(_base, f).Replace('\\', '/')), Is.EquivalentTo(new[] { "into/Fields/Vinha/Field.txt", "into/ToolProfiles/Drill.xml" }));
+    }
+
+    [Test]
+    public void A_file_that_is_no_zip_or_has_no_AgOpenGPS_data_is_said_so_and_leaves_nothing()
+    {
+        var s = Service(_base + "-nowhere");
+        Assert.Multiple(() =>
+        {
+            Assert.That(s.TakeZip("not a zip at all"u8.ToArray(), "x.zip"), Is.EqualTo("notAZip"));
+            Assert.That(s.TakeZip(MakeZip(("photos/me.jpg", "x")), "x.zip"), Is.EqualTo("noData"));
+            Assert.That(Directory.Exists(Path.Combine(_data, AgOpenGpsImportService.StagingFolder)), Is.False);
+            Assert.That(s.TakeZip(Zip(""), "x.zip"), Is.Null, "and the next one is taken");
+        });
+    }
+
+    [Test]
+    public void The_folder_is_found_from_Documents_from_its_Fields_and_never_our_own()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(AgOpenGpsFolder.Resolve(_base), Is.EqualTo(_aog));
+            Assert.That(AgOpenGpsFolder.Resolve("\"" + _aog + Path.DirectorySeparatorChar + "\""), Is.EqualTo(_aog));
+            Assert.That(AgOpenGpsFolder.Resolve(Path.Combine(_aog, "Fields")), Is.EqualTo(_aog));
+            Assert.That(AgOpenGpsFolder.Resolve(Path.Combine(_base, "not there")), Is.Null);
+            Assert.That(AgOpenGpsFolder.Resolve(""), Is.Null);
+        });
+        // A field copied from AgOpenGPS by hand lies in our own data folder: still not AgOpenGPS's.
+        Directory.CreateDirectory(Path.Combine(_data, "Fields", "Vinha"));
+        File.WriteAllText(Path.Combine(_data, "Fields", "Vinha", "Field.txt"), "x");
+        var s = Service(_base + "-nowhere");
+        s.Look(_data);
+        Assert.That(State(s).GetProperty("problem").GetString(), Is.EqualTo("noData"));
+    }
+
+    [Test]
+    public void The_login_is_never_in_what_the_page_gets()
+    {
+        var s = Service();
+        s.Open();
+        string json = State(s).GetRawText();
+        var caster = NtripProfileService.ReadAgIoCaster(Directory.GetFiles(Path.Combine(_aog, "AgIO")).First(f => f.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)))!;
+        Assert.That(caster.Password, Is.Not.Empty);
+        Assert.That(json, Does.Not.Contain(caster.Password).And.Not.Contain(caster.User).And.Contain("\"login\":true"));
+    }
+
+    [Test]
+    public void Files_that_do_not_read_are_listed_and_left_out_and_the_rest_comes_in()
+    {
+        File.WriteAllText(Path.Combine(_aog, "VehicleProfiles", "Broken.xml"), "<configuration><userSett");
+        string bad = Path.Combine(_aog, "Fields", "Broken field");
+        Directory.CreateDirectory(bad);
+        File.WriteAllText(Path.Combine(bad, "Field.txt"), "");
+        var s = Service();
+        s.Open();
+        var rows = Rows(State(s), "items");
+        Assert.That(rows.Where(r => r.Why == AgOpenGpsReason.Unreadable).Select(r => r.Name), Does.Contain("Broken"));
+        Assert.That(Import(s), Is.Null, "ticked or not, one that can't come in is left out");
+        Assert.That(Rows(State(s), "report").Select(r => r.Name), Does.Not.Contain("Broken"));
+        Assert.That(_vehicles.GetAvailableProfiles(), Does.Not.Contain("Broken"));
+    }
+
+    [Test]
+    public void A_profile_from_before_6_8_2_comes_in_whole_and_loads_with_its_implement()
+    {
+        Directory.Delete(Path.Combine(_aog, "VehicleProfiles"), true);
+        Directory.Delete(Path.Combine(_aog, "ToolProfiles"), true);
+        var s = Service();
+        s.Open();
+        Assert.That(Rows(State(s), "items").Where(r => r.Kind == "combined").Select(r => r.Name), Does.Contain("Case Maxxum 135"));
+        Import(s, r => r.Kind == "combined");
+        Assert.That(Rows(State(s), "report").Where(r => r.Why != ""), Is.Empty);
+        var store = new ConfigurationStore();
+        Assert.That(_vehicles.Load("Case Maxxum 135", store), Is.True);
+        Assert.That((store.Vehicle.Wheelbase, _vehicles.LastLoadCarriedTool), Is.EqualTo((2.55, true)));
+    }
+
+    [Test]
+    public void Nothing_comes_in_with_AutoSteer_on_for_an_older_list_or_with_nothing_ticked()
+    {
+        var s = Service();
+        s.Open();
+        long list = State(s).GetProperty("list").GetInt64();
+        Assert.Multiple(() =>
+        {
+            Assert.That(s.Import(list, new[] { 0 }, autoSteerOn: true), Does.Contain("AutoSteer"));
+            Assert.That(s.Import(list - 1, new[] { 0 }, autoSteerOn: false), Does.Contain("changed"));
+            Assert.That(s.Import(list, new[] { -1, 999 }, autoSteerOn: false), Does.Contain("ticked"));
+            Assert.That(_vehicles.GetAvailableProfiles(), Is.Empty);
+        });
+        s.Close();
+        Assert.That(State(s).GetProperty("stage").GetString(), Is.EqualTo("none"));
+    }
+
+    [Test]
+    public void The_profiles_locked_by_the_installer_stay_out_and_the_fields_come_in()
+    {
+        _lock = new InstallerLockService(_host, folder: _data);
+        _lock.Start();
+        _host.RunAll();
+        _lock.Command("lock.setPin", "1234");
+        _lock.Command("lock.items", "profiles|1");
+        _lock.Command("lock.lock", "");
+        Assume.That(_lock.ViewAt().Locked && (_lock.ViewAt().Items & InstallerLockItem.Profiles) != 0);
+        var s = Service();
+        s.Open();
+        Import(s);
+        var report = Rows(State(s), "report");
+        Assert.Multiple(() =>
+        {
+            Assert.That(report.Where(r => r.Kind is "vehicle" or "tool").All(r => r.Why == AgOpenGpsReason.Locked), Is.True);
+            Assert.That(report.Where(r => r.Kind == "field").All(r => r.Why == ""), Is.True);
+            Assert.That(_vehicles.GetAvailableProfiles(), Is.Empty);
+        });
+    }
+
+    [Test]
+    public void What_a_last_run_left_goes_at_the_start_and_nothing_else_does()
+    {
+        string staging = Path.Combine(_data, AgOpenGpsImportService.StagingFolder);
+        Directory.CreateDirectory(Path.Combine(staging, "zip-" + Guid.NewGuid().ToString("N"), "AgIO"));
+        Directory.CreateDirectory(Path.Combine(staging, "mine"));
+        Service().Start();
+        Assert.That(Directory.GetDirectories(staging).Select(Path.GetFileName), Is.EqualTo(new[] { "mine" }));
+    }
+
+    /// <summary>Two tractors, two implements (the sprayer saved last), the combined file the first tractor had before 6.8.2,
+    /// AgIO's caster and two fields, as AgOpenGPS 6.8.6 keeps them.</summary>
+    private void WriteAgOpenGps()
+    {
+        var day = new DateTime(2026, 5, 1, 8, 0, 0, DateTimeKind.Utc);
+        Settings("Vehicles/Case Maxxum 135.XML", day.AddYears(-2), ("setVehicle_wheelbase", "2.55"), ("setVehicle_toolWidth", "8"),
+            ("setVehicle_numSections", "4"), ("setVehicle_antennaHeight", "2.9"));
+        Settings("VehicleProfiles/Case Maxxum 135.xml", day, ("setVehicle_wheelbase", "2.7"), ("setVehicle_antennaOffset", "-0.3"),
+            ("setAS_countsPerDegree", "112"));
+        Settings("VehicleProfiles/Valtra N134.xml", day.AddDays(-9), ("setVehicle_wheelbase", "2.8"));
+        Settings("ToolProfiles/Pulverizador 8 m.xml", day, ("setTool_isToolFront", "True"), ("setVehicle_hitchLength", "3.1"),
+            ("setVehicle_toolWidth", "8"), ("setVehicle_goalPointLookAheadHold", "3.5"));
+        Settings("ToolProfiles/Semeador 3 m.xml", day.AddDays(-30), ("setTool_isToolTrailing", "True"), ("setVehicle_hitchLength", "-1.7"),
+            ("setVehicle_toolWidth", "3"));
+        Settings("Environment/environment.xml", day, ("set_youTurnRadius", "8"));
+        Settings("AgIO/Farm.XML", day, ("setNTRIP_casterURL", "caster.example.net"), ("setNTRIP_casterPort", "2102"), ("setNTRIP_mount", "NEAR"),
+            ("setNTRIP_userName", "the-farmer"), ("setNTRIP_userPassword", "the-secret"), ("setNTRIP_isOn", "True"));
+        foreach (var (name, side) in new[] { ("Long field", 300), ("Vinha", 120) })
+        {
+            string dir = Path.Combine(_aog, "Fields", name);
+            Directory.CreateDirectory(dir);
+            File.WriteAllLines(Path.Combine(dir, "Field.txt"), new[]
+            {
+                "2026-04-02 10:30:00", "$FieldDir", name, "$Offsets", "0,0", "Convergence", "0", "StartFix", "38.5,-8.1",
+            });
+            File.WriteAllLines(Path.Combine(dir, "Boundary.txt"), new[] { "$Boundary", "False", "4", "0,0,0", $"0,{side},0", $"100,{side},0", "100,0,0" });
+            File.WriteAllText(Path.Combine(dir, "Flags.txt"), "$Flags\n0\n");
+        }
+    }
+
+    private void Settings(string relative, DateTime savedUtc, params (string Name, string Value)[] settings)
+    {
+        string path = Path.Combine(_aog, relative.Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "<?xml version=\"1.0\" encoding=\"utf-8\"?><configuration><userSettings><AgOpenGPS.Properties.Settings>"
+            + string.Concat(settings.Select(x => $"<setting name=\"{x.Name}\" serializeAs=\"String\"><value>{x.Value}</value></setting>"))
+            + "</AgOpenGPS.Properties.Settings></userSettings></configuration>");
+        File.SetLastWriteTimeUtc(path, savedUtc);
+    }
+
+    /// <summary>Every file under the folder with its bytes and its date.</summary>
+    private static string TreeOf(string dir) => string.Join("\n", Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
+        .Select(f => $"{Path.GetRelativePath(dir, f)} {File.GetLastWriteTimeUtc(f):O} {Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(f)))}"));
+
+    private byte[] Zip(string prefix) => MakeZipOf(Directory.GetFiles(_aog, "*", SearchOption.AllDirectories)
+        .Select(f => (prefix + Path.GetRelativePath(_aog, f).Replace('\\', '/'), File.ReadAllBytes(f), File.GetLastWriteTime(f))));
+
+    private static byte[] MakeZip(params (string Name, string Text)[] files) =>
+        MakeZipOf(files.Select(f => (f.Name, System.Text.Encoding.UTF8.GetBytes(f.Text), new DateTime(2026, 1, 1))));
+
+    private static byte[] MakeZipOf(IEnumerable<(string Name, byte[] Bytes, DateTime Saved)> files)
+    {
+        var ms = new MemoryStream();
+        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+            foreach (var (name, bytes, saved) in files)
+            {
+                var e = zip.CreateEntry(name);
+                e.LastWriteTime = saved;
+                using var to = e.Open();
+                to.Write(bytes);
+            }
+        return ms.ToArray();
+    }
+
+    private sealed class Host : IUiDispatcher
+    {
+        private readonly Queue<Action> _waiting = new();
+        public bool CheckAccess() => true;
+        public void Post(Action action, UiDispatcherPriority priority = UiDispatcherPriority.Default) => _waiting.Enqueue(action);
+        public Task InvokeAsync(Action action, UiDispatcherPriority priority = UiDispatcherPriority.Default)
+        {
+            _waiting.Enqueue(action);
+            return Task.CompletedTask;
+        }
+        public void RunAll() { while (_waiting.TryDequeue(out var a)) a(); }
+    }
+}
