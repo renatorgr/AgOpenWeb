@@ -3,9 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using AgOpenWeb.Models;
+using AgOpenWeb.Models.Base;
 using AgOpenWeb.Services;
 using AgOpenWeb.Services.GeoJson;
 using AgOpenWeb.Services.Threading;
+using NSubstitute;
 
 namespace AgOpenWeb.ViewModels.Tests;
 
@@ -21,6 +23,7 @@ public class FieldClosedTwiceTests
     private string _root = null!;
     private HostLoopDispatcher _loop = null!;
     private MainViewModel _vm = null!;
+    private MainViewModelBuilder _b = null!;
     private readonly List<string> _told = new();
 
     private string Dir(string name) => Path.Combine(_root, name);
@@ -40,7 +43,7 @@ public class FieldClosedTwiceTests
         Task open = null!;
         await _loop.InvokeAsync(() =>
         {
-            _vm = new MainViewModelBuilder { FieldService = new FieldService(), Dispatcher = _loop }.Build();
+            _vm = (_b = new MainViewModelBuilder { FieldService = new FieldService(), Dispatcher = _loop }).Build();
             _vm.FailureReported += _told.Add;
             open = _vm.OpenFieldAsync(Dir("North"), "North");
         });
@@ -76,18 +79,20 @@ public class FieldClosedTwiceTests
         });
     }
 
-    /// <summary>A close that fails is not waited for by the next one: the field can still be closed.</summary>
-    [Test]
-    public async Task A_close_that_failed_can_be_made_again()
+    /// <summary>A close that failed is not waited for: the field can still be closed, and another opened.</summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task After_a_close_that_failed_the_field_can_be_closed_or_another_opened(bool close)
     {
         bool fail = true;
-        _vm.State.Field.PropertyChanged += (_, _) => { if (fail && _vm.ActiveField != null) { fail = false; throw new IOException("a listener that throws"); } };
-        try { await All(_vm.CloseFieldAsync); } catch (IOException) { }
+        _b.GpsPipelineService.When(p => p.LoadContours(Arg.Any<List<List<Vec3>>>()))
+            .Do(_ => { if (fail) throw new IOException("a step of the close that throws"); });
+        try { await All(_vm.CloseFieldAsync); } catch (IOException) { fail = false; }
         Assert.That(fail, Is.False, "the first close failed");
 
-        await All(_vm.CloseFieldAsync).WaitAsync(TimeSpan.FromSeconds(10));
+        await All(close ? _vm.CloseFieldAsync : () => _vm.OpenFieldAsync(Dir("South"), "South")).WaitAsync(TimeSpan.FromSeconds(10));
 
-        Assert.That(_vm.ActiveField, Is.Null);
+        Assert.That(_vm.ActiveField?.Name, Is.EqualTo(close ? null : "South"));
     }
 
     [Test]

@@ -1393,7 +1393,7 @@ public partial class MainViewModel : ObservableObject
         // since. Of two fields asked for while it saves, the last is opened.
         var (before, asked) = (_sessionData, new object());
         before.OpenNext = asked;
-        if (before.Closing is { } saving) await saving;
+        if (before.Closing is { IsCompleted: false } saving) await saving;
         if (before.OpenNext != asked) return;
         await CloseFieldAsync();
 
