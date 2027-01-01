@@ -383,6 +383,7 @@ public static class PgnBuilder
         var pos = data.CurrentPosition;
         bool panda = data.SentenceType == GpsSentenceType.Panda;
         bool imu = panda && data.ImuValid;
+        bool roll = data.RollRead || data.SentenceType == GpsSentenceType.Simulator;   // none read is not level
 
         buf[0] = HEADER1;
         buf[1] = HEADER2;
@@ -399,7 +400,7 @@ public static class PgnBuilder
             !data.HasDualHeading && !panda ? (float)pos.Heading : float.MaxValue);
         System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(s.Slice(29, 4), (float)(pos.Speed * 3.6));
         System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(s.Slice(33, 4),
-            panda ? float.MaxValue : (float)data.ImuRoll);
+            roll && !panda ? (float)data.ImuRoll : float.MaxValue);
         System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(s.Slice(37, 4), (float)pos.Altitude);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(s.Slice(41, 2), UShort(data.SatellitesInUse));
         buf[43] = (byte)Math.Clamp(data.FixQuality, 0, 255);
@@ -407,7 +408,7 @@ public static class PgnBuilder
         System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(s.Slice(46, 2), UShort(data.DifferentialAge * 100));
         System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(s.Slice(48, 2),
             imu ? UShort(data.ImuHeading * 10) : ushort.MaxValue);
-        System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(s.Slice(50, 2), imu ? Short(data.ImuRoll * 10) : short.MaxValue);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(s.Slice(50, 2), imu && roll ? Short(data.ImuRoll * 10) : short.MaxValue);
         System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(s.Slice(52, 2), panda ? Short(data.ImuPitch) : short.MaxValue);
         System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(s.Slice(54, 2), panda ? Short(data.ImuYawRate) : short.MaxValue);
 
