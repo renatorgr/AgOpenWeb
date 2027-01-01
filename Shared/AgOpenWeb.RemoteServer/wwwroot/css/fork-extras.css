@@ -202,6 +202,26 @@ body:not(.fx-off-barButtons) #bb-off { display: none; }
 .ab-forklink { min-height: 40px; padding: 0 6px; border: 0; background: none; cursor: pointer; color: #4A90D9;
   font: 600 13px system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 .ab-desc.ab-forknote { color: var(--text-2); margin: 0 0 6px; }
+#ab-credits { width: 100%; justify-content: center; margin-top: 12px; }
+/* Credits and Licences (About, js/credits.js): the list or one text between the header and the buttons, each scrolled on
+   its own, so the buttons stay in reach. A name is a link and a finger's height. */
+#credits { width: min(620px, calc(100vw - 24px)); box-sizing: border-box; }
+#credits.open { display: flex; flex-direction: column; overflow: hidden; }
+#credits .ln-hdr, .cr-thanks, .cr-foot { flex: none; }
+.cr-thanks { color: var(--text-2); font: 500 13px system-ui, sans-serif; margin-bottom: 8px; }
+.cr-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; border: 1px solid var(--border); border-radius: 6px; padding: 2px 10px 8px; }
+.cr-scroll[hidden], #cr-tolist[hidden] { display: none; }
+.cr-row + .cr-row { border-top: 1px solid var(--border); }
+.cr-name { display: block; min-height: 40px; padding: 0; border: 0; background: none; cursor: pointer; color: #4A90D9; text-align: left;
+  font: 700 14px system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.cr-by { color: var(--text); font: 600 12px system-ui, sans-serif; }
+.cr-what { color: var(--text-2); font: 400 12px system-ui, sans-serif; margin: 2px 0 8px; }
+#cr-text { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); font: 400 11px ui-monospace, monospace; padding-top: 8px; }
+.cr-foot { margin-top: 8px; }
+.cr-lbl { color: var(--text-muted); font: 600 12px system-ui, sans-serif; }
+.cr-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cr-files .cfg-act { min-height: 40px; }
+#cr-tolist { margin-top: 6px; min-height: 40px; }
 
 /* The "?" beside a setting that shows or hides the orange note explaining it (.cfg-why, data-why = the note's id;
    wireCfgControls in js/cfg-controls.js). The notes start folded, so the U-turn tab fits a tablet's screen: unfolded,

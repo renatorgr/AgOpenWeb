@@ -81,6 +81,11 @@ dotnet publish "$CSPROJ" \
   -p:PublishTrimmed=false -p:PublishSingleFile=false \
   -o "$STAGE/app"
 
+# The app's licence, and whose work it is built on with their licences, go with every download.
+for f in LICENSE.md THIRD-PARTY-NOTICES.txt Licences/dotnet.txt; do
+  [ -s "$STAGE/app/$f" ] || { echo "error: $f is not in the bundle" >&2; exit 1; }
+done
+
 if [[ $HAT -eq 1 ]]; then
   echo "==> Staging the service's install scripts, unit and first-install settings…"
   # The layout the HAT's installer reads: install.sh is the service installer.

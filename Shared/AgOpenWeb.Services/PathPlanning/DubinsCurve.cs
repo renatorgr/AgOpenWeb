@@ -1,6 +1,10 @@
 // AgOpenWeb
 // Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
+//
+// The six paths' formulas (DubinsCurve.Words) follow Andrew Walker's Dubins-Curves
+// (https://github.com/AndrewWalker/Dubins-Curves): Copyright (c) 2008-2018, Andrew Walker.
+// MIT licence: its text is in THIRD-PARTY-NOTICES.txt (text B).
 
 using System;
 

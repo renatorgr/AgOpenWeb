@@ -63,6 +63,11 @@ dotnet publish "$CSPROJ" \
   -p:PublishTrimmed=false -p:PublishSingleFile=false \
   -o "$STAGE"
 
+# The app's licence, and whose work it is built on with their licences, go with every download.
+for f in LICENSE.md THIRD-PARTY-NOTICES.txt Licences/dotnet.txt; do
+  [ -s "$STAGE/$f" ] || { echo "error: $f is not in the bundle" >&2; exit 1; }
+done
+
 cp "$SCRIPT_DIR/README.md" "$STAGE/" 2>/dev/null || true
 # Windows Service installer (the headless-daemon option, alongside the double-click launcher)
 # + a double-click .cmd wrapper that self-elevates and bypasses the PS execution policy.
