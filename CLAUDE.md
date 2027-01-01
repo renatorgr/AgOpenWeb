@@ -2714,9 +2714,9 @@ the edge). Official develop has the same Field Builder, with the same two pictur
 Tests: `FieldViewPageTests` (RemoteServer, in node).
 **Every pass on the map before Finish** (30 Dec 2026, the same installer: "the only way to know if the line you selected is
 right is to zoom back out again to check"; Renato chose them shown by themselves, with no button). With two points or more
-of *Draw a curve*, and with A and B of *Bnd. Curve* at each way round chosen, the map shows every pass the line would give
+of *Draw a curve*, with A and B of a straight line and with A and B of *Bnd. Curve* at each way round chosen, the map shows every pass the line would give
 in the field, thin yellow lines under the one being drawn, in place of the extra guidelines (those of the line in use). The
-page asks at each point and each undo (`track.preview|n|points|e,n;...`, `|n|fence|A;B;via`, `|off`; `LinePreview` in
+page asks at each point and each undo (`track.preview|n|points|e,n;...`, `|n|straight|A;B`, `|n|fence|A;B;via`, `|off`; `LinePreview` in
 `js/line-preview.js`), and `LinePreviewService` (`Services/Track`; its class comment states its thread) makes the line with
 the code Finish makes it with (`DrawnLine`, Models/Guidance, taken out of the view model) and its passes with the code the
 pass steered is made with (`LinePasses`: `PassGeometry`, `CurveProcessing.CurvePass`, `ExtendPass`, cut at the outer
@@ -2724,8 +2724,15 @@ boundary) on a worker, the last points asked about only, 4 s at most, 400 passes
 boundary 10 each side. They come in a frame of their own (`WireCodec.LinePreview`, 108, sent when they change, not in the
 seed): every screen gets it, and only the one that asked draws it (the numbers are its own). Passes under 7 px apart are
 drawn one in so many. A job's own things are left out: the nudge, the tool offset, the line's zone, the bends round Go
-around obstacles. *Draw straight* and a line driven show none. Official develop shows nothing before Finish. Tests:
-`LinePreviewServiceTests`, `DrawnLineTests` (Models), `LinePreviewPageTests` (RemoteServer), `LinePreviewCommandTests`
+around obstacles. A line driven shows none. **The straight line waits for Finish too** (1 Jan 2027, the same installer: "ab
+straight should do the same"): its second tap made it at once. Its A and B are now the page's own until Finish (`drawPts`,
+`drawTap` in `js/tracks.js`): a tap after them moves B, Undo takes the last one back, and Finish sends both
+(`track.drawPoint` twice; the host makes the line at the second, as before, so a host driven by commands is unchanged); under
+1 m apart, which the host refuses, Finish says so and the drawing goes on. With no link Finish sends nothing and keeps any
+drawing for a press once it is back (CodeRabbit on fork #902). *A at Tractor* is a line made by driving, as it was.
+The preview has a kind of its own for it (`straight`, `DrawnLine.ExtendStraight`): a curve between two points on the fence
+follows the fence. Official develop shows nothing before Finish, and its straight line has none. Tests:
+`LinePreviewServiceTests`, `DrawnLineTests` (Models), `LinePreviewPageTests`, `FieldViewPageTests` (RemoteServer), `LinePreviewCommandTests`
 (ViewModels: the wiring, and the passes shown against those of the line Finish makes).
 *XTE display filter* (`xteFilter`, **off by default**, the page only; 18 Dec 2026: an installer's customers read the
 light bar's distance wandering a centimetre or two either side of 0 as steering never still, and DaneR's AgOpenWeb has
@@ -2798,6 +2805,28 @@ the Android host's notification and its channel (`BackendService`), the iOS app'
 (`StartupSplash.StartingText`, "Starting AgOpenWeb (fork)…") and the installed page's names
 (`manifest.webmanifest`, read as JSON by the test). It has no Fork Extras switch:
 it says which build this is, whatever is switched off. At a sync keep the fork's on those lines. Tests: `ForkNameTests`.
+
+**The work of others** (1 Jan 2027; Renato: credits not given when third-party code came in was "a serious fault", and "it
+can't happen again"; fork only, official develop has none of it). Nothing of whose work the app is built on was in the
+README, About or any download, where the licences ask for the name and the text to go with it. **The rule: code, a library, a
+picture, a sound, a file or an idea of others is credited in the same PR that brings it in**, its licence checked first (MIT,
+BSD, Boost and Apache 2.0 may come in; copyleft code, as the boards' firmware in renatorgr/Boards, may not: nothing is
+copied from it). `THIRD-PARTY-NOTICES.txt` (the repository's root) names each: who made it, the link, the licence, what it
+does here, and the licences' texts; `Licences/` has the notices of the bigger ones word for word (.NET, .NET for Android,
+Skia, Photino, the Community Toolkit: taken again from the packages when their versions change). Code written from another
+project's says so at the top of its file under our header (`SwathOrderingService.cs` Fields2Cover, `DubinsPathService.cs`
+Erik Nordeus, `DubinsCurve.cs` Andrew Walker); ideas and the programs the app works with are in the README's *Credits and
+licences*, and a person is named only when they agree. Both, and `LICENSE.md`, lie beside the program (the Desktop
+csproj; the three `package.sh` stop without them) and inside `AgOpenWeb.RemoteServer`'s assembly, which the Android app has
+too: served at `/licences/` (`RemoteServerHost.LicenceFile`) and shown in About › *Credits and Licences* (`#credits`,
+`js/credits.js`, which reads its list from the notices, so nothing is written twice; a text added to `Licences/` gets its
+button in `Credits.TEXTS`). **The check** (`Tools/third-party-notices.py --check`, CI's `test` job on every PR, and after the
+Desktop and Android builds, when the packages that came in with another are known): a PackageReference of a project that
+ships, a file in a `vendor/` folder or a compiled library or font, a link to another project on GitHub in the source, or
+"ported from" a name, with no entry, fails; so do an entry with no licence or link and a file named that is gone. It can't
+see a picture or code nobody says came from somewhere: that is for the PR's *Third-party* part (the template). At a sync a
+library the official app brings gets its entry in the sync's PR. Tests: `Tools/tests/test_third_party_notices.py`
+(made-up libraries), `CreditsAndLicencesTests` (RemoteServer).
 
 **Check for Updates** (Help; 24 Dec 2026, an installer's ask: he could not tell whether his build was the newest, and the
 button opened the official releases, whose app is another one). On the press the page asks GitHub
@@ -3062,7 +3091,7 @@ Screen & Alerts › *Lock Buttons While Moving* (`DisplayConfig.LockWhileMoving`
 this computer's screen; **on by definition**; the Config frame's tail ends with it, u8 after the screen brightness; fork
 only, not a Fork Extra: its 32 bits are used; Renato, 29 Dec 2026: "Bloquear os vários botões que não devem ser premidos
 quando o trator estiver a andar ou a trabalhar para evitar toques acidentais", the list his choice from a document of every
-button). Each button that must not be pressed by accident carries a level in `index.html`: `data-mv="stop"` (88: Field
+button). Each button that must not be pressed by accident carries a level in `index.html`: `data-mv="stop"` (90: Field
 Ops, Vehicle & Tool, the Steer Wizard, Free Drive, AutoSteer's resets, the Field Builder, boundary and track edits, deletes,
 the tank's Full, Network IO's settings, the File menu's settings ...) is locked while the tractor moves faster than 2 km/h
 (official's walking pace, `card-pane.js` and #1246) or AutoSteer is on; `data-mv="steer"` (27: contour, the line cycle and
@@ -3187,6 +3216,56 @@ WAS zero or counts per degree not the defaults the host sends, `restoreSteerSetU
 is kept; Reset All Settings says so too. A bug report's `system_info.txt` has a `Restore points:` line. Official develop
 keeps only the `.bak` of the last save (`MainViewModel.SettingsRecovery.cs`), no restore menu. Tests: `RestorePointTests`
 (Models), `RestorePointServiceTests`, `RestorePointsPageTests` (RemoteServer: the frame, `transport.js`, the page in node).
+
+## Import from AgOpenGPS
+File / Application Menu › *Import from AgOpenGPS* (fork only; Renato, 1 Jan 2027: what the importers read had to be copied by
+hand into the data folder with AgOpenWeb closed, and what came of it was only in the log). The panel lists what an AgOpenGPS
+folder holds, with a tick box each: vehicles and tools (6.8.2 on), files from before 6.8.2 (`Vehicles/*.XML`, off by definition
+where there are newer ones, not listed when AgOpenGPS converted them), AgIO's caster and the fields (area, lines, worked area);
+then says what came in and what did not, and why. **Where from**: the computer AgOpenWeb runs on (`Documents/AgOpenGPS`, or
+beside our data folder, looked for as the panel opens; or a folder typed, its parent or one of its own folders too), or a
+`.zip` of the folder sent from the page (`POST /aog-import/zip?client=&name=`, the screen in control only, 128 MB at most), for
+an Android tablet or another computer. **The mapping is not in it**: the same importers as a start's do the work
+(`AgOpenGpsProfileImport.Run` with `nameFor`, which then deletes nothing, by `IConfigurationService.ImportAgOpenGpsProfiles(folder,
+nameFor)`; `LoadProfilesAsync` for the caster, its file copied to the data folder's `AgIO`; a field copied, converted the first
+time it is opened). The tractor's hitches and gains are still read from every implement there, ticked or not.
+- **Offered once by itself at a first start** (Renato, the same day): with nothing of the operator's in AgOpenWeb (no field,
+  no vehicle or tool but *Default*) and an AgOpenGPS folder on this computer, the service tells the page as the backend
+  starts (`OfferAtFirstStart`, the frame's `offer`; the folder is only looked for, never read then: a big one would be read
+  at every start). The screen in control asks for it (`aogimport.offer`, `AogImport.offer` in `js/aog-import.js`, 1 Hz from
+  `js/frame.js`) with nothing else open, nothing being drawn or tapped on the map, no field open and the tractor standing;
+  the host looks again at whether there is still nothing here (`TakeOffer`: something made since, the offer goes), reads the
+  folder and that screen opens the panel (`byItself`). Nothing comes in until Import is pressed. Opened once, by itself or by
+  the operator (refused with AutoSteer on counts too), it is never offered again (`AppSettings.AgOpenGpsImportOffered`; the
+  settings reset with nothing here yet is a first start again).
+- **AgOpenGPS's folder is only read, and nothing of ours is written over**: a name taken is off by definition and comes in
+  beside ours as "name (AOG)", "name (AOG 2)" (`AgOpenGpsFolder.FreeName`: a name no other of the folder has either; every
+  one's name is settled before any comes in). So no restore point
+  is made. The pair in use stays; the report says to choose it in Vehicle & Tool and to check the measures before steering.
+- **`AgOpenGpsFolder`** (`Services/FromAgOpenGps`, no state): `Resolve`, `Scan` (by `IFieldService.PeekField` and `PeekTracks`, which
+  only read), `Unpack` (only the files it reads, two or three names deep, each name checked by `FieldNames.TryCheck` and never the
+  zip's own path, counted as it is unpacked: 1 GB, 256 MB a file, 30 000 files; the files' dates kept, as the importer goes
+  by the newest). A `.zip` with two AgOpenGPS folders side by side is refused (`RootOf`: a folder counts by a profile or a
+  `Field.txt` in it; one inside the other is a backup, left out): read as one, a field got its boundary from one and its
+  lines from the other. Names with accents read from a `.zip` made by Windows (code page 850, not said in it) and by macOS
+  (the accent apart) too (`OpenZip`).
+- **`AgOpenGpsImportService`** (the same folder, registered in `BackendServices`, started and stopped by `WebBackend`; its
+  class comment states its thread): one job at a time; the folder is found and read and the fields copied on a worker, each
+  field whole beside the fields folder (`AogImport/`; in it when the fields are a drive of their own) and then moved in; the
+  profiles and the caster come in on the host loop. *Import More* reads what was imported from again. A
+  .zip's files, a login among them, are deleted when the panel is closed (`AogImport.closing`, from
+  `lnCloseAll`; closed while it is read, as its list comes) or another is read, and what a stop left at the next start.
+  Refused with AutoSteer on, the reading too; a `.zip` is turned away before its bytes are read from a screen without
+  control or with AutoSteer on (`SimpleWebServer.MapPost`'s `refuse`: 128 MB held for anyone who asked). Profiles the installer
+  locked (New, Rename and Delete) are left out, told, and the
+  fields come in. The log says what came in and what did not; the report names AgIO's caster as it is called here and says
+  when it became the default one. The units do not come over (nor by hand: `setMenu_isMetric` is read into a store that is
+  not kept), and the report says so.
+- **Commands** `aogimport.open`, `aogimport.look|folder`, `aogimport.offer`, `aogimport.run|list;0,3,4` (the list's number, which starts anywhere, so a choice made on an
+  older list, or on the one of the app before a restart, is not taken), `aogimport.close`; the AgOpenGpsImport frame (109, one JSON object, in the seed; the caster's
+  host and mount, never its login). The page is `js/aog-import.js`, `#aogimport`.
+Official develop has the importers and no wizard. Tests: `AgOpenGpsImportServiceTests`, `AgOpenGpsImportPageTests` (RemoteServer:
+the route, the frame by `transport.js`, the page in node), `AgOpenGpsImportCommandTests` (ViewModels).
 
 ## ISOBUS virtual terminal (VT card)
 The VT cards show ISOBUS implements' own screens. `Shared/AgOpenWeb.VirtualTerminal`
@@ -3389,6 +3468,7 @@ and `untrack`). The map's area is set by `setMapArea(l, r)`; what that means for
 - Use shared `GeometryMath` utilities instead of duplicating distance/angle calculations
 - Anything written to disk or a wire uses `CultureInfo.InvariantCulture` (see `CONTRIBUTING.md`)
 - New `.cs`/`.js`/`.py`/`.sh` files start with the Apache 2.0 header (`// SPDX-License-Identifier: Apache-2.0`, see `CONTRIBUTING.md`); `Tools/license-headers.py` adds it, CI checks it
+- **What comes from others is credited in the same PR that brings it in** (*The work of others*, below; `CONTRIBUTING.md`), its licence checked first; `Tools/third-party-notices.py` checks it in CI
 
 ## Before a PR
 Every PR follows the rules in `CONTRIBUTING.md` ("Before you open a pull request"), the maintainers' included:
@@ -3434,7 +3514,7 @@ dotnet run --project TestRunner/TestRunner.csproj
 
 **Running the harnesses:** on the harness host, never on a development machine (`Tools/harness-runner`: a Docker image run on the `runner` context; `runner-compare.sh` runs a fix and its base side by side and lists the findings new, gone and in both for each report, `Tools/compare-reports.py`; it exits 1 when a side did not pass or a report is missing). Name the jobs (`AGOPENWEB_SCENARIO_ONLY`, exact codes) and keep the run short (`TURNS`, `FROM_PASS`): the jobs named run one per container on each side at about 50× real time (`AGOPENWEB_SCENARIO_PACE=2`; a shard that lags the fixes fails the comparison), so the wait is the longest job, and the base side and the build are cached by commit and settings, so a second fix against the same develop runs its own side only (its `README.md`). Every harness stops at the start when another process holds UDP 9999 or 8888 (`Tests/ScenarioShared/PortGuard.cs`, linked into each): an app left running shares the packets and the findings are noise. A harness hears its own computer only (`ILocalNetworkInfoProvider.LoopbackOnly`, true in every rig's `NoNetworkInterfaces`: the UDP ports are opened on 127.0.0.1 alone; fork only): a board left on near the harness computer sent its positions into a night's jobs (23 Dec 2026, the field jobs did 0 to 6 %). A new rig says it too (`UdpGpsPortsTests`). Before rerunning, read the saved report, pictures and traces; one confirming run per fix.
 
-CI also runs `Tools/i18n-extract.py --check` so `en.json` stays current, `Tools/license-headers.py --check` for the licence headers, and `Tools/i18n-limits.py --check` (job `translations-fit`, only when a change touches `wwwroot/`, the check, its baseline or the workflow; otherwise skipped, which counts as passed) so every translated label fits the English layout.
+CI also runs `Tools/i18n-extract.py --check` so `en.json` stays current, `Tools/license-headers.py --check` for the licence headers, `Tools/third-party-notices.py --check` for the credits of others' work, and `Tools/i18n-limits.py --check` (job `translations-fit`, only when a change touches `wwwroot/`, the check, its baseline or the workflow; otherwise skipped, which counts as passed) so every translated label fits the English layout.
 
 **Hot-path budgets** (job `hot-path-budgets`, `Tests/AgOpenWeb.Services.Tests/Performance`): a 300 × 500 m field, with a headland and with only the outer boundary, is driven through the real GPS cycle and the 100 Hz control tick, and every cycle is held to a budget of `WorkCounters` (polygon edges, coverage lookups, offset points, bytes allocated). Counts don't depend on the machine, so CI can enforce them. A failure means new work runs every cycle: do it once and keep the result. `HotPathBudgetTests.Report` (explicit) prints the counts. Run locally: `dotnet test Tests/AgOpenWeb.Services.Tests/ -c Release --filter TestCategory=HotPath`. The same job holds the host loop and the 10 Hz broadcast to a budget with a field open (`HostLoopBudgetTests` in the Vehicle & Tool harness: the whole backend, 41 fields on the disk, a pass driven; the test runs each `MapBroadcaster.BroadcastOnceAsync` itself and the rig's dispatcher counts every host-loop item, files read included, #604/#169): `dotnet test Tests/AgOpenWeb.VehicleToolScenarios.Tests/ -c Release --filter TestCategory=HotPath`.
 

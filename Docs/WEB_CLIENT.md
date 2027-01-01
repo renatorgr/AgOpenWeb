@@ -64,8 +64,10 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/bar-buttons.js` | The Bar Buttons page: the buttons of the map's bars hidden on this computer (`data-bb`, `BAR_BUTTONS`), and the quick buttons on the bottom bar (`data-qb`, `QUICK_BUTTONS`; fork only) |
 | `js/machine-pictures.js` | Machine pictures imported by the operator (a `.zip` with `picture.png` and `machine.json`): the choice in Vehicle and Tool › Type, import, save and delete, the notes when the drawing's measures differ from the profile's, and the picture drawn on the map at its own scale (`MachinePictures`; fork only, `Docs/MACHINE_PICTURES.md`) |
 | `js/own-firmware.js` | The (i) beside a setting that works only with the fork's own board firmware, the line it opens, and the lock while the board connected has another firmware (fork only; how a firmware unlocks them: *Settings the board's firmware must know*, below) |
+| `js/credits.js` | About › Credits and Licences: whose work the app is built on, read from the host's `/licences/THIRD-PARTY-NOTICES.txt`, and the licences' texts (`Credits`; fork first) |
 | `js/wizards.js` | Steer wizard, vehicle and tool picker |
 | `js/control.js` | Control authority (operator / observer, #397) and the right nav's actions |
+| `js/aog-import.js` | File › Import from AgOpenGPS: what an AgOpenGPS folder, or its .zip, holds, ticked and brought in, and what came of it (`AogImport`; fork only) |
 | `js/swap-list.js` | The right nav's two swap buttons (a press swaps on release) and the list of lines they open when held: each line On or Off for them and Auto Track until the field is closed (`SwapList`; fork only) |
 | `js/projection.js` | The screen matrix, `w2s` / `s2w` |
 | `js/field-view.js` | The whole field on the map while a line is drawn on it, the bars at the bottom put aside for it with the tractor standing still, and the view from before back after (fork only) |

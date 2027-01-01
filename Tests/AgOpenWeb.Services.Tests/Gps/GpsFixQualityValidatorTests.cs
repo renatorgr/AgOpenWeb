@@ -92,4 +92,18 @@ public class GpsFixQualityValidatorTests
             Assert.That(reason, Is.Null);
         });
     }
+
+    /// <summary>A fix turned down for its corrections' age alone is still steered by, so Smart WAS and the implement's GPS
+    /// measure by it: any other fault, alone or with it, and they do not.</summary>
+    [TestCase(4, 12, 0.8, 10.0, true)]
+    [TestCase(2, 4, 2.0, 5.1, true)]
+    [TestCase(4, 12, double.NaN, 10.0, true)]    // (no HDOP in the sentence is not a bad one)
+    [TestCase(4, 12, 0.8, 5.0, false)]           // not too old
+    [TestCase(4, 12, 0.8, 0.0, false)]           // no corrections, no age
+    [TestCase(1, 12, 0.8, 10.0, false)]          // the fix below the least asked for
+    [TestCase(0, 12, 0.8, 10.0, false)]
+    [TestCase(4, 3, 0.8, 10.0, false)]
+    [TestCase(4, 12, 2.1, 10.0, false)]
+    public void Turned_down_only_for_the_age_of_its_corrections(int quality, int satellites, double hdop, double age, bool only) =>
+        Assert.That(GpsFixQualityValidator.TurnedDownOnlyForCorrectionsAge(quality, satellites, hdop, age, ConfigurationStore.Instance), Is.EqualTo(only));
 }

@@ -84,6 +84,7 @@ public class MoveLockPageTests
         "#ntripprofiles", "#ntripeditor", "#fieldops", "#fieldsandjobs", "#newfield", "#fromexisting", "#isoimport",
         "#kmlimport", "#resumejob", "#agsettings", "#agupload", "#agdownload", "#fm-language", "#fm-reset",
         "#fm-appsettings", "#fm-hotkeys", "#fm-forkextras", "#fm-barbuttons", "#fm-installerlock", "#fm-restore",
+        "#fm-aogimport", "#aogimport",
         "#fm-simulator", "#tl-wizard", "#ft-fieldbuilder", "#ft-deleteapplied", "#ft-importtracks", "#fieldbuilder",
         "#importtracks", "#bm-delete", "#bm-importkml", "#bm-drawmap", "#bm-imagery", "#bm-buildtracks", "#bm-drawinner",
         ".bm-lhdr", "#bm-list", ".bm-circ", "#bm-tickbar", "#kmlboundary", "#appsettings", "#forkextras", "#barbuttons",

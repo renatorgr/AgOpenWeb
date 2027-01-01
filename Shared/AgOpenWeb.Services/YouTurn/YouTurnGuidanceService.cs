@@ -364,6 +364,23 @@ namespace AgOpenWeb.Services.YouTurn
                 // Used for calculating the length squared of next segment
                 double tempDist = Distance(start, input.TurnPath[i]);
 
+                // Backed to where the path begins, or past it: on straight back from there, along the pass the turn left
+                // (fork only: with no point of the path left behind the tractor the goal stayed at the plane's origin).
+                if (i == 0 && input.IsReverse && input.UTurnStyle != 1)
+                {
+                    double back = goalPointDistance - distSoFar + (A == 0 && U < 0 ? tempDist : -tempDist);
+                    if (back >= 0)
+                    {
+                        var (from, to) = (input.TurnPath[0], input.TurnPath[1]);
+                        double length = Distance(from, to);
+                        double goE = length > 0 ? (to.Easting - from.Easting) / length : Math.Sin(from.Heading);
+                        double goN = length > 0 ? (to.Northing - from.Northing) / length : Math.Cos(from.Heading);
+                        goalPoint.Easting = from.Easting - goE * back;
+                        goalPoint.Northing = from.Northing - goN * back;
+                        break;
+                    }
+                }
+
                 // Will we go too far?
                 if ((tempDist + distSoFar) > goalPointDistance)
                 {
@@ -469,9 +486,13 @@ namespace AgOpenWeb.Services.YouTurn
             // first dangerous cycle had gd=1.794 (still safe — steer
             // -1.6°) and the spike-cycle had gd=0.322 (steer -31.9°);
             // 0.5 × 4 m = 2 m sits cleanly in the safety margin.
+            //
+            // Reversing, the goal is behind the tractor on purpose, and "forward" is the way it goes (fork only: every
+            // goal was taken for a wrong one, and the wheels stayed straight).
             {
-                double pivotDirE = Math.Sin(input.FixHeading);
-                double pivotDirN = Math.Cos(input.FixHeading);
+                double way = input.IsReverse ? -1 : 1;
+                double pivotDirE = Math.Sin(input.FixHeading) * way;
+                double pivotDirN = Math.Cos(input.FixHeading) * way;
                 double goalFwd =
                     (goalPoint.Easting - pivot.Easting) * pivotDirE
                     + (goalPoint.Northing - pivot.Northing) * pivotDirN;

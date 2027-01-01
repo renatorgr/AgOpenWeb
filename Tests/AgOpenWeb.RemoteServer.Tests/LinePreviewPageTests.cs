@@ -42,10 +42,12 @@ public class LinePreviewPageTests
             LinePreview.points([a]);              // undone, down to one point
             LinePreview.onFence(a, b, c);
             LinePreview.off(); LinePreview.off(); // left; nothing asked since: nothing sent
-            abFlow = 'straight'; LinePreview.points([a, b]);
+            abFlow = 'straight'; LinePreview.points([a]); LinePreview.points([a, b]); LinePreview.points([a, c]); LinePreview.points([a]);
+            abFlow = 'driveAB'; LinePreview.points([a, b]); // a driven line shows none
             out(sent.join(' '));
             """), Is.EqualTo("track.preview|1|points|1.000,2.000;3.250,-4.000 track.preview|2|points|1.000,2.000;3.250,-4.000;5.000,6.123 "
-                + "track.preview|off track.preview|3|fence|1.000,2.000;3.250,-4.000;5.000,6.123 track.preview|off"));
+                + "track.preview|off track.preview|3|fence|1.000,2.000;3.250,-4.000;5.000,6.123 track.preview|off "
+                + "track.preview|4|straight|1.000,2.000;3.250,-4.000 track.preview|5|straight|1.000,2.000;5.000,6.123 track.preview|off"));
     }
 
     [Test]

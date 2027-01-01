@@ -37,6 +37,11 @@ echo "[macos] publishing self-contained $RID launcher (v$VERSION)…"
 dotnet publish "$PROJ" -c Release -r "$RID" --self-contained true -p:DesktopOnly=true \
   -o "$APP/Contents/MacOS" >/dev/null
 
+# The app's licence, and whose work it is built on with their licences, go with every download.
+for f in LICENSE.md THIRD-PARTY-NOTICES.txt Licences/dotnet.txt; do
+  [ -s "$APP/Contents/MacOS/$f" ] || { echo "error: $f is not in the bundle" >&2; exit 1; }
+done
+
 echo "[macos] assembling AgOpenWeb.app…"
 mkdir -p "$APP/Contents/Resources"
 # The Dock and Finder icon (Tools/app-icons.py makes it from the iOS icon); CFBundleIconFile names it.

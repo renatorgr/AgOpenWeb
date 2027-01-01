@@ -138,6 +138,29 @@ public class LinePreviewServiceTests
         static Vec2 Along(Vec2 p, double h, double by) => new(p.Easting + Math.Sin(h) * by, p.Northing + Math.Cos(h) * by);
     }
 
+    // A curve between the same two points on the fence follows the fence; a straight line goes across.
+    [Test]
+    public async Task The_passes_of_a_straight_line_between_two_points_on_the_fence_are_straight()
+    {
+        Fence(Rounded);
+        var curve = await Asked(1, "points", Rounded[10], Rounded[30]);
+        var shown = await Asked(2, "straight", Rounded[10], Rounded[30]);
+
+        Vec2 a = Rounded[10], b = Rounded[30];
+        double h = Math.Atan2(b.Easting - a.Easting, b.Northing - a.Northing);
+        double Across(Vec2 p) => (p.Easting - a.Easting) * Math.Cos(h) - (p.Northing - a.Northing) * Math.Sin(h);
+        var (from, to) = DrawnLine.ExtendStraight(new Vec3(a.Easting, a.Northing, 0), new Vec3(b.Easting, b.Northing, 0), Rounded);
+        var track = TrackModel.FromABLine("", from, to);
+        Assert.Multiple(() =>
+        {
+            Assert.That(curve.Pieces.Max(q => q.Points.Count), Is.GreaterThan(2), "the same points, as a curve");
+            Assert.That(shown.Pieces.Select(q => q.Pass).Distinct().Count(), Is.GreaterThan(20), "all over the field");
+            foreach (var piece in shown.Pieces)
+                foreach (var p in piece.Points)
+                    Assert.That(Across(p), Is.EqualTo(PassGeometry.Offset(track, piece.Pass, Width)).Within(0.01), $"pass {piece.Pass}");
+        });
+    }
+
     [Test]
     public async Task A_and_B_on_the_fence_follow_the_way_round_chosen()
     {
@@ -167,7 +190,8 @@ public class LinePreviewServiceTests
     public async Task Off_and_points_that_make_no_line_show_nothing()
     {
         Fence(Rounded);
-        foreach (string arg in new[] { "off", "2|points|1.000,2.000", "2|points|1,2;x,3", "2|points|1,2;NaN,3", "2|fence|0,0;10,10", "2|other|0,0;9,9", "", "x|points|0,0;9,9" })
+        foreach (string arg in new[] { "off", "2|points|1.000,2.000", "2|points|1,2;x,3", "2|points|1,2;NaN,3", "2|fence|0,0;10,10", "2|other|0,0;9,9", "", "x|points|0,0;9,9",
+                     "2|straight|1,2", "2|straight|0,0;9,9;20,9", "2|straight|0,0;0.7,0.7" })
         {
             var before = await Asked(1, "points", Rounded[10], Rounded[30]);
             Assert.That(before.Pieces, Is.Not.Empty);

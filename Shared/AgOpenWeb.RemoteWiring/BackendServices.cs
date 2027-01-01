@@ -352,6 +352,20 @@ public static class BackendServices
             sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>(),
             settings: sp.GetService<ISettingsService>()));
 
+        // File › Import from AgOpenGPS: an AgOpenGPS folder, or its .zip, listed, and what is ticked brought in (fork only;
+        // started and stopped by WebBackend, its commands at RemoteServerWiring's command door).
+        services.AddSingleton(sp => new AgOpenWeb.Services.FromAgOpenGps.AgOpenGpsImportService(
+            sp.GetRequiredService<IUiDispatcher>(),
+            sp.GetRequiredService<IConfigurationService>(),
+            sp.GetRequiredService<IVehicleProfileService>(),
+            sp.GetRequiredService<IToolProfileService>(),
+            sp.GetRequiredService<IFieldService>(),
+            sp.GetRequiredService<ISettingsService>(),
+            sp.GetService<INtripProfileService>(),
+            sp.GetService<AgOpenWeb.Services.InstallerLock.InstallerLockService>(),
+            sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>(),
+            steering: () => sp.GetRequiredService<IGpsPipelineService>().IsAutoSteerEngaged));
+
         // Each vehicle profile's calibration history: every value a calibration measured, with the date (fork only).
         services.AddSingleton(sp => new AgOpenWeb.Services.Calibration.CalibrationHistoryService(
             sp.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>(),

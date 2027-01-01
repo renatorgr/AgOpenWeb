@@ -242,4 +242,79 @@ public class YouTurnGuidanceServiceTests
     }
 
     #endregion
+
+    #region Reversing out of a turn (Steer in reverse on)
+
+    /// <summary>The goal is behind the tractor then, and the guard for a goal behind it put it ahead: the wheels stayed
+    /// straight, and the tractor backed out as far beside the path as it was. Driven here: 30 m back along a path, from
+    /// half a metre beside it.</summary>
+    [Test]
+    public void Reversing_along_the_path_the_tractor_comes_back_onto_it()
+    {
+        var path = Enumerable.Range(0, 60).Select(i => new Vec3(100, -100 + i, 0)).ToList();
+        const double wheelbase = 2.5, step = 0.1;
+        double e = 100.5, n = -45, h = 0;
+        for (int i = 0; i < 300; i++)
+        {
+            var input = CreateDefaultInput(path);
+            input.Wheelbase = wheelbase;
+            input.PivotPosition = new Vec3(e, n, h);
+            input.SteerPosition = new Vec3(e + Math.Sin(h) * wheelbase, n + Math.Cos(h) * wheelbase, h);
+            input.FixHeading = (h + 2 * Math.PI) % (2 * Math.PI);
+            input.IsReverse = true;
+            var output = _service.CalculateGuidance(input);
+            Assert.That(output.IsTurnComplete, Is.False, $"{n:0.0}");
+            e -= Math.Sin(h) * step;
+            n -= Math.Cos(h) * step;
+            h -= step * Math.Tan(output.SteerAngle * Math.PI / 180) / wheelbase;
+        }
+        Assert.That(Math.Abs(e - 100), Is.LessThan(0.1), "back on the path");
+        Assert.That(Math.Abs(h), Is.LessThan(0.05), "and along it");
+    }
+
+    /// <summary>Backed out to where the turn began, and on: with no point of the path left behind it the goal was the
+    /// field's origin, wherever that is, and the wheels were steered at it. It backs on along the pass the turn left.</summary>
+    [Test]
+    public void Reversed_past_the_start_of_the_path_it_backs_on_along_the_pass()
+    {
+        var path = Enumerable.Range(0, 30).Select(i => new Vec3(100, -100 + i, 0)).ToList();
+        const double wheelbase = 2.5, step = 0.1;
+        double e = 100.3, n = -92, h = 0;
+        for (int i = 0; i < 110; i++)       // 8 m to the path's start and 3 m past it
+        {
+            var input = CreateDefaultInput(path);
+            input.Wheelbase = wheelbase;
+            input.PivotPosition = new Vec3(e, n, h);
+            input.SteerPosition = new Vec3(e + Math.Sin(h) * wheelbase, n + Math.Cos(h) * wheelbase, h);
+            input.FixHeading = (h + 2 * Math.PI) % (2 * Math.PI);
+            input.IsReverse = true;
+            var output = _service.CalculateGuidance(input);
+            Assert.That(output.IsTurnComplete, Is.False, $"{n:0.0}: backing up does not drop the turn");
+            Assert.That(output.GoalPoint.Northing, Is.LessThan(n), $"{n:0.0}: the goal is behind it");
+            Assert.That(output.GoalPoint.Easting, Is.EqualTo(100).Within(0.5), $"{n:0.0}: on the pass, not at the origin");
+            e -= Math.Sin(h) * step;
+            n -= Math.Cos(h) * step;
+            h -= step * Math.Tan(output.SteerAngle * Math.PI / 180) / wheelbase;
+        }
+        Assert.That(n, Is.LessThan(-102.5));
+        Assert.That(Math.Abs(e - 100), Is.LessThan(0.15), "along it");
+    }
+
+    [TestCase(3.999)]
+    [TestCase(4.0)]
+    [TestCase(4.001)]
+    public void Backed_until_the_goal_is_the_start_of_the_path_it_is_that_point(double lookAhead)
+    {
+        var input = CreateDefaultInput(Enumerable.Range(0, 21).Select(i => new Vec3(100, 100 + i, 0)).ToList());
+        input.PivotPosition = input.SteerPosition = new Vec3(100, 104, 0);
+        input.FixHeading = 0;
+        input.GoalPointDistance = lookAhead;
+        input.IsReverse = true;
+
+        var goal = _service.CalculateGuidance(input).GoalPoint;
+
+        Assert.That((goal.Easting, goal.Northing), Is.EqualTo((100.0, 104 - lookAhead)).Within(1e-6));
+    }
+
+    #endregion
 }

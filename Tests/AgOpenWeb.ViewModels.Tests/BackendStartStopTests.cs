@@ -134,6 +134,20 @@ public class BackendStartStopTests
     }
 
     [Test]
+    public void What_fails_in_the_stopping_does_not_hide_why_the_start_failed()
+    {
+        var taken = new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.AddressAlreadyInUse);
+        _pipeline.When(p => p.Stop()).Do(_ => throw new InvalidOperationException("the stop"));
+        _udp.StopAsync().Returns(Task.FromException(new IOException("the socket")));
+
+        var told = Assert.CatchAsync(() => WebBackend.StartServerOrRollBackAsync(
+            () => Task.FromException(taken), Services(), new MainViewModelBuilder().Build()));
+
+        Assert.That(told, Is.SameAs(taken));
+        _udp.Received().StopAsync();
+    }
+
+    [Test]
     public void The_low_obstacles_tick_tells_the_operator_until_the_backend_stops()
     {
         // A front boom whose tool profile passes over low obstacles, and a field with a ditch made low (fork only): the

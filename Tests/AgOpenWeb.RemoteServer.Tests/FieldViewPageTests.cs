@@ -187,7 +187,7 @@ public class FieldViewPageTests
     public void The_whole_field_shows_from_the_start_of_a_drawing_to_its_end_made_or_cancelled()
     {
         var r = RunDrawing("""
-            startQuickTrack('drawStraight', 'right'); drawTap(1, 2); drawTap(3, 4); step();
+            startQuickTrack('drawStraight', 'right'); drawTap(1, 2); drawTap(3, 4); abFinish(); step();
             startQuickTrack('drawCurve', 'right'); drawTap(1, 2); drawTap(3, 4); abFinish(); step();
             startQuickTrack('drawCurve', 'right'); abCancel(); step();
             startQuickTrack('boundaryCurve', 'right'); abCancel(); step();
@@ -201,6 +201,80 @@ public class FieldViewPageTests
             "whole track.drawCancel back",
             "track.drawStraight whole track.drawCancel back track.drawCurve whole", // another line begun ends the one before
         }));
+    }
+
+    // transport.send drops what it is given with no link: Finish then took the drawing off the screen and no line was made.
+    [Test]
+    public void With_no_link_Finish_keeps_the_drawing_until_it_can_be_sent()
+    {
+        var r = RunDrawing("""
+            const look = () => out.push([abFlow, ...drawPts.map(p => p.e + ',' + p.n)].join(' '));
+            for (const kind of ['drawStraight', 'drawCurve', 'boundaryCurve']) {
+              startQuickTrack(kind, 'right');
+              if (kind === 'boundaryCurve') drawPts.push({ e: 1, n: 2 }, { e: 3, n: 4 }); else { drawTap(1, 2); drawTap(3, 4); }
+              said.length = 0;
+              for (const s of ['quiet', 'disconnected', 'connected']) { connState = s; abFinish(); step(); look(); }
+            }
+            """);
+        const string none = "! No connection to AgOpenWeb";
+        Assert.That(r, Is.EqualTo(new[]
+        {
+            none, "straight 1,2 3,4", none, "straight 1,2 3,4", "track.drawPoint|1.000,2.000 track.drawPoint|3.000,4.000 back", "",
+            none, "curve 1,2 3,4", none, "curve 1,2 3,4", "track.drawFinish back", "",
+            none, "boundaryCurve 1,2 3,4", none, "boundaryCurve 1,2 3,4", "track.boundaryCurveSeg|1.000,2.000,3.000,4.000 back", "",
+        }));
+    }
+
+    // An installer, 1 Jan 2027: a straight line was made by its second tap, with no passes to look at first and no Finish,
+    // where a curve has both.
+    [Test]
+    public void A_straight_line_waits_for_Finish_as_a_curve_does_and_B_can_be_moved_meanwhile()
+    {
+        var r = RunDrawing("""
+            const look = () => out.push(hintEl.textContent + ' ' + drawPts.map(p => p.e + ',' + p.n).join(' ') + ' | ' + asked.splice(0).join(' '));
+            const shown = id => el(id).style.display === 'none' ? '' : id;
+            startQuickTrack('drawStraight', 'right'); out.push([shown('draw-undo'), shown('draw-finish')].join(' ')); look();
+            abFinish(); drawTap(1, 2); abFinish(); look();      // nothing to finish with no B
+            drawTap(3, 4); look();
+            drawTap(5, 6); look();                              // B moved
+            abUndo(); look(); abUndo(); look(); abUndo(); look();
+            drawTap(1, 2); drawTap(1.5, 2.5); look(); step();   // too near: said so, and the drawing goes on
+            abFinish(); step(); out.push(abFlow);
+            drawTap(7, 8); look(); abFinish(); step(); out.push(abFlow);
+            startQuickTrack('drawStraight', 'right'); drawTap(1, 2); drawTap(3, 4); abCancel(); step();
+            """);
+        Assert.That(r, Is.EqualTo(new[]
+        {
+            "draw-undo draw-finish",
+            "Tap Point A  | ",
+            "Tap Point B 1,2 | 1",
+            "Tap to move B, or Finish 1,2 3,4 | 2",
+            "Tap to move B, or Finish 1,2 5,6 | 2",
+            "Tap Point B 1,2 | 1", "Tap Point A  | 0", "Tap Point A  | ",
+            "Tap to move B, or Finish 1,2 1.5,2.5 | 1 2",
+            "track.drawStraight whole", // nothing of the points on the host until now
+            "! A and B must be at least 1 m apart", "straight",
+            "Tap to move B, or Finish 1,2 7,8 | 2",
+            "track.drawPoint|1.000,2.000 track.drawPoint|7.000,8.000 back", "",
+            "track.drawStraight whole track.drawCancel back",
+        }));
+    }
+
+    [Test]
+    public void The_letter_on_the_crosshair_stays_B_once_a_straight_line_has_both_its_points()
+    {
+        string tracks = Read("js", "tracks.js");
+        string script = """
+            const AB_A_COLOR = 'orange', AB_B_COLOR = 'blue', mapTap = {};
+            const abLabelEl = { style: {}, classList: { add() {}, remove() {} } };
+            let abFlow = '', drawPts = [];
+
+            """ + string.Join('\n', new[] { "abLetter", "abLabelColor", "updateAbCursorLabel" }.Select(f => Definition(tracks, f))) + """
+
+            const letters = flow => { abFlow = flow; return [0, 1, 2, 3].map(n => { drawPts = Array(n); updateAbCursorLabel(); return abLabelEl.textContent + ' ' + abLabelEl.style.color; }).join(', '); };
+            process.stdout.write(letters('straight') + '\n' + letters('curve'));
+            """;
+        Assert.That(Node(script).Split('\n'), Is.EqualTo(new[] { "A orange, B blue, B blue, B blue", "A orange, B blue, C #FFFFFF, D #FFFFFF" }));
     }
 
     [Test]
@@ -304,21 +378,24 @@ public class FieldViewPageTests
             const document = { getElementById: el };
             const drawBar = el('draw-toolbar'), hintEl = el('maptap-hint'), bcDirBtns = [];
             const tr = s => s, transport = { send: m => said.push(m) }, FieldView = { show: () => said.push('whole'), back: () => said.push('back'), placeButtons: () => {} };
-            const LinePreview = { points() {}, off() {} }; // the passes before Finish: LinePreviewPageTests
-            const startMapTap = () => {}, endMapTap = () => {}, boundaryCurveTap = () => {}, snapToFence = (e, n) => ({ e, n });
+            const asked = [], LinePreview = { points: p => asked.push(p.length), off() {} }; // the passes before Finish: LinePreviewPageTests
+            const showToast = m => said.push('! ' + m);
+            const startMapTap = o => { hintEl.textContent = o.hint; }, endMapTap = () => {}, boundaryCurveTap = () => {}, snapToFence = (e, n) => ({ e, n });
             const setTimeout = () => 0, toolWidthM = () => 3, openLatLonLine = () => {}, qabHeading = { value: '' };
             const qabSetSide = s => { said.push('side ' + s); qabSide = s; };
             const tick = { pose: { e: 5, n: 6, heading: 0 } }, config = null;
             let abFlow = null, drawMode = null, drawPts = [], driveRaw = [], driveStep = 0, curveMarks = [], _lastCurveMark = null;
             let recPivot = false, bcArcs = null, bcSel = 0, qabSide = 'left';
+            let connState = 'connected';
             const step = () => out.push(said.splice(0).join(' '));
             const button = () => { const b = el('draw-setpoint'); out.push('[' + (b.style.display === 'none' ? '' : b.textContent) + ']'); };
 
             """);
         foreach (var f in new[] { "abHint", "setAbHint", "showAbBar", "startDrawTrack", "showTractorPoint", "drawFromTractor", "startDriveAB",
-                     "startRecordCurve", "startBoundaryCurve", "drawTap", "refEdgePt", "poseEdgePt", "abSetPoint", "abUndo", "abFinish", "abCancel",
+                     "startRecordCurve", "startBoundaryCurve", "drawTap", "sendDrawPoint", "refEdgePt", "poseEdgePt", "abSetPoint", "abUndo", "abFinish", "abCancel",
                      "endAbFlow", "startQuickTrack" })
             script.AppendLine(Definition(js, f));
+        script.AppendLine(Regex.Match(js, @"^const LEAST_AB_M = .*$", RegexOptions.Multiline).Value);
         script.AppendLine(body);
         script.AppendLine("process.stdout.write(out.join('\\n'));");
         return Node(script.ToString()).Split('\n');

@@ -28,6 +28,8 @@ public sealed record AgOpenGpsImport(IReadOnlyList<string> Vehicles, IReadOnlyLi
 /// that name is left alone. As with an AgOpenGPS field, the copied files are deleted once
 /// converted, so a profile the farmer deletes later does not come back; AgOpenGPS's own folder is
 /// never touched.
+/// <para>The import wizard (fork only, <c>FromAgOpenGps</c>) gives <c>nameFor</c>: only the files it names come in, under
+/// the names it gives, read where they are, and nothing is deleted there.</para>
 /// </summary>
 public static class AgOpenGpsProfileImport
 {
@@ -57,8 +59,12 @@ public static class AgOpenGpsProfileImport
     /// <param name="vehiclesDirectory">Where vehicle profiles are written.</param>
     /// <param name="tools">The tool profile service the implements are saved with.</param>
     /// <param name="saveAutoSteer">Writes a vehicle's AutoSteer settings beside its profile.</param>
+    /// <param name="nameFor">The wizard's choice: the folder and a profile's name in, the name it comes in under out, or
+    /// null to leave it out. The folder is then AgOpenGPS's own, so no file of it is deleted. The hitches and the gains
+    /// still come from every implement there, chosen or not: they are the tractor's.</param>
     public static AgOpenGpsImport Run(string dataRoot, string vehiclesDirectory, IToolProfileService tools,
-        Action<string, AutoSteerConfig> saveAutoSteer, ConfigurationStore? reportTo = null)
+        Action<string, AutoSteerConfig> saveAutoSteer, ConfigurationStore? reportTo = null,
+        Func<string, string, string?>? nameFor = null)
     {
         var vehicleFiles = XmlFilesNewestFirst(Path.Combine(dataRoot, VehicleProfilesFolder));
         var toolFiles = XmlFilesNewestFirst(Path.Combine(dataRoot, ToolProfilesFolder));
@@ -91,7 +97,8 @@ public static class AgOpenGpsProfileImport
 
         foreach (var file in vehicleFiles)
         {
-            string name = Path.GetFileNameWithoutExtension(file);
+            string? name = Path.GetFileNameWithoutExtension(file);
+            if (nameFor != null && (name = nameFor(VehicleProfilesFolder, name)) == null) continue;
             if (VehicleProfileJsonService.Exists(vehiclesDirectory, name) || TryRead(file) is not { } own)
             {
                 skipped.Add(VehicleProfilesFolder + "/" + Path.GetFileName(file));
@@ -113,13 +120,14 @@ public static class AgOpenGpsProfileImport
                 continue;
             }
             vehicles.Add(name);
-            DeleteWithSibling(file);
+            if (nameFor == null) DeleteWithSibling(file);
         }
 
         var existingTools = tools.GetAvailableProfiles();
         foreach (var file in toolFiles)
         {
-            string name = Path.GetFileNameWithoutExtension(file);
+            string? name = Path.GetFileNameWithoutExtension(file);
+            if (nameFor != null && (name = nameFor(ToolProfilesFolder, name)) == null) continue;
             if (existingTools.Contains(name, StringComparer.OrdinalIgnoreCase) || TryRead(file) is not { } own)
             {
                 skipped.Add(ToolProfilesFolder + "/" + Path.GetFileName(file));
@@ -143,10 +151,11 @@ public static class AgOpenGpsProfileImport
                 continue;
             }
             toolNames.Add(name);
-            DeleteWithSibling(file);
+            existingTools.Add(name); // another file whose name differs only in capitals does not go over it
+            if (nameFor == null) DeleteWithSibling(file);
         }
 
-        if (vehicles.Count + toolNames.Count > 0)
+        if (nameFor == null && vehicles.Count + toolNames.Count > 0)
         {
             // Both copies: the one not read is AgOpenGPS's own leftover, of no use here.
             TryDelete(Path.Combine(dataRoot, EnvironmentFolder, EnvironmentFile));

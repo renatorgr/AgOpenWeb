@@ -948,6 +948,101 @@ public class ImplementGpsServiceTests
         Assert.That(_service.View.LineWouldM, Is.EqualTo(0));
     }
 
+    // CodeRabbit, 1 January 2027: a receiver's noise counted as metres driven, and eased the line across under a tractor
+    // that stood still.
+    [Test]
+    public void Standing_still_the_receivers_noise_moves_no_line()
+    {
+        ADrillOnAPass(steer: true);
+        var plane = PlaneAtTheAntenna();
+        SetPlane(plane);
+        for (int t = 0; t < 200; t++) Drive(plane, t, slipM: -0.08);
+        Assume.That(_pushed[^1], Is.EqualTo(0.08).Within(0.005));
+
+        _config.Connections.ImplementGpsSteer = false;
+        for (int t = 200; t < 400; t++)
+            Drive(plane, t, slipM: -0.08, r => r with { Speed = 0.02, Northing = 40, Easting = t % 2 == 0 ? 0.01 : -0.01 });
+        Assert.That(_pushed[^1], Is.EqualTo(0.08).Within(0.005), "4 m of noise, and not a metre driven");
+
+        for (int t = 400; t < 500; t++) Drive(plane, t, slipM: -0.08);
+        Assert.That(_pushed[^1], Is.EqualTo(0), "driving, it goes back to its pass");
+    }
+
+    // The board's sentence heard now: where it is does not matter to the roll.
+    private void RollFix(string time, double knots, double roll, int quality = 4, string heading = "271.35")
+    {
+        string body = string.Create(CultureInfo.InvariantCulture,
+            $"{(heading == "" ? "PANDA" : "PAOGI")},{time},3907.2345678,N,00851.6789012,W,{quality},30,0.5,85.1,0.8,{knots:0.0},{(heading == "" ? "90.0" : heading)},{roll:0.00},0.4,0,W1");
+        byte sum = 0;
+        foreach (char ch in body) sum ^= (byte)ch;
+        _service.Hear(Encoding.ASCII.GetBytes("$" + body + "*" + sum.ToString("X2", CultureInfo.InvariantCulture) + "\r\n"),
+            Environment.TickCount64);
+        _service.StatusTick();
+    }
+
+    // CodeRabbit, 1 January 2027: an older fix that came late (a second link) said "standing" of an implement already moving.
+    [Test]
+    public void A_level_zero_goes_by_the_newest_fix_not_by_one_that_came_late()
+    {
+        ADrillOnAPass(steer: false);
+        RollFix("101510.00", knots: 3.9, roll: -3.9);
+        Thread.Sleep(30);   // (fixes closer than 50 Hz are not taken)
+        RollFix("101509.50", knots: 0, roll: -0.1);
+
+        Assert.That(_service.LevelRollZero(-3.9), Does.StartWith("Stop the tractor first"));
+        Assert.That(_config.Connections.ImplementGpsRollZero, Is.Zero);
+    }
+
+    // CodeRabbit, 1 January 2027: with no RTK fixed a dual receiver's roll is 0 whatever the implement's, and that was kept as level.
+    [Test]
+    public void A_level_zero_waits_for_RTK_fixed_with_two_antennas()
+    {
+        ADrillOnAPass(steer: false);
+        _config.Connections.ImplementGpsRollZero = 1.2;
+        RollFix("101510.00", knots: 0, roll: 0, quality: 1);
+        Assert.That(_service.LevelRollZero(0), Does.StartWith("Wait for RTK fixed"));
+        Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(1.2), "not changed");
+
+        Thread.Sleep(30);
+        RollFix("101510.50", knots: 0, roll: 1.4, quality: 1, heading: "");
+        Assert.That(_service.LevelRollZero(1.4), Is.Null, "one antenna: the roll is its IMU's, RTK or not");
+        Assert.That(_config.Connections.ImplementGpsRollZero, Is.EqualTo(1.4));
+    }
+
+    private static string DaysFile() => Path.Combine(AppDataRoot.Documents, "ImplementGps",
+        "ImplementGps_" + DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".csv");
+
+    // CodeRabbit, 1 January 2027: a row the power went in the middle of took the first row after the start with it.
+    [Test]
+    public void A_row_cut_by_a_power_cut_is_ended_before_the_next_one()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(DaysFile())!);
+        File.WriteAllText(DaysFile(), ImplementGpsLog.Header + Environment.NewLine + "2027-01-01T10:15:00.0Z,4,39.12");
+        ADrillOnAPass(steer: false);
+        SetPlane(PlaneAtTheAntenna());
+        Cycle(TractorFix(0));
+        BoardFix(0);
+        _service.StatusTick();
+        Assert.That(_service.StopAndWaitForTheFile(TimeSpan.FromSeconds(30)), Is.True);
+
+        string[] lines = File.ReadAllLines(DaysFile());
+        Assert.That(lines, Has.Length.EqualTo(3));
+        Assert.That(lines[2].Split(','), Has.Length.EqualTo(ImplementGpsLog.Header.Split(',').Length), "a row of its own, whole");
+    }
+
+    // CodeRabbit, 1 January 2027: the fixes heard since the last look were in no file when AgOpenWeb closed.
+    [Test]
+    public void The_backends_stop_writes_the_fixes_heard_until_then()
+    {
+        ADrillOnAPass(steer: false);
+        SetPlane(PlaneAtTheAntenna());
+        Cycle(TractorFix(0));
+        BoardFix(0);
+        _service.EndRollZeroTurn(TimeSpan.FromSeconds(2));   // the first thing the backend's stop asks of it
+        Assert.That(_service.StopAndWaitForTheFile(TimeSpan.FromSeconds(30)), Is.True);
+        Assert.That(File.ReadAllLines(DaysFile()), Has.Length.EqualTo(2), "the columns and the fix");
+    }
+
     [Test]
     public void With_the_option_off_the_line_is_not_moved_and_the_file_says_what_it_would_have_done()
     {

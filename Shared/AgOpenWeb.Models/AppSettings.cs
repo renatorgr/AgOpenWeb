@@ -41,6 +41,9 @@ namespace AgOpenWeb.Models
         /// <summary>The keys of the quick buttons on the bottom bar on this computer, at most five (<see cref="QuickButtons"/>;
         /// fork only).</summary>
         public List<string> QuickButtons { get; set; } = new();
+        /// <summary>The import from AgOpenGPS opened by itself once on this computer, at a first start beside an AgOpenGPS
+        /// folder: never again (fork only).</summary>
+        public bool AgOpenGpsImportOffered { get; set; } = false;
         public bool SvennArrowVisible { get; set; } = false;
         public bool KeyboardEnabled { get; set; } = false;
         public bool HeadlandDistanceVisible { get; set; } = true;

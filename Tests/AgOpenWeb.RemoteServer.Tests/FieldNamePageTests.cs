@@ -44,6 +44,11 @@ public class FieldNamePageTests
         });
     }
 
+    // The log is English text, and a level in another language ("Figyelmeztetés" for "Warn") ran over its message.
+    [Test]
+    public void The_log_viewers_rows_are_left_as_written() =>
+        Assert.That(File.ReadAllText(Path.Combine(WwwRoot(), "index.html")), Does.Match(@"<div id=""log-list""[^>]* translate=""no"">"));
+
     [Test]
     public void Every_field_name_a_row_shows_sits_in_a_marked_span()
     {

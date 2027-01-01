@@ -164,6 +164,21 @@ public class ProfilesKeptWholeTests
         Assert.That(File.Exists(path) ? File.ReadAllText(path) : "(moved aside)", Is.EqualTo(text));
     }
 
+    // Only its receiver part unreadable here: the reader of the first format, which has none, took the rest for one of its
+    // own, and gave the tractor that format's hitch.
+    [Test]
+    public void A_newer_builds_vehicle_is_not_read_as_one_of_the_first_format()
+    {
+        Save("Puma", "Plough", 0.3);
+        var newer = Read(Vehicle("Puma"));
+        newer["formatVersion"] = HitchMigration.CurrentFormatVersion + 1;
+        newer["gps"] = "another shape";
+        File.WriteAllText(Vehicle("Puma"), newer.ToJsonString());
+        File.Delete(Vehicle("Puma") + ".bak");
+
+        Assert.That(new TestVehicles(_vehicles).Load("Puma", new ConfigurationStore()), Is.False);
+    }
+
     [Test]
     public void A_profile_whose_version_is_no_number_is_an_older_one_not_an_error()
     {

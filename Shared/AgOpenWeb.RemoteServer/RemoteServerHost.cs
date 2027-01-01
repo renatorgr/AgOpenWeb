@@ -263,6 +263,20 @@ public sealed class RemoteServerHost
     }
     private Func<(long Version, string Json)?>? _restorePointsProvider;
 
+    /// <summary>File › Import from AgOpenGPS (fork only): its state's frame, and the route a .zip of AgOpenGPS's folder is
+    /// sent to (<c>/aog-import/zip</c>). Null on a host without it (a rig's own). Set after StartAsync.</summary>
+    public AgOpenWeb.Services.FromAgOpenGps.AgOpenGpsImportService? AgOpenGpsImport
+    {
+        get => _agOpenGpsImport;
+        set
+        {
+            _agOpenGpsImport = value;
+            if (_broadcaster is not null) _broadcaster.AgOpenGpsImportProvider = AgOpenGpsImportState;
+        }
+    }
+    private AgOpenWeb.Services.FromAgOpenGps.AgOpenGpsImportService? _agOpenGpsImport;
+    private (long Version, string Json)? AgOpenGpsImportState() => _agOpenGpsImport?.Snapshot is { } s ? (s.Version, s.Json) : null;
+
     /// <summary>The sprayer's tank (fork only, <c>SprayTankService.Snapshot</c>).</summary>
     public Func<(long Version, string Json)?>? SprayTankProvider
     {
@@ -607,6 +621,7 @@ public sealed class RemoteServerHost
         _broadcaster.BoundaryProvider = _boundaryProvider;
         _broadcaster.HandTestsProvider = _handTestsProvider;
         _broadcaster.RestorePointsProvider = _restorePointsProvider;
+        _broadcaster.AgOpenGpsImportProvider = AgOpenGpsImportState;
         _broadcaster.SprayTankProvider = _sprayTankProvider;
         _broadcaster.DaySendProvider = _daySendProvider;
         _broadcaster.WorkTrail = _workTrail;
@@ -698,6 +713,10 @@ public sealed class RemoteServerHost
         // html-to-image: draws the page into a picture for the Bug Report's Take Screenshot.
         server.MapGet("/vendor/html-to-image.js", () => SimpleWebServer.Response.Text(ReadAsset("vendor.html-to-image.js"), "text/javascript"));
 
+        // The app's licence, and whose work it is built on with their licences (About > Credits and Licences, js/credits.js):
+        // THIRD-PARTY-NOTICES.txt, LICENSE.md and the files of Licences/, in the assembly.
+        server.MapGetPrefix("/licences/", LicenceFile);
+
         // Right-nav toolbar icons (PNG/GIF), embedded from wwwroot/icons. Filename-only
         // (no path traversal); unknown names 404.
         server.MapGetPrefix("/icons/", file =>
@@ -784,6 +803,11 @@ public sealed class RemoteServerHost
         server.MapPost("/machine-pictures/import", AgOpenWeb.Services.MachinePictures.MachinePictureService.MaxZipBytes,
             req => Task.Run(() => ImportMachinePicture(req, authority, config)));
         server.MapGetPrefix("/machine-pictures/", MachinePictureFile);
+
+        // A .zip of AgOpenGPS's folder for File › Import from AgOpenGPS (fork only, AgOpenGpsImportService): from the screen
+        // holding control. It is only unpacked and listed; what comes in is the command's (aogimport.run).
+        server.MapPost("/aog-import/zip", AgOpenWeb.Services.FromAgOpenGps.AgOpenGpsFolder.MaxZipBytes,
+            req => Task.Run(() => TakeAgOpenGpsZip(req, authority)), query => RefuseAgOpenGpsZip(query, authority));
 
         // A recorded day read back (fork only, DayReplayService): the days, one day's pieces, one piece's rows. Only
         // read, so any screen may ask; read on a worker thread, as a day's files take a while.
@@ -876,6 +900,26 @@ public sealed class RemoteServerHost
         };
         return SimpleWebServer.Response.Text(System.Text.Json.JsonSerializer.Serialize(reply), "application/json",
             new[] { ("Cache-Control", "no-store") });
+    }
+
+    // Asked before the .zip is read (128 MB at most): the screen holding control only, and not while AutoSteer is on.
+    internal SimpleWebServer.Response? RefuseAgOpenGpsZip(IReadOnlyDictionary<string, string> query, ControlAuthority authority)
+    {
+        if (!query.TryGetValue("client", out var client) || !Guid.TryParse(client, out var id) || !authority.HoldsFresh(id))
+            return new SimpleWebServer.Response(403, "text/plain", "view only"u8.ToArray());
+        if (_agOpenGpsImport is not { } import) return SimpleWebServer.Response.NotFound;
+        return import.Refused ? new SimpleWebServer.Response(409, "text/plain", "AutoSteer is on"u8.ToArray()) : null;
+    }
+
+    // POST /aog-import/zip?client=&name=, the .zip as the body, asked again once it has come. Replies {ok, why}; the
+    // list comes in the AgOpenGpsImport frame.
+    internal SimpleWebServer.Response TakeAgOpenGpsZip(SimpleWebServer.PostRequest req, ControlAuthority authority)
+    {
+        if (RefuseAgOpenGpsZip(req.Query, authority) is { } refused) return refused;
+        if (_agOpenGpsImport is not { } import) return SimpleWebServer.Response.NotFound;
+        string? why = import.TakeZip(req.Body, req.Query.TryGetValue("name", out var name) ? name : "");
+        return SimpleWebServer.Response.Text(System.Text.Json.JsonSerializer.Serialize(new { ok = why is null, why = why ?? "" }),
+            "application/json", new[] { ("Cache-Control", "no-store") });
     }
 
     // GET /machine-pictures/<id>.png and <id>.zip: only a pack the app kept, by the id it gave it (16 hex digits, no
@@ -1040,6 +1084,11 @@ public sealed class RemoteServerHost
         try { return SimpleWebServer.Response.Text(ReadAsset(folder + file), contentType, headers); }
         catch (FileNotFoundException) { return SimpleWebServer.Response.NotFound; }
     }
+
+    /// <summary>One of the licence texts in the assembly (fork first), by its file name only; an unknown name is a 404.</summary>
+    internal static SimpleWebServer.Response LicenceFile(string file) =>
+        ClientFile(file, file.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ? ".md" : ".txt", "licences.",
+            "text/plain; charset=utf-8", new[] { ("Cache-Control", "no-store") });
 
     private static string ReadAsset(string name)
     {

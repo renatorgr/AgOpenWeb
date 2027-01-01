@@ -101,6 +101,28 @@ public class FieldOpeningReplacedTests
         }
     }
 
+    /// <summary>Closed from another screen before the field is read, the opening stops, and left "Loading field" on every
+    /// screen until the next field (a reviewer, 1 January 2027).</summary>
+    [Test]
+    public async Task A_field_closed_before_it_is_read_leaves_no_Loading_on_the_screens()
+    {
+        using var loop = new HostLoopDispatcher();
+        var b = Builder(loop);
+        MainViewModel vm = null!;
+        Task open = null!, close = null!;
+        await loop.InvokeAsync(() =>
+        {
+            vm = b.Build();
+            open = vm.OpenFieldAsync(Dir("North"), "North");
+            Assume.That(vm.State.UI.IsBusy && vm.ActiveField == null, Is.True, "being opened, not read yet");
+            close = vm.CloseFieldAsync();
+        });
+        await Task.WhenAll(open, close).WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.That(vm.ActiveField, Is.Null);
+        Assert.That(vm.State.UI.IsBusy, Is.False);
+    }
+
     [Test]
     public async Task A_field_whose_job_the_disk_refuses_opens_whole_with_no_job()
     {
