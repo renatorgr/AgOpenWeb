@@ -364,17 +364,17 @@ public class OneAntennaRollTurnZeroTests
     [TestCase(225)]
     public void The_drive_onto_the_spot_is_as_long_whichever_way_it_goes(double heading)
     {
-        string? WhyWith(double metres)
+        RollTurnNews? With(double metres)
         {
             var z = new RollTurnZero();
             Drive(z, 0, 0, heading, metres);
             z.Begin(_t);
-            return Stand(z, 0, 0, heading, Ground + Mount)?.Why;
+            return Stand(z, 0, 0, heading, Ground + Mount);
         }
         Assert.Multiple(() =>
         {
-            Assert.That(WhyWith(2.7), Is.EqualTo(RollTurnZero.NoApproach), "2.7 m is not the 3 m it takes");
-            Assert.That(WhyWith(3.3), Is.Null);
+            Assert.That(With(2.7)?.Why, Is.EqualTo(RollTurnZero.NoApproach), "2.7 m is not the 3 m it takes");
+            Assert.That(With(3.3)?.End, Is.EqualTo(RollTurnEnd.FirstWayDone));
         });
     }
 }

@@ -15,7 +15,7 @@ namespace AgOpenWeb.VehicleToolScenarios.Tests;
 /// </summary>
 internal sealed class RandomRound
 {
-    private sealed record Event(string What, double Lasts, Func<Task> Start, Func<Task>? End) { public double At; public int Index; }
+    private sealed record Event(string What, double Lasts, Func<Task> Start, Func<Task>? End) { public double At; public int Index; public bool Screen; /* pressed on a screen */ }
 
     public int Number { get; }
     public string SetUp { get; private set; } = "";
@@ -87,11 +87,12 @@ internal sealed class RandomRound
         foreach (var e in events.Where(e => keep == null || keep.Contains(e.Index)))
         {
             await EndAsync(t0 + e.At);
+            if (e.Screen && !double.IsNaN(World.ControlGoneAt)) continue; // (no screen in control: nothing it sends is taken)
             _own = new SeededDraw((ulong)(Number * 100L + e.Index * 2));
             await e.Start();
             if (e.End != null) open.Add((World.Now + e.Lasts, e));
         }
-        await EndAsync(Math.Max(World.Now, t0 + 34) + 9);
+        await EndAsync(Math.Max(Math.Max(World.Now, t0 + 34) + 9, open.Select(o => o.At).DefaultIfEmpty(0).Max()));
         await PutRightAsync();
     }
 
@@ -131,11 +132,15 @@ internal sealed class RandomRound
         {
             if (keep != null && !keep.Contains(i)) { await UntilAsync(World.Now + gap / 4); continue; }
             var (cmd, arg) = list[i];
-            World.PressedAt = World.OffAskedAt = World.Now;
+            // (many buttons take AutoSteer off; only its own, or the module's switch put in use, may put it on)
+            bool on = cmd == "autosteer.toggle" || arg.StartsWith("autosteer.externalEnable", StringComparison.Ordinal);
+            World.OffAskedAt = World.Now;
+            if (on) World.PressedAt = World.Now;
             World.Last = F($"[{i}] {cmd}|{arg}");
             World.Command(cmd, arg);
             await UntilAsync(World.Now + gap);
-            World.PressedAt = World.OffAskedAt = World.Now;
+            World.OffAskedAt = World.Now;
+            if (on) World.PressedAt = World.Now;
             World.FieldOpen = World.Rig.Vm.IsFieldOpen;
         }
         World.Last = "after the last one";
@@ -143,8 +148,9 @@ internal sealed class RandomRound
         await World.PowerCutAsync();
         World.Last = "started again after the power cut";
         await UntilAsync(World.Now + 1);
-        World.Command("field.resumeLast");
-        World.FieldOpen = true;                     // (its sections stay off: nobody switched them on)
+        World.Command("field.resumeLast");          // (its sections stay off: nobody switched them on)
+        for (double t = World.Now + 10; World.Now < t && !World.Rig.Vm.IsFieldOpen;) await UntilAsync(World.Now + 0.5);
+        World.FieldOpen = World.Rig.Vm.IsFieldOpen; // (none: opened, or a rule broken, as everything is put right)
         await UntilAsync(World.Now + 5);
     }
 
@@ -183,7 +189,8 @@ internal sealed class RandomRound
         double lasts = _draw.Int(0, 3) == 0 ? _draw.Real(0.1, 0.8) : _draw.Real(0.8, 8);        // one in four only a moment
         Event Fault(string what, Action on, Action off) => new(what, lasts, () => { on(); return Task.CompletedTask; }, () => { off(); return Task.CompletedTask; });
         Event Once(string what, Func<Task> start) => new(what, 0, start, null);
-        Event Pressed(string what, string cmd, string arg = "") => Once(what, () => { World.Command(cmd, arg); return Task.CompletedTask; });
+        Event Screen(Event e) { e.Screen = true; return e; }
+        Event Pressed(string what, string cmd, string arg = "") => Screen(Once(what, () => { World.Command(cmd, arg); return Task.CompletedTask; }));
         var w = World;
         if (w.SteerSwitch != null && _draw.Int(0, 5) == 0)
         {
@@ -208,16 +215,16 @@ internal sealed class RandomRound
                 double deg = _draw.Real(-20, 20);
                 return Fault(F($"the driver holds the wheel at {deg:0} deg"), () => { w.HandOnWheel++; w.HandDeg = deg; }, () => w.HandOnWheel--);
             }
-            case 6: case 7: return Once("AutoSteer pressed", PressAsync);
+            case 6: case 7: return Screen(Once("AutoSteer pressed", PressAsync));
             case 8:
             {
                 int n = _draw.Int(2, 6), gap = _draw.Int(60, 700);
-                return Once(F($"AutoSteer pressed {n} times, {gap} ms apart"), async () => { for (int i = 0; i < n; i++) { await PressAsync(); await UntilAsync(w.Now + gap / 1000.0); } });
+                return Screen(Once(F($"AutoSteer pressed {n} times, {gap} ms apart"), async () => { for (int i = 0; i < n; i++) { await PressAsync(); await UntilAsync(w.Now + gap / 1000.0); } }));
             }
             case 9: return Pressed("the section master pressed", "section.master");
             case 10: return Pressed("the sections by hand pressed", "section.manual");
-            case 11:
-                return new Event("the screen in control let go", lasts, () =>
+            case 11:    // (half of them for longer than the 10 s the app waits for it)
+                return new Event("the screen in control let go", _draw.Coin() ? _draw.Real(13, 16) : lasts, () =>
                 {
                     w.ControlGoneAt = w.OffAskedAt = w.Now;
                     w.Rig.Server.AuthorityChangedHandler?.Invoke(false, "");
@@ -239,14 +246,14 @@ internal sealed class RandomRound
                 return Pressed("a setting changed: " + s, "config.set", s);
             }
             case 17:
-                return new Event("the field closed, and opened again", Math.Max(1.5, lasts), () =>
+                return Screen(new Event("the field closed, and opened again", Math.Max(1.5, lasts), () =>
                 {
                     if (!w.FieldOpen) return Task.CompletedTask;
                     w.OffAskedAt = w.Now;
                     w.FieldOpen = false;
                     w.Command("field.close");
                     return Task.CompletedTask;
-                }, OpenAgainAsync);
+                }, OpenAgainAsync));
             case 18:
                 return new Event("the power cut, and the app started again", Math.Max(1.5, lasts), w.PowerCutAsync, async () =>
                 {
@@ -254,9 +261,9 @@ internal sealed class RandomRound
                     await OpenAgainAsync();
                 });
             case 19:
-                return new Event("the simulator switched on", lasts, () => { w.OffAskedAt = w.Now; w.Command("sim.toggleEnable"); return Task.CompletedTask; },
-                                 async () => { w.OffAskedAt = w.Now; if (await w.Rig.ReadAsync(() => w.Rig.Vm.IsSimulatorEnabled)) w.Command("sim.toggleEnable"); });
-            case 20: return Once("Contour pressed", () => { w.OffAskedAt = w.Now; w.Command("contour.toggle"); return Task.CompletedTask; });
+                return Screen(new Event("the simulator switched on", lasts, () => { w.OffAskedAt = w.Now; w.Command("sim.toggleEnable"); return Task.CompletedTask; },
+                                 async () => { w.OffAskedAt = w.Now; if (await w.Rig.ReadAsync(() => w.Rig.Vm.IsSimulatorEnabled)) w.Command("sim.toggleEnable"); }));
+            case 20: return Screen(Once("Contour pressed", () => { w.OffAskedAt = w.Now; w.Command("contour.toggle"); return Task.CompletedTask; }));
             case 21:
                 return Once("rubbish on the module port", () =>
                 {

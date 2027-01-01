@@ -1394,8 +1394,8 @@ public partial class MainViewModel : ObservableObject
         var (before, asked) = (_sessionData, new object());
         before.OpenNext = asked;
         if (before.Closing is { IsCompleted: false } saving) await saving;
+        if (before.OpenNext == asked) await CloseFieldAsync();
         if (before.OpenNext != asked) return;
-        await CloseFieldAsync();
 
         // Wrap any pre-#349 coverage into a synthetic imported job. Idempotent;
         // a no-op if the field already has a jobs/ folder.

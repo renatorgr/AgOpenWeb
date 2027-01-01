@@ -110,7 +110,7 @@ public class GpsService : IGpsService
     /// </summary>
     public void MarkGpsReceived()
     {
-        StampPosition();
+        _lastGpsDataReceived = Clock.Current.Now; // (not the position's own time: a cycle applied late brings no new one)
         IsConnected = true;
     }
 

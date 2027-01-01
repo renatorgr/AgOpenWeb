@@ -46,6 +46,7 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Play the rounds
+        timeout-minutes: 110   # under the job's: stopped by the job's own limit, the rounds that broke a rule are not kept
         env:
           FIRST: ${{ inputs.first }}
           ROUNDS: ${{ inputs.rounds }}

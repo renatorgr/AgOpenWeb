@@ -140,6 +140,8 @@ public class NoPositionFromReceiverTests
             Send(null, 2);
             Assert.That(_gps.IsPositionStale, Is.True, "1.1 s ago, the sentences with no position still coming");
             Assert.That(_gps.PositionAge.TotalSeconds, Is.EqualTo(1.1).Within(0.001));
+            _gps.MarkGpsReceived();
+            Assert.That(_gps.IsPositionStale, Is.True, "a cycle applied late brings no new position");
             Send(50, 3);
             Assert.That(_gps.IsPositionStale, Is.False);
         }

@@ -11,6 +11,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 FIRST=$1 ROUNDS=$2 AT=${3:-12} OUT=${4:-$PWD/random-user}
+[ "$ROUNDS" -ge 1 ] && [ "$AT" -ge 1 ] || { echo "at least one round, and one at once"; exit 2; }
 T=Tests/AgOpenWeb.VehicleToolScenarios.Tests
 mkdir -p "$OUT"
 rm -f "$OUT"/rounds-*.txt "$OUT"/progress-*.txt
@@ -40,4 +41,4 @@ broken=$(cat "$OUT"/progress-*.txt 2>/dev/null | grep -vc 'no rule broken' || tr
 echo "$played of $ROUNDS rounds played, from $FIRST on; $broken broke a rule"
 cat "$OUT"/rounds-*.txt 2>/dev/null | grep -v '^Rounds' || true
 [ "$ended" = "$AT" ] || { echo "$((AT - ended)) of $AT processes did not end"; tail -n 5 "$OUT"/log-*.txt | cut -c1-300 | tail -40; exit 2; }
-[ "$broken" = 0 ]
+[ "$broken" = 0 ] && [ "$played" = "$ROUNDS" ]

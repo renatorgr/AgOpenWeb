@@ -151,9 +151,10 @@ can send, with whatever in the boxes, then a power cut.
 What must always hold (`RandomWorld.cs`, looked at every 0.1 s):
 
 - the app never throws, hangs or writes an error in its log;
-- the module is not asked to steer 1.6 s after the last position, nor past the largest steer angle;
+- the module is not asked to steer from 1.9 s after the last position on, nor past the largest steer angle;
 - AutoSteer never goes on by itself, and never off without the operator being told why;
-- no section on 3.5 s after the last position (but one opened by hand since), with no field open, or 11.5 s after the last screen went;
+- no section on from 4 s after the last position on (but one opened by hand since), for a second with no field open, or
+  from 12 s after the last screen went on;
 - nothing is painted while the machine module is silent, or while an ISOBUS implement says its sections are closed;
 - the field opens again with its lines and its work (all of it after a close, all but the last 35 s after a power cut);
 - with everything put right, AutoSteer steers on the line and the sections paint again, with no restart.

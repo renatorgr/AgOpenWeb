@@ -238,7 +238,8 @@ internal sealed class RandomWorld : IAsyncDisposable
 
     // ------------------------------------------------------------------ what must always hold
 
-    private async Task Check(byte[]? p254, bool asked)
+    /// <summary>What the app told and what went wrong in it since the last look.</summary>
+    private void Note()
     {
         foreach (var e in Rig.TakeEvents())
         {
@@ -248,6 +249,11 @@ internal sealed class RandomWorld : IAsyncDisposable
                 Break(e.Kind switch { RigEventKind.Exception => "exception", RigEventKind.Hang => "hang", RigEventKind.OffLoop => "off-loop", _ => "error-logged" },
                     F($"{Now:0.0} s: {e.Text}"));
         }
+    }
+
+    private async Task Check(byte[]? p254, bool asked)
+    {
+        Note();
         bool on = AutoSteerOn;
         double blind = Now - _lastValidFix;
 
@@ -281,7 +287,7 @@ internal sealed class RandomWorld : IAsyncDisposable
         bool nobody = !double.IsNaN(ControlGoneAt) && Now - ControlGoneAt > 11.5;       // (10 s of grace, ControlLossGrace)
         _sectionsNoOneSince = open && nobody ? double.IsNaN(_sectionsNoOneSince) ? Now : _sectionsNoOneSince : double.NaN;
         if (Now - _sectionsNoOneSince > 0.5) Break("sections-no-screen", F($"{Now:0.0} s: sections on {Now - ControlGoneAt:0.0} s after the last screen went"));
-        if (nobody && asked && on) Break("steers-no-screen", F($"{Now:0.0} s: steering {Now - ControlGoneAt:0.0} s after the last screen went"));
+        if (nobody && asked && on && PressedAt < ControlGoneAt) Break("steers-no-screen", F($"{Now:0.0} s: steering {Now - ControlGoneAt:0.0} s after the last screen went"));
         // with the machine module silent its valves are closed, and an ISOBUS implement says itself that its sections are: the
         // map paints nothing (looked at again from a field opened: its painted area comes back then)
         if (Isobus == 0) _isobusAt = Now;
@@ -308,6 +314,7 @@ internal sealed class RandomWorld : IAsyncDisposable
     {
         string next = DataRoot + "-r";
         CopyFolder(DataRoot, next);
+        Note();
         var old = Rig;
         OffAskedAt = Now;
         await old.DisposeAsync();
@@ -319,7 +326,7 @@ internal sealed class RandomWorld : IAsyncDisposable
         RestartedAt = Now;
         OffAskedAt = Now;
         FieldOpen = false;
-        Rig.TakeEvents();
+        Note();                                 // (an error as it starts on those files is one too)
     }
 
     private static void CopyFolder(string from, string to)
