@@ -780,6 +780,7 @@ public partial class MainViewModel : ObservableObject
         var gpsOk = _gpsService.IsGpsDataOk();
 
         DropBenchChoiceWhenSteerModuleGoesSilent(steerOk);
+        if (_gpsService.IsPositionStale) UpdateModuleSwitches(); // no cycle does: pressed now, AutoSteer went on as the GPS came back
         UpdateMachineModuleLost(machineOk);
         if (_isobus != null)
         {
@@ -1124,7 +1125,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// Module switches (#106): feed PGN 253's switch bits to the module communication service
-    /// each GPS cycle, as AgOpenGPS does each frame (CModuleComm.CheckWorkAndSteerSwitch).
+    /// each GPS cycle, as AgOpenGPS does each frame (CModuleComm.CheckWorkAndSteerSwitch). With no position the steer switch only (CheckModules).
     /// <list type="bullet">
     /// <item>Work / steer switch → section buttons (Tool config switches).</item>
     /// <item>Steer switch / button engages and disengages AutoSteer when AutoSteer config →
@@ -1132,7 +1133,6 @@ public partial class MainViewModel : ObservableObject
     /// state in the steer-switch bit — set on tablet engage, cleared by the physical switch,
     /// the button, or a sensor kickout — so the UI follows it both ways.</item>
     /// </list>
-    /// Nothing called this before, so all of it was inert.
     /// </summary>
     internal void UpdateModuleSwitches()
     {
@@ -1140,7 +1140,7 @@ public partial class MainViewModel : ObservableObject
         UpdateModuleSteeringState();
         var tool = ConfigStore.Tool;
         var mc = _moduleCommunicationService;
-        mc.IsRemoteWorkSystemOn = tool.IsWorkSwitchEnabled || tool.IsSteerSwitchEnabled;
+        mc.IsRemoteWorkSystemOn = !_gpsService.IsPositionStale && (tool.IsWorkSwitchEnabled || tool.IsSteerSwitchEnabled);
         bool moduleEngage = ConfigStore.AutoSteer.ExternalEnable != 0;
         if (!mc.IsRemoteWorkSystemOn && !moduleEngage) return;
 
@@ -1389,10 +1389,13 @@ public partial class MainViewModel : ObservableObject
 
     private async Task OpenFieldCoreAsync(string fieldPath, string fieldName, JobToOpen job)
     {
-        _logger.LogDebug($"[Field] OpenFieldAsync: {fieldName} at {fieldPath}");
-
-        // Close current field first (saves coverage, clears state)
-        await CloseFieldAsync();
+        // Close current field first (saves coverage, clears state), after a close already saving and whatever was opened
+        // since. Of two fields asked for while it saves, the last is opened.
+        var (before, asked) = (_sessionData, new object());
+        before.OpenNext = asked;
+        if (before.Closing is { IsCompleted: false } saving) await saving;
+        if (before.OpenNext == asked) await CloseFieldAsync();
+        if (before.OpenNext != asked) return;
 
         // Wrap any pre-#349 coverage into a synthetic imported job. Idempotent;
         // a no-op if the field already has a jobs/ folder.
@@ -1406,7 +1409,6 @@ public partial class MainViewModel : ObservableObject
             _logger.LogWarning(ex, "[Job] Legacy migration failed for '{FieldName}'", fieldName);
         }
 
-        // Show busy overlay for loading
         State.UI.BusyMessage = "Loading field...";
         State.UI.IsBusy = true;
         _logger.LogDebug("[Busy] OpenFieldAsync: Loading field '{FieldName}'", fieldName);
@@ -1517,12 +1519,14 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// Closes the current field. This is the single entry point for all field closing.
     /// Handles: saving coverage, saving tracks, clearing all field state.
+    /// Pressed again while it saves, it is the same close, never a second one beside it.
     /// </summary>
-    public async Task CloseFieldAsync()
+    public Task CloseFieldAsync() =>
+        _sessionData.Closing is { IsCompleted: false } saving ? saving : _sessionData.Closing = CloseFieldCoreAsync();
+
+    private async Task CloseFieldCoreAsync()
     {
-        // Stop the autosave timer first so a tick can't fire mid-close and race the explicit close-save below.
-        // ClearFieldState also stops it, but stopping here covers both branches without depending on call order.
-        StopCoverageAutosave();
+        StopCoverageAutosave(); // first: no tick in the middle of the close, beside its own save
 
         if (ActiveField == null || string.IsNullOrEmpty(ActiveField.DirectoryPath))
         {
@@ -1531,8 +1535,6 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        _logger.LogDebug($"[Field] CloseFieldAsync: {ActiveField.Name}");
-
         _sessionData.IsClosing = true;
         State.UI.BusyMessage = "Saving field...";
         State.UI.IsBusy = true;
@@ -1540,13 +1542,11 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
-            // Force UI to render busy overlay
             await _dispatcher.InvokeAsync(() => { }, UiDispatcherPriority.Render);
             await Task.Delay(50);
 
-            // Save coverage on background thread (RLE compression can take seconds), under the active
-            // job. With none, coverage not discarded stays in jobs/_unsaved, kept as a job at the
-            // next open (#1244); otherwise that folder goes.
+            // Save coverage on a background thread (it can take seconds), under the active job. With none, coverage not
+            // discarded stays in jobs/_unsaved, kept as a job at the next open (#1244); otherwise that folder goes.
             var savePath = ActiveField.DirectoryPath;
             var activeJob = _jobService.ActiveJob;
             var taskName = CoverageTask;
@@ -1577,7 +1577,6 @@ public partial class MainViewModel : ObservableObject
             _logger.LogDebug("[Busy] CloseFieldAsync: Complete");
         }
 
-        // Clear all field state
         ClearFieldState();
     }
 

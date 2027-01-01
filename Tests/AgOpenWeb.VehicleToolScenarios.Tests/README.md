@@ -130,6 +130,47 @@ operator was told). A start that does not go as its story says is a finding (`ST
 app's bug report dump as evidence, like any drive. About 4 minutes; they run with the careful
 operator, or alone with `AGOPENWEB_SCENARIO_OPERATOR=start`.
 
+## The random careless user (fork)
+
+The careless operator makes the mistakes somebody thought of. `RandomCarelessTests.cs` draws them: a round
+(`RandomRound.cs`) is half a minute of work on the line, in real time, with 3 to 9 mistakes and failures out of 28
+kinds, two or three of them often within the same second. Which ones, when and for how long come from the round's
+number, as do the machine and its receiver, so the same number is always the same round:
+
+- what fails: the receiver, its satellites, RTK with the position off by a metre, positions held up and then all at
+  once, the steer module, the machine module, the screen in control, the power (the app starts again on the files as
+  they were on the disk), an ISOBUS implement that reports other sections than it is told;
+- what the operator does: AutoSteer pressed (once, or six times in a second), the sections, a hand on the wheel,
+  another line, nudges, A and B swapped, settings changed while working (half of them nonsense), the field closed and
+  opened again, the simulator, contour, the U-turn button. One round in three has a steer switch on the module, which
+  engages AutoSteer and is put off and on meanwhile.
+
+Every fourth round is the operator who presses anything: 30 to 120 commands and settings out of every one a screen
+can send, with whatever in the boxes, then a power cut.
+
+What must always hold (`RandomWorld.cs`, looked at every 0.1 s):
+
+- the app never throws, hangs or writes an error in its log;
+- the module is not asked to steer from 1.9 s after the last position on, nor past the largest steer angle;
+- AutoSteer never goes on by itself, and never off without the operator being told why;
+- no section on from 4 s after the last position on (but one opened by hand since), for a second with no field open, or
+  from 12 s after the last screen went on;
+- nothing is painted while the machine module is silent, or while an ISOBUS implement says its sections are closed;
+- the field opens again with its lines and its work (all of it after a close, all but the last 35 s after a power cut);
+- with everything put right, AutoSteer steers on the line and the sections paint again, with no restart.
+
+A round that breaks a rule is played again with events left out, down to the fewest that still break it.
+
+```bash
+Tools/random-user.sh 1000 60          # rounds 1000 to 1059, 12 side by side (Linux, root or sudo)
+AGOPENWEB_RANDOM_FIRST=1018 AGOPENWEB_RANDOM_ROUNDS=1 AGOPENWEB_RANDOM_KEEP=2,5 AGOPENWEB_RANDOM_TRACE=1 \
+  dotnet test Tests/AgOpenWeb.VehicleToolScenarios.Tests/ -c Release --filter TestCategory=RandomUser
+```
+
+The "Random careless user" workflow plays 360 new ones every night and 24 on a pull request that touches it. Its first
+two faults: AutoSteer could be switched on with no position from the receiver, and contour with no line near the
+tractor went off blaming the GPS.
+
 ## Host-loop budget
 
 `HostLoopBudgetTests.cs` holds the host loop and the 10 Hz broadcast to a work budget with a
