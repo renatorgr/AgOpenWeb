@@ -56,7 +56,13 @@ jobs:
           for p in pathlib.Path('Tests/AgOpenWeb.Services.Tests').rglob('*.cs'):
               if '/obj/' in str(p) or any(k in p.name for k in keep): continue
               s = p.read_text(encoding='utf-8-sig')
-              t = re.sub(r'^((?:public|internal) (?:sealed )?class )', r'[NUnit.Framework.Explicit] \1', s, flags=re.M)
+              lines = s.split('\n')
+              for i, l in enumerate(lines):
+                  if not re.match(r'(public|internal) (sealed )?class ', l): continue
+                  j = i - 1
+                  while j >= 0 and lines[j].startswith('['): j -= 1
+                  if 'Explicit' not in ' '.join(lines[j + 1:i]): lines[i] = '[NUnit.Framework.Explicit] ' + l
+              t = '\n'.join(lines)
               if t != s: p.write_text(t, encoding='utf-8'); n += 1
           print(n, 'files left out')
           PY
