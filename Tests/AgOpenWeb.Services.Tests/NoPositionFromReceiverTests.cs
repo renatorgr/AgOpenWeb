@@ -10,6 +10,7 @@ using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Models.State;
+using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Models.Track;
 using AgOpenWeb.Services.AutoSteer;
 using AgOpenWeb.Services.Coverage;
@@ -117,6 +118,30 @@ public class NoPositionFromReceiverTests
         Assert.That(_cycles, Has.Count.EqualTo(before));
         Assert.That(_cycles[^1].Northing, Is.EqualTo(50 + 19 * 0.22).Within(0.3));
         Assert.That(_gps.HasNoPosition, Is.True);
+    }
+
+    /// <summary>What AutoSteer is not switched on with (MainViewModel): no position yet, none for over a second, none with the
+    /// sentences still coming.</summary>
+    [Test]
+    public void The_position_is_stale_before_the_first_one_and_a_second_after_the_last()
+    {
+        var clock = new TestClock();
+        Clock.Set(clock);
+        try
+        {
+            Assert.That(_gps.IsPositionStale, Is.True, "none yet");
+            Send(50, 0);
+            Assert.That(_gps.IsPositionStale, Is.False);
+            clock.Advance(TimeSpan.FromSeconds(0.9));
+            Send(null, 1);
+            Assert.That(_gps.IsPositionStale, Is.False, "0.9 s ago");
+            clock.Advance(TimeSpan.FromSeconds(0.2));
+            Send(null, 2);
+            Assert.That(_gps.IsPositionStale, Is.True, "1.1 s ago, the sentences with no position still coming");
+            Send(50, 3);
+            Assert.That(_gps.IsPositionStale, Is.False);
+        }
+        finally { Clock.Reset(); }
     }
 
     [TestCase("0,00,99.9", false)]

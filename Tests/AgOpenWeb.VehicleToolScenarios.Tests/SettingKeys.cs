@@ -49,6 +49,20 @@ public static partial class SettingKeys
         return new Scan(host, ClientKeys(root, prefixes, commands, host), problem);
     }
 
+    /// <summary>Every command the host answers, read from the same source (the random careless user presses them all).</summary>
+    public static SortedSet<string> Commands(string root)
+    {
+        var keys = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "Shared", "AgOpenWeb.RemoteWiring"), "*.cs"))
+            foreach (var k in Labels(File.ReadAllText(f)))
+                if (Command().IsMatch(k)) keys.Add(k);
+        keys.ExceptWith(Read(root).Host);           // (those are config.set's)
+        return keys;
+    }
+
+    [GeneratedRegex("^[a-z][A-Za-z]*(?:\\.[A-Za-z0-9]+)+$")]
+    private static partial Regex Command();
+
     private static SortedSet<string> HostKeys(string src, out string? problem)
     {
         problem = null;

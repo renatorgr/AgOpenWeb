@@ -1,0 +1,69 @@
+name: Random careless user
+
+# The random careless user of the Vehicle & Tool harness (RandomCarelessTests): the whole app with a tractor behind it, in
+# real time, while mistakes and failures drawn from the round's number come one on top of the other. New rounds every night,
+# from a number that grows with the date, so a round that broke a rule can be played again exactly. Such a round is cut down
+# to the events needed for it, in the run's summary. A round takes its time on the clock and hardly any processor, so many
+# run side by side, each in a network of its own (Tools/random-user.sh). Fork only.
+
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  pull_request:
+    paths:
+      - 'Tests/AgOpenWeb.VehicleToolScenarios.Tests/Random*.cs'
+      - 'Tools/random-user.sh'
+      - '.github/workflows/random-user.yml'
+  workflow_dispatch:
+    inputs:
+      first:
+        description: The first round (empty - tonight's)
+        required: false
+      rounds:
+        description: How many rounds (empty - 360)
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: '10.0.404'   # as build-and-release.yml
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  rounds:
+    if: github.repository == 'renatorgr/AgOpenWeb'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/sharpisoterm-cache
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Play the rounds
+        env:
+          FIRST: ${{ inputs.first }}
+          ROUNDS: ${{ inputs.rounds }}
+        run: |
+          set -o pipefail
+          # days since 1 January 2027, 1000 numbers a day
+          first=${FIRST:-$(( ($(date -u +%s) - 1798761600) / 86400 * 1000 + 10000 ))}
+          Tools/random-user.sh "$first" "${ROUNDS:-${{ github.event_name == 'pull_request' && 24 || 360 }}}" 12 "$RUNNER_TEMP/random-user" | tee rounds.txt
+
+      - name: The result in the summary
+        if: always()
+        run: |
+          { echo '```'; head -c 200000 rounds.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Keep the rounds that broke a rule
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: random-user
+          path: ${{ runner.temp }}/random-user
+          retention-days: 30

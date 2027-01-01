@@ -223,6 +223,32 @@ public class StartDirectionRulesTests
         Assert.That(way, Is.EqualTo(BendDirection.Way.Reverse));
     }
 
+    /// <summary>A heading goes from 359 to 0 degrees in the middle of a bend: the turn is the 1 degree, either way round
+    /// (no test bent through north: the mutation run of 1 January 2027).</summary>
+    [TestCase(5, 15, 350, BendDirection.Way.Forwards)]
+    [TestCase(5, -15, 10, BendDirection.Way.Forwards)]
+    [TestCase(-5, 15, 10, BendDirection.Way.Reverse)]
+    [TestCase(-5, -15, 350, BendDirection.Way.Reverse)]
+    public void A_bend_through_north_is_read_as_any_other(double kmh, double wheels, double startDeg, BendDirection.Way said)
+    {
+        var bend = new BendDirection();
+        var t = new Tractor { HeadingRad = startDeg * Math.PI / 180 };
+        double turned = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            double before = t.HeadingRad;
+            t.Step(kmh, wheels);
+            turned += Math.Abs(t.HeadingRad - before) * 180 / Math.PI;
+            double shown = (t.HeadingRad % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);    // as the fusion gives it, 0 to 360
+            var way = bend.Add(t.E, t.N, shown, wheels, kmh, Wheelbase);
+            if (way == BendDirection.Way.None) continue;
+            Assert.That(way, Is.EqualTo(said));
+            Assert.That(turned, Is.EqualTo(BendDirection.TurnToDecideDeg).Within(3));
+            return;
+        }
+        Assert.Fail("nothing said");
+    }
+
     [Test]
     public void A_heading_shown_the_wrong_way_round_turns_as_the_right_one_does()
     {

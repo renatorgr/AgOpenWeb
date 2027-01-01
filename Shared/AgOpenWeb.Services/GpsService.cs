@@ -125,6 +125,9 @@ public class GpsService : IGpsService
         return ok;
     }
 
+    /// <inheritdoc/>
+    public bool IsPositionStale => Clock.Current.Now - _lastGpsDataReceived > AutoSteer.AutoSteerService.GuidanceStaleLimit;
+
     /// <summary>
     /// Check if IMU data is flowing (10Hz expected)
     /// </summary>
