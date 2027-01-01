@@ -4784,12 +4784,12 @@ same angle were taken for the lock (CodeRabbit's read of the wizard, 1 Jan 2027)
 for a second (`FeedbackAgeMs`, `ModuleSilentMs`, from `IAutoSteerService.LastSteerReading`), and `WaitSteeringAsync` also
 when it has let go (a kickout, the switch): `TestStoppedException`, its text on the page. A new wait of a test uses one of
 them, never `DelayFunc`. Free Drive is not turned on for a module that never answered. Maximum Steering Angle counts each
-answer once (`FeedbackStamp`), wants each lock on its own side of the middle and sets nothing when the step was left while
+answer once (`FeedbackStamp`, as the motor test waiting for the wheels to rest), wants each lock on its own side of the middle and sets nothing when the step was left while
 the wheels came back; a module that lets go on the way is not taken for the lock (the text says to raise the sensor's trip
 point). The motor test keeps its 15° limit while the wheels come to rest, and wheels that never do give no minimum. Tune
 steering asks at Continue again whether the wheels are straight and the tractor slow, watches the speed in the stop check,
-and a stop while it arms again for the next drive ends the run (`_stoppedArming`, judged 250 ms after it began); a run still
-ending lets nothing go under a newer one (`IsLatestRun`). Not seen: the steer button pressed in the moment the module is let
+and a stop while it arms again for the next drive ends the run (`_stoppedArming`, judged 250 ms after it began). A run still
+ending lets nothing go and puts nothing back under a newer one (`IsLatestRun`, by the token each was started with). Not seen: the steer button pressed in the moment the module is let
 go between two drives. Official develop has the motor test's and the maximum angle's. Tests: `WizardTestStopsTests`
 (Services), `SteerWizardTuneTests` (`A_module_that_goes_quiet_...`, `A_stop_while_...`, `Continue_asks_again_...`).
 

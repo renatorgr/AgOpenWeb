@@ -599,10 +599,11 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
         finally
         {
             // Operator's Kp and minimum PWM back first, so the return to centre isn't at the
-            // ramped gain.
-            RestoreOperatorSettings();
+            // ramped gain. (Left and started again meanwhile, leaving put them back, and what is held now is the newer run's.)
+            if (IsLatestRun(token))
+                RestoreOperatorSettings();
             // Centre only a motor seen turning the right way; otherwise release in place.
-            await EndFreeDriveAsync(centre: directionConfirmed);
+            await EndFreeDriveAsync(token, centre: directionConfirmed);
         }
     }
 
@@ -676,9 +677,14 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
     {
         var last = moving;
         bool still = false;
+        long lastStamp = FeedbackStamp;
         for (int waited = 0; waited < RestMaxMs; waited += RestSampleMs)
         {
             await WaitSteeringAsync(RestSampleMs, token);
+            long stamp = FeedbackStamp;
+            if (stamp == lastStamp)
+                continue; // no new answer: the last one read again is no wheels standing still
+            lastStamp = stamp;
             var now = GetCurrentModuleData();
             LiveSteerAngle = Math.Round(now.ActualSteerAngle, 1);
             ReportedModulePwm = now.PwmDisplay;

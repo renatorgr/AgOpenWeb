@@ -353,7 +353,7 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             leftRead = leftPush;
             Progress = 1.0;
 
-            await EndFreeDriveAsync();
+            await EndFreeDriveAsync(token);
             token.ThrowIfCancellationRequested(); // left while the wheels came back to the middle: nothing is set
 
             double right = rightPush.Angle, left = leftPush.Angle;
@@ -456,7 +456,7 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
         }
         finally
         {
-            await EndFreeDriveAsync(centre: !wrongWay);
+            await EndFreeDriveAsync(token, centre: !wrongWay);
         }
     }
 

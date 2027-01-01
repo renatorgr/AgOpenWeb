@@ -253,9 +253,9 @@ public abstract class SwitchGatedWizardStep : WizardStepViewModel
     /// test saw them turn the wrong way (or never confirmed the motor direction), holding 0°
     /// drives them away from centre and pushes them against the lock until the timeout.
     /// </summary>
-    protected async Task EndFreeDriveAsync(bool centre = true)
+    protected async Task EndFreeDriveAsync(CancellationToken token, bool centre = true)
     {
-        if (!_freeDriveOn)
+        if (!_freeDriveOn || !IsLatestRun(token)) // the run's own, by the token it was started with
             return;
         if (!centre)
         {
@@ -263,13 +263,13 @@ public abstract class SwitchGatedWizardStep : WizardStepViewModel
             return;
         }
         AutoSteerService?.SetFreeDriveAngle(0);
-        for (int elapsed = 0; _freeDriveOn && elapsed < CenterHoldTimeoutMs; elapsed += CenterPollMs)
+        for (int elapsed = 0; _freeDriveOn && IsLatestRun(token) && elapsed < CenterHoldTimeoutMs; elapsed += CenterPollMs)
         {
             if (Math.Abs(CurrentWasAngle) <= CenterToleranceDeg || ModuleSilent)
                 break;
             await DelayFunc(CenterPollMs, CancellationToken.None);
         }
-        if (_freeDriveOn) // released meanwhile, it is the next step's by now
+        if (_freeDriveOn && IsLatestRun(token)) // released meanwhile, it is the next test's by now
             ReleaseFreeDrive();
     }
 

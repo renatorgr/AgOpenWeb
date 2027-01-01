@@ -644,7 +644,8 @@ public class SteerWizardSafetyTests
         public override string Title => "Probe";
         public override string Description => "";
         protected override double CurrentWasAngle => Was?.Invoke() ?? base.CurrentWasAngle;
-        public Task<bool> Begin() => BeginFreeDriveAsync(CancellationToken.None);
-        public Task End() => EndFreeDriveAsync();
+        private CancellationToken _run;
+        public Task<bool> Begin() => BeginFreeDriveAsync(_run = NewTestToken());
+        public Task End() => EndFreeDriveAsync(_run);
     }
 }

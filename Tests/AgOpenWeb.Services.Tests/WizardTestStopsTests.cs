@@ -151,6 +151,28 @@ public class WizardTestStopsTests
     }
 
     [Test]
+    public async Task The_same_answer_read_again_is_no_rest()
+    {
+        // The wheels move at the ramp's first steps with PWM 44, and come to rest at 28. The module's answers stop for three
+        // looks as they start to move (a Wi-Fi burst): read again, 44 was taken for the minimum.
+        long stamp = 0;
+        int waits = 0;
+        var answers = new (double Angle, int Pwm)[] { (2.0, 44), (2.0, 44), (2.0, 44), (2.0, 44), (3.5, 33), (4.0, 28), (4.0, 28) };
+        var step = Motor(_ => waits == 0 ? Module(0, 20) : Module(answers[Math.Min(waits, answers.Length) - 1].Angle, answers[Math.Min(waits, answers.Length) - 1].Pwm));
+        step.DelayFunc = (_, _) =>
+        {
+            if (_store.AutoSteer.ProportionalGain >= 30) waits++;
+            if (waits is < 2 or > 4) stamp++;
+            return Task.CompletedTask;
+        };
+        step.ReadFeedbackStamp = () => stamp;
+
+        await step.RunKpRampAsync();
+
+        Assert.That(_store.AutoSteer.MinPwm, Is.EqualTo(28), step.PhaseResult);
+    }
+
+    [Test]
     public async Task Wheels_that_never_come_to_rest_give_no_minimum()
     {
         double angle = 0;
@@ -249,6 +271,40 @@ public class WizardTestStopsTests
         Assert.That(centring, Is.True);
         Assert.That(_store.Calibrations.Latest(CalibrationKinds.MaxSteeringAngle)!.Outcome, Is.EqualTo(CalibrationOutcomes.Stopped));
         NothingSet(step);
+    }
+
+    [Test]
+    public async Task A_test_still_centring_lets_nothing_go_under_the_next_one()
+    {
+        // Left while the wheels came back to the middle, come back to and started again before that wait was over.
+        var step = Lock(36, -36);
+        var run = step.DelayFunc;
+        var late = new TaskCompletionSource();
+        var second = new TaskCompletionSource();
+        int part = 0;
+        step.DelayFunc = (ms, t) =>
+        {
+            if (part == 2) return second.Task;
+            if (part == 0 && _asked == 0 && step.Progress >= 1) { part = 1; return late.Task; }
+            return run(ms, t);
+        };
+        SetActive(step, true);
+        var first = step.RunMaxAngleMeasurementAsync();
+        Assume.That((part, first.IsCompleted), Is.EqualTo((1, false)));
+        SetActive(step, false);
+        SetActive(step, true);
+        part = 2;
+        var again = step.RunMaxAngleMeasurementAsync();
+        Assume.That(_freeDrive, Is.True);
+
+        late.SetResult();
+        await first;
+
+        Assert.That(_freeDrive, Is.True, "the second test goes on");
+        SetActive(step, false);
+        second.SetResult();
+        await again;
+        Assert.That(_freeDrive, Is.False);
     }
 
     [Test]
