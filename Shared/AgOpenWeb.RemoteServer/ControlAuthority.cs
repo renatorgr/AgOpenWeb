@@ -32,6 +32,14 @@ public sealed class ControlAuthority
     private string? _keptFor;
     private long _keptAt;
 
+    // What the host is told of each change, in the order the changes were made: noted under the lock with the change,
+    // told outside it, one thread at a time. Told from the state as it was then: a screen that took the seat between a
+    // release and its telling had the host told "held" twice, and the work the last screen left on was never ended.
+    private readonly record struct News(ControlStateDto State, string? Revoked = null, Guid Tripped = default, long SilentMs = 0);
+    private static readonly ControlStateDto Nobody = new(false, "", "");
+    private readonly Queue<News> _news = new();
+    private readonly object _telling = new();
+
     /// <summary>Authority state changed (acquired / released / revoked). Carries the
     /// new state so the host can broadcast it and drive the native banner.</summary>
     public event Action<ControlStateDto>? Changed;
@@ -79,7 +87,6 @@ public sealed class ControlAuthority
     /// another screen (#1221: the work its screen left on goes on, and only that screen picks it up).</summary>
     public bool Acquire(Guid conn, string name)
     {
-        ControlStateDto? snap = null;
         lock (_lock)
         {
             if (_holder.HasValue && _holder != conn) return false;
@@ -91,9 +98,9 @@ public sealed class ControlAuthority
             _holder = conn;
             _holderName = string.IsNullOrWhiteSpace(name) ? "Remote" : name.Trim();
             _lastPresenceTicks = Environment.TickCount64;
-            snap = new ControlStateDto(true, _holder.ToString()!, _holderName);
+            _news.Enqueue(new(new ControlStateDto(true, _holder.ToString()!, _holderName)));
         }
-        Changed?.Invoke(snap);
+        Tell();
         return true;
     }
 
@@ -130,19 +137,15 @@ public sealed class ControlAuthority
     /// <summary>Voluntary release. No failsafe (the holder chose to let go).</summary>
     public void Release(Guid conn)
     {
-        if (ClearIfHolder(conn)) Changed?.Invoke(Snapshot());
+        if (ClearIfHolder(conn)) Tell();
     }
 
     /// <summary>Socket dropped. If it held control, fire the failsafe.</summary>
     public void Drop(Guid conn)
     {
-        bool held = ClearIfHolder(conn, keep: true);
+        bool held = ClearIfHolder(conn, lost: "client disconnected");
         lock (_lock) _screens.Remove(conn);
-        if (held)
-        {
-            Revoked?.Invoke("client disconnected");
-            Changed?.Invoke(Snapshot());
-        }
+        if (held) Tell();
     }
 
     /// <summary>Called periodically by the broadcaster. Revokes a stale holder
@@ -150,35 +153,55 @@ public sealed class ControlAuthority
     public bool SweepStale()
     {
         bool revoked, lapsed;
-        Guid holder = default;
-        long silent = 0;
         lock (_lock)
         {
             long now = Environment.TickCount64;
-            silent = now - _lastPresenceTicks;
+            long silent = now - _lastPresenceTicks;
             revoked = _holder.HasValue && silent > DeadmanMs;
-            if (revoked) { holder = _holder!.Value; Keep(holder, now); _holder = null; _holderName = ""; }
+            if (revoked)
+            {
+                var holder = _holder!.Value;
+                Keep(holder, now);
+                _holder = null; _holderName = "";
+                _news.Enqueue(new(Nobody, "presence lost (deadman)", holder, silent));
+            }
             lapsed = !revoked && _keptFor != null && now - _keptAt > KeptSeatMaxMs;
         }
         if (lapsed) FreeKeptSeat();
-        if (revoked)
-        {
-            DeadmanTripped?.Invoke(holder, silent);
-            Revoked?.Invoke("presence lost (deadman)");
-            Changed?.Invoke(Snapshot());
-        }
+        if (revoked) Tell();
         return revoked;
     }
 
-    /// <param name="keep">Lost by accident: the seat is kept for its screen.</param>
-    private bool ClearIfHolder(Guid conn, bool keep = false)
+    /// <param name="lost">How it was lost by accident: the seat is kept for its screen. Null: let go on purpose.</param>
+    private bool ClearIfHolder(Guid conn, string? lost = null)
     {
         lock (_lock)
         {
             if (_holder != conn) return false;
-            if (keep) Keep(conn, Environment.TickCount64);
+            if (lost != null) Keep(conn, Environment.TickCount64);
             _holder = null; _holderName = "";
+            _news.Enqueue(new(Nobody, lost));
             return true;
+        }
+    }
+
+    /// <summary>Tells what is noted, oldest first. A change made by a listener is told after the one it is hearing of.</summary>
+    private void Tell()
+    {
+        if (Monitor.IsEntered(_telling)) return;
+        lock (_telling)
+        {
+            while (true)
+            {
+                News n;
+                lock (_lock)
+                {
+                    if (!_news.TryDequeue(out n)) return;
+                }
+                if (n.Tripped != default) DeadmanTripped?.Invoke(n.Tripped, n.SilentMs);
+                if (n.Revoked != null) Revoked?.Invoke(n.Revoked);
+                Changed?.Invoke(n.State);
+            }
         }
     }
 

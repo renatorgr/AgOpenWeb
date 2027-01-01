@@ -115,6 +115,25 @@ public class BackendStartStopTests
     }
 
     [Test]
+    public void A_web_server_that_cannot_start_leaves_nothing_running()
+    {
+        // Its port taken: another AgOpenWeb on this computer, which may be steering.
+        var taken = new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.AddressAlreadyInUse);
+
+        var told = Assert.ThrowsAsync<System.Net.Sockets.SocketException>(() => WebBackend.StartServerOrRollBackAsync(
+            () => Task.FromException(taken), Services(), new MainViewModelBuilder().Build()));
+
+        Assert.That(told, Is.SameAs(taken), "the head says why");
+        Received.InOrder(() =>
+        {
+            _controlLoop.Stop();
+            _pipeline.Stop();
+            _autoSteer.Stop();
+            _udp.StopAsync();
+        });
+    }
+
+    [Test]
     public void The_low_obstacles_tick_tells_the_operator_until_the_backend_stops()
     {
         // A front boom whose tool profile passes over low obstacles, and a field with a ditch made low (fork only): the

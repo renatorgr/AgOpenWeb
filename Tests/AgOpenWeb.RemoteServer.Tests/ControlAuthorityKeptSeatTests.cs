@@ -49,6 +49,22 @@ public class ControlAuthorityKeptSeatTests
     }
 
     [Test]
+    public void A_seat_taken_before_its_loss_was_told_is_told_after_it()
+    {
+        // No screen said its name, so the seat is anybody's at once: the next one takes it while the loss is being told.
+        var a = new ControlAuthority();
+        var told = new List<string>();
+        a.Changed += st => told.Add(st.Held ? st.HolderId == _cab.ToString() ? "cab" : "phone" : "nobody");
+        a.Revoked += _ => Assert.That(a.Acquire(_phone, "Browser"), Is.True);
+        a.Acquire(_cab, "Browser");
+
+        a.Drop(_cab);
+
+        Assert.That(told, Is.EqualTo(new[] { "cab", "nobody", "phone" }),
+            "the host ends the last screen's work when it hears that nobody holds control");
+    }
+
+    [Test]
     public async Task A_screen_the_deadman_revoked_gets_its_seat_back_on_the_same_link()
     {
         var a = Working();
