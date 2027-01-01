@@ -681,6 +681,137 @@ public class SteerWizardTuneTests
         Assert.That(_fake.FreeDriveOn, Is.False);
     }
 
+    // ------------------------------------------------------------ CodeRabbit's read of the wizard, 1 January 2027
+
+    private static void SetActive(TuneSteeringStepViewModel step, bool active) =>
+        typeof(AgOpenWeb.ViewModels.Wizards.WizardStepViewModel).GetProperty("IsActive")!.SetValue(step, active);
+
+    private void Driving(double kmh) =>
+        _autoSteer.StateUpdated += Raise.Event<EventHandler<VehicleStateSnapshot>>(_autoSteer, new VehicleStateSnapshot { Speed = kmh / 3.6 });
+
+    private (int, int, int, int, int) Settings => (_store.AutoSteer.ProportionalGain, _store.AutoSteer.MaxPwm, _store.AutoSteer.MinPwm,
+        _store.AutoSteer.SideBalance, _store.AutoSteer.SideMinExtra);
+
+    [Test]
+    public async Task A_tractor_that_speeds_up_in_the_stop_check_ends_it()
+    {
+        var step = CreateStep();
+        SetActive(step, true);
+        _fake.Script = f => { if (f.Steering && step.PhaseDescription.StartsWith("Stop check: switch", StringComparison.Ordinal)) Driving(14); };
+        await step.RunStopCheckAsync();
+        Assert.That((step.Stage, step.PhaseResult), Is.EqualTo((TuneStage.Idle, TuneSteeringStepViewModel.TooFastText)));
+        Assert.That(_fake.FreeDriveOn, Is.False);
+    }
+
+    [Test]
+    public async Task Continue_asks_again_whether_the_wheels_are_straight_and_the_tractor_slow()
+    {
+        var step = CreateStep();
+        SetActive(step, true);
+        _fake.Script = f => { if (f.Steering && step.PhaseDescription.StartsWith("Stop check: switch", StringComparison.Ordinal)) f.SwitchOn = false; };
+        await step.RunStopCheckAsync();
+        Assume.That(step.Stage, Is.EqualTo(TuneStage.StopChecked), step.PhaseResult);
+        (_fake.Script, _fake.SwitchOn) = (null, true);
+
+        _fake.SetWheel(11); // turned by hand in the check
+        await step.RunTuningAsync();
+        Assert.That((step.Stage, _fake.FreeDriveOn), Is.EqualTo((TuneStage.StopChecked, false)));
+        Assert.That(step.PhaseResult, Does.StartWith("Straighten the wheels first"));
+
+        _fake.SetWheel(0);
+        Driving(8);
+        await step.RunTuningAsync();
+        Assert.That((step.Stage, step.PhaseResult), Is.EqualTo((TuneStage.StopChecked, "Too fast: slow down to walking pace, then press Continue.")));
+
+        Driving(4);
+        await step.RunTuningAsync();
+        Assert.That(step.Stage, Is.EqualTo(TuneStage.Result), "put right, it goes on");
+    }
+
+    [Test]
+    public async Task A_module_that_goes_quiet_stops_the_run()
+    {
+        // Its last answer stays in the app: the wheels still, where they were. The set point went on being raised by it.
+        var step = CreateStep();
+        double quietAt = double.NaN, offAt = double.NaN;
+        AgOpenWeb.Models.SteerModuleData last = default;
+        long stamp = 0;
+        step.ReadModuleArrival = () => double.IsNaN(quietAt) ? (++stamp, 0) : (stamp, _fake.NowMs - quietAt);
+        step.ReadModuleData = () =>
+        {
+            if (!double.IsNaN(quietAt)) return last;
+            last = _fake.Read();
+            if (step.Stage == TuneStage.Running && _fake.Steering && _fake.Pwm > 10 && !step.PhaseDescription.StartsWith("Stop", StringComparison.Ordinal))
+                quietAt = _fake.NowMs;
+            return last;
+        };
+        _autoSteer.When(a => a.DisableFreeDrive()).Do(_ => { if (!double.IsNaN(quietAt) && double.IsNaN(offAt)) offAt = _fake.NowMs; });
+
+        await RunAsync(step);
+
+        Assert.That(step.PhaseResult, Does.StartWith(TuneSteeringStepViewModel.ModuleSilentText));
+        Assert.That(offAt - quietAt, Is.InRange(900, 1200), "let go a second after its last answer");
+        Assert.That(Settings, Is.EqualTo((50, 180, 25, 0, 0)));
+    }
+
+    [Test]
+    public async Task A_stop_while_the_module_is_armed_again_for_the_next_drive_ends_the_run()
+    {
+        // The steer button pressed in the half second the module only takes up the wheels again: with the second try it was
+        // armed once more, and the next drive started.
+        var step = CreateStep();
+        SetActive(step, true);
+        int armings = 0, drivesAfter = 0;
+        double armedAt = double.NaN, pressedAt = double.NaN;
+        _autoSteer.When(a => a.EnableFreeDrive()).Do(_ => { armings++; armedAt = _fake.NowMs; if (!double.IsNaN(pressedAt)) drivesAfter++; });
+        _fake.Script = f => { if (f.Steering && step.PhaseDescription.StartsWith("Stop check: switch", StringComparison.Ordinal)) f.SwitchOn = false; };
+        await step.RunStopCheckAsync();
+        Assume.That(step.Stage, Is.EqualTo(TuneStage.StopChecked), step.PhaseResult);
+        _fake.SwitchOn = true;
+        armings = 0;
+        _fake.Script = f =>
+        {
+            if (armings == 3 && f.Steering && double.IsNaN(pressedAt) && f.NowMs - armedAt > 350) pressedAt = f.NowMs;
+            f.SwitchOn = double.IsNaN(pressedAt) || f.NowMs - pressedAt > 75; // the module off for three of its loops
+            Driving(3);                                                          // the control loop's look, each loop
+        };
+
+        await step.RunTuningAsync();
+
+        Assert.That(double.IsNaN(pressedAt), Is.False);
+        Assert.That(step.PhaseResult, Does.StartWith(TuneSteeringStepViewModel.ModuleStoppedText));
+        Assert.That((drivesAfter, _fake.FreeDriveOn), Is.EqualTo((0, false)));
+        Assert.That(Settings, Is.EqualTo((50, 180, 25, 0, 0)));
+    }
+
+    [Test]
+    public async Task A_run_still_ending_lets_nothing_go_under_the_next_one()
+    {
+        // Left, come back to and started again before the first run's own turn came.
+        var step = CreateStep();
+        SetActive(step, true);
+        var late = new TaskCompletionSource();
+        var inner = step.DelayFunc;
+        step.DelayFunc = (_, _) => late.Task;
+        var first = step.RunStopCheckAsync();
+        SetActive(step, false);
+        SetActive(step, true);
+        step.DelayFunc = inner;
+        var second = new TaskCompletionSource();
+        step.DelayFunc = (_, _) => second.Task;
+        var check = step.RunStopCheckAsync();
+        Assume.That((step.Stage, _fake.FreeDriveOn), Is.EqualTo((TuneStage.Running, true)));
+
+        late.SetResult();
+        await first;
+
+        Assert.That((step.Stage, _fake.FreeDriveOn), Is.EqualTo((TuneStage.Running, true)), "the second check goes on");
+        SetActive(step, false);
+        second.SetResult();
+        await check;
+        Assert.That(_fake.FreeDriveOn, Is.False);
+    }
+
     [Test]
     public async Task A_valve_with_one_stiff_side_gets_a_gain_that_still_moves_that_side()
     {
