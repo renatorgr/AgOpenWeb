@@ -41,7 +41,6 @@ public partial class CoverageMapService
         var runs = new List<(long Row, long From, long To)>();
         CoverageAreaCount.ForEachRun(BITMAP_CELL_SIZE, area, clip, (r, f, t) => runs.Add((r, f, t)));
 
-        double workedBefore;
         double displayCell;
         lock (_coverageLock)
         {
@@ -59,7 +58,6 @@ public partial class CoverageMapService
                     GrowBoundsToHold(minE - EXPAND_MARGIN, maxE + EXPAND_MARGIN, minN - EXPAND_MARGIN, maxN + EXPAND_MARGIN);
             }
             if (!_fieldBoundsSet || _detectionBits == null) return null;
-            workedBefore = Volatile.Read(ref _totalWorkedArea);
             displayCell = _displayCellSize;
             _coverageGeneration++; // a snapshot walk under way starts again
         }
@@ -72,7 +70,8 @@ public partial class CoverageMapService
         CoverageHandEdit edit;
         lock (_coverageLock)
         {
-            double worked = Volatile.Read(ref _totalWorkedArea);
+            // (the sections may have painted elsewhere between two rows: only what the edit itself adds is kept to undo)
+            double workedBefore = Volatile.Read(ref _totalWorkedArea), worked = workedBefore;
             if (paint) worked += changedSqM;
             else worked = Math.Max(ActualAreaCovered, worked - changedSqM);
             Volatile.Write(ref _totalWorkedArea, worked);
@@ -85,7 +84,7 @@ public partial class CoverageMapService
             }
             _coverageGeneration++;
             edit = new CoverageHandEdit(paint, cells, log.Changed.ToArray(), log.Display.ToArray(), displayCell,
-                workedBefore, worked, Interlocked.Read(ref _coveredCells), Volatile.Read(ref _workedGeneration));
+                worked - workedBefore, worked, Interlocked.Read(ref _coveredCells), Volatile.Read(ref _workedGeneration));
         }
         if (!paint && cells > 0) EraseWorkTrail(runs);
         RaiseFullReload();
@@ -123,7 +122,8 @@ public partial class CoverageMapService
 
         lock (_coverageLock)
         {
-            Volatile.Write(ref _totalWorkedArea, edit.WorkedBefore);
+            // What the edit added or took off, no more: the sections may be painting elsewhere meanwhile.
+            Volatile.Write(ref _totalWorkedArea, Math.Max(0, Volatile.Read(ref _totalWorkedArea) - edit.WorkedChange));
             if (edit.Painted && edit.CellsChanged > 0)
             {
                 Interlocked.Increment(ref _workedGeneration);
@@ -182,6 +182,13 @@ public partial class CoverageMapService
             lock (_coverageLock)
             {
                 if (_detectionBits == null || !_fieldBoundsSet) return;
+                // The sections painting near the edge grew the grid between two rows, and its display cells with it: the
+                // rows left are taken by the new ones (looked at by the old size, their pixels were never put in step).
+                if (_displayCellSize != displayCell)
+                {
+                    displayCell = _displayCellSize;
+                    continue;
+                }
                 long minFrom = long.MaxValue, maxTo = long.MinValue;
                 for (int k = i; k < j; k++)
                 {
@@ -190,12 +197,15 @@ public partial class CoverageMapService
                     minFrom = Math.Min(minFrom, from);
                     maxTo = Math.Max(maxTo, to);
                 }
-                if (_displayCellSize == displayCell)
-                    SyncDisplayRow((int)dy, minFrom, maxTo, log);
+                SyncDisplayRow((int)dy, minFrom, maxTo, log);
             }
             i = j;
+            HandEditRowDone?.Invoke();
         }
     }
+
+    /// <summary>For the tests: between two rows of an edit, off the lock, where the sections may paint.</summary>
+    internal Action? HandEditRowDone { get; set; }
 
     private static long DisplayIndexOf(long cell, double displayCell) =>
         (long)Math.Floor((cell + 0.5) * BITMAP_CELL_SIZE / displayCell);
@@ -391,14 +401,14 @@ public partial class CoverageMapService
 public sealed class CoverageHandEdit
 {
     internal CoverageHandEdit(bool painted, long cellsChanged, int[] changed, int[] display, double displayCellSize,
-        double workedBefore, double workedAfter, long coveredCellsAfter, int workedGenerationAfter)
+        double workedChange, double workedAfter, long coveredCellsAfter, int workedGenerationAfter)
     {
         Painted = painted;
         CellsChanged = cellsChanged;
         Changed = changed;
         Display = display;
         DisplayCellSize = displayCellSize;
-        WorkedBefore = workedBefore;
+        WorkedChange = workedChange;
         WorkedAfter = workedAfter;
         CoveredCellsAfter = coveredCellsAfter;
         WorkedGenerationAfter = workedGenerationAfter;
@@ -416,7 +426,8 @@ public sealed class CoverageHandEdit
     internal int[] Changed { get; }
     internal int[] Display { get; }
     internal double DisplayCellSize { get; }
-    internal double WorkedBefore { get; }
+    /// <summary>What it added to the worked area, m² (under 0: an erase).</summary>
+    internal double WorkedChange { get; }
     internal double WorkedAfter { get; }
     internal long CoveredCellsAfter { get; }
     internal int WorkedGenerationAfter { get; }

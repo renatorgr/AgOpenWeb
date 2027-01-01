@@ -91,7 +91,8 @@ internal sealed class CoverageTileStore
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(path));
             if (doc.RootElement.ValueKind == JsonValueKind.Object
-                && doc.RootElement.TryGetProperty(nameof(Manifest.SchemaVersion), out var v) && v.TryGetInt32(out int n))
+                && doc.RootElement.TryGetProperty(nameof(Manifest.SchemaVersion), out var v)
+                && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out int n)) // (TryGetInt32 throws on any other kind)
                 return n;
         }
         catch (Exception ex) when (ex is JsonException or IOException) { }
