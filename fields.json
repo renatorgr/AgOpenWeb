@@ -1,0 +1,38 @@
+{
+ "seta-viragem": {
+  "title": "U-turn arrow: a press now and then changes nothing",
+  "f": {
+   "What happened": "Now and then a tap on the U-turn arrow does nothing. The turn stays on the side it was and no message is shown. An operator who does not look again turns to the wrong side.\n\nThe tap is lost when it comes while the app is working out a GPS position. In the simulator 3 of 160 taps were lost, on a fast computer. I expect more on a slow tablet, where that takes longer.",
+   "Steps to reproduce": "1. Simulator on, a field with a boundary, a line, AutoSteer and U-turns on, the next turn shown.\n2. Tap the arrow again and again, with a second between the taps.\n3. Most taps change the side. Now and then one does not.",
+   "What you expected to happen": "Every tap changes the side.",
+   "Platform": "Linux, headless, with the web page in Chromium. The code is shared by every platform.",
+   "Beta build": "develop 729aa8a",
+   "Screenshots or anything else": "When a cycle's result has no side asked for, `ApplyGpsCycleResult` sets `NextUTurnDirectionLeftOverride` to null. Its setter sends that null on to the pipeline, over a tap made since the cycle began.\n\nI can send a fix with its tests if you want it."
+  },
+  "sha": "9e553b662912a0c646ab540d03ba7267d0bb2cad3ee48e9b86e89fd79d6d163d"
+ },
+ "copia-area-pintada": {
+  "title": "Create from existing: the copy lacks the last changes",
+  "f": {
+   "What happened": "A field copied while it is open does not get what changed since it was last saved:\n\n- With *Mapping* ticked, up to 30 s of painted ground is missing. In the simulator the open job had 81 m² when I copied the field, 25 s after an autosave. The same job in the copy has 40 m².\n- With *Lines* ticked, a nudge made since the field was opened is missing. The line was 20 cm over on the screen and 0 in the copy.\n\nNothing is lost in the field itself. Only the copy is short.",
+   "Steps to reproduce": "1. Open a field, start a job, and paint for a minute.\n2. Nudge the line.\n3. Create from existing, from this field, with *Mapping* and *Lines* ticked.\n4. Open the same job in the copy: the last strip and the nudge are not there.",
+   "What you expected to happen": "The copy has what is on the screen.",
+   "Platform": "Linux, headless, with the web page in Chromium. The code is shared by every platform.",
+   "Beta build": "develop 729aa8a",
+   "Screenshots or anything else": "`ConfirmFromExistingFieldDialogCommand` copies the files as they are on the disk. The open field is saved only after that, as it closes.\n\nI can send a fix with its tests if you want it."
+  },
+  "sha": "f5248fcd15644d4416e17a7a878ebc3deccb289d1e5a9d2e22492e2ab9755379"
+ },
+ "seccoes-curva": {
+  "title": "Sections: the look-ahead hardly bends in a turn",
+  "f": {
+   "What happened": "In a bend, a section in Auto goes off after the headland line. On a straight pass it goes off at the line.\n\nIn the simulator at 10 km/h, with a 1 m section and look-ahead off at 1.6 s:\n\n| Way into the headland | The section goes off |\n|---|---|\n| Straight | at the line |\n| Bend of 7 to 11 m radius | 0.5 to 0.7 m past it |\n\nIt grows with the speed and the look-ahead. It is the same for going on, and at the field's edge.",
+   "Steps to reproduce": "1. Simulator on, a field with a headland, sections off in the headland, look-ahead on 2 s and off 1.6 s.\n2. Section control in Auto, 10 km/h.\n3. Drive straight into the headland: the painted area ends at the line.\n4. Turn the wheels about 13 degrees and go in again: it ends past the line.",
+   "What you expected to happen": "The section goes off at the line in a bend too.",
+   "Platform": "Linux, headless, with the web page in Chromium. The code is shared by every platform.",
+   "Beta build": "develop 729aa8a",
+   "Screenshots or anything else": "`SectionControlService.ProjectForwardCurved` is there to look round the bend. It takes the tool's turn per update for 10 updates a second, and the control loop runs at 100 Hz. So it bends a tenth of what the tool turns.\n\nI can send a fix with its tests if you want it."
+  },
+  "sha": "59466221d9d52bea6b0e9a475324523380c820b367ba33733577d5256cf053d1"
+ }
+}
