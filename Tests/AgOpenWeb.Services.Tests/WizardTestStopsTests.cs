@@ -207,24 +207,28 @@ public class WizardTestStopsTests
     {
         // The module goes quiet at 22° left of the 36° there is: read five times, that was the lock, and 90 % of it was kept.
         long stamp = 0;
-        double age = 0, last = 0;
+        double age = 0, last = 0, right = 0;
         var step = Lock(36, -36);
         var wheels = step.ReadWasAngle!;
         bool quiet = false;
-        step.ReadWasAngle = () =>
-        {
-            if (!quiet) { last = wheels(); stamp++; age = 0; quiet = last <= -22; }
-            return last;
-        };
+        step.ReadWasAngle = () => last;
         var delay = step.DelayFunc;
-        step.DelayFunc = (ms, t) => { age += ms; return delay(ms, t); };
+        step.DelayFunc = (ms, t) =>
+        {
+            var done = delay(ms, t);
+            age += ms;
+            if (!quiet) { last = wheels(); right = Math.Max(right, last); stamp++; age = 0; quiet = last <= -22; } // the module's answer
+            return done;
+        };
         step.ReadFeedbackAge = () => age;
         step.ReadFeedbackStamp = () => stamp;
         SetActive(step, true);
 
         await step.RunMaxAngleMeasurementAsync();
 
+        Assert.That((quiet, right), Is.EqualTo((true, 36.0)), "the right lock was read, and the answers stopped on the way left");
         Assert.That(step.PhaseResult, Does.Contain(SwitchGatedWizardStep.ModuleSilentText));
+        Assert.That(_store.Calibrations.Latest(CalibrationKinds.MaxSteeringAngle)!.Get("rightDeg"), Is.EqualTo(36));
         NothingSet(step);
     }
 
