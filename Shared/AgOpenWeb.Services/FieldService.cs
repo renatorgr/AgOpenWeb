@@ -56,7 +56,14 @@ public class FieldService : IFieldService
 
     // A field is read, saved whole or deleted only after the writes queued for it: else it is read without
     // them, or a queued write lands after the save or in a deleted folder (#1245). Nothing queued: no wait.
-    private void Settle() => _writer.Flush(TimeSpan.FromSeconds(10));
+    // Still not written after 10 s (a disk that hangs): refused, to be tried again, never read or saved without them.
+    private void Settle()
+    {
+        if (!_writer.Flush(SettleWait)) throw new IOException("the field's last saves are still being written, try again");
+    }
+
+    /// <summary>How long a read or a whole save waits for the saves queued before it. Shorter in a test.</summary>
+    internal TimeSpan SettleWait { get; init; } = TimeSpan.FromSeconds(10);
 
     public List<string> GetAvailableFields(string fieldsRootDirectory)
     {
@@ -88,6 +95,9 @@ public class FieldService : IFieldService
     {
         Settle();
         GeoJsonFieldService.FinishMove(fieldDirectory);
+        // A newer build's field is read, never written: files copied beside it stay, as importing them would write
+        // nothing and delete them.
+        if (GeoJsonFieldService.IsNewerFormat(fieldDirectory)) return ReadGeoJsonField(fieldDirectory, setAside: true);
         int obstaclesNowUTurn = 0;
         if (HasAgOpenGpsFieldFiles(fieldDirectory))
         {
@@ -111,7 +121,8 @@ public class FieldService : IFieldService
         {
             // AgOpenGPS's older AB-line file: added to whatever tracks the field has.
             var tracks = GeoJsonFieldService.LoadTracks(fieldDirectory);
-            tracks.AddRange(TrackFilesService.LoadAbLines(fieldDirectory));
+            // One the field has already is a file that could not be deleted the last time: added once.
+            tracks.AddRange(TrackFilesService.LoadAbLines(fieldDirectory).Where(a => !tracks.Any(t => SameLine(t, a))).ToList());
             GeoJsonFieldService.SaveTracks(fieldDirectory, tracks);
             DeleteIfPresent(fieldDirectory, TrackFilesService.AbLinesFileName);
         }
@@ -193,8 +204,9 @@ public class FieldService : IFieldService
         var background = ReadBackPic(fieldDirectory, origin);
         if (background != null)
         {
-            File.Move(Path.Combine(fieldDirectory, BackPicImageFile),
-                      Path.Combine(fieldDirectory, FieldBackground.DefaultImageFile), overwrite: true);
+            // Copied: its own file goes last, once its place is saved, so a save refused here is made the next time.
+            Storage.AtomicJsonFile.CopyFile(Path.Combine(fieldDirectory, BackPicImageFile),
+                                            Path.Combine(fieldDirectory, FieldBackground.DefaultImageFile));
             GeoJsonFieldService.SaveBackground(fieldDirectory, background with { ImageFile = FieldBackground.DefaultImageFile });
         }
         // Not AgOpenGPS's layout (or switched off): nothing to place the image with.
@@ -225,9 +237,15 @@ public class FieldService : IFieldService
     private static void DeleteIfPresent(string fieldDirectory, string name)
     {
         var path = Path.Combine(fieldDirectory, name);
-        if (File.Exists(path))
-            File.Delete(path);
+        if (!File.Exists(path)) return;
+        // Copied from a stick or a disc it can be read only, which Windows does not delete: the field never opened.
+        if ((File.GetAttributes(path) & FileAttributes.ReadOnly) != 0) File.SetAttributes(path, FileAttributes.Normal);
+        File.Delete(path);
     }
+
+    private static bool SameLine(Models.Track.Track a, Models.Track.Track b) =>
+        a.Name == b.Name && a.Points.Count == b.Points.Count
+        && a.Points.Zip(b.Points).All(p => GeometryMath.Distance(p.First, p.Second) < 0.02);
 
     // Read-only views of a field's tracks, flags and headland lines in either format, like
     // PeekField: from its AgOpenGPS file while that hasn't been imported, else field.geojson.

@@ -144,10 +144,11 @@ public partial class GeoJsonFieldService
             // Keep the parts this save doesn't own. An unreadable file has nothing to keep
             // (FieldService sets an unreadable one aside when it reads it).
             GeoJsonFeatureCollection? existing = null;
-            if (File.Exists(path))
+            // The copy alone is the field too (a replace cut between its two steps).
+            if (File.Exists(path) || File.Exists(path + AtomicJsonFile.BackupSuffix))
             {
                 try { existing = ReadCollection(path); }
-                catch (Exception ex) when (ex is InvalidDataException or JsonException) { }
+                catch (Exception ex) when (IsDamage(ex) || ex is FileNotFoundException) { }
             }
             if (existing != null && FormatVersionOf(existing) > CurrentFormatVersion)
                 return; // a newer build's field: read, never written (CurrentFormatVersion)
