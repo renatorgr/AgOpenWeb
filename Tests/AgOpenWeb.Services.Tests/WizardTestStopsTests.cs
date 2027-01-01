@@ -75,9 +75,11 @@ public class WizardTestStopsTests
     [Test]
     public async Task A_wait_that_ended_just_before_the_step_was_left_writes_nothing()
     {
-        var step = Motor(kp => Module(kp >= 30 ? -2 : 0, 20)); // the wheels the wrong way: Invert Motor is turned round
+        bool moved = false;
+        var step = Motor(_ => Module(moved ? -2 : 0, 20)); // the wheels the wrong way: Invert Motor is turned round
         var waiting = new TaskCompletionSource();
-        step.DelayFunc = (_, _) => _store.AutoSteer.ProportionalGain >= 30 ? waiting.Task : Task.CompletedTask; // no token looked at: it had ended
+        step.DelayFunc = (_, _) => (moved |= _store.AutoSteer.ProportionalGain >= 30) && !waiting.Task.IsCompleted
+            ? waiting.Task : Task.CompletedTask; // no token looked at: the wait had ended
         SetActive(step, true);
         var ramp = step.RunKpRampAsync();
         Assert.That(ramp.IsCompleted, Is.False);
@@ -140,8 +142,9 @@ public class WizardTestStopsTests
     [Test]
     public async Task Wheels_that_run_on_while_waited_for_to_rest_are_a_runaway()
     {
-        int looks = 0;
-        var step = Motor(kp => Module(kp < 30 ? 0 : ++looks == 1 ? 2 : 20, 50)); // 2°, then 20° and still there
+        int waits = 0;
+        var step = Motor(_ => Module(waits == 0 ? 0 : waits == 1 ? 2 : 20, 50)); // 2°, then 20° and still there
+        step.DelayFunc = (_, _) => { if (_store.AutoSteer.ProportionalGain >= 30) waits++; return Task.CompletedTask; };
         await step.RunKpRampAsync();
         Assert.That(step.PhaseResult, Does.StartWith("Runaway detected"));
         TheOperatorsValues();

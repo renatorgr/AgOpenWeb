@@ -4776,6 +4776,23 @@ lock at 1 to 2°/s read as stopped a degree from the centre); each run starts wi
 that set the angle left that angle to be saved on leaving, the page saying "not changed"); its numbers are written with
 a point in any language (they go to the calibration history too). Tests: `MaxSteeringAngleStepTests`. Fork only.
 
+## Steer wizard: a module that goes quiet or lets go
+The steps that move the wheels through Free Drive (the motor test, Maximum Steering Angle, Tune steering) read the module's
+last PGN 253, which stays in the app when no more come: the motor test went on raising the gain by it, and five looks at the
+same angle were taken for the lock (CodeRabbit's read of the wizard, 1 Jan 2027). Every wait of a test is now one of two in
+`SwitchGatedWizardStep`: `WaitAsync` ends the test when the step was left meanwhile, or when the module has not answered
+for a second (`FeedbackAgeMs`, `ModuleSilentMs`, from `IAutoSteerService.LastSteerReading`), and `WaitSteeringAsync` also
+when it has let go (a kickout, the switch): `TestStoppedException`, its text on the page. A new wait of a test uses one of
+them, never `DelayFunc`. Free Drive is not turned on for a module that never answered. Maximum Steering Angle counts each
+answer once (`FeedbackStamp`), wants each lock on its own side of the middle and sets nothing when the step was left while
+the wheels came back; a module that lets go on the way is not taken for the lock (the text says to raise the sensor's trip
+point). The motor test keeps its 15° limit while the wheels come to rest, and wheels that never do give no minimum. Tune
+steering asks at Continue again whether the wheels are straight and the tractor slow, watches the speed in the stop check,
+and a stop while it arms again for the next drive ends the run (`_stoppedArming`, judged 250 ms after it began); a run still
+ending lets nothing go under a newer one (`IsLatestRun`). Not seen: the steer button pressed in the moment the module is let
+go between two drives. Official develop has the motor test's and the maximum angle's. Tests: `WizardTestStopsTests`
+(Services), `SteerWizardTuneTests` (`A_module_that_goes_quiet_...`, `A_stop_while_...`, `Continue_asks_again_...`).
+
 ## Steer wizard: closed by the host
 When the screen in control goes away (its link quiet for the deadman's 1.5 s, its socket dropped) the host closes
 the steer wizard (`MainViewModel.OnBrowserControlEnded`), and a page that comes back from that can still have the
