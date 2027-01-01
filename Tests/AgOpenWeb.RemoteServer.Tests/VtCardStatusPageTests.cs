@@ -62,6 +62,43 @@ public class VtCardStatusPageTests
         Assert.That(Where("{ gateway: '192.168.5.20', gatewayName: '' }"), Is.EqualTo("192.168.5.20"));
     }
 
+    /// <summary>The terminal's own ACK key shows with an alarm on the screen and only then, over the last soft key
+    /// places the alarm leaves empty: a sprayer's alarms have no key of their own, and could not be closed.</summary>
+    [TestCase("null", 0, "null")]
+    [TestCase("{ kind: 'data', keys: { keys: [] } }", 0, "null")]
+    [TestCase("{ kind: 'alarm' }", 0, "wide")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(5).fill({}) } }", 0, "wide")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(6).fill({}) } }", 0, "half")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(11).fill({}) } }", 0, "half")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(12).fill({}) } }", 0, "mask")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(20).fill({}) } }", 0, "mask")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(14).fill({}) } }", 1, "wide")]
+    public void The_ACK_key_shows_with_an_alarm_where_no_soft_key_is(string screen, int page, string place) =>
+        Assert.That(Node(Functions() + $"\nconsole.log(String(vtAckPlace({screen}, {page}, 12)));\n").Trim(), Is.EqualTo(place));
+
+    /// <summary>A key down on the card ends once, by the pointer that pressed it: let go on the key is a release, off it
+    /// or lost an abort, and a second finger on the same key ends nothing.</summary>
+    [TestCase("up 2 on, cancel 2 on, move 2 off, up 1 on, up 1 on", "p r ended")]
+    [TestCase("move 1 on, move 1 off, up 1 off", "p a ended")]
+    [TestCase("lost 2 on, lost 1 on", "p a ended")]
+    public void A_key_is_let_go_by_the_finger_that_pressed_it(string events, string sent)
+    {
+        string js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "vt.js"));
+        int from = js.IndexOf("function trackPress(", StringComparison.Ordinal), to = js.IndexOf("function wireKey(", StringComparison.Ordinal);
+        string run = Node("const out = []; const send = (cmd, arg) => out.push(arg.split(',')[2]);\n" + js[from..to] + $$"""
+
+            const heard = {}, names = { up: 'pointerup', cancel: 'pointercancel', move: 'pointermove', lost: 'lostpointercapture' };
+            const el = { addEventListener: (n, f) => heard[n] = f, removeEventListener: n => delete heard[n] };
+            trackPress(el, 1, 'a', 0, e => e.on, () => out.push('ended'));
+            for (const ev of '{{events}}'.split(', ')) {
+              const [name, id, where] = ev.split(' '), f = heard[names[name]];
+              if (f) f({ pointerId: +id, on: where === 'on' });
+            }
+            console.log(out.join(' '));
+            """);
+        Assert.That(run.Trim(), Is.EqualTo(sent));
+    }
+
     [Test]
     public void A_loaded_implement_that_does_not_let_its_screens_be_shown_is_told_whoever_is_first()
     {

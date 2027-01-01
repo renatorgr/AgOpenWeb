@@ -170,6 +170,15 @@
 .vt-keys canvas { display: block; width: 100%; aspect-ratio: 1; touch-action: none; border-radius: 3px; }
 .vt-keys button { grid-column: 1 / -1; grid-row: 7; height: 28px; border: 1px solid var(--border); border-radius: 4px;
   background: rgba(var(--ov),0.06); color: var(--text-2); cursor: pointer; }
+/* The terminal's own key for an alarm: over the last places of the soft keys, which an alarm leaves empty (each is a
+   sixth of the mask), so nothing on the card moves as it comes and goes. */
+.vt-ack { position: absolute; display: none; right: 4px; top: calc(4px + var(--vt) * 5 / 6); width: calc(var(--vt) / 3 - 4px);
+  height: calc(var(--vt) / 6 - 4px); padding: 0; border: 2px solid #fff; border-radius: 4px; background: #c62828; color: #fff;
+  font-size: calc(var(--vt) / 20); font-weight: 700; touch-action: none; cursor: pointer; }
+.vt-ack.show { display: block; }
+.vt-ack.half { width: calc(var(--vt) / 6 - 4px); }
+.vt-ack.mask { right: calc(8px + var(--vt) / 3); }
+.vt-ack:active { background: #7f1717; }
 .vt-msg { position: absolute; inset: 4px; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 10px; color: var(--text-2); font-size: 14px; text-align: center; padding: 16px;
   background: var(--panel); }

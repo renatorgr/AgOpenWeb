@@ -166,6 +166,7 @@ AgIsoStack++'s VT server.
 | VT version | 5 |
 | Data mask | 480 × 480 px (the card scales it to fit) |
 | Soft keys | 80 × 80 px; 12 shown at once (two columns of six), up to 64 per soft key mask; no navigation keys |
+| Alarms | an alarm mask opens the card; the terminal shows its own ACK key with it (Soft Key Activation, no object, key code 0), so a mask needs no soft key of its own |
 | Fonts | all small and large sizes reported; drawn with a scaled font, so close to but not exactly the standard's bitmap cells |
 | Address | 0x26 for the first terminal, 0x27 for the second, and so on |
 | Function instance | 0 for the first terminal, 1 for the second, and so on |

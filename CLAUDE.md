@@ -3220,6 +3220,17 @@ sends is `vtConnectCommand` in `js/vt.js`, pure. Tried with the real `can-tcp-hu
 screens on the card, the hub stopped and started again), not on a tractor nor on the Teensy. Official develop has none.
 Tests: `VirtualTerminalCanlinkTests` (a pretend CANlink), `VtCardStatusPageTests` (`Connect_sends_...`).
 
+**The ACK key for an implement's alarm** (1 Jan 2027; fork first: official develop has the same card without it, switched off
+there; a tester's sprayer said its automatic mode was "not available" and the message could only be closed by disconnecting).
+An alarm mask mostly has no soft key of its own (none of the 94 of that Amazone): the terminal must offer an ACK key. With
+an alarm on the screen (`screen` with `kind` `alarm`) the card shows one (`.vt-ack`, `vtAckPlace` in `js/vt.js`, pure: over
+the last soft key places, which an alarm leaves empty, so nothing on the card moves; on the mask only when all twelve are
+taken), for the screen in control. `vt.key|t,a,0,p|r|a` goes to `VirtualTerminalService.AcknowledgeAlarm`, SharpIsoTerm
+0.1.7's `AcknowledgeAlarmAsync` (a soft key with no object and key code 0). Most implements take the alarm away on the press,
+so the key stays until the finger is up: hidden then, its release would go out as an abort. Tried with that sprayer's recorded
+screens through `can-tcp-hub`, not on the sprayer yet. Tests: `VirtualTerminalPoolTests` (`The_ACK_key_...`),
+`VtCardStatusPageTests` (`The_ACK_key_...`), `VtAckCommandTests` (ViewModels: through the wiring).
+
 **The library on Android** (31 Dec 2026; fork first, official develop the same: a tester's tablet closed the whole app when he
 chose his CAN adapter, and again at every start, until he deleted the app with its settings). NuGet counts Android as a Linux:
 for `android-arm64` and `android-x64` it took the package's `runtimes/linux-*/native/libisoshim.so`, the desktop Linux library,
@@ -3227,7 +3238,8 @@ over Android's own in the package's `.aar` (32-bit Android had the right one, as
 `AgOpenWeb.VirtualTerminal.csproj` now takes the package without its `native` assets, and PR CI reads the library in the APK
 (`[libc.so]`, never `libc.so.6`). A library that can't be loaded is said on the card (*The terminal could not start*):
 `VirtualTerminalService.LoadNativeLibrary` loads it on the thread that starts the terminals, inside the `try`, as SharpIsoTerm
-loads it on a thread of its own, where the exception ended the process. Tests: `VirtualTerminalLinkLogTests`
+loaded it on a thread of its own, where the exception ended the process. Since 0.1.7 the package keeps the Linux library from
+Android and `Start` throws by itself (SharpIsoTerm #16); ours stays beside it. Tests: `VirtualTerminalLinkLogTests`
 (`A_native_library_that_cannot_be_loaded_...`).
 
 **What an implement and the terminals said is in the bug report** (24 Dec 2026; fork only: an installer's implement sent its
