@@ -119,12 +119,13 @@ public sealed class AgOpenGpsImportService
     /// <summary>Beside the fields folder, so a field whole is moved in, never copied in place.</summary>
     private string FieldStaging => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(FieldsRoot)) ?? DataRoot, StagingFolder);
 
-    /// <summary>The page was opened: with nothing listed yet, AgOpenGPS's folder on this computer is looked for and read.</summary>
+    /// <summary>The page was opened, or asks for more after an import: with no list up, AgOpenGPS's folder on this computer is
+    /// looked for and read. A list up stays, as a .zip's would have to be sent again.</summary>
     public void Open()
     {
         OwnerThread.Assert(_host, "AgOpenGPS import");
-        if (_stage != Stage.None || _busy != 0) return;
-        _problem = "";
+        if (_busy != 0 || (_stage == Stage.Listed && _items.Count > 0)) return;
+        Forget();
         if (Places().FirstOrDefault() is { } found) Read(found, found, null);
         else Publish();
     }
@@ -357,6 +358,7 @@ public sealed class AgOpenGpsImportService
             catch (Exception ex) { _log?.LogWarning(ex, "[AgOpenGPS import] The NTRIP caster could not be imported"); }
             report.Add(new AgOpenGpsImported(c, why));
         }
+        RemoveIfEmpty(agIo);
         return report;
     }
 

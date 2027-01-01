@@ -122,6 +122,10 @@ public class AgOpenGpsImportServiceTests
             Assert.That(TreeOf(_aog), Is.EqualTo(before), "AgOpenGPS's folder is only read");
             Assert.That(Directory.Exists(Path.Combine(_data, AgOpenGpsImportService.StagingFolder)), Is.False, "nothing of the import is left");
         });
+        Assert.That(Directory.Exists(Path.Combine(_data, "AgIO")), Is.False);
+        // Asked for more, the folder is read again, now with what came in told as there already.
+        s.Open();
+        Assert.That(Rows(State(s), "items").Count(r => r.As != r.Name), Is.EqualTo(rows.Count - 1));
         // The measures of each, as the importer at a start reads them.
         var store = new ConfigurationStore();
         _vehicles.Load("Case Maxxum 135", store);

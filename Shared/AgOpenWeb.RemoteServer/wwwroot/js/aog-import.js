@@ -114,7 +114,7 @@ const AogImport = (() => {
       head.appendChild(el('span', 'ai-grouptitle', tr('{title} ({a} of {b})', { title: g.title(), a: can.filter(x => ticked.has(x.i)).length, b: of.length })));
       if (can.length > 1) {
         const all = can.every(x => ticked.has(x.i));
-        const b = el('button', 'cfg-act ai-all', all ? tr('None') : tr('All'));
+        const b = el('button', 'cfg-act ai-all', all ? tr('Untick All') : tr('Tick All'));
         b.dataset.all = g.kind;
         head.appendChild(b);
       }
@@ -145,7 +145,7 @@ const AogImport = (() => {
     if (came.some(r => r.kind !== 'field' && r.kind !== 'caster'))
       next.appendChild(el('div', '', tr('Choose the vehicle and the tool in Vehicle & Tool, and check their measures and the wheel angle sensor before you steer.')));
     if (came.some(r => r.kind === 'field')) next.appendChild(el('div', '', tr('A field is converted the first time it is opened.')));
-    next.appendChild(el('div', '', tr('AgOpenGPS keeps these to itself: colours, hotkeys, sounds, window layout, the AgShare key and the rows skipped.')));
+    next.appendChild(el('div', '', tr('Not brought over: colours, hotkeys, sounds, window layout, the AgShare key and the rows skipped.')));
     rows.push(next);
     $('ai-list').replaceChildren(...rows);
   }
