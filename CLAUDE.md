@@ -4457,7 +4457,7 @@ bend: the offset times the tangent of half the bend), and `ExtendPass` runs a pa
 looked at 1 m past it, so a curve picked off the fence with A and B in rounded corners (an installer's test field) had
 passes that stopped in the middle of the field, and further out ones run on the wrong way. AgOpenGPS lengthens the curve
 by 199 m at each end first and offsets that (`CABCurve.GetExtendedReferenceCurve`). `CurveProcessing.PastBends` does the
-same where a pass lost its end, or points within 15 m of it: the curve offset with its 200 m run-ons on, the pass's own
+same wherever a bend takes points of the pass away: the curve offset with its 200 m run-ons on, the pass's own
 points kept with the first 10 of the run-on next to them, and `ExtendPass` runs on from there. Only where the straight
 from the pass to the run-on is as far from the curve as the pass is: a pass that does not fit between the arms of a U
 still has no tail (#694), and a curve whose ends face each other still ends at A and B. Run-ons that come together cross
@@ -4470,8 +4470,13 @@ than the pass by itself, does not refuse the run-on (`ChordNearer`, 0.5 m at mos
 puts nothing past A and B. The U-turn method before the planner asks its questions of a pass (`YouTurnPathingService`:
 in the field, its landing, the look ahead, worked, its piece at an end) on that same `CurvePass`; `PassCover` takes a point at most
 every 4 m of it, as the metres of the run-on have one every 2 m (CodeRabbit and Sourcery on fork #872: asked of the
-plain offset, a pass that is steered had no landing). Tests: `CurvePassPastBendTests` (Models),
-`PassMeasuredPastBendTests`.
+plain offset, a pass that is steered had no landing). Only a pass that lost its end, or a point within 15 m of it, was
+made so until 1 Jan 2027 (the official project's walk of its test fields): further in than the bends' passes reach the
+curve's own offset leaves a few points beside a corner, which lay as a short pass across those that go round it, and the
+U-turns went onto it; and down a wave a pass that lost points further from B ran on past B along what was left of the
+last bend. Nothing left of the curve with its run-ons on is now no pass, and one run-on alone is one (past the end of the
+other's 200 m), as in AgOpenGPS: all 21,336 passes of the planner's corpus lie where its offset puts them. Tests:
+`CurvePassPastBendTests` (Models), `PassMeasuredPastBendTests`.
 
 ## A short AB line, and a pass with no line
 AgOpenGPS's A+ line keeps B about 1 m from A, and an offset pass leaves out every point within 1 m of the one
