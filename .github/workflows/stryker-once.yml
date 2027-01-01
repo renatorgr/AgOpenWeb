@@ -16,33 +16,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: fence
-            files: '"Pipeline/HardFenceGuard.cs","Pipeline/FenceInTurnWatch.cs"'
-            filter: 'FullyQualifiedName~HardFenceGuard|FullyQualifiedName~FenceInTurnWatch|FullyQualifiedName~HardObstacleGuard|FullyQualifiedName~DrivenCurvature|FullyQualifiedName~TurnToJoinLook|FullyQualifiedName~SideStepTests'
-          - name: rules
-            files: '"Pipeline/HardFencePasses.cs","Pipeline/Cycle/AutoSteerRules.cs"'
-            filter: 'FullyQualifiedName~HardFencePasses|FullyQualifiedName~GuidanceStale|FullyQualifiedName~CycleInputs|FullyQualifiedName~UnifiedPipeline|FullyQualifiedName~GpsCycleCharacterization|FullyQualifiedName~NoLineAutoSteerOff|FullyQualifiedName~AutoSteerOff|FullyQualifiedName~SteerInReverse|FullyQualifiedName~ModuleSteeringStop'
-          - name: stops
-            files: '"AutoSteer/SteerRunawayDetector.cs","AutoSteer/ModuleSteeringStop.cs","AutoSteer/SteerTrimService.cs"'
-            filter: 'FullyQualifiedName~SteerRunaway|FullyQualifiedName~ModuleSteeringStop|FullyQualifiedName~SteerTrim'
-          - name: autosteer
-            files: '"AutoSteer/AutoSteerService.cs"'
-            filter: 'FullyQualifiedName~AutoSteer|FullyQualifiedName~Steer|FullyQualifiedName~NoPositionFromReceiver|FullyQualifiedName~SafetyReading|FullyQualifiedName~UdpGpsPorts|FullyQualifiedName~VirtualModule|FullyQualifiedName~RemoteSwitches|FullyQualifiedName~FreeDrive|FullyQualifiedName~SmartWas|FullyQualifiedName~ImuRoll|FullyQualifiedName~TractorRollTurn|FullyQualifiedName~GpsIngest'
-          - name: pgn
-            files: '"AutoSteer/PgnBuilder.cs","ModuleCommunicationService.cs"'
-            filter: 'FullyQualifiedName~Pgn|FullyQualifiedName~RemoteSwitches|FullyQualifiedName~SafetyReading|FullyQualifiedName~SteerConfig|FullyQualifiedName~HydraulicLift|FullyQualifiedName~TaskController|FullyQualifiedName~IsobusProcess|FullyQualifiedName~GuidanceStale|FullyQualifiedName~SimulatorNever|FullyQualifiedName~TramOff|FullyQualifiedName~AioV4'
-          - name: tick
-            files: '"Pipeline/ControlTick.cs"'
-            filter: 'FullyQualifiedName~ControlTick|FullyQualifiedName~ToolTipSpeed|FullyQualifiedName~SafetyReading|FullyQualifiedName~LookAheadSlit|FullyQualifiedName~AsymmetricSection|FullyQualifiedName~CodePathContinuity'
-          - name: position
-            files: '"Gps/RtkLossHold.cs","Gps/GpsFixQualityValidator.cs","Network/TwoLinkDetector.cs","Gps/StartDirectionService.cs","Gps/GpsHeadingFusionService.cs"'
-            filter: 'FullyQualifiedName~RtkLossHold|FullyQualifiedName~GpsFixQuality|FullyQualifiedName~TwoLink|FullyQualifiedName~StartDirection|FullyQualifiedName~HeadingAtStart|FullyQualifiedName~DualHeading|FullyQualifiedName~GpsHeadingFusion|FullyQualifiedName~NmeaParser'
-          - name: sections
-            files: '"Section/SectionControlService.cs"'
-            filter: 'FullyQualifiedName~Section'
-          - name: jobs
-            files: '"Fields/JobJsonService.cs"'
-            filter: 'FullyQualifiedName~JobJson|FullyQualifiedName~JobFormat|FullyQualifiedName~FieldFilesPowerCut|FullyQualifiedName~JobService|FullyQualifiedName~JobReport|FullyQualifiedName~LegacyFieldMigration'
+          - name: plain
+            files: '"AutoSteer/SteerRunawayDetector.cs"'
+            filter: 'FullyQualifiedName~SteerRunaway'
+          - name: nocat
+            files: '"AutoSteer/SteerRunawayDetector.cs"'
+            filter: '(FullyQualifiedName~SteerRunaway|FullyQualifiedName~ModuleSteeringStop)'
+          - name: asis
+            files: '"AutoSteer/SteerRunawayDetector.cs"'
+            filter: '(FullyQualifiedName~SteerRunaway|FullyQualifiedName~ModuleSteeringStop)&TestCategory!=Corpus&TestCategory!=HotPath'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -53,12 +35,12 @@ jobs:
           dotnet tool install dotnet-stryker --version 5.3.0 --tool-path "$HOME/stryker"
           cat > stryker.json <<JSON
           { "stryker-config": { "project": "AgOpenWeb.Services.csproj", "mutate": [${{ matrix.files }}],
-            "test-case-filter": "(${{ matrix.filter }})&TestCategory!=Corpus&TestCategory!=HotPath",
+            "test-case-filter": "${{ matrix.filter }}", "verbosity": "debug",
             "reporters": ["json","cleartext"], "concurrency": 4, "thresholds": {"high": 80, "low": 60, "break": 0} } }
           JSON
           cat stryker.json
           cd Tests/AgOpenWeb.Services.Tests
-          script -qec "$HOME/stryker/dotnet-stryker -f $GITHUB_WORKSPACE/stryker.json -O $GITHUB_WORKSPACE/out" /dev/null | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v "N/A\|compile error\|unidentified\|Safe Mode" > out.txt; tail -40 out.txt | cut -c1-300
+          script -qec "$HOME/stryker/dotnet-stryker -f $GITHUB_WORKSPACE/stryker.json -O $GITHUB_WORKSPACE/out" /dev/null | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v "N/A\|compile error\|unidentified\|Safe Mode" > out.txt; tail -120 out.txt | cut -c1-500
       - name: Survivors
         run: |
           python3 - <<'PY'
