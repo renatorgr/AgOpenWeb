@@ -34,7 +34,8 @@ public static class WireCodec
         HandTestGuide = 105, // fork only: what the hand test's guide says now
         DaySend = 106, // fork only: the day's work sent to the shared folder
         WorkTrail = 107, // fork only: where the implement went over the painted area
-        LinePreview = 108; // fork only: the passes of the line being drawn
+        LinePreview = 108, // fork only: the passes of the line being drawn
+        AgOpenGpsImport = 109; // fork only: File › Import from AgOpenGPS
 
     // The buffer the biggest frames are written in (the Scene at every U-turn laid out, App Info at every line logged),
     // kept from one frame to the next: a new one each time, doubled as it grew, left behind up to three times the frame.
@@ -351,6 +352,17 @@ public static class WireCodec
         using var ms = new MemoryStream();
         using var w = new BinaryWriter(ms);
         w.Write(RestorePoints);
+        WriteStr(w, json);
+        return ms.ToArray();
+    }
+
+    /// <summary>File › Import from AgOpenGPS (fork only, <c>AgOpenGpsImportService</c>): one JSON object, the folder read,
+    /// what it holds or what came in of it, as the service made it. Sent in the seed and again when it changes.</summary>
+    public static byte[] EncodeAgOpenGpsImport(string json)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(AgOpenGpsImport);
         WriteStr(w, json);
         return ms.ToArray();
     }

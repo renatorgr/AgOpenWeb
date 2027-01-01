@@ -78,6 +78,9 @@ public sealed class MapBroadcaster : IAsyncDisposable
     // The restore points (fork only): as the hand tests, a version and the state as JSON made on the host loop.
     public Func<(long Version, string Json)?>? RestorePointsProvider { get; set; }
     private long _lastRestorePointsVersion = long.MinValue;
+    // The import from AgOpenGPS (fork only): the same, sent as the folder is read, listed and brought in.
+    public Func<(long Version, string Json)?>? AgOpenGpsImportProvider { get; set; }
+    private long _lastAgOpenGpsImportVersion = long.MinValue;
 
     /// <summary>The sprayer's tank as JSON, with a number that changes with it (fork only).</summary>
     public Func<(long Version, string Json)?>? SprayTankProvider { get; set; }
@@ -152,6 +155,8 @@ public sealed class MapBroadcaster : IAsyncDisposable
             frames.Add(WireCodec.EncodeHandTests(ht.Json));
         if (RestorePointsProvider?.Invoke() is { } rp)
             frames.Add(WireCodec.EncodeRestorePoints(rp.Json));
+        if (AgOpenGpsImportProvider?.Invoke() is { } ai)
+            frames.Add(WireCodec.EncodeAgOpenGpsImport(ai.Json));
         if (SprayTankProvider?.Invoke() is { } st)
             frames.Add(WireCodec.EncodeSprayTank(st.Json));
         if (DaySendProvider?.Invoke() is { } ds)
@@ -339,6 +344,13 @@ public sealed class MapBroadcaster : IAsyncDisposable
         {
             _lastRestorePointsVersion = rps.Version;
             await _ws.BroadcastAsync(WireCodec.EncodeRestorePoints(rps.Json), ct).ConfigureAwait(false);
+        }
+
+        // The import from AgOpenGPS (fork only): a folder read, its list, what came in.
+        if (AgOpenGpsImportProvider?.Invoke() is { } ais && ais.Version != _lastAgOpenGpsImportVersion)
+        {
+            _lastAgOpenGpsImportVersion = ais.Version;
+            await _ws.BroadcastAsync(WireCodec.EncodeAgOpenGpsImport(ais.Json), ct).ConfigureAwait(false);
         }
 
         // The passes of the line being drawn (fork only): a point more, a point taken back, the line made or left.

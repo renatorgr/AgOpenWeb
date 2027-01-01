@@ -1582,6 +1582,7 @@
     <div class="fo-grid">
       <button class="fo-btn" id="fm-language" data-mv="stop">Language</button>
       <button class="fo-btn" id="fm-reset" data-mv="stop" data-il="resets">Reset All Settings</button>
+      <button class="fo-btn" id="fm-aogimport" data-mv="stop">Import from AgOpenGPS</button>
     </div>
     <div class="cfg-label" style="margin-top:10px">App Configuration</div>
     <div class="fo-grid">
@@ -2111,6 +2112,34 @@
         <input id="il-new2" class="il-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="The new PIN again">
       </div>
       <div class="fo-grid"><button class="fo-btn" id="il-change-go">Change PIN</button><button class="fo-btn" id="il-remove-go">Remove PIN</button></div>
+    </div>
+  </div>
+  <!-- Import from AgOpenGPS (fork only, js/aog-import.js): an AgOpenGPS folder on this computer, or its .zip, listed with a
+       tick box for each vehicle, tool, caster and field, then what came in. -->
+  <div id="aogimport" data-mv="stop" class="ln-panel ai-panel">
+    <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">Import from AgOpenGPS</span><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div id="ai-status" class="ai-status"></div>
+    <div id="ai-source" class="ai-source">
+      <div class="sa-hint">AgOpenGPS's folder is only read, never changed, and nothing you have in AgOpenWeb is written over.</div>
+      <div class="cfg-label" style="margin-top:10px">A folder on the computer AgOpenWeb runs on</div>
+      <div class="ai-row2">
+        <input type="text" id="ai-folder" class="ai-folder" placeholder="C:\Users\me\Documents\AgOpenGPS" autocomplete="off" spellcheck="false">
+        <button class="cfg-act" id="ai-look">Look There</button>
+      </div>
+      <div class="cfg-label" style="margin-top:10px">AgOpenGPS is on another computer</div>
+      <div class="sa-hint">Make a .zip of its AgOpenGPS folder (in Documents: right button › Send to › Compressed folder), copy it to this device and choose it here.</div>
+      <div class="ai-row2"><button class="cfg-act" id="ai-zip">Choose the .zip…</button></div>
+      <input type="file" id="ai-file" accept=".zip,application/zip" hidden>
+    </div>
+    <div id="ai-list" class="ai-list"></div>
+    <div id="ai-foot" class="ai-foot">
+      <button class="cfg-act" id="ai-other">Another Folder…</button>
+      <button class="cfg-act fj-primary" id="ai-run">Import</button>
+    </div>
+    <div id="ai-after" class="ai-foot">
+      <button class="cfg-act" id="ai-again">Import More</button>
+      <button class="cfg-act" id="ai-hub">Vehicle &amp; Tool</button>
+      <button class="cfg-act" id="ai-fields">Fields and Jobs</button>
     </div>
   </div>
   <!-- Restore Settings (fork only, js/restore-points.js): the installer's setup, the restore points the app keeps and
@@ -3045,6 +3074,7 @@
   <script src="/js/machine-pictures.js"></script>
   <script src="/js/installer-lock.js"></script>
   <script src="/js/restore-points.js"></script>
+  <script src="/js/aog-import.js"></script>
   <script src="/js/job-report.js"></script>
   <script src="/js/treatment.js"></script>
   <script src="/js/spray-tank.js"></script>

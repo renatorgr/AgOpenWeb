@@ -167,7 +167,7 @@ public sealed class AgOpenGpsImportService
         {
             Forget();
             Interlocked.Exchange(ref _busy, 0); // Read takes it again, on this same turn of the host loop
-            Read(into, label.Length > 0 ? label : "AgOpenGPS.zip", into);
+            Read(into, label.Length > 0 ? label : "AgOpenGPS", into);
         });
         return null;
     }

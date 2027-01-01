@@ -263,6 +263,20 @@ public sealed class RemoteServerHost
     }
     private Func<(long Version, string Json)?>? _restorePointsProvider;
 
+    /// <summary>File › Import from AgOpenGPS (fork only): its state's frame, and the route a .zip of AgOpenGPS's folder is
+    /// sent to (<c>/aog-import/zip</c>). Null on a host without it (a rig's own). Set after StartAsync.</summary>
+    public AgOpenWeb.Services.FromAgOpenGps.AgOpenGpsImportService? AgOpenGpsImport
+    {
+        get => _agOpenGpsImport;
+        set
+        {
+            _agOpenGpsImport = value;
+            if (_broadcaster is not null) _broadcaster.AgOpenGpsImportProvider = AgOpenGpsImportState;
+        }
+    }
+    private AgOpenWeb.Services.FromAgOpenGps.AgOpenGpsImportService? _agOpenGpsImport;
+    private (long Version, string Json)? AgOpenGpsImportState() => _agOpenGpsImport?.Snapshot is { } s ? (s.Version, s.Json) : null;
+
     /// <summary>The sprayer's tank (fork only, <c>SprayTankService.Snapshot</c>).</summary>
     public Func<(long Version, string Json)?>? SprayTankProvider
     {
@@ -607,6 +621,7 @@ public sealed class RemoteServerHost
         _broadcaster.BoundaryProvider = _boundaryProvider;
         _broadcaster.HandTestsProvider = _handTestsProvider;
         _broadcaster.RestorePointsProvider = _restorePointsProvider;
+        _broadcaster.AgOpenGpsImportProvider = AgOpenGpsImportState;
         _broadcaster.SprayTankProvider = _sprayTankProvider;
         _broadcaster.DaySendProvider = _daySendProvider;
         _broadcaster.WorkTrail = _workTrail;
@@ -789,6 +804,11 @@ public sealed class RemoteServerHost
             req => Task.Run(() => ImportMachinePicture(req, authority, config)));
         server.MapGetPrefix("/machine-pictures/", MachinePictureFile);
 
+        // A .zip of AgOpenGPS's folder for File › Import from AgOpenGPS (fork only, AgOpenGpsImportService): from the screen
+        // holding control. It is only unpacked and listed; what comes in is the command's (aogimport.run).
+        server.MapPost("/aog-import/zip", AgOpenWeb.Services.FromAgOpenGps.AgOpenGpsFolder.MaxZipBytes,
+            req => Task.Run(() => TakeAgOpenGpsZip(req, authority)));
+
         // A recorded day read back (fork only, DayReplayService): the days, one day's pieces, one piece's rows. Only
         // read, so any screen may ask; read on a worker thread, as a day's files take a while.
         server.MapGetPrefix("/replay/", path => Task.Run(() => ReplayPart(path)));
@@ -880,6 +900,19 @@ public sealed class RemoteServerHost
         };
         return SimpleWebServer.Response.Text(System.Text.Json.JsonSerializer.Serialize(reply), "application/json",
             new[] { ("Cache-Control", "no-store") });
+    }
+
+    // POST /aog-import/zip?client=&name=, the .zip as the body: the screen holding control only. Replies {ok, why}; the
+    // list comes in the AgOpenGpsImport frame.
+    internal SimpleWebServer.Response TakeAgOpenGpsZip(SimpleWebServer.PostRequest req, ControlAuthority authority)
+    {
+        string client = req.Query.TryGetValue("client", out var c) ? c : "";
+        if (!Guid.TryParse(client, out var id) || !authority.HoldsFresh(id))
+            return new SimpleWebServer.Response(403, "text/plain", "view only"u8.ToArray());
+        if (_agOpenGpsImport is not { } import) return SimpleWebServer.Response.NotFound;
+        string? why = import.TakeZip(req.Body, req.Query.TryGetValue("name", out var name) ? name : "");
+        return SimpleWebServer.Response.Text(System.Text.Json.JsonSerializer.Serialize(new { ok = why is null, why = why ?? "" }),
+            "application/json", new[] { ("Cache-Control", "no-store") });
     }
 
     // GET /machine-pictures/<id>.png and <id>.zip: only a pack the app kept, by the id it gave it (16 hex digits, no
