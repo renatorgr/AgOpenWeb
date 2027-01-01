@@ -127,6 +127,7 @@
   "Age {age}": "Age {age}",
   "Aggressiveness": "Aggressiveness",
   "AgOpenGPS is on another computer": "AgOpenGPS is on another computer",
+  "AgOpenGPS was found on this computer ({source}). Tick what to bring over and press Import, or close this to start with nothing: it stays in File › Import from AgOpenGPS.": "AgOpenGPS was found on this computer ({source}). Tick what to bring over and press Import, or close this to start with nothing: it stays in File › Import from AgOpenGPS.",
   "AgOpenGPS's folder is only read, never changed, and nothing you have in AgOpenWeb is written over.": "AgOpenGPS's folder is only read, never changed, and nothing you have in AgOpenWeb is written over.",
   "AgOpenWeb": "AgOpenWeb",
   "AgOpenWeb (fork)": "AgOpenWeb (fork)",

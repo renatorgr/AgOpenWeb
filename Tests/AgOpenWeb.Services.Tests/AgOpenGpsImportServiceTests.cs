@@ -9,7 +9,9 @@ using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.FromAgOpenGps;
 using AgOpenWeb.Services.InstallerLock;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Profile;
 using AgOpenWeb.Services.Tool;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
@@ -41,6 +43,8 @@ public class AgOpenGpsImportServiceTests
     public void SetUp()
     {
         _later = null;
+        _steering = false;
+        _log = new();
         _base = Path.Combine(Path.GetTempPath(), "aow-aogwizard-" + Guid.NewGuid().ToString("N"));
         _aog = Path.Combine(_base, "AgOpenGPS");
         _data = Path.Combine(_base, "AgOpenWeb");
@@ -67,7 +71,23 @@ public class AgOpenGpsImportServiceTests
 
     private AgOpenGpsImportService Service(params string[] places) => new(_host,
         new ConfigurationService(_vehicles, _tools, _settings, _store), _vehicles, _tools, new FieldService(), _settings, _ntrip,
-        _lock, dataRoot: _data, places: places.Length == 0 ? null : places, worker: job => { if (_later is null) job(); else _later.Enqueue(job); });
+        _lock, dataRoot: _data, places: places.Length == 0 ? null : places, worker: job => { if (_later is null) job(); else _later.Enqueue(job); },
+        logs: _log, steering: () => _steering);
+
+    private bool _steering;
+    private Said _log = new();
+
+    private sealed class Said : ILoggerFactory, ILogger
+    {
+        public List<string> Lines { get; } = new();
+        public ILogger CreateLogger(string categoryName) => this;
+        public void AddProvider(ILoggerProvider provider) { }
+        public void Dispose() { }
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Lines.Add(formatter(state, exception));
+    }
 
     private Queue<Action>? _later; // set, the worker's jobs wait for RunLater
 
@@ -518,6 +538,142 @@ public class AgOpenGpsImportServiceTests
             Assert.That(report.Where(r => r.Kind == "field").All(r => r.Why == ""), Is.True);
             Assert.That(_vehicles.GetAvailableProfiles(), Is.Empty);
         });
+    }
+
+    private bool Offered(AgOpenGpsImportService s) => State(s).GetProperty("offer").GetBoolean();
+
+    private string Stage(AgOpenGpsImportService s) => State(s).GetProperty("stage").GetString()!;
+
+    [Test]
+    public void At_a_first_start_AgOpenGPSs_folder_is_only_looked_for_then_read_for_the_screen_that_asks_and_nothing_comes_in()
+    {
+        Directory.CreateDirectory(Path.Combine(_data, "Fields"));
+        VehicleProfileJsonService.Save(Path.Combine(_data, "Vehicles"), "Default", new ConfigurationStore()); // the app's own is nobody's
+        string before = TreeOf(_data), aog = TreeOf(_aog);
+        var s = Service();
+        s.Start();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Offered(s), Is.True);
+            Assert.That(Stage(s), Is.EqualTo("none"), "a big folder is not read at every start");
+            Assert.That(s.TakeZip([1, 2, 3], "x.zip"), Is.Not.EqualTo("busy"), "nor is a .zip kept waiting");
+            Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.False, "until the panel opens");
+        });
+
+        var next = Service();
+        next.Start();
+        Assert.That(Offered(next), Is.True, "not opened yet: offered at the next start too");
+        next.TakeOffer();
+        var state = State(next);
+        Assert.Multiple(() =>
+        {
+            Assert.That(Offered(next), Is.False);
+            Assert.That(state.GetProperty("stage").GetString(), Is.EqualTo("listed"));
+            Assert.That(state.GetProperty("byItself").GetBoolean(), Is.True);
+            Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.True);
+        });
+        next.Open(); // as the panel does as it opens
+        Assert.Multiple(() =>
+        {
+            Assert.That(State(next).GetProperty("list").GetInt64(), Is.EqualTo(state.GetProperty("list").GetInt64()), "the same list, not read again");
+            Assert.That(State(next).GetProperty("byItself").GetBoolean(), Is.True);
+            Assert.That(TreeOf(_data), Is.EqualTo(before), "nothing came in");
+            Assert.That(TreeOf(_aog), Is.EqualTo(aog));
+        });
+        _settings.Received(1).Save();
+        next.Close();
+        next.Open();
+        Assert.That(State(next).GetProperty("byItself").GetBoolean(), Is.False, "opened by the operator now");
+
+        var third = Service();
+        third.Start();
+        Assert.That(Offered(third), Is.False, "once");
+    }
+
+    [TestCase("field")]
+    [TestCase("vehicle")]
+    [TestCase("tool")]
+    [TestCase("no AgOpenGPS")]
+    [TestCase("stopped")]
+    public void It_is_not_offered_with_anything_of_the_operators_here_or_with_no_AgOpenGPS(string what)
+    {
+        if (what == "no AgOpenGPS") Directory.Delete(_aog, true); else Make(what);
+        var s = Service();
+        s.Start();
+        if (what == "stopped") s.Stop();
+        Assert.That(Offered(s), Is.False);
+        Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.False);
+    }
+
+    private void Make(string what)
+    {
+        switch (what)
+        {
+            case "field": Directory.CreateDirectory(Path.Combine(_data, "Fields", "Vinha")); break;
+            case "vehicle": VehicleProfileJsonService.Save(Path.Combine(_data, "Vehicles"), "Puma", new ConfigurationStore()); break;
+            case "tool": _tools.Save("Drill", new ConfigurationStore()); break;
+        }
+    }
+
+    [TestCase("field")]
+    [TestCase("vehicle")]
+    [TestCase("tool")]
+    public void Something_made_since_the_start_takes_the_offer_away_before_the_panel_opens(string what)
+    {
+        var s = Service();
+        s.Start();
+        Assume.That(Offered(s), Is.True);
+        Make(what);
+        s.TakeOffer();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Offered(s), Is.False);
+            Assert.That(State(s).GetProperty("byItself").GetBoolean(), Is.False);
+            Assert.That(Stage(s), Is.EqualTo("none"));
+        });
+    }
+
+    [Test]
+    public void With_AutoSteer_on_the_offer_waits()
+    {
+        var s = Service();
+        s.Start();
+        _steering = true;
+        s.TakeOffer();
+        Assert.That((Offered(s), Stage(s)), Is.EqualTo((true, "none")));
+        _steering = false;
+        s.TakeOffer();
+        Assert.That(Stage(s), Is.EqualTo("listed"));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Opened_by_the_operator_before_the_offer_is_taken_it_is_not_offered_over_it(bool lookedFor)
+    {
+        if (!lookedFor) _later = new(); // the folder is still being looked for as the panel is opened
+        var s = Service();
+        s.Start();
+        _host.RunAll();
+        Assume.That(Offered(s), Is.EqualTo(lookedFor));
+        s.Open();
+        s.TakeOffer(); // asked by a screen at the same moment
+        if (!lookedFor) RunLater();
+        Assert.That((Offered(s), Stage(s), State(s).GetProperty("byItself").GetBoolean()), Is.EqualTo((false, "listed", false)));
+        s.Close();
+        Assert.That((Offered(s), _settings.Settings.AgOpenGpsImportOffered), Is.EqualTo((false, true)));
+    }
+
+    [TestCase(true, 0)]
+    [TestCase(false, 1)]
+    public void That_it_was_offered_is_said_in_the_log_when_it_could_not_be_saved(bool saved, int lines)
+    {
+        _settings.Save().Returns(true);
+        _settings.FlushWrites(Arg.Any<TimeSpan>()).Returns(saved);
+        var s = Service();
+        s.Start();
+        _host.RunAll();
+        s.TakeOffer();
+        Assert.That(_log.Lines.Count(l => l.Contains("could not be saved: it is offered again")), Is.EqualTo(lines));
     }
 
     [Test]

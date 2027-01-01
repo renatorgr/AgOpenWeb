@@ -34,6 +34,9 @@ public sealed record AgOpenGpsImported(AgOpenGpsItem Item, string Reason, bool C
 /// (<see cref="INtripProfileService.LoadProfilesAsync"/>) and the fields (copied; each converted the first time it is opened).
 /// <para><b>AgOpenGPS's folder is only read, and nothing AgOpenWeb has is written over</b>: an item whose name is taken comes
 /// in under another one ("name (AOG)"), and only if ticked. The pair in use stays as it is.</para>
+/// <para><b>Offered once by itself</b>: at a start with nothing of the operator's in AgOpenWeb yet and an AgOpenGPS folder on
+/// this computer, the folder is listed and the page opens the panel on it (<c>offer</c> in the state). Nothing comes in
+/// until Import is pressed.</para>
 /// <para><b>Threads.</b> The host loop owns the state: every command and every answer of the worker is taken there, and the
 /// profiles and the caster come in there, as at a start. The folder is read and the fields are copied on a worker, one
 /// job at a time (<c>_busy</c>), and a .zip's files are deleted there; the web server's thread unpacks a .zip (<see cref="TakeZip"/>) and reads
@@ -71,6 +74,9 @@ public sealed class AgOpenGpsImportService
     private long _listNumber = Random.Shared.Next(1 << 20) * (1L << 20);
     private int _done, _of;
     private bool _letGo;                               // closed while it was being read: the list goes as it comes
+    private bool _opened;                              // the panel was opened since the start, by itself or by the operator
+    private bool _byItself;                            // the list is the one the panel opened by itself on
+    private bool _offer;                               // found at a first start: the page opens the panel by itself, once
     private static readonly ConcurrentDictionary<string, bool> Writing = new(); // the fields being copied, by any backend of this process
     private static readonly object StagingGate = new(); // an empty staging folder is not taken away as another is made in it
     private int _busy;                                 // 1 while a folder is read, a .zip unpacked or fields copied
@@ -115,12 +121,91 @@ public sealed class AgOpenGpsImportService
     /// <summary>The state for the page (any thread).</summary>
     public AgOpenGpsImportSnapshot Snapshot => _snapshot;
 
-    /// <summary>What a last run left half done goes (a .zip unpacked, a field half copied).</summary>
+    /// <summary>What a last run left half done goes (a .zip unpacked, a field half copied), and at a first start AgOpenGPS's
+    /// folder is looked for.</summary>
     public void Start()
     {
         // Looked for now, before the web server takes a .zip: one sent as the old ones are being deleted is not among them.
         var left = new[] { Staging, FieldStaging }.Distinct().SelectMany(LeftIn).Where(f => !Writing.ContainsKey(f)).ToList();
         if (left.Count > 0) _worker(() => left.ForEach(DeleteFolder));
+        _host.Post(OfferAtFirstStart);
+    }
+
+    /// <summary>Whether this is still a first start: nothing of the operator's in AgOpenWeb (no field, no vehicle or tool but
+    /// the app's own Default), and the import never offered nor opened.</summary>
+    private bool IsFirstStart()
+    {
+        if (_stopped || _settings.Settings.AgOpenGpsImportOffered || _stage != Stage.None) return false;
+        try
+        {
+            var have = Names();
+            return have.Fields.Count == 0
+                && have.Vehicles.Concat(have.Tools).All(n => string.Equals(n, "Default", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception ex)
+        {
+            _log?.LogWarning(ex, "[AgOpenGPS import] What AgOpenWeb has could not be read");
+            return false; // not known to be empty
+        }
+    }
+
+    /// <summary>At a first start the page is told when there is an AgOpenGPS folder on this computer. Only looked for: a big
+    /// one is not read at every start until somebody looks.</summary>
+    private void OfferAtFirstStart()
+    {
+        if (!IsFirstStart()) return;
+        _worker(() =>
+        {
+            try { if (!Places().Any()) return; }
+            catch (Exception ex)
+            {
+                _log?.LogWarning(ex, "[AgOpenGPS import] AgOpenGPS's folder could not be looked for");
+                return;
+            }
+            _host.Post(() =>
+            {
+                if (!_opened && !IsFirstStart()) return;
+                _offer = true;
+                if (_opened) Offered(); // by the operator, while the folder was looked for
+                else Publish();
+            });
+        });
+    }
+
+    /// <summary>A screen with nothing else going on would open the panel now: still a first start, the folder is read, and that
+    /// screen opens it on <c>byItself</c>; something made since, the offer goes.</summary>
+    public void TakeOffer()
+    {
+        OwnerThread.Assert(_host, "AgOpenGPS import");
+        if (!_offer || _steering()) return;
+        if (!IsFirstStart())
+        {
+            _offer = false;
+            Publish();
+            return;
+        }
+        if (!TakeTurn()) return; // asked again a second later
+        Offered();
+        Forget();
+        _byItself = true;
+        Read(() => Places().FirstOrDefault(), "AgOpenGPS", null, given: false);
+    }
+
+    /// <summary>The panel was opened, by itself or by the operator: it does not open by itself again, at no start.</summary>
+    public void Offered()
+    {
+        OwnerThread.Assert(_host, "AgOpenGPS import");
+        _opened = true;
+        if (!_offer) return;
+        _offer = false;
+        _settings.Settings.AgOpenGpsImportOffered = true;
+        bool queued = _settings.Save();
+        _worker(() =>
+        {
+            if (!queued || !_settings.FlushWrites(TimeSpan.FromSeconds(5)))
+                _log?.LogWarning("[AgOpenGPS import] That the import was offered could not be saved: it is offered again at the next start");
+        });
+        Publish();
     }
 
     /// <summary>No more fields copied after the one under way.</summary>
@@ -141,6 +226,7 @@ public sealed class AgOpenGpsImportService
     {
         OwnerThread.Assert(_host, "AgOpenGPS import");
         _letGo = false;
+        Offered();
         if ((_stage == Stage.Listed && _items.Count > 0) || !TakeTurn()) return;
         if (_stage == Stage.Done && _root.Length > 0)
         {
@@ -232,6 +318,7 @@ public sealed class AgOpenGpsImportService
         _items = new();
         _report = new();
         _root = _source = _problem = "";
+        _offer = _byItself = false;
     }
 
     /// <summary>Finds and reads a folder on the worker (one on a network may take long to answer), with the turn taken; it is
@@ -527,6 +614,8 @@ public sealed class AgOpenGpsImportService
             source = _source,
             problem = _problem,
             list = _listNumber,
+            offer = _offer,
+            byItself = _byItself,
             done = _done,
             of = _of,
             items = _stage == Stage.Listed ? _items.Select(i => Row(i)) : Array.Empty<object>(),

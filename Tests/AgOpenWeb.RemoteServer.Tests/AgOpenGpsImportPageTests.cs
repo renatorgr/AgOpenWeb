@@ -101,6 +101,52 @@ public class AgOpenGpsImportPageTests
             + "[0,\"That .zip is too large\"][[\"/aog-import/zip?client=me&name=a+b.zip\"],\"That file is not a .zip that can be read.\"]"));
     }
 
+    // Renato, 1 Jan 2027: a farmer coming from AgOpenGPS should be shown the import, not have to find it.
+    [Test]
+    public void At_a_first_start_the_screen_in_control_asks_with_nothing_else_going_on_and_opens_the_panel_on_the_answer()
+    {
+        string r = Run($$"""
+            const none = { stage: 'none', source: '', problem: '', list: 0, done: 0, of: 0, items: [], report: [], offer: false, byItself: false };
+            AogImport.set(none); AogImport.offer(); out(sent);                              // no AgOpenGPS here
+            AogImport.set({ ...none, offer: true });
+            iHoldControl = false; AogImport.offer(); iHoldControl = true;
+            for (const q of ['.ln-panel.open', '#dialoghost.open', '#ht-win', '#exitbox', '.rf-panel', '#draw-toolbar.show', '#maptap-hint.show']) {
+              atWork = q; AogImport.offer();                                                // a panel, a dialog, a line being drawn ...
+            }
+            atWork = '';
+            scene = { hasField: true }; AogImport.offer(); scene = { hasField: false };
+            lastTick = { speed: 3, op: { autoSteer: false } }; AogImport.offer();
+            lastTick = { speed: 0, op: { autoSteer: true } }; AogImport.offer();
+            out(sent, el('aogimport').open);
+            lastTick = { speed: 0.1, op: { autoSteer: false } };
+            AogImport.offer(); out(sent, el('aogimport').open);                             // asked, not open yet
+            AogImport.set({ ...none, stage: 'reading', source: 'AgOpenGPS', byItself: true });
+            out(el('aogimport').open, el('ai-status').textContent);
+            AogImport.set({ ...{{List}}, offer: false, byItself: true });
+            out(sent, AogImport.ticked(), el('ai-status').textContent.slice(0, 41));
+            AogImport.closing(); el('aogimport').open = false; AogImport.set(none); AogImport.offer(); out(sent, el('aogimport').open);
+            press('fm-aogimport'); AogImport.set({{List}}); out(el('ai-status').textContent.slice(0, 8)); // opened by the operator, it just lists
+            """);
+        Assert.That(r, Is.EqualTo("[[]][[],false][[\"aogimport.offer\"],false][true,\"Reading AgOpenGPS…\"]"
+            + "[[\"aogimport.offer\",\"aogimport.open\"],[0,4,5],\"AgOpenGPS was found on this computer (C:\\\\\"]"
+            + "[[\"aogimport.offer\",\"aogimport.open\",\"aogimport.close\"],false][\"Found in\"]"));
+    }
+
+    [Test]
+    public void A_folder_read_for_another_screen_or_withdrawn_or_with_a_panel_opened_meanwhile_opens_nothing_here()
+    {
+        string r = Run($$"""
+            const none = { stage: 'none', source: '', problem: '', list: 0, done: 0, of: 0, items: [], report: [], offer: false, byItself: false };
+            AogImport.set({ ...none, offer: true });
+            AogImport.set({ ...none, stage: 'reading', byItself: true }); out(el('aogimport').open); // another screen asked
+            AogImport.set({ ...none, offer: true }); AogImport.offer(); AogImport.set(none);          // a field made meanwhile
+            AogImport.set({ ...none, stage: 'reading', byItself: true }); out(el('aogimport').open);
+            AogImport.set({ ...none, offer: true }); AogImport.offer(); atWork = '.ln-panel.open';
+            sent.length = 0; AogImport.set({ ...none, stage: 'reading', byItself: true }); out(el('aogimport').open, sent);
+            """);
+        Assert.That(r, Is.EqualTo("[false][false][false,[\"aogimport.close\"]]"));
+    }
+
     // CodeRabbit on fork #904: the panel closed left a .zip's files, a login among them, on the disk.
     [Test]
     public void The_panel_closed_lets_the_list_go_but_not_an_import_under_way()
@@ -307,7 +353,10 @@ public class AgOpenGpsImportPageTests
         }
         const byId = new Map();
         const el = id => { if (!byId.has(id)) byId.set(id, new El(id)); return byId.get(id); };
-        const document = { getElementById: el, createElement: () => new El(''), activeElement: null };
+        // What is open beside it, and the tractor: the offer of a first start looks at them.
+        let atWork = '', lastTick = null, scene = null;
+        const document = { getElementById: el, createElement: () => new El(''), activeElement: null,
+          querySelector: q => ((atWork && q.includes(atWork)) || (/ln-panel/.test(q) && el('aogimport').open) ? {} : null) };
         const click0 = id => { for (const f of el(id).handlers.click || []) f({ detail: 0, stopPropagation() {} }); };
         const lnOpen = (id, nav, onOpen) => { el(id).open = true; if (onOpen) onOpen(); };
         const fire = (e, t, x) => { for (const f of e.handlers[t] || []) f(x); };
