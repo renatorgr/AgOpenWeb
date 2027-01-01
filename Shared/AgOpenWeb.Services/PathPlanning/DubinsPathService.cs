@@ -11,6 +11,9 @@ using AgOpenWeb.Models.Base;
  *  http://www.habrador.com/about/
  *
  * Migrated to AgOpenGPS.Core for shared use between WinForms and Avalonia UIs.
+ *
+ * His code: https://github.com/Habrador/Self-driving-vehicle, Copyright (c) 2019 Erik Nordeus.
+ * MIT licence: its text is in THIRD-PARTY-NOTICES.txt (text B).
  */
 
 namespace AgOpenWeb.Services.PathPlanning

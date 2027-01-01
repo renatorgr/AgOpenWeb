@@ -190,6 +190,18 @@ AgOpenWeb is licensed under the Apache License 2.0 ([LICENSE.md](LICENSE.md)). E
 
 Don't copy the header from a file nearby, and don't add another licence's notice. `Tools/license-headers.py` adds the header to new files; CI runs it with `--check` and fails on a missing or changed header, or on another licence named in a source file or document. Code under a different licence (such as `wwwroot/vendor`) needs a maintainer's agreement first.
 
+## The work of others
+
+What comes from somebody else is credited **in the same pull request that brings it in**:
+
+- **First, its licence.** It must let software under the Apache License 2.0 use it. MIT, BSD, Boost and Apache 2.0 do. Code under a copyleft licence, such as the boards' firmware, does not: don't copy from it.
+- **Code, a library, a picture, a sound or any other file:** an entry in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) with who made it, its link, its licence and what it does here, and the licence's text when it is not there yet. The file goes with every download and is what About › Credits and Licences shows.
+- **Code written from another project's code** also says so at the top of its file, under our header: the project, its link and its copyright line, as `SwathOrderingService.cs` does.
+- **An idea or a feature taken from another project, with no code:** a line in the README's "Credits and licences".
+- The pull request's "Third-party" part says what came in, or "None".
+
+`Tools/third-party-notices.py --check` runs on every pull request. It fails on a library in a project that ships, a file in a `vendor` folder, a link to another project in the source, or a "ported from" in a comment, with no entry. It can't know where a picture or a piece of code came from when nothing says it: that is yours to say.
+
 ## Questions?
 
 Open an issue on GitHub or reach out to the maintainers.

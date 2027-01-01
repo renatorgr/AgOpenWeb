@@ -8,6 +8,10 @@
 
 <!-- The accepted issue this delivers: Closes #123. A PR without an accepted issue is not reviewed. -->
 
+## Third-party
+
+<!-- "None", or what of others this PR brings in (code, a library, a picture, a sound, an idea): who made it, its link, its licence, and where it is credited (CONTRIBUTING.md, "The work of others"). -->
+
 ## Pre-submit checklist
 
 - [ ] An issue the maintainers accepted, and this PR delivers all of it

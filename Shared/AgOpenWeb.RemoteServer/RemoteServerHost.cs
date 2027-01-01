@@ -698,6 +698,10 @@ public sealed class RemoteServerHost
         // html-to-image: draws the page into a picture for the Bug Report's Take Screenshot.
         server.MapGet("/vendor/html-to-image.js", () => SimpleWebServer.Response.Text(ReadAsset("vendor.html-to-image.js"), "text/javascript"));
 
+        // The app's licence, and whose work it is built on with their licences (About > Credits and Licences, js/credits.js):
+        // THIRD-PARTY-NOTICES.txt, LICENSE.md and the files of Licences/, in the assembly.
+        server.MapGetPrefix("/licences/", LicenceFile);
+
         // Right-nav toolbar icons (PNG/GIF), embedded from wwwroot/icons. Filename-only
         // (no path traversal); unknown names 404.
         server.MapGetPrefix("/icons/", file =>
@@ -1040,6 +1044,11 @@ public sealed class RemoteServerHost
         try { return SimpleWebServer.Response.Text(ReadAsset(folder + file), contentType, headers); }
         catch (FileNotFoundException) { return SimpleWebServer.Response.NotFound; }
     }
+
+    /// <summary>One of the licence texts in the assembly (fork first), by its file name only; an unknown name is a 404.</summary>
+    internal static SimpleWebServer.Response LicenceFile(string file) =>
+        ClientFile(file, file.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ? ".md" : ".txt", "licences.",
+            "text/plain; charset=utf-8", new[] { ("Cache-Control", "no-store") });
 
     private static string ReadAsset(string name)
     {

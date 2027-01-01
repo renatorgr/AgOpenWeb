@@ -1,6 +1,10 @@
 // AgOpenWeb
 // Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
+//
+// The snake and spiral orders (SnakeOrder, SpiralOrder, SpiralGroup) are from Fields2Cover, by Gonzalo Mier
+// (https://github.com/Fields2Cover/Fields2Cover): Copyright (c) 2020-2024, Wageningen University. All rights reserved.
+// BSD licence, 3 clauses: its text is in THIRD-PARTY-NOTICES.txt (text C).
 
 using System;
 using System.Collections.Generic;
