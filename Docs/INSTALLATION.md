@@ -238,9 +238,14 @@ AgOpenGPS can stay installed: AgOpenWeb never changes its folder.
 **In the app** (this fork): File / Application Menu › **Import from AgOpenGPS**. It finds `Documents/AgOpenGPS` on the
 computer AgOpenWeb runs on, or reads another folder you type, and lists the vehicles, tools, NTRIP caster and fields in
 it. Tick what you want and press Import; the list after it says what came in. On an Android tablet, or with AgOpenGPS on
-another computer, make a `.zip` of its `AgOpenGPS` folder, copy it to the device and choose it there. Nothing you have in
-AgOpenWeb is written over: a name it already has comes in beside it as "name (AOG)", only if you tick it. Then choose the
-vehicle and the tool in Vehicle & Tool and check their measures before you steer.
+another computer, make a `.zip` of its `AgOpenGPS` folder, copy it to the device and choose it there: one AgOpenGPS folder
+in a `.zip`, not two. Nothing you have in AgOpenWeb is written over: a name it already has comes in beside it as
+"name (AOG)", only if you tick it. Then choose the vehicle and the tool in Vehicle & Tool and check their measures, the
+side the antenna is on above all, before you steer. It is not read while AutoSteer is on.
+
+Either way, the units (metric or imperial), the language, the screen's look, hotkeys and tram lines drawn do not come
+over: set the units in App Settings. Run only one of the two programs at a time, as both talk to the modules on the same
+network ports.
 
 **By hand**, copying the folders:
 

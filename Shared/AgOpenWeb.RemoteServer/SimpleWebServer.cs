@@ -45,7 +45,7 @@ public sealed class SimpleWebServer
     private readonly int _port;
     private readonly Dictionary<string, Func<Task<Response>>> _exact = new(StringComparer.Ordinal);
     private readonly List<(string Prefix, Func<string, Task<Response>> Handler)> _prefix = new();
-    private readonly Dictionary<string, (Func<PostRequest, Task<Response>> Handler, int MaxBody)> _post = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (Func<PostRequest, Task<Response>> Handler, int MaxBody, Func<IReadOnlyDictionary<string, string>, Response?>? Refuse)> _post = new(StringComparer.Ordinal);
     private string? _wsPath;
     private Func<WebSocket, string, CancellationToken, Task>? _wsHandler;
 
@@ -73,8 +73,11 @@ public sealed class SimpleWebServer
         _prefix.Add((prefix, s => Task.FromResult(handler(s))));
     /// <summary>A POST route taking a raw body (Content-Length) of at most <paramref name="maxBodyBytes"/>;
     /// a larger one is answered 413 without being read.</summary>
-    public void MapPost(string path, int maxBodyBytes, Func<PostRequest, Task<Response>> handler) =>
-        _post[path] = (handler, maxBodyBytes);
+    /// <param name="refuse">Asked with the address's query before the body is read, so no room is made for one that is not
+    /// wanted: the answer (400 or more) that turns it away, or null.</param>
+    public void MapPost(string path, int maxBodyBytes, Func<PostRequest, Task<Response>> handler,
+        Func<IReadOnlyDictionary<string, string>, Response?>? refuse = null) =>
+        _post[path] = (handler, maxBodyBytes, refuse);
     public void MapWebSocket(string path, Func<WebSocket, string, CancellationToken, Task> handler)
     {
         _wsPath = path;
@@ -139,7 +142,8 @@ public sealed class SimpleWebServer
                     // A body can take longer than the idle wait: a phone video over cab Wi-Fi.
                     using var bodyCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                     bodyCts.CancelAfter(BodyTimeout);
-                    var postResp = await ServePostAsync(stream, req, post.Handler, post.MaxBody, bodyCts.Token).ConfigureAwait(false);
+                    var postResp = post.Refuse?.Invoke(req.Query)
+                        ?? await ServePostAsync(stream, req, post.Handler, post.MaxBody, bodyCts.Token).ConfigureAwait(false);
                     var ok = await WriteResponseAsync(stream, postResp, keepAlive: postResp.Status < 400, ct).ConfigureAwait(false);
                     if (!ok) return;
                     if (postResp.Status >= 400) { await CloseUnreadAsync(client, stream).ConfigureAwait(false); return; }

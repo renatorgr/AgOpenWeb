@@ -20,6 +20,11 @@ public static partial class RemoteServerWiring
     /// </summary>
     internal static void AgOpenGpsImportCommand(AgOpenGpsImportService import, Action<string> tell, string cmd, string arg, bool autoSteerOn)
     {
+        if (autoSteerOn && cmd is ("aogimport.open" or "aogimport.look"))
+        {
+            tell("Turn AutoSteer off before importing.");
+            return;
+        }
         switch (cmd)
         {
             case "aogimport.open": import.Open(); break;

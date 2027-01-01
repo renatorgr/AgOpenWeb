@@ -363,7 +363,8 @@ public static class BackendServices
             sp.GetRequiredService<ISettingsService>(),
             sp.GetService<INtripProfileService>(),
             sp.GetService<AgOpenWeb.Services.InstallerLock.InstallerLockService>(),
-            sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()));
+            sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>(),
+            steering: () => sp.GetRequiredService<IGpsPipelineService>().IsAutoSteerEngaged));
 
         // Each vehicle profile's calibration history: every value a calibration measured, with the date (fork only).
         services.AddSingleton(sp => new AgOpenWeb.Services.Calibration.CalibrationHistoryService(

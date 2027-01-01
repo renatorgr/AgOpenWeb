@@ -162,12 +162,15 @@ public static class AgOpenGpsFolder
 
     private static IEnumerable<AgOpenGpsItem> Casters(string root, AgOpenWebNames have)
     {
-        foreach (var file in XmlFiles(root, AgIoFolder))
+        // AgIO keeps a file for each of its own profiles, often with the same caster in them: listed once, as last saved.
+        var seen = new HashSet<(string, int, string)>();
+        foreach (var file in XmlFiles(root, AgIoFolder).OrderByDescending(File.GetLastWriteTimeUtc))
         {
             NtripProfileService.AgIoCaster? c;
             try { c = NtripProfileService.ReadAgIoCaster(file); }
             catch (Exception) { continue; } // AgIO keeps other files there too
             if (c is null || NtripProfileService.IsAgIoShippedCaster(c.Host, c.Port, c.Mount, c.User, c.Password, c.IsOn)) continue;
+            if (!seen.Add((c.Host.ToLowerInvariant(), c.Port, c.Mount))) continue;
             yield return new AgOpenGpsItem(AgOpenGpsItemKind.Caster, c.Mount, File.GetLastWriteTimeUtc(file))
             {
                 Path = file,
@@ -262,20 +265,25 @@ public static class AgOpenGpsFolder
     {
         try
         {
-            using var archive = new ZipArchive(new MemoryStream(zip, writable: false), ZipArchiveMode.Read);
+            using var archive = OpenZip(zip);
             if (archive.Entries.Count > MaxFiles) return "tooMany";
             var parts = archive.Entries.Where(e => e.Name.Length > 0)
-                .Select(e => (Entry: e, Path: e.FullName.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries)))
+                .Select(e => (Entry: e, Path: e.FullName.Normalize().Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries)))
                 .ToList();
-            // Where its data folders are: the shallowest place one of them stands at.
-            int depth = parts.Select(p => Array.FindIndex(p.Path, s => Known.Contains(s, StringComparer.OrdinalIgnoreCase)))
-                .Where(i => i >= 0).DefaultIfEmpty(-1).Min();
-            if (depth < 0) return "noData";
+            // The folder its data folders stand in, told by a profile or a field there ("Fields/readme.txt" beside AgOpenGPS's
+            // folder is neither). Two of them, one beside the other (a backup, another farm's), are never read as one: a
+            // field would get its boundary from one and its lines from the other. One inside the other is a backup in it.
+            var roots = parts.Select(p => RootOf(p.Path)).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            roots = roots.Where(r => !roots.Any(o => o.Length < r.Length && r.StartsWith(o, StringComparison.OrdinalIgnoreCase))).ToList();
+            if (roots.Count == 0) return "noData";
+            if (roots.Count > 1) return "twoFolders";
+            int depth = roots[0].Count(ch => ch == '/');
             long left = MaxUnpackedBytes;
             int taken = 0;
             foreach (var (entry, path) in parts)
             {
-                if (path.Length <= depth || Target(path.AsSpan(depth).ToArray()) is not { } target) continue;
+                if (path.Length <= depth || !string.Join('/', path).StartsWith(roots[0], StringComparison.OrdinalIgnoreCase)
+                    || Target(path[depth..]) is not { } target) continue;
                 string file = Path.Combine(into, target);
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 long size = CopyCounted(entry, file, Math.Min(left, MaxFileBytes));
@@ -288,6 +296,29 @@ public static class AgOpenGpsFolder
             return taken == 0 ? "noData" : null;
         }
         catch (InvalidDataException) { return "notAZip"; }
+    }
+
+    /// <summary>Windows' own "Compressed folder" writes a name with an accent ("Várzea") in the old code page of its computer and
+    /// does not say so: read as UTF-8 it does not read, and is read again as Western Europe's. (macOS writes the letter and
+    /// its accent apart: <c>Normalize</c> above.)</summary>
+    private static ZipArchive OpenZip(byte[] zip)
+    {
+        var archive = new ZipArchive(new MemoryStream(zip, writable: false), ZipArchiveMode.Read);
+        if (!archive.Entries.Any(e => e.FullName.Contains('\uFFFD'))) return archive;
+        archive.Dispose();
+        return new ZipArchive(new MemoryStream(zip, writable: false), ZipArchiveMode.Read, leaveOpen: false,
+            System.Text.CodePagesEncodingProvider.Instance.GetEncoding(850));
+    }
+
+    /// <summary>The folder AgOpenGPS's data folders stand in for a profile or a field's <c>Field.txt</c> of the zip (<c>""</c>, or
+    /// with a slash at its end), null for any other file.</summary>
+    private static string? RootOf(string[] path)
+    {
+        int at = Array.FindIndex(path, s => Known.Contains(s, StringComparer.OrdinalIgnoreCase));
+        if (at < 0 || Target(path[at..]) is not { } target) return null;
+        if (target.StartsWith(FieldsFolder + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+            && !string.Equals(path[^1], "Field.txt", StringComparison.OrdinalIgnoreCase)) return null;
+        return string.Concat(path.Take(at).Select(p => p + "/"));
     }
 
     /// <summary>Where a file of the zip goes, or null for one this does not read: <c>VehicleProfiles/x.xml</c> and the

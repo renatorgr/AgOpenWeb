@@ -49,6 +49,8 @@ public class AgOpenGpsImportCommandTests
     private void Send(string cmd, string arg = "", bool autoSteerOn = false) =>
         RemoteServerWiring.AgOpenGpsImportCommand(_import, _told.Add, cmd, arg, autoSteerOn);
 
+    private string List => System.Text.Json.JsonDocument.Parse(_import.Snapshot.Json).RootElement.GetProperty("list").GetRawText();
+
     private string[] Fields => Directory.Exists(Path.Combine(_base, "AgOpenWeb", "Fields"))
         ? Directory.GetDirectories(Path.Combine(_base, "AgOpenWeb", "Fields")).Select(d => Path.GetFileName(d)!).ToArray() : Array.Empty<string>();
 
@@ -59,7 +61,7 @@ public class AgOpenGpsImportCommandTests
         Assert.That(_import.Snapshot.Json, Does.Contain("\"stage\":\"none\""));
         Send("aogimport.look", _base);
         Assert.That(_import.Snapshot.Json, Does.Contain("\"stage\":\"listed\"").And.Contain("Olival").And.Contain("Vinha"));
-        Send("aogimport.run", "1;1");
+        Send("aogimport.run", List + ";1");
         Assert.That(Fields, Is.EqualTo(new[] { "Vinha" }));
         Assert.That(_told, Is.Empty);
         Send("aogimport.close");
@@ -70,9 +72,21 @@ public class AgOpenGpsImportCommandTests
     public void With_AutoSteer_on_or_a_choice_that_does_not_read_nothing_comes_in()
     {
         Send("aogimport.look", _base);
-        Send("aogimport.run", "1;0", autoSteerOn: true);
+        Send("aogimport.run", List + ";0", autoSteerOn: true);
         Assert.That(_told.Single(), Does.Contain("AutoSteer"));
-        foreach (var bad in new[] { "", "1", "x;0", "1;a,-3,99", "1;0;1", "7;0" }) Send("aogimport.run", bad);
+        foreach (var bad in new[] { "", List, "x;0", List + ";a,-3,99", List + ";0;1", "7;0" }) Send("aogimport.run", bad);
         Assert.That(Fields, Is.Empty);
+    }
+
+    [Test]
+    public void With_AutoSteer_on_no_folder_is_read_and_closing_still_lets_the_list_go()
+    {
+        Send("aogimport.look", _base, autoSteerOn: true);
+        Send("aogimport.open", autoSteerOn: true);
+        Assert.That(_import.Snapshot.Json, Does.Contain("\"stage\":\"none\""));
+        Assert.That(_told, Is.EqualTo(new[] { "Turn AutoSteer off before importing.", "Turn AutoSteer off before importing." }));
+        Send("aogimport.look", _base);
+        Send("aogimport.close", autoSteerOn: true);
+        Assert.That(_import.Snapshot.Json, Does.Contain("\"stage\":\"none\""));
     }
 }

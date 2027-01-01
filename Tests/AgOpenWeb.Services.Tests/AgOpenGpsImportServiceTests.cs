@@ -40,6 +40,7 @@ public class AgOpenGpsImportServiceTests
     [SetUp]
     public void SetUp()
     {
+        _later = null;
         _base = Path.Combine(Path.GetTempPath(), "aow-aogwizard-" + Guid.NewGuid().ToString("N"));
         _aog = Path.Combine(_base, "AgOpenGPS");
         _data = Path.Combine(_base, "AgOpenWeb");
@@ -66,7 +67,15 @@ public class AgOpenGpsImportServiceTests
 
     private AgOpenGpsImportService Service(params string[] places) => new(_host,
         new ConfigurationService(_vehicles, _tools, _settings, _store), _vehicles, _tools, new FieldService(), _settings, _ntrip,
-        _lock, dataRoot: _data, places: places.Length == 0 ? null : places, worker: job => job());
+        _lock, dataRoot: _data, places: places.Length == 0 ? null : places, worker: job => { if (_later is null) job(); else _later.Enqueue(job); });
+
+    private Queue<Action>? _later; // set, the worker's jobs wait for RunLater
+
+    private void RunLater()
+    {
+        _host.RunAll();
+        while (_later!.TryDequeue(out var job)) { job(); _host.RunAll(); }
+    }
 
     private JsonElement State(AgOpenGpsImportService s)
     {
@@ -260,7 +269,130 @@ public class AgOpenGpsImportServiceTests
         });
         Assert.That(Import(s), Is.Null);
         Assert.That(Rows(State(s), "report").Where(r => r.Why != ""), Is.Empty);
-        Assert.That(Directory.Exists(Path.Combine(_data, AgOpenGpsImportService.StagingFolder)), Is.False, "the .zip's files, a login among them, are gone");
+
+        s.Open(); // Import More
+        Assert.That(Rows(State(s), "items").Select(r => r.Name), Is.EquivalentTo(listed.Select(r => r.Name)), "the same .zip again, not the folder on this computer");
+        Assert.That(Import(s, r => r.Name == "Vinha"), Is.Null);
+        s.Close();
+        _host.RunAll();
+        Assert.That(Directory.Exists(Path.Combine(_data, AgOpenGpsImportService.StagingFolder)), Is.False, "the .zip's files, a login among them, go with the report");
+    }
+
+    [Test]
+    public void Import_More_reads_the_folder_imported_from_again_and_not_another()
+    {
+        string other = Path.Combine(_base, "Another farm");
+        Directory.Move(_aog, other);
+        Settings("VehicleProfiles/Somebody elses.xml", DateTime.UtcNow, ("setVehicle_wheelbase", "9")); // found by itself
+        var s = Service();
+        s.Look(other);
+        Assert.That(Import(s, r => r.Name == "Vinha"), Is.Null);
+        s.Open();
+        var state = State(s);
+        Assert.That(state.GetProperty("source").GetString(), Is.EqualTo(other));
+        Assert.That(Rows(state, "items").Select(r => r.Name), Does.Contain("Long field").And.Not.Contain("Somebody elses"));
+    }
+
+    [Test]
+    public void Closed_while_it_is_read_a_zips_list_and_files_go_as_the_list_comes()
+    {
+        _later = new();
+        var s = Service(_base + "-nowhere");
+        string staging = Path.Combine(_data, AgOpenGpsImportService.StagingFolder);
+        Assert.That(s.TakeZip(Zip(""), "x.zip"), Is.Null);
+        Assert.That(State(s).GetProperty("stage").GetString(), Is.EqualTo("reading"));
+        s.Close();
+        RunLater();
+        Assert.That(State(s).GetProperty("stage").GetString(), Is.EqualTo("none"));
+        Assert.That(Directory.Exists(staging), Is.False);
+
+        // opened again before it was read: it is wanted after all
+        Assert.That(s.TakeZip(Zip(""), "x.zip"), Is.Null);
+        _host.RunAll();
+        s.Close();
+        s.Open();
+        RunLater();
+        Assert.That(State(s).GetProperty("stage").GetString(), Is.EqualTo("listed"));
+    }
+
+    // Windows' own "Compressed folder" writes an accent in the old code page of the computer, macOS as a letter and its accent apart.
+    [TestCase(850, "Várzea do João")]
+    [TestCase(65001, "Várzea do João")]
+    [TestCase(65001, "Va\u0301rzea do Joa\u0303o")]
+    public void A_name_with_accents_in_a_zip_comes_in_as_it_is_written(int codePage, string inZip)
+    {
+        var ms = new MemoryStream();
+        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true, System.Text.CodePagesEncodingProvider.Instance.GetEncoding(codePage) ?? System.Text.Encoding.UTF8))
+            foreach (var name in new[] { $"AgOpenGPS/Fields/{inZip}/Field.txt", "AgOpenGPS/VehicleProfiles/T.xml" })
+                using (var to = zip.CreateEntry(name).Open()) to.Write("x"u8);
+        string into = Path.Combine(_base, "into");
+        Assert.That(AgOpenGpsFolder.Unpack(ms.ToArray(), into), Is.Null);
+        Assert.That(Directory.GetDirectories(Path.Combine(into, "Fields")).Select(Path.GetFileName), Is.EqualTo(new[] { "Várzea do João" }));
+    }
+
+    [Test]
+    public void Two_AgOpenGPS_folders_in_a_zip_are_never_read_as_one()
+    {
+        string? Unpack(string name, params (string, string)[] files) => AgOpenGpsFolder.Unpack(MakeZip(files), Path.Combine(_base, name));
+        string[] Files(string name) => Directory.GetFiles(Path.Combine(_base, name), "*", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(Path.Combine(_base, name), f).Replace('\\', '/') + "=" + File.ReadAllText(f)).Order(StringComparer.Ordinal).ToArray();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Unpack("a", ("AgOpenGPS/Fields/Home/Field.txt", "new"), ("AgOpenGPS backup/Fields/Home/Field.txt", "old"),
+                ("AgOpenGPS backup/Fields/Home/TrackLines.txt", "old")), Is.EqualTo("twoFolders"));
+            Assert.That(Directory.Exists(Path.Combine(_base, "a")), Is.False, "nothing unpacked");
+            // a backup kept in AgOpenGPS's own folder is left out
+            Assert.That(Unpack("b", ("AgOpenGPS/Fields/Home/Field.txt", "new"), ("AgOpenGPS/Backup/Fields/Home/Field.txt", "old"),
+                ("AgOpenGPS/Backup/Fields/Home/TrackLines.txt", "old")), Is.Null);
+            Assert.That(Files("b"), Is.EqualTo(new[] { "Fields/Home/Field.txt=new" }));
+            // a folder of the same name beside it that is not AgOpenGPS's does not hide it
+            Assert.That(Unpack("c", ("Fields/readme.txt", "x"), ("Vehicles/car.jpg", "x"), ("AgOpenGPS/Fields/Home/Field.txt", "new"),
+                ("AgOpenGPS/VehicleProfiles/T.xml", "t")), Is.Null);
+            Assert.That(Files("c"), Is.EqualTo(new[] { "Fields/Home/Field.txt=new", "VehicleProfiles/T.xml=t" }));
+        });
+    }
+
+    [Test]
+    public void A_caster_in_two_of_AgIOs_profiles_is_listed_once_and_the_report_says_its_name_here()
+    {
+        File.Copy(Path.Combine(_aog, "AgIO", "Farm.XML"), Path.Combine(_aog, "AgIO", "Farm copy.XML"));
+        var s = Service();
+        s.Open();
+        Assert.That(Rows(State(s), "items").Count(r => r.Kind == "caster"), Is.EqualTo(1));
+        Assert.That(Import(s, r => r.Kind == "caster"), Is.Null);
+        var row = State(s).GetProperty("report").EnumerateArray().Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(row.GetProperty("comesInAs").GetString(), Is.EqualTo(_ntrip.Profiles.Single().Name));
+            Assert.That(row.GetProperty("connects").GetBoolean(), Is.True, "NTRIP was on in AgIO and there was no default here");
+        });
+    }
+
+    [Test]
+    public void Casters_that_fail_are_said_so_and_the_rest_comes_in()
+    {
+        var broken = NSubstitute.Substitute.For<INtripProfileService>();
+        NSubstitute.SubstituteExtensions.Returns(broken.Profiles, new List<AgOpenWeb.Models.Ntrip.NtripProfile>());
+        NSubstitute.SubstituteExtensions.Returns(broken.DefaultProfile, _ => throw new IOException("the disk"));
+        var s = new AgOpenGpsImportService(_host, new ConfigurationService(_vehicles, _tools, _settings, _store), _vehicles, _tools, new FieldService(),
+            _settings, broken, dataRoot: _data, worker: job => job());
+        s.Open();
+        Assert.That(Import(s, r => r.Kind == "caster" || r.Name == "Vinha"), Is.Null);
+        var state = State(s);
+        Assert.That(state.GetProperty("stage").GetString(), Is.EqualTo("done"));
+        Assert.That(Rows(state, "report").Select(r => (r.Kind, r.Why)), Is.EqualTo(new[] { ("caster", "notSaved"), ("field", "") }));
+    }
+
+    [Test]
+    public void A_choice_made_on_the_list_of_the_app_before_a_restart_is_not_taken()
+    {
+        var before = Service();
+        before.Open();
+        long old = State(before).GetProperty("list").GetInt64();
+        var after = Service();
+        after.Open();
+        _host.RunAll();
+        Assert.That(after.Import(old, new[] { 0 }, autoSteerOn: false), Is.EqualTo("The list changed: choose again."));
     }
 
     [Test]

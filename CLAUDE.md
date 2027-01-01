@@ -3236,15 +3236,24 @@ time it is opened). The tractor's hitches and gains are still read from every im
 - **`AgOpenGpsFolder`** (`Services/FromAgOpenGps`, no state): `Resolve`, `Scan` (by `IFieldService.PeekField` and `PeekTracks`, which
   only read), `Unpack` (only the files it reads, two or three names deep, each name checked by `FieldNames.TryCheck` and never the
   zip's own path, counted as it is unpacked: 1 GB, 256 MB a file, 30 000 files; the files' dates kept, as the importer goes
-  by the newest).
+  by the newest). A `.zip` with two AgOpenGPS folders side by side is refused (`RootOf`: a folder counts by a profile or a
+  `Field.txt` in it; one inside the other is a backup, left out): read as one, a field got its boundary from one and its
+  lines from the other. Names with accents read from a `.zip` made by Windows (code page 850, not said in it) and by macOS
+  (the accent apart) too (`OpenZip`).
 - **`AgOpenGpsImportService`** (the same folder, registered in `BackendServices`, started and stopped by `WebBackend`; its
-  class comment states its thread): one job at a time; the folder is read and the fields copied on a worker, each field
-  whole beside the fields folder (`AogImport/`) and then moved in; the profiles and the caster come in on the host loop. A
-  .zip's files, a login among them, are deleted once it is imported, the panel is closed (`AogImport.closing`, from
-  `lnCloseAll`) or another is read, and what a stop left at the next start. Refused with AutoSteer on; profiles the installer locked (New, Rename and Delete) are left out, told, and the
-  fields come in. The log says what came in and what did not.
-- **Commands** `aogimport.open`, `aogimport.look|folder`, `aogimport.run|list;0,3,4` (the list's number, so a choice made on an
-  older list is not taken), `aogimport.close`; the AgOpenGpsImport frame (109, one JSON object, in the seed; the caster's
+  class comment states its thread): one job at a time; the folder is found and read and the fields copied on a worker, each
+  field whole beside the fields folder (`AogImport/`; in it when the fields are a drive of their own) and then moved in; the
+  profiles and the caster come in on the host loop. *Import More* reads what was imported from again. A
+  .zip's files, a login among them, are deleted when the panel is closed (`AogImport.closing`, from
+  `lnCloseAll`; closed while it is read, as its list comes) or another is read, and what a stop left at the next start.
+  Refused with AutoSteer on, the reading too; a `.zip` is turned away before its bytes are read from a screen without
+  control or with AutoSteer on (`SimpleWebServer.MapPost`'s `refuse`: 128 MB held for anyone who asked). Profiles the installer
+  locked (New, Rename and Delete) are left out, told, and the
+  fields come in. The log says what came in and what did not; the report names AgIO's caster as it is called here and says
+  when it became the default one. The units do not come over (nor by hand: `setMenu_isMetric` is read into a store that is
+  not kept), and the report says so.
+- **Commands** `aogimport.open`, `aogimport.look|folder`, `aogimport.run|list;0,3,4` (the list's number, which starts anywhere, so a choice made on an
+  older list, or on the one of the app before a restart, is not taken), `aogimport.close`; the AgOpenGpsImport frame (109, one JSON object, in the seed; the caster's
   host and mount, never its login). The page is `js/aog-import.js`, `#aogimport`.
 Official develop has the importers and no wizard. Tests: `AgOpenGpsImportServiceTests`, `AgOpenGpsImportPageTests` (RemoteServer:
 the route, the frame by `transport.js`, the page in node), `AgOpenGpsImportCommandTests` (ViewModels).

@@ -118,8 +118,12 @@ public class AgOpenGpsImportPageTests
             el('aogimport').open = false;
             AogImport.set({ stage: 'reading', source: 'x', problem: '', list: 3, done: 0, of: 0, items: [], report: [] });
             AogImport.set({ ...{{List}}, list: 4 }); out(sent[sent.length - 1]);             // closed while it was read
+            AogImport.set({ stage: 'none', source: '', problem: '', list: 4, done: 0, of: 0, items: [], report: [] });
+            press('fm-aogimport');
+            AogImport.set({ stage: 'reading', source: 'x', problem: '', list: 4, done: 0, of: 0, items: [], report: [] });
+            AogImport.closing(); out(sent[sent.length - 1]);                               // closed as it is read
             """);
-        Assert.That(r, Is.EqualTo("[[\"aogimport.open\"]][\"aogimport.close\",2][2][3][\"lists.refresh\",\"Imported: 1\"][\"aogimport.close\"]"));
+        Assert.That(r, Is.EqualTo("[[\"aogimport.open\"]][\"aogimport.close\",2][2][3][\"lists.refresh\",\"Imported: 1\"][\"aogimport.close\"][\"aogimport.close\"]"));
     }
 
     [Test]
@@ -149,10 +153,14 @@ public class AgOpenGpsImportPageTests
               { kind: 'field', name: 'Fields', comesInAs: 'Fields', why: '' }, { kind: 'field', name: 'Olival', comesInAs: 'Olival', why: 'unreadable' }] });
             const all = textOf(el('ai-list'));
             out(all.includes('Campos (1)'), all.includes('Fields'), all.includes('Olival: Não se lê'));
+            AogImport.set({ stage: 'done', source: 'x', problem: '', list: 3, done: 2, of: 2, items: [], report: [
+              { kind: 'caster', name: 'NEAR', comesInAs: 'NEAR (AgIO)', why: '', connects: true }] });
+            const caster = textOf(el('ai-list'));
+            out(caster.includes('NEAR, as "NEAR (AgIO)"'), caster.includes('"NEAR (AgIO)" is now the default NTRIP profile'), all.includes('default NTRIP'));
             AogImport.set({ stage: 'none', source: 'D:\\x', problem: 'unreadable', list: 0, done: 0, of: 0, items: [], report: [] });
             out(el('ai-status').textContent);
             """);
-        Assert.That(r, Is.EqualTo("[true,false,false,false,false][true,true,true][\"D:\\\\x: Não se lê\"]"));
+        Assert.That(r, Is.EqualTo("[true,false,false,false,false][true,true,true][true,true,false][\"D:\\\\x: Não se lê\"]"));
     }
 
     [Test]
@@ -186,6 +194,48 @@ public class AgOpenGpsImportPageTests
             Assert.That(ReadByThePage(WireCodec.EncodeAgOpenGpsImport(import.Snapshot.Json)), Is.EqualTo("listed|Farm.zip|1|vehicle|Maxxum|true"));
         }
         finally { if (Directory.Exists(data)) Directory.Delete(data, true); }
+    }
+
+    // A .zip may be 128 MB: on a tablet a few held for anyone who asks could end the app while it steers.
+    [Test]
+    public async Task A_zip_not_wanted_is_turned_away_before_it_is_read()
+    {
+        bool steering = false;
+        var import = new AgOpenGpsImportService(new Loop(), Substitute.For<IConfigurationService>(), Substitute.For<IVehicleProfileService>(),
+            Substitute.For<IToolProfileService>(), Substitute.For<AgOpenWeb.Services.IFieldService>(), Substitute.For<ISettingsService>(),
+            dataRoot: Path.GetTempPath(), places: Array.Empty<string>(), steering: () => steering);
+        var host = new RemoteServerHost { AgOpenGpsImport = import };
+        var authority = new ControlAuthority();
+        Guid holder = Guid.NewGuid();
+        Assert.That(authority.Acquire(holder, "Cab"), Is.True);
+
+        int port;
+        using (var free = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0)) { free.Start(); port = ((System.Net.IPEndPoint)free.LocalEndpoint).Port; }
+        int taken = 0;
+        var server = new SimpleWebServer(port);
+        server.MapPost("/zip", 1 << 27, _ => { taken++; return Task.FromResult(SimpleWebServer.Response.Text("ok", "text/plain")); },
+            query => host.RefuseAgOpenGpsZip(query, authority));
+        await server.StartAsync();
+
+        // The head alone, with a body of 128 MB said to come and none sent: the answer comes at once.
+        async Task<string> Answer(Guid client, int length, string body = "")
+        {
+            using var tcp = new System.Net.Sockets.TcpClient();
+            await tcp.ConnectAsync(System.Net.IPAddress.Loopback, port);
+            await tcp.GetStream().WriteAsync(Encoding.ASCII.GetBytes($"POST /zip?client={client} HTTP/1.1\r\nHost: x\r\nContent-Length: {length}\r\n\r\n{body}"));
+            using var reader = new StreamReader(tcp.GetStream());
+            return (await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(5))) ?? "";
+        }
+        try
+        {
+            Assert.That(await Answer(Guid.NewGuid(), 1 << 27), Does.Contain(" 403 "));
+            steering = true;
+            Assert.That(await Answer(holder, 1 << 27), Does.Contain(" 409 "));
+            steering = false;
+            Assert.That(await Answer(holder, 2, "ab"), Does.Contain(" 200 "));
+            Assert.That(taken, Is.EqualTo(1));
+        }
+        finally { await server.StopAsync(); }
     }
 
     // The frame as the page's own transport.js reads it.

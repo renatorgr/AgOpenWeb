@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -23,7 +24,8 @@ namespace AgOpenWeb.Services.FromAgOpenGps;
 public sealed record AgOpenGpsImportSnapshot(long Version, string Json);
 
 /// <summary>What became of one item asked for.</summary>
-public sealed record AgOpenGpsImported(AgOpenGpsItem Item, string Reason);
+/// <param name="Connects">A caster that is now the one AgOpenWeb connects to, as NTRIP was on in AgIO.</param>
+public sealed record AgOpenGpsImported(AgOpenGpsItem Item, string Reason, bool Connects = false);
 
 /// <summary>
 /// File / Application Menu › Import from AgOpenGPS (fork only): an AgOpenGPS folder on this computer, or its .zip sent
@@ -34,7 +36,7 @@ public sealed record AgOpenGpsImported(AgOpenGpsItem Item, string Reason);
 /// in under another one ("name (AOG)"), and only if ticked. The pair in use stays as it is.</para>
 /// <para><b>Threads.</b> The host loop owns the state: every command and every answer of the worker is taken there, and the
 /// profiles and the caster come in there, as at a start. The folder is read and the fields are copied on a worker, one
-/// job at a time (<c>_busy</c>); the web server's thread unpacks a .zip (<see cref="TakeZip"/>) and reads
+/// job at a time (<c>_busy</c>), and a .zip's files are deleted there; the web server's thread unpacks a .zip (<see cref="TakeZip"/>) and reads
 /// <see cref="Snapshot"/> (one record replaced whole, volatile).</para>
 /// </summary>
 public sealed class AgOpenGpsImportService
@@ -57,14 +59,20 @@ public sealed class AgOpenGpsImportService
     private readonly ILogger? _log;
     private readonly IReadOnlyList<string> _places;
     private readonly Action<Action> _worker;
+    private readonly Func<bool> _steering;
 
     private Stage _stage;
     private string _root = "", _source = "", _problem = "";
     private string? _unpacked;                         // the .zip's folder, deleted once it is no longer listed
     private List<AgOpenGpsItem> _items = new();
     private List<AgOpenGpsImported> _report = new();
-    private long _listNumber;                          // a choice sent for an older list is not taken
+    // A choice sent for an older list is not taken, nor one for the list of a backend before this one (a page left open
+    // over a restart): the numbers start anywhere.
+    private long _listNumber = Random.Shared.Next(1 << 20) * (1L << 20);
     private int _done, _of;
+    private bool _letGo;                               // closed while it was being read: the list goes as it comes
+    private static readonly ConcurrentDictionary<string, bool> Writing = new(); // the fields being copied, by any backend of this process
+    private static readonly object StagingGate = new(); // an empty staging folder is not taken away as another is made in it
     private int _busy;                                 // 1 while a folder is read, a .zip unpacked or fields copied
     private volatile bool _stopped;
     private long _version;
@@ -73,10 +81,11 @@ public sealed class AgOpenGpsImportService
     /// <param name="places">Where AgOpenGPS's folder is looked for; by definition this computer's Documents, and beside
     /// AgOpenWeb's own data folder.</param>
     /// <param name="worker">Runs a job off the host loop (a test runs it in place).</param>
+    /// <param name="steering">Whether AutoSteer is on (any thread).</param>
     public AgOpenGpsImportService(IUiDispatcher host, IConfigurationService config, IVehicleProfileService vehicles,
         IToolProfileService tools, IFieldService fields, ISettingsService settings, INtripProfileService? ntrip = null,
         InstallerLockService? installerLock = null, ILoggerFactory? logs = null, string? dataRoot = null,
-        IReadOnlyList<string>? places = null, Action<Action>? worker = null)
+        IReadOnlyList<string>? places = null, Action<Action>? worker = null, Func<bool>? steering = null)
     {
         _host = host;
         _config = config;
@@ -93,8 +102,12 @@ public sealed class AgOpenGpsImportService
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Path.GetDirectoryName(Path.GetFullPath(DataRoot)) ?? "",
         };
         _worker = worker ?? (job => Task.Run(job));
+        _steering = steering ?? (() => false);
         Publish();
     }
+
+    /// <summary>AutoSteer is on: nothing is read or unpacked then, as a big folder keeps the processor and the disk busy.</summary>
+    public bool Refused => _steering();
 
     /// <summary>AgOpenWeb's data folder.</summary>
     public string DataRoot { get; }
@@ -106,7 +119,7 @@ public sealed class AgOpenGpsImportService
     public void Start()
     {
         // Looked for now, before the web server takes a .zip: one sent as the old ones are being deleted is not among them.
-        var left = new[] { Staging, FieldStaging }.Distinct().SelectMany(LeftIn).ToList();
+        var left = new[] { Staging, FieldStaging }.Distinct().SelectMany(LeftIn).Where(f => !Writing.ContainsKey(f)).ToList();
         if (left.Count > 0) _worker(() => left.ForEach(DeleteFolder));
     }
 
@@ -117,28 +130,37 @@ public sealed class AgOpenGpsImportService
 
     private string FieldsRoot => _settings.Settings.FieldsDirectory is { Length: > 0 } set ? set : Path.Combine(DataRoot, "Fields");
 
-    /// <summary>Beside the fields folder, so a field whole is moved in, never copied in place.</summary>
-    private string FieldStaging => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(FieldsRoot)) ?? DataRoot, StagingFolder);
+    /// <summary>Beside the fields folder, so a field whole is moved in, never copied in place; in it when it is a drive of
+    /// its own (<c>D:\</c>, a card): a folder can't be moved from one drive to another.</summary>
+    private string FieldStaging => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(FieldsRoot)) ?? FieldsRoot, StagingFolder);
 
-    /// <summary>The page was opened, or asks for more after an import: with no list up, AgOpenGPS's folder on this computer is
-    /// looked for and read. A list up stays, as a .zip's would have to be sent again.</summary>
+    /// <summary>The page was opened, or asks for more after an import: what was imported from is read again, and with nothing
+    /// read yet AgOpenGPS's folder on this computer is looked for. A list up stays, as a .zip's would have to be sent
+    /// again.</summary>
     public void Open()
     {
         OwnerThread.Assert(_host, "AgOpenGPS import");
+        _letGo = false;
         if ((_stage == Stage.Listed && _items.Count > 0) || !TakeTurn()) return;
+        if (_stage == Stage.Done && _root.Length > 0)
+        {
+            _report = new();
+            string again = _root;
+            Read(() => again, _source, _unpacked);
+            return;
+        }
         Forget();
-        if (Places().FirstOrDefault() is { } found) Read(found, found, null);
-        else EndTurn();
+        Read(() => Places().FirstOrDefault(), "AgOpenGPS", null, given: false);
     }
 
     /// <summary>Reads the folder the operator gave.</summary>
     public void Look(string folder)
     {
         OwnerThread.Assert(_host, "AgOpenGPS import");
+        _letGo = false;
         if (!TakeTurn()) return;
         Forget();
-        if (AgOpenGpsFolder.Resolve(folder) is { } root && !IsOwn(root)) Read(root, root, null);
-        else { _problem = "noData"; _source = folder.Trim(); EndTurn(); }
+        Read(() => AgOpenGpsFolder.Resolve(folder) is { } root && !IsOwn(root) ? root : null, folder.Trim(), null);
     }
 
     /// <summary>A .zip of AgOpenGPS's folder sent from the page (the web server's thread; one at a time). Null when it is
@@ -150,7 +172,7 @@ public sealed class AgOpenGpsImportService
         string? why;
         try
         {
-            Directory.CreateDirectory(into);
+            lock (StagingGate) Directory.CreateDirectory(into);
             why = AgOpenGpsFolder.Unpack(zip, into);
         }
         catch (Exception ex)
@@ -162,22 +184,32 @@ public sealed class AgOpenGpsImportService
         {
             DeleteFolder(into);
             Interlocked.Exchange(ref _busy, 0);
+            _host.Post(() => // closed meanwhile: what was listed before it goes
+            {
+                if (_letGo && TakeTurn()) { Forget(); EndTurn(); }
+                _letGo = false;
+            });
             return why;
         }
         string label = Path.GetFileName(name.Replace('\\', '/').Split('/')[^1]);
         _host.Post(() =>
         {
             Forget();
-            Read(into, label.Length > 0 ? label : "AgOpenGPS", into);
+            Read(() => into, label.Length > 0 ? label : "AgOpenGPS", into);
         });
         return null;
     }
 
-    /// <summary>The page was closed, or another folder is wanted: the list goes, and the .zip's files with it.</summary>
+    /// <summary>The page was closed: the list goes, and the .zip's files with it; one still being read goes as its list comes.
+    /// An import under way goes on, and its report waits for the page.</summary>
     public void Close()
     {
         OwnerThread.Assert(_host, "AgOpenGPS import");
-        if (!TakeTurn()) return;
+        if (!TakeTurn())
+        {
+            _letGo = _stage != Stage.Copying;
+            return;
+        }
         Forget();
         EndTurn();
     }
@@ -194,7 +226,7 @@ public sealed class AgOpenGpsImportService
 
     private void Forget()
     {
-        if (_unpacked is { } old) DeleteFolder(old);
+        if (_unpacked is { } old) _worker(() => DeleteFolder(old));
         _unpacked = null;
         _stage = Stage.None;
         _items = new();
@@ -202,15 +234,19 @@ public sealed class AgOpenGpsImportService
         _root = _source = _problem = "";
     }
 
-    /// <summary>Reads a folder on the worker, with the turn taken; it is given back with the list.</summary>
-    private void Read(string root, string source, string? unpacked)
+    /// <summary>Finds and reads a folder on the worker (one on a network may take long to answer), with the turn taken; it is
+    /// given back with the list.</summary>
+    /// <param name="find">The folder, null when there is none.</param>
+    /// <param name="given">The operator named it (told when nothing is there), not one looked for by itself.</param>
+    private void Read(Func<string?> find, string source, string? unpacked, bool given = true)
     {
-        (_root, _source, _unpacked, _problem, _done, _of) = (root, source, unpacked, "", 0, 0);
+        (_root, _source, _unpacked, _problem, _done, _of) = ("", source, unpacked, "", 0, 0);
         AgOpenWebNames have;
         try { have = Names(); }
         catch (Exception ex)
         {
             _log?.LogWarning(ex, "[AgOpenGPS import] What AgOpenWeb has could not be read");
+            _stage = Stage.None;
             _problem = AgOpenGpsReason.Unreadable;
             EndTurn();
             return;
@@ -219,15 +255,26 @@ public sealed class AgOpenGpsImportService
         Publish();
         _worker(() =>
         {
-            List<AgOpenGpsItem> items;
-            try { items = AgOpenGpsFolder.Scan(root, have, _fields, Told()); }
-            catch (Exception ex)
+            string? root = null;
+            List<AgOpenGpsItem> items = new();
+            try
             {
-                _log?.LogWarning(ex, "[AgOpenGPS import] The folder could not be read");
-                items = new();
+                root = find();
+                if (root is not null) items = AgOpenGpsFolder.Scan(root, have, _fields, Told());
             }
+            catch (Exception ex) { _log?.LogWarning(ex, "[AgOpenGPS import] The folder could not be read"); }
             _host.Post(() =>
             {
+                if (_letGo || root is null)
+                {
+                    Forget();
+                    if (!_letGo && given) (_source, _problem) = (source, "noData");
+                    _letGo = false;
+                    EndTurn();
+                    return;
+                }
+                _root = root;
+                if (_unpacked is null) _source = root;
                 _items = items;
                 _listNumber++;
                 _stage = Stage.Listed;
@@ -263,19 +310,23 @@ public sealed class AgOpenGpsImportService
         var tell = Told();
         _ = ImportCastersAsync(chosen.Where(i => i.Kind == AgOpenGpsItemKind.Caster).ToList()).ContinueWith(casters => _worker(() =>
         {
-            report.AddRange(casters.Result);
-            for (int i = 0; i < fields.Count && !_stopped; i++)
+            if (casters.IsCompletedSuccessfully) report.AddRange(casters.Result);
+            else
+            {
+                _log?.LogWarning(casters.Exception, "[AgOpenGPS import] The NTRIP caster could not be imported");
+                report.AddRange(chosen.Where(i => i.Kind == AgOpenGpsItemKind.Caster).Select(c => new AgOpenGpsImported(c, AgOpenGpsReason.NotSaved)));
+            }
+            for (int i = 0; i < fields.Count; i++)
             {
                 tell(i, fields.Count);
-                report.Add(CopyField(fields[i], fieldsRoot, staging));
+                report.Add(_stopped ? new AgOpenGpsImported(fields[i], AgOpenGpsReason.NotSaved) : CopyField(fields[i], fieldsRoot, staging));
             }
             RemoveIfEmpty(staging);
+            // A .zip's files stay until the report is closed: Import More reads them again.
             _host.Post(() =>
             {
                 _report = report;
                 _stage = Stage.Done;
-                if (_unpacked is { } old) DeleteFolder(old);
-                _unpacked = null;
                 LogReport();
                 EndTurn();
             });
@@ -333,7 +384,7 @@ public sealed class AgOpenGpsImportService
         try
         {
             string temp = Path.Combine(Staging, FieldPrefix + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(temp);
+            lock (StagingGate) Directory.CreateDirectory(temp);
             try
             {
                 string copy = Path.Combine(temp, name + ".XML");
@@ -357,11 +408,13 @@ public sealed class AgOpenGpsImportService
         var report = new List<AgOpenGpsImported>();
         if (casters.Count == 0) return report;
         // beside the NTRIP profiles' folder, where LoadProfilesAsync looks
+        string? before = _ntrip?.DefaultProfile?.Id;
         string agIo = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(_ntrip?.ProfilesDirectory ?? Path.Combine(DataRoot, "x")))!,
             AgOpenGpsFolder.AgIoFolder);
         foreach (var c in casters)
         {
             string why = AgOpenGpsReason.NotSaved;
+            NtripProfile? made = null;
             try
             {
                 if (_ntrip is not null && NtripProfileService.ReadAgIoCaster(c.Path) is { } read)
@@ -369,11 +422,12 @@ public sealed class AgOpenGpsImportService
                     Directory.CreateDirectory(agIo);
                     File.Copy(c.Path, Path.Combine(agIo, Path.GetFileName(c.Path)), overwrite: true);
                     await _ntrip.LoadProfilesAsync();
-                    if (HasCaster(_ntrip.Profiles.ToList(), read.Host, read.Port, read.Mount)) why = "";
+                    made = _ntrip.Profiles.ToList().FirstOrDefault(p => IsCaster(p, read.Host, read.Port, read.Mount));
+                    if (made is not null) why = "";
                 }
             }
             catch (Exception ex) { _log?.LogWarning(ex, "[AgOpenGPS import] The NTRIP caster could not be imported"); }
-            report.Add(new AgOpenGpsImported(c, why));
+            report.Add(new AgOpenGpsImported(made is null ? c : c with { ComesInAs = made.Name }, why, made is { IsDefault: true } && made.Id != before));
         }
         RemoveIfEmpty(agIo);
         return report;
@@ -384,11 +438,12 @@ public sealed class AgOpenGpsImportService
     {
         string aside = Path.Combine(staging, FieldPrefix + Guid.NewGuid().ToString("N"));
         string name = item.ComesInAs;
+        Writing[aside] = true;
         try
         {
             if (FieldNames.ExistingTwin(fieldsRoot, name) is not null)
                 name = AgOpenGpsFolder.FreeName(item.Name, n => FieldNames.ExistingTwin(fieldsRoot, n) is not null);
-            Directory.CreateDirectory(aside);
+            lock (StagingGate) Directory.CreateDirectory(aside);
             Directory.CreateDirectory(fieldsRoot);
             foreach (var file in AgOpenGpsFolder.FieldFiles(item.Path))
                 File.Copy(file, Path.Combine(aside, Path.GetFileName(file)));
@@ -401,6 +456,7 @@ public sealed class AgOpenGpsImportService
             DeleteFolder(aside);
             return new AgOpenGpsImported(item, AgOpenGpsReason.NotSaved);
         }
+        finally { Writing.TryRemove(aside, out _); }
     }
 
     private bool ProfilesLocked() => _lock?.ViewAt() is { Locked: true } v && (v.Items & InstallerLockItem.Profiles) != 0;
@@ -413,8 +469,11 @@ public sealed class AgOpenGpsImportService
     }
 
     private static bool HasCaster(List<NtripProfile> profiles, string host, int port, string mount) =>
-        profiles.Any(p => string.Equals(p.CasterHost, host, StringComparison.OrdinalIgnoreCase)
-            && p.CasterPort == port && string.Equals(p.MountPoint, mount, StringComparison.Ordinal));
+        profiles.Any(p => IsCaster(p, host, port, mount));
+
+    private static bool IsCaster(NtripProfile p, string host, int port, string mount) =>
+        string.Equals(p.CasterHost, host, StringComparison.OrdinalIgnoreCase)
+        && p.CasterPort == port && string.Equals(p.MountPoint, mount, StringComparison.Ordinal);
 
     private IEnumerable<string> Places() => _places.Where(p => !string.IsNullOrEmpty(p))
         .Select(p => AgOpenGpsFolder.Resolve(Path.Combine(p, "AgOpenGPS"))).OfType<string>().Where(p => !IsOwn(p)).Distinct();
@@ -447,7 +506,7 @@ public sealed class AgOpenGpsImportService
 
     private void Publish()
     {
-        static object Row(AgOpenGpsItem i) => new
+        static object Row(AgOpenGpsItem i, bool connects = false) => new
         {
             kind = i.Kind.ToString().ToLowerInvariant(),
             name = i.Name,
@@ -460,6 +519,7 @@ public sealed class AgOpenGpsImportService
             painted = i.Painted,
             host = i.Host,
             login = i.HasLogin,
+            connects,
         };
         object state = new
         {
@@ -469,8 +529,8 @@ public sealed class AgOpenGpsImportService
             list = _listNumber,
             done = _done,
             of = _of,
-            items = _stage == Stage.Listed ? _items.Select(Row) : Array.Empty<object>(),
-            report = _stage == Stage.Done ? _report.Select(r => Row(r.Item with { Reason = r.Reason })) : Array.Empty<object>(),
+            items = _stage == Stage.Listed ? _items.Select(i => Row(i)) : Array.Empty<object>(),
+            report = _stage == Stage.Done ? _report.Select(r => Row(r.Item with { Reason = r.Reason }, r.Connects)) : Array.Empty<object>(),
         };
         _snapshot = new AgOpenGpsImportSnapshot(Interlocked.Increment(ref _version), JsonSerializer.Serialize(state));
     }
@@ -499,7 +559,11 @@ public sealed class AgOpenGpsImportService
 
     private static void RemoveIfEmpty(string staging)
     {
-        try { if (Directory.Exists(staging) && !Directory.EnumerateFileSystemEntries(staging).Any()) Directory.Delete(staging); }
+        try
+        {
+            lock (StagingGate)
+                if (Directory.Exists(staging) && !Directory.EnumerateFileSystemEntries(staging).Any()) Directory.Delete(staging);
+        }
         catch (Exception) { }
     }
 }

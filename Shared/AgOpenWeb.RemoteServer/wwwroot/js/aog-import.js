@@ -32,6 +32,7 @@ const AogImport = (() => {
     notAZip: () => tr('That file is not a .zip that can be read.', {}),
     tooLarge: () => tr('That .zip is too large: put only the folders VehicleProfiles, ToolProfiles, Environment, AgIO and Fields in it.', {}),
     tooMany: () => tr('That .zip is too large: put only the folders VehicleProfiles, ToolProfiles, Environment, AgIO and Fields in it.', {}),
+    twoFolders: () => tr('That .zip has more than one AgOpenGPS folder in it: put only the one to import in it.', {}),
     busy: () => tr('Another folder is being read: try again in a moment.', {}),
   };
   const why = key => (WHY[key] ? WHY[key]() : String(key || ''));
@@ -153,9 +154,12 @@ const AogImport = (() => {
     }
     const next = el('div', 'ai-next');
     if (came.some(r => r.kind !== 'field' && r.kind !== 'caster'))
-      next.appendChild(el('div', '', tr('Choose the vehicle and the tool in Vehicle & Tool, and check their measures and the wheel angle sensor before you steer.')));
-    if (came.some(r => r.kind === 'field')) next.appendChild(el('div', '', tr('A field is converted the first time it is opened.')));
-    next.appendChild(el('div', '', tr('Not brought over: colours, hotkeys, sounds, window layout, the AgShare key and the rows skipped.')));
+      next.appendChild(el('div', '', tr('Choose the vehicle and the tool in Vehicle & Tool, and check their measures, the side the antenna is on and the wheel angle sensor before you steer.')));
+    for (const r of came.filter(c => c.connects))
+      next.appendChild(named('div', '', tr('NTRIP was on in AgIO: "{name}" is now the default NTRIP profile here too, and connects by itself from the next start on (Network IO).', { name: r.comesInAs })));
+    if (came.some(r => r.kind === 'field')) next.appendChild(el('div', '', tr('A field is converted the first time it is opened, and its worked area becomes a job of its own.')));
+    next.appendChild(el('div', '', tr('Not brought over: units, language, colours, hotkeys, sounds, window layout, tram lines drawn, the network settings of AgIO, the AgShare key and the rows skipped.')));
+    next.appendChild(el('div', '', tr('Run only one of the two programs at a time: both talk to the modules on the same network ports.')));
     rows.push(next);
     $('ai-list').replaceChildren(...rows);
   }
@@ -210,8 +214,8 @@ const AogImport = (() => {
   }
 
   // The panel goes (its ✕ or Back, a tap beside it, another panel): the host lets the list go, and a .zip's files with it.
-  // An import under way goes on, and its report waits for the panel to be opened again.
-  function letGo() { if (iHoldControl && !busy() && stage() !== 'none') send('aogimport.close'); }
+  // One being read goes as its list comes; an import under way goes on, and its report waits for the panel to be opened again.
+  function letGo() { if (iHoldControl && stage() !== 'copying' && stage() !== 'none') send('aogimport.close'); }
   function closing() { if (isOpen()) letGo(); }
 
   function toggle(row) {
@@ -255,6 +259,7 @@ const AogImport = (() => {
       res = await fetch('/aog-import/zip?' + new URLSearchParams({ client: myClientId || '', name: file.name }), { method: 'POST', body: file });
     } catch (_) { said = tr('The file could not be sent: is the link to the app down?'); render(); return; }
     if (res.status === 403) said = tr('View only: another screen has control');
+    else if (res.status === 409) said = tr('Turn AutoSteer off before importing.');
     else if (res.status === 413) said = why('tooLarge');
     else if (!res.ok) said = tr('This app does not import from AgOpenGPS.');
     else {

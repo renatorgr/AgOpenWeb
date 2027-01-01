@@ -807,7 +807,7 @@ public sealed class RemoteServerHost
         // A .zip of AgOpenGPS's folder for File › Import from AgOpenGPS (fork only, AgOpenGpsImportService): from the screen
         // holding control. It is only unpacked and listed; what comes in is the command's (aogimport.run).
         server.MapPost("/aog-import/zip", AgOpenWeb.Services.FromAgOpenGps.AgOpenGpsFolder.MaxZipBytes,
-            req => Task.Run(() => TakeAgOpenGpsZip(req, authority)));
+            req => Task.Run(() => TakeAgOpenGpsZip(req, authority)), query => RefuseAgOpenGpsZip(query, authority));
 
         // A recorded day read back (fork only, DayReplayService): the days, one day's pieces, one piece's rows. Only
         // read, so any screen may ask; read on a worker thread, as a day's files take a while.
@@ -902,13 +902,20 @@ public sealed class RemoteServerHost
             new[] { ("Cache-Control", "no-store") });
     }
 
-    // POST /aog-import/zip?client=&name=, the .zip as the body: the screen holding control only. Replies {ok, why}; the
+    // Asked before the .zip is read (128 MB at most): the screen holding control only, and not while AutoSteer is on.
+    internal SimpleWebServer.Response? RefuseAgOpenGpsZip(IReadOnlyDictionary<string, string> query, ControlAuthority authority)
+    {
+        if (!query.TryGetValue("client", out var client) || !Guid.TryParse(client, out var id) || !authority.HoldsFresh(id))
+            return new SimpleWebServer.Response(403, "text/plain", "view only"u8.ToArray());
+        if (_agOpenGpsImport is not { } import) return SimpleWebServer.Response.NotFound;
+        return import.Refused ? new SimpleWebServer.Response(409, "text/plain", "AutoSteer is on"u8.ToArray()) : null;
+    }
+
+    // POST /aog-import/zip?client=&name=, the .zip as the body, asked again once it has come. Replies {ok, why}; the
     // list comes in the AgOpenGpsImport frame.
     internal SimpleWebServer.Response TakeAgOpenGpsZip(SimpleWebServer.PostRequest req, ControlAuthority authority)
     {
-        string client = req.Query.TryGetValue("client", out var c) ? c : "";
-        if (!Guid.TryParse(client, out var id) || !authority.HoldsFresh(id))
-            return new SimpleWebServer.Response(403, "text/plain", "view only"u8.ToArray());
+        if (RefuseAgOpenGpsZip(req.Query, authority) is { } refused) return refused;
         if (_agOpenGpsImport is not { } import) return SimpleWebServer.Response.NotFound;
         string? why = import.TakeZip(req.Body, req.Query.TryGetValue("name", out var name) ? name : "");
         return SimpleWebServer.Response.Text(System.Text.Json.JsonSerializer.Serialize(new { ok = why is null, why = why ?? "" }),
