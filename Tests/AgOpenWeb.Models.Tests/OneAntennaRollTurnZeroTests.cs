@@ -356,4 +356,25 @@ public class OneAntennaRollTurnZeroTests
                 Is.EqualTo(RollTurnChecks.Heading | RollTurnChecks.TurnedRound), "still moving");
         });
     }
+
+    /// <summary>The metres driven onto the spot are metres on the ground whatever the way: a degree of longitude is three
+    /// quarters of one of latitude here (no test drove east: the mutation run of 1 January 2027).</summary>
+    [TestCase(0)]
+    [TestCase(90)]
+    [TestCase(225)]
+    public void The_drive_onto_the_spot_is_as_long_whichever_way_it_goes(double heading)
+    {
+        RollTurnNews? With(double metres)
+        {
+            var z = new RollTurnZero();
+            Drive(z, 0, 0, heading, metres);
+            z.Begin(_t);
+            return Stand(z, 0, 0, heading, Ground + Mount);
+        }
+        Assert.Multiple(() =>
+        {
+            Assert.That(With(2.7)?.Why, Is.EqualTo(RollTurnZero.NoApproach), "2.7 m is not the 3 m it takes");
+            Assert.That(With(3.3)?.End, Is.EqualTo(RollTurnEnd.FirstWayDone));
+        });
+    }
 }

@@ -50,4 +50,10 @@ internal sealed class FieldSessionData(IUiDispatcher host)
     /// <summary>The field is being closed: its saves run with the field still the active one. Work begun for the
     /// session that waited meanwhile (a copy of the field) is not gone on with.</summary>
     public bool IsClosing { get; set; }
+
+    /// <summary>The close of this field, once begun.</summary>
+    public Task? Closing { get; set; }
+
+    /// <summary>The opening asked for last in this session (its own token): the one that goes on once this field is closed.</summary>
+    public object? OpenNext { get; set; }
 }

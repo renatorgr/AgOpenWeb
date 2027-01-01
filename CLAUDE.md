@@ -355,7 +355,12 @@ it, so for `MainViewModel.ModuleAnswerSeconds` (1 s) after the app took AutoStee
 guard, the screen button), the module reporting "steering" is its answer to that engage, not the operator
 (`IsModuleAnsweringTheApp`): a guard going off as AutoSteer went on was followed by 13 s of on and off, two sounds
 each time (Button, a bench module with the simulator driving it). After the module's own stop (its button, a
-kickout) the next press counts at once. Fork only.
+kickout) the next press counts at once. Fork only. **A
+message of a module that steers, switches or moves the position (PGN 253, 250, 211, 234, 240, 221) is used only whole**, its
+checksum right, as AgOpenGPS takes every one (`PgnProtocol.IsTaken`, asked in `UdpCommunicationService.ProcessReceivedData`; what is
+left out is one line in the log a minute): one bit changed in a PGN 253 turned AutoSteer on by itself (the random careless user,
+1 Jan 2027; official develop the same). A hello, a scan reply, 237 and the sprayer's own are not asked, as AgOpenGPS never looked at
+theirs. Tests: `DamagedModuleMessageTests`.
 
 **Engaged, the wheels are straight until this engagement's own guidance comes** (31 Dec 2026, CodeRabbit; official develop the
 same): `Engage` puts the angle of PGN 254 at 0, as a track leaves it while AutoSteer is off, and the first angle is taken
@@ -527,7 +532,12 @@ second the modules are told every section off and the operator why (`ControlTick
 when ending Free Drive or the wizard fails. After Sourcery's review of fork #861: a save that comes late looks at whose job
 it is where it takes what it writes (under the coverage lock, the work trail's too: asked before it, the job could change in
 between), and a GNS sentence with half a position is no fix, whatever its mode letters. Official develop has all of these too
-(read in its code, 31 Dec 2026). Tests: `NoPositionFromReceiverTests`, `SafetyReadingTests` (Services),
+(read in its code, 31 Dec 2026). AutoSteer is not switched on either with no position for over a second (`IGpsService.IsPositionStale`: "AutoSteer not
+available - no position from the receiver"; it went on and off again a second later, the module told to steer meanwhile), and contour that finds no line near the
+tractor goes off saying that, not "no GPS" (the random careless user, 1 Jan 2027). The module's steer switch is looked at with no position too
+(`CheckModules`, every 100 ms, that switch alone): looked at with each GPS cycle only, one put on meanwhile did nothing, and AutoSteer went on by
+itself as the GPS came back; now it is refused and told then, and asks for off and on again (official develop the same as it was; the work switch is
+still taken as the GPS comes back). A position's age goes by the monotonic clock (`IGpsService.PositionAge`). Tests: `WorkSwitchTests`, `NoPositionFromReceiverTests`, `SafetyReadingTests` (Services),
 `GpsLostWhyTests` (RemoteServer), `GpsLostTests`, `AutoSteerOffReasonTests`, `ControlLossGraceTests` (ViewModels).
 
 ### A GPS on a trailed implement
@@ -1390,7 +1400,10 @@ that follow from it:
   domain's open sits beside its close (`MainViewModel.FieldSteps.cs`). A new domain adds both;
   `BusyFieldLifecycleTests` (a busy field on the real services, then closed) shows what a missing
   close leaves. Work that finishes after the field changed is dropped: the field's NTRIP switch
-  carries the session number, the boundary imagery the field it was started in.
+  carries the session number, the boundary imagery the field it was started in. A close is one task
+  (`FieldSessionData.Closing`): pressed again while it saves it is the same one, another field asked for waits for it, and
+  of two the last is opened (`OpenNext`; side by side, the first close took the field from under the second, "not saved
+  whole", or the field asked for never opened: the random careless user, 1 Jan 2027; `FieldClosedTwiceTests`).
 - **Every service states its thread.** Who owns its state, who reads it from where, and how a
   change crosses (a post, a snapshot, an intent); writes are checked with `OwnerThread` /
   `IUiDispatcher.CheckAccess` in debug and test builds. The VM's own are in `MainViewModel.Threads.cs`;
@@ -3500,7 +3513,7 @@ dotnet run --project TestRunner/TestRunner.csproj
 - `AgOpenWeb.ViewModels.Tests` - ViewModel / control-brain logic
 - `AgOpenWeb.RemoteServer.Tests` - web host: Bing tile replies, boundary imagery capture
 - `AgOpenWeb.IntegrationTests` - test-support library (fake settings etc.); not a standalone test run
-- `AgOpenWeb.VehicleToolScenarios.Tests` - Vehicle & Tool scenarios: a simulated machine (steering, implement linkage, antenna on a slope, the Boards simulator's GPS/IMU/motor) drives the whole backend; a careful operator on five vehicles and their implements, a careless one with wrong measures, signs, units, roll setup and profiles, and a settings sweep (every guidance/AutoSteer/tool/vehicle setting flipped: did the steer angle, a PGN or the sections change?); a findings report; the rig reports no network interfaces, so its PGNs go to 127.0.0.1 only and never reach a module on the LAN; CI only builds it (and runs its host-loop budget), `vehicle-tool-scenarios.yml` runs it nightly (its `README.md`)
+- `AgOpenWeb.VehicleToolScenarios.Tests` - Vehicle & Tool scenarios: a simulated machine (steering, implement linkage, antenna on a slope, the Boards simulator's GPS/IMU/motor) drives the whole backend; a careful operator on five vehicles and their implements, a careless one with wrong measures, signs, units, roll setup and profiles, and a settings sweep (every guidance/AutoSteer/tool/vehicle setting flipped: did the steer angle, a PGN or the sections change?); a findings report; the rig reports no network interfaces, so its PGNs go to 127.0.0.1 only and never reach a module on the LAN; CI only builds it (and runs its host-loop budget), `vehicle-tool-scenarios.yml` runs it nightly (its `README.md`). Its **random careless user** (fork only; Renato, 1 Jan 2027: mistakes combined at random to look for faults): `RandomCarelessTests`, the whole app in real time with 3 to 9 mistakes and failures drawn from the round's number, every fourth round any button on the screen, and the rules nothing may break; `Tools/random-user.sh <first> <rounds>` plays many side by side, `random-user.yml` 360 new ones every night. A new thing that can fail or be pressed is a line in `RandomRound.DrawOne`, a new "must always hold" one in `RandomWorld.Check`; a fault it finds gets a test of its own
 - `AgOpenWeb.FieldScenarios.Tests` - end-to-end field scenarios: the whole backend in-process, a careful and a careless operator on five real field shapes, a findings report; about 4 minutes, so CI only builds it and `field-scenarios.yml` runs it nightly (its `README.md`)
 - `AgOpenWeb.SteerWizardScenarios.Tests` - end-to-end steer wizard scenarios: the whole backend in-process, an emulated AiO steer module (firmware P controller on its 25 ms loop, WAS formula, locks, either motor wiring) and a moving tractor, a careful and a careless operator, the wheel tuning step on a late PWM valve, a Keya and a wheel motor, a safety watch on the wheels at 50 Hz, a findings report; about 20 minutes, so CI only builds it and `steer-wizard-scenarios.yml` runs it nightly (its `README.md`)
 - `AgOpenWeb.MachineModuleScenarios.Tests` - an emulated Sprayer_ESP32 machine module on the real UDP: sections vs valves, settings reaching the module, restarts and outages (`machine-module-scenarios.yml`)

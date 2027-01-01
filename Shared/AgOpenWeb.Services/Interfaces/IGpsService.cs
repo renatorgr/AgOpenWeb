@@ -82,6 +82,14 @@ public interface IGpsService
     /// </summary>
     bool IsGpsDataOk();
 
+    /// <summary>How long ago the last position came, by the monotonic clock; <see cref="TimeSpan.MaxValue"/> before the first.</summary>
+    TimeSpan PositionAge { get; }
+
+    /// <summary>
+    /// No position for over a second (the limit AutoSteer stays on without one), or none yet: nothing to steer by.
+    /// </summary>
+    bool IsPositionStale { get; }
+
     /// <summary>
     /// Check if IMU data is flowing (10Hz expected)
     /// </summary>

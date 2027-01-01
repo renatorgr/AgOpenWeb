@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using AgOpenWeb.Models;
+using AgOpenWeb.Models.Communication;
 using AgOpenWeb.Models.GPS;
 using AgOpenWeb.Services.AutoSteer;
 using AgOpenWeb.Services.Interfaces;
@@ -722,7 +723,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
             BeginReceive(l);
     }
 
-    private void ProcessReceivedData(byte[] data, IPEndPoint remoteEndPoint, long receivedTicks)
+    internal void ProcessReceivedData(byte[] data, IPEndPoint remoteEndPoint, long receivedTicks)
     {
         // PERF-05 #6 (UDP RX). Cycle = one inbound packet processed.
         // Captures DataReceived subscriber cost (NMEA parse, GpsData alloc,
@@ -739,6 +740,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                 if (data.Length < 6) return;
 
                 byte pgn = data[3];
+                if (!PgnProtocol.IsTaken(data)) { LeaveDamagedOut(pgn, remoteEndPoint); return; }
 
                 // Track module connections based on hello messages
                 UpdateModuleConnection(data, remoteEndPoint);
@@ -782,6 +784,21 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                 EmitRxIfWindowElapsed();
             }
         }
+    }
+
+    private int _damaged;            // messages left out since the last line about them
+    private long _damagedToldTicks;  // when that line was written (0: none yet)
+
+    /// <summary>A module's message that did not arrive whole: one line in the log, at most once a minute.</summary>
+    private void LeaveDamagedOut(byte pgn, IPEndPoint from)
+    {
+        int n = Interlocked.Increment(ref _damaged);
+        long now = System.Diagnostics.Stopwatch.GetTimestamp(), told = Interlocked.Read(ref _damagedToldTicks);
+        if (told != 0 && now - told < 60 * System.Diagnostics.Stopwatch.Frequency
+            || Interlocked.CompareExchange(ref _damagedToldTicks, now, told) != told) return;
+        Interlocked.Add(ref _damaged, -n);
+        _logger.LogWarning("[UDP] PGN {Pgn} from {From} not used: its checksum is wrong ({N} such messages since the last line about them)",
+            pgn, from.Address, n);
     }
 
     // PERF-05 #6 accumulators (gated by DiagFlags.PerfUdp). RX runs on the
