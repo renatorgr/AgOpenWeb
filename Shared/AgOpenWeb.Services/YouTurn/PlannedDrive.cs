@@ -181,6 +181,8 @@ internal sealed class PlannedDrive
     /// shows of it.</summary>
     private sealed class PlannedTurn(List<Vec3> path, NextStretch onto, double leavesAt, double landsAt)
     {
+        /// <summary>The planner that made it, and so the field, the implement and the settings it was made for.</summary>
+        public ITurnPlanner? MadeBy { get; init; }
         public List<Vec3> Path { get; } = path;
         public NextStretch Onto { get; } = onto;
         public double LeavesAt { get; } = leavesAt;
@@ -192,6 +194,8 @@ internal sealed class PlannedDrive
         public bool Driven;
         /// <summary>How far along the path the tractor has come: the index of its nearest point.</summary>
         public int Progress;
+        /// <summary>Its ends against the headland line, when one of them is in the cultivated area (<see cref="NarrowHeadland"/>).</summary>
+        public OperatorText? Narrow;
         public bool ApproachAlarmed;
         /// <summary>The operator has been told the end it leads to has no turn (<see cref="TellAhead"/>).</summary>
         public bool NextTold;
@@ -252,6 +256,15 @@ internal sealed class PlannedDrive
     private (StretchId From, Along Way, double LeftAt, NextStretch Onto)? _drove;
     // The end of a pass a turn left unworked, not yet told (#1113): told on the first fix with nothing else to tell.
     private OperatorText? _leftUntold;
+    // A turn that leaves its pass before the headland line or comes onto the next one after it, not yet told
+    // (#1344): told as the pass end's is. Once for a set-up: the headland line, the radius and the distance from
+    // the boundary it was told for.
+    private OperatorText? _narrowUntold;
+    private (IReadOnlyList<Vec3>? Line, double Radius, double FromBoundary) _narrowToldFor;
+    // The line where the work ends, as this fix has it: null with the headland off or none.
+    private IReadOnlyList<Vec3>? _workHeadland;
+    // The field's boundary, as this fix has it.
+    private Boundary? _fieldBoundary;
     // Asked as a turn was taken, of the end it leads to: each question, for that end to take when it is asked.
     private readonly List<(TurnRequest Request, PlannerQuestion Question)> _early = new();
     // A pass passed over for one further on (#1084): why its turn was refused, and the question of which setting
@@ -272,6 +285,9 @@ internal sealed class PlannedDrive
 
     /// <summary>A turn of the drive's is being driven.</summary>
     public bool Turning => _turn is { Driven: true };
+
+    /// <summary>A turn AutoSteer off stopped is kept, to be taken up again (<see cref="TurnStopped"/>).</summary>
+    public bool TurnKept => _stopped != null;
 
     /// <summary>The stretch the turn just driven landed on, while the turn still says where the tractor is and the
     /// way it drives; null once the tractor is on that stretch and aligned with it.</summary>
@@ -294,9 +310,11 @@ internal sealed class PlannedDrive
         _end?.CallOff();
         _end = null;
         _turn = null;
+        _stopped = null;
         _landed = null;
         _drove = null;
         _leftUntold = null;
+        _narrowUntold = null;
         _place = default;
         _across = 0;
         _sideByHand = false;
@@ -308,11 +326,79 @@ internal sealed class PlannedDrive
     /// move, a nudge, the skip changed): its end is planned again.</summary>
     public void TurnDropped(YouTurnWorkingState turn)
     {
-        if (_turn == null) return;
+        if (_turn == null && _stopped == null) return;
         _turn = null;
+        _stopped = null;
         DropEarly();
         if (_end is { Outcome: EndOutcome.Turn }) _end = null;
         Publish(turn);
+    }
+
+    /// <summary>
+    /// AutoSteer went off with the turn being driven (a touch on the wheel, the button, a switch on the module):
+    /// the turn stops, and is kept. Engaged again with the tractor still on it, the turn is taken up where the
+    /// tractor is and lands on its pass (<see cref="TakeUpStopped"/>). Dropped, the line was the pass the turn left:
+    /// AutoSteer engaged again half way round steered back onto that pass and drove it a second time (#1077, T10).
+    /// A turn planned and not yet driven is dropped as before: its end is planned again.
+    /// </summary>
+    public void TurnStopped(YouTurnWorkingState turn)
+    {
+        if (_turn is not { Driven: true } driven) { TurnDropped(turn); return; }
+        driven.Driven = false;
+        _stopped = driven;
+        _turn = null;
+        DropEarly();
+        _logger.LogDebug("[YouTurn] Planner turn stopped by AutoSteer off, kept to be taken up again");
+        Publish(turn);
+    }
+
+    // The turn AutoSteer off stopped, while the tractor is still on it.
+    private PlannedTurn? _stopped;
+
+    /// <summary>
+    /// The turn stopped by AutoSteer off, this fix. By hand it is kept while the tractor is on it: within the U-turn
+    /// radius of what is left of its path (a follower comes back onto a path from a radius away without a loop),
+    /// heading along it, and the planner the one that made it. Driven off it, or to its end, by hand, it is dropped:
+    /// the operator went their own way. Engaged on it, it is driven from where the tractor is.
+    /// </summary>
+    private void TakeUpStopped(in YouTurnStateMachine.TickContext ctx, bool engaged, bool tickable, IPlannerView view, ref YouTurnEffects? effects)
+    {
+        if (_stopped is not { } stopped) return;
+        var path = stopped.Path;
+        var at = ctx.CurrentPosition;
+        int last = Math.Min(path.Count - 1, stopped.Progress + ProgressWindow), best = stopped.Progress;
+        double bestD = double.MaxValue;
+        for (int i = stopped.Progress; i <= last; i++)
+        {
+            double dx = path[i].Easting - at.Easting, dy = path[i].Northing - at.Northing, d = dx * dx + dy * dy;
+            if (d < bestD) { bestD = d; best = i; }
+        }
+        stopped.Progress = best;
+        int next = Math.Min(best + 1, path.Count - 1), prev = next - 1;
+        double along = Math.Atan2(path[next].Easting - path[prev].Easting, path[next].Northing - path[prev].Northing);
+        double reach = _config.Guidance.UTurnRadius;
+        bool onIt = tickable && bestD <= reach * reach
+            && Math.Abs(Wrap(at.Heading * Math.PI / 180.0 - along)) < Math.PI / 2
+            && best < path.Count - 1
+            && (view.Planner == null || ReferenceEquals(stopped.MadeBy, view.Planner));
+        if (!onIt)
+        {
+            _logger.LogDebug("[YouTurn] Planner turn stopped by AutoSteer off is dropped: the tractor is {Off:F1}m from it", Math.Sqrt(bestD));
+            _stopped = null;
+            if (_end is { Outcome: EndOutcome.Turn }) _end = null;
+            effects ??= new YouTurnEffects();
+            effects.SyncTurnPathToMap = true;
+            effects.SyncNextTrackToMap = true;
+            return;
+        }
+        if (!engaged) return;
+        _stopped = null;
+        stopped.Driven = true;
+        _turn = stopped;
+        _logger.LogDebug("[YouTurn] Planner turn taken up again, {Off:F1}m from its path", Math.Sqrt(bestD));
+        Status(effects ??= new YouTurnEffects(), "YouTurn triggered!");
+        effects.SyncTurnPathToMap = true;
+        effects.SyncNextTrackToMap = true;
     }
 
     /// <summary>The U-turn switched off: an end told with no turn is said again when it is switched on.</summary>
@@ -365,7 +451,10 @@ internal sealed class PlannedDrive
         GuidanceWorkingState guidance, YouTurnWorkingState turn, IPlannerView view)
     {
         YouTurnEffects? effects = null;
+        _workHeadland = ctx.WorkHeadlandLine;
+        _fieldBoundary = ctx.Boundary;
         TellDriven(view);
+        TakeUpStopped(in ctx, engaged, tickable, view, ref effects);
         // On AutoSteer or by hand: the turns round the tractor are found before they are asked for.
         if (tickable && automatic) view.FillAround(Mode(in ctx), guidance.HowManyPathsAway);
         if (manualPress is { } left && tickable)
@@ -374,7 +463,8 @@ internal sealed class PlannedDrive
         if (!engaged || !tickable) CallOffManual();
         // By hand with U-turns on, the turn at the end ahead is shown and its alarm sounds, as AgOpenGPS plans
         // its turns whether AutoSteer is on or not (#702). It is not triggered: AutoSteer off is how a turn is stopped.
-        bool shown = tickable && automatic && !engaged && !Turning;
+        // Not beside a turn stopped and kept: that one is on the map, and nothing else is planned from half way round it.
+        bool shown = tickable && automatic && !engaged && !Turning && _stopped == null;
         if ((!engaged && !shown) || (engaged && _shownByHand))
         {
             // The operator drives. An end told with no turn is asked again when AutoSteer is engaged again, and told
@@ -442,6 +532,11 @@ internal sealed class PlannedDrive
             _leftUntold = null;
             Notice(effects ??= new YouTurnEffects(), leftUntold);
         }
+        if (_narrowUntold is { } narrowUntold && effects?.TellOperator != true)
+        {
+            _narrowUntold = null;
+            Notice(effects ??= new YouTurnEffects(), narrowUntold);
+        }
         Publish(turn);
         return effects;
     }
@@ -449,7 +544,7 @@ internal sealed class PlannedDrive
     /// <summary>The turn, as the rest of the cycle reads it.</summary>
     private void Publish(YouTurnWorkingState turn)
     {
-        if (_turn is { } t)
+        if ((_turn ?? _stopped) is { } t)
         {
             turn.TurnPath = t.Path;
             turn.ArcStart = t.Path[0];
@@ -551,6 +646,18 @@ internal sealed class PlannedDrive
 
         // A manual turn asked for: nothing else is planned until it is answered.
         PollManual(in ctx, track, guidance, turn, effects, view);
+
+        // Made for another field, implement or setting than now (#1315): the planner is made again for each change, and the
+        // turn waiting to be driven, up to a pass long, was kept and driven as it was. While the planner is being made it
+        // waits (Trigger does not start it): inputs that came out the same keep the planner they had, and the turn with it.
+        _beingMade = view is { Planner: null, HasInputs: true, Failure: null };
+        if (_turn is { Driven: false } waiting && !_beingMade && !ReferenceEquals(waiting.MadeBy, view.Planner))
+        {
+            _logger.LogInformation("[YouTurn] The field, the implement or a U-turn setting changed since the turn was planned - planning it again");
+            DropPlanned(turn);
+            effects.SyncTurnPathToMap = true;
+            effects.SyncNextTrackToMap = true;
+        }
 
         // The operator's arrow with a turn planned and not yet driven: planned again to that side.
         if (turn.NextUTurnDirectionLeftOverride.HasValue && _turn is { Driven: false })
@@ -1109,7 +1216,8 @@ internal sealed class PlannedDrive
         YouTurnEffects effects, EndAhead end, NextStretch onto, TurnAnswer answer, IReadOnlyList<Vec3> path)
     {
         end.Outcome = EndOutcome.Turn;
-        _turn = new PlannedTurn(WithLeadOut(end.Planner, path, onto), onto, answer.LeavesAt, answer.LandsAt) { From = (end.From, end.Way) };
+        _turn = new PlannedTurn(WithLeadOut(end.Planner, path, onto), onto, answer.LeavesAt, answer.LandsAt) { From = (end.From, end.Way), MadeBy = end.Planner };
+        _turn.Narrow = NarrowHeadland(path);
         Aim(_turn, track, abHeading, guidance, effects, "Planner");
         turn.YouTurnCounter = 0;
         effects.SyncTurnPathToMap = true;
@@ -1191,7 +1299,8 @@ internal sealed class PlannedDrive
         if (YouTurnStateMachine.IsOnPath(path, position, headingRadians))
         {
             // By hand the turn stays shown while the operator drives along it; it is not taken (#702).
-            if (_byHand) return;
+            // Nor while the planner is being made: it may be for another field, implement or setting than the turn's.
+            if (_byHand || _beingMade) return;
             planned.Driven = true;
             // The turn shown by hand is taken on AutoSteer: its side is the work's from here (#1276: left as that
             // end's only, the side was measured again at the next end, and the second turn went back onto the
@@ -1201,6 +1310,7 @@ internal sealed class PlannedDrive
             turn.NextUTurnDirectionLeftOverride = null;
             Status(effects, "YouTurn triggered!");
             _logger.LogDebug("[YouTurn] Planner turn triggered, {Dist:F1}m from its start", toStart);
+            TellNarrow(planned);
         }
         else if (YouTurnStateMachine.IsPastStart(path, position) && YouTurnStateMachine.IsHeadingAlong(path, headingRadians)
             && toStart > OnPathLateralMeters)
@@ -1216,6 +1326,9 @@ internal sealed class PlannedDrive
 
     // A tractor this far from the planned path's start, past it and not on the path, has missed the turn.
     private const double OnPathLateralMeters = 1.5;
+
+    // The planner for the field and the settings as they are now is not made yet.
+    private bool _beingMade;
 
     /// <summary>The turn planned and not driven is dropped, with its end: planned again. The operator's side from
     /// the U-turn arrow goes into the next plan too (#577).</summary>
@@ -1311,6 +1424,81 @@ internal sealed class PlannedDrive
         if (left > 0)
             _leftUntold = OperatorText.Say("The U-turn left pass {pass} early: {length} at its end is not worked.",
                 OperatorText.Words("pass", AgOpenWeb.Services.Pipeline.GuidanceStep.PassName(d.From.Pass)), OperatorText.Metres("length", left));
+    }
+
+    /// <summary>Less than this inside the headland line is the line's own rounding.</summary>
+    private const double NarrowHeadlandTolerance = 0.5;
+
+    /// <summary>A turn taken that leaves its pass before the headland line, or comes onto the next pass after it:
+    /// the headland is narrower than the turn needs, and the end of the pass is worked with the implement already
+    /// turning (the sections go by the headland line). The turn is as designed, a limit and not a fault; the operator
+    /// is told by how much and what to change, as the method before the planner told it, when the turn is driven
+    /// (<see cref="TellNarrow"/>) and once for a set-up, not at every turn (#1344: a 6 m drill, 8 m radius, 18 m headland, twenty turns and not a word).</summary>
+    private OperatorText? NarrowHeadland(IReadOnlyList<Vec3> path)
+    {
+        if (_workHeadland is not { Count: >= 3 } line || path.Count < 2) return null;
+        double leaves = HeadlandShortBy(path[OffThePass(path, fromStart: true)], line);
+        double lands = HeadlandShortBy(path[OffThePass(path, fromStart: false)], line);
+        if (Math.Max(leaves, lands) <= NarrowHeadlandTolerance) return null;
+        return leaves >= lands
+            ? OperatorText.Say("Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.",
+                OperatorText.Metres("length", leaves))
+            : OperatorText.Say("Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.",
+                OperatorText.Metres("length", lands));
+    }
+
+    /// <summary>A path this far beside the pass has left it (or has not come onto it yet).</summary>
+    private const double OffThePassMetres = 0.1;
+
+    /// <summary>The last point of a turn's path that is still on the pass it leaves (<paramref name="fromStart"/>), or
+    /// the first that is on the pass it lands on: a path begins and ends with a run along its pass, and the implement
+    /// is on its line there.</summary>
+    private static int OffThePass(IReadOnlyList<Vec3> path, bool fromStart)
+    {
+        int first = fromStart ? 0 : path.Count - 1, step = fromStart ? 1 : -1;
+        var on = path[first];
+        double sin = Math.Sin(on.Heading), cos = Math.Cos(on.Heading);
+        int last = first;
+        for (int i = first + step; i >= 0 && i < path.Count; i += step)
+        {
+            double beside = (path[i].Easting - on.Easting) * cos - (path[i].Northing - on.Northing) * sin;
+            if (Math.Abs(beside) > OffThePassMetres) break;
+            last = i;
+        }
+        return last;
+    }
+
+    /// <summary>How far inside the headland line (in the cultivated area) an end of a turn is, when a wider headland
+    /// is what it lacks: 0 in the headland, and 0 further in than the headland is wide there. An end that deep is
+    /// not at the headland at all (a turn round an obstacle in the field, a pass that ends in the crop): twice the
+    /// headland would not hold it, and the pass end it leaves has its own message (#1113).</summary>
+    private double HeadlandShortBy(Vec3 end, IReadOnlyList<Vec3> line)
+    {
+        double inside = YouTurnStateMachine.TurnStartInsideHeadlandLine(end, line);
+        if (inside <= NarrowHeadlandTolerance) return 0;
+        if (_fieldBoundary?.OuterBoundary is not { IsValid: true } outer) return inside;
+        double best = double.MaxValue;
+        var pts = outer.Points;
+        for (int i = 0, j = pts.Count - 1; i < pts.Count; j = i++)
+        {
+            double px = pts[j].Easting, py = pts[j].Northing, dx = pts[i].Easting - px, dy = pts[i].Northing - py, l2 = dx * dx + dy * dy;
+            double t = l2 < 1e-12 ? 0 : Math.Clamp(((end.Easting - px) * dx + (end.Northing - py) * dy) / l2, 0, 1);
+            double ex = px + t * dx - end.Easting, ey = py + t * dy - end.Northing;
+            best = Math.Min(best, ex * ex + ey * ey);
+        }
+        double headlandThere = Math.Sqrt(best) - inside;
+        return inside <= headlandThere ? inside : 0;
+    }
+
+    /// <summary>The turn is being driven: what <see cref="NarrowHeadland"/> found of it is told, the first time for this
+    /// headland line, radius and distance from the boundary. (A turn planned and never driven tells nothing.)</summary>
+    private void TellNarrow(PlannedTurn t)
+    {
+        if (t.Narrow is not { } narrow || _workHeadland is not { } line) return;
+        var now = (line, _config.Guidance.UTurnRadius, _config.Guidance.UTurnDistanceFromBoundary);
+        if (ReferenceEquals(_narrowToldFor.Line, line) && _narrowToldFor.Radius == now.Item2 && _narrowToldFor.FromBoundary == now.Item3) return;
+        _narrowToldFor = now;
+        _narrowUntold = narrow;
     }
 
     /// <summary>The operator told something that is not a refusal: no sound of a turn that failed.</summary>
