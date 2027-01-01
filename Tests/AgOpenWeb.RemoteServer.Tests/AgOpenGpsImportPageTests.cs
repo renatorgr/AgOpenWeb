@@ -101,6 +101,41 @@ public class AgOpenGpsImportPageTests
             + "[0,\"That .zip is too large\"][[\"/aog-import/zip?client=me&name=a+b.zip\"],\"That file is not a .zip that can be read.\"]"));
     }
 
+    // CodeRabbit on fork #904: the panel closed left a .zip's files, a login among them, on the disk.
+    [Test]
+    public void The_panel_closed_lets_the_list_go_but_not_an_import_under_way()
+    {
+        string r = Run($$"""
+            click0('fm-aogimport'); out(sent);                     // Enter on the button opens it too
+            AogImport.set({{List}});
+            AogImport.closing(); el('aogimport').open = false; out(sent[sent.length - 1], sent.length);
+            AogImport.closing(); out(sent.length);                 // closed already
+            press('fm-aogimport');
+            AogImport.set({ stage: 'copying', source: 'x', problem: '', list: 3, done: 0, of: 2, items: [], report: [] });
+            AogImport.closing(); el('aogimport').open = false; out(sent.length);
+            AogImport.set({ stage: 'done', source: 'x', problem: '', list: 3, done: 2, of: 2, items: [], report: [{ kind: 'field', name: 'Vinha', comesInAs: 'Vinha', why: '' }] });
+            press('fm-aogimport'); out(sent[sent.length - 1], el('ai-status').textContent);   // its report is still there
+            el('aogimport').open = false;
+            AogImport.set({ stage: 'reading', source: 'x', problem: '', list: 3, done: 0, of: 0, items: [], report: [] });
+            AogImport.set({ ...{{List}}, list: 4 }); out(sent[sent.length - 1]);             // closed while it was read
+            """);
+        Assert.That(r, Is.EqualTo("[[\"aogimport.open\"]][\"aogimport.close\",2][2][3][\"lists.refresh\",\"Imported: 1\"][\"aogimport.close\"]"));
+    }
+
+    [Test]
+    public void The_names_are_never_translated_and_the_keyboard_keeps_its_place()
+    {
+        string r = Run($$"""
+            press('fm-aogimport');
+            AogImport.set({{List}});
+            out(find(e => e.className === 'ai-name').attrs.translate, find(e => e.className === 'ai-sub').attrs.translate || '');
+            document.activeElement = row(4);
+            for (const f of el('ai-list').handlers.keydown) f({ target: row(4), key: ' ', preventDefault() {} });
+            out(AogImport.ticked(), document.activeElement === row(4));
+            """);
+        Assert.That(r, Is.EqualTo("[\"no\",\"\"][[0,5],true]"));
+    }
+
     [Test]
     public void Only_the_screen_in_control_sends_a_zip_and_its_list_comes_in_the_frame()
     {
@@ -187,17 +222,22 @@ public class AgOpenGpsImportPageTests
           constructor(id) { this.id = id; this.children = []; this.handlers = {}; this.dataset = {}; this.className = ''; this.hidden = false; this.disabled = false;
             this.textContent = ''; this.value = ''; this.scrollTop = 0; this.open = false; }
           get classList() { const me = this; return { add: () => { me.open = true; }, contains: () => me.open }; }
-          setAttribute() {}
+          attrs = {};
+          setAttribute(k, v) { this.attrs[k] = v; }
+          all() { return this.children.flatMap(c => [c, ...c.all()]); }
+          contains(e) { return this.all().includes(e); }
+          querySelectorAll() { return this.all().filter(c => /ai-item|ai-all/.test(c.className)); }
           appendChild(c) { this.children.push(c); return c; }
           append(...cs) { this.children.push(...cs); }
           replaceChildren(...cs) { this.children = cs; }
           addEventListener(t, f) { (this.handlers[t] ||= []).push(f); }
           closest() { return /ai-item|ai-all/.test(this.className) ? this : null; }
-          focus() {}
+          focus() { document.activeElement = this; }
         }
         const byId = new Map();
         const el = id => { if (!byId.has(id)) byId.set(id, new El(id)); return byId.get(id); };
-        const document = { getElementById: el, createElement: () => new El('') };
+        const document = { getElementById: el, createElement: () => new El(''), activeElement: null };
+        const click0 = id => { for (const f of el(id).handlers.click || []) f({ detail: 0, stopPropagation() {} }); };
         const lnOpen = (id, nav, onOpen) => { el(id).open = true; if (onOpen) onOpen(); };
         const fire = (e, t, x) => { for (const f of e.handlers[t] || []) f(x); };
         const press = id => fire(el(id), 'pointerdown', { stopPropagation() {} });

@@ -26,6 +26,7 @@ const PROFILE_PANELS = ['vehiclecfg', 'toolcfg', 'autosteercfg'];
 function lnCloseAll() {
   if (mapTap && mapTap.bmTool) endMapTap(); // the boundary menu's circle taps end with it
   lnStopLineTune();
+  if (typeof AogImport !== 'undefined') AogImport.closing(); // its list, and a .zip's files, go with the panel (fork only)
   if (PROFILE_PANELS.some(id => document.getElementById(id).classList.contains('open'))) {
     // A box still being typed in sends its value when it loses focus, after this tap: blur it
     // first so the value is in before the save (as Save Profile does).

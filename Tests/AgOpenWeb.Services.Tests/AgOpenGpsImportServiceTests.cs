@@ -193,6 +193,52 @@ public class AgOpenGpsImportServiceTests
         Assert.That(Rows(State(again), "items").Single(r => r.Name == "Valtra N134").As, Is.EqualTo("Valtra N134 (AOG 2)"));
     }
 
+    // CodeRabbit on fork #904: "Drill", ours too, came in as "Drill (AOG)" and AgOpenGPS's own "Drill (AOG)" went over it,
+    // both told as imported.
+    [Test]
+    public void One_that_comes_in_under_another_name_never_takes_the_name_of_another_of_AgOpenGPSs()
+    {
+        var day = new DateTime(2026, 5, 2, 8, 0, 0, DateTimeKind.Utc);
+        Settings("ToolProfiles/Drill.xml", day, ("setVehicle_toolWidth", "3"));
+        Settings("ToolProfiles/Drill (AOG).xml", day, ("setVehicle_toolWidth", "4"));
+        Settings("VehicleProfiles/Puma.xml", day, ("setVehicle_wheelbase", "2.9"));
+        Settings("VehicleProfiles/Puma (AOG).xml", day, ("setVehicle_wheelbase", "3.1"));
+        var ours = new ConfigurationStore();
+        ours.Tool.Width = 12;
+        _tools.Save("Drill", ours);
+        _vehicles.Save("Puma", ours);
+
+        var s = Service();
+        s.Open();
+        Import(s, r => r.Kind is "tool" or "vehicle");
+        var report = Rows(State(s), "report").Where(r => r.Name.StartsWith("Drill") || r.Name.StartsWith("Puma")).ToList();
+        double Width(string tool) { var store = new ConfigurationStore(); _tools.Load(tool, store); return store.Tool.Width; }
+        double Wheelbase(string vehicle) { var store = new ConfigurationStore(); _vehicles.Load(vehicle, store); return store.Vehicle.Wheelbase; }
+        Assert.Multiple(() =>
+        {
+            Assert.That(report.Select(r => (r.Name, r.As, r.Why)), Is.EquivalentTo(new[]
+            {
+                ("Drill", "Drill (AOG 2)", ""), ("Drill (AOG)", "Drill (AOG)", ""), ("Puma", "Puma (AOG 2)", ""), ("Puma (AOG)", "Puma (AOG)", ""),
+            }));
+            Assert.That((Width("Drill"), Width("Drill (AOG)"), Width("Drill (AOG 2)")), Is.EqualTo((12.0, 4.0, 3.0)));
+            Assert.That((Wheelbase("Puma (AOG)"), Wheelbase("Puma (AOG 2)")), Is.EqualTo((3.1, 2.9)));
+        });
+    }
+
+    [Test]
+    public void The_panel_closed_lets_the_list_and_the_zips_files_go()
+    {
+        var s = Service(_base + "-nowhere");
+        Assert.That(s.TakeZip(Zip(""), "x.zip"), Is.Null);
+        Assert.That(State(s).GetProperty("stage").GetString(), Is.EqualTo("listed"));
+        string staging = Path.Combine(_data, AgOpenGpsImportService.StagingFolder);
+        Assert.That(Directory.Exists(staging), Is.True);
+        s.Close();
+        Assert.That(State(s).GetProperty("stage").GetString(), Is.EqualTo("none"));
+        Assert.That(Directory.Exists(staging), Is.False);
+        Assert.That(s.TakeZip(Zip(""), "x.zip"), Is.Null, "and the next one is taken");
+    }
+
     [TestCase("AgOpenGPS/")]
     [TestCase("")]
     public void A_zip_of_the_folder_or_of_what_is_in_it_reads_the_same_and_keeps_the_newest_implement(string inZip)

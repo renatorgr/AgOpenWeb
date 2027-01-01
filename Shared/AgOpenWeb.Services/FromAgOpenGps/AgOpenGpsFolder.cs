@@ -135,10 +135,11 @@ public static class AgOpenGpsFolder
         items.AddRange(Casters(root, have));
 
         var folders = FieldFolders(root).ToList();
+        var folderNames = folders.Select(f => Path.GetFileName(f)).ToList();
         for (int i = 0; i < folders.Count; i++)
         {
             tell?.Invoke(i, folders.Count);
-            items.Add(Field(folders[i], have.Fields, fields));
+            items.Add(Field(folders[i], have.Fields, fields, folderNames));
         }
         return items;
     }
@@ -146,13 +147,15 @@ public static class AgOpenGpsFolder
     private static List<AgOpenGpsItem> Profiles(string root, string folder, AgOpenGpsItemKind kind, IReadOnlyCollection<string> have)
     {
         var list = new List<AgOpenGpsItem>();
-        foreach (var file in XmlFiles(root, folder))
+        var files = XmlFiles(root, folder);
+        var names = files.Select(f => Path.GetFileNameWithoutExtension(f)).ToList();
+        foreach (var file in files)
         {
             string name = Path.GetFileNameWithoutExtension(file);
             string reason = "";
             try { if (AgOpenGpsSettings.Read(file).Count == 0) reason = AgOpenGpsReason.Unreadable; }
             catch (Exception) { reason = AgOpenGpsReason.Unreadable; }
-            list.Add(Named(new AgOpenGpsItem(kind, name, File.GetLastWriteTimeUtc(file)) { Path = file, Reason = reason }, have));
+            list.Add(Named(new AgOpenGpsItem(kind, name, File.GetLastWriteTimeUtc(file)) { Path = file, Reason = reason }, have, names));
         }
         return list.OrderByDescending(i => i.SavedUtc).ThenBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
@@ -176,7 +179,7 @@ public static class AgOpenGpsFolder
         }
     }
 
-    private static AgOpenGpsItem Field(string folder, IReadOnlyCollection<string> have, IFieldService fields)
+    private static AgOpenGpsItem Field(string folder, IReadOnlyCollection<string> have, IFieldService fields, List<string> others)
     {
         var item = new AgOpenGpsItem(AgOpenGpsItemKind.Field, Path.GetFileName(folder), LastSaved(folder)) { Path = folder };
         try
@@ -192,17 +195,18 @@ public static class AgOpenGpsFolder
             catch (Exception) { /* its lines do not read: the field still comes in, and says so as it is opened */ }
         }
         catch (Exception) { item = item with { Reason = AgOpenGpsReason.Unreadable }; }
-        return Named(item, have);
+        return Named(item, have, others);
     }
 
-    /// <summary>The name an item comes in under: its own, or "name (AOG)" (then "name (AOG 2)") when AgOpenWeb has it.</summary>
-    private static AgOpenGpsItem Named(AgOpenGpsItem item, IReadOnlyCollection<string> have)
+    /// <summary>The name an item comes in under: its own, or "name (AOG)" (then "name (AOG 2)") when AgOpenWeb has it:
+    /// one neither AgOpenWeb nor another of the folder's has.</summary>
+    private static AgOpenGpsItem Named(AgOpenGpsItem item, IReadOnlyCollection<string> have, List<string> others)
     {
         if (!Models.FieldNames.TryCheck(item.Name, out var name, out _) || name != item.Name
             || (item.Kind != AgOpenGpsItemKind.Field && ProfileNames.WhyNot(name) is not null))
             return item with { ComesInAs = item.Name, Reason = item.Reason.Length > 0 ? item.Reason : AgOpenGpsReason.BadName };
         bool Has(string n) => have.Contains(n, StringComparer.OrdinalIgnoreCase);
-        return Has(name) ? item with { Taken = true, ComesInAs = FreeName(name, Has) } : item with { ComesInAs = name };
+        return Has(name) ? item with { Taken = true, ComesInAs = FreeName(name, n => Has(n) || others.Contains(n, StringComparer.OrdinalIgnoreCase)) } : item with { ComesInAs = name };
     }
 
     /// <summary>"name (AOG)", or with a number when that one is there too.</summary>

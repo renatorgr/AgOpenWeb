@@ -85,6 +85,12 @@ const AogImport = (() => {
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  // An element with the operator's own names in it: never translated (translate="no", i18n.js).
+  function named(tag, cls, text) {
+    const e = el(tag, cls, text);
+    e.setAttribute('translate', 'no');
+    return e;
+  }
 
   function itemRow(it, i) {
     const row = el('div', 'ai-item' + (it.why ? ' off' : '') + (ticked.has(i) ? ' on' : ''));
@@ -94,7 +100,7 @@ const AogImport = (() => {
     row.setAttribute('aria-checked', ticked.has(i) ? 'true' : 'false');
     row.appendChild(el('span', 'ai-box', ticked.has(i) ? '✓' : ''));
     const text = el('div', 'ai-text');
-    text.appendChild(el('div', 'ai-name', it.name));
+    text.appendChild(named('div', 'ai-name', it.name));
     text.appendChild(el('div', 'ai-sub', about(it)));
     if (it.why) text.appendChild(el('div', 'ai-note', why(it.why)));
     else if (it.taken) text.appendChild(el('div', 'ai-note', tr('Already in AgOpenWeb: ticked, it comes in beside it as "{name}"', { name: it.comesInAs })));
@@ -120,8 +126,12 @@ const AogImport = (() => {
       }
       rows.push(head, ...of.map(x => itemRow(x.it, x.i)));
     }
+    // The row or button the keyboard is on is made again: it keeps the focus.
+    const on = document.activeElement, key = on && on.dataset && list.contains(on) ? on.dataset.i || on.dataset.all : undefined;
     list.replaceChildren(...rows);
     panel.scrollTop = top;
+    const same = key === undefined ? null : [...list.querySelectorAll('.ai-item, .ai-all')].find(e => (e.dataset.i || e.dataset.all) === key);
+    if (same) same.focus({ preventScroll: true });
   }
 
   function renderReport() {
@@ -134,12 +144,12 @@ const AogImport = (() => {
       if (!of.length) continue;
       const head = el('div', 'ai-group');
       head.appendChild(el('span', 'ai-grouptitle', g.title() + ' (' + of.length + ')'));
-      rows.push(head, el('div', 'ai-came', of.map(line).join(', ')));
+      rows.push(head, named('div', 'ai-came', of.map(line).join(', ')));
     }
     if (not.length) {
       const head = el('div', 'ai-group');
       head.appendChild(el('span', 'ai-grouptitle', tr('Not imported')));
-      rows.push(head, ...not.map(r => el('div', 'ai-note', r.name + ': ' + why(r.why))));
+      rows.push(head, ...not.map(r => named('div', 'ai-note', r.name + ': ' + why(r.why))));
     }
     const next = el('div', 'ai-next');
     if (came.some(r => r.kind !== 'field' && r.kind !== 'caster'))
@@ -196,7 +206,13 @@ const AogImport = (() => {
     }
     if (before === 'copying' && stage() === 'done') send('lists.refresh'); // the profiles and fields lists of every panel
     if (isOpen()) render();
+    else if (before === 'reading' && stage() === 'listed') letGo(); // closed while it was read
   }
+
+  // The panel goes (its ✕ or Back, a tap beside it, another panel): the host lets the list go, and a .zip's files with it.
+  // An import under way goes on, and its report waits for the panel to be opened again.
+  function letGo() { if (iHoldControl && !busy() && stage() !== 'none') send('aogimport.close'); }
+  function closing() { if (isOpen()) letGo(); }
 
   function toggle(row) {
     const i = Number(row.dataset.i);
@@ -268,15 +284,14 @@ const AogImport = (() => {
 
   LN_NAV_PANELS.push('aogimport');
   panel.addEventListener('pointerdown', e => e.stopPropagation());
-  $('fm-aogimport').addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    lnOpen('aogimport', 'ln-filemenu', () => {
-      choosing = false;
-      said = '';
-      if (iHoldControl) send('aogimport.open'); // the host looks for AgOpenGPS's folder on its computer, unless a list is there
-      render();
-    });
+  const openPanel = () => lnOpen('aogimport', 'ln-filemenu', () => {
+    choosing = false;
+    said = '';
+    if (iHoldControl && stage() !== 'done') send('aogimport.open'); // the host looks for AgOpenGPS's folder on its computer, unless a list is there
+    render();
   });
+  $('fm-aogimport').addEventListener('pointerdown', e => { e.stopPropagation(); openPanel(); });
+  $('fm-aogimport').addEventListener('click', e => { if (e.detail === 0) openPanel(); }); // Enter on the button
 
-  return { set, render, ticked: () => [...ticked] };
+  return { set, render, closing, ticked: () => [...ticked] };
 })();

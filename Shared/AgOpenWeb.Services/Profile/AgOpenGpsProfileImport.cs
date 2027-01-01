@@ -151,6 +151,7 @@ public static class AgOpenGpsProfileImport
                 continue;
             }
             toolNames.Add(name);
+            existingTools.Add(name); // another file whose name differs only in capitals does not go over it
             if (nameFor == null) DeleteWithSibling(file);
         }
 

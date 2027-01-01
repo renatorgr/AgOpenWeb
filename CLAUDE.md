@@ -3230,7 +3230,8 @@ an Android tablet or another computer. **The mapping is not in it**: the same im
 nameFor)`; `LoadProfilesAsync` for the caster, its file copied to the data folder's `AgIO`; a field copied, converted the first
 time it is opened). The tractor's hitches and gains are still read from every implement there, ticked or not.
 - **AgOpenGPS's folder is only read, and nothing of ours is written over**: a name taken is off by definition and comes in
-  beside ours as "name (AOG)", "name (AOG 2)" (`AgOpenGpsFolder.FreeName`; looked at again as it comes in). So no restore point
+  beside ours as "name (AOG)", "name (AOG 2)" (`AgOpenGpsFolder.FreeName`: a name no other of the folder has either; every
+  one's name is settled before any comes in). So no restore point
   is made. The pair in use stays; the report says to choose it in Vehicle & Tool and to check the measures before steering.
 - **`AgOpenGpsFolder`** (`Services/FromAgOpenGps`, no state): `Resolve`, `Scan` (by `IFieldService.PeekField` and `PeekTracks`, which
   only read), `Unpack` (only the files it reads, two or three names deep, each name checked by `FieldNames.TryCheck` and never the
@@ -3239,8 +3240,8 @@ time it is opened). The tractor's hitches and gains are still read from every im
 - **`AgOpenGpsImportService`** (the same folder, registered in `BackendServices`, started and stopped by `WebBackend`; its
   class comment states its thread): one job at a time; the folder is read and the fields copied on a worker, each field
   whole beside the fields folder (`AogImport/`) and then moved in; the profiles and the caster come in on the host loop. A
-  .zip's files, a login among them, are deleted once it is imported, closed or another is read, and what a stop left at the
-  next start. Refused with AutoSteer on; profiles the installer locked (New, Rename and Delete) are left out, told, and the
+  .zip's files, a login among them, are deleted once it is imported, the panel is closed (`AogImport.closing`, from
+  `lnCloseAll`) or another is read, and what a stop left at the next start. Refused with AutoSteer on; profiles the installer locked (New, Rename and Delete) are left out, told, and the
   fields come in. The log says what came in and what did not.
 - **Commands** `aogimport.open`, `aogimport.look|folder`, `aogimport.run|list;0,3,4` (the list's number, so a choice made on an
   older list is not taken), `aogimport.close`; the AgOpenGpsImport frame (109, one JSON object, in the seed; the caster's
