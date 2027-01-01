@@ -250,6 +250,7 @@ internal sealed class UTurnStep
             // plans for the new one (AgOpenGPS cboxpRowWidth: ResetCreatedYouTurn unless
             // triggered, #410). A turn already being driven is left alone.
             if (!_youTurn.IsExecuting) DiscardPlanned();
+            _drive?.SkipChanged();
     }
 
     /// <summary>The U-turn switch and a direction asked for, into the working state.</summary>
@@ -421,6 +422,12 @@ internal sealed class UTurnStep
                 // without steering (#163).
                 youTurnTickEffects ??= _youTurnStateMachine.TickExecutingTurn(in tickCtx, guidance, _youTurn);
             }
+            else if (!hasTickableTrack && _youTurn.IsExecuting)
+            {
+                // Contour or a recorded path steers now: the turn is over. Kept as being driven, it held the tractor for
+                // in the field wherever it went (UpdateOutOfBounds). Fork only.
+                YouTurnStateMachine.ClearState(_youTurn);
+            }
         }
 
         TurnsByTheDrive = toTheDrive;
@@ -584,6 +591,7 @@ internal sealed class UTurnStep
             || key.Count != _turnFieldKey.Count || !ReferenceEquals(boundary, _turnFieldKey.Boundary)
             || !ReferenceEquals(headlandLine, _turnFieldKey.Headland) || headlandWidth != _turnFieldKey.Width)
         {
+            _turnField = null;          // (not the last curve's, should this one's fail)
             _turnFieldKey = key;
             _turnField = track.Points.Count > 2 && !track.IsClosed && !track.IsPivot
                 ? CurveEndOpening.Build(track.Points, boundary, headlandLine, headlandWidth)

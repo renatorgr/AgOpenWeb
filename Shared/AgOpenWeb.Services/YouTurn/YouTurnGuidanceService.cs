@@ -424,7 +424,9 @@ namespace AgOpenWeb.Services.YouTurn
                     break;
                 }
 
-                if (input.UTurnStyle == 1 && input.IsReverse)
+                // Backed out to where the path begins, with none of it left behind the tractor: the turn is over (fork only:
+                // the goal stayed at the plane's origin).
+                if (input.IsReverse && (input.UTurnStyle == 1 || i == 0))
                 {
                     output.IsTurnComplete = true;
                     return;
@@ -469,9 +471,13 @@ namespace AgOpenWeb.Services.YouTurn
             // first dangerous cycle had gd=1.794 (still safe — steer
             // -1.6°) and the spike-cycle had gd=0.322 (steer -31.9°);
             // 0.5 × 4 m = 2 m sits cleanly in the safety margin.
+            //
+            // Reversing, the goal is behind the tractor on purpose, and "forward" is the way it goes (fork only: every
+            // goal was taken for a wrong one, and the wheels stayed straight).
             {
-                double pivotDirE = Math.Sin(input.FixHeading);
-                double pivotDirN = Math.Cos(input.FixHeading);
+                double way = input.IsReverse ? -1 : 1;
+                double pivotDirE = Math.Sin(input.FixHeading) * way;
+                double pivotDirN = Math.Cos(input.FixHeading) * way;
                 double goalFwd =
                     (goalPoint.Easting - pivot.Easting) * pivotDirE
                     + (goalPoint.Northing - pivot.Northing) * pivotDirN;

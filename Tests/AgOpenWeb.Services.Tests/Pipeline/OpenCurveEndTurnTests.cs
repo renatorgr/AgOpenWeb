@@ -265,6 +265,26 @@ public class OpenCurveEndTurnTests
         });
     }
 
+    /// <summary>A square loop with A and B 1.5 m apart, facing each other: too narrow for a turn. Asked for it the cycle threw,
+    /// and the next ones turned at the opening of the curve used before (CodeRabbit, 1 January 2027).</summary>
+    [Test]
+    public void An_opening_too_narrow_for_a_turn_is_none()
+    {
+        var loop = new List<Vec3>();
+        void Side(double e0, double n0, double e1, double n1)
+        {
+            double d = Dist(e0, n0, new Vec3(e1, n1, 0)), h = Math.Atan2(e1 - e0, n1 - n0);
+            for (double s = 0; s < d; s += 1) loop.Add(new Vec3(e0 + (e1 - e0) * s / d, n0 + (n1 - n0) * s / d, h));
+        }
+        Side(0.75, 0, 60, 0); Side(60, 0, 60, 100); Side(60, 100, -60, 100); Side(-60, 100, -60, 0); Side(-60, 0, -0.75, 0);
+        loop.Add(new Vec3(-0.75, 0, Math.PI / 2));
+        Assume.That(CurveProcessing.EndsFacingEachOther(loop), Is.EqualTo((true, true)));
+        var fence = new List<Vec2> { new(-70, -10), new(70, -10), new(70, 110), new(-70, 110) };
+        var headland = new List<Vec3> { new(-65, -5, 0), new(65, -5, 0), new(65, 105, 0), new(-65, 105, 0) };
+
+        Assert.That(CurveEndOpening.Build(loop, BoundaryOf(fence), headland, 12), Is.Null);
+    }
+
     [Test]
     public void With_auto_U_turn_the_opening_is_turned_at_like_a_headland_at_both_ends()
     {

@@ -306,6 +306,13 @@ public sealed class PlannedTurnRig : IDisposable
         _e = p.Easting; _n = p.Northing; _h = p.Heading;
     }
 
+    /// <summary>The tractor put down elsewhere, its heading kept: a turn driven wide.</summary>
+    public void Shift(double ahead, double right)
+    {
+        _e += Math.Sin(_h) * ahead + Math.Cos(_h) * right;
+        _n += Math.Cos(_h) * ahead - Math.Sin(_h) * right;
+    }
+
     private void Note(GpsCycleResult r)
     {
         if (r.YouTurnNotice is not { Length: > 0 } note) return;
