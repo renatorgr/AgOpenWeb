@@ -67,7 +67,7 @@ public class GpsDataPgnLayoutTests
             Heading = 271.5, Speed = 2.5, // m/s
         },
         FixQuality = 4, SatellitesInUse = 17, Hdop = 0.64, DifferentialAge = 1.2,
-        ImuRoll = -3.5, ImuPitch = 12, ImuYawRate = -7, ImuHeading = 271.5, ImuValid = true,
+        ImuRoll = -3.5, RollRead = type != GpsSentenceType.Simulator, ImuPitch = 12, ImuYawRate = -7, ImuHeading = 271.5, ImuValid = true,
         HasDualHeading = dual, SentenceType = type,
     };
 
@@ -120,6 +120,23 @@ public class GpsDataPgnLayoutTests
 
         Assert.That(F(p, 21), Is.EqualTo(float.MaxValue));
         Assert.That(F(p, 25), Is.EqualTo(271.5f));
+        Assert.That(F(p, 33), Is.EqualTo(-3.5f));
+    }
+
+    [Test]
+    public void A_roll_nobody_read_is_none_not_level()
+    {
+        // GGA and VTG with no IMU, or a $PANDA whose roll does not read: the data holds 0 then.
+        foreach (var type in new[] { GpsSentenceType.NmeaEpoch, GpsSentenceType.Panda })
+        {
+            var data = Data(type, dual: false);
+            data.ImuRoll = 0;
+            data.RollRead = false;
+            var p = PgnBuilder.BuildGpsDataPgn(data);
+
+            Assert.That(F(p, 33), Is.EqualTo(float.MaxValue), $"{type}");
+            Assert.That(S(p, 50), Is.EqualTo(short.MaxValue), $"{type}");
+        }
     }
 }
 

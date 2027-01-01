@@ -293,8 +293,9 @@ public class JobService : IJobService
 
         var when = Directory.GetLastWriteTime(Path.Combine(unsaved, "coverage"));
         var name = BuildUniqueDefaultTaskName(fieldDir, string.Empty, when);
-        Directory.Move(unsaved, JobJsonService.JobDirectory(fieldDir, name));
-        JobJsonService.Save(new Job
+        // Its job.json first, then the folder given its name in one step: moved first, a stop or a refused write in
+        // between left the painted area in a folder no list shows.
+        JobJsonService.SaveUnsavedAs(new Job
         {
             FieldName = fieldName,
             TaskName = name,
@@ -303,6 +304,7 @@ public class JobService : IJobService
             LastOpenedAt = when,
             Status = JobStatus.InProgress
         }, fieldDir);
+        Directory.Move(unsaved, JobJsonService.JobDirectory(fieldDir, name));
         return name;
     }
 

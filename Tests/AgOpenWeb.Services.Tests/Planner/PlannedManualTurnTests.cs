@@ -68,6 +68,44 @@ public class PlannedManualTurnTests
         Assert.That(rig.Notices, Is.Empty);
     }
 
+    /// <summary>The answer came between two fixes and a setting changed before the second: the questions are called off as the
+    /// planner is made again, and the path answered, for the settings before, was driven all the same (CodeRabbit, 1 January
+    /// 2027). Asked again.</summary>
+    [Test]
+    public void A_manual_turn_answered_as_a_setting_changes_is_asked_again()
+    {
+        PlannedTurnRig MidPass(Action<Models.Configuration.ConfigurationStore>? configure, out bool left)
+        {
+            var rig = new PlannedTurnRig(Case(Olival), configure: configure);
+            var (pass, s, side) = MidField(rig.Planner!);
+            rig.PutOn(pass, s - 10, Along.WithTrack);
+            for (int i = 0; i < 20; i++) rig.Fix();
+            rig.Service.FixesToAnswer = _ => 2;
+            left = side;
+            return rig;
+        }
+
+        int fixes = 0;
+        using (var count = MidPass(null, out bool side))
+        {
+            count.Manual(side);
+            Assert.That(count.DriveUntil(r => { fixes++; return r.YouTurn?.IsExecuting == true; }, 60), Is.True, "the manual turn is driven");
+        }
+        Assume.That(fixes, Is.GreaterThan(1));
+
+        Models.Configuration.ConfigurationStore? cfg = null;
+        using var rig = MidPass(c => cfg = c, out bool toLeft);
+        rig.Manual(toLeft);
+        for (int i = 1; i < fixes; i++) rig.Fix();
+        Assume.That(rig.Last!.YouTurn?.IsExecuting, Is.Not.True, "the answer comes with the next fix");
+        cfg!.Guidance.UTurnRadius = 6.5;
+        var r = rig.Fix();
+
+        Assert.That(r.YouTurn?.IsExecuting, Is.Not.True, "not the turn made for a radius of 6 m");
+        Assert.That(rig.DriveUntil(x => x.YouTurn?.IsExecuting == true, 200), Is.True, "asked again, and driven");
+        Assert.That(rig.Planner!.Inputs.Settings.Radius, Is.EqualTo(6.5));
+    }
+
     [Test]
     public void Two_manual_turns_in_a_row_are_each_driven_to_their_end()
     {

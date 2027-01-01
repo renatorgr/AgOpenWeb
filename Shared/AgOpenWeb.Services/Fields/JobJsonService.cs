@@ -77,7 +77,7 @@ public static class JobJsonService
         return Directory.GetDirectories(root)
             .Where(d => IsThere(Path.Combine(d, JobFileName)))
             .Select(Path.GetFileName)
-            .Where(n => !string.IsNullOrEmpty(n))
+            .Where(n => !string.IsNullOrEmpty(n) && n != UnsavedTaskName) // (given its job.json, not its name yet: SaveUnsavedAs)
             .Cast<string>()
             .ToArray();
     }
@@ -91,6 +91,13 @@ public static class JobJsonService
     public static void Save(Job job, string fieldDirectory)
     {
         lock (FileGate) SaveOne(job, fieldDirectory, null);
+    }
+
+    /// <summary>Write the job.json of the work done with no job into the folder it is kept in
+    /// (<see cref="UnsavedTaskName"/>), before that folder is given the job's name.</summary>
+    public static void SaveUnsavedAs(Job job, string fieldDirectory)
+    {
+        lock (FileGate) SaveOne(job, fieldDirectory, null, UnsavedTaskName);
     }
 
     /// <summary>
@@ -140,19 +147,21 @@ public static class JobJsonService
     // one file at once could leave the end of one after the other, or a read take half of one (Sourcery on fork #326).
     private static readonly object FileGate = new();
 
-    private static bool SaveOne(Job job, string fieldDirectory, Action<JobDto>? change)
+    private static bool SaveOne(Job job, string fieldDirectory, Action<JobDto>? change, string? folder = null)
     {
         if (string.IsNullOrWhiteSpace(fieldDirectory))
             throw new ArgumentException("fieldDirectory must be set", nameof(fieldDirectory));
         if (string.IsNullOrWhiteSpace(job.TaskName))
             throw new ArgumentException("Job.TaskName must be set", nameof(job));
 
-        var dir = JobDirectory(fieldDirectory, job.TaskName);
+        var dir = JobDirectory(fieldDirectory, folder ?? job.TaskName);
         if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
 
         var path = Path.Combine(dir, JobFileName);
-        if (SchemaVersionOf(path) > CurrentSchemaVersion)
-            return false; // a newer build's job: read, never written
+        // A newer build's job: read, never written. By its coverage too, which this build shows as none: the worked area
+        // kept in the job.json was replaced by 0 as the field closed.
+        if (IsThere(path) && IsNewerJob(dir))
+            return false;
 
         var dto = JobDto.FromJob(job);
         change?.Invoke(dto);
@@ -168,9 +177,12 @@ public static class JobJsonService
     /// doesn't fully understand: it is listed, but its coverage isn't loaded and nothing is
     /// written to it, so this build can't overwrite what it doesn't understand.
     /// </summary>
-    public static bool IsNewerFormat(string fieldDirectory, string taskName) =>
-        SchemaVersionOf(JobFilePath(fieldDirectory, taskName)) > CurrentSchemaVersion
-        || new Coverage.CoverageTileStore(JobDirectory(fieldDirectory, taskName)).IsNewerFormat;
+    public static bool IsNewerFormat(string fieldDirectory, string taskName) => IsNewerJob(JobDirectory(fieldDirectory, taskName));
+
+    /// <summary><see cref="IsNewerFormat"/> of a job by its folder, as the coverage map knows it.</summary>
+    public static bool IsNewerJob(string jobDirectory) =>
+        SchemaVersionOf(Path.Combine(jobDirectory, JobFileName)) > CurrentSchemaVersion
+        || new Coverage.CoverageTileStore(jobDirectory).IsNewerFormat;
 
     /// <summary>A job.json's schemaVersion; 1 when it has none, or there is no readable file.</summary>
     private static int SchemaVersionOf(string path)
@@ -316,8 +328,10 @@ public static class JobJsonService
         public Job ToJob(string fieldName, string taskName) => new()
         {
             Id = Id == Guid.Empty ? Guid.NewGuid() : Id,
-            FieldName = !string.IsNullOrEmpty(FieldName) ? FieldName : fieldName,
-            TaskName = !string.IsNullOrEmpty(TaskName) ? TaskName : taskName,
+            // The folders it is in, not the names in the file: a field copied with its work has the first field's name in
+            // its jobs, and they were opened and saved there.
+            FieldName = fieldName,
+            TaskName = taskName,
             WorkType = WorkType ?? string.Empty,
             Notes = Notes ?? string.Empty,
             StartedAt = StartedAt ?? DateTime.Now,

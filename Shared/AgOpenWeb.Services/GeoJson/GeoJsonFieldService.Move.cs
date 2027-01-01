@@ -46,7 +46,9 @@ public partial class GeoJsonFieldService
         var files = new List<(string Path, string Text)>(3);
         lock (FileLock)
         {
+            FinishMove(fieldDirectory); // one cut short before, should the field not have been opened since
             var fc = ReadCollection(path);
+            if (FormatVersionOf(fc) > CurrentFormatVersion) throw new IOException("the field was written by a newer version of the app");
             var geo = ProjectionOf(fc);
             double[] Move(double[] c) => MovedCoordinate(geo, c, dEasting, dNorthing);
 
@@ -111,21 +113,29 @@ public partial class GeoJsonFieldService
     /// are put back, so the field is as it was and the error goes on to the caller. The boundary moved and its headland
     /// segments not, or the other way round, drew the field's headland off its boundary (Sourcery on fork #192).
     /// </summary>
-    internal static void PutInPlace(IReadOnlyList<(string Path, string Text)> files)
+    /// <param name="replace">A test's own way of putting one in place; null for the real one.</param>
+    internal static void PutInPlace(IReadOnlyList<(string Path, string Text)> files, Action<string, string, string>? replace = null)
     {
+        replace ??= AtomicJsonFile.ReplaceKeeping;
+        // A copy an earlier move could not delete is not this one's: put back by FinishMove it took one file to where it
+        // was before both moves. One that still can't be deleted: no move.
+        foreach (var f in files) File.Delete(f.Path + BeforeMoveSuffix);
         var placed = new List<string>(files.Count);
         try
         {
             foreach (var f in files) AtomicJsonFile.WriteScratch(f.Path + MovingSuffix, f.Text);
             foreach (var f in files)
             {
-                AtomicJsonFile.ReplaceKeeping(f.Path + MovingSuffix, f.Path, f.Path + BeforeMoveSuffix);
+                replace(f.Path + MovingSuffix, f.Path, f.Path + BeforeMoveSuffix);
                 placed.Add(f.Path);
             }
         }
         catch
         {
             bool back = true;
+            // The one refused too, when it is gone from its place: Windows can move it aside and then not put the new one
+            // there (ERROR_UNABLE_TO_MOVE_REPLACEMENT_2), and its copy was then deleted as a made move's.
+            placed.AddRange(files.Select(f => f.Path).Where(p => !File.Exists(p) && File.Exists(p + BeforeMoveSuffix) && !placed.Contains(p)).ToList());
             foreach (var p in placed)
                 try { AtomicJsonFile.MoveIntoPlace(p + BeforeMoveSuffix, p); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { back = false; }

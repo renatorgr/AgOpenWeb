@@ -66,7 +66,17 @@ internal sealed class AndroidBackendHost
 
         // Load state, build the VM, start + wire the embedded server — the shared,
         // platform-agnostic sequence (identical on the daemon, the WebView launcher, and iOS).
-        var backend = await AgOpenWeb.RemoteWiring.WebBackend.StartAsync(provider, new AndroidImageryCapture());
+        AgOpenWeb.RemoteWiring.WebBackend backend;
+        try { backend = await AgOpenWeb.RemoteWiring.WebBackend.StartAsync(provider, new AndroidImageryCapture()); }
+        catch
+        {
+            // Its services are stopped; what they hold (the corrections' connection, the UDP port) goes with them, as the
+            // process stays.
+            try { provider.Dispose(); } catch { /* the start's own fault is the one to tell */ }
+            hostLoop.Dispose();
+            if (ReferenceEquals(AndroidApp.Services, provider)) AndroidApp.Services = null;
+            throw;
+        }
         var remoteServer = backend.Server;
         var configService = provider.GetRequiredService<IConfigurationService>();
         var persistentState = provider.GetRequiredService<IPersistentStateService>();

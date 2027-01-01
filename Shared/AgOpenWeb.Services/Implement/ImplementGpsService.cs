@@ -150,6 +150,7 @@ public sealed class ImplementGpsService : IDisposable
     // the last fix heard and when (the calibration card's live checks: not the paired sample, which waits for the tractor)
     private ImplementGpsFix _liveFix;
     private long _liveFixMs;
+    private readonly ReceiverTimeOrder _live = new();
     // What the roll zero by turning round is measured with, from its start: the board (the address followed when the
     // first way took its first fix), the vehicle and tool profiles in use (its calibration record goes to that vehicle),
     // the settings both ways are worked out with (Antenna right of centre, Invert roll) and the zero its end replaces:
@@ -360,6 +361,7 @@ public sealed class ImplementGpsService : IDisposable
             if (Interlocked.CompareExchange(ref claim, 1, 0) != 0) return;
             if (_turnZero.Cancel() is { } news) TellTurnZero(news, "AgOpenWeb closed");
             CloseTurnRecords();   // the history stops next
+            Drain(flush: true);   // what was heard until now goes into the day's file, which closes next
         }
         if (_dispatcher.CheckAccess())
         {
@@ -439,7 +441,7 @@ public sealed class ImplementGpsService : IDisposable
             _tracker.Clear();
             _last = null;
             _why = null;
-            _shown.Clear();
+            _shown.Clear(); _live.Clear();
             _lastFixMs = 0; _lastPoseMs = 0; _liveFixMs = 0;
             _rateFromMs = now; _rateCount = 0; _rateHz = 0;
             _turnFromNumber = 0;   // its numbers start again from 1, every one heard after any press
@@ -473,7 +475,7 @@ public sealed class ImplementGpsService : IDisposable
         _tracker.Clear();
         _last = null;
         _why = null;
-        _shown.Clear();
+        _shown.Clear(); _live.Clear();
         _lastFixMs = 0; _lastPoseMs = 0; _liveFixMs = 0;
         // The line is not put back at once: with AutoSteer on that would move the line steered by up to 20 cm in one
         // fix. With nothing more measured and the option off it eases back to its pass at 2 cm a metre as the tractor
@@ -720,6 +722,9 @@ public sealed class ImplementGpsService : IDisposable
         if (double.IsFinite(_lastPivotE) && double.IsFinite(result.Easting) && double.IsFinite(result.Northing))
             step = Math.Sqrt((result.Easting - _lastPivotE) * (result.Easting - _lastPivotE)
                 + (result.Northing - _lastPivotN) * (result.Northing - _lastPivotN));
+        // standing, the receiver's noise is no way driven (as the sections, StepSections): it eased the line across under a
+        // tractor waiting on it. A jump is still one (ImplementLineShift starts again).
+        if (step <= ImplementSectionPlacement.JumpM && !(Math.Abs(result.Speed) >= ImplementSectionPlacement.MovingMps)) step = 0;
         _lastPivotE = result.Easting; _lastPivotN = result.Northing;
         double slip = _slipCount > 0 && pass != null && Equals(_slipPass, pass) ? _slipSum / _slipCount : double.NaN;
         _slipSum = 0; _slipCount = 0; _slipPass = null;
@@ -1029,7 +1034,8 @@ public sealed class ImplementGpsService : IDisposable
         {
             _tracker.AddImplement(fix, arrived, number);
             _lastFixMs = arrived;
-            _liveFix = fix; _liveFixMs = arrived;
+            // (one that comes late, by a second link, is not where the implement is now: older, it said "standing" of one moving)
+            if (_live.Take(fix.TimeCentiseconds, now) != FixOrder.Older) { _liveFix = fix; _liveFixMs = arrived; }
             _rateCount++;
             // the drive onto the spot a way with one antenna takes its heading from: every fix, measured or not
             _turnZero.Track(fix, arrived);
@@ -1228,6 +1234,8 @@ public sealed class ImplementGpsService : IDisposable
             return "The implement's GPS is not heard: its roll zero is not changed.";
         if (!RollTurnZero.IsStill(_liveFix))
             return "Stop the tractor first: the implement's roll zero is only set standing still on level ground. It is not changed.";
+        if (_liveFix.HasDualHeading && !RollTurnZero.IsRtkFixed(_liveFix))
+            return "Wait for RTK fixed: without it a receiver with two antennas says the implement is level whatever it is. Its roll zero is not changed.";
         // more than the setting takes (20° either way) is refused by its rule and the zero stays: not told as kept, nor
         // recorded (Sourcery on fork #784)
         using (var sent = SettingSource.Command(_configStore, "Zero roll (on level ground)"))

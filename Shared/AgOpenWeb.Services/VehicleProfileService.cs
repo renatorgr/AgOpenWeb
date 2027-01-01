@@ -53,7 +53,12 @@ public class VehicleProfileService : IVehicleProfileService
         if (!Directory.Exists(VehiclesDirectory))
             return new List<string>();
 
-        var xmlProfiles = Directory.GetFiles(VehiclesDirectory, "*.XML")
+        // Any case, as ResolveExistingFile opens them (Linux and Android tell case apart), and not AgOpenGPS 6.8.2's tool
+        // and environment files beside them.
+        var xmlProfiles = Directory.GetFiles(VehiclesDirectory)
+            .Where(f => f.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
+                        && !f.EndsWith(".tool.xml", StringComparison.OrdinalIgnoreCase)
+                        && !f.EndsWith(".env.xml", StringComparison.OrdinalIgnoreCase))
             .Select(f => Path.GetFileNameWithoutExtension(f));
         var jsonProfiles = Directory.GetFiles(VehiclesDirectory, "*.json")
             .Where(f => !f.EndsWith(".AutoSteer.json", StringComparison.OrdinalIgnoreCase))
@@ -226,6 +231,7 @@ public class VehicleProfileService : IVehicleProfileService
         store.Vehicle.HitchLength = 1.8;
         store.Vehicle.ThreePointHitchLength = 1.8;
         store.Vehicle.FrontHitchLength = 0.0;
+        store.Vehicle.HitchType = 0;
         store.Vehicle.MaxSteerAngle = 35.0;
         store.Vehicle.MaxAngularVelocity = 35.0;
 
@@ -239,6 +245,23 @@ public class VehicleProfileService : IVehicleProfileService
         store.Guidance.StanleyIntegralGainAB = 0.0;
         store.Guidance.PurePursuitIntegralGain = 0.0;
         store.Guidance.UTurnCompensation = 1.0;
+        store.Guidance.StanleyIntegralDistanceAwayTriggerAB = 0.3;
+
+        // Its receiver's settings are the vehicle's too: left, a new vehicle kept the last one's two antennas and their
+        // heading offset.
+        var dc = new Models.Configuration.ConnectionConfig();
+        store.Connections.IsDualGps = dc.IsDualGps;
+        store.Connections.DualHeadingOffset = dc.DualHeadingOffset;
+        store.Connections.DualReverseDistance = dc.DualReverseDistance;
+        store.Connections.AutoDualFix = dc.AutoDualFix;
+        store.Connections.DualSwitchSpeed = dc.DualSwitchSpeed;
+        store.Connections.MinGpsStep = dc.MinGpsStep;
+        store.Connections.FixToFixDistance = dc.FixToFixDistance;
+        store.Connections.HeadingFusionWeight = dc.HeadingFusionWeight;
+        store.Connections.ReverseDetection = dc.ReverseDetection;
+        store.Connections.RtkLostAlarm = dc.RtkLostAlarm;
+        store.Connections.RtkLostAction = dc.RtkLostAction;
+        store.Connections.RtkHold = dc.RtkHold;
 
         store.Tool.Width = 6.0;
         store.Tool.Overlap = 0.0;

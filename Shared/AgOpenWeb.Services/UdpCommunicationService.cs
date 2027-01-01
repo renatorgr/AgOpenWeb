@@ -256,7 +256,11 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
 
             // Start receiving
             _cancellationTokenSource = new CancellationTokenSource();
-            _ = Task.Run(() => ReceiveLoop(_cancellationTokenSource.Token));
+            // This start's own sockets and token: read when the task runs, one that came late to a stop and
+            // another start would receive on the new sockets beside their own loop, into the same buffers.
+            var token = _cancellationTokenSource.Token;
+            var listeners = _listeners.ToArray();
+            _ = Task.Run(() => ReceiveLoop(listeners, token));
 
             await Task.CompletedTask;
         }
@@ -332,6 +336,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
         var targets = ModuleTargets(hello);
         for (int i = 0; i < targets.Count; i++)
             SendPacket(data, targets[i]);
+        if (TaskControllerCopy(data, targets) is { } taskController) SendPacket(data, taskController);
         if (data.Length > 3 && data[3] == PgnNumbers.AUTOSTEER_DATA2) _steerStream.Asked();
 
         if (perf)
@@ -369,6 +374,28 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
     {
         if (!IsConnected || _udpSocket == null || Volatile.Read(ref _taskControllerEndpoint) is not { } endpoint) return;
         SendPacket(data, endpoint);
+    }
+
+    /// <summary>
+    /// The task controller's own address, when a packet it reads goes to the modules found and not where it is: the
+    /// modules on the loopback (the HAT's daemon) or on another subnet, the task controller on this one. The sections
+    /// (PGN 229), section control on and off (241) and the field's name (243) then reached the modules only, while its
+    /// heartbeat was heard and its button shown.
+    /// </summary>
+    internal IPEndPoint? TaskControllerCopy(byte[] data, IReadOnlyList<IPEndPoint> targets)
+    {
+        if (data.Length < 4 || data[3] is not (PgnNumbers.SECTION_ZONES or PgnNumbers.ISOBUS_SECTION_CONTROL or PgnNumbers.ISOBUS_FIELD_NAME)) return null;
+        if (ReferenceEquals(targets, _discoveryEndpoints) || targets.Count == 0) return null;   // every interface has it
+        if (!IsTaskControllerHeard || Volatile.Read(ref _taskControllerEndpoint) is not { } endpoint) return null;
+        return SameSubnet(targets[0].Address, endpoint.Address) ? null : endpoint;
+    }
+
+    // The same /24, as the modules' subnet is taken to be (LockToSubnet).
+    private static bool SameSubnet(IPAddress a, IPAddress b)
+    {
+        Span<byte> x = stackalloc byte[16], y = stackalloc byte[16];
+        return a.TryWriteBytes(x, out int nx) && b.TryWriteBytes(y, out int ny) && nx == 4 && ny == 4
+            && x[..3].SequenceEqual(y[..3]);
     }
 
     private void NoteTaskController(IPAddress address)
@@ -437,10 +464,10 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
         };
     }
 
-    private async Task ReceiveLoop(CancellationToken cancellationToken)
+    private async Task ReceiveLoop(Listener[] listeners, CancellationToken cancellationToken)
     {
         // Start the first receive operation on every listening port
-        foreach (var l in _listeners)
+        foreach (var l in listeners)
             BeginReceive(l);
 
         // Keep the task alive until cancellation; also the 100 ms tick for silence checks.
@@ -839,7 +866,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                         case 121: _imuIp = scanIp; break;
                         case 120: _gpsIp = scanIp; break;
                     }
-                    _lastModuleResponse = DateTime.UtcNow;
+                    ModuleAnswered(remoteEndPoint.Address);
                 }
                 break;
 
@@ -863,7 +890,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
                 }
                 _lastDataFromAutoSteer = now;
                 _autoSteerIp = remoteIp;
-                _lastModuleResponse = DateTime.UtcNow;
+                ModuleAnswered(remoteEndPoint.Address);
                 break;
 
             // Machine module: its hello reply here, its own messages (237, 160, 161) below.
@@ -908,7 +935,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
             case PgnNumbers.SPRAYER_PROCESS_DATA: // 161 - the module's own rate, target and alarms; SprayerService reads it
                 _lastDataFromMachine = now;
                 _machineIp = remoteIp;
-                _lastModuleResponse = DateTime.UtcNow;
+                ModuleAnswered(remoteEndPoint.Address);
                 // System Data's line is PGN 237's own stream: the sprayer's 160 and 161 come at
                 // their own rates, and counted in they made its rate and gaps wrong.
                 if (pgn == PgnNumbers.FROM_MACHINE) _machineStream.Record();
@@ -1051,7 +1078,7 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
     /// </summary>
     private void LockToSubnet(IPAddress remoteIP)
     {
-        _lastModuleResponse = DateTime.UtcNow;
+        ModuleAnswered(remoteIP);
 
         if (IPAddress.IsLoopback(remoteIP))
         {
@@ -1068,8 +1095,23 @@ public class UdpCommunicationService : IUdpCommunicationService, IDisposable
         var ipBytes = remoteIP.GetAddressBytes();
         ipBytes[3] = 255;
         var locked = new IPEndPoint(new IPAddress(ipBytes), 8888);
+        _lastModuleResponse = DateTime.UtcNow;   // before the lock: the send path drops one with no answer for 5 s
         _lockedTargets = new[] { locked, _localhostEndpoint };
         System.Diagnostics.Debug.WriteLine($"Auto-discovery: locked to subnet {locked}");
+    }
+
+    /// <summary>
+    /// A module was heard: the modules found are still there, if it is one of theirs. One on another subnet
+    /// says nothing of them: counted, a module that came back with another address (its subnet changed, another board
+    /// put in) kept the PGNs going to the subnet it had left for as long as it answered the hello, which goes to
+    /// every interface. Its dot was green and nothing steered.
+    /// </summary>
+    private void ModuleAnswered(IPAddress from)
+    {
+        if (_lockedTargets is { } targets
+            && !(IPAddress.IsLoopback(targets[0].Address) ? IPAddress.IsLoopback(from) : SameSubnet(targets[0].Address, from)))
+            return;
+        _lastModuleResponse = DateTime.UtcNow;
     }
 
     /// <summary>

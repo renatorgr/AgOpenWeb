@@ -65,7 +65,9 @@ public static class ToolProfileJsonService
         bool quarantineOnFailure = true)
     {
         var path = GetJsonPath(toolsDirectory, profileName);
-        var result = AtomicJsonFile.Read<ToolProfileDto>(path, Options, quarantineOnFailure: quarantineOnFailure);
+        // A newer build's file this build can't read is not a damaged one: left where it is, as Save leaves it.
+        var result = AtomicJsonFile.Read<ToolProfileDto>(path, Options,
+            quarantineOnFailure: quarantineOnFailure && !HitchMigration.IsNewerFormat(path));
         outcome = result.Outcome;
         backupTimestamp = result.BackupTimestamp;
         held = result.Held;
@@ -86,13 +88,14 @@ public static class ToolProfileJsonService
         var label = $"tool '{profileName}'";
 
         if (!File.Exists(path) && !File.Exists(path + AtomicJsonFile.BackupSuffix))
-            return new ProfileFileProbe { Kind = ProfileKind.Tool, Label = label, Outcome = LoadOutcome.Missing };
+            return new ProfileFileProbe { Kind = ProfileKind.Tool, Label = label, Name = profileName, Outcome = LoadOutcome.Missing };
 
         var result = AtomicJsonFile.Read<ToolProfileDto>(path, Options, quarantineOnFailure: false);
         return new ProfileFileProbe
         {
             Kind = ProfileKind.Tool,
             Label = label,
+            Name = profileName,
             Outcome = result.Outcome,
             BackupTimestamp = result.BackupTimestamp,
             Held = result.Held,
@@ -269,8 +272,8 @@ public static class ToolProfileJsonService
         store.Tool.SlowSpeedCutoff = dto.Tool?.SlowSpeedCutoff ?? 0.5;
         store.Tool.CoverageMargin = dto.Tool?.CoverageMargin ?? 5.0;
         store.Tool.Zones = dto.Tool?.Zones ?? 2;
-        if (dto.Tool?.ZoneRanges != null && dto.Tool.ZoneRanges.Length == 9)
-            store.Tool.ZoneRanges = (int[])dto.Tool.ZoneRanges.Clone();
+        store.Tool.ZoneRanges = dto.Tool?.ZoneRanges is { Length: 9 } zoneRanges
+            ? (int[])zoneRanges.Clone() : new ToolConfig().ZoneRanges; // never the last tool's
         store.Tool.IsWorkSwitchEnabled = dto.Tool?.IsWorkSwitchEnabled ?? false;
         store.Tool.IsWorkSwitchActiveLow = dto.Tool?.IsWorkSwitchActiveLow ?? false;
         store.Tool.IsWorkSwitchManualSections = dto.Tool?.IsWorkSwitchManualSections ?? false;
@@ -315,19 +318,13 @@ public static class ToolProfileJsonService
         store.SectionPositions = sectionPositions;
 
         int restoredNum = Math.Max(1, store.NumSections);
-        if (dto.Sections?.Widths != null && dto.Sections.Widths.Length >= restoredNum)
+        var savedWidths = dto.Sections?.Widths is { } sw && sw.Length >= restoredNum ? sw : null;
+        var edges = dto.Sections?.Positions is { } sp && sp.Length >= restoredNum + 1 ? sp : null;
+        for (int i = 0; i < restoredNum; i++)
         {
-            for (int i = 0; i < restoredNum; i++)
-                store.Tool.SetSectionWidth(i, dto.Sections.Widths[i]);
-        }
-        else if (dto.Sections?.Positions != null && dto.Sections.Positions.Length >= restoredNum + 1)
-        {
-            for (int i = 0; i < restoredNum; i++)
-            {
-                double widthM = dto.Sections.Positions[i + 1] - dto.Sections.Positions[i];
-                if (widthM > 0)
-                    store.Tool.SetSectionWidth(i, widthM * 100.0);
-            }
+            // A file with neither, or with a section of no width between its edges, left the last tool's width there.
+            double widthCm = savedWidths != null ? savedWidths[i] : edges != null ? (edges[i + 1] - edges[i]) * 100.0 : 0;
+            store.Tool.SetSectionWidth(i, savedWidths != null || widthCm > 0 ? widthCm : store.Tool.DefaultSectionWidth);
         }
 
         // Machine module (the Machine tab of the tool configuration): hydraulic lift,

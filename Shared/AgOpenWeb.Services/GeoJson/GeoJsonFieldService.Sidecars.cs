@@ -36,7 +36,7 @@ public partial class GeoJsonFieldService
         var geo = ProjectionOfField(fieldDirectory);
         GeoJsonFeatureCollection contours;
         lock (FileLock) // strips are appended in place, off the host loop: never read half of them
-            contours = ReadCollection(path);
+            contours = ReadContours(path);
         return contours.Features
             .Where(f => GetStringProp(f, FieldPropertyKeys.Role) == FeatureRoles.Contour)
             .Select(f => ReadLineStringCoords(f.Geometry))
@@ -101,12 +101,35 @@ public partial class GeoJsonFieldService
         var fc = new GeoJsonFeatureCollection();
         if (File.Exists(path))
         {
-            // Damaged at its end (a power cut as strips were added): kept beside, and the new ones start another.
-            try { fc = ReadCollection(path); }
-            catch (Exception ex) when (IsDamage(ex)) { File.Copy(path, AtomicJsonFile.DamagedName(path), overwrite: true); }
+            // Damaged at its end (a power cut as strips were added): kept beside, and the new ones go on from what reads.
+            try { fc = Parse(path, AtomicJsonFile.ReadAllText(path)); }
+            catch (Exception ex) when (IsDamage(ex))
+            {
+                File.Copy(path, AtomicJsonFile.DamagedName(path), overwrite: true);
+                try { fc = ReadContours(path); }
+                catch (Exception none) when (IsDamage(none)) { }
+            }
         }
         fc.Features.AddRange(features);
         Write(path, fc);
+    }
+
+    // The strips of a file cut short as some were added (the power off at a headland): all up to the last whole one. They
+    // are added over the file's closing "]}", so the whole file did not read and every strip of it was gone. Read from
+    // its copy only when not one is whole: the copy is from before the first strips were added.
+    private static GeoJsonFeatureCollection ReadContours(string path)
+    {
+        var text = AtomicJsonFile.ReadAllText(path);
+        try { return Parse(path, text); }
+        catch (Exception ex) when (IsDamage(ex))
+        {
+            // A feature has a few braces of its own, so the last whole one is found in a few looks.
+            int end = text.Length;
+            for (int looks = 0; looks < 12 && end > 0 && (end = text.LastIndexOf('}', end - 1)) > 0; looks++)
+                try { return Parse(path, text[..(end + 1)] + "\n]\n}"); }
+                catch (Exception cut) when (IsDamage(cut)) { }
+            return ReadCollection(path, restore: false);
+        }
     }
 
     /// <summary>
@@ -139,9 +162,8 @@ public partial class GeoJsonFieldService
     {
         lock (FileLock)
         {
-            var path = Path.Combine(fieldDirectory, ContoursFileName);
-            if (File.Exists(path))
-                File.Delete(path);
+            // with its copy: left, it was read for the next file of this name when that one was damaged
+            AtomicJsonFile.DeleteWithCopy(Path.Combine(fieldDirectory, ContoursFileName));
         }
     }
 
@@ -259,7 +281,7 @@ public partial class GeoJsonFieldService
             }
             if (fc.Features.Count == 0)
             {
-                if (File.Exists(path)) File.Delete(path);
+                AtomicJsonFile.DeleteWithCopy(path); // the copy has the paths deleted before this one
             }
             else
                 Write(path, fc);

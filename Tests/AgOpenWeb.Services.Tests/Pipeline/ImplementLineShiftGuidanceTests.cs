@@ -227,4 +227,25 @@ public class ImplementLineShiftGuidanceTests
         _pipeline.SetImplementLineShift(0.10, before, 0, sameWay: true);
         Assert.That(Xte(track, 0), Is.EqualTo(plain).Within(1e-6));
     }
+
+    // CodeRabbit, 1 January 2027: another trailed implement loaded, the cycles before the host loop's next look steered the line
+    // by the last one's slip.
+    [Test]
+    public void Another_implement_loaded_is_not_steered_by_the_last_ones_shift()
+    {
+        var store = Models.Configuration.ConfigurationStore.Instance;
+        string? was = store.ActiveToolProfileName;
+        try
+        {
+            store.ActiveToolProfileName = "Drill";
+            var track = Line(NorthLine(-3.10, curve: false));
+            double plain = Xte(track, 0);
+            _pipeline.SetImplementLineShift(0.10, track, 0, sameWay: true);
+            Assert.That(Math.Abs(Xte(track, 0) - plain), Is.EqualTo(0.10).Within(0.02));
+
+            store.ActiveToolProfileName = "Cultivator";
+            Assert.That(Xte(track, 0), Is.EqualTo(plain).Within(1e-6));
+        }
+        finally { store.ActiveToolProfileName = was!; }
+    }
 }

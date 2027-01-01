@@ -132,6 +132,51 @@ public class JobFormatVersionTests
         Assert.That(Snapshot(), Is.EqualTo(before), "nothing was set aside, replaced or deleted");
     }
 
+    // A build that changed only the coverage's format: this one shows that coverage as none, and a close gave the job its area.
+    [Test]
+    public void A_job_with_coverage_in_a_newer_format_keeps_its_worked_area()
+    {
+        var job = NewJob();
+        job.AreaWorkedHectares = 12.5;
+        JobJsonService.Save(job, _fieldDir);
+        var svc = Coverage();
+        PaintStrip(svc, 0, 10, 0, 20);
+        svc.SaveToFile(JobDir);
+        EditJson(ManifestFile, o => o["SchemaVersion"] = CoverageTileStore.CurrentSchemaVersion + 1);
+        var bytes = File.ReadAllText(JobFile);
+
+        var root = Path.GetDirectoryName(_fieldDir)!;
+        var jobs = new JobService(() => root);
+        jobs.ResumeJob(Path.GetFileName(_fieldDir), Task);
+        jobs.SuspendCurrentJob(0);
+
+        Assert.That(File.ReadAllText(JobFile), Is.EqualTo(bytes));
+    }
+
+    // And one that changed only the job.json's: the coverage of that job is not this build's to write either.
+    [Test]
+    public void The_coverage_of_a_newer_job_is_neither_read_nor_replaced()
+    {
+        JobJsonService.Save(NewJob(), _fieldDir);
+        var first = Coverage();
+        PaintStrip(first, 0, 10, 0, 20);
+        first.SaveToFile(JobDir);
+        EditJson(JobFile, o => o["schemaVersion"] = JobJsonService.CurrentSchemaVersion + 1);
+        var before = Snapshot();
+
+        var svc = Coverage();
+        svc.LoadFromFile(JobDir);
+        Assert.That(svc.TotalWorkedArea, Is.EqualTo(0), "its coverage isn't read");
+        PaintStrip(svc, 20, 30, 0, 20);
+        svc.SaveToFile(JobDir);
+
+        // and by a coverage map that did not load it (the same job opened by a build before, still painting)
+        var other = Coverage();
+        PaintStrip(other, 20, 30, 0, 20);
+        other.SaveToFile(JobDir);
+        Assert.That(Snapshot(), Is.EqualTo(before), "nothing was set aside, replaced or deleted");
+    }
+
     [Test]
     public void The_current_versions_are_not_newer()
     {

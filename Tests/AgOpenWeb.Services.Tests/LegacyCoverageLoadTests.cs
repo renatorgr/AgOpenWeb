@@ -60,6 +60,21 @@ public class LegacyCoverageLoadTests
         Assert.That(eventFired, Is.True, "CoverageUpdated should fire after loading legacy sections");
     }
 
+    // A screen that connects after the import is sent the painted cells inside the coverage's box: the import set none,
+    // so it was sent nothing, with the sections switching off over that ground all the same.
+    [Test]
+    public void The_coverage_imported_from_AgOpenGPS_is_sent_to_a_screen_that_connects_later()
+    {
+        File.WriteAllText(Path.Combine(_tempDir, "Sections.txt"),
+            "5\n0.0, 1.0, 0.0\n10.0, 10.0, 0.0\n12.0, 10.0, 0.0\n10.0, 12.0, 0.0\n12.0, 12.0, 0.0");
+        _service.LoadFromFile(_tempDir);
+
+        Assert.That(_service.IsPointCovered(11, 11), Is.True, "imported");
+        var d = _service.DisplayDimensions!.Value;
+        int cells = _service.GetPaintedDisplayCells().Count;
+        Assert.That(cells * d.CellSize * d.CellSize, Is.EqualTo(4.0).Within(0.9), "the 2 x 2 m imported");
+    }
+
     [Test]
     public void LoadFromFile_WithNoFiles_DoesNotFireEvent()
     {

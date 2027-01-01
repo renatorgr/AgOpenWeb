@@ -350,39 +350,36 @@ public partial class MainViewModel
         // Establish (or resume) the active job before any coverage paint
         // is allowed. Coverage now lives under <field>/jobs/<task>/.
         //
-        // The pending-intent fields below are set by the OpenField*Async
-        // overloads so the dialog can express "open field A and start
-        // job J2" without mutating JobService.ActiveJob before
-        // CloseFieldAsync runs — doing so used to misroute the previous
-        // job's in-memory coverage into the new job's folder.
+        // The job asked for comes with the opening (JobToOpen), so the dialog can express "open field A
+        // and start job J2" without mutating JobService.ActiveJob before CloseFieldAsync runs — doing so
+        // used to misroute the previous job's in-memory coverage into the new job's folder.
         Job? activeJob = null;
-        var newIntent = _pendingNewJob;
-        var resumeIntent = _pendingResumeJob;
-        var fieldOnly = _pendingFieldOnly;
-        _pendingNewJob = null;
-        _pendingResumeJob = null;
-        _pendingFieldOnly = false;
 
         if (_jobService.KeepUnsavedCoverage(fieldName) is { Length: > 0 } kept) // left by a power cut or crash (#1244)
             ReportFailure($"Work done with no job wasn't saved when AgOpenWeb last stopped. It is kept as the job '{kept}'.");
-        if (fieldOnly)
+        if (o.Job.None)
             _logger.LogDebug("[Job] Field-only open; no job will be activated");
-        else if (newIntent != null)
-        {
-            activeJob = _jobService.CreateJob(
-                newIntent.Value.FieldName,
-                newIntent.Value.WorkType,
-                newIntent.Value.Notes,
-                newIntent.Value.TaskName);
-        }
-        else if (resumeIntent != null)
-        {
-            _jobService.ResumeJob(resumeIntent.Value.FieldName, resumeIntent.Value.TaskName);
-            activeJob = _jobService.ActiveJob!;
-        }
         else
         {
-            activeJob = _jobService.GetOrCreateDefaultJob(fieldName);
+            try
+            {
+                if (o.Job.NewWorkType is { } workType)
+                    activeJob = _jobService.CreateJob(fieldName, workType, o.Job.NewNotes ?? string.Empty, o.Job.TaskName);
+                else if (o.Job.TaskName is { } task)
+                {
+                    _jobService.ResumeJob(fieldName, task);
+                    activeJob = _jobService.ActiveJob!;
+                }
+                else
+                    activeJob = _jobService.GetOrCreateDefaultJob(fieldName);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
+            {
+                // The disk refused the job, or its file is held or damaged. The rest of the field is open: it goes on as one
+                // opened with no job (the steps left out, the work was not even kept aside every 30 s).
+                _logger.LogError(ex, "[Job] No job opened in '{FieldName}'", fieldName);
+                ReportFailure($"The job was not opened: {ex.Message} The field is open with no job.");
+            }
         }
         if (activeJob != null)
         {
