@@ -14,7 +14,7 @@ FIRST=$1 ROUNDS=$2 AT=${3:-12} OUT=${4:-$PWD/random-user}
 T=Tests/AgOpenWeb.VehicleToolScenarios.Tests
 mkdir -p "$OUT"
 rm -f "$OUT"/rounds-*.txt "$OUT"/progress-*.txt
-dotnet build "$T" -c Release -v q -nologo > "$OUT/build.txt" 2>&1 || { grep -E "error" "$OUT/build.txt" | sort -u | head -20; exit 2; }
+dotnet build "$T" -c Release -v q -nologo > "$OUT/build.txt" 2>&1 || { { grep -E "error" "$OUT/build.txt" || tail -20 "$OUT/build.txt"; } | sort -u | head -20; exit 2; }
 
 alone() {   # a command in a network of its own, as the same user
     if [ "$(id -u)" = 0 ]; then unshare -n bash -c 'ip link set lo up; exec "$@"' _ "$@"
@@ -33,7 +33,7 @@ done
 wait || true
 
 ended=$(cat "$OUT"/rounds-*.txt 2>/dev/null | grep -c '^Rounds' || true)
-played=$(cat "$OUT"/progress-*.txt 2>/dev/null | wc -l)
+played=$(cat "$OUT"/progress-*.txt 2>/dev/null | wc -l || true)
 broken=$(cat "$OUT"/progress-*.txt 2>/dev/null | grep -vc 'no rule broken' || true)
 echo "$played of $ROUNDS rounds played, from $FIRST on; $broken broke a rule"
 cat "$OUT"/rounds-*.txt 2>/dev/null | grep -v '^Rounds' || true

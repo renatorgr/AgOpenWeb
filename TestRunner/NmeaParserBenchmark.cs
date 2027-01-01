@@ -97,5 +97,6 @@ public class MockGpsService : AgOpenWeb.Services.Interfaces.IGpsService
     public bool HasNoPosition => false;
     public string WhyNoFix(string otherwise) => otherwise;
     public bool IsGpsDataOk() => true;
+    public bool IsPositionStale => false;
     public bool IsImuDataOk() => true;
 }
