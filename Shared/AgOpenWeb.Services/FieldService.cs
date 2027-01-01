@@ -244,7 +244,7 @@ public class FieldService : IFieldService
     }
 
     private static bool SameLine(Models.Track.Track a, Models.Track.Track b) =>
-        a.Name == b.Name && a.Points.Count == b.Points.Count
+        a.Name == b.Name && a.Type == b.Type && a.Points.Count == b.Points.Count
         && a.Points.Zip(b.Points).All(p => GeometryMath.Distance(p.First, p.Second) < 0.02);
 
     // Read-only views of a field's tracks, flags and headland lines in either format, like

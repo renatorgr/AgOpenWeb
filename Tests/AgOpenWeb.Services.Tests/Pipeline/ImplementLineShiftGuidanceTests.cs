@@ -241,7 +241,7 @@ public class ImplementLineShiftGuidanceTests
             var track = Line(NorthLine(-3.10, curve: false));
             double plain = Xte(track, 0);
             _pipeline.SetImplementLineShift(0.10, track, 0, sameWay: true);
-            Assume.That(Math.Abs(Xte(track, 0) - plain), Is.EqualTo(0.10).Within(0.02));
+            Assert.That(Math.Abs(Xte(track, 0) - plain), Is.EqualTo(0.10).Within(0.02));
 
             store.ActiveToolProfileName = "Cultivator";
             Assert.That(Xte(track, 0), Is.EqualTo(plain).Within(1e-6));

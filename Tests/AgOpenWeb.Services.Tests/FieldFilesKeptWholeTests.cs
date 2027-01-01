@@ -78,6 +78,33 @@ public class FieldFilesKeptWholeTests
     }
 
     [Test]
+    public void Nor_beside_its_copy_alone()
+    {
+        MakeNewerFormat();
+        File.Move(FilePath, FilePath + ".bak"); // a replace cut between its two steps
+        File.WriteAllLines(In("ABLines.txt"), new[] { "Old,0,0,0,0,50" });
+
+        new FieldService().LoadField(_dir);
+
+        Assert.That(File.Exists(In("ABLines.txt")), Is.True);
+    }
+
+    [Test]
+    public void A_curve_of_two_points_named_as_an_imported_AB_line_is_another_line()
+    {
+        File.WriteAllLines(In("ABLines.txt"), new[] { "Old,0,0,0,0,50" });
+        new FieldService().LoadField(_dir);
+        var tracks = GeoJsonFieldService.LoadTracks(_dir);
+        tracks.Single().Type = TrackType.Curve;
+        GeoJsonFieldService.SaveTracks(_dir, tracks);
+        File.WriteAllLines(In("ABLines.txt"), new[] { "Old,0,0,0,0,50" });
+
+        new FieldService().LoadField(_dir);
+
+        Assert.That(GeoJsonFieldService.LoadTracks(_dir).Select(t => t.Type), Is.EquivalentTo(new[] { TrackType.Curve, TrackType.ABLine }));
+    }
+
+    [Test]
     public void An_AB_line_file_that_could_not_be_deleted_adds_its_lines_once()
     {
         var lines = new[] { "Old,0,0,0,0,50" };

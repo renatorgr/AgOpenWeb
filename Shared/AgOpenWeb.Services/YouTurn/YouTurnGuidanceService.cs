@@ -369,7 +369,7 @@ namespace AgOpenWeb.Services.YouTurn
                 if (i == 0 && input.IsReverse && input.UTurnStyle != 1)
                 {
                     double back = goalPointDistance - distSoFar + (A == 0 && U < 0 ? tempDist : -tempDist);
-                    if (back > 0)
+                    if (back >= 0)
                     {
                         var (from, to) = (input.TurnPath[0], input.TurnPath[1]);
                         double length = Distance(from, to);

@@ -300,5 +300,21 @@ public class YouTurnGuidanceServiceTests
         Assert.That(Math.Abs(e - 100), Is.LessThan(0.15), "along it");
     }
 
+    [TestCase(3.999)]
+    [TestCase(4.0)]
+    [TestCase(4.001)]
+    public void Backed_until_the_goal_is_the_start_of_the_path_it_is_that_point(double lookAhead)
+    {
+        var input = CreateDefaultInput(Enumerable.Range(0, 21).Select(i => new Vec3(100, 100 + i, 0)).ToList());
+        input.PivotPosition = input.SteerPosition = new Vec3(100, 104, 0);
+        input.FixHeading = 0;
+        input.GoalPointDistance = lookAhead;
+        input.IsReverse = true;
+
+        var goal = _service.CalculateGuidance(input).GoalPoint;
+
+        Assert.That((goal.Easting, goal.Northing), Is.EqualTo((100.0, 104 - lookAhead)).Within(1e-6));
+    }
+
     #endregion
 }

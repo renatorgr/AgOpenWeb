@@ -340,11 +340,10 @@ public partial class GeoJsonFieldService
     public static DateTime? TakeRestored(string fieldDirectory) =>
         Restored.TryRemove(Path.Combine(fieldDirectory, FileName), out var saved) ? saved : null;
 
-    /// <summary>The format version of the field's file (1 when it has none, or no file).</summary>
+    /// <summary>The format version of the field's file, or of its copy alone (1 when it has none, or no file).</summary>
     public static int FormatVersion(string fieldDirectory)
     {
         var path = Path.Combine(fieldDirectory, FileName);
-        if (!File.Exists(path)) return CurrentFormatVersion;
         try { return FormatVersionOf(ReadCollection(path, restore: false)); }
         catch (Exception ex) when (ex is InvalidDataException or JsonException or IOException) { return CurrentFormatVersion; }
     }

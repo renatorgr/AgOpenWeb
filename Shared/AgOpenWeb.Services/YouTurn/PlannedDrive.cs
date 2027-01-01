@@ -322,7 +322,11 @@ internal sealed class PlannedDrive
     public void SkipChanged()
     {
         DropEarly();
-        if (_turn != null) return;
+        if (_turn != null)
+        {
+            _turn.NextAsked = _turn.NextTold = false;   // the turn goes on; the end of the pass it leads to is asked anew
+            return;
+        }
         _end?.CallOff();
         _end = null;
     }

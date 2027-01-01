@@ -102,9 +102,12 @@ public sealed class WebBackend
         catch
         {
             var log = sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger("WebBackend");
+            // What the head is told is why the start failed, whatever fails in the stopping.
+            void Failed(Exception ex) { if (log != null) Microsoft.Extensions.Logging.LoggerExtensions.LogError(log, ex, "Stopping a start that failed"); }
             try { StopServices(sp, vm); }
-            catch (Exception ex) when (log != null) { Microsoft.Extensions.Logging.LoggerExtensions.LogError(log, ex, "Stopping a start that failed"); }
-            finally { await sp.GetRequiredService<IUdpCommunicationService>().StopAsync().ConfigureAwait(false); }
+            catch (Exception ex) { Failed(ex); }
+            try { await sp.GetRequiredService<IUdpCommunicationService>().StopAsync().ConfigureAwait(false); }
+            catch (Exception ex) { Failed(ex); }
             throw;
         }
     }

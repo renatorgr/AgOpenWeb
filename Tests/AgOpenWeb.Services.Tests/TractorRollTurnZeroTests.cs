@@ -1131,6 +1131,18 @@ public class TractorRollTurnZeroTests
         for (int i = 0; i < 10; i++) { _now += 100; _gps.GpsDataUpdated += Raise.Event<EventHandler<GpsData>>(_gps, Fix(0, 0, 95, 0.3, quality: 1)); }
         Assert.That(_service.ZeroNow(), Is.Null);
         Assert.That(_store.Ahrs.RollZero, Is.EqualTo(0.3).Within(1e-9));
+
+        // an IMU module's own roll beside such a fix, exactly level (CodeRabbit on fork #906)
+        _now += 5000;
+        for (int i = 0; i < 10; i++)
+        {
+            _now += 100;
+            var fix = Fix(0, 0, 95, 0, quality: 1);
+            fix.RollSentAgeMs = 40;
+            _gps.GpsDataUpdated += Raise.Event<EventHandler<GpsData>>(_gps, fix);
+        }
+        Assert.That(_service.ZeroNow(), Is.Null);
+        Assert.That(_store.Ahrs.RollZero, Is.EqualTo(0).Within(1e-9));
     }
 
     [Test]

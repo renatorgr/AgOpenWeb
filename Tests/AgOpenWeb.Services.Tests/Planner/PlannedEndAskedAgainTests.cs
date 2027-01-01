@@ -54,6 +54,22 @@ public class PlannedEndAskedAgainTests
         Assert.That(Math.Abs(planned + 6), Is.EqualTo(3), "two rows skipped");
     }
 
+    /// <summary>While a turn is driven the end of the pass it leads to is asked ahead and told when it has no turn. The rows
+    /// skipped changed then, nobody asked again, and it was told only on that pass (CodeRabbit on fork #906).</summary>
+    [Test]
+    public void The_rows_skipped_changed_in_a_turn_the_end_it_leads_to_is_asked_ahead_again()
+    {
+        using var rig = OnThePass(fixesToAnswer: 12);
+        Assert.That(rig.DriveUntil(r => r.YouTurn?.IsExecuting == true && rig.Pipeline.PlannerLink!.Waiting > 0, 4000), Is.True, "asked ahead in the turn");
+        Assert.That(rig.DriveUntil(_ => rig.Pipeline.PlannerLink!.Waiting == 0, 200), Is.True, "answered");
+
+        rig.Pipeline.SetYouTurnConfig(2, false, 0, 0);
+        rig.Fix();
+        rig.Fix();
+
+        Assert.That((rig.Last!.YouTurn?.IsExecuting, rig.Pipeline.PlannerLink!.Waiting > 0), Is.EqualTo(((bool?)true, true)), "asked again, still in the turn");
+    }
+
     [Test]
     public void The_arrow_pressed_while_the_end_is_asked_no_turn_to_the_other_side_is_planned()
     {
