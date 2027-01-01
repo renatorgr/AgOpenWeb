@@ -3229,6 +3229,12 @@ an Android tablet or another computer. **The mapping is not in it**: the same im
 (`AgOpenGpsProfileImport.Run` with `nameFor`, which then deletes nothing, by `IConfigurationService.ImportAgOpenGpsProfiles(folder,
 nameFor)`; `LoadProfilesAsync` for the caster, its file copied to the data folder's `AgIO`; a field copied, converted the first
 time it is opened). The tractor's hitches and gains are still read from every implement there, ticked or not.
+- **Offered once by itself at a first start** (Renato, the same day): with nothing of the operator's in AgOpenWeb (no field,
+  no vehicle or tool but *Default*) and an AgOpenGPS folder found on this computer with something to bring in, the service
+  reads it as the backend starts (`OfferAtFirstStart`) and the panel opens by itself (`AogImport.offer` in
+  `js/aog-import.js`, 1 Hz from `js/frame.js`), on the screen in control, in the page's first 2 minutes, with nothing else
+  open, no field open and the tractor standing. Nothing comes in until Import is pressed. Opened once, by itself or by the
+  operator, it is never offered again (`AppSettings.AgOpenGpsImportOffered`).
 - **AgOpenGPS's folder is only read, and nothing of ours is written over**: a name taken is off by definition and comes in
   beside ours as "name (AOG)", "name (AOG 2)" (`AgOpenGpsFolder.FreeName`: a name no other of the folder has either; every
   one's name is settled before any comes in). So no restore point

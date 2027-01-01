@@ -9,6 +9,7 @@ using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.FromAgOpenGps;
 using AgOpenWeb.Services.InstallerLock;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Profile;
 using AgOpenWeb.Services.Tool;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -518,6 +519,76 @@ public class AgOpenGpsImportServiceTests
             Assert.That(report.Where(r => r.Kind == "field").All(r => r.Why == ""), Is.True);
             Assert.That(_vehicles.GetAvailableProfiles(), Is.Empty);
         });
+    }
+
+    private bool Offered(AgOpenGpsImportService s) => State(s).GetProperty("offer").GetBoolean();
+
+    [Test]
+    public void At_a_first_start_AgOpenGPSs_folder_is_listed_and_offered_once_and_nothing_comes_in_by_itself()
+    {
+        Directory.CreateDirectory(Path.Combine(_data, "Fields"));
+        var ours = new ConfigurationStore();
+        VehicleProfileJsonService.Save(Path.Combine(_data, "Vehicles"), "Default", ours); // the app's own is nobody's
+        string before = TreeOf(_data), aog = TreeOf(_aog);
+        var s = Service();
+        s.Start();
+        Assert.That(Offered(s), Is.True);
+        var state = State(s);
+        Assert.That(state.GetProperty("stage").GetString(), Is.EqualTo("listed"));
+        Assert.That(Offered(s), Is.True, "until the page opens the panel");
+        Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.False);
+
+        s.Open(); // the page opened the panel
+        Assert.Multiple(() =>
+        {
+            Assert.That(Offered(s), Is.False);
+            Assert.That(State(s).GetProperty("list").GetInt64(), Is.EqualTo(state.GetProperty("list").GetInt64()), "the same list, not read again");
+            Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.True);
+            Assert.That(TreeOf(_data), Is.EqualTo(before), "nothing came in");
+            Assert.That(TreeOf(_aog), Is.EqualTo(aog));
+        });
+        _settings.Received(1).Save();
+        s.Close();
+
+        var next = Service();
+        next.Start();
+        Assert.That(Offered(next), Is.False, "once");
+        Assert.That(State(next).GetProperty("stage").GetString(), Is.EqualTo("none"));
+    }
+
+    [TestCase("field")]
+    [TestCase("vehicle")]
+    [TestCase("tool")]
+    [TestCase("no AgOpenGPS")]
+    [TestCase("stopped")]
+    public void It_is_not_offered_with_anything_of_the_operators_here_or_with_no_AgOpenGPS(string what)
+    {
+        switch (what)
+        {
+            case "field": Directory.CreateDirectory(Path.Combine(_data, "Fields", "Vinha")); break;
+            case "vehicle": VehicleProfileJsonService.Save(Path.Combine(_data, "Vehicles"), "Puma", new ConfigurationStore()); break;
+            case "tool": _tools.Save("Drill", new ConfigurationStore()); break;
+            case "no AgOpenGPS": Directory.Delete(_aog, true); break;
+        }
+        var s = Service();
+        s.Start();
+        if (what == "stopped") s.Stop();
+        Assert.That(Offered(s), Is.False);
+        Assert.That(State(s).GetProperty("stage").GetString(), Is.EqualTo("none"));
+        Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.False);
+    }
+
+    [Test]
+    public void Opened_by_the_operator_while_the_folder_is_read_it_is_not_offered_over_it()
+    {
+        _later = new();
+        var s = Service();
+        s.Start();
+        _host.RunAll();
+        s.Open();
+        RunLater();
+        Assert.That(State(s).GetProperty("stage").GetString(), Is.EqualTo("listed"));
+        Assert.That(Offered(s), Is.False);
     }
 
     [Test]

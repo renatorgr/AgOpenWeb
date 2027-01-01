@@ -101,6 +101,32 @@ public class AgOpenGpsImportPageTests
             + "[0,\"That .zip is too large\"][[\"/aog-import/zip?client=me&name=a+b.zip\"],\"That file is not a .zip that can be read.\"]"));
     }
 
+    // Renato, 1 Jan 2027: a farmer coming from AgOpenGPS should be shown the import, not have to find it.
+    [Test]
+    public void At_a_first_start_the_panel_opens_by_itself_once_on_the_screen_in_control_with_nothing_else_going_on()
+    {
+        string r = Run($$"""
+            const first = { ...{{List}}, offer: true };
+            AogImport.set({{List}}); AogImport.offer(); out(sent, el('aogimport').open);   // found, not offered
+            AogImport.set(first);
+            iHoldControl = false; AogImport.offer(); iHoldControl = true;
+            atWork = true; AogImport.offer(); atWork = false;                               // another panel or a dialog is open
+            scene = { hasField: true }; AogImport.offer(); scene = { hasField: false };
+            lastTick = { speed: 3, op: { autoSteer: false } }; AogImport.offer();
+            lastTick = { speed: 0, op: { autoSteer: true } }; AogImport.offer();
+            lastTick = { speed: 0.1, op: { autoSteer: false } };
+            now = 121000; AogImport.offer(); now = 5000;                                    // long after the page came up
+            out(sent, el('aogimport').open);
+            AogImport.offer();
+            out(sent, el('aogimport').open, AogImport.ticked(), el('ai-status').textContent.slice(0, 41));
+            AogImport.set({ ...first, offer: false }); out(el('ai-status').textContent.slice(0, 41));
+            AogImport.closing(); el('aogimport').open = false; AogImport.offer(); out(sent, el('aogimport').open);
+            press('fm-aogimport'); out(el('ai-status').textContent.slice(0, 8));             // opened by the operator, it just lists
+            """);
+        Assert.That(r, Is.EqualTo("[[],false][[],false][[\"aogimport.open\"],true,[0,4,5],\"AgOpenGPS was found on this computer (C:\\\\\"]"
+            + "[\"AgOpenGPS was found on this computer (C:\\\\\"][[\"aogimport.open\",\"aogimport.close\"],false][\"Found in\"]"));
+    }
+
     // CodeRabbit on fork #904: the panel closed left a .zip's files, a login among them, on the disk.
     [Test]
     public void The_panel_closed_lets_the_list_go_but_not_an_import_under_way()
@@ -307,7 +333,11 @@ public class AgOpenGpsImportPageTests
         }
         const byId = new Map();
         const el = id => { if (!byId.has(id)) byId.set(id, new El(id)); return byId.get(id); };
-        const document = { getElementById: el, createElement: () => new El(''), activeElement: null };
+        // What is open beside it, the tractor and the page's own clock: the offer of a first start looks at them.
+        let atWork = false, lastTick = null, scene = null, now = 5000;
+        const performance = { now: () => now };
+        const document = { getElementById: el, createElement: () => new El(''), activeElement: null,
+          querySelector: q => (atWork || (/ln-panel/.test(q) && el('aogimport').open) ? {} : null) };
         const click0 = id => { for (const f of el(id).handlers.click || []) f({ detail: 0, stopPropagation() {} }); };
         const lnOpen = (id, nav, onOpen) => { el(id).open = true; if (onOpen) onOpen(); };
         const fire = (e, t, x) => { for (const f of e.handlers[t] || []) f(x); };
