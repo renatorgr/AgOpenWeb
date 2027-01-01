@@ -203,6 +203,28 @@ public class FieldViewPageTests
         }));
     }
 
+    // transport.send drops what it is given with no link: Finish then took the drawing off the screen and no line was made.
+    [Test]
+    public void With_no_link_Finish_keeps_the_drawing_until_it_can_be_sent()
+    {
+        var r = RunDrawing("""
+            const look = () => out.push([abFlow, ...drawPts.map(p => p.e + ',' + p.n)].join(' '));
+            for (const kind of ['drawStraight', 'drawCurve', 'boundaryCurve']) {
+              startQuickTrack(kind, 'right');
+              if (kind === 'boundaryCurve') drawPts.push({ e: 1, n: 2 }, { e: 3, n: 4 }); else { drawTap(1, 2); drawTap(3, 4); }
+              said.length = 0;
+              for (const s of ['quiet', 'disconnected', 'connected']) { connState = s; abFinish(); step(); look(); }
+            }
+            """);
+        const string none = "! No connection to AgOpenWeb";
+        Assert.That(r, Is.EqualTo(new[]
+        {
+            none, "straight 1,2 3,4", none, "straight 1,2 3,4", "track.drawPoint|1.000,2.000 track.drawPoint|3.000,4.000 back", "",
+            none, "curve 1,2 3,4", none, "curve 1,2 3,4", "track.drawFinish back", "",
+            none, "boundaryCurve 1,2 3,4", none, "boundaryCurve 1,2 3,4", "track.boundaryCurveSeg|1.000,2.000,3.000,4.000 back", "",
+        }));
+    }
+
     // An installer, 1 Jan 2027: a straight line was made by its second tap, with no passes to look at first and no Finish,
     // where a curve has both.
     [Test]
@@ -364,6 +386,7 @@ public class FieldViewPageTests
             const tick = { pose: { e: 5, n: 6, heading: 0 } }, config = null;
             let abFlow = null, drawMode = null, drawPts = [], driveRaw = [], driveStep = 0, curveMarks = [], _lastCurveMark = null;
             let recPivot = false, bcArcs = null, bcSel = 0, qabSide = 'left';
+            let connState = 'connected';
             const step = () => out.push(said.splice(0).join(' '));
             const button = () => { const b = el('draw-setpoint'); out.push('[' + (b.style.display === 'none' ? '' : b.textContent) + ']'); };
 

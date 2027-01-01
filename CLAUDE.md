@@ -2728,7 +2728,8 @@ around obstacles. A line driven shows none. **The straight line waits for Finish
 straight should do the same"): its second tap made it at once. Its A and B are now the page's own until Finish (`drawPts`,
 `drawTap` in `js/tracks.js`): a tap after them moves B, Undo takes the last one back, and Finish sends both
 (`track.drawPoint` twice; the host makes the line at the second, as before, so a host driven by commands is unchanged); under
-1 m apart, which the host refuses, Finish says so and the drawing goes on. *A at Tractor* is a line made by driving, as it was.
+1 m apart, which the host refuses, Finish says so and the drawing goes on. With no link Finish sends nothing and keeps any
+drawing for a press once it is back (CodeRabbit on fork #902). *A at Tractor* is a line made by driving, as it was.
 The preview has a kind of its own for it (`straight`, `DrawnLine.ExtendStraight`): a curve between two points on the fence
 follows the fence. Official develop shows nothing before Finish, and its straight line has none. Tests:
 `LinePreviewServiceTests`, `DrawnLineTests` (Models), `LinePreviewPageTests`, `FieldViewPageTests` (RemoteServer), `LinePreviewCommandTests`

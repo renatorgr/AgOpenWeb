@@ -472,6 +472,8 @@ function abUndo() {
   setAbHint(); showTractorPoint(); LinePreview.points(drawPts);
 }
 function abFinish() {
+  // With no link nothing is sent: what was drawn stays, for Finish to be pressed again once the link is back.
+  if (abFlow && connState !== 'connected') { showToast(tr('No connection to AgOpenWeb')); return; }
   if (abFlow === 'boundaryCurve') {
     if (drawPts.length < 2) return;
     const a = drawPts[0], b = drawPts[1], f = (v) => v.toFixed(3);
