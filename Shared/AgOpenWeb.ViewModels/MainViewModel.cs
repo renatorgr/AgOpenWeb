@@ -1526,8 +1526,8 @@ public partial class MainViewModel : ObservableObject
 
         if (ActiveField == null || string.IsNullOrEmpty(ActiveField.DirectoryPath))
         {
-            // No field to close, just clear state
-            ClearFieldState();
+            ClearFieldState();      // no field to close; one being opened stops at its next step,
+            State.UI.IsBusy = false; // and leaves "Loading field" to whoever took its place (OpenFieldCoreAsync)
             return;
         }
 

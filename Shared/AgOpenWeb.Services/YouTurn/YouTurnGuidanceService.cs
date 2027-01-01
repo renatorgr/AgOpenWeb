@@ -373,8 +373,10 @@ namespace AgOpenWeb.Services.YouTurn
                     {
                         var (from, to) = (input.TurnPath[0], input.TurnPath[1]);
                         double length = Distance(from, to);
-                        goalPoint.Easting = from.Easting - (to.Easting - from.Easting) / length * back;
-                        goalPoint.Northing = from.Northing - (to.Northing - from.Northing) / length * back;
+                        double goE = length > 0 ? (to.Easting - from.Easting) / length : Math.Sin(from.Heading);
+                        double goN = length > 0 ? (to.Northing - from.Northing) / length : Math.Cos(from.Heading);
+                        goalPoint.Easting = from.Easting - goE * back;
+                        goalPoint.Northing = from.Northing - goN * back;
                         break;
                     }
                 }

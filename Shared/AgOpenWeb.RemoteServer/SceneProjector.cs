@@ -891,8 +891,12 @@ public sealed partial class SceneProjector : System.IDisposable
             foreach (var name in _fields.GetAvailableFields(root))
             {
                 if (name == active) continue;
-                if (_fields.PeekTracks(System.IO.Path.Combine(root, name)).Count > 0)
-                    importFields.Add(name);
+                try
+                {
+                    if (_fields.PeekTracks(System.IO.Path.Combine(root, name)).Count > 0)
+                        importFields.Add(name);
+                }
+                catch (System.IO.IOException) { break; } // a save held up by the disk: sent again once it is made
             }
         return new FieldToolsDto(importFields);
     }
