@@ -136,7 +136,7 @@ public sealed record SearchOptions(
     double FarWayWeight = 1.25,
     double FarWayFrom = 40.0,
     bool KeptLines = true,
-    bool AlongTheEdge = true,
+    bool AlongTheEdge = false,
     bool RoundTheObstacle = true)
 {
     /// <summary>
