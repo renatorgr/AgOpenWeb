@@ -31,8 +31,9 @@ public class LookAheadPlaceTests
         foreach (var mount in new[] { ToolMount.FrontFixed, ToolMount.Trailing, ToolMount.TBT })
             foreach (int side in new[] { 1, -1 })
                 foreach (double heading in new[] { 0.0, 130, 250 })
-                    foreach (bool turning in new[] { false, true })
-                        yield return new TestCaseData(mount, side, heading, turning);
+                    foreach (string wheels in new[] { "straight", "held", "turning" })
+                        foreach (double reach in new[] { 0.0, 3 })
+                            yield return new TestCaseData(mount, side, heading, wheels, reach);
     }
 
     /// <summary>The rig at the start: the tractor at a place of its own, what it pulls already at an angle to it, and the
@@ -43,14 +44,14 @@ public class LookAheadPlaceTests
         public double E = 31, N = -17, H, TankH, ToolH, TankE, TankN, WheelE, WheelN;
         private readonly double _aheadOf, _right, _turned;
 
-        public Rig(ToolMount mount, double headingDeg, int side)
+        public Rig(ToolMount mount, double headingDeg, int side, double turnedDeg)
         {
             G = new ToolGeometry(mount, Width: 6, Offset: 0, AttachX: mount == ToolMount.FrontFixed ? 4.5 : -1.7,
                 TrailingHitchLength: 4.2, TrailingToolToPivotLength: 1.1, TankTrailingHitchLength: 3.1);
             H = Rad(headingDeg);
             TankH = H - Rad(6) * side;
-            ToolH = mount == ToolMount.FrontFixed ? H + Rad(2) : TankH - Rad(5) * side;
-            (_aheadOf, _right, _turned) = (mount == ToolMount.FrontFixed ? 4.5 : 0.4, 0.9, Rad(2));
+            ToolH = mount == ToolMount.FrontFixed ? H + Rad(turnedDeg) : TankH - Rad(5) * side;
+            (_aheadOf, _right, _turned) = (mount == ToolMount.FrontFixed ? 4.5 : 0.4, 0.9, Rad(turnedDeg));
             var (hE, hN) = Hitch;
             TankE = hE - Math.Sin(TankH) * G.TankTrailingHitchLength; TankN = hN - Math.Cos(TankH) * G.TankTrailingHitchLength;
             var (pE, pN) = Pin;
@@ -85,36 +86,40 @@ public class LookAheadPlaceTests
     }
 
     [TestCaseSource(nameof(Rigs))]
-    public void The_guards_look_where_the_implement_will_be(ToolMount mount, int side, double headingDeg, bool wheelsTurning)
+    public void The_guards_look_where_the_implement_will_be(ToolMount mount, int side, double headingDeg, string wheels, double reach)
     {
-        var rig = new Rig(mount, headingDeg, side);
+        // (mounted a little turned, but straight on, where the guards go along the implement's own heading)
+        var rig = new Rig(mount, headingDeg, side, wheels == "straight" ? 0 : 2);
         Vec3 from = rig.Centre, pivot = new(rig.E, rig.N, rig.H);
         double heading = rig.ToolH, tank = rig.TankH;
-        // The wheels held, or turning from 8° the other way to 22° this way by 6° a metre (there after 5 m), then held.
-        var steering = wheelsTurning
+        // The wheels straight, held, or turning from 8° the other way to 22° this way by 6° a metre (there after 5 m), then held.
+        double held = wheels == "straight" ? 0 : side / Radius;
+        var steering = wheels == "turning"
             ? HardFenceGuard.Steering.Towards(-8 * side, 22 * side, 6, Wheelbase, 35)
-            : HardFenceGuard.Steering.Constant(side / Radius);
+            : HardFenceGuard.Steering.Constant(held);
         HardFenceGuard.Trail? trail = mount == ToolMount.FrontFixed ? null : new HardFenceGuard.Trail(rig.G, tank);
 
         const double ds = 0.01;
         for (int i = 0; i < Ahead / ds; i++)
         {
             double at = (i + 0.5) * ds;
-            rig.Drive(ds, wheelsTurning ? Math.Tan(Rad(side * Math.Min(-8 + 6 * at, 22))) / Wheelbase : side / Radius);
+            rig.Drive(ds, wheels == "turning" ? Math.Tan(Rad(side * Math.Min(-8 + 6 * at, 22))) / Wheelbase : held);
         }
         var to = rig.Centre;
 
-        // How far in a big square with an edge across its way, looked at square to the edge: two ways give the place.
+        // How far in a big square with an edge across its way, looked at square to the edge: two ways give the place, and the
+        // implement's two ends (reach either side) its heading.
         Assert.Multiple(() =>
         {
             foreach (double way in new[] { heading + Rad(5) * side, heading + Rad(50) * side })
             {
-                double u = Math.Sin(way), v = Math.Cos(way), gap = 0.5;
+                double u = Math.Sin(way), v = Math.Cos(way), gap = reach + 0.5;
                 var square = Square(from.Easting + u * gap, from.Northing + v * gap, way);
-                double goes = (to.Easting - from.Easting) * u + (to.Northing - from.Northing) * v - gap;
-                Assert.That(HardFenceGuard.HeadingIn(square, from, heading, 0, Ahead, pivot, steering, trail),
+                double goes = (to.Easting - from.Easting) * u + (to.Northing - from.Northing) * v - gap
+                              + reach * Math.Abs(Math.Cos(rig.ToolH) * u - Math.Sin(rig.ToolH) * v);
+                Assert.That(HardFenceGuard.HeadingIn(square, from, heading, reach, Ahead, pivot, steering, trail),
                     Is.EqualTo(goes).Within(0.05), $"looking {way * 180 / Math.PI:F0}°");
-                Assert.That(goes, Is.GreaterThan(2));
+                Assert.That(goes, Is.GreaterThan(0.5));
             }
         });
     }

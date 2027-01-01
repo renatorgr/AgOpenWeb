@@ -51,6 +51,68 @@ public class HardFencePassesTests
         return new Vec3(-radius * Math.Cos(a), radius * Math.Sin(a), 0);
     }).ToList();
 
+    /// <summary>A line any way across an L-shaped field, as an AB line and as a curve of three points, short and somewhere
+    /// about the field: a pass is outside when no half metre of it, run on 200 m past the ends, is in the field.</summary>
+    [Test]
+    public void A_pass_any_way_across_the_field_is_outside_as_its_own_ground_says()
+    {
+        var field = Polygon(new[] { (-60.0, -40.0), (70.0, -55.0), (80.0, 10.0), (15.0, 20.0), (10.0, 90.0), (-50.0, 70.0) });
+        var random = new Random(3);
+        int outside = 0, lines = 0;
+        for (int line = 0; line < 60; line++)
+        {
+            double heading = random.NextDouble() * 2 * Math.PI, u = Math.Sin(heading), v = Math.Cos(heading);
+            double e = random.Next(-110, 110), n = random.Next(-110, 110), length = 12 + random.Next(30);
+            Vec3 At(double along) => new(e + u * along, n + v * along, heading);
+            var ab = Models.Track.Track.FromABLine("AB", At(0), At(length));
+            var curve = new Models.Track.Track { Name = "Curve", Points = new List<Vec3> { At(0), At(length * 0.4), At(length) } };
+            for (double away = -160; away <= 160; away += 8)
+            {
+                bool In(double from, double to, double step = 0.5)
+                {
+                    for (double s = from; s <= to; s += step)
+                        if (field.IsPointInside(e + u * s + v * away, n + v * s - u * away)) return true;
+                    return false;
+                }
+                bool abOut = !In(-400, 400), curveOut = !In(-200, length + 200);
+                bool said = HardFencePasses.WhollyOutside(ab, away, field);
+                if (abOut && !said) abOut = !In(-400, 400, 0.01); // a corner cut by less than half a metre
+                Assert.That(said, Is.EqualTo(abOut), $"AB line {line}, {away} m");
+                // (a curve is looked at every 2 m: a corner cut by less may be missed)
+                if (curveOut || In(-198, length + 198) && InBy(1.5)) Assert.That(HardFencePasses.WhollyOutside(curve, away, field), Is.EqualTo(curveOut), $"curve {line}, {away} m");
+                lines++;
+                if (abOut) outside++;
+
+                bool InBy(double metres)
+                {
+                    double run = 0;
+                    for (double s = -198; s <= length + 198; s += 0.25)
+                    {
+                        run = field.IsPointInside(e + u * s + v * away, n + v * s - u * away) ? run + 0.25 : 0;
+                        if (run > 2 * metres) return true;
+                    }
+                    return false;
+                }
+            }
+        }
+        Assert.That(outside, Is.InRange(lines / 10, lines * 9 / 10), "both kinds were looked at");
+    }
+
+    [Test]
+    public void The_pass_shown_is_the_nearest_one_inside()
+    {
+        var random = new Random(5);
+        for (int i = 0; i < 300; i++)
+        {
+            var inside = Enumerable.Range(-20, 41).Where(_ => random.Next(6) == 0).ToHashSet();
+            double reference = random.NextDouble() * 60 - 30;       // the tractor, m from the line; passes 3 m apart
+            int nearest = (int)Math.Round(reference / 3);
+            int shown = HardFencePasses.NearestInside(nearest, reference, p => !inside.Contains(p), p => 3.0 * p);
+            int expected = inside.Count == 0 ? nearest : inside.OrderBy(p => Math.Abs(p - nearest)).ThenBy(p => Math.Abs(3.0 * p - reference)).First();
+            Assert.That(shown, Is.EqualTo(expected), $"{string.Join(",", inside.Order())} at {reference:F2} m");
+        }
+    }
+
     [Test]
     public void An_AB_line_pass_is_outside_when_the_whole_field_is_on_one_side_of_it()
     {
