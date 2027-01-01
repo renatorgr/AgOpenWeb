@@ -476,8 +476,8 @@ function drawAreaSelectionSk(canvas) {
   }
 }
 // #40: preview the AB/curve points being drawn as dots — orange A (first),
-// blue B (last), white interior — so the placed A point is visible before B is set. The
-// host holds the real point list; drawPts is the client's tap echo (preview only).
+// blue B (last), white interior — so the placed A point is visible before B is set.
+// drawPts is the client's own (js/tracks.js).
 function drawAbDrawPreviewSk(canvas) {
   if (!drawPts.length) return; // renders for map-tap AND Drive-AB markers (drawMode may be null)
   const rad = Math.max(5, 0.6 * pxPerM);
@@ -605,8 +605,8 @@ function drawHeadlandDrawSk(canvas) {
   }
 }
 // Live draw-track preview — the points tapped so far while drawing an AB/curve
-// on the map. Client-side only (the host holds the authoritative list); cleared on
-// finish/cancel. Cyan line through the points + an outlined dot at each.
+// on the map. Client-side only (the host holds a curve's own list, and gets a straight line's
+// at Finish); cleared on finish/cancel. Cyan line through the points + an outlined dot at each.
 function drawDrawingSk(canvas) {
   if (!drawMode || !drawPts.length) return;
   if (drawPts.length >= 2) strokePtsSk(canvas, abFlow === 'curve' ? drawnCurvePreview() : drawPts, false, SKP.track);

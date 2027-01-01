@@ -2714,9 +2714,9 @@ the edge). Official develop has the same Field Builder, with the same two pictur
 Tests: `FieldViewPageTests` (RemoteServer, in node).
 **Every pass on the map before Finish** (30 Dec 2026, the same installer: "the only way to know if the line you selected is
 right is to zoom back out again to check"; Renato chose them shown by themselves, with no button). With two points or more
-of *Draw a curve*, and with A and B of *Bnd. Curve* at each way round chosen, the map shows every pass the line would give
+of *Draw a curve*, with A and B of a straight line and with A and B of *Bnd. Curve* at each way round chosen, the map shows every pass the line would give
 in the field, thin yellow lines under the one being drawn, in place of the extra guidelines (those of the line in use). The
-page asks at each point and each undo (`track.preview|n|points|e,n;...`, `|n|fence|A;B;via`, `|off`; `LinePreview` in
+page asks at each point and each undo (`track.preview|n|points|e,n;...`, `|n|straight|A;B`, `|n|fence|A;B;via`, `|off`; `LinePreview` in
 `js/line-preview.js`), and `LinePreviewService` (`Services/Track`; its class comment states its thread) makes the line with
 the code Finish makes it with (`DrawnLine`, Models/Guidance, taken out of the view model) and its passes with the code the
 pass steered is made with (`LinePasses`: `PassGeometry`, `CurveProcessing.CurvePass`, `ExtendPass`, cut at the outer
@@ -2724,8 +2724,14 @@ boundary) on a worker, the last points asked about only, 4 s at most, 400 passes
 boundary 10 each side. They come in a frame of their own (`WireCodec.LinePreview`, 108, sent when they change, not in the
 seed): every screen gets it, and only the one that asked draws it (the numbers are its own). Passes under 7 px apart are
 drawn one in so many. A job's own things are left out: the nudge, the tool offset, the line's zone, the bends round Go
-around obstacles. *Draw straight* and a line driven show none. Official develop shows nothing before Finish. Tests:
-`LinePreviewServiceTests`, `DrawnLineTests` (Models), `LinePreviewPageTests` (RemoteServer), `LinePreviewCommandTests`
+around obstacles. A line driven shows none. **The straight line waits for Finish too** (1 Jan 2027, the same installer: "ab
+straight should do the same"): its second tap made it at once. Its A and B are now the page's own until Finish (`drawPts`,
+`drawTap` in `js/tracks.js`): a tap after them moves B, Undo takes the last one back, and Finish sends both
+(`track.drawPoint` twice; the host makes the line at the second, as before, so a host driven by commands is unchanged); under
+1 m apart, which the host refuses, Finish says so and the drawing goes on. *A at Tractor* is a line made by driving, as it was.
+The preview has a kind of its own for it (`straight`, `DrawnLine.ExtendStraight`): a curve between two points on the fence
+follows the fence. Official develop shows nothing before Finish, and its straight line has none. Tests:
+`LinePreviewServiceTests`, `DrawnLineTests` (Models), `LinePreviewPageTests`, `FieldViewPageTests` (RemoteServer), `LinePreviewCommandTests`
 (ViewModels: the wiring, and the passes shown against those of the line Finish makes).
 *XTE display filter* (`xteFilter`, **off by default**, the page only; 18 Dec 2026: an installer's customers read the
 light bar's distance wandering a centimetre or two either side of 0 as steering never still, and DaneR's AgOpenWeb has

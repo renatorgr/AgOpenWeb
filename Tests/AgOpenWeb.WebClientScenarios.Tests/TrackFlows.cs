@@ -598,6 +598,7 @@ public static class TrackFlows
         if (!await op.TapAsync("[data-qab=drawStraight]", "Draw: Straight")) return;
         if (!await op.TapMapAsync(me.E - 40, me.N - 30, "point A")) return;
         if (!await op.TapMapAsync(me.E - 40, me.N + 50, "point B")) return;
+        if (!await op.TapAsync("#draw-finish", "Finish")) return;
         if (await NewTrackAsync(op, before, "Draw: Straight") is var (info, t))
         {
             double da = TrackInfo.DistanceTo(t, me.E - 40, me.N - 30), db = TrackInfo.DistanceTo(t, me.E - 40, me.N + 50);
@@ -636,7 +637,7 @@ public static class TrackFlows
         bool stillDrawing = await op.PageAsync<bool>("() => abFlow === 'straight'");
         op.S.Step($"after the stray tap: still drawing {stillDrawing}, the line's points {dots} → {dots2}");
         // A drawing the tap ended has cleared its points: only one that goes on can show a point
-        // added here. One the tap ended by setting point B shows as a line made, below.
+        // added here. The line is made at Finish only, so a tap that reaches the map adds point B here.
         if (stillDrawing)
         {
             if (dots2 <= dots) op.S.Ok("a tap on a button while drawing adds no point to the line");
@@ -656,9 +657,9 @@ public static class TrackFlows
         bool hostDrawing = mode != AgOpenWeb.Models.ABCreationMode.None || pendingA;
         op.S.Step($"the screen still draws: {drawing}; the host's drawing mode {mode}, point A held {pendingA}");
         string how = stillDrawing ? "Cancel" : "the stray tap";
-        // A tap that reaches the map is point B: the page ends its drawing and the host makes the line.
+        // No tap makes the line, only Finish: a line made here was made by the stray tap.
         if (!stillDrawing && after > before)
-            op.S.Problem(Severity.Bug, "DRAW-TAP-THROUGH-BUTTON", "a tap on the Flags button while drawing went through to the map: it set point B and made a line");
+            op.S.Problem(Severity.Bug, "DRAW-TAP-THROUGH-BUTTON", "a tap on the Flags button while drawing made a line");
         else if (after == before && !drawing && !hostDrawing)
             op.S.Ok($"after {how}: no line made, and the drawing ended on the screen and on the host");
         else if (after == before && !drawing)

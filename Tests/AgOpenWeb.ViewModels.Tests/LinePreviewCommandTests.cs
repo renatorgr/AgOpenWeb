@@ -74,13 +74,18 @@ public class LinePreviewCommandTests
 
     private void OnHost(Action a) => Assert.That(_host.InvokeAsync(a).Wait(TimeSpan.FromSeconds(10)), Is.True, "the host loop answers");
 
-    [Test]
-    public void The_passes_asked_for_by_a_screen_reach_the_web_server_and_are_those_of_the_line_finished()
+    // A curve through three points, and a straight line between two points on two sides of the fence: a curve between those
+    // follows the fence.
+    [TestCase("points")]
+    [TestCase("straight")]
+    public void The_passes_asked_for_by_a_screen_reach_the_web_server_and_are_those_of_the_line_finished(string kind)
     {
         var vm = _sp.GetRequiredService<MainViewModel>();
         var state = _sp.GetRequiredService<ApplicationState>();
         var store = _sp.GetRequiredService<ConfigurationStore>();
-        var taps = new[] { new Vec2(-60, -50), new Vec2(0, 20), new Vec2(70, 10) };
+        bool straight = kind == "straight";
+        var taps = straight ? new[] { new Vec2(-100, -50), new Vec2(30, 100) }
+            : new[] { new Vec2(-60, -50), new Vec2(0, 20), new Vec2(70, 10) };
         OnHost(() =>
         {
             store.NumSections = 1;
@@ -92,7 +97,7 @@ public class LinePreviewCommandTests
         });
         Assert.That(_server.LinePreviewProvider!(), Is.Null);
 
-        _handler("track.preview", "5|points|-60.000,-50.000;0.000,20.000;70.000,10.000");
+        _handler("track.preview", $"5|{kind}|" + (straight ? "-100.000,-50.000;30.000,100.000" : "-60.000,-50.000;0.000,20.000;70.000,10.000"));
         OnHost(() => { });
         LinePreviewService.Preview? shown = null;
         Assert.That(() => shown = _server.LinePreviewProvider!(), Is.Not.Null.After(10_000, 20));
@@ -102,9 +107,9 @@ public class LinePreviewCommandTests
         LinePasses.Result finished = null!;
         OnHost(() =>
         {
-            vm.StartDrawCurveModeCommand!.Execute(null);
+            (straight ? vm.StartDrawABModeCommand : vm.StartDrawCurveModeCommand)!.Execute(null);
             foreach (var t in taps) vm.SetABPointCommand!.Execute(new Position { Easting = t.Easting, Northing = t.Northing });
-            vm.FinishDrawCurveCommand!.Execute(null);
+            if (!straight) vm.FinishDrawCurveCommand!.Execute(null); // a straight line is made at its second point
             finished = LinePasses.Of(vm.SelectedTrack!, 6, AgOpenWeb.Models.Guidance.DrawnLine.Fence(state.Field.CurrentBoundary!.OuterBoundary), default);
         });
         Assert.That(finished.Pieces, Has.Count.GreaterThan(20));
