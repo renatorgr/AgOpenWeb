@@ -89,6 +89,67 @@ public class JobServiceTests
         Assert.That(_svc.ListJobs("north40"), Is.Empty);
     }
 
+    // Its job.json refused (a full disk), or the app stopped before it was written: the folder was moved first, and with no
+    // job.json no list showed the painted area, nor did the next open look for it.
+    [Test]
+    public void KeepUnsavedCoverage_WithItsJobFileRefused_IsKeptAtTheNextOpen()
+    {
+        var dir = SeedField("north40");
+        var unsaved = SeedUnsavedCoverage(dir);
+        var inTheWay = Path.Combine(unsaved, "job.json.tmp"); // (the file it is written aside to)
+        Directory.CreateDirectory(Path.Combine(inTheWay, "x"));
+
+        Assert.That(_svc.KeepUnsavedCoverage("north40"), Is.Null, "refused");
+        Assert.That(_svc.ListJobs("north40"), Is.Empty);
+
+        foreach (var left in Directory.GetDirectories(dir, "job.json.tmp", SearchOption.AllDirectories)) Directory.Delete(left, true);
+        var name = _svc.KeepUnsavedCoverage("north40");
+
+        Assert.That(name, Is.Not.Null);
+        Assert.That(File.Exists(Path.Combine(dir, "jobs", name!, "coverage", "d", "0_0.tile")), Is.True);
+        Assert.That(_svc.ListJobs("north40").Single().TaskName, Is.EqualTo(name));
+    }
+
+    // Stopped between its job.json and its name: not a job of that name in the list, and kept at the next open.
+    [Test]
+    public void KeepUnsavedCoverage_StoppedBeforeItsNameWasGiven_IsKeptAtTheNextOpen()
+    {
+        var dir = SeedField("north40");
+        SeedUnsavedCoverage(dir);
+        JobJsonService.SaveUnsavedAs(new Job { FieldName = "north40", TaskName = "2026-12-31" }, dir);
+
+        Assert.That(_svc.ListJobs("north40"), Is.Empty, "not a job yet");
+        var name = _svc.KeepUnsavedCoverage("north40");
+
+        Assert.That(name, Is.Not.Null.And.Not.EqualTo(JobJsonService.UnsavedTaskName));
+        Assert.That(_svc.ListJobs("north40").Single().TaskName, Is.EqualTo(name));
+    }
+
+    // A field copied with its work has the first field's name in its jobs: they were listed as that field's, opened there,
+    // and the copy's close wrote its totals into the first field's job.
+    [Test]
+    public void A_copied_fields_job_is_the_copys_and_never_written_to_the_first_field()
+    {
+        var from = SeedField("north40");
+        var task = _svc.CreateJob("north40", "Spraying", "").TaskName;
+        _svc.SuspendCurrentJob(10_000);
+        var to = SeedField("north40 copy");
+        Directory.CreateDirectory(Path.Combine(to, "jobs", task));
+        File.Copy(JobJsonService.JobFilePath(from, task), JobJsonService.JobFilePath(to, task));
+        var first = File.ReadAllText(JobJsonService.JobFilePath(from, task));
+
+        Assert.That(_svc.ListJobs("north40 copy").Single().FieldName, Is.EqualTo("north40 copy"));
+        Assert.That(_svc.ListAllJobs().Select(j => j.FieldName), Is.EquivalentTo(new[] { "north40", "north40 copy" }));
+
+        _svc.ResumeJob("north40 copy", task);
+        Assert.That(_svc.ActiveJob!.FieldName, Is.EqualTo("north40 copy"));
+        _svc.SuspendCurrentJob(70_000);
+
+        Assert.That(File.ReadAllText(JobJsonService.JobFilePath(from, task)), Is.EqualTo(first), "the first field's job as it was");
+        Assert.That(_svc.GetJob("north40 copy", task)!.AreaWorkedHectares, Is.EqualTo(7));
+        Assert.That(_svc.GetJob("north40", task)!.AreaWorkedHectares, Is.EqualTo(1));
+    }
+
     [Test]
     public void DiscardUnsavedCoverage_RemovesIt()
     {

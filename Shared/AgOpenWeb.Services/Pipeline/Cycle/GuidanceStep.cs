@@ -231,14 +231,16 @@ internal sealed class GuidanceStep
     // cycle's result, so its 0 for another pass (a U-turn landed, a lateral move, another line, the same pass driven
     // the other way) comes after the cycle that first steered that pass, or later on a busy host loop; the last pass's
     // shift is + right of the way that pass was driven, and steered meanwhile it moved the new pass's line by up to
-    // 20 cm the wrong way (Sourcery on fork #524). One object replaced whole, written by the host loop, read once per
+    // 20 cm the wrong way (Sourcery on fork #524). It comes with the tool profile in use as it was set too: another one
+    // loaded, a cycle before the host loop's next look steered the line by the last implement's. One object replaced whole, written by the host loop, read once per
     // cycle; null is no shift.
-    private sealed class LineShiftOnPass(double shiftM, Models.Track.Track track, int pass, bool sameWay)
+    private sealed class LineShiftOnPass(double shiftM, Models.Track.Track track, int pass, bool sameWay, string? tool)
     {
         public readonly double ShiftM = shiftM;
         public readonly Models.Track.Track Track = track;
         public readonly int Pass = pass;
         public readonly bool SameWay = sameWay;
+        public readonly string? Tool = tool;
     }
 
     private volatile LineShiftOnPass? _implementLineShift;
@@ -252,14 +254,14 @@ internal sealed class GuidanceStep
         double m = double.IsFinite(metresRight)
             ? Math.Clamp(metresRight, -Models.GPS.ImplementLineShift.MaxShiftM, Models.GPS.ImplementLineShift.MaxShiftM)
             : 0;
-        _implementLineShift = m == 0 || track == null ? null : new LineShiftOnPass(m, track, pass, sameWay);
+        _implementLineShift = m == 0 || track == null ? null : new LineShiftOnPass(m, track, pass, sameWay, _configStore.ActiveToolProfileName);
     }
 
     /// <summary>The shift the line steered has on this pass now (metres right of the way driven): the one set, on the
     /// pass it was set for; 0 on any other. Fork only.</summary>
     public double ImplementLineShiftOn(Models.Track.Track? track, int pass, bool sameWay) =>
         _implementLineShift is { } shift && ReferenceEquals(track, shift.Track) && pass == shift.Pass
-        && sameWay == shift.SameWay
+        && sameWay == shift.SameWay && shift.Tool == _configStore.ActiveToolProfileName
             ? shift.ShiftM
             : 0;
 

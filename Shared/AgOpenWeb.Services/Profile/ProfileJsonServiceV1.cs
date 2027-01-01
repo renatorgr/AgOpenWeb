@@ -64,7 +64,8 @@ public static class ProfileJsonServiceV1
 
         var json = File.ReadAllText(path);
         var dto = JsonSerializer.Deserialize<ProfileDto>(json, Options);
-        if (dto == null)
+        // (one of the formats after it, which its own reader could not read: taken for this one, its tractor lost its hitch)
+        if (dto == null || dto.FormatVersion >= 2)
             return false;
 
         ApplyDtoToStore(dto, profileName, path, store);

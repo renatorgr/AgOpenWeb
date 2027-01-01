@@ -144,10 +144,11 @@ public partial class GeoJsonFieldService
             // Keep the parts this save doesn't own. An unreadable file has nothing to keep
             // (FieldService sets an unreadable one aside when it reads it).
             GeoJsonFeatureCollection? existing = null;
-            if (File.Exists(path))
+            // The copy alone is the field too (a replace cut between its two steps).
+            if (File.Exists(path) || File.Exists(path + AtomicJsonFile.BackupSuffix))
             {
                 try { existing = ReadCollection(path); }
-                catch (Exception ex) when (ex is InvalidDataException or JsonException) { }
+                catch (Exception ex) when (IsDamage(ex) || ex is FileNotFoundException) { }
             }
             if (existing != null && FormatVersionOf(existing) > CurrentFormatVersion)
                 return; // a newer build's field: read, never written (CurrentFormatVersion)
@@ -339,11 +340,10 @@ public partial class GeoJsonFieldService
     public static DateTime? TakeRestored(string fieldDirectory) =>
         Restored.TryRemove(Path.Combine(fieldDirectory, FileName), out var saved) ? saved : null;
 
-    /// <summary>The format version of the field's file (1 when it has none, or no file).</summary>
+    /// <summary>The format version of the field's file, or of its copy alone (1 when it has none, or no file).</summary>
     public static int FormatVersion(string fieldDirectory)
     {
         var path = Path.Combine(fieldDirectory, FileName);
-        if (!File.Exists(path)) return CurrentFormatVersion;
         try { return FormatVersionOf(ReadCollection(path, restore: false)); }
         catch (Exception ex) when (ex is InvalidDataException or JsonException or IOException) { return CurrentFormatVersion; }
     }

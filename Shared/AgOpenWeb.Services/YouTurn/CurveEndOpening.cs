@@ -84,7 +84,7 @@ public static class CurveEndOpening
 
         double depth = across / 2;
         double outside = Math.Max(10.0, gap); // out past the fence
-        double strip = Math.Clamp(headlandWidth, 0, gap / 2 - 1.0);
+        double strip = Math.Min(headlandWidth, gap / 2 - 1.0);   // (under 0 with A and B nearer than 2 m: none)
         if (strip < 1.0) return null;
 
         // Each side of the corridor is square to the curve's end there (where the passes end),

@@ -58,6 +58,31 @@ public class SettingsSaveOffThreadTests
         });
     }
 
+    // Reset All Settings saves the defaults and loads them: with the disk held up, the file was the one before.
+    [Test]
+    public async Task A_load_while_the_last_save_is_still_being_written_keeps_what_is_in_use()
+    {
+        if (OperatingSystem.IsWindows()) Assert.Ignore("named pipes in the file system (mkfifo) are Unix only");
+        var settings = new SettingsService(_dir) { PendingWriteWait = TimeSpan.FromMilliseconds(200) };
+        settings.Settings.LastUsedVehicleProfile = "Case Puma";
+        Assume.That(((AgOpenWeb.Services.Interfaces.ISettingsService)settings).SaveNow(TimeSpan.FromSeconds(5)), Is.True);
+        string scratch = Path.Combine(_dir, "appsettings.json.tmp");
+        File.Delete(scratch);
+        using (var made = Process.Start(new ProcessStartInfo("mkfifo") { ArgumentList = { scratch } })!) made.WaitForExit();
+        settings.ResetToDefaults();
+        settings.Save();
+
+        settings.Load();
+
+        string? used = settings.Settings.LastUsedVehicleProfile;
+        using (var cat = Process.Start(new ProcessStartInfo("cat") { ArgumentList = { scratch }, RedirectStandardOutput = true })!)
+        {
+            await cat.StandardOutput.ReadToEndAsync();
+            await cat.WaitForExitAsync();
+        }
+        Assert.That(used, Is.Not.EqualTo("Case Puma"), "the settings reset, not the ones on the disk before");
+    }
+
     [Test]
     public void A_load_after_a_save_reads_what_was_saved()
     {

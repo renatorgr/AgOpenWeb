@@ -269,6 +269,8 @@ public class ConfigurationService(
         bool vehicleNotRead = NotRead(ProfileKind.Vehicle, vehicleName);
         bool vehicleWritten = !vehicleNotRead && profileService.Save(vehicleName, Store);
         outcome.VehicleProfileNotSaved = !vehicleWritten;
+        // (a newer build's tool file is left as it is, as its vehicle file: what was changed stays unsaved)
+        bool toolLeft = withTool && HitchMigration.IsNewerFormat(Path.Combine(toolProfileService.ToolsDirectory, $"{toolName}.json"));
         if (withTool && !NotRead(ProfileKind.Tool, toolName)) toolProfileService.Save(toolName, Store);
         if (!NotRead(ProfileKind.AutoSteer, vehicleName)) SaveAutoSteerConfig(vehicleName);
         var changed = _notRead.Where(n => NotRead(n.Key, n.Key == ProfileKind.Tool ? toolName : vehicleName)
@@ -277,7 +279,7 @@ public class ConfigurationService(
         // past the saves: a throw from here on is a subscriber's of the notices below, not a file (Sourcery on fork #674)
         outcome.ProfilesWritten = true;
         // a vehicle profile not written leaves what was changed unsaved (Sourcery on fork #674)
-        if (vehicleWritten || vehicleNotRead) Store.HasUnsavedChanges = false;
+        if ((vehicleWritten || vehicleNotRead) && !toolLeft) Store.HasUnsavedChanges = false;
         Store.OnProfileSaved();
         ProfileSaved?.Invoke(this, vehicleName);
     }
@@ -301,10 +303,16 @@ public class ConfigurationService(
         var tool = string.IsNullOrEmpty(Store.ActiveToolProfileName) ? vehicle : Store.ActiveToolProfileName;
         // One another program held is whole: it is read again, not reset.
         var files = damaged.Damaged.Where(f => !f.Held).ToList();
+        // By the damaged file's own name: a tool that did not load left another in use, and that one's profile is whole.
+        if (files.FirstOrDefault(f => f.Kind == ProfileKind.Tool)?.Name is { Length: > 0 } damagedTool) tool = damagedTool;
         if (files.Any(f => f.Kind == ProfileKind.Vehicle)) CreateProfile(vehicle, vehicle: true, tool: false);
         if (files.Any(f => f.Kind == ProfileKind.Tool)) CreateProfile(tool, vehicle: false, tool: true);
         if (files.Any(f => f.Kind == ProfileKind.AutoSteer)) Store.AutoSteer.ResetToDefaults();
         SaveProfiles(vehicle, tool); // overwrite healed files with defaults
+        // The pair in use now: the start goes on by these names, and a tool reset here was not the one they said.
+        settingsService.Settings.LastUsedVehicleProfile = Store.ActiveVehicleProfileName;
+        settingsService.Settings.LastUsedToolProfile = Store.ActiveToolProfileName;
+        settingsService.Save();
     }
 
     public void CreateProfile(string name) => CreateProfile(name, vehicle: true, tool: true);
@@ -314,8 +322,11 @@ public class ConfigurationService(
         // The vehicle's defaults set the tool too (a combined profile's): the tool in use stays as it is, or the next save
         // wrote those defaults over its profile.
         var keptTool = vehicle && !tool ? ToolProfileJsonService.ToDto(Store) : null;
-        if (vehicle) profileService.CreateDefaultProfile(name, Store);
-        if (keptTool != null) ToolProfileJsonService.ApplyDtoToStore(keptTool, Store.ActiveToolProfileName, Store.ActiveToolProfilePath, Store);
+        try { if (vehicle) profileService.CreateDefaultProfile(name, Store); }
+        finally // refused by the disk too
+        {
+            if (keptTool != null) ToolProfileJsonService.ApplyDtoToStore(keptTool, Store.ActiveToolProfileName, Store.ActiveToolProfilePath, Store);
+        }
         if (tool) toolProfileService.CreateDefaultProfile(name, Store);
         if (vehicle && NotRead(ProfileKind.Vehicle, name)) _notRead.Remove(ProfileKind.Vehicle);
         if (tool && NotRead(ProfileKind.Tool, name)) _notRead.Remove(ProfileKind.Tool);
@@ -492,13 +503,15 @@ public class ConfigurationService(
             // Read v1 into an isolated temp store so we don't perturb the
             // app singleton during startup before the proper LoadProfile.
             var tempStore = new ConfigurationStore();
-            if (!ProfileJsonServiceV1.Load(profileService.VehiclesDirectory, name, tempStore))
-                continue;
-
             try
             {
-                VehicleProfileJsonService.Save(profileService.VehiclesDirectory, name, tempStore);
+                // (a file that does not read is the load's to recover and tell: it must not end the start here)
+                if (!ProfileJsonServiceV1.Load(profileService.VehiclesDirectory, name, tempStore))
+                    continue;
+
+                // The tool first: the combined file, which holds both, is written over only once the tool has its own.
                 toolProfileService.Save(name, tempStore);
+                VehicleProfileJsonService.Save(profileService.VehiclesDirectory, name, tempStore);
                 migrated = true;
             }
             catch (Exception)
@@ -534,6 +547,10 @@ public class ConfigurationService(
         }
         return result;
     }
+
+    /// <inheritdoc/>
+    public AgOpenGpsImport ImportAgOpenGpsProfiles(string folder, Func<string, string, string?> nameFor) =>
+        AgOpenGpsProfileImport.Run(folder, ProfilesDirectory, toolProfileService, SaveAutoSteerConfig, Store, nameFor);
 
     private static bool IsAgOpenGpsFile(string? path) =>
         !string.IsNullOrEmpty(path) && string.Equals(Path.GetExtension(path), ".xml", StringComparison.OrdinalIgnoreCase);
@@ -993,6 +1010,7 @@ public class ConfigurationService(
     {
         Kind = ProfileKind.AutoSteer,
         Label = $"AutoSteer settings of the vehicle '{vehicleName}'",
+        Name = vehicleName,
         Outcome = read.Outcome,
         BackupTimestamp = read.BackupTimestamp,
         Held = read.Held,

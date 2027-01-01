@@ -185,6 +185,11 @@ public interface IConfigurationService
     /// </summary>
     AgOpenGpsImport ImportAgOpenGpsProfiles();
 
+    /// <summary>The profiles chosen in the import wizard, from AgOpenGPS's own folder, which is only read: <paramref name="nameFor"/>
+    /// gets the folder a file is in and its name, and gives the name it comes in under, or null to leave it out. The pair
+    /// in use stays as it is (fork only).</summary>
+    AgOpenGpsImport ImportAgOpenGpsProfiles(string folder, Func<string, string, string?> nameFor);
+
     #endregion
 
     #region App Settings Management

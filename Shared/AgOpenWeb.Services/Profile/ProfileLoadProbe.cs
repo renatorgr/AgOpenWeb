@@ -34,6 +34,10 @@ public sealed record ProfileFileProbe
     /// <summary>Human-readable label for the prompt, e.g. <c>vehicle 'JohnDeere'</c>.</summary>
     public required string Label { get; init; }
 
+    /// <summary>The profile asked for: a tool that did not load leaves the one before it in use, so the name in use is
+    /// another's.</summary>
+    public string? Name { get; init; }
+
     public required LoadOutcome Outcome { get; init; }
 
     /// <summary>Last-write time of the recoverable backup, when <see cref="Outcome"/> is <see cref="LoadOutcome.RecoveredFromBackup"/>.</summary>

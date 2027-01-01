@@ -131,4 +131,25 @@ public class UTurnSwitchedOffInTurnTests
             Assert.That(rig.Planned, Is.False, "no further turn is planned");
         });
     }
+
+    /// <summary>Contour switched on in a turn of the method before the planner: contour steers from there, and the turn stayed
+    /// "being driven", which held the tractor for in the field wherever contour took it (CodeRabbit, 1 January 2027).</summary>
+    [Test]
+    public void With_the_method_before_the_planner_contour_ends_the_turn()
+    {
+        using var rig = new ObstacleScenarioRig(UTurnSpeedRigTests.Field(), "rear", 8);
+        var c = ConfigurationStore.Instance;
+        c.Guidance.UTurnRadius = 6;
+        c.Guidance.UTurnDistanceFromBoundary = 2;
+        rig.UseTrack(Models.Track.Track.FromABLine("AB", new Vec3(0, -300, 0), new Vec3(0, 300, 0)), 0);
+        rig.Place(4, 200, 0);
+        rig.Engage();
+        rig.DriveUntil(() => rig.Executing && Math.Abs(rig.Heading) > 1);
+        Assume.That(rig.Executing && rig.Engaged, Is.True, "well round in the turn");
+
+        rig.Pipeline.SetContourMode(true);
+        rig.Drive(0.5);
+
+        Assert.That(rig.Executing, Is.False, "the turn is over");
+    }
 }

@@ -141,8 +141,14 @@ public sealed class ImplementGpsLog : IDisposable
                             string path = FileOfDay(day);
                             var info = new FileInfo(path);
                             size = info.Exists ? info.Length : 0;
+                            bool cut = size > 0 && EndsMidLine(path);
                             w = new StreamWriter(new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read),
                                 new UTF8Encoding(false));
+                            if (cut)
+                            {   // a row the power went in the middle of: ended, so the next one is a row of its own
+                                w.WriteLine();
+                                size += newLine;
+                            }
                             if (size == 0)
                             {
                                 w.WriteLine(Header);
@@ -222,6 +228,13 @@ public sealed class ImplementGpsLog : IDisposable
         if (!info.Exists || info.Length == 0) return false;
         using var r = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
         return r.ReadLine() != Header;
+    }
+
+    private static bool EndsMidLine(string path)
+    {
+        using var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        f.Position = f.Length - 1;
+        return f.ReadByte() != '\n';
     }
 
     /// <summary>One row for <see cref="Header"/>.</summary>

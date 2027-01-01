@@ -67,6 +67,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/credits.js` | About › Credits and Licences: whose work the app is built on, read from the host's `/licences/THIRD-PARTY-NOTICES.txt`, and the licences' texts (`Credits`; fork first) |
 | `js/wizards.js` | Steer wizard, vehicle and tool picker |
 | `js/control.js` | Control authority (operator / observer, #397) and the right nav's actions |
+| `js/aog-import.js` | File › Import from AgOpenGPS: what an AgOpenGPS folder, or its .zip, holds, ticked and brought in, and what came of it (`AogImport`; fork only) |
 | `js/swap-list.js` | The right nav's two swap buttons (a press swaps on release) and the list of lines they open when held: each line On or Off for them and Auto Track until the field is closed (`SwapList`; fork only) |
 | `js/projection.js` | The screen matrix, `w2s` / `s2w` |
 | `js/field-view.js` | The whole field on the map while a line is drawn on it, the bars at the bottom put aside for it with the tractor standing still, and the view from before back after (fork only) |

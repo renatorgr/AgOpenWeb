@@ -548,6 +548,7 @@ const transport = RemoteTransport.create({
   onWebCards(list, scan) { WebCards.setBookmarks(list, scan); },
   onHandTests(s) { HandTests.set(s); }, // fork only: js/hand-tests.js
   onHandTestGuide(g) { HandTests.guide(g); }, // fork only: js/hand-tests.js
+  onAogImport(s) { if (typeof AogImport !== 'undefined') AogImport.set(s); }, // fork only: js/aog-import.js
   onRestorePoints(s) { if (typeof RestorePointsPage !== 'undefined') RestorePointsPage.set(s); }, // fork only: js/restore-points.js
   onJobReport(r) { if (typeof JobReportPage !== 'undefined') JobReportPage.set(r); }, // fork only: js/job-report.js
   onSprayTank(v) { if (typeof SprayTank !== 'undefined') SprayTank.set(v); }, // fork only: js/spray-tank.js

@@ -47,6 +47,9 @@ namespace AgOpenWeb.Services
         /// <summary>How long a load waits for the file when another program holds it.</summary>
         internal TimeSpan HeldWait { get; set; } = TimeSpan.FromSeconds(5);
 
+        /// <summary>How long a load waits for the last save to be on the disk.</summary>
+        internal TimeSpan PendingWriteWait { get; set; } = TimeSpan.FromSeconds(10);
+
         public SettingsService() : this(ResolveDefaultDirectory()) { }
 
         /// <summary>
@@ -72,7 +75,9 @@ namespace AgOpenWeb.Services
 
         public bool Load()
         {
-            _writer.Flush(TimeSpan.FromSeconds(10)); // the file as last saved
+            // The file as last saved. Still being written after that long (the disk held up), it is the one before: what is
+            // in use is newer and stays.
+            if (!_writer.Flush(PendingWriteWait)) return false;
             // Use same options as Save to match camelCase property names and handle NaN/Infinity.
             // PreferredObjectCreationHandling = Populate ensures that properties missing from
             // the JSON file keep their C# default initializer values (e.g. FieldTextureVisible = true)
@@ -209,6 +214,7 @@ namespace AgOpenWeb.Services
         public void ResetToDefaults()
         {
             Settings = new AppSettings();
+            InitializeFieldsDirectory(); // (Drive In looks for the fields near in it, before the next load)
         }
 
         public string GetSettingsFilePath()

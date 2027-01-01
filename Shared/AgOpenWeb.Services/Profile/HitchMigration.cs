@@ -72,7 +72,7 @@ public static class HitchMigration
             if (doc.RootElement.ValueKind != JsonValueKind.Object) return 0;
             foreach (var p in doc.RootElement.EnumerateObject())
                 if (string.Equals(p.Name, "formatVersion", StringComparison.OrdinalIgnoreCase)
-                    && p.Value.TryGetInt32(out int v))
+                    && p.Value.ValueKind == JsonValueKind.Number && p.Value.TryGetInt32(out int v)) // (it throws on any other kind)
                     return v;
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException) { }

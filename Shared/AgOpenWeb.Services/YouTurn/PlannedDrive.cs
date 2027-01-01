@@ -317,6 +317,20 @@ internal sealed class PlannedDrive
         Publish(turn);
     }
 
+    /// <summary>The rows skipped or the order changed: the end ahead was asked, and maybe told with no turn, for the ones
+    /// before, and <see cref="TurnDropped"/> does nothing with no turn planned yet. Asked again. Fork only.</summary>
+    public void SkipChanged()
+    {
+        DropEarly();
+        if (_turn != null)
+        {
+            _turn.NextAsked = _turn.NextTold = false;   // the turn goes on; the end of the pass it leads to is asked anew
+            return;
+        }
+        _end?.CallOff();
+        _end = null;
+    }
+
     /// <summary>The U-turn switched off: an end told with no turn is said again when it is switched on.</summary>
     public void SwitchedOff()
     {
@@ -596,6 +610,13 @@ internal sealed class PlannedDrive
             DropPlanned(turn);
             effects.SyncTurnPathToMap = true;
             effects.SyncNextTrackToMap = true;
+        }
+        // With none planned yet the passes asked about are the other side's, and so is an end told with no turn (fork only):
+        // the turn answered for was planned first, and driven when the tractor was at it already.
+        else if (turn.NextUTurnDirectionLeftOverride.HasValue && !Turning && _end is { Candidates: not null })
+        {
+            _end.CallOff();
+            _end = null;
         }
 
         var way = guidance.IsHeadingSameWay ? Along.WithTrack : Along.AgainstTrack;
@@ -1291,6 +1312,10 @@ internal sealed class PlannedDrive
     /// maintainer's drive of 2026-12-25, after a way round an obstacle). The pass ahead of a landing is the
     /// planner's landing room, inside the turn line.</summary>
     private const double LeadOut = CompletionArc - LeadOutSpacing;
+
+    /// <summary>Further than this beside its path a turn is lost, metres, as the guidance has it (YouTurnGuidanceService).</summary>
+    private const double LostBeside = 4.0;
+
     private const double LeadOutSpacing = 0.5;
 
     /// <summary>The planner's path with <see cref="LeadOut"/> of the pass landed on after it, to no further than the
@@ -1340,6 +1365,10 @@ internal sealed class PlannedDrive
             remaining += Math.Sqrt(dx * dx + dy * dy);
         }
         if (remaining >= CompletionArc) return;
+        // Far beside its end the turn is lost, as anywhere along it: the guidance says so, and AutoSteer goes off (fork only:
+        // taken as driven, AutoSteer steered back to the pass from there).
+        var end = path[best];
+        if (Math.Abs((at.Easting - end.Easting) * Math.Cos(end.Heading) - (at.Northing - end.Northing) * Math.Sin(end.Heading)) > LostBeside) return;
         _logger.LogDebug("[YouTurn] Planner turn completed, {Arc:F1}m of its path left", remaining);
         Complete(driven, guidance, turn, effects);
         TellDriven(view);
@@ -1496,7 +1525,8 @@ internal sealed class PlannedDrive
             return;
         }
 
-        if (question.Answer is { Path: { Count: > 2 } path, Lands: { } lands } answer)
+        // (called off: answered, and then the field or a setting changed before this fix looked. Fork only)
+        if (!question.IsCalledOff && question.Answer is { Path: { Count: > 2 } path, Lands: { } lands } answer)
         {
             // The turn leaves the pass a little ahead of where the tractor was asked from. Answered after the tractor
             // passed that point it would be driven from behind: asked again from here.
@@ -1514,7 +1544,7 @@ internal sealed class PlannedDrive
             StartManual(manual, track, guidance, turn, effects, view, answer, path, new NextStretch(lands, landWay));
             return;
         }
-        if (question.IsDropped)
+        if (question.IsDropped || question.IsCalledOff)
         {
             // The field, the track or a setting changed while it was searched: asked of the planner made for them.
             if (view.Failure is { } failure)

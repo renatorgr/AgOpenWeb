@@ -112,6 +112,77 @@ public class ModuleLockTests
         Assert.That(service.ModuleTargets(hello: false), Is.EquivalentTo(new[] { Loopback, WifiBroadcast, CableBroadcast }));
     }
 
+    [Test]
+    public void A_module_that_answers_on_another_subnet_does_not_keep_the_PGNs_on_the_one_gone_silent()
+    {
+        var service = Service();
+        HeardFrom(service, 126, "192.168.5.126");
+        service.ModuleLastHeardForTest(DateTime.UtcNow.AddSeconds(-6));
+        HeardFrom(service, 126, "10.42.0.126");   // the board is back with another address: it answers the hello only
+
+        Assert.That(service.ModuleTargets(hello: false), Is.EquivalentTo(new[] { Loopback, WifiBroadcast, CableBroadcast }));
+        HeardFrom(service, 126, "10.42.0.126");
+        Assert.That(service.ModuleTargets(hello: false), Is.EquivalentTo(new[] { WifiBroadcast, Loopback }), "found there");
+    }
+
+    [Test]
+    public void One_on_loopback_does_not_keep_the_PGNs_on_a_cable_gone_silent()
+    {
+        var service = Service();
+        HeardFrom(service, 126, "192.168.5.126");
+        service.ModuleLastHeardForTest(DateTime.UtcNow.AddSeconds(-6));
+        HeardFrom(service, 121, "127.0.0.1");
+
+        Assert.That(service.ModuleTargets(hello: false), Is.EquivalentTo(new[] { Loopback, WifiBroadcast, CableBroadcast }));
+    }
+
+    [Test]
+    public void A_cable_found_after_a_loopback_that_had_gone_quiet_is_kept()
+    {
+        var service = Service();
+        HeardFrom(service, 126, "127.0.0.1");
+        service.ModuleLastHeardForTest(DateTime.UtcNow.AddSeconds(-4.9));
+        HeardFrom(service, 123, "192.168.5.123");
+        Thread.Sleep(200);
+
+        Assert.That(service.ModuleTargets(hello: false), Is.EquivalentTo(new[] { CableBroadcast, Loopback }));
+    }
+
+    // The task controller's heartbeat: 0x80 0x81, source 0x80, PGN 240, its two bytes, crc.
+    private static void TaskControllerHeard(UdpCommunicationService service, string from) =>
+        service.UpdateModuleConnection(new byte[] { 0x80, 0x81, 0x80, 240, 2, 0, 0, 0 }, new IPEndPoint(IPAddress.Parse(from), 8888));
+
+    [TestCase((byte)229, true)]    // the sections
+    [TestCase((byte)241, true)]    // section control on, off
+    [TestCase((byte)243, true)]    // the open field's name
+    [TestCase((byte)254, false)]   // the steering: the modules' only
+    [TestCase((byte)239, false)]
+    public void With_the_modules_on_loopback_the_task_controller_gets_its_own_packets_where_it_is(byte pgn, bool sent)
+    {
+        var service = Service();
+        HeardFrom(service, 126, "127.0.0.1");
+        TaskControllerHeard(service, "192.168.5.20");
+
+        var copy = service.TaskControllerCopy(new byte[] { 0x80, 0x81, 0x7F, pgn, 1, 0, 0 }, service.ModuleTargets(hello: false));
+
+        Assert.That(copy, Is.EqualTo(sent ? new IPEndPoint(IPAddress.Parse("192.168.5.20"), 8888) : null));
+    }
+
+    [Test]
+    public void The_task_controller_gets_no_second_copy_where_the_modules_packets_reach_it()
+    {
+        var sections = new byte[] { 0x80, 0x81, 0x7F, 229, 1, 0, 0 };
+        var service = Service();
+        TaskControllerHeard(service, "192.168.5.20");
+        Assert.That(service.TaskControllerCopy(sections, service.ModuleTargets(hello: false)), Is.Null, "every interface's broadcast");
+
+        HeardFrom(service, 126, "192.168.5.126");
+        Assert.That(service.TaskControllerCopy(sections, service.ModuleTargets(hello: false)), Is.Null, "the modules' subnet is its own");
+
+        TaskControllerHeard(service, "10.42.0.20");
+        Assert.That(service.TaskControllerCopy(sections, service.ModuleTargets(hello: false)), Is.Not.Null, "on another subnet");
+    }
+
     private sealed class Interfaces(params LocalNetworkAddress[] addresses) : ILocalNetworkInfoProvider
     {
         public IReadOnlyList<LocalNetworkAddress> GetIPv4Addresses() => addresses;

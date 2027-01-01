@@ -1062,7 +1062,7 @@ gps.autoDualFix
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       autoDualFix: map-input.js; shown in index.html, settings-panels.js
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 gps.dualHeadingOffset
   writes   ConnectionConfig.DualHeadingOffset
@@ -1074,7 +1074,7 @@ gps.dualHeadingOffset
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       dualHeadingOffset: used by no script; shown in index.html, settings-panels.js
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 gps.dualReverseDistance
   writes   ConnectionConfig.DualReverseDistance
@@ -1084,7 +1084,7 @@ gps.dualReverseDistance
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       dualReverseDistance: used by no script; shown in index.html, settings-panels.js
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 gps.dualSwitchSpeed
   writes   ConnectionConfig.DualSwitchSpeed
@@ -1094,7 +1094,7 @@ gps.dualSwitchSpeed
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       dualSwitchSpeed: used by no script; shown in index.html, settings-panels.js
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 gps.fixToFixDistance
   writes   ConnectionConfig.FixToFixDistance
@@ -1105,7 +1105,7 @@ gps.fixToFixDistance
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       fixToFixDistance: used by no script; shown in index.html
-  save     VehicleProfileJsonService
+  save     VehicleProfileJsonService, VehicleProfileService
 
 gps.headingFusionWeight
   writes   ConnectionConfig.HeadingFusionWeight
@@ -1114,7 +1114,7 @@ gps.headingFusionWeight
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       headingFusionWeight: used by no script; shown in index.html, settings-panels.js
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 gps.isDualGps
   writes   ConnectionConfig.IsDualGps
@@ -1125,7 +1125,7 @@ gps.isDualGps
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       isDualGps: map-draw.js, map-input.js; shown in index.html, settings-panels.js
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 gps.minGpsStep
   writes   ConnectionConfig.MinGpsStep
@@ -1136,7 +1136,7 @@ gps.minGpsStep
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       minGpsStep: used by no script; shown in index.html
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 gps.reverseDetection
   writes   ConnectionConfig.ReverseDetection
@@ -1148,7 +1148,7 @@ gps.reverseDetection
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       reverseDetection: used by no script; shown in index.html, settings-panels.js
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 gps.rtkHold
   writes   ConnectionConfig.RtkHold
@@ -1157,7 +1157,7 @@ gps.rtkHold
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       rtkHold: used by no script; shown in index.html
-  save     VehicleProfileJsonService
+  save     VehicleProfileJsonService, VehicleProfileService
 
 gps.rtkLostAction
   writes   ConnectionConfig.RtkLostAction
@@ -1166,7 +1166,7 @@ gps.rtkLostAction
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       rtkLostAction: used by no script; shown in index.html
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 gps.rtkLostAlarm
   writes   ConnectionConfig.RtkLostAlarm
@@ -1176,7 +1176,7 @@ gps.rtkLostAlarm
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   js       rtkLostAlarm: used by no script; shown in index.html
-  save     AgOpenGpsSettings, VehicleProfileJsonService
+  save     AgOpenGpsSettings, VehicleProfileJsonService, VehicleProfileService
 
 machine.hydraulicLiftEnabled
   writes   MachineConfig.HydraulicLiftEnabled
@@ -1698,7 +1698,7 @@ tool.length
   page     SceneProjector.BuildConfig -> Length
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       length: alerts.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, credits.js, day-replay.js, field-builder.js, field-view.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, line-preview.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, perf-log.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, view-settings.js, vt.js, web-cards.js, wizards.js, work-textures.js, work-trail.js; shown in cfg-controls.js, index.html
+  js       length: alerts.js, aog-import.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, credits.js, day-replay.js, field-builder.js, field-view.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, line-preview.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, perf-log.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, view-settings.js, vt.js, web-cards.js, wizards.js, work-textures.js, work-trail.js; shown in cfg-controls.js, index.html
   save     ToolProfileJsonService, ToolProfileService
 
 tool.lookAheadOff

@@ -2120,6 +2120,7 @@ public partial class CoverageMapService : ICoverageMapService
     private bool _displayFullSave = true;
 
     private string? _savedDirectory;        // job folder the tiles on disk match (null: unknown)
+    private double _savedWorkedArea = double.NaN;  // the worked area in its manifest (under _saveLock)
     private string? _newerFormatDirectory;  // a newer build's coverage folder: never written (CoverageTileStore.IsNewerFormat)
     private string? _legacyFilesDirectory;  // job imported from coverage_*.bin or Sections.txt: delete them after its first tiled save
 
@@ -2173,8 +2174,8 @@ public partial class CoverageMapService : ICoverageMapService
             if (dir == _newerFormatDirectory)
                 return;
             var store = new CoverageTileStore(dir);
-            if (store.IsNewerFormat)
-                return; // a newer build's coverage: this build would replace its manifest and tiles
+            if (Fields.JobJsonService.IsNewerJob(dir))
+                return; // a newer build's job or coverage: this build would replace its manifest and tiles
             SaveWorkTrail(dir, workedGeneration); // fork only: also when the pass went over ground painted before
             TileSave save;
             lock (_coverageLock)
@@ -2185,7 +2186,10 @@ public partial class CoverageMapService : ICoverageMapService
                 bool newTarget = dir != _savedDirectory || !store.ManifestExists;
                 bool detectFull = _detectFullSave || newTarget;
                 bool displayFull = _displayFullSave || newTarget;
-                if (!detectFull && !displayFull && _dirtyDetectTiles.Count == 0 && _dirtyDisplayTiles.Count == 0)
+                // (Ground already painted and driven over again can leave every tile as it is: the worked area has still
+                // grown, and the manifest keeps it.)
+                if (!detectFull && !displayFull && _dirtyDetectTiles.Count == 0 && _dirtyDisplayTiles.Count == 0
+                    && Volatile.Read(ref _totalWorkedArea).Equals(_savedWorkedArea))
                     return; // nothing painted since the last save here
 
                 save = new TileSave(
@@ -2223,6 +2227,7 @@ public partial class CoverageMapService : ICoverageMapService
             }
 
             _savedDirectory = dir;
+            _savedWorkedArea = save.TotalWorkedArea;
             if (_legacyFilesDirectory == dir)
             {
                 // One-way import: the job's coverage now lives in its tiles.
@@ -2387,9 +2392,9 @@ public partial class CoverageMapService : ICoverageMapService
         bool hasDetectionBits, hasSectionDisplay, fromTiles = false, fromOldFiles = false;
         IReadOnlyList<DirectionMark> marks = Array.Empty<DirectionMark>();
 
-        // A newer build's coverage: shown as none and never saved, so it stays as that build left it.
+        // A newer build's coverage, or one of a newer build's job: shown as none and never saved, so it stays as that build left it.
         _newerFormatDirectory = null;
-        if (store.IsNewerFormat)
+        if (Fields.JobJsonService.IsNewerJob(dir))
         {
             ClearAll();
             lock (_coverageLock)
@@ -2462,6 +2467,7 @@ public partial class CoverageMapService : ICoverageMapService
             _detectFullSave = !fromTiles;
             _displayFullSave = !fromTiles || regridded || !hasSectionDisplay;
             _savedDirectory = fromTiles ? dir : null;
+            _savedWorkedArea = fromTiles ? manifest!.TotalWorkedArea : double.NaN;
             _legacyFilesDirectory = fromOldFiles ? dir : null;
 
             // The display layer can lag the detection layer (a lost or stale display tile, a job
@@ -2772,6 +2778,7 @@ public partial class CoverageMapService : ICoverageMapService
                 {
                     if (MarkCellCovered(ce, cn, 0))
                     {
+                        UpdateBounds(ce, cn); // without them a screen that connects gets none of it
                         count++;
                     }
                 }

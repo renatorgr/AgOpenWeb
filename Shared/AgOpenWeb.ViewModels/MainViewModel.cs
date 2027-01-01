@@ -1348,51 +1348,28 @@ public partial class MainViewModel : ObservableObject
         RaiseStatusStripChanged();
     }
 
-    // Pending intents consumed by the next OpenFieldAsync. Set by the
-    // OpenField*Async overloads below; cleared on consumption. See the
-    // JobService block inside OpenFieldAsync for why this exists
-    // (race with CloseFieldAsync's coverage save).
-    private (string FieldName, string WorkType, string Notes, string? TaskName)? _pendingNewJob;
-    private (string FieldName, string TaskName)? _pendingResumeJob;
-    private bool _pendingFieldOnly;
-
     /// <summary>
     /// Open a field and create a brand-new job inside it. Coverage from
     /// the previous active job is correctly saved to that previous job's
     /// folder before the new job is created.
     /// </summary>
     public Task OpenFieldStartingNewJobAsync(
-        string fieldPath, string fieldName, string workType, string notes, string? taskName = null)
-    {
-        _pendingNewJob = (fieldName, workType, notes, taskName);
-        _pendingResumeJob = null;
-        _pendingFieldOnly = false;
-        return OpenFieldAsync(fieldPath, fieldName);
-    }
+        string fieldPath, string fieldName, string workType, string notes, string? taskName = null) =>
+        OpenFieldAsync(fieldPath, fieldName, new JobToOpen(NewWorkType: workType, NewNotes: notes, TaskName: taskName));
 
     /// <summary>
     /// Open a field and resume an existing job inside it.
     /// </summary>
-    public Task OpenFieldResumingJobAsync(string fieldPath, string fieldName, string taskName)
-    {
-        _pendingResumeJob = (fieldName, taskName);
-        _pendingNewJob = null;
-        _pendingFieldOnly = false;
-        return OpenFieldAsync(fieldPath, fieldName);
-    }
+    public Task OpenFieldResumingJobAsync(string fieldPath, string fieldName, string taskName) =>
+        OpenFieldAsync(fieldPath, fieldName, new JobToOpen(TaskName: taskName));
 
     /// <summary>
     /// Open a field's geometry without activating any job (Decision #2).
     /// Coverage is not loaded; section paint is silently dropped at close
     /// because <see cref="IJobService.ActiveJob"/> stays null.
     /// </summary>
-    public Task OpenFieldOnlyAsync(string fieldPath, string fieldName)
-    {
-        _pendingFieldOnly = true;
-        _pendingNewJob = null;
-        _pendingResumeJob = null;
-        return OpenFieldAsync(fieldPath, fieldName);
-    }
+    public Task OpenFieldOnlyAsync(string fieldPath, string fieldName) =>
+        OpenFieldAsync(fieldPath, fieldName, new JobToOpen(None: true));
 
     /// <summary>
     /// Opens a field from the specified path. This is the single entry point for all field opening.
@@ -1401,14 +1378,16 @@ public partial class MainViewModel : ObservableObject
     /// (from the list, Drive In, New, From Existing, KML, ISO-XML) used to drop that coverage
     /// without a word (checklist 7.9). The open runs from the prompt's Save or Discard.
     /// </summary>
-    public async Task OpenFieldAsync(string fieldPath, string fieldName)
+    public Task OpenFieldAsync(string fieldPath, string fieldName) => OpenFieldAsync(fieldPath, fieldName, new JobToOpen());
+
+    private async Task OpenFieldAsync(string fieldPath, string fieldName, JobToOpen job)
     {
-        if (TryShowUnsavedCoverageGuard(() => _ = OpenFieldCoreAsync(fieldPath, fieldName)))
+        if (TryShowUnsavedCoverageGuard(() => _ = OpenFieldCoreAsync(fieldPath, fieldName, job)))
             return;
-        await OpenFieldCoreAsync(fieldPath, fieldName);
+        await OpenFieldCoreAsync(fieldPath, fieldName, job);
     }
 
-    private async Task OpenFieldCoreAsync(string fieldPath, string fieldName)
+    private async Task OpenFieldCoreAsync(string fieldPath, string fieldName, JobToOpen job)
     {
         _logger.LogDebug($"[Field] OpenFieldAsync: {fieldName} at {fieldPath}");
 
@@ -1432,21 +1411,29 @@ public partial class MainViewModel : ObservableObject
         State.UI.IsBusy = true;
         _logger.LogDebug("[Busy] OpenFieldAsync: Loading field '{FieldName}'", fieldName);
 
+        var opening = new FieldOpening(fieldPath, fieldName, job);
+        // The field closed, or another one opened, while a step waited (a big contours file read, a frame drawn): the steps
+        // left were this field's job and coverage put in the one open now.
+        bool replaced = false;
         try
         {
-            var opening = new FieldOpening(fieldPath, fieldName);
             foreach (var step in OpenSteps)
+            {
                 await step.Run(opening);
+                if (replaced = _sessionData.IsClosing || opening.Session != _fieldSession) break;
+            }
+            if (replaced) _logger.LogInformation("[Field] Opening '{FieldName}' stopped: it was closed meanwhile", fieldName);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, $"[Field] Error opening field: {fieldName}");
+            if (replaced = _sessionData.IsClosing || opening.Session != _fieldSession) return;
             ReportFailure($"Failed to open field: {ex.Message}");
             if (ActiveField == null) ClearFieldState(); // not read: no field half open
         }
         finally
         {
-            State.UI.IsBusy = false;
+            if (!replaced) State.UI.IsBusy = false;
             _logger.LogDebug("[Busy] OpenFieldAsync: Complete");
         }
     }
@@ -1539,8 +1526,8 @@ public partial class MainViewModel : ObservableObject
 
         if (ActiveField == null || string.IsNullOrEmpty(ActiveField.DirectoryPath))
         {
-            // No field to close, just clear state
-            ClearFieldState();
+            ClearFieldState();      // no field to close; one being opened stops at its next step,
+            State.UI.IsBusy = false; // and leaves "Loading field" to whoever took its place (OpenFieldCoreAsync)
             return;
         }
 

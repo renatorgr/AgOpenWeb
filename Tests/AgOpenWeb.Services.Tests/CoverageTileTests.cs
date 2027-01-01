@@ -196,6 +196,44 @@ public class CoverageTileTests
         Assert.That(Reopen().IsPointCovered(13, 30), Is.False);
     }
 
+    // Driving over ground already painted adds to the worked area and can leave every tile as it was.
+    [Test]
+    public void Ground_driven_over_again_keeps_its_worked_area_when_the_job_is_opened_again()
+    {
+        _store.Tool.CoverageMargin = 0;
+        var svc = new CoverageMapService(_store);
+        svc.SetFieldBounds(-100, 100, -100, 100);
+        for (int k = 0; k < 2; k++) PaintStrip(svc, 0, 6, 0, 20);
+        svc.SaveToFile(_jobDir);
+        PaintStrip(svc, 0, 6, 0, 20);
+        svc.SaveToFile(_jobDir);
+
+        Assert.That(svc.TotalWorkedArea, Is.EqualTo(360).Within(0.5));
+        Assert.That(Reopen().TotalWorkedArea, Is.EqualTo(svc.TotalWorkedArea).Within(0.01));
+    }
+
+    // A version that is no number is a damaged manifest, never a job that can't be opened or saved.
+    [TestCase("\"1\"")]
+    [TestCase("null")]
+    public void A_manifest_whose_version_is_no_number_is_read_from_its_last_good_copy(string version)
+    {
+        var svc = new CoverageMapService(_store);
+        svc.SetFieldBounds(-100, 100, -100, 100);
+        PaintStrip(svc, 0, 6, 0, 20);
+        svc.SaveToFile(_jobDir);
+        PaintStrip(svc, 20, 26, 0, 20);
+        svc.SaveToFile(_jobDir);
+        string path = Path.Combine(CoverageDir, "manifest.json");
+        string text = File.ReadAllText(path);
+        string damaged = System.Text.RegularExpressions.Regex.Replace(text, "\"SchemaVersion\":\\s*1", "\"SchemaVersion\": " + version);
+        Assume.That(damaged, Is.Not.EqualTo(text));
+        File.WriteAllText(path, damaged);
+
+        var reopened = Reopen();
+        Assert.That(reopened.IsPointCovered(3, 10) && reopened.IsPointCovered(23, 10), Is.True, "every tile read");
+        Assert.DoesNotThrow(() => reopened.SaveToFile(_jobDir));
+    }
+
     [Test]
     public void Lost_manifest_is_rebuilt_from_the_tiles()
     {

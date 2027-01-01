@@ -207,7 +207,7 @@ public class CoverageHandEditTests
         {
             Assert.That(BitsCopy(svc), Is.EqualTo(bits), "every cell as it was");
             Assert.That(svc.GetDisplayPixels(), Is.EqualTo(pixels), "every pixel as it was");
-            Assert.That(svc.TotalWorkedArea, Is.EqualTo(worked));
+            Assert.That(svc.TotalWorkedArea, Is.EqualTo(worked).Within(1e-9));
             Assert.That(svc.ActualAreaCovered, Is.EqualTo(actual).Within(1e-9));
             Assert.That(svc.WorkedGeneration, Is.Not.EqualTo(generation), "undoing a paint takes worked area away");
             Assert.That(svc.CanUndoHandEdit(edit), Is.False, "once");
@@ -235,8 +235,58 @@ public class CoverageHandEditTests
         {
             Assert.That(BitsCopy(svc), Is.EqualTo(bits), "every cell as it was");
             Assert.That(svc.GetDisplayPixels(), Is.EqualTo(pixels), "every pixel in its own section's colour");
-            Assert.That(svc.TotalWorkedArea, Is.EqualTo(worked));
+            Assert.That(svc.TotalWorkedArea, Is.EqualTo(worked).Within(1e-9));
             Assert.That(svc.ActualAreaCovered, Is.EqualTo(actual).Within(1e-9));
+        });
+    }
+
+    // The sections paint under the same lock, a row of the edit at a time between: what they painted meanwhile is theirs,
+    // and stays when the edit is taken back.
+    [Test]
+    public void Undo_keeps_what_the_sections_painted_while_the_area_was_being_changed([Values] bool paint)
+    {
+        var svc = Map();
+        PaintStrip(svc, 0, 6, 0, 20);
+        bool once = false;
+        svc.HandEditRowDone = () =>
+        {
+            if (once) return;
+            once = true;
+            PaintStrip(svc, 40, 46, 0, 20);             // the implement, elsewhere: 120 m2
+        };
+        var edit = svc.EditByHand(Box(0, 0, 10, 10), null, paint)!;
+        double undone = 2 * 6 * 20;                     // the two strips, as if nothing had been changed by hand
+        Assume.That(once && edit.CellsChanged > 0, Is.True);
+
+        Assert.That(svc.UndoHandEdit(edit), Is.True);
+        Assert.That(svc.TotalWorkedArea, Is.EqualTo(undone).Within(0.5), "the strip before and the one painted meanwhile");
+        Assert.That(svc.IsPointCovered(43, 10), Is.True);
+    }
+
+    // Painting near the edge grows the grid, and past a size its display cells with it, between two rows of the edit.
+    [Test]
+    public void An_area_changed_while_the_grid_grows_is_shown_as_it_is([Values] bool paint)
+    {
+        var svc = new CoverageMapService(_store);
+        svc.SetFieldBounds(-250, 250, -250, 250);
+        PaintStrip(svc, -20, 20, -20, 20);
+        double cell = svc.DisplayDimensions!.Value.CellSize;
+        bool once = false;
+        svc.HandEditRowDone = () =>
+        {
+            if (once) return;
+            once = true;
+            for (double e = 245; e < 2600; e += 200) PaintStrip(svc, e, e + 3, 0, 5);
+        };
+        svc.EditByHand(Box(-10, -10, 30, 10), null, paint);
+        Assume.That(svc.DisplayDimensions!.Value.CellSize, Is.GreaterThan(cell), "the display cells grew meanwhile");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(svc.IsPointCovered(25, 5), Is.EqualTo(paint));
+            Assert.That(PixelAt(svc, 25, 5) != 0, Is.EqualTo(paint), "the ground painted by hand is drawn");
+            Assert.That(svc.IsPointCovered(5, 5), Is.EqualTo(paint));
+            Assert.That(PixelAt(svc, 5, 5) != 0, Is.EqualTo(paint), "the ground erased is not");
         });
     }
 

@@ -110,7 +110,16 @@ internal sealed class BackendHost
         // platform-agnostic sequence (identical on the daemon, the WebView launcher,
         // and the mobile heads). hostLoop is registered as IUiDispatcher, so WebBackend
         // posts the wiring onto it just like the old windowed Avalonia UI thread.
-        var backend = await AgOpenWeb.RemoteWiring.WebBackend.StartAsync(sp, new DesktopImageryCapture());
+        AgOpenWeb.RemoteWiring.WebBackend backend;
+        try { backend = await AgOpenWeb.RemoteWiring.WebBackend.StartAsync(sp, new DesktopImageryCapture()); }
+        catch
+        {
+            // Its services are stopped; what they hold (the corrections' connection, the UDP port) goes with them, as the
+            // launcher's window stays open to say why.
+            try { host.Dispose(); } catch { /* the start's own fault is the one to tell */ }
+            hostLoop.Dispose();
+            throw;
+        }
         var remoteServer = backend.Server;
 
         var configService = sp.GetRequiredService<IConfigurationService>();
