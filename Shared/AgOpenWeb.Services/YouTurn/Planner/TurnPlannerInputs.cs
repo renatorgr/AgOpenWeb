@@ -137,7 +137,7 @@ public sealed record SearchOptions(
     double FarWayFrom = 40.0,
     bool KeptLines = true,
     bool AlongTheEdge = true,
-    bool RoundTheObstacle = true)
+    bool RoundTheObstacle = false)
 {
     /// <summary>
     /// The answer time allowed, seconds: how long an asker waits for a search on the slowest hardware supported
