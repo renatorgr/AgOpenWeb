@@ -507,6 +507,8 @@ public sealed class TractorRollTurnZeroService
     private void KeepRollSent(GpsData d, long nowMs)
     {
         if (!d.RollRead || !double.IsFinite(d.RollSent)) return;
+        // two antennas without RTK fixed give no roll: the sentence says 0 (RollTurnZero.IsRtkFixed), and that is no level
+        if (d.HasDualHeading && d.FixQuality != 4 && d.RollSent == 0) return;
         long measuredMs = nowMs - Math.Max(0, d.RollSentAgeMs);
         long stretch = Math.DivRem(measuredMs, LevelRollStretchMs, out long rest);
         if (rest < 0) stretch--;   // the stretch below, for a time before 0 (a clock the tests set)
