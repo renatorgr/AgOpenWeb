@@ -16,33 +16,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: fence
-            files: '"Pipeline/HardFenceGuard.cs","Pipeline/FenceInTurnWatch.cs"'
-            keep: 'HardFenceGuard FenceInTurnWatch HardObstacleGuard DrivenCurvature TurnToJoinLook SideStepTests'
-          - name: rules
-            files: '"Pipeline/HardFencePasses.cs","Pipeline/Cycle/AutoSteerRules.cs"'
-            keep: 'HardFencePasses GuidanceStale CycleInputs UnifiedPipeline GpsCycleCharacterization NoLineAutoSteerOff AutoSteerOff SteerInReverse ModuleSteeringStop'
           - name: stops
             files: '"AutoSteer/SteerRunawayDetector.cs","AutoSteer/ModuleSteeringStop.cs","AutoSteer/SteerTrimService.cs"'
             keep: 'SteerRunaway ModuleSteeringStop SteerTrim'
-          - name: autosteer
-            files: '"AutoSteer/AutoSteerService.cs"'
-            keep: 'AutoSteer Steer NoPositionFromReceiver SafetyReading UdpGpsPorts VirtualModule RemoteSwitches FreeDrive SmartWas ImuRoll TractorRollTurn GpsIngest'
           - name: pgn
             files: '"AutoSteer/PgnBuilder.cs","ModuleCommunicationService.cs"'
-            keep: 'Pgn RemoteSwitches SafetyReading SteerConfig HydraulicLift TaskController IsobusProcess GuidanceStale SimulatorNever TramOff AioV4'
-          - name: tick
-            files: '"Pipeline/ControlTick.cs"'
-            keep: 'ControlTick ToolTipSpeed SafetyReading LookAheadSlit AsymmetricSection CodePathContinuity'
+            keep: 'Pgn ModuleMessagesRead RemoteSwitches SafetyReading SteerConfig HydraulicLift TaskController IsobusProcess GuidanceStale SimulatorNever TramOff AioV4'
           - name: position
             files: '"Gps/RtkLossHold.cs","Gps/GpsFixQualityValidator.cs","Network/TwoLinkDetector.cs","Gps/StartDirectionService.cs","Gps/GpsHeadingFusionService.cs"'
-            keep: 'RtkLossHold GpsFixQuality TwoLink StartDirection HeadingAtStart DualHeading GpsHeadingFusion NmeaParser'
-          - name: sections
-            files: '"Section/SectionControlService.cs"'
-            keep: 'Section'
-          - name: jobs
-            files: '"Fields/JobJsonService.cs"'
-            keep: 'JobJson JobFormat FieldFilesPowerCut JobService JobReport LegacyFieldMigration'
+            keep: 'RtkLossHold EveryDirection GpsFixQuality TwoLink StartDirection HeadingAtStart DualHeading GpsHeadingFusion NmeaParser'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
