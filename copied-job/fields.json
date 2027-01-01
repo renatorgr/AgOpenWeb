@@ -1,0 +1,9 @@
+{
+ "What happened": "A field is copied with its worked area (*Create from existing*, *Mapping* ticked). The copy gets the jobs too. When the same job is then worked on in the copy, its totals are saved in the job of the first field:\n\n| `job.json` | Before | After work in the copy only |\n|---|---|---|\n| First field | 0.0020 ha, 22 m | **0.0040 ha, 44 m** |\n| Copy | 0.0020 ha, 22 m | 0.0020 ha, 22 m |\n\nThe painted ground itself is right in both fields. Only the job's area and distance go to the wrong field.",
+ "Steps to reproduce": "1. Open a field, start a job, paint a strip and close the field.\n2. Create a field from it with *Mapping* ticked.\n3. Open that job in the copy, paint another strip and close the copy.\n4. Look at the two `job.json` files: the first field's job has grown and the copy's has not.",
+ "What you expected to happen": "Work in the copy counts for the copy's job. The first field's job stays as it was.",
+ "Platform": "Linux, headless, with the web page in Chromium. The code is shared by every platform.",
+ "Beta build": "27.1.1, develop 032d0d536",
+ "Screenshots or anything else": "The copied `job.json` still names the first field in `fieldName`, and the app saves the job by that name, not by the folder it was opened from.\n\nThe dump is from a clean data folder and a made-up field, in the app's own simulator.\n\nI can send a fix with its tests if you want it.",
+ "title": "Work in a copied field counts for the first field's job"
+}
