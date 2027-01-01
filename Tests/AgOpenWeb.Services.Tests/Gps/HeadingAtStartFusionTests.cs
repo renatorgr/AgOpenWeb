@@ -57,6 +57,19 @@ public class HeadingAtStartFusionTests
         return d > 180 ? 360 - d : d;
     }
 
+    // The IMU heard only after the heading was there (its board starts later): its own zero was taken as the heading.
+    [TestCase(true)]
+    [TestCase(false)]
+    public void An_IMU_heard_after_the_first_heading_starts_from_it(bool parked)
+    {
+        if (parked) _fusion.OfferParkedHeading(0);
+        Stand();
+        if (!parked) Move(3);
+        double h = Stand(123);
+        Assert.That(Off(h, 0), Is.LessThan(1));
+        Assert.That(Off(Move(3, 123), 0), Is.LessThan(1));
+    }
+
     // ── As without it: the first move is taken as forwards ───────────────────────────────────────────────────────
 
     [TestCase(true)]

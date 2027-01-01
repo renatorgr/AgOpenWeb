@@ -277,12 +277,42 @@ public class NmeaParserServiceFast
             return false;
         }
 
+        DropNotANumber(ref state);
+
         // Pre-compute heading in radians for guidance calculations
         state.HeadingRadians = state.Heading * (Math.PI / 180.0);
 
         state.MarkParseEnd();
         result = NmeaParseResult.Accepted;
         return true;
+    }
+
+    /// <summary>A field that reads "nan" or "inf" (a board prints them for a value it has not) is a number to the parser, and
+    /// one of them in the heading stayed in every pose after it. Here it is what an empty field is: no heading, no roll,
+    /// not moving, no fix.</summary>
+    private static void DropNotANumber(ref VehicleState state)
+    {
+        if (!double.IsFinite(state.Latitude) || !double.IsFinite(state.Longitude))
+        {
+            state.Latitude = state.Longitude = 0;
+            state.FixQuality = 0;
+        }
+        if (!double.IsFinite(state.Heading))
+        {
+            state.Heading = 0;
+            state.HasDualHeading = false;
+        }
+        if (!double.IsFinite(state.ImuHeading))
+        {
+            state.ImuHeading = 0;
+            state.ImuValid = false;
+        }
+        if (!double.IsFinite(state.Roll))
+        {
+            state.Roll = 0;
+            state.RollValid = false;
+        }
+        if (!double.IsFinite(state.Speed)) state.Speed = 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -475,10 +505,10 @@ public class NmeaParserServiceFast
 
         // Fix quality (field 6)
         var fixField = GetField(data, commas, FIELD_FIX);
-        // With no position in the sentence it is no fix, also when the quality is left out (the last one stayed).
-        if (latField.Length == 0 || lonField.Length == 0)
+        // With no position in the sentence, or no quality, it is no fix (the last sentence's quality stayed).
+        if (latField.Length == 0 || lonField.Length == 0 || fixField.Length == 0)
             state.FixQuality = 0;
-        else if (fixField.Length > 0)
+        else
         {
             Utf8Parser.TryParse(fixField, out state.FixQuality, out _);
         }
@@ -514,6 +544,8 @@ public class NmeaParserServiceFast
             : double.NaN;
 
         // Speed in knots (field 11) - convert to m/s
+        // Left out it is 0, as AgIO reads it: the last one stayed, and the pose went on with it for as long as it was left out.
+        state.Speed = 0;
         var speedField = GetField(data, commas, FIELD_SPEED);
         if (speedField.Length > 0)
         {
@@ -596,7 +628,14 @@ public class NmeaParserServiceFast
         // sends float.MinValue, which AgOpenGPS reads as roll 0).
         int headingQuality = 0;
         var headingQualityField = GetField(data, commas, KSXT_HEADING_QUALITY);
-        if (headingQualityField.Length > 0) Utf8Parser.TryParse(headingQualityField, out headingQuality, out _);
+        // Quality 0 with 0.00 in the heading's field is no heading solution: taken, it was a heading of north. Another number
+        // there is taken whatever the quality, as AgIO takes it.
+        if (headingQualityField.Length > 0 && Utf8Parser.TryParse(headingQualityField, out headingQuality, out _)
+            && headingQuality == 0 && state.Heading == 0)
+        {
+            state.Heading = 0;
+            state.HasDualHeading = false;
+        }
         var rollField = GetField(data, commas, KSXT_ROLL);
         state.Roll = 0;
         if (headingQuality == KSXT_QUALITY_RTK_FIXED && rollField.Length > 0

@@ -387,6 +387,8 @@ public sealed class StartDirectionService
             if (_fusion.TurnRound(_turnWaitingBy))
             {
                 ClearMotion();
+                ClearStand(); // one kept while the turn round waited for AutoSteer was the wrong way: kept anew from here
+                Forget("the heading was turned round");
                 _bendReverse = _fusion.IsReverse;
                 headingDeg = ParkedHeading.Normalize(headingDeg + 180);
                 bool nowReverse = _fusion.IsReverse;
@@ -550,6 +552,15 @@ public sealed class StartDirectionService
                 {
                     _log?.LogWarning(ex, "[Heading] The heading kept where the tractor is parked could not be {What}",
                         parked is null ? "deleted" : "written");
+                    // Tried again with the next one asked, and as the backend stops: left at that, the old one was offered at the next start
+                    lock (_wantLock)
+                    {
+                        if (_hasWanted) continue; // a newer one
+                        _wanted = parked;
+                        _hasWanted = true;
+                        _ioQueued = false;
+                        return;
+                    }
                 }
             }
         }

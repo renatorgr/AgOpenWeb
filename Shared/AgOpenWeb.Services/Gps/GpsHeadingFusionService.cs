@@ -612,7 +612,7 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
         // heading standing in for the IMU (Auto dual fix) is the dual antenna's.
         KnownBy = _lastFixDual ? HeadingKnownBy.Dual : _operatorReset ? HeadingKnownBy.Operator : HeadingKnownBy.FirstMove;
         _operatorReset = false;
-        _imuOffsetOwed = false;
+        _imuOffsetOwed = imu is null; // an IMU heard later starts from this heading, not from its own zero
         return true;
     }
 
@@ -646,7 +646,7 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
         PushStep(easting, northing);
         _isFirstHeadingSet = _hasHeading = true;
         _operatorReset = false;
-        _imuOffsetOwed = false;
+        _imuOffsetOwed = imu is null;
     }
 
     /// <inheritdoc/>

@@ -127,7 +127,8 @@ public class GpsData
     private bool? _isValidOverride;
     public bool IsValid
     {
-        get => _isValidOverride ?? (FixQuality > 0 && SatellitesInUse >= 4);
+        // (INSPVAX says no number of satellites: by its fix alone, or none of its fixes was ever valid)
+        get => _isValidOverride ?? (FixQuality > 0 && (SatellitesInUse >= 4 || SentenceType == GpsSentenceType.Inspvax));
         set => _isValidOverride = value;
     }
 }

@@ -19,6 +19,7 @@ namespace AgOpenWeb.Models.Pipeline;
 /// <paramref name="FixTimeCentiseconds"/> is the receiver's own time of day on the fix, in 1/100 s
 /// (<see cref="GpsData.FixTimeCentiseconds"/>; under 0 = none): the estimator derives the yaw rate
 /// over the time between two fixes by it, not over the time between their arrivals. Fork only.
+/// <paramref name="Reversing"/>: backing up, the speed (a size) goes against the heading.
 /// </summary>
 public sealed record PoseSnapshot(
     Vec2 Position,
@@ -27,4 +28,5 @@ public sealed record PoseSnapshot(
     double YawRateRadPerSec,
     double Roll,
     long TimestampTicks,
-    int FixTimeCentiseconds = -1);
+    int FixTimeCentiseconds = -1,
+    bool Reversing = false);

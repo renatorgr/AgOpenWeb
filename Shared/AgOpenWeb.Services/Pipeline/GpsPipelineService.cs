@@ -3076,7 +3076,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
                 yawRateRadPerSec,
                 rollRad,
                 ts,
-                data.FixTimeCentiseconds));
+                data.FixTimeCentiseconds,
+                _poseStep.IsReverse));
             // Test hook: fire so a synchronous control-loop tick can advance
             // the section state machine before this cycle's GpsCycleResult
             // captures section bits. No-op in production (loop runs on its

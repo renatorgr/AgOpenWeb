@@ -175,11 +175,16 @@ public sealed class NmeaEpochAssembler
                 _vtg = m;
                 break;
             default:
-                if (m.FromImuTalker) { _imuHeading = m; _hasImuHeading = true; }
-                else { _receiverHeading = m; _hasReceiverHeading = true; }
+                if (m.FromImuTalker) { if (!_hasImuHeading || TakesPlaceOf(_imuHeading, m)) _imuHeading = m; _hasImuHeading = true; }
+                else { if (!_hasReceiverHeading || TakesPlaceOf(_receiverHeading, m)) _receiverHeading = m; _hasReceiverHeading = true; }
                 break;
         }
     }
+
+    // A second heading sentence of the epoch (HDT or THS after HPR) is taken unless it says less: no heading where there was
+    // one, or a heading with no roll where there was a roll.
+    private static bool TakesPlaceOf(in EpochMemberData had, in EpochMemberData m)
+        => !had.HeadingValid || (m.HeadingValid && (m.RollValid || !had.RollValid));
 
     /// <summary>The open epoch is over: emit it if it has a position and was not emitted yet; learn from it.</summary>
     private bool Close(ref VehicleState state, ConfigurationStore configStore)

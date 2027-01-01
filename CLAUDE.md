@@ -495,7 +495,9 @@ after `PositionEstimator.TimedFixesToTrust` (10) fixes in a row each came with a
 (`MaxFixIntervalCentiseconds`: a receiver that sets its clock, fixes lost) starts the count
 again, and until then the time between arrivals is used, as before; the first rate by the receiver's time starts
 the rate's filter afresh. A Unicore log (`#INSPVAXA`) has no time of day read from it, so its fixes keep the
-arrivals. Tests: `PositionEstimatorTests`,
+arrivals. Backing up, the pose goes on the way the tractor moves, against its heading (`PoseSnapshot.Reversing`; it went on
+forwards, official the same); a heading that is no number is left out, and one more than 90° from the fix before is a heading
+put right, not a turn. Tests: `PositionEstimatorTests`,
 `GpsPipelinePositionEstimatorTests` (`Fixes_that_reach_the_cycle_together_in_a_bend...`), `GpsIngestTests`. Fork only.
 
 ### No position from the receiver
