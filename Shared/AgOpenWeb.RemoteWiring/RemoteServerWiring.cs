@@ -130,6 +130,9 @@ public static partial class RemoteServerWiring
                     // commands that change many settings at once (below), and their frame.
                     var restorePoints = services.GetService<AgOpenWeb.Services.RestorePoints.RestorePointService>();
                     WireRestorePoints(server, restorePoints);
+                    // File › Import from AgOpenGPS (fork only): its commands (below), its frame and its .zip's route.
+                    var aogImport = services.GetService<AgOpenWeb.Services.FromAgOpenGps.AgOpenGpsImportService>();
+                    server.AgOpenGpsImport = aogImport;
                     // The sprayer's tank (fork only): its commands (below) and its frame.
                     var sprayTank = services.GetService<AgOpenWeb.Services.Sprayer.SprayTankService>();
                     if (sprayTank is not null) server.SprayTankProvider = () => { var s = sprayTank.Snapshot; return (s.Version, s.Json); };
@@ -197,6 +200,12 @@ public static partial class RemoteServerWiring
                                 if (restorePoints is not null)
                                     RestorePointCommand(restorePoints, server, cmd, arg, vm.IsAutoSteerEngaged, wizardActive);
                                 else server.ShowToast("No restore points on this host.");
+                                return;
+                            }
+                            if (cmd.StartsWith("aogimport.", StringComparison.Ordinal))
+                            {
+                                if (aogImport is not null) AgOpenGpsImportCommand(aogImport, msg => server.ShowToast(msg), cmd, arg, vm.IsAutoSteerEngaged);
+                                else server.ShowToast("This host does not import from AgOpenGPS.");
                                 return;
                             }
                             // A restore point before the Steer Wizard or a reset (fork only): after the lock's gate, so a

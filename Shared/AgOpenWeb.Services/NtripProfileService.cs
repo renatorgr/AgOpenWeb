@@ -126,24 +126,16 @@ public class NtripProfileService : INtripProfileService
             .ToList();
         foreach (var file in files)
         {
-            Dictionary<string, string> s;
-            try { s = AgOpenGpsSettings.Read(file); }
+            AgIoCaster? caster;
+            try { caster = ReadAgIoCaster(file); }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "AgIO settings '{File}' could not be read", file);
                 continue;
             }
-            string Value(string key) => s.TryGetValue(key, out var v) ? v.Trim() : "";
-            string host = Value("setNTRIP_casterURL");
-            if (host.Length == 0) host = Value("setNTRIP_casterIP");
-            string mount = Value("setNTRIP_mount");
-            if (host.Length == 0 || mount.Length == 0)
+            if (caster is null)
                 continue; // no caster set in AgIO
-            int port = int.TryParse(Value("setNTRIP_casterPort"), System.Globalization.NumberStyles.Integer,
-                System.Globalization.CultureInfo.InvariantCulture, out var p) && p > 0 ? p : 2101;
-            bool isOn = bool.TryParse(Value("setNTRIP_isOn"), out var on) && on;
-            string user = Value("setNTRIP_userName");
-            string password = s.TryGetValue("setNTRIP_userPassword", out var pw) ? pw : "";
+            var (host, port, mount, user, password, isOn) = caster;
 
             bool known = _profiles.Any(x => string.Equals(x.CasterHost, host, StringComparison.OrdinalIgnoreCase)
                 && x.CasterPort == port && string.Equals(x.MountPoint, mount, StringComparison.Ordinal));
@@ -175,12 +167,31 @@ public class NtripProfileService : INtripProfileService
         }
     }
 
+    /// <summary>The NTRIP caster an AgIO settings file holds.</summary>
+    internal sealed record AgIoCaster(string Host, int Port, string Mount, string User, string Password, bool IsOn);
+
+    /// <summary>The caster of an AgIO settings file, null when none is set in it. Throws when the file does not read.</summary>
+    internal static AgIoCaster? ReadAgIoCaster(string file)
+    {
+        var s = AgOpenGpsSettings.Read(file);
+        string Value(string key) => s.TryGetValue(key, out var v) ? v.Trim() : "";
+        string host = Value("setNTRIP_casterURL");
+        if (host.Length == 0) host = Value("setNTRIP_casterIP");
+        string mount = Value("setNTRIP_mount");
+        if (host.Length == 0 || mount.Length == 0) return null;
+        int port = int.TryParse(Value("setNTRIP_casterPort"), System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out var p) && p > 0 ? p : 2101;
+        bool isOn = bool.TryParse(Value("setNTRIP_isOn"), out var on) && on;
+        return new AgIoCaster(host, port, mount, Value("setNTRIP_userName"),
+            s.TryGetValue("setNTRIP_userPassword", out var pw) ? pw : "", isOn);
+    }
+
     /// <summary>
     /// The caster AgIO's settings start with (AgOpenGPS <c>AgIO/Source/Properties/Settings.cs</c>:
     /// <c>NTRIP.itsware.net</c>:2101, mount <c>SCSC</c>, no login, NTRIP off): nobody set it up.
     /// With NTRIP switched on or a login typed in, it is the farmer's caster.
     /// </summary>
-    private static bool IsAgIoShippedCaster(string host, int port, string mount, string user, string password, bool isOn)
+    internal static bool IsAgIoShippedCaster(string host, int port, string mount, string user, string password, bool isOn)
         => !isOn && user.Length == 0 && password.Length == 0 && port == 2101
            && string.Equals(mount, "SCSC", StringComparison.Ordinal)
            && (string.Equals(host, "NTRIP.itsware.net", StringComparison.OrdinalIgnoreCase)

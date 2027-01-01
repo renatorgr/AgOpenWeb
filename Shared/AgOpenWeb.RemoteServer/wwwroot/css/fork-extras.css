@@ -632,3 +632,34 @@ body.mv-steering [data-mv="steer"] :is(input, select, textarea):not([data-mv="fr
 #swaplist .sl-inuse { flex: none; min-width: 72px; text-align: center; font: 700 13px system-ui, sans-serif; color: var(--text-2); }
 #sl-all { flex: none; height: 44px; font-size: 14px; }
 #sl-all:disabled { opacity: 0.4; cursor: default; }
+
+/* Import from AgOpenGPS (js/aog-import.js): where from, the list with a tick box each, and what came in. Rows and buttons are
+   a finger's size; the buttons at the foot stay in sight while the list scrolls. */
+.ai-panel { width: 620px; }
+.ai-panel [hidden] { display: none; }
+.ai-status { font: 600 13px system-ui, sans-serif; color: var(--text); overflow-wrap: anywhere; margin-bottom: 6px; }
+.ai-status.bad { color: #f59e0b; }
+.ai-row2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.ai-row2 .cfg-act { min-height: 44px; flex: none; }
+.ai-folder { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px;
+  background: rgba(var(--ov),0.06); color: var(--text); font: 400 14px system-ui, sans-serif; }
+.ai-group { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin-top: 6px; }
+.ai-grouptitle { font: 700 13px system-ui, sans-serif; color: var(--text); }
+.ai-group .ai-all { flex: none; min-height: 40px; padding: 0 14px; }
+.ai-item { display: flex; align-items: center; gap: 12px; min-height: 48px; box-sizing: border-box; padding: 5px 6px; border-top: 1px solid var(--border);
+  cursor: pointer; touch-action: pan-y; }
+.ai-item.off { cursor: default; opacity: 0.6; }
+.ai-box { flex: none; width: 26px; height: 26px; border: 2px solid var(--text-2); border-radius: 5px; display: grid; place-items: center;
+  font: 700 18px system-ui, sans-serif; color: #fff; }
+.ai-item.on .ai-box { background: #15803d; border-color: #15803d; }
+.ai-item.off .ai-box { border-style: dashed; }
+.ai-text { flex: 1; min-width: 0; }
+.ai-name { font: 600 14px system-ui, sans-serif; color: var(--text); overflow-wrap: anywhere; }
+.ai-sub, .ai-came, .ai-next { font: 400 12px system-ui, sans-serif; color: var(--text-2); overflow-wrap: anywhere; }
+.ai-came { font-size: 13px; }
+.ai-note { font: 600 12px system-ui, sans-serif; color: #f59e0b; overflow-wrap: anywhere; }
+:root[data-theme="day"] :is(.ai-note, .ai-status.bad) { color: #b45309; }
+.ai-next { margin-top: 12px; }
+.ai-next > div { margin-top: 4px; }
+.ai-foot { position: sticky; bottom: -14px; display: flex; gap: 8px; margin: 10px -14px -14px; padding: 10px 14px; background: var(--panel); border-top: 1px solid var(--border); }
+.ai-foot .cfg-act { min-height: 44px; flex: 1; }

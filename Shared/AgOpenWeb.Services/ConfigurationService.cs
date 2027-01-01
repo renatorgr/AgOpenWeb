@@ -535,6 +535,10 @@ public class ConfigurationService(
         return result;
     }
 
+    /// <inheritdoc/>
+    public AgOpenGpsImport ImportAgOpenGpsProfiles(string folder, Func<string, string, string?> nameFor) =>
+        AgOpenGpsProfileImport.Run(folder, ProfilesDirectory, toolProfileService, SaveAutoSteerConfig, Store, nameFor);
+
     private static bool IsAgOpenGpsFile(string? path) =>
         !string.IsNullOrEmpty(path) && string.Equals(Path.GetExtension(path), ".xml", StringComparison.OrdinalIgnoreCase);
 
