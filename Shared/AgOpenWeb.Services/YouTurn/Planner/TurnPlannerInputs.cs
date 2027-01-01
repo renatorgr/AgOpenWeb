@@ -123,7 +123,8 @@ public sealed record TurnSettings(
 /// where it can (<see cref="TurnSearch"/>, "A wide turn"). Off for the search's own turn there, as it was.</param>
 /// <param name="RoundTheObstacle">A way round an obstacle runs along the obstacle's outline where that costs no
 /// more than the search's own (<see cref="TurnSearch"/>, "A way round: along the obstacle's outline"). Off for the
-/// ways round as they were.</param>
+/// ways round as they were. Off by definition in this fork until the official app puts it right: on, jobs among
+/// several obstacles stopped half way and one worked ground inside an obstacle (the night of 31 Dec 2026).</param>
 public sealed record SearchOptions(
     int MaxPoses = SearchOptions.DefaultMaxPoses,
     int StopAfterNoGain = 1000,
@@ -137,7 +138,7 @@ public sealed record SearchOptions(
     double FarWayFrom = 40.0,
     bool KeptLines = true,
     bool AlongTheEdge = true,
-    bool RoundTheObstacle = true)
+    bool RoundTheObstacle = false)
 {
     /// <summary>
     /// The answer time allowed, seconds: how long an asker waits for a search on the slowest hardware supported

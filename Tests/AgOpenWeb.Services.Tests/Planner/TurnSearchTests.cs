@@ -108,6 +108,10 @@ public class TurnSearchTests
 
     // ── Round an obstacle ───────────────────────────────────────────────────────────────────────
 
+    /// <summary>The ways round along the obstacle's outline, which this fork has off by definition
+    /// (<see cref="SearchOptions.RoundTheObstacle"/>): the official app's own tests of them ask for them.</summary>
+    private static readonly SearchOptions OutlineOn = new(RoundTheObstacle: true);
+
     /// <summary>A test field of 6 ha with an obstacle of 0.23 ha near its north-west corner (a bug report of 14 Dec
     /// 2026): the passes run west and nine of them meet the obstacle, with 44 to 50 m of each left west of it. A 4 m
     /// mounted tool, radius 8 m, 2 m from the boundary, a settling distance of 20 m.</summary>
@@ -128,7 +132,7 @@ public class TurnSearchTests
             new(110.12690429624266, 152.1591494425225, 4.79961656350262),
             new(-291.39290429541956, 187.27185055695824, 4.79961656350262) }),
         new PlannerRig(new ToolGeometry(ToolMount.RearFixed, 4, 0, -1.8, 2.5, 0, 3), PassSpacing: 4),
-        new TurnSettings(8, 2, 400, 20));
+        new TurnSettings(8, 2, 400, 20), OutlineOn);
 
     private static double TurnedDegrees(IReadOnlyList<Vec3> path)
     {
@@ -335,7 +339,7 @@ public class TurnSearchTests
             }),
             new PlannerTrack(new List<Vec3> { new(e, n, heading), new(e + 100 * Math.Sin(heading), n + 100 * Math.Cos(heading), heading) }),
             new PlannerRig(new ToolGeometry(ToolMount.Trailing, 16, 0, -1.8, 2.5, 0, 0, 0), PassSpacing: 16),
-            new TurnSettings(8, 2, 400, 20));
+            new TurnSettings(8, 2, 400, 20), OutlineOn);
     }
 
     [Test]
