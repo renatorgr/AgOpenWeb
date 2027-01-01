@@ -2277,6 +2277,20 @@
     <div class="ab-desc">Cross-Platform Agricultural GPS Guidance</div>
     <div class="ab-desc">Based on AgOpenGPS by Brian Tee</div>
     <div class="ab-desc" translate="no">HTML/JS · .NET 10 · Apache License 2.0</div>
+    <!-- Fork first: whose work the app is built on, and their licences (js/credits.js). At a sync keep it. -->
+    <button class="fo-btn" id="ab-credits">Credits and Licences</button>
+  </div>
+  <!-- Credits and Licences, from About (js/credits.js): the list and the texts are the host's /licences/. -->
+  <div id="credits" class="ln-panel fm-wide">
+    <div class="ln-hdr"><button class="ln-x" id="cr-back" title="Back">←</button><span class="ln-hdr-title">Credits and Licences</span><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div class="cr-thanks">AgOpenWeb is built on the work of these people and projects. Thank you to all of them.</div>
+    <div id="cr-list" class="cr-scroll" translate="no"></div>
+    <pre id="cr-text" class="cr-scroll" translate="no" hidden></pre>
+    <div class="cr-foot">
+      <span class="cr-lbl">Texts of the licences</span>
+      <div id="cr-files" class="cr-files"></div>
+      <button class="cfg-act cfg-actwide" id="cr-tolist" hidden>Back to the List</button>
+    </div>
   </div>
   <!-- Bug Report. -->
   <div id="bugreport" class="ln-panel fm-panel">
@@ -3035,6 +3049,7 @@
   <script src="/js/treatment.js"></script>
   <script src="/js/spray-tank.js"></script>
   <script src="/js/own-firmware.js"></script>
+  <script src="/js/credits.js"></script>
   <script src="/js/wizards.js"></script>
   <script src="/js/control.js"></script>
   <script src="/js/swap-list.js"></script>

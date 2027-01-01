@@ -52,6 +52,15 @@
     <None Include="Assets\Images\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The app's licence, and whose work it is built on with their licences, beside the program in every download
+       (fork first; Tools/third-party-notices.py checks that every library has its entry). -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE.md;..\..\THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\Licences\*.txt" Link="Licences\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- The launcher window: one API over WebView2 (Windows), WKWebView (macOS) and WebKitGTK
          (Linux; needs libwebkit2gtk-4.1). Photino.Native carries the native library for

@@ -35,7 +35,8 @@ COMMENT = {".cs": "//", ".js": "//", ".py": "#", ".sh": "#"}
 # Text files scanned for another licence's name, besides the ones that carry a header.
 SCANNED = {".md", ".html", ".css", ".axaml", ".xml", ".csproj", ".props", ".targets",
            ".yml", ".yaml", ".json", ".txt", ".ps1", ".iss", ".plist", ".service"}
-SKIP = ("AgOpen_Snapshot/", "Plans/", "LICENSE.md", "Tools/license-headers.py")
+# The licences of others that go with every download (Tools/third-party-notices.py) name them too.
+SKIP = ("AgOpen_Snapshot/", "Plans/", "LICENSE.md", "Tools/license-headers.py", "THIRD-PARTY-NOTICES.txt", "Licences/")
 
 COPYRIGHT = re.compile(r"Copyright \(C\) (\d{4}(?:-\d{4})?) " + re.escape(HOLDER) + "$")
 FOREIGN = re.compile(

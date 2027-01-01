@@ -2714,9 +2714,9 @@ the edge). Official develop has the same Field Builder, with the same two pictur
 Tests: `FieldViewPageTests` (RemoteServer, in node).
 **Every pass on the map before Finish** (30 Dec 2026, the same installer: "the only way to know if the line you selected is
 right is to zoom back out again to check"; Renato chose them shown by themselves, with no button). With two points or more
-of *Draw a curve*, and with A and B of *Bnd. Curve* at each way round chosen, the map shows every pass the line would give
+of *Draw a curve*, with A and B of a straight line and with A and B of *Bnd. Curve* at each way round chosen, the map shows every pass the line would give
 in the field, thin yellow lines under the one being drawn, in place of the extra guidelines (those of the line in use). The
-page asks at each point and each undo (`track.preview|n|points|e,n;...`, `|n|fence|A;B;via`, `|off`; `LinePreview` in
+page asks at each point and each undo (`track.preview|n|points|e,n;...`, `|n|straight|A;B`, `|n|fence|A;B;via`, `|off`; `LinePreview` in
 `js/line-preview.js`), and `LinePreviewService` (`Services/Track`; its class comment states its thread) makes the line with
 the code Finish makes it with (`DrawnLine`, Models/Guidance, taken out of the view model) and its passes with the code the
 pass steered is made with (`LinePasses`: `PassGeometry`, `CurveProcessing.CurvePass`, `ExtendPass`, cut at the outer
@@ -2724,8 +2724,15 @@ boundary) on a worker, the last points asked about only, 4 s at most, 400 passes
 boundary 10 each side. They come in a frame of their own (`WireCodec.LinePreview`, 108, sent when they change, not in the
 seed): every screen gets it, and only the one that asked draws it (the numbers are its own). Passes under 7 px apart are
 drawn one in so many. A job's own things are left out: the nudge, the tool offset, the line's zone, the bends round Go
-around obstacles. *Draw straight* and a line driven show none. Official develop shows nothing before Finish. Tests:
-`LinePreviewServiceTests`, `DrawnLineTests` (Models), `LinePreviewPageTests` (RemoteServer), `LinePreviewCommandTests`
+around obstacles. A line driven shows none. **The straight line waits for Finish too** (1 Jan 2027, the same installer: "ab
+straight should do the same"): its second tap made it at once. Its A and B are now the page's own until Finish (`drawPts`,
+`drawTap` in `js/tracks.js`): a tap after them moves B, Undo takes the last one back, and Finish sends both
+(`track.drawPoint` twice; the host makes the line at the second, as before, so a host driven by commands is unchanged); under
+1 m apart, which the host refuses, Finish says so and the drawing goes on. With no link Finish sends nothing and keeps any
+drawing for a press once it is back (CodeRabbit on fork #902). *A at Tractor* is a line made by driving, as it was.
+The preview has a kind of its own for it (`straight`, `DrawnLine.ExtendStraight`): a curve between two points on the fence
+follows the fence. Official develop shows nothing before Finish, and its straight line has none. Tests:
+`LinePreviewServiceTests`, `DrawnLineTests` (Models), `LinePreviewPageTests`, `FieldViewPageTests` (RemoteServer), `LinePreviewCommandTests`
 (ViewModels: the wiring, and the passes shown against those of the line Finish makes).
 *XTE display filter* (`xteFilter`, **off by default**, the page only; 18 Dec 2026: an installer's customers read the
 light bar's distance wandering a centimetre or two either side of 0 as steering never still, and DaneR's AgOpenWeb has
@@ -2798,6 +2805,28 @@ the Android host's notification and its channel (`BackendService`), the iOS app'
 (`StartupSplash.StartingText`, "Starting AgOpenWeb (fork)…") and the installed page's names
 (`manifest.webmanifest`, read as JSON by the test). It has no Fork Extras switch:
 it says which build this is, whatever is switched off. At a sync keep the fork's on those lines. Tests: `ForkNameTests`.
+
+**The work of others** (1 Jan 2027; Renato: credits not given when third-party code came in was "a serious fault", and "it
+can't happen again"; fork only, official develop has none of it). Nothing of whose work the app is built on was in the
+README, About or any download, where the licences ask for the name and the text to go with it. **The rule: code, a library, a
+picture, a sound, a file or an idea of others is credited in the same PR that brings it in**, its licence checked first (MIT,
+BSD, Boost and Apache 2.0 may come in; copyleft code, as the boards' firmware in renatorgr/Boards, may not: nothing is
+copied from it). `THIRD-PARTY-NOTICES.txt` (the repository's root) names each: who made it, the link, the licence, what it
+does here, and the licences' texts; `Licences/` has the notices of the bigger ones word for word (.NET, .NET for Android,
+Skia, Photino, the Community Toolkit: taken again from the packages when their versions change). Code written from another
+project's says so at the top of its file under our header (`SwathOrderingService.cs` Fields2Cover, `DubinsPathService.cs`
+Erik Nordeus, `DubinsCurve.cs` Andrew Walker); ideas and the programs the app works with are in the README's *Credits and
+licences*, and a person is named only when they agree. Both, and `LICENSE.md`, lie beside the program (the Desktop
+csproj; the three `package.sh` stop without them) and inside `AgOpenWeb.RemoteServer`'s assembly, which the Android app has
+too: served at `/licences/` (`RemoteServerHost.LicenceFile`) and shown in About › *Credits and Licences* (`#credits`,
+`js/credits.js`, which reads its list from the notices, so nothing is written twice; a text added to `Licences/` gets its
+button in `Credits.TEXTS`). **The check** (`Tools/third-party-notices.py --check`, CI's `test` job on every PR, and after the
+Desktop and Android builds, when the packages that came in with another are known): a PackageReference of a project that
+ships, a file in a `vendor/` folder or a compiled library or font, a link to another project on GitHub in the source, or
+"ported from" a name, with no entry, fails; so do an entry with no licence or link and a file named that is gone. It can't
+see a picture or code nobody says came from somewhere: that is for the PR's *Third-party* part (the template). At a sync a
+library the official app brings gets its entry in the sync's PR. Tests: `Tools/tests/test_third_party_notices.py`
+(made-up libraries), `CreditsAndLicencesTests` (RemoteServer).
 
 **Check for Updates** (Help; 24 Dec 2026, an installer's ask: he could not tell whether his build was the newest, and the
 button opened the official releases, whose app is another one). On the press the page asks GitHub
@@ -3389,6 +3418,7 @@ and `untrack`). The map's area is set by `setMapArea(l, r)`; what that means for
 - Use shared `GeometryMath` utilities instead of duplicating distance/angle calculations
 - Anything written to disk or a wire uses `CultureInfo.InvariantCulture` (see `CONTRIBUTING.md`)
 - New `.cs`/`.js`/`.py`/`.sh` files start with the Apache 2.0 header (`// SPDX-License-Identifier: Apache-2.0`, see `CONTRIBUTING.md`); `Tools/license-headers.py` adds it, CI checks it
+- **What comes from others is credited in the same PR that brings it in** (*The work of others*, below; `CONTRIBUTING.md`), its licence checked first; `Tools/third-party-notices.py` checks it in CI
 
 ## Before a PR
 Every PR follows the rules in `CONTRIBUTING.md` ("Before you open a pull request"), the maintainers' included:
@@ -3434,7 +3464,7 @@ dotnet run --project TestRunner/TestRunner.csproj
 
 **Running the harnesses:** on the harness host, never on a development machine (`Tools/harness-runner`: a Docker image run on the `runner` context; `runner-compare.sh` runs a fix and its base side by side and lists the findings new, gone and in both for each report, `Tools/compare-reports.py`; it exits 1 when a side did not pass or a report is missing). Name the jobs (`AGOPENWEB_SCENARIO_ONLY`, exact codes) and keep the run short (`TURNS`, `FROM_PASS`): the jobs named run one per container on each side at about 50× real time (`AGOPENWEB_SCENARIO_PACE=2`; a shard that lags the fixes fails the comparison), so the wait is the longest job, and the base side and the build are cached by commit and settings, so a second fix against the same develop runs its own side only (its `README.md`). Every harness stops at the start when another process holds UDP 9999 or 8888 (`Tests/ScenarioShared/PortGuard.cs`, linked into each): an app left running shares the packets and the findings are noise. A harness hears its own computer only (`ILocalNetworkInfoProvider.LoopbackOnly`, true in every rig's `NoNetworkInterfaces`: the UDP ports are opened on 127.0.0.1 alone; fork only): a board left on near the harness computer sent its positions into a night's jobs (23 Dec 2026, the field jobs did 0 to 6 %). A new rig says it too (`UdpGpsPortsTests`). Before rerunning, read the saved report, pictures and traces; one confirming run per fix.
 
-CI also runs `Tools/i18n-extract.py --check` so `en.json` stays current, `Tools/license-headers.py --check` for the licence headers, and `Tools/i18n-limits.py --check` (job `translations-fit`, only when a change touches `wwwroot/`, the check, its baseline or the workflow; otherwise skipped, which counts as passed) so every translated label fits the English layout.
+CI also runs `Tools/i18n-extract.py --check` so `en.json` stays current, `Tools/license-headers.py --check` for the licence headers, `Tools/third-party-notices.py --check` for the credits of others' work, and `Tools/i18n-limits.py --check` (job `translations-fit`, only when a change touches `wwwroot/`, the check, its baseline or the workflow; otherwise skipped, which counts as passed) so every translated label fits the English layout.
 
 **Hot-path budgets** (job `hot-path-budgets`, `Tests/AgOpenWeb.Services.Tests/Performance`): a 300 × 500 m field, with a headland and with only the outer boundary, is driven through the real GPS cycle and the 100 Hz control tick, and every cycle is held to a budget of `WorkCounters` (polygon edges, coverage lookups, offset points, bytes allocated). Counts don't depend on the machine, so CI can enforce them. A failure means new work runs every cycle: do it once and keep the result. `HotPathBudgetTests.Report` (explicit) prints the counts. Run locally: `dotnet test Tests/AgOpenWeb.Services.Tests/ -c Release --filter TestCategory=HotPath`. The same job holds the host loop and the 10 Hz broadcast to a budget with a field open (`HostLoopBudgetTests` in the Vehicle & Tool harness: the whole backend, 41 fields on the disk, a pass driven; the test runs each `MapBroadcaster.BroadcastOnceAsync` itself and the rig's dispatcher counts every host-loop item, files read included, #604/#169): `dotnet test Tests/AgOpenWeb.VehicleToolScenarios.Tests/ -c Release --filter TestCategory=HotPath`.
 

@@ -134,6 +134,14 @@ jobs:
       - name: Check licence headers
         run: python3 Tools/license-headers.py --check
 
+      # renatorgr fork: every library, vendored file and project linked in what ships has its entry in
+      # THIRD-PARTY-NOTICES.txt (who made it, its link, its licence). The check's own tests first: made-up
+      # libraries with no entry, which it must refuse.
+      - name: Check the credits of others' work
+        run: |
+          python3 -m unittest discover -s Tools/tests
+          python3 Tools/third-party-notices.py --check
+
       # The harness round's tool (Tools/harness-round/round.py): what a round counts and what the
       # upstream check accepts. Seconds.
       - name: Test the harness round tool
@@ -375,6 +383,16 @@ jobs:
       - name: Compile Desktop, the HAT build
         run: dotnet build Platforms/AgOpenWeb.Desktop/AgOpenWeb.Desktop.csproj -c Release -p:DesktopOnly=true -p:AgOpenWebTarget=Hat
 
+      # renatorgr fork: built, the packages that came in with another are known too, and the notices must lie
+      # beside the program.
+      - name: Every package has its credit, and the notices go with the program
+        run: |
+          dotnet restore Platforms/AgOpenWeb.Desktop/AgOpenWeb.Desktop.csproj -p:DesktopOnly=true
+          python3 Tools/third-party-notices.py --check
+          for f in LICENSE.md THIRD-PARTY-NOTICES.txt Licences/dotnet.txt; do
+            test -s "Platforms/AgOpenWeb.Desktop/bin/Release/net10.0/$f" || { echo "::error::$f is not beside the program."; exit 1; }
+          done
+
   build-android:
     needs: changes
     # Skipped for a docs-only change (a skipped required check counts as passed); runs if `changes` failed.
@@ -410,6 +428,10 @@ jobs:
 
       - name: Compile Android
         run: dotnet build Platforms/AgOpenWeb.Android/AgOpenWeb.Android.csproj -c Release
+
+      # renatorgr fork: the packages that came in with another in the Android app (the Desktop job looks at its own).
+      - name: Every package has its credit
+        run: python3 Tools/third-party-notices.py --check
 
       # renatorgr fork: the fork's app has an ID of its own, so it installs beside the official app and keeps its own
       # folder (see the Android csproj). The whole ID is read from the APK's manifest and compared, never a piece of it.

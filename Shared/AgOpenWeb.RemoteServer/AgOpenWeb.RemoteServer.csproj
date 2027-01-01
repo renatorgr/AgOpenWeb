@@ -36,6 +36,10 @@
   <!-- Client assets shipped inside the assembly (no content-root/copy plumbing). -->
   <ItemGroup>
     <EmbeddedResource Include="wwwroot\**" />
+    <!-- Whose work the app is built on and their licences, in every download that has this assembly (the Android and
+         iOS apps show no files of their own): served at /licences/, read by About > Credits and Licences. Fork first. -->
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.txt;..\..\LICENSE.md;..\..\Licences\*.txt"
+                      LogicalName="AgOpenWeb.RemoteServer.wwwroot.licences.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

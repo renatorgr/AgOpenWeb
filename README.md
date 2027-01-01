@@ -422,6 +422,48 @@ Tags:
 - The `v…` tags are copies of the official ones.
 - Don't push tags to this fork from a computer: a `v…` tag pushed here starts a release build.
 
+## Credits and licences
+
+This fork is under the [Apache License 2.0](LICENSE.md), as the official app. It is built on the work of others. Thank you to all of them.
+
+**In the app.** Every library, with who made it and the text of its licence, is in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). That file goes with every download, and the app shows it in About › Credits and Licences.
+
+| Project | Who made it | What it does here | Licence |
+|---|---|---|---|
+| [AgOpenWeb](https://github.com/AgOpenGPS-Official/AgOpenWeb) | chriskinal and contributors | The official app this fork is made from | Apache 2.0 |
+| [AgOpenGPS](https://github.com/AgOpenGPS-Official/AgOpenGPS) | Brian Tischler and contributors | The program that AgOpenWeb is a new version of: much of the guidance code, most icons, all sounds | Apache 2.0 |
+| [SharpIsoTerm](https://github.com/chriskinal/SharpIsoTerm) | chriskinal and contributors | The ISOBUS implements' screens (VT card) | MIT |
+| [AgIsoStack++](https://github.com/Open-Agriculture/AgIsoStack-plus-plus) | Open-Agriculture | The ISOBUS inside SharpIsoTerm | MIT |
+| [CanvasKit and Skia](https://github.com/google/skia), [SkiaSharp](https://github.com/mono/SkiaSharp) | Google; Microsoft, Xamarin | Draw the map and the pictures | BSD, MIT |
+| [Fields2Cover](https://github.com/Fields2Cover/Fields2Cover) | Gonzalo Mier, Wageningen University | The order of the passes (snake, spiral) | BSD |
+| [Self-driving-vehicle](https://github.com/Habrador/Self-driving-vehicle) | Erik Nordeus | The curve of a manual U-turn (Dubins) | MIT |
+| [Dubins-Curves](https://github.com/AndrewWalker/Dubins-Curves) | Andrew Walker | The formulas behind the way through the headland at a dead end | MIT |
+| [Clipper2](https://github.com/AngusJohnson/Clipper2) | Angus Johnson | Cuts and grows boundaries and headlands | Boost |
+| [ISOXML.net](https://github.com/dev4Agriculture/isoxml-dotnet) | dev4Agriculture | Reads and writes ISOXML tasks | Apache 2.0 |
+| [Photino](https://github.com/tryphotino/photino.NET) | TryPhotino | The program's window | Apache 2.0 |
+| [.NET](https://github.com/dotnet/runtime) | Microsoft and the .NET Foundation | What the program runs on | MIT |
+| [Translations](https://hosted.weblate.org/projects/agopengps/agopenweb/) | The volunteers on Weblate | The app's words in other languages | Apache 2.0 |
+
+**Programs it works with.** They are not in this app: each is installed on its own.
+
+| Project | Who made it | How it works with this fork |
+|---|---|---|
+| [can-tcp-hub](https://github.com/gunicsba/can-tcp-hub) | Balázs Gunics (gunicsba) | Shares one CAN adapter between several programs. The VT card's "CANlink on the network" was made to work with it and tried with it. |
+| [AOG-TaskController](https://github.com/AgOpenGPS-Official/AOG-TaskController) | Balázs Gunics, Sujan Dumaru, GwnDaan and others | Switches an ISOBUS implement's sections |
+| [Boards](https://github.com/AgOpenGPS-Official/Boards) | AgOpenGPS and contributors | The steering, section and GPS boards and their programs. [This fork's boards](https://github.com/renatorgr/Boards) have their own credits. |
+
+**Ideas.** No code was taken for these.
+
+- **DaneR**, who makes an AgOpenWeb variant too: the XTE display filter (Fork Extras), with its two settings. It was written here from the description.
+- **Derek**, who installs these systems: highlighted tram passes, the installer lock, forwards or reverse known at the start, the distance to the RTK base and more, and many tests.
+- Many other changes above started as an idea or a test of farmers and installers who use the app.
+
+**Methods from published papers.** The shortest curves between two places: L. E. Dubins (1957), A. M. Shkel and V. Lumelsky (2001). The search for a way round (Hybrid A*): D. Dolgov, S. Thrun, M. Montemerlo and J. Diebel (2008). The distance to the nearest edge: P. Felzenszwalb and D. Huttenlocher (2012). The smoothing of the way round an obstacle: J.-M. Lasry and P.-L. Lions (1986).
+
+**Tools.** The icons of the map's bars were enlarged with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) by Xintao Wang and others. The satellite pictures come from Bing Maps, by Microsoft.
+
+Anything new from others is credited in the same pull request that brings it in. A check on every pull request fails when a library has no entry ([how](CONTRIBUTING.md#the-work-of-others)). Is something of yours here without your name, or not as you want it? Please [open an issue](https://github.com/renatorgr/AgOpenWeb/issues).
+
 ---
 
 # AgOpenWeb
