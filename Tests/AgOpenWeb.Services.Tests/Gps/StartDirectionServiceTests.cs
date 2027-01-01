@@ -317,6 +317,22 @@ public class StartDirectionServiceTests
         Assert.That(StartDirectionService.Read(_rig.FilePath), Is.Not.Null);
     }
 
+    // Left at the next stop or a clean close, the key turned off on that spot again offered the heading of the time before.
+    [Test]
+    public void A_heading_the_disk_would_not_delete_is_deleted_as_the_tractor_drives_on()
+    {
+        _rig.Park();
+        byte[] kept = File.ReadAllBytes(_rig.FilePath);
+        File.Delete(_rig.FilePath);
+        Directory.CreateDirectory(_rig.FilePath); // a folder is not deleted as a file: another program holds it
+        _rig.Drive(3);
+        Directory.Delete(_rig.FilePath);
+        File.WriteAllBytes(_rig.FilePath, kept);
+
+        _rig.Drive(6);
+        Assert.That(File.Exists(_rig.FilePath), Is.False);
+    }
+
     [Test]
     public void A_first_bend_that_agrees_makes_the_first_move_trusted_and_kept_at_the_next_stop()
     {
