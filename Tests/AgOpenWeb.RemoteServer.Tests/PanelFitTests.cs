@@ -107,6 +107,34 @@ public class PanelFitTests
         }));
     }
 
+    /// <summary>
+    /// Extra Guides and the box with how many stand side by side in Screen &amp; Alerts' rows of three. Official's
+    /// Direction Markers made eleven buttons before the box (Moving Parts is the fork's), and the box went on a row of
+    /// its own under another button (1 Jan 2027). Worked out as the grid lays them, with Moving Parts shown or hidden.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void The_extra_guides_number_stands_beside_its_button(bool mapDrawingsOff)
+    {
+        var css = Css("panels.css");
+        Assert.That(Decls(css, ".sa-grid"), Does.Contain("grid-template-columns: repeat(3, 1fr)"), "rows of three");
+        Assert.That(Decls(css, ".sa-grid .sa-newrow"), Does.Contain("grid-column: 1"), "this class starts a row");
+
+        var grid = Regex.Match(Html(), "<div class=\"sa-grid\">(.*?)</div>", RegexOptions.Singleline).Groups[1].Value;
+        var places = new Dictionary<string, (int Row, int Column)>();
+        int row = 0, column = 0;
+        foreach (Match m in Regex.Matches(grid, "<(?:button|input) ([^>]*)>"))
+        {
+            string tag = m.Groups[1].Value;
+            if (mapDrawingsOff && tag.Contains("data-fx=\"mapDrawings\"")) continue;
+            if (column == 3 || (column > 0 && tag.Contains("sa-newrow"))) { row++; column = 0; }
+            places[Regex.Match(tag, "(?:data-key|data-cmd|id)=\"([^\"]*)\"").Groups[1].Value] = (row, column++);
+        }
+        Assert.That(places, Does.ContainKey("display.extraGuidelines").And.ContainKey("sa-extracount"));
+        var button = places["display.extraGuidelines"];
+        Assert.That(places["sa-extracount"], Is.EqualTo((button.Row, button.Column + 1)), "the box right after its button");
+    }
+
     /// <summary>Declarations of every rule whose selector list names <paramref name="selector"/> exactly.</summary>
     private static List<string> Decls(string css, string selector)
     {
