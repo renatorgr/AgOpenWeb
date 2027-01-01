@@ -272,21 +272,32 @@ public class YouTurnGuidanceServiceTests
         Assert.That(Math.Abs(h), Is.LessThan(0.05), "and along it");
     }
 
-    /// <summary>Backed out to where the turn began: with no point of the path left behind it the goal was the field's origin,
-    /// wherever that is, and the wheels were steered at it.</summary>
+    /// <summary>Backed out to where the turn began, and on: with no point of the path left behind it the goal was the
+    /// field's origin, wherever that is, and the wheels were steered at it. It backs on along the pass the turn left.</summary>
     [Test]
-    public void Reversed_to_the_start_of_the_path_the_turn_is_over()
+    public void Reversed_past_the_start_of_the_path_it_backs_on_along_the_pass()
     {
         var path = Enumerable.Range(0, 30).Select(i => new Vec3(100, -100 + i, 0)).ToList();
-        var input = CreateDefaultInput(path);
-        input.PivotPosition = new Vec3(100.5, -99, 0);
-        input.SteerPosition = new Vec3(100.5, -96.5, 0);
-        input.IsReverse = true;
-
-        var output = _service.CalculateGuidance(input);
-
-        Assert.That(output.IsTurnComplete, Is.True);
-        Assert.That(output.IsTurnLost, Is.False, "backed out of, not lost: AutoSteer stays on, on the pass left (#588)");
+        const double wheelbase = 2.5, step = 0.1;
+        double e = 100.3, n = -92, h = 0;
+        for (int i = 0; i < 110; i++)       // 8 m to the path's start and 3 m past it
+        {
+            var input = CreateDefaultInput(path);
+            input.Wheelbase = wheelbase;
+            input.PivotPosition = new Vec3(e, n, h);
+            input.SteerPosition = new Vec3(e + Math.Sin(h) * wheelbase, n + Math.Cos(h) * wheelbase, h);
+            input.FixHeading = (h + 2 * Math.PI) % (2 * Math.PI);
+            input.IsReverse = true;
+            var output = _service.CalculateGuidance(input);
+            Assert.That(output.IsTurnComplete, Is.False, $"{n:0.0}: backing up does not drop the turn");
+            Assert.That(output.GoalPoint.Northing, Is.LessThan(n), $"{n:0.0}: the goal is behind it");
+            Assert.That(output.GoalPoint.Easting, Is.EqualTo(100).Within(0.5), $"{n:0.0}: on the pass, not at the origin");
+            e -= Math.Sin(h) * step;
+            n -= Math.Cos(h) * step;
+            h -= step * Math.Tan(output.SteerAngle * Math.PI / 180) / wheelbase;
+        }
+        Assert.That(n, Is.LessThan(-102.5));
+        Assert.That(Math.Abs(e - 100), Is.LessThan(0.15), "along it");
     }
 
     #endregion

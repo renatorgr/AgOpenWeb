@@ -422,7 +422,7 @@ internal sealed class UTurnStep
                 // without steering (#163).
                 youTurnTickEffects ??= _youTurnStateMachine.TickExecutingTurn(in tickCtx, guidance, _youTurn);
             }
-            else if (!hasTickableTrack && _youTurn.IsExecuting)
+            else if ((contourOn || recordedPath != null) && _youTurn.IsExecuting)
             {
                 // Contour or a recorded path steers now: the turn is over. Kept as being driven, it held the tractor for
                 // in the field wherever it went (UpdateOutOfBounds). Fork only.

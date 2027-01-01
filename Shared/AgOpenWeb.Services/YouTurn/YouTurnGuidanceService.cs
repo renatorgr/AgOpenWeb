@@ -364,6 +364,21 @@ namespace AgOpenWeb.Services.YouTurn
                 // Used for calculating the length squared of next segment
                 double tempDist = Distance(start, input.TurnPath[i]);
 
+                // Backed to where the path begins, or past it: on straight back from there, along the pass the turn left
+                // (fork only: with no point of the path left behind the tractor the goal stayed at the plane's origin).
+                if (i == 0 && input.IsReverse && input.UTurnStyle != 1)
+                {
+                    double back = goalPointDistance - distSoFar + (A == 0 && U < 0 ? tempDist : -tempDist);
+                    if (back > 0)
+                    {
+                        var (from, to) = (input.TurnPath[0], input.TurnPath[1]);
+                        double length = Distance(from, to);
+                        goalPoint.Easting = from.Easting - (to.Easting - from.Easting) / length * back;
+                        goalPoint.Northing = from.Northing - (to.Northing - from.Northing) / length * back;
+                        break;
+                    }
+                }
+
                 // Will we go too far?
                 if ((tempDist + distSoFar) > goalPointDistance)
                 {
@@ -424,9 +439,7 @@ namespace AgOpenWeb.Services.YouTurn
                     break;
                 }
 
-                // Backed out to where the path begins, with none of it left behind the tractor: the turn is over (fork only:
-                // the goal stayed at the plane's origin).
-                if (input.IsReverse && (input.UTurnStyle == 1 || i == 0))
+                if (input.UTurnStyle == 1 && input.IsReverse)
                 {
                     output.IsTurnComplete = true;
                     return;
