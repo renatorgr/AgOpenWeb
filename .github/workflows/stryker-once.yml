@@ -1,66 +1,35 @@
-# Mutation test of the safety files, once (Stryker.NET): small faults are put in them one at a time, and the tests must
-# notice each one. Runs on a push to its own branch only; not for merging.
+# Prints what the mutation run (run id below) found: the small faults no test noticed. Not for merging.
 name: Stryker once
 on:
   push:
     branches: [test/stryker-once]
 permissions:
   contents: read
+  actions: read
 jobs:
-  mutate:
-    name: ${{ matrix.name }}
+  print:
     runs-on: ubuntu-26.04
-    timeout-minutes: 355
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: guards
-            tests: AgOpenWeb.Services.Tests
-            project: AgOpenWeb.Services.csproj
-            files: '"Pipeline/HardFenceGuard.cs","Pipeline/FenceInTurnWatch.cs","Pipeline/Cycle/AutoSteerRules.cs","Pipeline/HardFencePasses.cs"'
-          - name: steering
-            tests: AgOpenWeb.Services.Tests
-            project: AgOpenWeb.Services.csproj
-            files: '"AutoSteer/SteerRunawayDetector.cs","AutoSteer/ModuleSteeringStop.cs","AutoSteer/SteerTrimService.cs","AutoSteer/AutoSteerService.cs"'
-          - name: pgn
-            tests: AgOpenWeb.Services.Tests
-            project: AgOpenWeb.Services.csproj
-            files: '"AutoSteer/PgnBuilder.cs","ModuleCommunicationService.cs","Pipeline/ControlTick.cs"'
-          - name: position
-            tests: AgOpenWeb.Services.Tests
-            project: AgOpenWeb.Services.csproj
-            files: '"Gps/RtkLossHold.cs","Gps/GpsFixQualityValidator.cs","Network/TwoLinkDetector.cs","Gps/GpsHeadingFusionService.cs","Gps/StartDirectionService.cs"'
-          - name: sections
-            tests: AgOpenWeb.Services.Tests
-            project: AgOpenWeb.Services.csproj
-            files: '"Section/SectionControlService.cs","Fields/JobJsonService.cs"'
-          - name: models
-            tests: AgOpenWeb.Models.Tests
-            project: AgOpenWeb.Models.csproj
-            files: '"Tool/SteerTrim.cs","GPS/ImplementLineShift.cs","GPS/RollTurnZero.cs","Track/TrackPassPosition.cs","GPS/BendDirection.cs"'
-          - name: control
-            tests: AgOpenWeb.RemoteServer.Tests
-            project: AgOpenWeb.RemoteServer.csproj
-            files: '"ControlAuthority.cs"'
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/download-artifact@v7
         with:
-          dotnet-version: 10.0.404
-      - name: Run
-        run: |
-          dotnet tool install dotnet-stryker --version 5.3.0 --tool-path "$HOME/stryker"
-          cat > stryker.json <<JSON
-          { "stryker-config": { "project": "${{ matrix.project }}", "mutate": [${{ matrix.files }}],
-            "reporters": ["json","html","cleartext"], "concurrency": 4, "thresholds": {"high": 80, "low": 60, "break": 0} } }
-          JSON
-          cat stryker.json
-          cd Tests/${{ matrix.tests }}
-          script -qec "$HOME/stryker/dotnet-stryker -f $GITHUB_WORKSPACE/stryker.json -O $GITHUB_WORKSPACE/out" /dev/null | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v "N/A\|compile error\|unidentified\|Safe Mode" | tee out.txt | tail -400
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: stryker-${{ matrix.name }}
+          pattern: stryker-*
           path: out
-          if-no-files-found: warn
+          run-id: 53155348766
+          github-token: ${{ github.token }}
+      - name: Survivors
+        run: |
+          python3 - <<'PY'
+          import json, glob
+          for p in sorted(glob.glob('out/**/mutation-report.json', recursive=True)):
+              d = json.load(open(p))
+              for f, v in d['files'].items():
+                  src = v['source'].split('\n')
+                  c = {}
+                  for m in v['mutants']: c[m['status']] = c.get(m['status'], 0) + 1
+                  if set(c) <= {'Ignored', 'CompileError'}: continue
+                  print('##', p.split('/')[1], f.split('/')[-1], c)
+                  for m in sorted(v['mutants'], key=lambda m: m['location']['start']['line']):
+                      if m['status'] not in ('Survived', 'NoCoverage') or m['mutatorName'] == 'String mutation': continue
+                      l = m['location']['start']['line']
+                      print(f"  {l} [{m['status'][:4]}] {m['mutatorName'][:22]}: {src[l-1].strip()[:130]}  =>  {m.get('replacement','')[:70]!r}")
+          PY
