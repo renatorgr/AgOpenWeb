@@ -51,8 +51,7 @@ public class ControlTickTests
     {
         _estimator.GetLatestSnapshot().Returns(new PoseSnapshot(new Vec2(10, 20), 0.5, 3, 0, 0, 0));
         _estimator.GetPose(42).Returns(new InterpolatedPose(new Vec2(11, 21), 0.6, 3.5, 0));
-        _tool.ToolPosition.Returns(new Vec3(9, 19, 0.6));
-        _tool.ToolHeading.Returns(0.55);
+        _tool.Pose.Returns(new ToolPose(new Vec3(9, 19, 0.6), 0.55, true)); // the place and the heading of one update
         _sections.GetSectionBits64().Returns(0b101UL);
 
         new ControlTick(_tool, _sections, _autoSteer, _estimator).Run(42);

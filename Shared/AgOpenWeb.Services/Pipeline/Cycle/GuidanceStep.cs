@@ -978,7 +978,8 @@ internal sealed class GuidanceStep
     /// Fork only.</summary>
     public bool FrontToolFollowerEnabled { get; set; } = true;
 
-    private List<Vec3>? FrontToolSteered(Models.Track.Track track, double distAway, List<Vec3>? bent,
+    // trackPoints: the track's points as the pass was made from them (CalculateTrackGuidance).
+    private List<Vec3>? FrontToolSteered(Models.Track.Track track, List<Vec3> trackPoints, double distAway, List<Vec3>? bent,
         Models.Track.Track steered, bool forward)
     {
         var config = _configStore;
@@ -989,15 +990,15 @@ internal sealed class GuidanceStep
         // does a lap bent round Go around obstacles, moved by the pull as a loop (fork only).
         bool towedLap = steered.IsClosed && bent != null;
         if (steered.IsClosed && !towedLap) forward = true;
-        var key = (track, track.Points, distAway, bent, steered.Points.Count, steered.IsClosed, reach, minRadius, forward);
-        if (!ReferenceEquals(key.track, _frontLineKey.Track) || !ReferenceEquals(key.Points, _frontLineKey.TrackPoints)
+        var key = (track, trackPoints, distAway, bent, steered.Points.Count, steered.IsClosed, reach, minRadius, forward);
+        if (!ReferenceEquals(key.track, _frontLineKey.Track) || !ReferenceEquals(key.trackPoints, _frontLineKey.TrackPoints)
             || key.distAway != _frontLineKey.DistAway || !ReferenceEquals(bent, _frontLineKey.Bent)
             || key.Count != _frontLineKey.Count || key.IsClosed != _frontLineKey.Closed
             || reach != _frontLineKey.Reach || minRadius != _frontLineKey.MinRadius
             || forward != _frontLineKey.Forward)
         {
             // The line first, then the key with it: a line that failed is not taken for this pass's.
-            var line = Track.FrontToolLine.Steered(steered.Points, steered.IsClosed, reach, minRadius, forward, towedLap);
+            var line = Track.FrontToolLine.Steered(ReferenceEquals(steered, track) ? trackPoints : steered.Points, steered.IsClosed, reach, minRadius, forward, towedLap);
             _frontLine = line;
             _frontLineKey = key;
         }
@@ -1026,6 +1027,9 @@ internal sealed class GuidanceStep
         double distAway = Models.Track.PassGeometry.Offset(track, passNumber, widthMinusOverlap, nudgeOffset,
             Models.Track.PassGeometry.ToolShift(config.Tool.Offset, isHeadingSameWay));
 
+        // Read before the pass is made from them: a nudge of the reference line or an edit puts other points in the track
+        // while this cycle runs, and kept for the new points, the old line was steered until something else changed.
+        var trackPoints = track.Points;
         Models.Track.Track currentTrack;
         string? statusMessage = null;
 
@@ -1036,7 +1040,7 @@ internal sealed class GuidanceStep
         // extension — a heading step at the algorithm handoff (the entry "hunt"). Extending
         // the steering line lets the tractor commit to the extension direction during the
         // (smooth) approach instead. No-op for closed loops.
-        bool extendCurve = track.Points.Count > 2 && !track.IsClosed;
+        bool extendCurve = trackPoints.Count > 2 && !track.IsClosed;
 
         if (Math.Abs(distAway) < 0.01)
         {
@@ -1044,14 +1048,14 @@ internal sealed class GuidanceStep
                 ? new Models.Track.Track
                 {
                     Name = $"{track.Name} (path {passNumber})",
-                    Points = CurveProcessing.ExtendCurveEnds(track.Points),
+                    Points = CurveProcessing.ExtendCurveEnds(trackPoints),
                     Type = track.Type, IsVisible = true, IsActive = true, IsClosed = track.IsClosed
                 }
                 : track;
         }
         else
         {
-            var cached = _offsetPasses.Get(track, distAway);
+            var cached = _offsetPasses.Get(track, trackPoints, distAway);
             double percentRemoved = cached.PercentRemoved;
             var offsetPoints = extendCurve ? CurveProcessing.ExtendPass(cached) : new List<Vec3>(cached.Points);
 
@@ -1117,7 +1121,7 @@ internal sealed class GuidanceStep
         bool frontMoved = false;
         if (Models.Tool.RigGeometry.Mount(config.Tool) == Models.Tool.ToolMount.FrontFixed && currentTrack.Points.Count > 2
             && config.ForkExtras.IsOn(Models.ForkExtra.FrontImplementBends)
-            && FrontToolSteered(track, distAway, bent, currentTrack, isHeadingSameWay) is { } frontLine)
+            && FrontToolSteered(track, trackPoints, distAway, bent, currentTrack, isHeadingSameWay) is { } frontLine)
         {
             currentTrack = new Models.Track.Track
             {
@@ -1126,7 +1130,7 @@ internal sealed class GuidanceStep
             };
             frontMoved = true;
         }
-        _lastSteered = (track, track.Points, distAway, bent != null || frontMoved ? currentTrack.Points : null);
+        _lastSteered = (track, trackPoints, distAway, bent != null || frontMoved ? currentTrack.Points : null);
 
 
         // A trailed implement that slides on a slope (fork only): the tractor steers its line moved by the slip its own
@@ -1179,6 +1183,9 @@ internal sealed class GuidanceStep
         _lastHeadingSameWay = isHeadingSameWay;
 
         var output = _trackGuidanceService.CalculateGuidance(input);
+        // No line found on it (all its points at one place): no pass, as above, not a line steered straight on at 0
+        if (output.DistanceFromLinePivot >= NoLineDistance)
+            return (0, 0, 0, 0, statusMessage, false, false, false);
 
         // On a front implement's line, near it, Pure Pursuit's early turn into a bend and out of it
         // is swung out by the implement's reach: the wheels follow the line's own bend there instead
@@ -1642,7 +1649,8 @@ internal sealed class GuidanceStep
 
         // An open curve's pass is extended straight past A and B like the line the tractor steers,
         // the guidelines and the line shown while guiding, whether AutoSteer is engaged or not (#492).
-        bool extend = track.Points.Count > 2 && !track.IsClosed;
+        var trackPoints = track.Points; // read once, as for the line steered: an Undo puts the same list back
+        bool extend = trackPoints.Count > 2 && !track.IsClosed;
         bool onReference = Math.Abs(distAway) < 0.01;
 
         Models.Track.Track resultTrack;
@@ -1652,8 +1660,8 @@ internal sealed class GuidanceStep
             resultTrack = track;
         }
         else if (ReferenceEquals(_cachedOffsetSourceTrack, track)
-                 && ReferenceEquals(_cachedOffsetSourcePoints, track.Points)
-                 && _cachedOffsetSourceCount == track.Points.Count
+                 && ReferenceEquals(_cachedOffsetSourcePoints, trackPoints)
+                 && _cachedOffsetSourceCount == trackPoints.Count
                  && _cachedOffsetDistAway == distAway
                  && _cachedOffsetTrack != null)
         {
@@ -1666,7 +1674,7 @@ internal sealed class GuidanceStep
             // The extended reference is the line itself: the caller leaves baseTrack out so it
             // isn't drawn twice at the same position.
             // A pass the offset removed altogether has no points: nothing is drawn (#694).
-            var pass = onReference ? CurveProcessing.ReferencePass(track.Points, track.IsClosed) : _offsetPasses.Get(track, distAway);
+            var pass = onReference ? CurveProcessing.ReferencePass(trackPoints, track.IsClosed) : _offsetPasses.Get(track, trackPoints, distAway);
             var offsetPoints = extend ? CurveProcessing.ExtendPass(pass) : new List<Vec3>(pass.Points);
             resultTrack = new Models.Track.Track
             {
@@ -1677,8 +1685,8 @@ internal sealed class GuidanceStep
                 IsActive = true
             };
             _cachedOffsetSourceTrack = track;
-            _cachedOffsetSourcePoints = track.Points;
-            _cachedOffsetSourceCount = track.Points.Count;
+            _cachedOffsetSourcePoints = trackPoints;
+            _cachedOffsetSourceCount = trackPoints.Count;
             _cachedOffsetDistAway = distAway;
             _cachedOffsetTrack = resultTrack;
         }

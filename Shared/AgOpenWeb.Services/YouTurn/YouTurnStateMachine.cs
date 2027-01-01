@@ -1103,8 +1103,8 @@ public sealed partial class YouTurnStateMachine
 
     /// <summary>The way being driven to the start of a pass, looked at again after the field changed (fork only):
     /// <see cref="YouTurnCreationService.EntryWayStillFits"/>.</summary>
-    public bool EntryWayStillFits(IReadOnlyList<Vec3> path, Vec3 pivot, IReadOnlyList<Vec3> headlandLine, Boundary boundary) =>
-        _creation.EntryWayStillFits(path, pivot, headlandLine, boundary);
+    public bool EntryWayStillFits(IReadOnlyList<Vec3> path, int onPassFrom, Vec3 pivot, IReadOnlyList<Vec3> headlandLine, Boundary boundary) =>
+        _creation.EntryWayStillFits(path, onPassFrom, pivot, headlandLine, boundary);
 
     /// <summary>
     /// Is the tractor lined up on the pass, to drive into the cultivated area along it (fork only):

@@ -212,7 +212,11 @@ below), so a track or NTRIP profile named on a screen, or a gateway's name on th
 buttons only set them all, as AgOpenGPS. In Auto the look-ahead asks for on/off early: the
 **module** gets that request at once (`IsCommandedOn` → PGN 239/229 bits), while `IsOn` and the
 coverage map wait the look-ahead time, so the valve acts at the edge and the map paints where
-the product lands (#707). With look-ahead off at 0 the turn-off delay is a plain overrun of both. Look-ahead
+the product lands (#707). With look-ahead off at 0 the turn-off delay is a plain overrun of both. In a bend it looks
+round it, for the boundary, the headland and ground already worked, by the tool's turn in rad/s whatever the loop's rate (31 Dec
+2026: taken for 10 ticks a second it bent a tenth of it), each section by its own way round it (a boom's outer end goes further
+than its middle); no other section's start and no heading put right in one tick changes
+that turn (`SectionLookAheadInBendTests`). Look-ahead
 installs at AgOpenGPS's 1.0 s on / 0.5 s off (`ToolConfig.DefaultLookAheadOn/Off`): the time it
 assumes a sprayer's valves take; saved profiles keep their own.
 The control loop decides at 100 Hz and sends PGN 254 on every tick; PGN 239 and 229 go on the tick
@@ -494,7 +498,9 @@ after `PositionEstimator.TimedFixesToTrust` (10) fixes in a row each came with a
 (`MaxFixIntervalCentiseconds`: a receiver that sets its clock, fixes lost) starts the count
 again, and until then the time between arrivals is used, as before; the first rate by the receiver's time starts
 the rate's filter afresh. A Unicore log (`#INSPVAXA`) has no time of day read from it, so its fixes keep the
-arrivals. Tests: `PositionEstimatorTests`,
+arrivals. Backing up, the pose goes on the way the tractor moves, against its heading (`PoseSnapshot.Reversing`; it went on
+forwards, official the same); a heading that is no number is left out, and one more than 90° from the fix before is a heading
+put right, not a turn. Tests: `PositionEstimatorTests`,
 `GpsPipelinePositionEstimatorTests` (`Fixes_that_reach_the_cycle_together_in_a_bend...`), `GpsIngestTests`. Fork only.
 
 ### No position from the receiver
@@ -2281,7 +2287,7 @@ per fix; its class comment states its thread) puts it right three ways, none of 
 - **The heading kept where the tractor was parked** (`ParkedHeading`, `Models/GPS`; `<data folder>/ParkedHeading.json`,
   `format` `agopenweb-parked-heading` version 1: latitude, longitude, `headingDeg`, `knownBy`, `fixQuality`, `vehicle`, `savedUtc`; used only with the vehicle profile it was kept with, as one tablet goes from tractor to tractor;
   written aside, flushed and moved into place, off the cycle's thread, so a power cut leaves the file before or the new
-  one; one that does not read is not used, said in the log). Written once the tractor has stood 2 s within 0.10 m with a
+  one; one that does not read is not used, said in the log; one the disk refuses, or would not delete, is tried again every 2 s as the fixes come). Written once the tractor has stood 2 s within 0.10 m with a
   heading that is trusted (`ParkedHeading.IsTrusted`: Parked, Travel, Bend, Operator, Dual; never a first move only taken
   as forwards), **deleted as soon as it leaves the spot**, so a heading is never kept for another place. At a start, and
   after the fixes stopped for 2 s (the key off with the tablet left on), standing on that spot it is the first heading
@@ -4277,6 +4283,9 @@ other: untested, a seam at the tip of a narrow slot into the field (a tester's f
 put the whole arc round the tip into the lap, out across the fence beyond it (8.7 m on a 12 m lap), and the lap
 crossed itself coming back, so AutoSteer engaged near the crossing could take the other leg. Tests:
 `ClosedPassSeamTests` (Models), `ClosedPassSeamPipelineTests`. Fork only (the official code has both).
+A closed line another program wrote without its first point again at the end is closed as it is read
+(`TrackFile.MigrateCurveTrack`), so the way back to it is steered like any stretch (`ClosedLineFromAFileTests`), and a
+point put twice is no stretch to steer on (`TrackGuidanceService.HasNoLength`). Fork only.
 
 ## Stepping onto a line beside a hard fence
 AutoSteer joining a line sideways (engaged off it, moved a pass, another track; `UpdateSideStep` in

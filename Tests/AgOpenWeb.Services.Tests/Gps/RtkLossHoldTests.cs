@@ -310,6 +310,28 @@ public class RtkLossHoldTests
     }
 
     [Test]
+    public void Fixes_that_arrive_unevenly_do_not_make_the_last_one_two_epochs()
+    {
+        // 0.04 and 0.16 s apart by turns, a tenth of a second by the receiver; RTK and the receiver's time go together.
+        Step Next(int quality, double error, double apart, int cs)
+        {
+            _epoch++;
+            _t += apart;
+            var (e, n) = Truth(_epoch);
+            return _hold.Update(quality, e + error, n, _t, true, cs);
+        }
+        for (int i = 0; i < 60; i++) Next(4, 0, i % 2 == 0 ? 0.04 : 0.16, 3_600_000 + 10 * i);
+
+        var step = Next(1, 0.9, 0.1, -1);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.StepM, Is.EqualTo(0.9).Within(1e-6), "the receiver's step alone");
+            Assert.That(_hold.OffsetN, Is.EqualTo(0).Within(1e-6), "none of the tractor's own travel held");
+        });
+    }
+
+    [Test]
     public void A_receiver_that_writes_its_time_to_the_whole_second_is_counted_by_the_arrivals()
     {
         // Ten fixes with one time, then one a whole second on: that one is one epoch, not ten.

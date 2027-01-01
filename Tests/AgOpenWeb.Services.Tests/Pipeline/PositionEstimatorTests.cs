@@ -392,6 +392,49 @@ public class PositionEstimatorTests
     private static long TicksFromSeconds(double seconds)
         => (long)(seconds * Stopwatch.Frequency);
 
+    // Backing up north to south: the heading faces north, the speed has no sign.
+    [Test]
+    public void Backing_up_the_pose_goes_on_the_way_the_tractor_moves()
+    {
+        var estimator = new PositionEstimator();
+        var t0 = Clock.Current.GetTimestamp();
+        estimator.UpdateFromGps(MakeSnapshot(position: new Vec2(0, 100), speedMps: 2, timestampTicks: t0) with { Reversing = true });
+
+        var pose = estimator.GetPose(t0 + Clock.Current.Frequency / 10);
+
+        Assert.That(pose.Position.Northing, Is.EqualTo(99.8).Within(1e-3));
+        Assert.That(pose.SpeedMps, Is.EqualTo(2), "the speed is told as before");
+    }
+
+    // The heading turned round (StartDirectionService, Reset Direction) is no turn of the tractor: predicted on, the implement
+    // swung round with it until the next fixes.
+    [Test]
+    public void A_heading_put_right_is_not_predicted_on_as_a_turn()
+    {
+        var estimator = new PositionEstimator();
+        long t = Clock.Current.GetTimestamp(), tenth = Clock.Current.Frequency / 10;
+        for (int i = 0; i < 20; i++) estimator.UpdateFromGps(MakeSnapshot(heading: 0.3, speedMps: 2, timestampTicks: t += tenth));
+
+        estimator.UpdateFromGps(MakeSnapshot(heading: 0.3 + Math.PI, speedMps: 2, timestampTicks: t += tenth));
+        Assert.That(estimator.GetPose(t + tenth / 2).Heading, Is.EqualTo(0.3 + Math.PI).Within(1e-9));
+        estimator.UpdateFromGps(MakeSnapshot(heading: 0.3 + Math.PI, speedMps: 2, timestampTicks: t += tenth));
+        Assert.That(estimator.GetPose(t + tenth / 2).Heading, Is.EqualTo(0.3 + Math.PI).Within(1e-9));
+    }
+
+    [Test]
+    public void A_heading_that_is_no_number_leaves_the_poses_after_it_alone()
+    {
+        var estimator = new PositionEstimator();
+        long t = Clock.Current.GetTimestamp(), tenth = Clock.Current.Frequency / 10;
+        estimator.UpdateFromGps(MakeSnapshot(heading: 0.3, speedMps: 2, timestampTicks: t));
+        estimator.UpdateFromGps(MakeSnapshot(heading: double.NaN, speedMps: 2, timestampTicks: t += tenth));
+        estimator.UpdateFromGps(MakeSnapshot(heading: 0.3, speedMps: 2, timestampTicks: t += tenth));
+
+        var pose = estimator.GetPose(t + tenth / 2);
+        Assert.That(pose.Heading, Is.EqualTo(0.3).Within(1e-9));
+        Assert.That(double.IsFinite(pose.Position.Easting), Is.True);
+    }
+
     private static PoseSnapshot MakeSnapshot(
         Vec2? position = null,
         double heading = 0,

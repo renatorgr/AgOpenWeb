@@ -59,6 +59,23 @@ public class TrackGuidanceServiceTests
 
     #region Curve Pure Pursuit
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Curve_with_a_point_put_twice_is_steered_on_its_nearest_real_stretch(bool global)
+    {
+        // Its first point twice, as another program may write it, and the tractor before it: the two at one place were taken
+        // for the nearest stretch, which has no direction, and there was no line.
+        var track = TrackModel.FromCurve("Curve", new List<Vec3> { new(0, 10, 0), new(0, 10, 0), new(0, 30, 0), new(5, 50, 0.24) });
+        var output = _service.CalculateGuidance(new TrackGuidanceInput
+        {
+            Track = track, PivotPosition = new Vec3(1, 8, 0), SteerPosition = new Vec3(1, 10.5, 0), Wheelbase = 2.5, MaxSteerAngle = 35,
+            GoalPointDistance = 5, AvgSpeed = 10, IsHeadingSameWay = true, FindGlobalNearest = global,
+        });
+
+        Assert.That(output.DistanceFromLinePivot, Is.EqualTo(1).Within(0.01));
+        Assert.That(output.SteerAngle, Is.LessThan(0), "to the left, onto the line");
+    }
+
     [Test]
     public void Curve_PurePursuit_ReturnsReasonableOutput()
     {

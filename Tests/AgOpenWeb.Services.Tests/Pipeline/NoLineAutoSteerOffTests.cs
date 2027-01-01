@@ -174,4 +174,67 @@ public class NoLineAutoSteerOffTests
             Assert.That(results[^1].Guidance!.CrossTrackError, Is.EqualTo(0).Within(0.5), "on pass 5, 44 m east");
         });
     }
+
+    [Test]
+    public void AutoSteer_on_a_line_with_all_its_points_at_one_place_goes_off()
+    {
+        // Another program's file: the guidance finds no line on it, and the wheels were held straight with the distance told as 0.
+        _pipeline.SetActiveTrack(new TrackModel
+        {
+            Name = "One place", Type = AgOpenWeb.Models.Track.TrackType.Curve, IsClosed = true, NoPassOffset = true,
+            Points = new List<Vec3> { new(0, 50, 0), new(0, 50, 0), new(0, 50, 0) },
+        }, passNumber: 0, nudgeOffset: 0);
+        _pipeline.SetAutoSteerEngaged(true);
+
+        Assert.That(Cycle(0, 49).DisengageReason, Is.EqualTo(GpsPipelineService.NoLineReason));
+    }
+
+    [Test]
+    public void Points_put_in_the_line_while_a_cycle_works_out_its_pass_are_the_next_cycles()
+    {
+        // A nudge of the reference line, or an edit, on the host loop: the pass made from the points before was kept for the
+        // new ones, and shown until something else changed.
+        static List<Vec3> Wavy(double e) => Enumerable.Range(0, 1500)
+            .Select(i => new Vec3(e + 3 * Math.Sin(i / 40.0), i, Math.Atan(3 / 40.0 * Math.Cos(i / 40.0)))).ToList();
+        var (west, east) = (Wavy(0), Wavy(2));
+        var line = new TrackModel { Name = "Curve", Type = AgOpenWeb.Models.Track.TrackType.Curve, Points = west };
+        _pipeline.SetActiveTrack(line, passNumber: 0, nudgeOffset: 0);
+
+        for (int i = 0; i < 60; i++)
+        {
+            line.Points = new List<Vec3>(west);
+            var cycle = System.Threading.Tasks.Task.Run(() => Cycle(30, 700 + i * 0.2));
+            System.Threading.Thread.Sleep(TimeSpan.FromMilliseconds(0.5 + i % 12));
+            line.Points = new List<Vec3>(east);
+            cycle.Wait();
+
+            var shown = Cycle(30, 700.1 + i * 0.2).Guidance!.DisplayTrack!;
+            double mean = shown.Points.Where(p => p.Northing is > 100 and < 1300).Average(p => p.Easting);
+            double off = mean / 8 - Math.Round(mean / 8 - 2 / 8.0 - 0.5) - 0.5 - 2 / 8.0; // passes 8 m apart, half a pass beside the line
+            Assert.That(Math.Abs(off) * 8, Is.LessThan(0.5), $"round {i}: the pass shown is that of the points the line has now, mean {mean:F2}");
+        }
+    }
+
+    [Test]
+    public void A_nudge_of_the_line_undone_while_a_cycle_works_out_its_pass_leaves_nothing_of_it()
+    {
+        // Undo puts the same list back: a pass made from the nudged one and kept for the first was shown again.
+        static List<Vec3> Straight(double e) => Enumerable.Range(0, 40).Select(i => new Vec3(e, i * 10, 0)).ToList();
+        var (first, nudged) = (Straight(0), Straight(2));
+        var line = new TrackModel { Name = "Curve", Type = AgOpenWeb.Models.Track.TrackType.Curve, Points = first };
+        _pipeline.SetActiveTrack(line, passNumber: 0, nudgeOffset: 0);
+        int wrong = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            bool done = false;
+            var undoing = System.Threading.Tasks.Task.Run(() => { while (!Volatile.Read(ref done)) { line.Points = nudged; line.Points = first; } });
+            for (int k = 0; k < 3; k++) Cycle(30, 200 + k);
+            Volatile.Write(ref done, true);
+            undoing.Wait();
+            line.Points = first;
+            double e = Cycle(30, 200 + i % 3).Guidance!.DisplayTrack!.Points.Average(p => p.Easting);
+            if (Math.Abs(e / 8 - Math.Round(e / 8 - 0.5) - 0.5) > 0.05) wrong++; // passes 8 m apart, half a pass beside the line
+        }
+        Assert.That(wrong, Is.Zero);
+    }
 }

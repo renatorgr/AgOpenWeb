@@ -75,6 +75,8 @@ public sealed class StartDirectionService
     public const int GapMs = 2000;
     /// <summary>A wheel angle from the steer module older than this is none, ms.</summary>
     public const int WheelFreshMs = 1000;
+    /// <summary>A file the disk refused to write or delete is tried again after this, ms.</summary>
+    public const int RetryMs = 2000;
 
     private readonly ConfigurationStore _configStore;
     private readonly IGpsHeadingFusionService _fusion;
@@ -208,6 +210,7 @@ public sealed class StartDirectionService
         _speedKmh = Math.Abs(speedKmh);
         _fixQuality = fixQuality;
         _nowMs = _clockMs();
+        if (_refused && _nowMs - _triedMs >= RetryMs) QueueIo();
 
         // Another position source: what was learned was the other one's.
         if (_sourceKnown && simulator != _simulator)
@@ -387,6 +390,8 @@ public sealed class StartDirectionService
             if (_fusion.TurnRound(_turnWaitingBy))
             {
                 ClearMotion();
+                ClearStand(); // one kept while the turn round waited for AutoSteer was the wrong way: kept anew from here
+                if (!_simulator) Forget("the heading was turned round"); // (the file is the real tractor's)
                 _bendReverse = _fusion.IsReverse;
                 headingDeg = ParkedHeading.Normalize(headingDeg + 180);
                 bool nowReverse = _fusion.IsReverse;
@@ -507,6 +512,8 @@ public sealed class StartDirectionService
     private readonly object _ioGate = new();
     private ParkedHeading? _wanted;
     private bool _hasWanted, _ioQueued, _stopped;
+    private volatile bool _refused; // the disk refused the last try: tried again as the fixes come
+    private long _triedMs;
 
     /// <summary>The file as it should be from now on (null: none), made so off this thread; the last one asked wins.</summary>
     private void Want(ParkedHeading? parked)
@@ -516,7 +523,16 @@ public sealed class StartDirectionService
             if (_stopped) return;
             _wanted = parked;
             _hasWanted = true;
-            if (_ioQueued) return;
+        }
+        QueueIo();
+    }
+
+    private void QueueIo()
+    {
+        _triedMs = _nowMs;
+        lock (_wantLock)
+        {
+            if (!_hasWanted || _ioQueued || _stopped) return;
             _ioQueued = true;
         }
         try { _runIo(_applyWanted); }
@@ -545,11 +561,22 @@ public sealed class StartDirectionService
                 {
                     if (parked is null) Delete(FilePath);
                     else Write(FilePath, parked);
+                    _refused = false;
                 }
                 catch (Exception ex)
                 {
-                    _log?.LogWarning(ex, "[Heading] The heading kept where the tractor is parked could not be {What}",
+                    if (!_refused) _log?.LogWarning(ex, "[Heading] The heading kept where the tractor is parked could not be {What} yet",
                         parked is null ? "deleted" : "written");
+                    _refused = true;
+                    // Tried again as the fixes come, and as the backend stops: left at that, the old one was offered at the next start
+                    lock (_wantLock)
+                    {
+                        if (_hasWanted) continue; // a newer one
+                        _wanted = parked;
+                        _hasWanted = true;
+                        _ioQueued = false;
+                        return;
+                    }
                 }
             }
         }

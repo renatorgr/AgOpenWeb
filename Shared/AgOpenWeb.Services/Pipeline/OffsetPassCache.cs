@@ -30,18 +30,23 @@ internal sealed class OffsetPassCache
     private readonly Dictionary<double, bool[]?> _unfit = new();
     private double _unfitTolerance;
 
-    public (List<Vec3> Points, double PercentRemoved, bool StartKept, bool EndKept, bool StartIsEnd, bool EndIsEnd) Get(Models.Track.Track track, double distAway)
+    public (List<Vec3> Points, double PercentRemoved, bool StartKept, bool EndKept, bool StartIsEnd, bool EndIsEnd) Get(Models.Track.Track track, double distAway) =>
+        Get(track, track.Points, distAway);
+
+    /// <summary>The pass of these points of the track: the host loop puts others in while a cycle works with them (a nudge of the
+    /// reference line, its Undo), and what is made from them is kept by the list they came from.</summary>
+    public (List<Vec3> Points, double PercentRemoved, bool StartKept, bool EndKept, bool StartIsEnd, bool EndIsEnd) Get(Models.Track.Track track, List<Vec3> points, double distAway)
     {
         lock (_lock)
         {
-            if (!ReferenceEquals(track, _track) || !ReferenceEquals(track.Points, _points) || track.Points.Count != _count)
+            if (!ReferenceEquals(track, _track) || !ReferenceEquals(points, _points) || points.Count != _count)
             {
                 _passes.Clear();
                 _unfit.Clear();
                 _pivot = null;
                 _track = track;
-                _points = track.Points;
-                _count = track.Points.Count;
+                _points = points;
+                _count = points.Count;
             }
             if (_passes.TryGetValue(distAway, out var hit)) return hit;
             if (_passes.Count >= Capacity)
@@ -58,7 +63,7 @@ internal sealed class OffsetPassCache
             }
             else
             {
-                made = CurveProcessing.CurvePass(track.Points, distAway, track.IsClosed);
+                made = CurveProcessing.CurvePass(points, distAway, track.IsClosed);
                 // A lap joined across a neck gets points along the join, to find where it stops fitting (Unfit; fork only).
                 if (track.IsClosed) made.Points = CurveProcessing.FillLongStretches(made.Points);
             }

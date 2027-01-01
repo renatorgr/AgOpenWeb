@@ -57,6 +57,39 @@ public class HeadingAtStartFusionTests
         return d > 180 ? 360 - d : d;
     }
 
+    // The IMU heard only after the heading was there (its board starts later): its own zero was taken as the heading.
+    [TestCase(true)]
+    [TestCase(false)]
+    public void An_IMU_heard_after_the_first_heading_starts_from_it(bool parked)
+    {
+        if (parked) _fusion.OfferParkedHeading(0);
+        Stand();
+        if (!parked) Move(3);
+        double h = Stand(123);
+        Assert.That(Off(h, 0), Is.LessThan(1));
+        Assert.That(Off(Move(3, 123), 0), Is.LessThan(1));
+    }
+
+    // The simulator switched on after a receiver with no IMU: the heading it gives is its own.
+    [Test]
+    public void Another_position_sources_IMU_is_not_set_on_the_heading_before_it()
+    {
+        Stand();
+        Move(3);
+        _fusion.AnotherSource();
+        Assert.That(Off(Stand(90), 90), Is.LessThan(1));
+    }
+
+    // A rounding left of north (a field's plane gives some) was 360, and the map's north 0.
+    [Test]
+    public void North_by_a_rounding_is_0_not_360()
+    {
+        Stand();
+        double h = double.NaN;
+        for (int i = 1; i < 40; i++) h = _fusion.FuseHeading(0, 0, false, Walk, -1e-12 * i, i * 0.08, false);
+        Assert.That(h, Is.EqualTo(0).Within(1e-6));
+    }
+
     // ── As without it: the first move is taken as forwards ───────────────────────────────────────────────────────
 
     [TestCase(true)]

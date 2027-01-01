@@ -1533,10 +1533,8 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     public async Task CloseFieldAsync()
     {
-        // Stop the autosave timer first so a tick can't fire mid-close
-        // and race the explicit close-save below. ClearFieldState also
-        // stops it, but stopping here covers both branches without
-        // depending on call order.
+        // Stop the autosave timer first so a tick can't fire mid-close and race the explicit close-save below.
+        // ClearFieldState also stops it, but stopping here covers both branches without depending on call order.
         StopCoverageAutosave();
 
         if (ActiveField == null || string.IsNullOrEmpty(ActiveField.DirectoryPath))
@@ -1548,7 +1546,7 @@ public partial class MainViewModel : ObservableObject
 
         _logger.LogDebug($"[Field] CloseFieldAsync: {ActiveField.Name}");
 
-        // Show busy overlay for saving
+        _sessionData.IsClosing = true;
         State.UI.BusyMessage = "Saving field...";
         State.UI.IsBusy = true;
         _logger.LogDebug("[Busy] CloseFieldAsync: Saving field '{FieldName}'", ActiveField.Name);

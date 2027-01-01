@@ -115,8 +115,8 @@ public sealed class RtkLossHold
         // receiver's own time once it is trusted. By the arrivals a fix that came late as RTK went was two epochs,
         // and 0.1 to 0.4 m of the tractor's own travel was held as the receiver's step.
         double apart = ReceiverApart(fixTimeCs);
-        int arrived = Epochs(dt, _interval), epochs = 1;
-        if (consecutive) epochs = apart > 0 ? Epochs(apart, _timedInterval > 0 ? _timedInterval : _interval) : arrived;
+        int epochs = 1;
+        if (consecutive) epochs = apart > 0 ? Epochs(apart, _timedInterval > 0 ? _timedInterval : _interval) : Epochs(dt, _interval);
         var what = Change.None;
         double taken = 0;
         if (!consecutive) _hasStep = false; // after a gap the old travel says nothing
@@ -161,7 +161,7 @@ public sealed class RtkLossHold
             _hasStep = true;
         }
         if (consecutive && dt > 0.02) // a burst says nothing about the receiver's rate
-            _interval = _interval > 0 ? _interval + 0.2 * (dt / arrived - _interval) : dt;
+            _interval = _interval > 0 ? _interval + 0.2 * (dt / epochs - _interval) : dt; // (by the receiver's own count: uneven arrivals halved it)
         if (consecutive && apart > 0)
             _timedInterval = _timedInterval > 0 ? _timedInterval + 0.2 * (apart / epochs - _timedInterval) : apart / epochs;
 

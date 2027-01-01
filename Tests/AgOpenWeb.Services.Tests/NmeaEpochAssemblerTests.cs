@@ -113,6 +113,26 @@ public class NmeaEpochAssemblerTests
         Assert.That(_epochs.IncompleteEpochs, Is.EqualTo(1));
     }
 
+    // A receiver that prints HPR and HDT, or THS, in one burst: the second says no roll, or that it has no heading.
+    [TestCase("GNHDT,321.0,T", 320.961, TestName = "HDT_after_HPR_leaves_its_roll")]
+    [TestCase("GNTHS,0.00,V", 320.961, TestName = "A_THS_that_is_not_valid_after_HPR_leaves_its_heading")]
+    public void A_second_heading_sentence(string second, double heading)
+    {
+        for (int e = 0; e < 4; e++) { Feed(Gga(e)); Feed(Vtg()); Feed(Hpr(e)); Feed(second); }
+        Assert.That(_state.HasDualHeading, Is.True);
+        Assert.That(_state.Heading, Is.EqualTo(heading).Within(0.1));
+        Assert.That(_state.RollValid, Is.True);
+        Assert.That(_state.Roll, Is.EqualTo(-1.2345));
+    }
+
+    [Test]
+    public void A_heading_that_is_no_number_gives_way_to_the_next_sentences()
+    {
+        for (int e = 0; e < 4; e++) { Feed(Gga(e)); Feed(Vtg()); Feed(Hpr(e).Replace("320.961", "nan")); Feed("GNHDT,90.0,T"); }
+        Assert.That(_state.HasDualHeading, Is.True);
+        Assert.That(_state.Heading, Is.EqualTo(90).Within(0.1));
+    }
+
     [Test]
     public void Speed_is_not_carried_over_when_VTG_is_missing()
     {

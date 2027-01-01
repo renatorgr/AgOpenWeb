@@ -532,12 +532,41 @@ public class LineEntryPipelineTests
         Assert.That(after.LineEntryNotice, Does.Contain("from here any more"));
     }
 
+    [Test]
+    public void No_way_left_facing_a_hard_fence_AutoSteer_goes_off_and_says_to_face_the_field()
+    {
+        // The way turned it round; without it the nearest point is steered, out to the fence.
+        OpenField(LineEntryMode.PassStart, hard: true);
+        var way = Cycle(0, 5, Math.PI).LineEntryPath!;
+        SetObstacle(way[^1].Easting, way[^1].Northing, 14, ObstacleAction.Turn, hard: true);
+        var after = Cycle(0, 4.8, Math.PI);
+        Assert.That(after.LineEntryPath, Is.Null);
+        Assert.That(after.AutoSteerDisengagedThisCycle, Is.True);
+        Assert.That(after.DisengageReason, Is.EqualTo(FaceTheField));
+    }
+
+    [Test]
+    public void The_headland_made_narrower_as_the_way_is_driven_leads_it_round_the_crop_as_it_is_now()
+    {
+        // The crop now begins where the way still turns towards the pass.
+        OpenField(LineEntryMode.PassStart);
+        var way = Cycle(0, 0, Math.PI / 2).LineEntryPath!;
+        bool BesideThePassInTheCrop(Vec3 p) => p.Northing > 2 && Math.Abs(p.Easting - _passLineE) > 0.1;
+        Assert.That(way.Any(BesideThePassInTheCrop), Is.True, "the way as it was goes there");
+
+        _pipeline.SetHeadlandLine(new List<Vec3> { new(-88, 2, 0), new(88, 2, 0), new(88, 278, 0), new(-88, 278, 0) });
+        var after = Cycle(0.2, 0, Math.PI / 2);
+
+        Assert.That(after.LineEntryPath, Is.Not.SameAs(way));
+        Assert.That(after.LineEntryPath?.Any(BesideThePassInTheCrop) ?? false, Is.False);
+    }
+
     // The fence of OpenField handed over again, with a square obstacle in it (none with no action).
-    private void SetObstacle(double e, double n, double radius, ObstacleAction? action)
+    private void SetObstacle(double e, double n, double radius, ObstacleAction? action, bool hard = false)
     {
         var boundary = new Boundary
         {
-            OuterBoundary = new BoundaryPolygon { Points = new List<BoundaryPoint> { new(-100, -10, 0), new(100, -10, 0), new(100, 290, 0), new(-100, 290, 0) } },
+            OuterBoundary = new BoundaryPolygon { IsHard = hard, Points = new List<BoundaryPoint> { new(-100, -10, 0), new(100, -10, 0), new(100, 290, 0), new(-100, 290, 0) } },
         };
         if (action is { } at)
             boundary.InnerBoundaries.Add(new BoundaryPolygon

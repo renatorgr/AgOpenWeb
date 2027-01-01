@@ -180,6 +180,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
     private bool _lineEntryChosen;
     // The field the way was planned in (HeadlandWayStep.FieldStamp); null for the dead end's way.
     private long? _lineEntryField;
+    private int _lineEntryOnPassFrom; // the point of the way from which it is on the pass
 
     /// <summary>How long the way to the start of the pass stays offered (Ask), ms.</summary>
     internal const long LineEntryOfferMs = 30_000;
@@ -3076,7 +3077,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
                 yawRateRadPerSec,
                 rollRad,
                 ts,
-                data.FixTimeCentiseconds));
+                data.FixTimeCentiseconds,
+                _poseStep.IsReverse));
             // Test hook: fire so a synchronous control-loop tick can advance
             // the section state machine before this cycle's GpsCycleResult
             // captures section bits. No-op in production (loop runs on its
@@ -3487,11 +3489,12 @@ public sealed class GpsPipelineService : IGpsPipelineService
                 || Math.Abs(nudgeOffset - _lineEntryNudge) > 1e-6 || intents.ManualYouTurn.HasValue))
             _lineEntryPath = null;
 
+        bool wayLost = false;
         // The fence, an obstacle or the headland changed under it: driven on where what is left of it still fits, else planned
         // again from here, or the way led through an obstacle marked since. The dead end's way is its own step's (HeadlandWayStep).
         if (_lineEntryPath is { } way && _lineEntryField is { } planned && HeadlandWayStep.FieldStamp(boundary!, headlandLine!) is var field && planned != field)
         {
-            if (_youTurnStateMachine.EntryWayStillFits(way, new Vec3(e, n, headingRad), headlandLine!, boundary!)) _lineEntryField = field;
+            if (_youTurnStateMachine.EntryWayStillFits(way, _lineEntryOnPassFrom, new Vec3(e, n, headingRad), headlandLine!, boundary!)) _lineEntryField = field;
             else
             {
                 bool chosen = _lineEntryChosen;
@@ -3500,7 +3503,10 @@ public sealed class GpsPipelineService : IGpsPipelineService
                 _logger.LogInformation("[LineEntry] The field changed under the way to pass {Pass}: {Outcome}", PassName(passNumber), again.Outcome);
                 if (again.Outcome == LineEntryOutcome.Planned) StartLineEntry(again, passNumber, nudgeOffset, field, chosen);
                 else if (again.Outcome != LineEntryOutcome.NotNeeded) // (on the pass already)
+                {
+                    wayLost = true; // the nearest point is steered now: looked at where that leads, as an offer not taken
                     _lineEntryNotice = $"No way through the headland to the start of pass {PassName(passNumber)} from here any more - joining it at the nearest point";
+                }
             }
         }
 
@@ -3510,7 +3516,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // One left unanswered on its line, or answered with "keep" (below), leaves AutoSteer on the
         // nearest point: where that leads is looked at as when the line was joined
         // (_lineEntryOfferUntaken, step 5b'''').
-        _lineEntryOfferUntaken = false;
+        _lineEntryOfferUntaken = wayLost;
         if (_lineEntryOffer != null)
         {
             bool gone = !possible || mode != LineEntryMode.Ask || trackSwitched
@@ -3794,6 +3800,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
     private void StartLineEntry(LineEntryPlan plan, int passNumber, double nudgeOffset, long field, bool chosen = false)
     {
         _lineEntryPath = plan.Path;
+        _lineEntryOnPassFrom = plan.OnPassFrom;
         _lineEntryField = field;
         _lineEntryChosen = chosen;
         _lineEntryPass = passNumber;

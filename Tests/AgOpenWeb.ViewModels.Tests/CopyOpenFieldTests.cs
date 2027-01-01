@@ -97,13 +97,12 @@ public class CopyOpenFieldTests
 
         disk.Set();
         string copy = Path.Combine(_root, "Copy");
-        for (int i = 0; i < 200 && !File.Exists(Path.Combine(copy, "field.geojson")); i++) await Task.Delay(20);
-        await Task.Delay(100);
+        for (int i = 0; i < 500 && (!File.Exists(Path.Combine(copy, "field.geojson")) || GeoJsonFieldService.LoadTracks(copy).Count == 0); i++) await Task.Delay(20); // (its lines are written last)
         Assert.That(GeoJsonFieldService.LoadTracks(copy).Select(t => t.Name), Is.EqualTo(new[] { "AB" }), "made as first asked, with its lines");
     }
 
     [Test]
-    public async Task The_field_closed_while_its_painted_ground_is_saved_is_not_copied()
+    public async Task The_open_field_s_painted_ground_cleared_while_it_is_saved_is_not_copied()
     {
         var (vm, b) = await OpenField();
         using var disk = new ManualResetEventSlim();
@@ -111,12 +110,48 @@ public class CopyOpenFieldTests
         b.CoverageMapService.When(c => c.SaveToFile(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>())).Do(_ => disk.Wait(5000));
 
         vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: true);
-        vm.State.Field.ActiveField = null;
+        b.CoverageMapService.WorkedGeneration.Returns(1); // the save leaves the job's files as they were
         disk.Set();
         for (int i = 0; i < 200 && !vm.StatusMessage.Contains("not copied"); i++) await Task.Delay(20);
 
         Assert.That(vm.StatusMessage, Does.Contain("not copied"));
         Assert.That(Directory.Exists(Path.Combine(_root, "Copy")), Is.False);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task The_field_closed_while_its_painted_ground_is_saved_is_not_copied(bool reopened)
+    {
+        var (vm, b) = await OpenField();
+        using var copys = new ManualResetEventSlim();
+        using var closes = new ManualResetEventSlim();
+        int saves = 0;
+        b.CoverageMapService.PatchCount.Returns(3);
+        b.CoverageMapService.When(c => c.SaveToFile(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>())).Do(_ => { Interlocked.Increment(ref saves); copys.Wait(10_000); });
+        b.CoverageMapService.When(c => c.SaveToFile(Arg.Any<string>(), Arg.Any<string>())).Do(_ => { Interlocked.Increment(ref saves); closes.Wait(10_000); });
+        var told = new List<string>();
+        vm.FailureReported += told.Add;
+
+        vm.RemoteCreateFromExisting("F", "Copy", copyFlags: false, copyMapping: true, copyHeadland: false, copyLines: true);
+        for (int i = 0; i < 200 && Volatile.Read(ref saves) < 1; i++) await Task.Delay(20);
+        var closing = vm.CloseFieldAsync();
+        if (reopened)
+        {
+            closes.Set();
+            await closing;
+            b.CoverageMapService.PatchCount.Returns(0);
+            await vm.OpenFieldAsync(Path.Combine(_root, "F"), "F");
+        }
+        else for (int i = 0; i < 200 && Volatile.Read(ref saves) < 2; i++) await Task.Delay(20); // its own save under way, the field still the active one
+        copys.Set();
+        for (int i = 0; i < 200 && told.Count == 0; i++) await Task.Delay(20);
+
+        Assert.That(told, Has.Some.Contains("not copied"));
+        Assert.That(Directory.Exists(Path.Combine(_root, "Copy")), Is.False);
+        Assert.That(vm.State.UI.IsBusy, Is.EqualTo(!reopened), "still shown as saving while the close's save runs");
+        closes.Set();
+        await closing;
+        Assert.That((vm.IsFieldOpen, vm.State.UI.IsBusy), Is.EqualTo((reopened, false)));
     }
 
     private async Task<(MainViewModel Vm, MainViewModelBuilder Builder)> OpenField()

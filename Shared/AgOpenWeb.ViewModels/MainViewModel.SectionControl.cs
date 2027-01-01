@@ -204,10 +204,9 @@ public partial class MainViewModel
         }
 
         for (int i = 0; i < decision.Sections.Length; i++)
-        {
             if (sections[i].ButtonState != decision.Sections[i])
                 _sectionControlService.SetSectionState(i, decision.Sections[i]);
-        }
+        if (Array.Exists(decision.Sections, state => state != SectionButtonState.Off)) WarnSectionsWithoutRelay(); // as from the screen, once
     }
 
     #endregion

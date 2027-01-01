@@ -48,6 +48,16 @@ public class UnicoreLogTests
         Assert.That(UnicoreCrc32.Compute(B(text[1..star])), Is.EqualTo(0xe877c178u));
     }
 
+    // The log says no number of satellites: asked for four of them, none of its fixes was ever valid.
+    [Test]
+    public void An_INSPVAXA_fix_is_valid_without_a_number_of_satellites()
+    {
+        var gps = new GpsData { SentenceType = GpsSentenceType.Inspvax, FixQuality = 4, SatellitesInUse = 0 };
+        Assert.That(gps.IsValid, Is.True);
+        Assert.That(new GpsData { SentenceType = GpsSentenceType.Inspvax, FixQuality = 0 }.IsValid, Is.False);
+        Assert.That(new GpsData { SentenceType = GpsSentenceType.Panda, FixQuality = 4, SatellitesInUse = 0 }.IsValid, Is.False);
+    }
+
     [Test]
     public void The_manuals_INSPVAXA_decodes_to_one_fix()
     {

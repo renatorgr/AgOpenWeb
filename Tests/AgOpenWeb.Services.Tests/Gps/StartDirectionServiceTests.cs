@@ -282,6 +282,57 @@ public class StartDirectionServiceTests
         Assert.That(_rig.Told[1], Is.EqualTo("Heading turned round: the first bend showed the tractor is reversing."));
     }
 
+    // Turned round with the app off on the spot it was parked on: the heading kept is the wrong way, the bend says so with
+    // AutoSteer on, and the tractor stops before it is turned round. The heading kept at that stop was the wrong one.
+    [Test]
+    public void A_heading_kept_while_the_turn_round_waited_is_not_left_for_the_next_start()
+    {
+        _rig.Park();
+        _rig.StopApp();
+        _rig.Heading = 180;
+        _rig.StartApp(imuZero: 50);
+        _rig.Stand(1);
+        Assert.That(Rig.Off(_rig.Shown, _rig.Heading), Is.GreaterThan(170));
+        _rig.AutoSteerOn = true;
+        _rig.Drive(8, wheels: 20);
+        _rig.Stand(3);
+        Assert.That(Rig.Off(_rig.Shown, _rig.Heading), Is.GreaterThan(170), "it waits for AutoSteer to go off");
+
+        _rig.AutoSteerOn = false;
+        _rig.Stand(0.2);
+        Assert.That(Rig.Off(_rig.Shown, _rig.Heading), Is.LessThan(3));
+        Assert.That(File.Exists(_rig.FilePath), Is.False, "the wrong one is gone at once");
+        _rig.Stand(3);
+        Assert.That(Rig.Off(StartDirectionService.Read(_rig.FilePath)!.HeadingDeg, _rig.Heading), Is.LessThan(3));
+    }
+
+    [Test]
+    public void A_heading_the_disk_refused_is_written_as_the_app_closes()
+    {
+        Directory.CreateDirectory(_rig.FilePath + ".new"); // the file is written aside there
+        _rig.Park();
+        Assert.That(File.Exists(_rig.FilePath), Is.False);
+        Directory.Delete(_rig.FilePath + ".new");
+        _rig.StopApp();
+        Assert.That(StartDirectionService.Read(_rig.FilePath), Is.Not.Null);
+    }
+
+    // Left at the next stop or a clean close, the key turned off on that spot again offered the heading of the time before.
+    [Test]
+    public void A_heading_the_disk_would_not_delete_is_deleted_as_the_tractor_drives_on()
+    {
+        _rig.Park();
+        byte[] kept = File.ReadAllBytes(_rig.FilePath);
+        File.Delete(_rig.FilePath);
+        Directory.CreateDirectory(_rig.FilePath); // a folder is not deleted as a file: another program holds it
+        _rig.Drive(3);
+        Directory.Delete(_rig.FilePath);
+        File.WriteAllBytes(_rig.FilePath, kept);
+
+        _rig.Drive(6);
+        Assert.That(File.Exists(_rig.FilePath), Is.False);
+    }
+
     [Test]
     public void A_first_bend_that_agrees_makes_the_first_move_trusted_and_kept_at_the_next_stop()
     {
@@ -722,6 +773,26 @@ public class StartDirectionServiceTests
 
         Assert.That(_rig.Fusion.IsReverse, Is.True);
         Assert.That(Rig.Off(_rig.Shown, _rig.Heading), Is.LessThan(3));
+    }
+
+    [Test]
+    public void The_simulator_turned_round_leaves_the_heading_kept_of_the_real_tractor()
+    {
+        _rig.Park();
+        Assert.That(File.Exists(_rig.FilePath));
+        var simulator = Substitute.For<IGpsSimulationService>();
+        simulator.WheelsDeg.Returns(_ => _rig.Wheels);
+        _rig.StopApp();
+        _rig.StartApp(simulator: simulator);
+        _rig.Stand(1);
+
+        _rig.Simulator = true;
+        _rig.Stand(1);
+        _rig.Drive(-1.5);
+        _rig.Drive(-6, wheels: 20);
+
+        Assert.That(Rig.Off(_rig.Shown, _rig.Heading), Is.LessThan(3), "the simulated tractor was turned round");
+        Assert.That(File.Exists(_rig.FilePath));
     }
 
     // ── The file ─────────────────────────────────────────────────────────────────────────────────────────────────

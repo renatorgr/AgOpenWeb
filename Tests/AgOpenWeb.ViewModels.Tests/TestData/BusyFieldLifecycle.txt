@@ -90,7 +90,6 @@ left behind: vm.State.Vehicle.FixQualityText
 left behind: vm.State.Vehicle.HasRtkFix
 left behind: vm.State.Vehicle.HasValidFix
 left behind: vm.State.Vehicle.Hdop
-left behind: vm.State.Vehicle.Heading
 left behind: vm.State.Vehicle.Latitude
 left behind: vm.State.Vehicle.Longitude
 left behind: vm.State.Vehicle.Northing
@@ -100,7 +99,6 @@ left behind: vm.State.Vehicle.SatelliteCount
 left behind: vm.State.Vehicle.Speed
 left behind: vm.StatusMessage
 left behind: vm.ToolEasting
-left behind: vm.ToolHeadingRadians
 left behind: vm.ToolNorthing
 left behind: vm.TramDisplayLabel
 left behind: vm.TripDistanceMeters
@@ -118,6 +116,5 @@ showing through: vm.RecordedPathName
 showing through: vm.State.Guidance.CurrentLineLabel
 showing through: vm.State.Guidance.IsHeadingSameWay
 showing through: vm.ToolEasting
-showing through: vm.ToolHeadingRadians
 showing through: vm.ToolNorthing
 showing through: vm.TramDisplayLabel
