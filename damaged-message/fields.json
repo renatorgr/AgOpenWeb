@@ -1,0 +1,9 @@
+{
+ "What happened": "The app uses a PGN 253 from the steer module without looking at its checksum. One bit of it is the steer switch. With the switch on and AutoSteer off, one damaged message that reads \"switch off\" is enough: the next good one reads as the operator putting the switch on, and AutoSteer goes on by itself and stays on.\n\nRepeated in the running app with a made-up receiver and steer module:\n\n| Time | |\n|---|---|\n| 12 s | the steer switch is put on, AutoSteer goes on |\n| 18 s | the GPS stops for 3 s, AutoSteer goes off. The switch stays on |\n| 28 s | one PGN 253 with one bit changed and a wrong checksum |\n| 28.1 s | the module is told to steer. Nobody touched anything |\n\nIt is rare. A cable or Wi-Fi drops a damaged packet by itself. It takes a serial or radio bridge between the module and the network, or a module that sends rubbish as it starts.",
+ "Steps to reproduce": "1. Set the steer switch to *Switch*, open a field, choose a line, put the switch on.\n2. Stop the GPS for 3 s, so that AutoSteer goes off. Leave the switch on.\n3. Send one PGN 253 with the steer switch bit changed and the old checksum.",
+ "What you expected to happen": "The damaged message is not used. AgOpenGPS looks at the checksum of every message first (`ReceiveFromAgIO`).",
+ "Platform": "Linux, headless. The code is shared by every platform.",
+ "Beta build": "27.1.1, develop 032d0d536",
+ "Screenshots or anything else": "`UdpCommunicationService.ProcessReceivedData` looks at the two header bytes only. The same goes for PGN 250, 211, 234, 240 and 221. A module's hello needs care: many firmwares send a fixed last byte there.\n\nThe dump is from a clean data folder and a made-up field.\n\nI can send a fix with its tests if you want it.",
+ "title": "One damaged module message can switch AutoSteer on"
+}
