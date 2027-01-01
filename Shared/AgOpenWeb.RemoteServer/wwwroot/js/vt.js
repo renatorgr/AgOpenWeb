@@ -659,8 +659,9 @@ const Vt = (() => {
     }
 
     // Press, then release or abort: pointer up over the same thing releases; leaving it or a
-    // cancelled touch aborts. A press must always end, so a lost pointer aborts too.
-    function trackPress(el, kind, o, still, ended) {
+    // cancelled touch aborts. A press must always end, so a lost pointer aborts too. Only the
+    // pointer that pressed ends it: a second finger on the key doesn't let go of it.
+    function trackPress(el, pointer, kind, o, still, ended) {
       send('key', kind + ',' + o + ',p');
       let done = false;
       const end = state => {
@@ -670,9 +671,9 @@ const Vt = (() => {
         el.removeEventListener('pointermove', move); el.removeEventListener('lostpointercapture', cancel);
         if (ended) ended();
       };
-      const up = e => end(still(e) ? 'r' : 'a');
-      const cancel = () => end('a');
-      const move = e => { if (!still(e)) end('a'); };
+      const up = e => { if (e.pointerId === pointer) end(still(e) ? 'r' : 'a'); };
+      const cancel = e => { if (e.pointerId === pointer) end('a'); };
+      const move = e => { if (e.pointerId === pointer && !still(e)) end('a'); };
       el.addEventListener('pointerup', up); el.addEventListener('pointercancel', cancel);
       el.addEventListener('pointermove', move); el.addEventListener('lostpointercapture', cancel);
     }
@@ -684,7 +685,7 @@ const Vt = (() => {
         const key = screen.keys.keys[keyPage * PAGE + (+c.dataset.slot)];
         if (!key) return;
         try { c.setPointerCapture(e.pointerId); } catch (_) {}
-        trackPress(c, 's', key.o, over(c));
+        trackPress(c, e.pointerId, 's', key.o, over(c));
       });
     }
     // Whether a pointer is still over the element, where it stood as it was pressed.
@@ -698,7 +699,7 @@ const Vt = (() => {
       if (!iHoldControl || acking) return;
       try { ackEl.setPointerCapture(e.pointerId); } catch (_) {}
       acking = true;
-      trackPress(ackEl, 'a', 0, over(ackEl), () => { acking = false; showAck(); });
+      trackPress(ackEl, e.pointerId, 'a', 0, over(ackEl), () => { acking = false; showAck(); });
     });
 
     function maskPoint(e) {
@@ -715,7 +716,7 @@ const Vt = (() => {
       if (hit.kind === 'input') { selecting = hit.o; send('select', hit.o); return; }
       if (hit.kind !== 'button') return;
       try { maskCv.setPointerCapture(e.pointerId); } catch (_) {}
-      trackPress(maskCv, 'b', hit.o, ev => {
+      trackPress(maskCv, e.pointerId, 'b', hit.o, ev => {
         const q = maskPoint(ev);
         return q.x >= hit.x && q.x < hit.x + hit.w && q.y >= hit.y && q.y < hit.y + hit.h;
       });
