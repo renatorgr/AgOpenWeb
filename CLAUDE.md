@@ -212,8 +212,9 @@ buttons only set them all, as AgOpenGPS. In Auto the look-ahead asks for on/off 
 **module** gets that request at once (`IsCommandedOn` → PGN 239/229 bits), while `IsOn` and the
 coverage map wait the look-ahead time, so the valve acts at the edge and the map paints where
 the product lands (#707). With look-ahead off at 0 the turn-off delay is a plain overrun of both. In a bend it looks
-round it, by the tool's turn in rad/s whatever the loop's rate (31 Dec 2026: taken for 10 ticks a second it bent a tenth of it;
-`SectionControlReadingTests`). Look-ahead
+round it, for the boundary, the headland and ground already worked, by the tool's turn in rad/s whatever the loop's rate (31 Dec
+2026: taken for 10 ticks a second it bent a tenth of it); no other section's start and no heading put right in one tick changes
+that turn (`SectionLookAheadInBendTests`). Look-ahead
 installs at AgOpenGPS's 1.0 s on / 0.5 s off (`ToolConfig.DefaultLookAheadOn/Off`): the time it
 assumes a sprayer's valves take; saved profiles keep their own.
 The control loop decides at 100 Hz and sends PGN 254 on every tick; PGN 239 and 229 go on the tick
@@ -2284,7 +2285,7 @@ per fix; its class comment states its thread) puts it right three ways, none of 
 - **The heading kept where the tractor was parked** (`ParkedHeading`, `Models/GPS`; `<data folder>/ParkedHeading.json`,
   `format` `agopenweb-parked-heading` version 1: latitude, longitude, `headingDeg`, `knownBy`, `fixQuality`, `vehicle`, `savedUtc`; used only with the vehicle profile it was kept with, as one tablet goes from tractor to tractor;
   written aside, flushed and moved into place, off the cycle's thread, so a power cut leaves the file before or the new
-  one; one that does not read is not used, said in the log). Written once the tractor has stood 2 s within 0.10 m with a
+  one; one that does not read is not used, said in the log; one the disk refuses, or would not delete, is tried again every 2 s as the fixes come). Written once the tractor has stood 2 s within 0.10 m with a
   heading that is trusted (`ParkedHeading.IsTrusted`: Parked, Travel, Bend, Operator, Dual; never a first move only taken
   as forwards), **deleted as soon as it leaves the spot**, so a heading is never kept for another place. At a start, and
   after the fixes stopped for 2 s (the key off with the tablet left on), standing on that spot it is the first heading
