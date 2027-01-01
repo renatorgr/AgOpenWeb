@@ -62,6 +62,20 @@ public class VtCardStatusPageTests
         Assert.That(Where("{ gateway: '192.168.5.20', gatewayName: '' }"), Is.EqualTo("192.168.5.20"));
     }
 
+    /// <summary>The terminal's own ACK key shows with an alarm on the screen and only then, over the last soft key
+    /// places the alarm leaves empty: a sprayer's alarms have no key of their own, and could not be closed.</summary>
+    [TestCase("null", 0, "null")]
+    [TestCase("{ kind: 'data', keys: { keys: [] } }", 0, "null")]
+    [TestCase("{ kind: 'alarm' }", 0, "wide")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(5).fill({}) } }", 0, "wide")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(6).fill({}) } }", 0, "half")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(11).fill({}) } }", 0, "half")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(12).fill({}) } }", 0, "mask")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(20).fill({}) } }", 0, "mask")]
+    [TestCase("{ kind: 'alarm', keys: { keys: Array(14).fill({}) } }", 1, "wide")]
+    public void The_ACK_key_shows_with_an_alarm_where_no_soft_key_is(string screen, int page, string place) =>
+        Assert.That(Node(Functions() + $"\nconsole.log(String(vtAckPlace({screen}, {page}, 12)));\n").Trim(), Is.EqualTo(place));
+
     [Test]
     public void A_loaded_implement_that_does_not_let_its_screens_be_shown_is_told_whoever_is_first()
     {

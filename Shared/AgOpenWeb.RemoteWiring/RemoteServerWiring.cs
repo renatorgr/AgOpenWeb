@@ -309,16 +309,20 @@ public static partial class RemoteServerWiring
                                     return;
                                 // VT card: the implement's soft keys, buttons and input fields. Each
                                 // arg starts with the terminal ("0," to "3,"): one card per terminal.
-                                // vt.key arg = "t,s|b,id,p|r|a": soft key or button, object id, press,
-                                // release or abort; the terminal repeats a held key.
+                                // vt.key arg = "t,s|b|a,id,p|r|a": soft key, button or the terminal's own ACK
+                                // key for an alarm (its id is not read), object id, press, release or abort;
+                                // the terminal repeats a held key.
                                 case "vt.key":
                                 {
                                     var k = arg.Split(',');
                                     if (vt is not null && k.Length == 4
                                         && int.TryParse(k[0], System.Globalization.NumberStyles.Integer, inv, out var kt)
                                         && ushort.TryParse(k[2], System.Globalization.NumberStyles.Integer, inv, out var kid))
-                                        vt.Key(kt, k[1] == "b", kid,
-                                            k[3] == "p" ? VtKeyAction.Press : k[3] == "r" ? VtKeyAction.Release : VtKeyAction.Abort);
+                                    {
+                                        var ka = k[3] == "p" ? VtKeyAction.Press : k[3] == "r" ? VtKeyAction.Release : VtKeyAction.Abort;
+                                        if (k[1] == "a") vt.AcknowledgeAlarm(kt, ka);
+                                        else vt.Key(kt, k[1] == "b", kid, ka);
+                                    }
                                     return;
                                 }
                                 case "vt.select": // arg = "t,id"

@@ -275,6 +275,15 @@ function vtConnectCommand(kind, choice, link, countChanged) {
 // touches back (vt.* commands naming the terminal, which need control). The host repeats a held
 // key and ends it if control goes. Hidden unless the host has terminals (its first link message
 // says so, with how many).
+// Where the card shows the terminal's own ACK key, for an alarm on its screen: null (no alarm), 'wide' (over the last
+// place of both soft key columns), 'half' (of the second one, the first has a key there) or 'mask' (beside the keys:
+// every place is taken). Most alarms have no key of their own, and can't be closed without this one.
+function vtAckPlace(screen, page, perPage) {
+  if (!screen || screen.kind !== 'alarm') return null;
+  const shown = (screen.keys ? screen.keys.keys.length : 0) - page * perPage;
+  return shown >= perPage ? 'mask' : shown >= perPage / 2 ? 'half' : 'wide';
+}
+
 const Vt = (() => {
   const navBtn = document.getElementById('ln-vt'), tpl = document.getElementById('vt-card-tpl');
   const SIZES = [320, 400, 480, 600];
@@ -355,9 +364,10 @@ const Vt = (() => {
     const maskCv = q('.vt-mask'), mctx = maskCv.getContext('2d');
     const keysEl = q('.vt-keys'), msgEl = q('.vt-msg'), editEl = q('.vt-edit'), wsSel = q('.vt-ws');
     const dot = q('.vt-dot'), nameEl = q('.vt-name'), identEl = q('.vt-ident');
-    const alarmEl = q('.vt-alarm'), alarmText = q('.vt-alarm-text');
+    const alarmEl = q('.vt-alarm'), alarmText = q('.vt-alarm-text'), ackEl = q('.vt-ack');
     const sizeKey = 'vt.size' + (index ? '.' + index : '');
     let screen = null, edit = null, workingSets = null, alarms = [];
+    let acking = false; // the ACK key is down
     let keyPage = 0, showGateway = false, selecting = null, sizeIx = 1, identTimer = null;
     try { sizeIx = SIZES.indexOf(+localStorage.getItem(sizeKey)); if (sizeIx < 0) sizeIx = 1; } catch (_) {}
     card.style.setProperty('--vt', SIZES[sizeIx] + 'px');
@@ -609,8 +619,16 @@ const Vt = (() => {
       el.appendChild(row);
     }
 
+    // The ACK key stays while a finger is on it: most implements take the alarm away as it is pressed, and hidden
+    // then, its release would go out as an abort.
+    function showAck() {
+      if (acking) return;
+      const place = vtAckPlace(screen, keyPage, PAGE);
+      ackEl.className = 'vt-ack' + (place ? ' show ' + place : '');
+    }
+
     function paint() {
-      if (!screen || !screen.kind) { keysEl.innerHTML = ''; return; }
+      if (!screen || !screen.kind) { keysEl.innerHTML = ''; showAck(); return; }
       maskCv.width = screen.w; maskCv.height = screen.h;
       mctx.setTransform(1, 0, 0, 1, 0, 0);
       vtPaintMask(mctx, screen, images);
@@ -637,11 +655,12 @@ const Vt = (() => {
         if (screen.keys && k < keys.length) vtPaintKey(kc, screen.keys, k, images);
         else { kc.fillStyle = screen.keys ? screen.keys.bg : '#808080'; kc.fillRect(0, 0, kw, kh); }
       }
+      showAck();
     }
 
     // Press, then release or abort: pointer up over the same thing releases; leaving it or a
     // cancelled touch aborts. A press must always end, so a lost pointer aborts too.
-    function trackPress(el, kind, o, still) {
+    function trackPress(el, kind, o, still, ended) {
       send('key', kind + ',' + o + ',p');
       let done = false;
       const end = state => {
@@ -649,6 +668,7 @@ const Vt = (() => {
         send('key', kind + ',' + o + ',' + state);
         el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', cancel);
         el.removeEventListener('pointermove', move); el.removeEventListener('lostpointercapture', cancel);
+        if (ended) ended();
       };
       const up = e => end(still(e) ? 'r' : 'a');
       const cancel = () => end('a');
@@ -664,10 +684,22 @@ const Vt = (() => {
         const key = screen.keys.keys[keyPage * PAGE + (+c.dataset.slot)];
         if (!key) return;
         try { c.setPointerCapture(e.pointerId); } catch (_) {}
-        const r = c.getBoundingClientRect();
-        trackPress(c, 's', key.o, ev => ev.clientX >= r.left && ev.clientX < r.right && ev.clientY >= r.top && ev.clientY < r.bottom);
+        trackPress(c, 's', key.o, over(c));
       });
     }
+    // Whether a pointer is still over the element, where it stood as it was pressed.
+    function over(el) {
+      const r = el.getBoundingClientRect();
+      return ev => ev.clientX >= r.left && ev.clientX < r.right && ev.clientY >= r.top && ev.clientY < r.bottom;
+    }
+
+    ackEl.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (!iHoldControl || acking) return;
+      try { ackEl.setPointerCapture(e.pointerId); } catch (_) {}
+      acking = true;
+      trackPress(ackEl, 'a', 0, over(ackEl), () => { acking = false; showAck(); });
+    });
 
     function maskPoint(e) {
       const r = maskCv.getBoundingClientRect();
