@@ -25,7 +25,7 @@ public static class WireCodec
         ControlState = 6, Hello = 7, Config = 8, Profiles = 9, Wizard = 10, NtripProfiles = 11,
         FieldOps = 12, AgShare = 13, AppInfo = 14, FieldTools = 15, RecordedPath = 16, Boundary = 17,
         Sound = 18, Pong = 19, CoverageEdge = 20, ViewPrefs = 21, Prompt = 22, Toast = 23, DrivePick = 24, HardwareMessage = 25,
-        Vt = 26, VtImage = 27, NtripMountpoints = 28, WebCards = 29, CoverageRuns = 30,
+        Vt = 26, VtImage = 27, NtripMountpoints = 28, WebCards = 29, CoverageRuns = 30, DirectionMarks = 31,
         HandTests = 100, // fork only: kept clear of the numbers the official frames take next
         RestorePoints = 101, // fork only: File › Restore Settings
         JobReport = 102, // fork only: Fields and Jobs › Job Report
@@ -677,6 +677,8 @@ public static class WireCodec
         w.Write((byte)Math.Clamp(d.ScreenBrightnessHigh, 0, 100));
         // Buttons locked while the tractor moves or steers (fork only, js/move-lock.js): u8, 1 on.
         w.Write((byte)(d.LockWhileMoving ? 1 : 0));
+        // The worked area's direction markers shown (#1304): official's setting, last here as every one added since.
+        w.Write((byte)(d.DirectionMarkersVisible ? 1 : 0));
         return ms.ToArray();
     }
 
@@ -1452,6 +1454,23 @@ public static class WireCodec
             w.Write(piece.Pass);
             w.Write(piece.Points.Count);
             foreach (var p in piece.Points) { w.Write((float)p.Easting); w.Write((float)p.Northing); }
+        }
+        return ms.ToArray();
+    }
+
+    // The worked area's direction markers (#1304) from index `from` on: the page keeps its marks below
+    // that index and puts these after them, so the same frame twice changes nothing and from 0 replaces
+    // them all. [i32 from][i32 count][ per mark: f32 e, f32 n, f32 heading, f32 width, u32 rgb ].
+    public static byte[] EncodeDirectionMarks(int from, IReadOnlyList<AgOpenWeb.Models.Coverage.DirectionMark> marks)
+    {
+        using var ms = new MemoryStream(9 + marks.Count * 20);
+        using var w = new BinaryWriter(ms);
+        w.Write(DirectionMarks);
+        w.Write(from);
+        w.Write(marks.Count);
+        foreach (var m in marks)
+        {
+            w.Write(m.Easting); w.Write(m.Northing); w.Write(m.Heading); w.Write(m.Width); w.Write(m.Rgb);
         }
         return ms.ToArray();
     }
