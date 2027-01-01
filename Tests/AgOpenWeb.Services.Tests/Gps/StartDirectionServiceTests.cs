@@ -775,6 +775,26 @@ public class StartDirectionServiceTests
         Assert.That(Rig.Off(_rig.Shown, _rig.Heading), Is.LessThan(3));
     }
 
+    [Test]
+    public void The_simulator_turned_round_leaves_the_heading_kept_of_the_real_tractor()
+    {
+        _rig.Park();
+        Assert.That(File.Exists(_rig.FilePath));
+        var simulator = Substitute.For<IGpsSimulationService>();
+        simulator.WheelsDeg.Returns(_ => _rig.Wheels);
+        _rig.StopApp();
+        _rig.StartApp(simulator: simulator);
+        _rig.Stand(1);
+
+        _rig.Simulator = true;
+        _rig.Stand(1);
+        _rig.Drive(-1.5);
+        _rig.Drive(-6, wheels: 20);
+
+        Assert.That(Rig.Off(_rig.Shown, _rig.Heading), Is.LessThan(3), "the simulated tractor was turned round");
+        Assert.That(File.Exists(_rig.FilePath));
+    }
+
     // ── The file ─────────────────────────────────────────────────────────────────────────────────────────────────
 
     [Test]

@@ -998,7 +998,7 @@ internal sealed class GuidanceStep
             || forward != _frontLineKey.Forward)
         {
             // The line first, then the key with it: a line that failed is not taken for this pass's.
-            var line = Track.FrontToolLine.Steered(steered.Points, steered.IsClosed, reach, minRadius, forward, towedLap);
+            var line = Track.FrontToolLine.Steered(ReferenceEquals(steered, track) ? trackPoints : steered.Points, steered.IsClosed, reach, minRadius, forward, towedLap);
             _frontLine = line;
             _frontLineKey = key;
         }
@@ -1040,7 +1040,7 @@ internal sealed class GuidanceStep
         // extension — a heading step at the algorithm handoff (the entry "hunt"). Extending
         // the steering line lets the tractor commit to the extension direction during the
         // (smooth) approach instead. No-op for closed loops.
-        bool extendCurve = track.Points.Count > 2 && !track.IsClosed;
+        bool extendCurve = trackPoints.Count > 2 && !track.IsClosed;
 
         if (Math.Abs(distAway) < 0.01)
         {
@@ -1048,14 +1048,14 @@ internal sealed class GuidanceStep
                 ? new Models.Track.Track
                 {
                     Name = $"{track.Name} (path {passNumber})",
-                    Points = CurveProcessing.ExtendCurveEnds(track.Points),
+                    Points = CurveProcessing.ExtendCurveEnds(trackPoints),
                     Type = track.Type, IsVisible = true, IsActive = true, IsClosed = track.IsClosed
                 }
                 : track;
         }
         else
         {
-            var cached = _offsetPasses.Get(track, distAway);
+            var cached = _offsetPasses.Get(track, trackPoints, distAway);
             double percentRemoved = cached.PercentRemoved;
             var offsetPoints = extendCurve ? CurveProcessing.ExtendPass(cached) : new List<Vec3>(cached.Points);
 
@@ -1649,7 +1649,7 @@ internal sealed class GuidanceStep
 
         // An open curve's pass is extended straight past A and B like the line the tractor steers,
         // the guidelines and the line shown while guiding, whether AutoSteer is engaged or not (#492).
-        var trackPoints = track.Points; // before the pass is made from them, as the line steered
+        var trackPoints = track.Points; // read once, as for the line steered: an Undo puts the same list back
         bool extend = trackPoints.Count > 2 && !track.IsClosed;
         bool onReference = Math.Abs(distAway) < 0.01;
 
@@ -1674,7 +1674,7 @@ internal sealed class GuidanceStep
             // The extended reference is the line itself: the caller leaves baseTrack out so it
             // isn't drawn twice at the same position.
             // A pass the offset removed altogether has no points: nothing is drawn (#694).
-            var pass = onReference ? CurveProcessing.ReferencePass(track.Points, track.IsClosed) : _offsetPasses.Get(track, distAway);
+            var pass = onReference ? CurveProcessing.ReferencePass(trackPoints, track.IsClosed) : _offsetPasses.Get(track, trackPoints, distAway);
             var offsetPoints = extend ? CurveProcessing.ExtendPass(pass) : new List<Vec3>(pass.Points);
             resultTrack = new Models.Track.Track
             {

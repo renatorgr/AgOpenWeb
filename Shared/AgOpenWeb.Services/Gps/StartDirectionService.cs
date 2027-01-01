@@ -391,7 +391,7 @@ public sealed class StartDirectionService
             {
                 ClearMotion();
                 ClearStand(); // one kept while the turn round waited for AutoSteer was the wrong way: kept anew from here
-                Forget("the heading was turned round");
+                if (!_simulator) Forget("the heading was turned round"); // (the file is the real tractor's)
                 _bendReverse = _fusion.IsReverse;
                 headingDeg = ParkedHeading.Normalize(headingDeg + 180);
                 bool nowReverse = _fusion.IsReverse;

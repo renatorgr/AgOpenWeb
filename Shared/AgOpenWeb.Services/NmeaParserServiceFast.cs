@@ -810,9 +810,9 @@ public class NmeaParserServiceFast
         var qfField = GetField(data, commas, 5);
         if (qfField.Length > 0) Utf8Parser.TryParse(qfField, out qf, out _);
         var heading = GetField(data, commas, 2);
-        m.HeadingValid = (qf == 4 || qf == 5) && heading.Length > 0 && Utf8Parser.TryParse(heading, out m.HeadingDeg, out _);
+        m.HeadingValid = (qf == 4 || qf == 5) && heading.Length > 0 && Utf8Parser.TryParse(heading, out m.HeadingDeg, out _) && double.IsFinite(m.HeadingDeg);
         var pitch = GetField(data, commas, 3);
-        m.RollValid = qf == 4 && pitch.Length > 0 && Utf8Parser.TryParse(pitch, out m.RollDeg, out _);
+        m.RollValid = qf == 4 && pitch.Length > 0 && Utf8Parser.TryParse(pitch, out m.RollDeg, out _) && double.IsFinite(m.RollDeg);
         return true;
     }
 
@@ -823,7 +823,7 @@ public class NmeaParserServiceFast
         m.Kind = EpochMembers.Hdt;
         m.UtcCentiseconds = -1;
         var heading = GetField(data, commas, 1);
-        m.HeadingValid = heading.Length > 0 && Utf8Parser.TryParse(heading, out m.HeadingDeg, out _);
+        m.HeadingValid = heading.Length > 0 && Utf8Parser.TryParse(heading, out m.HeadingDeg, out _) && double.IsFinite(m.HeadingDeg);
         return true;
     }
 
@@ -836,7 +836,7 @@ public class NmeaParserServiceFast
         var heading = GetField(data, commas, 1);
         var mode = fieldCount > 2 ? GetField(data, commas, 2) : ReadOnlySpan<byte>.Empty;
         bool modeOk = mode.Length > 0 && mode[0] != 'V';
-        m.HeadingValid = modeOk && heading.Length > 0 && Utf8Parser.TryParse(heading, out m.HeadingDeg, out _);
+        m.HeadingValid = modeOk && heading.Length > 0 && Utf8Parser.TryParse(heading, out m.HeadingDeg, out _) && double.IsFinite(m.HeadingDeg);
         return true;
     }
 

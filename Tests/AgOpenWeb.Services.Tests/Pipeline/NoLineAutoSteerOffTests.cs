@@ -214,4 +214,27 @@ public class NoLineAutoSteerOffTests
             Assert.That(Math.Abs(off) * 8, Is.LessThan(0.5), $"round {i}: the pass shown is that of the points the line has now, mean {mean:F2}");
         }
     }
+
+    [Test]
+    public void A_nudge_of_the_line_undone_while_a_cycle_works_out_its_pass_leaves_nothing_of_it()
+    {
+        // Undo puts the same list back: a pass made from the nudged one and kept for the first was shown again.
+        static List<Vec3> Straight(double e) => Enumerable.Range(0, 40).Select(i => new Vec3(e, i * 10, 0)).ToList();
+        var (first, nudged) = (Straight(0), Straight(2));
+        var line = new TrackModel { Name = "Curve", Type = AgOpenWeb.Models.Track.TrackType.Curve, Points = first };
+        _pipeline.SetActiveTrack(line, passNumber: 0, nudgeOffset: 0);
+        int wrong = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            bool done = false;
+            var undoing = System.Threading.Tasks.Task.Run(() => { while (!Volatile.Read(ref done)) { line.Points = nudged; line.Points = first; } });
+            for (int k = 0; k < 3; k++) Cycle(30, 200 + k);
+            Volatile.Write(ref done, true);
+            undoing.Wait();
+            line.Points = first;
+            double e = Cycle(30, 200 + i % 3).Guidance!.DisplayTrack!.Points.Average(p => p.Easting);
+            if (Math.Abs(e / 8 - Math.Round(e / 8 - 0.5) - 0.5) > 0.05) wrong++; // passes 8 m apart, half a pass beside the line
+        }
+        Assert.That(wrong, Is.Zero);
+    }
 }

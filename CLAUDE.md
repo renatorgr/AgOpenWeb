@@ -213,7 +213,8 @@ buttons only set them all, as AgOpenGPS. In Auto the look-ahead asks for on/off 
 coverage map wait the look-ahead time, so the valve acts at the edge and the map paints where
 the product lands (#707). With look-ahead off at 0 the turn-off delay is a plain overrun of both. In a bend it looks
 round it, for the boundary, the headland and ground already worked, by the tool's turn in rad/s whatever the loop's rate (31 Dec
-2026: taken for 10 ticks a second it bent a tenth of it); no other section's start and no heading put right in one tick changes
+2026: taken for 10 ticks a second it bent a tenth of it), each section by its own way round it (a boom's outer end goes further
+than its middle); no other section's start and no heading put right in one tick changes
 that turn (`SectionLookAheadInBendTests`). Look-ahead
 installs at AgOpenGPS's 1.0 s on / 0.5 s off (`ToolConfig.DefaultLookAheadOn/Off`): the time it
 assumes a sprayer's valves take; saved profiles keep their own.

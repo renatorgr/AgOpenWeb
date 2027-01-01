@@ -126,6 +126,14 @@ public class NmeaEpochAssemblerTests
     }
 
     [Test]
+    public void A_heading_that_is_no_number_gives_way_to_the_next_sentences()
+    {
+        for (int e = 0; e < 4; e++) { Feed(Gga(e)); Feed(Vtg()); Feed(Hpr(e).Replace("320.961", "nan")); Feed("GNHDT,90.0,T"); }
+        Assert.That(_state.HasDualHeading, Is.True);
+        Assert.That(_state.Heading, Is.EqualTo(90).Within(0.1));
+    }
+
+    [Test]
     public void Speed_is_not_carried_over_when_VTG_is_missing()
     {
         WarmUp(); Feed(Gga(3)); Feed(Vtg()); Feed(Hpr(3));
