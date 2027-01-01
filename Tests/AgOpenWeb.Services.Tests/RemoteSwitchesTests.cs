@@ -139,6 +139,53 @@ public class RemoteSwitchDecisionTests
         Assert.That(d.Sections[9], Is.EqualTo(SectionButtonState.Off));
     }
 
+    /// <summary>The second group's Off switches, with the sections at work: looked at on sections that were Off already, a
+    /// switch that did nothing was not noticed.</summary>
+    [Test]
+    public void Group1_switches_sections_9_to_16_off_and_back_to_auto()
+    {
+        _store.NumSections = 12;
+        foreach (var s in _sections) s.ButtonState = SectionButtonState.Auto;
+
+        var off = Check(Switches(offLo: 0b0000_0001, offHi: 0b0000_1010), masterAuto: true).Sections;
+        Assert.That(Enumerable.Range(0, 12).Where(i => off[i] == SectionButtonState.Off), Is.EqualTo(new[] { 0, 9, 11 }));
+
+        var back = Check(Switches(offHi: 0b0000_1000), masterAuto: true).Sections;
+        Assert.That(Enumerable.Range(0, 12).Where(i => back[i] == SectionButtonState.Off), Is.EqualTo(new[] { 11 }), "only the one still held off");
+        Assert.That(back.Where((_, i) => i != 11), Is.All.EqualTo(SectionButtonState.Auto));
+    }
+
+    /// <summary>The master goes to Auto with the same message that lets an Off switch go, and to Off with one that holds none.</summary>
+    [Test]
+    public void The_master_of_a_message_counts_for_its_own_switches()
+    {
+        Check(Switches(offLo: 0b0010), masterAuto: false);
+        Assert.That(Check(Switches(main: 1), masterAuto: false).Sections[1], Is.EqualTo(SectionButtonState.Auto));
+
+        Check(Switches(main: 1, offLo: 0b0010), masterAuto: true);
+        Assert.That(Check(Switches(main: 2), masterAuto: true).Sections, Is.All.EqualTo(SectionButtonState.Off), "the master off: none is put back to Auto");
+    }
+
+    /// <summary>Three zones of different widths: each switch works its own sections and no others.</summary>
+    [Test]
+    public void Each_zone_switch_works_its_own_sections_only()
+    {
+        _store.NumSections = 7;
+        _store.Tool.IsSectionsNotZones = false;
+        _store.Tool.Zones = 3;
+        _store.Tool.SetZoneEndSection(1, 2);
+        _store.Tool.SetZoneEndSection(2, 3);
+        _store.Tool.SetZoneEndSection(3, 7);
+        foreach (var s in _sections) s.ButtonState = SectionButtonState.Auto;
+        const SectionButtonState A = SectionButtonState.Auto, O = SectionButtonState.Off, I = SectionButtonState.On;
+
+        Assert.That(Check(Switches(offLo: 0b101), masterAuto: true).Sections, Is.EqualTo(new[] { O, O, A, O, O, O, O }));
+        Assert.That(Check(Switches(offLo: 0b001), masterAuto: true).Sections, Is.EqualTo(new[] { O, O, A, A, A, A, A }), "zone 3 let go");
+        Assert.That(Check(Switches(onLo: 0b001), masterAuto: false).Sections, Is.EqualTo(new[] { I, I, A, A, A, A, A }), "a zone that is off goes on, one on Auto stays");
+        Assert.That(Check(Switches(offLo: 0b010), masterAuto: false).Sections, Is.EqualTo(new[] { I, I, O, A, A, A, A }));
+        Assert.That(Check(Switches(), masterAuto: false).Sections, Is.EqualTo(new[] { I, I, O, A, A, A, A }), "let go with the master off: it stays off");
+    }
+
     [Test]
     public void SwitchHardware_ChangesNothing()
     {

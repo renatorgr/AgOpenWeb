@@ -108,4 +108,41 @@ public class SectionHeadlandEndsTests
         Assert.That(onAt, Is.LessThanOrEqualTo(100.31).And.GreaterThan(100.0),
             "the section comes on as its first end (y 100.3 on the line) leaves the headland, not at its centre (y 100)");
     }
+
+    /// <summary>The same field turned round: driven any way, the section goes off and comes on at the same places.</summary>
+    [TestCase(37)]
+    [TestCase(118)]
+    [TestCase(205)]
+    [TestCase(300)]
+    public void Any_way_the_field_lies_the_two_ends_count(double deg)
+    {
+        double a = deg * Math.PI / 180;
+        Vec3 Turned(double e, double n, double h = 0) => new(e * Math.Cos(a) + n * Math.Sin(a), n * Math.Cos(a) - e * Math.Sin(a), h + a);
+        var poly = new BoundaryPolygon();
+        foreach (var (e, n) in new[] { (-130.0, -130.0), (130.0, -130.0), (130.0, 130.0), (-130.0, 130.0) })
+        {
+            var p = Turned(e, n);
+            poly.Points.Add(new BoundaryPoint(p.Easting, p.Northing, 0));
+        }
+        poly.UpdateBounds();
+
+        double Changes(double from, double to, double heading, bool on)
+        {
+            var sections = NewSections(); // nothing painted yet
+            sections.SetFieldContext(new SectionFieldContext(new Models.Boundary { OuterBoundary = poly },
+                HeadlandLine.ConvertAll(p => Turned(p.Easting, p.Northing)), true, true));
+            for (int i = 0; i < 100; i++) sections.Update(Turned(0, from, heading), heading + a, heading + a, 1.0);
+            Assert.That(sections.SectionStates[0].IsOn, Is.Not.EqualTo(on), $"at {from}");
+            double step = Math.Sign(to - from) * 0.01;
+            for (double y = from; Math.Sign(to - y) == Math.Sign(step); y += step)
+            {
+                sections.Update(Turned(0, y, heading), heading + a, heading + a, 1.0);
+                if (sections.SectionStates[0].IsOn == on) return y;
+            }
+            return double.NaN;
+        }
+
+        Assert.That(Changes(80, 105, 0, on: false), Is.InRange(100.29, 100.6), "off as its last end goes in");
+        Assert.That(Changes(105, 90, Math.PI, on: true), Is.InRange(100.0, 100.31), "on as its first end comes out");
+    }
 }

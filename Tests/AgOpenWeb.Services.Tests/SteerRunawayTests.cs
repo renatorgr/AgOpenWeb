@@ -104,6 +104,59 @@ public class SteerRunawayDetectorTests
         Assert.That(Feed(d, s.ToArray()), Is.False);
     }
 
+    /// <summary>The wheels follow a set point that runs ahead of them, never nearer and never further: they turn a long way
+    /// from where they were, and it is no runaway (the way turned alone was enough to call it one).</summary>
+    [TestCase(1)]
+    [TestCase(-1)]
+    public void Wheels_turning_with_the_set_point_are_no_runaway(int side)
+    {
+        // The wheels 6° past a set point that goes on ahead of them at the same speed.
+        var d = new SteerRunawayDetector();
+        bool hit = false;
+        for (int i = 0; i <= 60; i++) hit |= d.Add(i * 0.01, side * (i * 0.3 + 6), side * i * 0.3);
+        Assert.That(hit, Is.False);
+    }
+
+    /// <summary>In a bend the set point is some degrees to one side: wheels that drive on past it, further to that side, run away
+    /// as surely as round 0.</summary>
+    [TestCase(1)]
+    [TestCase(-1)]
+    public void A_runaway_past_a_set_point_to_the_same_side_is_found(int side)
+    {
+        var d = new SteerRunawayDetector();
+        bool hit = false;
+        for (int i = 0; i <= 30 && !hit; i++) hit = d.Add(i * 0.01, side * (17 + i * 0.44), side * 15);
+        Assert.That(hit, Is.True);
+    }
+
+    /// <summary>Only what was read just before is compared: a reading from before the module was silent, or from before
+    /// AutoSteer was off and on again, says nothing of where the steering turns the wheels now.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void Readings_from_before_a_silence_or_AutoSteer_off_are_not_compared(bool off)
+    {
+        var d = new SteerRunawayDetector();
+        for (int i = 0; i < 20; i++) Assert.That(d.Add(i * 0.01, 3, 0), Is.False);
+        if (off) d.NotSteering();
+        double at = off ? 0.2 : 5;               // (the silence: 5 s, more than the look back)
+        Assert.That(d.Add(at, 12, 0), Is.False, "turned meanwhile by a hand");
+        for (int i = 1; i < 20; i++) Assert.That(d.Add(at + i * 0.01, 12, 0), Is.False);
+    }
+
+    /// <summary>A reading that is no number is none: no runaway by it, and none across it.</summary>
+    [TestCase(double.NaN, 0)]
+    [TestCase(5, double.NaN)]
+    public void A_reading_that_is_no_number_is_none(double actual, double setPoint)
+    {
+        var d = new SteerRunawayDetector();
+        for (int i = 0; i < 20; i++) d.Add(i * 0.01, 3, 0);
+        Assert.That(d.Add(0.2, actual, setPoint), Is.False);
+        Assert.That(d.Add(0.21, 12, 0), Is.False, "nothing kept from before it");
+        bool hit = false;
+        for (int i = 0; i < 30; i++) hit |= d.Add(0.22 + i * 0.01, 12 + i * 0.44, 0);
+        Assert.That(hit, Is.True, "a real one after it is found");
+    }
+
     [Test]
     public void WasNoise_IsNoRunaway()
     {
