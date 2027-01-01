@@ -2174,8 +2174,8 @@ public partial class CoverageMapService : ICoverageMapService
             if (dir == _newerFormatDirectory)
                 return;
             var store = new CoverageTileStore(dir);
-            if (store.IsNewerFormat)
-                return; // a newer build's coverage: this build would replace its manifest and tiles
+            if (Fields.JobJsonService.IsNewerJob(dir))
+                return; // a newer build's job or coverage: this build would replace its manifest and tiles
             SaveWorkTrail(dir, workedGeneration); // fork only: also when the pass went over ground painted before
             TileSave save;
             lock (_coverageLock)
@@ -2392,9 +2392,9 @@ public partial class CoverageMapService : ICoverageMapService
         bool hasDetectionBits, hasSectionDisplay, fromTiles = false, fromOldFiles = false;
         IReadOnlyList<DirectionMark> marks = Array.Empty<DirectionMark>();
 
-        // A newer build's coverage: shown as none and never saved, so it stays as that build left it.
+        // A newer build's coverage, or one of a newer build's job: shown as none and never saved, so it stays as that build left it.
         _newerFormatDirectory = null;
-        if (store.IsNewerFormat)
+        if (Fields.JobJsonService.IsNewerJob(dir))
         {
             ClearAll();
             lock (_coverageLock)

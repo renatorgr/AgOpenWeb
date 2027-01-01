@@ -17,10 +17,14 @@ namespace AgOpenWeb.ViewModels;
 public partial class MainViewModel
 {
     /// <summary>What one opening of a field passes from step to step.</summary>
-    private sealed class FieldOpening(string fieldPath, string fieldName)
+    private sealed class FieldOpening(string fieldPath, string fieldName, JobToOpen job)
     {
         public string FieldPath { get; } = fieldPath;
         public string FieldName { get; } = fieldName;
+        /// <summary>The job asked for with the field: this opening's, never left for the next one.</summary>
+        public JobToOpen Job { get; } = job;
+        /// <summary>The session this opening made (its first step): another number in force, and the field is closed.</summary>
+        public int Session { get; set; }
         /// <summary>The field as read from its folder; null when it could not be read.</summary>
         public Field? LoadedField { get; set; }
         public Boundary? Boundary { get; set; }
@@ -28,6 +32,12 @@ public partial class MainViewModel
         public Field Field { get; set; } = null!;
         public Job? ActiveJob { get; set; }
     }
+
+    /// <summary>
+    /// The job to open with a field: none at all, a new one (its work type given), the one named, or with nothing said the
+    /// last one in progress. It goes with the opening to its job step: the field before is saved first, under its own job.
+    /// </summary>
+    private sealed record JobToOpen(bool None = false, string? NewWorkType = null, string? NewNotes = null, string? TaskName = null);
 
     /// <summary>
     /// The session's number: a new one when a field is opened and when it is closed. Work started
@@ -39,7 +49,7 @@ public partial class MainViewModel
 
     private Task OpenNewSession(FieldOpening o)
     {
-        _fieldSession++;
+        o.Session = ++_fieldSession;
         NewSessionData();
         return Task.CompletedTask;
     }
