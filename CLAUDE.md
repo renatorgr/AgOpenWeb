@@ -1395,7 +1395,10 @@ that follow from it:
   domain's open sits beside its close (`MainViewModel.FieldSteps.cs`). A new domain adds both;
   `BusyFieldLifecycleTests` (a busy field on the real services, then closed) shows what a missing
   close leaves. Work that finishes after the field changed is dropped: the field's NTRIP switch
-  carries the session number, the boundary imagery the field it was started in.
+  carries the session number, the boundary imagery the field it was started in. A close is one task
+  (`FieldSessionData.Closing`): pressed again while it saves it is the same one, another field asked for waits for it, and
+  of two the last is opened (`OpenNext`; side by side, the first close took the field from under the second, "not saved
+  whole", or the field asked for never opened: the random careless user, 1 Jan 2027; `FieldClosedTwiceTests`).
 - **Every service states its thread.** Who owns its state, who reads it from where, and how a
   change crosses (a post, a snapshot, an intent); writes are checked with `OwnerThread` /
   `IUiDispatcher.CheckAccess` in debug and test builds. The VM's own are in `MainViewModel.Threads.cs`;
