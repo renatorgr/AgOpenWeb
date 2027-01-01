@@ -16,15 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: stops
-            files: '"AutoSteer/SteerRunawayDetector.cs","AutoSteer/ModuleSteeringStop.cs","AutoSteer/SteerTrimService.cs"'
-            keep: 'SteerRunaway ModuleSteeringStop SteerTrim'
-          - name: pgn
-            files: '"AutoSteer/PgnBuilder.cs","ModuleCommunicationService.cs"'
-            keep: 'Pgn ModuleMessagesRead RemoteSwitches SafetyReading SteerConfig HydraulicLift TaskController IsobusProcess GuidanceStale SimulatorNever TramOff AioV4'
-          - name: position
-            files: '"Gps/RtkLossHold.cs","Gps/GpsFixQualityValidator.cs","Network/TwoLinkDetector.cs","Gps/StartDirectionService.cs","Gps/GpsHeadingFusionService.cs"'
-            keep: 'RtkLossHold EveryDirection GpsFixQuality TwoLink StartDirection HeadingAtStart DualHeading GpsHeadingFusion NmeaParser'
+          - name: fence
+            files: '"Pipeline/HardFenceGuard.cs"'
+            keep: 'HardFenceGuard FenceInTurn HardObstacleGuard LookAheadPlace TractorInObstacle FenceGuardSlowWheels TurnToJoin'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
