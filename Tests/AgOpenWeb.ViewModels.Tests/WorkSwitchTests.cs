@@ -42,12 +42,14 @@ public class WorkSwitchTests
 
     private void Module(bool workClosed, bool moduleSteering)
     {
-        _builder.AutoSteerService.LastSteerData.Returns(new SteerModuleData(
-            ActualSteerAngle: 0, ImuHeading: 0, ImuRoll: 0, WorkSwitchActive: workClosed,
-            SteerSwitchActive: !moduleSteering, RemoteButtonPressed: false, VwasFusionActive: false, PwmDisplay: 0));
+        Reports(workClosed, moduleSteering);
         typeof(MainViewModel).GetMethod("UpdateModuleSwitches", BindingFlags.NonPublic | BindingFlags.Instance)!
             .Invoke(_vm, null);
     }
+
+    private void Reports(bool workClosed, bool moduleSteering) => _builder.AutoSteerService.LastSteerData.Returns(new SteerModuleData(
+            ActualSteerAngle: 0, ImuHeading: 0, ImuRoll: 0, WorkSwitchActive: workClosed,
+            SteerSwitchActive: !moduleSteering, RemoteButtonPressed: false, VwasFusionActive: false, PwmDisplay: 0));
 
     private void WithTrack() => _vm.SelectedTrack = new AgOpenWeb.Models.Track.Track
     {
@@ -71,6 +73,52 @@ public class WorkSwitchTests
 
         WorkSwitch(closed: false);
         Assert.That(_vm.IsSectionMasterOn, Is.False, "opening it turns them off");
+    }
+
+    /// <summary>The switches were looked at with each GPS cycle only: one put on with no position coming did nothing, and
+    /// AutoSteer went on by itself as the GPS came back, however long after (the review of 1 January 2027).</summary>
+    [Test]
+    public void A_steer_switch_put_on_with_no_position_is_refused_then_and_not_taken_as_the_GPS_comes_back()
+    {
+        ConfigurationStore.Instance.AutoSteer.ExternalEnable = 1;
+        _vm.IsAutoSteerAvailable = true;
+        var told = new List<string>();
+        _vm.FailureReported += told.Add;
+        ModuleSteering(false);
+
+        _builder.GpsService.IsPositionStale.Returns(true);
+        Reports(workClosed: false, moduleSteering: true);
+        _vm.CheckModules(hello: false);
+        Assert.That(_vm.IsAutoSteerEngaged, Is.False);
+        Assert.That(told, Has.Some.EqualTo("AutoSteer not available - no position from the receiver"));
+        told.Clear();
+        _vm.CheckModules(hello: false);
+        Assert.That(told, Is.Empty, "once");
+
+        _builder.GpsService.IsPositionStale.Returns(false);
+        ModuleSteering(true);
+        Assert.That(_vm.IsAutoSteerEngaged, Is.False, "the GPS is back: not by itself");
+        ModuleSteering(false);
+        ModuleSteering(true);
+        Assert.That(_vm.IsAutoSteerEngaged, Is.True, "off and on again: the driver's");
+    }
+
+    [Test]
+    public void The_work_switch_moved_with_no_position_is_taken_as_the_GPS_comes_back()
+    {
+        var tool = ConfigurationStore.Instance.Tool;
+        tool.IsWorkSwitchEnabled = true;
+        tool.IsWorkSwitchActiveLow = true;
+        WorkSwitch(closed: false);
+
+        _builder.GpsService.IsPositionStale.Returns(true);
+        Reports(workClosed: true, moduleSteering: false);
+        _vm.CheckModules(hello: false);
+        Assert.That(_vm.IsSectionMasterOn, Is.False, "no sections where nobody knows where the implement is");
+
+        _builder.GpsService.IsPositionStale.Returns(false);
+        WorkSwitch(closed: true);
+        Assert.That(_vm.IsSectionMasterOn, Is.True);
     }
 
     [Test]

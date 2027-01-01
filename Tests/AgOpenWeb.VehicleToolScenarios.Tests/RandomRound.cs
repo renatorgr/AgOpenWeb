@@ -38,6 +38,13 @@ internal sealed class RandomRound
         await World.StartAsync(_settings);
         World.Rig.Server.AuthorityChangedHandler?.Invoke(true, "the tablet");
         if (Number % 4 == 0) { await AnyButtonAsync(keep); return; }
+        if (Number % 3 == 0)
+        {
+            SetUp += ", a steer switch on the module";
+            _settings = [.. _settings, "autosteer.externalEnable:1"];
+            World.SteerSwitch = false;
+            await World.Rig.SendAsync("config.set", "autosteer.externalEnable:1");
+        }
 
         var events = new List<Event>();
         int count = _draw.Int(3, 9);
@@ -60,7 +67,7 @@ internal sealed class RandomRound
         // at work: on the line with AutoSteer, the sections on
         double t0 = World.Now;
         await UntilAsync(t0 + 3);
-        await PressAsync();
+        await EngageAsync();
         await World.Rig.SendAsync("section.master");
         await UntilAsync(t0 + 6);
 
@@ -157,6 +164,20 @@ internal sealed class RandomRound
         return Task.CompletedTask;
     }
 
+    /// <summary>AutoSteer on as this tractor's driver does it: by its switch, where there is one.</summary>
+    private Task EngageAsync()
+    {
+        if (World.SteerSwitch == null) return PressAsync();
+        MoveSwitch(true);
+        return Task.CompletedTask;
+    }
+
+    private void MoveSwitch(bool on)
+    {
+        World.PressedAt = World.OffAskedAt = World.Now;
+        World.SteerSwitch = on;
+    }
+
     private Event DrawOne()
     {
         double lasts = _draw.Int(0, 3) == 0 ? _draw.Real(0.1, 0.8) : _draw.Real(0.8, 8);        // one in four only a moment
@@ -164,6 +185,11 @@ internal sealed class RandomRound
         Event Once(string what, Func<Task> start) => new(what, 0, start, null);
         Event Pressed(string what, string cmd, string arg = "") => Once(what, () => { World.Command(cmd, arg); return Task.CompletedTask; });
         var w = World;
+        if (w.SteerSwitch != null && _draw.Int(0, 5) == 0)
+        {
+            bool on = _draw.Int(0, 2) > 0;
+            return Once("the steer switch put " + (on ? "off and on" : "off"), async () => { MoveSwitch(false); if (!on) return; await UntilAsync(w.Now + 0.3); MoveSwitch(true); });
+        }
         switch (_draw.Int(0, 26))
         {
             case 0: return Fault("the receiver sends nothing", () => w.ReceiverSilent++, () => w.ReceiverSilent--);
@@ -278,6 +304,7 @@ internal sealed class RandomRound
         w.ControlGoneAt = double.NaN;
         if (await w.Rig.ReadAsync(() => w.Rig.Vm.IsSimulatorEnabled)) await w.Rig.SendAsync("sim.toggleEnable");
         await OpenAgainAsync();
+        if (w.SteerSwitch != null) { MoveSwitch(false); await UntilAsync(w.Now + 1); }
         if (w.AutoSteerOn) await PressAsync();
         foreach (var kv in _settings) await w.Rig.SendAsync("config.set", kv);
         await w.Rig.SendAsync("config.set", "autosteer.wasOffset:0");
@@ -286,7 +313,7 @@ internal sealed class RandomRound
         await w.Rig.SendAsync("track.resetNudge");
         w.TargetE = Math.Round((w.Truth.E - w.Truth.T.Width / 2) / w.Truth.T.Width) * w.Truth.T.Width + w.Truth.T.Width / 2;
         await UntilAsync(w.Now + 10);
-        await PressAsync();
+        await EngageAsync();
         await UntilAsync(w.Now + 15);
         var c = w.Rig.LastCycle;
         double xte = c?.Guidance?.CrossTrackError ?? double.NaN, off = w.Truth.ToolCentre.E - w.TargetE;

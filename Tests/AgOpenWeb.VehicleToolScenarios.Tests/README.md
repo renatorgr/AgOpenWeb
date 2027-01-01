@@ -133,7 +133,7 @@ operator, or alone with `AGOPENWEB_SCENARIO_OPERATOR=start`.
 ## The random careless user (fork)
 
 The careless operator makes the mistakes somebody thought of. `RandomCarelessTests.cs` draws them: a round
-(`RandomRound.cs`) is half a minute of work on the line, in real time, with 3 to 9 mistakes and failures out of 27
+(`RandomRound.cs`) is half a minute of work on the line, in real time, with 3 to 9 mistakes and failures out of 28
 kinds, two or three of them often within the same second. Which ones, when and for how long come from the round's
 number, as do the machine and its receiver, so the same number is always the same round:
 
@@ -142,7 +142,8 @@ number, as do the machine and its receiver, so the same number is always the sam
   they were on the disk), an ISOBUS implement that reports other sections than it is told;
 - what the operator does: AutoSteer pressed (once, or six times in a second), the sections, a hand on the wheel,
   another line, nudges, A and B swapped, settings changed while working (half of them nonsense), the field closed and
-  opened again, the simulator, contour, the U-turn button.
+  opened again, the simulator, contour, the U-turn button. One round in three has a steer switch on the module, which
+  engages AutoSteer and is put off and on meanwhile.
 
 Every fourth round is the operator who presses anything: 30 to 120 commands and settings out of every one a screen
 can send, with whatever in the boxes, then a power cut.
@@ -152,7 +153,7 @@ What must always hold (`RandomWorld.cs`, looked at every 0.1 s):
 - the app never throws, hangs or writes an error in its log;
 - the module is not asked to steer 1.6 s after the last position, nor past the largest steer angle;
 - AutoSteer never goes on by itself, and never off without the operator being told why;
-- no section on 3.5 s after the last position, with no field open, or 11.5 s after the last screen went;
+- no section on 3.5 s after the last position (but one opened by hand since), with no field open, or 11.5 s after the last screen went;
 - nothing is painted while the machine module is silent, or while an ISOBUS implement says its sections are closed;
 - the field opens again with its lines and its work (all of it after a close, all but the last 35 s after a power cut);
 - with everything put right, AutoSteer steers on the line and the sections paint again, with no restart.

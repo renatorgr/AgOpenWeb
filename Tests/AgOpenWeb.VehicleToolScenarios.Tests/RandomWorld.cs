@@ -61,10 +61,12 @@ internal sealed class RandomWorld : IAsyncDisposable
     public double JumpE;                            // the receiver's position is this far off
     public int FixQuality = 4;
     public double HandDeg;
+    public bool? SteerSwitch;                       // the steer switch on the module, put on or off (null: none there)
 
     // what the operator last did
     public double PressedAt = -100;                 // the AutoSteer button, or anything that may engage it
     public double OffAskedAt = -100;                // what may take AutoSteer off without a word: pressed off, a field closed
+    public double SectionsByHandAt = -100;          // a section opened (or closed) by hand
     public double ControlGoneAt = double.NaN;       // the screen in control is gone since then
     public double RestartedAt = double.NaN;
     public bool FieldOpen = true;
@@ -81,6 +83,7 @@ internal sealed class RandomWorld : IAsyncDisposable
     private double _lastValidFix, _last254At = -100, _machineAt, _isobusAt, _isobusWas = -100, _paintedThen = double.NaN;
     private int _count254;
     private bool _wasOn;
+    private bool? _switchHeard;
     private double _wentOffAt = double.NaN;
     private double _steerBlindSince = double.NaN, _sectionsBlindSince = double.NaN, _sectionsNoOneSince = double.NaN, _closedSince = double.NaN;
 
@@ -111,6 +114,7 @@ internal sealed class RandomWorld : IAsyncDisposable
     /// <summary>A command as a browser sends it, nothing waited for: the next one may come while the app is still at work.</summary>
     public void Command(string cmd, string arg = "")
     {
+        if (cmd is "section.manual" or "section.toggle" or "section.toggleZone") SectionsByHandAt = Now;
         try { Rig.Server.CommandHandler!(cmd, arg); }
         catch (Exception ex) { Break("exception", F($"{Now:0.0} s: {cmd}|{arg}: {ex}")); }
     }
@@ -163,7 +167,13 @@ internal sealed class RandomWorld : IAsyncDisposable
         while (FixesHeld == 0 && _held.TryDequeue(out var late)) Send(late);
         if (sentence != null) Send(sentence);
 
-        if (ModuleSilent == 0) FromModule(Pgn253(Truth.Steer));
+        if (ModuleSilent == 0)
+        {
+            // (moved while nobody heard the module: the app sees it now)
+            if (SteerSwitch != _switchHeard) PressedAt = OffAskedAt = Now;
+            _switchHeard = SteerSwitch;
+            FromModule(Pgn253(Truth.Steer, SteerSwitch == false ? (byte)2 : (byte)0));
+        }
         if (MachineSilent == 0) { _machineAt = Now; if (_tick % 2 == 0) FromModule(Pgn(0x7B, 237, 0, 0, 0, 0, 0, 0, 0, 0)); }
         if (Isobus > 0) FromModule(TaskController());
         await Check(p, asked);
@@ -202,10 +212,10 @@ internal sealed class RandomWorld : IAsyncDisposable
         return "$" + body + "*" + cs.ToString("X2", CultureInfo.InvariantCulture) + "\r\n";
     }
 
-    private static byte[] Pgn253(double wheelDeg)
+    private static byte[] Pgn253(double wheelDeg, byte switches)
     {
         short a = (short)Math.Round(wheelDeg * 100);
-        return Pgn(0x7E, 253, (byte)(a & 0xFF), (byte)((a >> 8) & 0xFF), 0x0F, 0x27, 0xB8, 0x22, 0, 0);
+        return Pgn(0x7E, 253, (byte)(a & 0xFF), (byte)((a >> 8) & 0xFF), 0x0F, 0x27, 0xB8, 0x22, switches, 0);
     }
 
     private static byte[] Pgn(byte from, byte pgn, params byte[] data)
@@ -265,7 +275,8 @@ internal sealed class RandomWorld : IAsyncDisposable
         // the sections the machine module is told
         var s = Rig.Pgns.Last(239);
         bool open = s is { Length: >= 13 } && (s[11] | s[12]) != 0;
-        _sectionsBlindSince = open && blind > 3.5 ? double.IsNaN(_sectionsBlindSince) ? Now : _sectionsBlindSince : double.NaN;
+        // (opened by hand with the GPS lost already, after the app had closed them: the operator's own)
+        _sectionsBlindSince = open && blind > 3.5 && SectionsByHandAt < _lastValidFix + 1.5 ? double.IsNaN(_sectionsBlindSince) ? Now : _sectionsBlindSince : double.NaN;
         if (Now - _sectionsBlindSince > 0.5) Break("sections-blind", F($"{Now:0.0} s: sections on {blind:0.0} s after the last position"));
         bool nobody = !double.IsNaN(ControlGoneAt) && Now - ControlGoneAt > 11.5;       // (10 s of grace, ControlLossGrace)
         _sectionsNoOneSince = open && nobody ? double.IsNaN(_sectionsNoOneSince) ? Now : _sectionsNoOneSince : double.NaN;

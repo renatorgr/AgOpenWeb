@@ -130,6 +130,7 @@ public class NoPositionFromReceiverTests
         try
         {
             Assert.That(_gps.IsPositionStale, Is.True, "none yet");
+            Assert.That(_gps.PositionAge, Is.EqualTo(TimeSpan.MaxValue));
             Send(50, 0);
             Assert.That(_gps.IsPositionStale, Is.False);
             clock.Advance(TimeSpan.FromSeconds(0.9));
@@ -138,6 +139,7 @@ public class NoPositionFromReceiverTests
             clock.Advance(TimeSpan.FromSeconds(0.2));
             Send(null, 2);
             Assert.That(_gps.IsPositionStale, Is.True, "1.1 s ago, the sentences with no position still coming");
+            Assert.That(_gps.PositionAge.TotalSeconds, Is.EqualTo(1.1).Within(0.001));
             Send(50, 3);
             Assert.That(_gps.IsPositionStale, Is.False);
         }

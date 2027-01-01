@@ -32,7 +32,7 @@ public partial class MainViewModel
     private void OnGuidanceLost(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         _logger.LogWarning("[AutoSteer] No guidance update for {Limit:F1} s while engaged — AutoSteer turned off (#169)", AutoSteerService.GuidanceStaleLimit.TotalSeconds);
-        var why = IsContourModeOn && !_gpsService.IsPositionStale ? "no contour line near the tractor to steer by" : _gpsService.WhyNoFix("no GPS/guidance update for over 1 s");
+        var why = IsContourModeOn && _gpsService.PositionAge.TotalSeconds < 0.5 ? "no contour line near the tractor to steer by" : _gpsService.WhyNoFix("no GPS/guidance update for over 1 s");
         if (IsAutoSteerEngaged) ToggleAutoSteerCommand?.Execute(why);
         ReportFailure("AutoSteer off: " + why);
     });

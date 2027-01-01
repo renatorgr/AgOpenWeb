@@ -529,7 +529,10 @@ it is where it takes what it writes (under the coverage lock, the work trail's t
 between), and a GNS sentence with half a position is no fix, whatever its mode letters. Official develop has all of these too
 (read in its code, 31 Dec 2026). AutoSteer is not switched on either with no position for over a second (`IGpsService.IsPositionStale`: "AutoSteer not
 available - no position from the receiver"; it went on and off again a second later, the module told to steer meanwhile), and contour that finds no line near the
-tractor goes off saying that, not "no GPS" (the random careless user, 1 Jan 2027). Tests: `NoPositionFromReceiverTests`, `SafetyReadingTests` (Services),
+tractor goes off saying that, not "no GPS" (the random careless user, 1 Jan 2027). The module's steer switch is looked at with no position too
+(`CheckModules`, every 100 ms, that switch alone): looked at with each GPS cycle only, one put on meanwhile did nothing, and AutoSteer went on by
+itself as the GPS came back; now it is refused and told then, and asks for off and on again (official develop the same as it was; the work switch is
+still taken as the GPS comes back). A position's age goes by the monotonic clock (`IGpsService.PositionAge`). Tests: `WorkSwitchTests`, `NoPositionFromReceiverTests`, `SafetyReadingTests` (Services),
 `GpsLostWhyTests` (RemoteServer), `GpsLostTests`, `AutoSteerOffReasonTests`, `ControlLossGraceTests` (ViewModels).
 
 ### A GPS on a trailed implement

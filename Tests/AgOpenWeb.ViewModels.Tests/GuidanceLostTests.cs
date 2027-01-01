@@ -58,7 +58,9 @@ public class GuidanceLostTests
         b.AutoSteerService.GuidanceLost += Raise.Event<EventHandler>(b.AutoSteerService, EventArgs.Empty);
         Assert.That(msg, Is.EqualTo("AutoSteer off: no contour line near the tractor to steer by"));
 
-        b.GpsService.IsPositionStale.Returns(true);         // the receiver silent: that is the reason, contour or not
+        // the receiver silent: that is the reason, contour or not (the last position counts as a little newer than the
+        // guidance made from it, so it is not yet a second old)
+        b.GpsService.PositionAge.Returns(TimeSpan.FromSeconds(0.98));
         b.AutoSteerService.GuidanceLost += Raise.Event<EventHandler>(b.AutoSteerService, EventArgs.Empty);
         Assert.That(msg, Does.StartWith("AutoSteer off: no GPS/guidance update"));
     }

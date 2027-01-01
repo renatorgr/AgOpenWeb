@@ -22,6 +22,7 @@ public class GpsService : IGpsService
     public bool IsConnected { get; private set; }
 
     private DateTime _lastGpsDataReceived = DateTime.MinValue;
+    private long _lastPositionTicks = long.MinValue; // the same moment by the monotonic clock: a clock set back never makes it newer
     private DateTime _lastImuDataReceived = DateTime.MinValue;
     private const int GPS_TIMEOUT_MS = 300; // 10Hz data = 100ms cycle, allow 300ms
     private const int IMU_TIMEOUT_MS = 300; // 10Hz data = 100ms cycle, allow 300ms
@@ -90,7 +91,7 @@ public class GpsService : IGpsService
     {
         CurrentData = newData;
         // With no position in it, it is no fix: "GPS data lost" comes as with nothing heard.
-        if (newData.HasPosition) _lastGpsDataReceived = Clock.Current.Now;
+        if (newData.HasPosition) StampPosition();
         else _lastWithoutPosition = Clock.Current.Now;
         IsConnected = newData.IsValid;
         GpsDataUpdated?.Invoke(this, CurrentData);
@@ -109,8 +110,14 @@ public class GpsService : IGpsService
     /// </summary>
     public void MarkGpsReceived()
     {
-        _lastGpsDataReceived = Clock.Current.Now;
+        StampPosition();
         IsConnected = true;
+    }
+
+    private void StampPosition()
+    {
+        _lastGpsDataReceived = Clock.Current.Now;
+        Interlocked.Exchange(ref _lastPositionTicks, Clock.Current.GetTimestamp());
     }
 
     public bool IsGpsDataOk()
@@ -126,7 +133,11 @@ public class GpsService : IGpsService
     }
 
     /// <inheritdoc/>
-    public bool IsPositionStale => Clock.Current.Now - _lastGpsDataReceived > AutoSteer.AutoSteerService.GuidanceStaleLimit;
+    public TimeSpan PositionAge => Interlocked.Read(ref _lastPositionTicks) is var t and not long.MinValue
+        ? TimeSpan.FromSeconds(Clock.Current.ElapsedSeconds(t, Clock.Current.GetTimestamp())) : TimeSpan.MaxValue;
+
+    /// <inheritdoc/>
+    public bool IsPositionStale => PositionAge > AutoSteer.AutoSteerService.GuidanceStaleLimit;
 
     /// <summary>
     /// Check if IMU data is flowing (10Hz expected)
