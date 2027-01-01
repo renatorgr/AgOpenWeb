@@ -4161,7 +4161,8 @@ front boom, 78.8 to 39.2 with a 3 m drill, 92.0 to 50.0 with a 12 m spreader); t
 gave 91.9, 78.8 and 92.1. The ways round themselves were driven well: being cheaper they changed the order of the passes,
 the passes near were then all worked, and the turn onto one far over ran out of its poses and was found by the deeper search
 only once the tractor was past the place to leave, so the obstacle guard took AutoSteer off. At a sync keep the fork's
-`false` and the `OutlineOn` the official tests ask for it with (`TurnSearchTests`) until official fixes it. Test:
+`false` and the `OutlineOn` the official tests ask for it with (`TurnSearchTests`) until official fixes it; on again, the
+hedge of `PlannedGuardsTests` changes side and the last case of `PlannedTurnFenceTests` ends at the fence guard. Test:
 `RoundTheObstacleOffTests`.
 
 **With the search planner** (fork only; 13 Dec 2026, after official #1078 made the planner the U-turn method). The planner
