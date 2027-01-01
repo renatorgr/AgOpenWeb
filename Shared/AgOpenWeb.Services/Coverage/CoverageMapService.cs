@@ -33,6 +33,10 @@ public partial class CoverageMapService : ICoverageMapService
     {
         _configStore = configStore;
         _workTrail = workTrail;
+        _directionMarks = new DirectionMarks(
+            zone => { var c = GetZoneColor(zone); return (uint)(c.R << 16 | c.G << 8 | c.B); },
+            // As GetZoneColor: a colour for each section, which then paints a strip of its own.
+            () => _configStore.Tool.IsMultiColoredSections && _configStore.Tool.IsSectionsNotZones);
     }
 
     // ========== DETECTION LAYER ==========
@@ -260,6 +264,9 @@ public partial class CoverageMapService : ICoverageMapService
     private const int EDGE_MAX_VERTICES = 400_000; // safety cap on the side vertices held
     private const double EDGE_STROKE_WIDTH = 0.6;  // metres; the stroke in js/map-layers.js drawCoverageEdgeSk
 
+    // The direction markers of the worked area (#1304). Read and written under _coverageLock.
+    private readonly DirectionMarks _directionMarks;
+
     private void ClearEdges()
     {
         _edgeRunByZone.Clear();
@@ -277,6 +284,7 @@ public partial class CoverageMapService : ICoverageMapService
                 return;
 
             _activeSections.Add(zoneIndex);
+            _directionMarks.StartsOrStops(zoneIndex);
             _lastEdgesPerSection[zoneIndex] = (
                 (leftEdge.Easting, leftEdge.Northing),
                 (rightEdge.Easting, rightEdge.Northing));
@@ -304,9 +312,19 @@ public partial class CoverageMapService : ICoverageMapService
 
             _activeSections.Remove(zoneIndex);
             _lastEdgesPerSection.Remove(zoneIndex);
+            _directionMarks.StartsOrStops(zoneIndex);
             // Close the edge ribbon (it stays in _edgeRuns for the perimeter walk).
             _edgeRunByZone.Remove(zoneIndex);
             _edgeGateLast.Remove(zoneIndex);
+        }
+    }
+
+    public DirectionMark[] GetDirectionMarks(int from, out int generation)
+    {
+        lock (_coverageLock)
+        {
+            generation = _directionMarks.Generation;
+            return _directionMarks.From(from);
         }
     }
 
@@ -390,6 +408,9 @@ public partial class CoverageMapService : ICoverageMapService
 
         // Vector perimeter: append this swept edge pair if the tool moved past the gate.
         AccumulateEdge(zoneIndex, leftEdge, rightEdge);
+
+        // The direction markers (#1304): measured when the tick's painting is all in (FlushCoverageUpdate).
+        _directionMarks.Painted(zoneIndex, leftEdge.Easting, leftEdge.Northing, rightEdge.Easting, rightEdge.Northing);
 
         // Calculate area of the quad (two triangles)
         double area = CalculateQuadArea(
@@ -698,6 +719,7 @@ public partial class CoverageMapService : ICoverageMapService
         CoverageUpdatedEventArgs? args = null;
         lock (_coverageLock)
         {
+            _directionMarks.EndTick();
             if (!_coverageDirty) return;
             args = new CoverageUpdatedEventArgs
             {
@@ -1524,6 +1546,7 @@ public partial class CoverageMapService : ICoverageMapService
             // Clear tracking state (not _activeSections, see above)
             _lastEdgesPerSection.Clear();
             ClearEdges();
+            _directionMarks.Clear();
 
             // Reset totals
             Volatile.Write(ref _totalWorkedArea, 0);
@@ -2142,7 +2165,8 @@ public partial class CoverageMapService : ICoverageMapService
         ushort[]? DisplayPixels, int DisplayOriginX, int DisplayOriginY, int DisplayWidth, int DisplayHeight,
         double DisplayCellSize, double TotalWorkedArea,
         double MinE, double MaxE, double MinN, double MaxN,
-        bool DetectFull, bool DisplayFull, HashSet<long> DetectKeys, HashSet<long> DisplayKeys);
+        bool DetectFull, bool DisplayFull, HashSet<long> DetectKeys, HashSet<long> DisplayKeys,
+        DirectionMark[]? Marks);
 
     public void SaveToFile(string fieldDirectory) => SaveToFile(fieldDirectory, (int?)null);
 
@@ -2178,7 +2202,11 @@ public partial class CoverageMapService : ICoverageMapService
                     _displayPixels, _displayOriginX, _displayOriginY, _displayWidth, _displayHeight,
                     _displayCellSize, _totalWorkedArea,
                     _fieldMinE, _fieldMaxE, _fieldMinN, _fieldMaxN,
-                    detectFull, displayFull, _dirtyDetectTiles, _dirtyDisplayTiles);
+                    detectFull, displayFull, _dirtyDetectTiles, _dirtyDisplayTiles,
+                    // The direction markers go with the tiles: all of them, when they changed
+                    // or the folder is another one.
+                    _directionMarks.Unsaved || newTarget ? _directionMarks.From(0) : null);
+                _directionMarks.Unsaved = false;
                 _dirtyDetectTiles = new HashSet<long>();
                 _dirtyDisplayTiles = new HashSet<long>();
                 _lastDetectTileKey = _lastDisplayTileKey = long.MinValue;
@@ -2198,6 +2226,7 @@ public partial class CoverageMapService : ICoverageMapService
                     _dirtyDisplayTiles.UnionWith(save.DisplayKeys);
                     _detectFullSave |= save.DetectFull;
                     _displayFullSave |= save.DisplayFull;
+                    _directionMarks.Unsaved |= save.Marks != null;
                 }
                 throw;
             }
@@ -2264,6 +2293,9 @@ public partial class CoverageMapService : ICoverageMapService
                 removed++;
             }
         }
+
+        if (s.Marks != null)
+            DirectionMarks.Write(store.Root, s.Marks);
 
         // Tiles land before the manifest, which switches the display folder and carries the area.
         store.CommitTiles();
@@ -2362,6 +2394,7 @@ public partial class CoverageMapService : ICoverageMapService
         string dir = Path.GetFullPath(fieldDirectory);
         var store = new CoverageTileStore(dir);
         bool hasDetectionBits, hasSectionDisplay, fromTiles = false, fromOldFiles = false;
+        IReadOnlyList<DirectionMark> marks = Array.Empty<DirectionMark>();
 
         // A newer build's coverage: shown as none and never saved, so it stays as that build left it.
         _newerFormatDirectory = null;
@@ -2387,6 +2420,12 @@ public partial class CoverageMapService : ICoverageMapService
             EnsureBoundsHold(manifest.MinE, manifest.MaxE, manifest.MinN, manifest.MaxN);
             (hasDetectionBits, hasSectionDisplay) = LoadTiles(store, manifest);
             fromTiles = hasDetectionBits;
+            try { marks = DirectionMarks.Read(store.Root); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The worked area is what matters: it opens without its direction markers.
+                Console.WriteLine($"[Coverage] The direction markers could not be read: {ex.Message}");
+            }
         }
         else
         {
@@ -2415,6 +2454,7 @@ public partial class CoverageMapService : ICoverageMapService
             // go of a vertex once worked ground is outside it, which holds only while coverage grows.
             ClearEdges();
             LoadWorkTrail(dir, workTrail); // fork only
+            _directionMarks.Replace(marks);
             // Without display tiles (lost, or never written) draw the worked area from detection.
             if (hasDetectionBits && !hasSectionDisplay)
             {

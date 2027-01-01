@@ -757,7 +757,9 @@ public record DisplayConfigDto(
     int ScreenBrightnessLow = AgOpenWeb.Models.Configuration.DisplayConfig.DefaultScreenBrightnessLow,
     int ScreenBrightnessHigh = AgOpenWeb.Models.Configuration.DisplayConfig.DefaultScreenBrightnessHigh,
     // Buttons locked while the tractor moves or steers (fork only, js/move-lock.js). The Config frame's tail, last.
-    bool LockWhileMoving = true);
+    bool LockWhileMoving = true,
+    // The worked area's direction markers shown on the map (#1304). The fork writes it in the Config frame's tail, last.
+    bool DirectionMarkersVisible = false);
 
 /// <summary>Tool/Implement tab (ConfigStore.Tool + NumSections). Type: 0 front, 1 rear,
 /// 2 TBT, 3 trailing. Arrays fixed-size (16 widths/colours, 9 zone ranges).</summary>

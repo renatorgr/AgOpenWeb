@@ -153,9 +153,9 @@ public class FieldCardFrameTests
                     @"const barButtonsHidden = i32\(\) >>> 0;\n(\s*//[^\n]*\n)*\s*if \(o \+ 4 <= dv\.byteLength\) display\.fieldCardOpacity = i32\(\);\n"),
                 Is.True, "the card's background: the tail's first, and only when the frame holds it");
             Assert.That(Regex.IsMatch(transport,
-                    @"rollingWheels: !!u8\(\),\n(\s*//[^\n]*\n)*\s*fieldCardOpacity: 100,\n(\s*(//[^\n]*|(\w+: (\d+|true),\s?)+)\n)*\s*\};"),
+                    @"rollingWheels: !!u8\(\),\n(\s*//[^\n]*\n)*\s*fieldCardOpacity: 100,\n(\s*(//[^\n]*|(\w+: (\d+|true|false),\s?)+)\n)*\s*\};"),
                 Is.True, "solid when the frame ends before it: the Display part reads nothing for it, nor for the fork's "
-                + "settings given as plain values after it (the screen's brightness, the buttons locked while moving)");
+                + "settings given as plain values after it (the screen's brightness, the buttons locked while moving, the direction markers)");
             Assert.That(transport, Does.Not.Contain("fieldCardOpacity: i32()"),
                 "not in the Display part, where a page from before it would read it as the next field");
         });

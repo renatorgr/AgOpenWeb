@@ -323,6 +323,35 @@ public class CoverageHandEditTests
 
     // The walk lets go of an edge vertex with worked ground outside it (#1205); an erase cuts what is left, and a section
     // painting through it goes on with its edge past the ground erased.
+    /// <summary>The direction markers (official #1304) on ground erased by hand go with it, on the screens too, and out of
+    /// the job's file; painting an area by hand leaves them.</summary>
+    [Test]
+    public void The_direction_markers_in_an_area_erased_go_and_the_rest_stay()
+    {
+        var svc = Map();
+        PaintStrip(svc, 0, 3, -90, 90); // marks at -70, -10 and 50
+        svc.SaveToFile(_jobDir);
+        float[] At() => svc.GetDirectionMarks(0, out _).Select(m => m.Northing).ToArray();
+        Assert.That(At(), Is.EqualTo(new[] { -70f, -10f, 50f }).Within(1.1f));
+        svc.GetDirectionMarks(0, out int before);
+
+        svc.EditByHand(Box(5, -20, 20, 0), null, paint: true);
+        svc.GetDirectionMarks(0, out int painted);
+        svc.EditByHand(Box(-5, -20, 20, 0), null, paint: false);
+        svc.GetDirectionMarks(0, out int erased);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(painted, Is.EqualTo(before), "painted by hand: as they were");
+            Assert.That(erased, Is.Not.EqualTo(before), "every screen gets them all again");
+            Assert.That(At(), Is.EqualTo(new[] { -70f, 50f }).Within(1.1f));
+        });
+        svc.SaveToFile(_jobDir);
+        var opened = new CoverageMapService(_store);
+        opened.LoadFromFile(_jobDir);
+        Assert.That(opened.GetDirectionMarks(0, out _), Has.Length.EqualTo(2));
+    }
+
     [Test]
     public void Erased_under_a_section_still_painting_its_edge_goes_on_past_the_area()
     {

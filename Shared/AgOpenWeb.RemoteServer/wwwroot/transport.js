@@ -92,7 +92,7 @@ window.RemoteTransport = {
     window.addEventListener('offline', () => note('the device is offline'));
     window.addEventListener('online', () => note('the device is online'));
 
-    const TYPE = { SCENE: 1, TICK: 2, COVERAGE_INIT: 3, COVERAGE_CELLS: 4, STATUS: 5, CONTROL_STATE: 6, HELLO: 7, CONFIG: 8, PROFILES: 9, WIZARD: 10, NTRIP_PROFILES: 11, FIELD_OPS: 12, AGSHARE: 13, APP_INFO: 14, FIELD_TOOLS: 15, RECORDED_PATH: 16, BOUNDARY: 17, SOUND: 18, PONG: 19, COVERAGE_EDGE: 20, VIEW_PREFS: 21, PROMPT: 22, TOAST: 23, DRIVE_PICK: 24, HW_MSG: 25, VT: 26, VT_IMAGE: 27, NTRIP_MOUNTPOINTS: 28, WEB_CARDS: 29, COVERAGE_RUNS: 30, HAND_TESTS: 100 /* fork only */, RESTORE_POINTS: 101 /* fork only */, JOB_REPORT: 102 /* fork only */, TREATMENT: 103 /* fork only */, SPRAY_TANK: 104 /* fork only */, HAND_TEST_GUIDE: 105 /* fork only */, DAY_SEND: 106 /* fork only */, WORK_TRAIL: 107 /* fork only */, LINE_PREVIEW: 108 /* fork only */ };
+    const TYPE = { SCENE: 1, TICK: 2, COVERAGE_INIT: 3, COVERAGE_CELLS: 4, STATUS: 5, CONTROL_STATE: 6, HELLO: 7, CONFIG: 8, PROFILES: 9, WIZARD: 10, NTRIP_PROFILES: 11, FIELD_OPS: 12, AGSHARE: 13, APP_INFO: 14, FIELD_TOOLS: 15, RECORDED_PATH: 16, BOUNDARY: 17, SOUND: 18, PONG: 19, COVERAGE_EDGE: 20, VIEW_PREFS: 21, PROMPT: 22, TOAST: 23, DRIVE_PICK: 24, HW_MSG: 25, VT: 26, VT_IMAGE: 27, NTRIP_MOUNTPOINTS: 28, WEB_CARDS: 29, COVERAGE_RUNS: 30, DIRECTION_MARKS: 31, HAND_TESTS: 100 /* fork only */, RESTORE_POINTS: 101 /* fork only */, JOB_REPORT: 102 /* fork only */, TREATMENT: 103 /* fork only */, SPRAY_TANK: 104 /* fork only */, HAND_TEST_GUIDE: 105 /* fork only */, DAY_SEND: 106 /* fork only */, WORK_TRAIL: 107 /* fork only */, LINE_PREVIEW: 108 /* fork only */ };
     const td = new TextDecoder();
 
     function decode(buffer) {
@@ -786,6 +786,8 @@ window.RemoteTransport = {
             screenBrightnessMode: 0, screenBrightness: 80, screenBrightnessLow: 20, screenBrightnessHigh: 100,
             // fork: buttons locked while moving, on until the frame's tail says otherwise (below)
             lockWhileMoving: true,
+            // the worked area's direction markers (#1304): off until the frame's tail says otherwise (below)
+            directionMarkersVisible: false,
           };
           // AutoSteer config — full 9-tab surface (positional, matches WireCodec).
           const autosteer = {
@@ -849,6 +851,8 @@ window.RemoteTransport = {
           }
           // Buttons locked while the tractor moves or steers (js/move-lock.js): on from a host from before it.
           if (o + 1 <= dv.byteLength) display.lockWhileMoving = u8() !== 0;
+          // The worked area's direction markers (#1304): off from a host from before them.
+          if (o + 1 <= dv.byteLength) display.directionMarkersVisible = u8() !== 0;
           handlers.onConfig && handlers.onConfig({ vehicle, gps, roll, tool, uturn, tram, machine, display, autosteer, forkExtrasOff, barButtonsHidden, machinePictures, quickButtons });
           break;
         }
@@ -926,6 +930,17 @@ window.RemoteTransport = {
           const pc = i32(); const polylines = new Array(pc);
           for (let k = 0; k < pc; k++) polylines[k] = pts();
           handlers.onCoverageEdge && handlers.onCoverageEdge(polylines);
+          break;
+        }
+        case TYPE.DIRECTION_MARKS: {
+          // The worked area's direction markers from index `from` on, five numbers each: e, n (field-local
+          // metres), heading (radians, clockwise from north), the strip's width (metres), its colour (0xRRGGBB).
+          const from = i32(), count = i32(), marks = new Float64Array(count * 5);
+          for (let k = 0; k < count * 5; k += 5) {
+            marks[k] = f32(); marks[k + 1] = f32(); marks[k + 2] = f32(); marks[k + 3] = f32();
+            marks[k + 4] = dv.getUint32(o, true); o += 4;
+          }
+          handlers.onDirectionMarks && handlers.onDirectionMarks(from, marks);
           break;
         }
         case TYPE.PONG: {

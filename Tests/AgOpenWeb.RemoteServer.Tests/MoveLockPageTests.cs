@@ -18,14 +18,17 @@ namespace AgOpenWeb.RemoteServer.Tests;
 /// the marks in <c>index.html</c> (<c>data-mv="stop"</c>: only standing still with AutoSteer off; <c>"steer"</c>: not with
 /// AutoSteer on; <c>"free"</c>: never inside a marked element), greys them by the body's classes and refuses a press on
 /// them on the window's capture, before any handler of the page; the hotkeys and a tap on the tractor ask the same.
-/// Screen &amp; Alerts › Lock Buttons While Moving (<c>display.lockWhileMoving</c>, on by definition) is the Config frame's
-/// last byte. Nothing that stops or corrects the machine is ever locked.
+/// Screen &amp; Alerts › Lock Buttons While Moving (<c>display.lockWhileMoving</c>, on by definition) is in the Config frame's
+/// tail. Nothing that stops or corrects the machine is ever locked.
 /// </summary>
 [TestFixture]
 public class MoveLockPageTests
 {
-    /// <summary>The Config frame's tail bytes this adds, last of all.</summary>
+    /// <summary>The Config frame's tail bytes this adds.</summary>
     public const int ConfigTail = 1;
+
+    /// <summary>From the setting to the end of the Config frame: after it, the direction markers' switch.</summary>
+    public const int ToEnd = ConfigTail + DirectionMarksPageTests.ConfigTail;
 
     /// <summary>The page without the lock's marks, for a test that looks for an element as it is written.</summary>
     public static string WithoutMarks(string html) => Regex.Replace(html, " data-mv(-onlyon)?(=\"[a-z]*\")?(?=[ >])", "");
@@ -33,7 +36,7 @@ public class MoveLockPageTests
     // ---- The setting in the Config frame ----
 
     [Test]
-    public void The_setting_ends_the_config_frame_and_a_page_reads_it_only_when_the_frame_has_it()
+    public void The_setting_goes_in_the_config_frames_tail_and_a_page_reads_it_only_when_the_frame_has_it()
     {
         var config = new ConfigurationStore();
         var p = TramPassFrameTests.Projector(config, new ApplicationState());
@@ -44,19 +47,13 @@ public class MoveLockPageTests
         Assert.Multiple(() =>
         {
             Assert.That(p.ConfigFingerprint(), Is.Not.EqualTo(before), "the change sends the frame again");
-            Assert.That(byDefinition[^ConfigTail..], Is.EqualTo(new byte[] { 1 }), "on, by definition");
-            Assert.That(off[^ConfigTail..], Is.EqualTo(new byte[] { 0 }));
-            Assert.That(off[..^ConfigTail], Is.EqualTo(byDefinition[..^ConfigTail]), "every byte before it as before");
+            Assert.That(byDefinition[^ToEnd..^DirectionMarksPageTests.ConfigTail], Is.EqualTo(new byte[] { 1 }), "on, by definition");
+            Assert.That(off[^ToEnd..^DirectionMarksPageTests.ConfigTail], Is.EqualTo(new byte[] { 0 }));
+            Assert.That(off[..^ToEnd], Is.EqualTo(byDefinition[..^ToEnd]), "every byte before it as before");
             Assert.That(ReadLock(byDefinition), Is.EqualTo("true"));
             Assert.That(ReadLock(off), Is.EqualTo("false"));
-            Assert.That(ReadLock(off[..^ConfigTail]), Is.EqualTo("true"), "a host from before it: on");
+            Assert.That(ReadLock(off[..^ToEnd]), Is.EqualTo("true"), "a host from before it: on");
         });
-
-        var codec = File.ReadAllText(Path.Combine(WwwRoot(), "..", "WireCodec.cs")).Replace("\r\n", "\n");
-        var encode = codec[codec.IndexOf("public static byte[] EncodeConfig(", StringComparison.Ordinal)..];
-        encode = encode[..encode.IndexOf("return ms.ToArray();", StringComparison.Ordinal)].TrimEnd();
-        Assert.That(encode, Does.EndWith("w.Write((byte)(d.LockWhileMoving ? 1 : 0));"),
-            "last of the frame's tail: a setting added later goes after it, and its test makes room for it here");
     }
 
     [Test]
