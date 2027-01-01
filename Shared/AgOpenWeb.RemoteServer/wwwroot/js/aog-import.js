@@ -15,24 +15,24 @@ const AogImport = (() => {
   const MAX_ZIP_BYTES = 128 * 1048576; // AgOpenGpsFolder.MaxZipBytes: a larger file is not sent
   // The groups, in the order listed: the host's kind and its title.
   const GROUPS = [
-    { kind: 'vehicle', title: () => tr('Vehicles') },
-    { kind: 'tool', title: () => tr('Tools') },
-    { kind: 'combined', title: () => tr('From before AgOpenGPS 6.8.2 (vehicle and tool in one)') },
-    { kind: 'caster', title: () => tr('NTRIP caster (AgIO)') },
-    { kind: 'field', title: () => tr('Fields') },
+    { kind: 'vehicle', title: () => tr('Vehicles', {}) },
+    { kind: 'tool', title: () => tr('Tools', {}) },
+    { kind: 'combined', title: () => tr('From before AgOpenGPS 6.8.2 (vehicle and tool in one)', {}) },
+    { kind: 'caster', title: () => tr('NTRIP caster (AgIO)', {}) },
+    { kind: 'field', title: () => tr('Fields', {}) },
   ];
   // Why an item does not come in (AgOpenGpsReason), and why a folder or a .zip gives nothing.
   const WHY = {
-    unreadable: () => tr("Can't be read"),
-    badName: () => tr("AgOpenWeb can't use this name: rename it in AgOpenGPS first"),
-    haveCaster: () => tr('Already in AgOpenWeb'),
-    notSaved: () => tr('Could not be saved: is the disk full?'),
-    locked: () => tr('Locked by the installer (File › Installer Lock)'),
-    noData: () => tr('No AgOpenGPS vehicles, tools or fields found there.'),
-    notAZip: () => tr('That file is not a .zip that can be read.'),
-    tooLarge: () => tr('That .zip is too large: put only the folders VehicleProfiles, ToolProfiles, Environment, AgIO and Fields in it.'),
-    tooMany: () => tr('That .zip is too large: put only the folders VehicleProfiles, ToolProfiles, Environment, AgIO and Fields in it.'),
-    busy: () => tr('Another folder is being read: try again in a moment.'),
+    unreadable: () => tr("Can't be read", {}),
+    badName: () => tr("AgOpenWeb can't use this name: rename it in AgOpenGPS first", {}),
+    haveCaster: () => tr('Already in AgOpenWeb', {}),
+    notSaved: () => tr('Could not be saved: is the disk full?', {}),
+    locked: () => tr('Locked by the installer (File › Installer Lock)', {}),
+    noData: () => tr('No AgOpenGPS vehicles, tools or fields found there.', {}),
+    notAZip: () => tr('That file is not a .zip that can be read.', {}),
+    tooLarge: () => tr('That .zip is too large: put only the folders VehicleProfiles, ToolProfiles, Environment, AgIO and Fields in it.', {}),
+    tooMany: () => tr('That .zip is too large: put only the folders VehicleProfiles, ToolProfiles, Environment, AgIO and Fields in it.', {}),
+    busy: () => tr('Another folder is being read: try again in a moment.', {}),
   };
   const why = key => (WHY[key] ? WHY[key]() : String(key || ''));
 
@@ -68,12 +68,12 @@ const AogImport = (() => {
   function about(it) {
     const parts = [];
     if (it.kind === 'field') {
-      parts.push(it.ha > 0 ? fmtArea(it.ha * 10000) : tr('no boundary'));
+      parts.push(it.ha > 0 ? fmtArea(it.ha * 10000) : tr('no boundary', {}));
       parts.push(tr('lines: {n}', { n: it.tracks }));
-      if (it.painted) parts.push(tr('with worked area'));
+      if (it.painted) parts.push(tr('with worked area', {}));
     } else if (it.kind === 'caster') {
       parts.push(it.host);
-      parts.push(it.login ? tr('with its login') : tr('no login'));
+      parts.push(it.login ? tr('with its login', {}) : tr('no login', {}));
     }
     parts.push(tr('saved {day}', { day: day(it.saved) }));
     return parts.join(', ');

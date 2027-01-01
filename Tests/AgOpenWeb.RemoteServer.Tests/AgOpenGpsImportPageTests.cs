@@ -137,6 +137,25 @@ public class AgOpenGpsImportPageTests
     }
 
     [Test]
+    public void A_fixed_text_joined_to_another_is_translated()
+    {
+        string r = Run($$"""
+            Object.assign(words, { 'Vehicles': 'Veículos', 'Fields': 'Campos', "Can't be read": 'Não se lê', 'no login': 'sem login', 'no boundary': 'sem limite' });
+            press('fm-aogimport');
+            AogImport.set({{List}});
+            const list = textOf(el('ai-list'));
+            out(list.includes('Veículos ('), list.includes('Vehicles'), list.includes("Can't be read"), list.includes('no login'), list.includes('no boundary'));
+            AogImport.set({ stage: 'done', source: 'x', problem: '', list: 3, done: 2, of: 2, items: [], report: [
+              { kind: 'field', name: 'Fields', comesInAs: 'Fields', why: '' }, { kind: 'field', name: 'Olival', comesInAs: 'Olival', why: 'unreadable' }] });
+            const all = textOf(el('ai-list'));
+            out(all.includes('Campos (1)'), all.includes('Fields'), all.includes('Olival: Não se lê'));
+            AogImport.set({ stage: 'none', source: 'D:\\x', problem: 'unreadable', list: 0, done: 0, of: 0, items: [], report: [] });
+            out(el('ai-status').textContent);
+            """);
+        Assert.That(r, Is.EqualTo("[true,false,false,false,false][true,true,true][\"D:\\\\x: Não se lê\"]"));
+    }
+
+    [Test]
     public void Only_the_screen_in_control_sends_a_zip_and_its_list_comes_in_the_frame()
     {
         string data = Path.Combine(Path.GetTempPath(), "aow-aogroute-" + Guid.NewGuid().ToString("N"));
@@ -213,7 +232,9 @@ public class AgOpenGpsImportPageTests
         let connState = 'connected', iHoldControl = true, myClientId = 'me';
         const sent = [], fetched = [];
         const transport = { send: c => sent.push(c) };
-        const tr = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v && k in v ? String(v[k]) : '{' + k + '}'));
+        // As the page's own: a text given no values is left in English for the page to translate whole.
+        const words = {};
+        const tr = (s, v) => ((v && words[s]) || s).replace(/\{(\w+)\}/g, (_, k) => (v && k in v ? String(v[k]) : '{' + k + '}'));
         const fmtArea = m2 => (m2 / 10000).toFixed(2) + ' ha';
         const LN_NAV_PANELS = [];
         const refreshHub = () => {}, renderFieldsAndJobs = () => {};
