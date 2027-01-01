@@ -243,6 +243,7 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
         double since = _hasFixStamp ? clock.ElapsedSeconds(_fixStamp, stamp) : double.NaN;
         bool dualJustBefore = _lastFixDual && !_anotherSource && since >= 0 && since <= DualKeptGapSeconds;
         _fixStamp = stamp; _hasFixStamp = true;
+        if (_anotherSource) _imuOffsetOwed = false; // the other source's IMU is not set on this one's heading
         _anotherSource = false;
         _lastFixDual = con.IsDualGps && hasDualHeading;
 
@@ -755,6 +756,7 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
     private static double Wrap(double rad)
     {
         rad %= 2 * Math.PI;
+        if (Math.Abs(rad) < 1e-9) return 0; // north, a rounding left of it, was told as 360
         return rad < 0 ? rad + 2 * Math.PI : rad;
     }
 
