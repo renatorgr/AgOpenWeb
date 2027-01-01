@@ -658,6 +658,7 @@ body.mv-steering [data-mv="steer"] :is(input, select, textarea):not([data-mv="fr
 .ai-sub, .ai-came, .ai-next { font: 400 12px system-ui, sans-serif; color: var(--text-2); overflow-wrap: anywhere; }
 .ai-came { font-size: 13px; }
 .ai-note { font: 600 12px system-ui, sans-serif; color: #f59e0b; overflow-wrap: anywhere; }
+:root[data-theme="day"] :is(.ai-note, .ai-status.bad) { color: #b45309; }
 .ai-next { margin-top: 12px; }
 .ai-next > div { margin-top: 4px; }
 .ai-foot { position: sticky; bottom: -14px; display: flex; gap: 8px; margin: 10px -14px -14px; padding: 10px 14px; background: var(--panel); border-top: 1px solid var(--border); }

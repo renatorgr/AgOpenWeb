@@ -3091,7 +3091,7 @@ Screen & Alerts › *Lock Buttons While Moving* (`DisplayConfig.LockWhileMoving`
 this computer's screen; **on by definition**; the Config frame's tail ends with it, u8 after the screen brightness; fork
 only, not a Fork Extra: its 32 bits are used; Renato, 29 Dec 2026: "Bloquear os vários botões que não devem ser premidos
 quando o trator estiver a andar ou a trabalhar para evitar toques acidentais", the list his choice from a document of every
-button). Each button that must not be pressed by accident carries a level in `index.html`: `data-mv="stop"` (88: Field
+button). Each button that must not be pressed by accident carries a level in `index.html`: `data-mv="stop"` (90: Field
 Ops, Vehicle & Tool, the Steer Wizard, Free Drive, AutoSteer's resets, the Field Builder, boundary and track edits, deletes,
 the tank's Full, Network IO's settings, the File menu's settings ...) is locked while the tractor moves faster than 2 km/h
 (official's walking pace, `card-pane.js` and #1246) or AutoSteer is on; `data-mv="steer"` (27: contour, the line cycle and
@@ -3216,6 +3216,37 @@ WAS zero or counts per degree not the defaults the host sends, `restoreSteerSetU
 is kept; Reset All Settings says so too. A bug report's `system_info.txt` has a `Restore points:` line. Official develop
 keeps only the `.bak` of the last save (`MainViewModel.SettingsRecovery.cs`), no restore menu. Tests: `RestorePointTests`
 (Models), `RestorePointServiceTests`, `RestorePointsPageTests` (RemoteServer: the frame, `transport.js`, the page in node).
+
+## Import from AgOpenGPS
+File / Application Menu › *Import from AgOpenGPS* (fork only; Renato, 1 Jan 2027: what the importers read had to be copied by
+hand into the data folder with AgOpenWeb closed, and what came of it was only in the log). The panel lists what an AgOpenGPS
+folder holds, with a tick box each: vehicles and tools (6.8.2 on), files from before 6.8.2 (`Vehicles/*.XML`, off by definition
+where there are newer ones, not listed when AgOpenGPS converted them), AgIO's caster and the fields (area, lines, worked area);
+then says what came in and what did not, and why. **Where from**: the computer AgOpenWeb runs on (`Documents/AgOpenGPS`, or
+beside our data folder, looked for as the panel opens; or a folder typed, its parent or one of its own folders too), or a
+`.zip` of the folder sent from the page (`POST /aog-import/zip?client=&name=`, the screen in control only, 128 MB at most), for
+an Android tablet or another computer. **The mapping is not in it**: the same importers as a start's do the work
+(`AgOpenGpsProfileImport.Run` with `nameFor`, which then deletes nothing, by `IConfigurationService.ImportAgOpenGpsProfiles(folder,
+nameFor)`; `LoadProfilesAsync` for the caster, its file copied to the data folder's `AgIO`; a field copied, converted the first
+time it is opened). The tractor's hitches and gains are still read from every implement there, ticked or not.
+- **AgOpenGPS's folder is only read, and nothing of ours is written over**: a name taken is off by definition and comes in
+  beside ours as "name (AOG)", "name (AOG 2)" (`AgOpenGpsFolder.FreeName`; looked at again as it comes in). So no restore point
+  is made. The pair in use stays; the report says to choose it in Vehicle & Tool and to check the measures before steering.
+- **`AgOpenGpsFolder`** (`Services/FromAgOpenGps`, no state): `Resolve`, `Scan` (by `IFieldService.PeekField` and `PeekTracks`, which
+  only read), `Unpack` (only the files it reads, two or three names deep, each name checked by `FieldNames.TryCheck` and never the
+  zip's own path, counted as it is unpacked: 1 GB, 256 MB a file, 30 000 files; the files' dates kept, as the importer goes
+  by the newest).
+- **`AgOpenGpsImportService`** (the same folder, registered in `BackendServices`, started and stopped by `WebBackend`; its
+  class comment states its thread): one job at a time; the folder is read and the fields copied on a worker, each field
+  whole beside the fields folder (`AogImport/`) and then moved in; the profiles and the caster come in on the host loop. A
+  .zip's files, a login among them, are deleted once it is imported, closed or another is read, and what a stop left at the
+  next start. Refused with AutoSteer on; profiles the installer locked (New, Rename and Delete) are left out, told, and the
+  fields come in. The log says what came in and what did not.
+- **Commands** `aogimport.open`, `aogimport.look|folder`, `aogimport.run|list;0,3,4` (the list's number, so a choice made on an
+  older list is not taken), `aogimport.close`; the AgOpenGpsImport frame (109, one JSON object, in the seed; the caster's
+  host and mount, never its login). The page is `js/aog-import.js`, `#aogimport`.
+Official develop has the importers and no wizard. Tests: `AgOpenGpsImportServiceTests`, `AgOpenGpsImportPageTests` (RemoteServer:
+the route, the frame by `transport.js`, the page in node), `AgOpenGpsImportCommandTests` (ViewModels).
 
 ## ISOBUS virtual terminal (VT card)
 The VT cards show ISOBUS implements' own screens. `Shared/AgOpenWeb.VirtualTerminal`

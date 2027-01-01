@@ -36,13 +36,14 @@ public class AgOpenGpsImportPageTests
             press('fm-aogimport');
             AogImport.set({{List}});
             out(AogImport.ticked(), el('ai-run').textContent, el('ai-source').hidden, el('ai-foot').hidden);
+            click('ai-other'); out(el('ai-source').hidden, el('ai-run').hidden, el('ai-other').textContent); click('ai-other');
             tap(row(1)); tap(row(3)); tap(row(4));    // the one we have, the old one, and Vinha off
             tap(row(2));                               // one that does not read is never ticked
             out(AogImport.ticked());
             click('ai-run');
             out(sent);
             """);
-        Assert.That(r, Is.EqualTo("[[0,4,5],\"Import (3)\",true,false][[0,5,1,3]][[\"aogimport.open\",\"aogimport.run|3;0,1,3,5\"]]"));
+        Assert.That(r, Is.EqualTo("[[0,4,5],\"Import (3)\",true,false][false,true,\"Back to the List\"][[0,5,1,3]][[\"aogimport.open\",\"aogimport.run|3;0,1,3,5\"]]"));
     }
 
     [Test]

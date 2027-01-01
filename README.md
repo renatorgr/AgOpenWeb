@@ -352,6 +352,12 @@ Flags, recorded paths and the worked area stay where the GPS put them.
 - An implement whose upload fails near the end leaves enough to find out why and to try it again without the implement.
 - Only the terminal's conversation is kept, not the tractor's other traffic, and only in memory until a report is made.
 
+**Import from AgOpenGPS.** File / Application Menu › *Import from AgOpenGPS* brings your tractors, implements, NTRIP caster and fields over, in the app:
+
+- it finds AgOpenGPS's folder on the computer AgOpenWeb runs on, or reads another one, or a .zip of it (for an Android tablet);
+- it lists what is there with a tick box each, and then says what came in and what did not, and why;
+- AgOpenGPS's folder is never changed, and nothing you have in AgOpenWeb is written over: the same name comes in beside it as "name (AOG)".
+
 **What the operator was told, in the log.** Each of these is written to the log as a "[Screen]" line, so a bug report says what was on the screen and what sounded:
 
 - each message the app sends to the screens ("[Screen] Toast: RTK lost: the 0.3 m jump..."), and the one a screen without control gets when it is pressed;

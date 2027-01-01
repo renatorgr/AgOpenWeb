@@ -172,7 +172,9 @@ const AogImport = (() => {
     status.className = 'ai-status' + (ok ? ' sa-hint send-ok' : '') + ((st === 'listed' && state.problem) || (said && !busy()) ? ' bad' : '');
     $('ai-source').hidden = busy() || st === 'done' || (has && !choosing);
     $('ai-list').hidden = busy() || (st === 'listed' ? !has || choosing : st !== 'done');
-    $('ai-foot').hidden = !has || choosing;
+    $('ai-foot').hidden = !has;
+    $('ai-other').textContent = choosing ? tr('Back to the List') : tr('Another Folder…');
+    $('ai-run').hidden = choosing;
     $('ai-after').hidden = st !== 'done';
     if (has) {
       renderList();
@@ -258,7 +260,7 @@ const AogImport = (() => {
   $('ai-folder').addEventListener('keydown', e => { if (e.key === 'Enter') look(); });
   on('ai-zip', () => $('ai-file').click());
   $('ai-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; sendZip(f); });
-  on('ai-other', () => { choosing = true; render(); });
+  on('ai-other', () => { choosing = !choosing; said = ''; render(); });
   on('ai-run', () => { if (ticked.size) send('aogimport.run|' + listOf + ';' + [...ticked].sort((a, b) => a - b).join(',')); });
   on('ai-again', () => send('aogimport.open'));
   on('ai-hub', () => lnOpen('vehtoolhub', 'ln-vehicle', refreshHub));
