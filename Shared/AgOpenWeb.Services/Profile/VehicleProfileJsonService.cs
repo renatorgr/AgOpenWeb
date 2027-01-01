@@ -66,7 +66,9 @@ public static class VehicleProfileJsonService
         bool quarantineOnFailure = true)
     {
         var path = GetJsonPath(vehiclesDirectory, profileName);
-        var result = AtomicJsonFile.Read<VehicleProfileDto>(path, Options, quarantineOnFailure: quarantineOnFailure);
+        // A newer build's file this build can't read is not a damaged one: left where it is, as Save leaves it.
+        var result = AtomicJsonFile.Read<VehicleProfileDto>(path, Options,
+            quarantineOnFailure: quarantineOnFailure && !HitchMigration.IsNewerFormat(path));
         outcome = result.Outcome;
         backupTimestamp = result.BackupTimestamp;
         held = result.Held;
@@ -90,13 +92,14 @@ public static class VehicleProfileJsonService
         var label = $"vehicle '{profileName}'";
 
         if (!File.Exists(path) && !File.Exists(path + AtomicJsonFile.BackupSuffix))
-            return new ProfileFileProbe { Kind = ProfileKind.Vehicle, Label = label, Outcome = LoadOutcome.Missing };
+            return new ProfileFileProbe { Kind = ProfileKind.Vehicle, Label = label, Name = profileName, Outcome = LoadOutcome.Missing };
 
         var result = AtomicJsonFile.Read<VehicleProfileDto>(path, Options, quarantineOnFailure: false);
         return new ProfileFileProbe
         {
             Kind = ProfileKind.Vehicle,
             Label = label,
+            Name = profileName,
             Outcome = result.Outcome,
             BackupTimestamp = result.BackupTimestamp,
             Held = result.Held,
