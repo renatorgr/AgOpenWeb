@@ -124,7 +124,7 @@ public partial class MainViewModel
                         State.UI.IsBusy = true;
                         try { await Task.Run(() => _coverageMapService.SaveToFile(open.DirectoryPath, task, worked)); }
                         finally { State.UI.IsBusy = false; }
-                        if (ActiveField?.DirectoryPath != open.DirectoryPath) { ReportFailure("The field was not copied: another was opened or this one closed meanwhile"); return; }
+                        if (ActiveField?.DirectoryPath != open.DirectoryPath || _coverageMapService.WorkedGeneration != worked) { ReportFailure("The field was not copied: another was opened, or this one was closed or its painted ground cleared meanwhile"); return; }
                     }
                 }
                 FieldCopyService.CreateFromExisting(_fieldService, sourcePath, newFieldPath, newFieldName, flags, mapping, headland, lines);

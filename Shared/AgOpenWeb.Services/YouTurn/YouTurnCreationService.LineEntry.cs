@@ -36,7 +36,7 @@ public enum LineEntryOutcome
 /// begins at the pivot and ends a little past the headland line on the pass, driven the way
 /// <see cref="HeadingSameWay"/> says (along the track's own direction or against it).
 /// </summary>
-public sealed record LineEntryPlan(LineEntryOutcome Outcome, List<Vec3>? Path = null, bool HeadingSameWay = true)
+public sealed record LineEntryPlan(LineEntryOutcome Outcome, List<Vec3>? Path = null, bool HeadingSameWay = true, int OnPassFrom = 0)
 {
     public static readonly LineEntryPlan NotNeeded = new(LineEntryOutcome.NotNeeded);
     public static readonly LineEntryPlan NotInHeadland = new(LineEntryOutcome.NotInHeadland);
@@ -196,7 +196,7 @@ public partial class YouTurnCreationService
         var plan = FrontToolPlanFor(_configStore);
         var way = plan.On ? EntryWay(plan, pivot, best, headlandLine, boundary) : null;
         way ??= EntryWay(default, pivot, best, headlandLine, boundary);
-        return way == null ? LineEntryPlan.NoRoom : new LineEntryPlan(LineEntryOutcome.Planned, way, best.SameWay);
+        return way == null ? LineEntryPlan.NoRoom : new LineEntryPlan(LineEntryOutcome.Planned, way.Value.Path, best.SameWay, way.Value.OnPassFrom);
     }
 
     /// <summary>
@@ -208,7 +208,7 @@ public partial class YouTurnCreationService
     /// tractor is on it too; the path returned is the pivot's (<see cref="PivotPathFor"/>), and
     /// both keep to the headland until the implement is on the pass.
     /// </summary>
-    private List<Vec3>? EntryWay(FrontToolPlan plan, Vec3 pivot, EntryLine line, IReadOnlyList<Vec3> headlandLine, Boundary boundary)
+    private (List<Vec3> Path, int OnPassFrom)? EntryWay(FrontToolPlan plan, Vec3 pivot, EntryLine line, IReadOnlyList<Vec3> headlandLine, Boundary boundary)
     {
         var config = _configStore;
         double frontReach = Models.Tool.RigGeometry.Mount(config.Tool) == Models.Tool.ToolMount.FrontFixed
@@ -277,7 +277,7 @@ public partial class YouTurnCreationService
 
             _logger.LogDebug("[LineEntry] Way to the start of the pass: {Count} points, {Len:F1} m, candidate {N}{For}",
                 path.Count, PathLength(path), tried, plan.On ? ", planned for the front implement's centre" : "");
-            return path;
+            return (path, onPassFrom);
         }
 
         _logger.LogDebug("[LineEntry] No way to the start of the pass fits ({N} tried){For}", tried,
@@ -289,7 +289,8 @@ public partial class YouTurnCreationService
     /// Does the rest of a way being driven, planned for the field as it was, fit the field as it is now (an obstacle marked, the
     /// fence or the headland moved, maybe far from it)? The checks a way is planned with, from the tractor on.
     /// </summary>
-    public bool EntryWayStillFits(IReadOnlyList<Vec3> path, Vec3 pivot, IReadOnlyList<Vec3> headlandLine, Boundary boundary)
+    /// <param name="onPassFrom">The point of the way from which it is on the pass (<see cref="LineEntryPlan.OnPassFrom"/>): before it, no crop.</param>
+    public bool EntryWayStillFits(IReadOnlyList<Vec3> path, int onPassFrom, Vec3 pivot, IReadOnlyList<Vec3> headlandLine, Boundary boundary)
     {
         int from = 0;
         double nearest = double.MaxValue;
@@ -303,7 +304,7 @@ public partial class YouTurnCreationService
         for (int i = from; i < path.Count; i++)
         {
             bool crop = GeometryMath.IsPointInPolygon(headlandLine, path[i].Easting, path[i].Northing);
-            if (inCrop && !crop) return false; // across a corner of the crop
+            if (inCrop && !crop || crop && i < onPassFrom) return false; // across a corner of the crop, or into it beside the pass
             inCrop = crop;
             rest.Add(path[i]);
         }
