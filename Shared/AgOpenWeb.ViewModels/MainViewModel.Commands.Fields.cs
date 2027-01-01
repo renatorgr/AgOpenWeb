@@ -112,8 +112,7 @@ public partial class MainViewModel
 
             try
             {
-                // Build the new field from the source's real files (#107), the open field saved first when it is the source
-                // (a nudge, and with Mapping the ground painted, since their last save), then open it through the normal path, which closes the current field.
+                // From the source's real files (#107), the open field saved first when it is the source (a nudge, the ground painted since the last save).
                 if (ActiveField is { } open && string.Equals(Path.GetFullPath(open.DirectoryPath), Path.GetFullPath(sourcePath), StringComparison.OrdinalIgnoreCase))
                 {
                     SaveFieldFiles(open);
@@ -122,9 +121,11 @@ public partial class MainViewModel
                     {
                         StopCoverageAutosave(); // one starting meanwhile wrote the job's files while they were copied
                         State.UI.IsBusy = true;
+                        var session = _sessionData;
+                        bool Closed() => session.IsClosing || session != _sessionData; // (opened again is another session)
                         try { await Task.Run(() => _coverageMapService.SaveToFile(open.DirectoryPath, task, worked)); }
-                        finally { State.UI.IsBusy = false; }
-                        if (ActiveField?.DirectoryPath != open.DirectoryPath || _coverageMapService.WorkedGeneration != worked) { ReportFailure("The field was not copied: another was opened, or this one was closed or its painted ground cleared meanwhile"); return; }
+                        finally { if (!Closed()) State.UI.IsBusy = false; } // else the close's own
+                        if (Closed() || _coverageMapService.WorkedGeneration != worked) { ReportFailure("The field was not copied: another was opened, or this one was closed or its painted ground cleared meanwhile"); return; }
                     }
                 }
                 FieldCopyService.CreateFromExisting(_fieldService, sourcePath, newFieldPath, newFieldName, flags, mapping, headland, lines);
@@ -135,7 +136,7 @@ public partial class MainViewModel
             {
                 ReportFailure($"Error creating field: {ex.Message}");
             }
-            finally { if (IsFieldOpen) StartCoverageAutosave(); } // (not copied: the open field's goes on)
+            finally { if (IsFieldOpen && !_sessionData.IsClosing) StartCoverageAutosave(); } // (not copied: the open field's goes on)
         });
 
         ConfirmKmlImportDialogCommand = new AsyncRelayCommand(async () =>
