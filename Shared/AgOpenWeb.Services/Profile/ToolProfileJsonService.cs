@@ -1,0 +1,520 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Services.Storage;
+
+namespace AgOpenWeb.Services.Profile;
+
+/// <summary>
+/// v2 tool profile serializer. Persists what the Tool configuration panel edits: the
+/// Tool config + Sections array, the Machine tab, the U-Turn tab and the Tram tab.
+/// The other config groups (Vehicle, Guidance, General) live in the parallel vehicle
+/// profile (<see cref="VehicleProfileJsonService"/>); see issue #346 /
+/// Plans/VEHICLE_TOOL_SPLIT_PLAN.md.
+/// </summary>
+public static class ToolProfileJsonService
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
+        NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    public static bool Exists(string toolsDirectory, string profileName)
+        => File.Exists(GetJsonPath(toolsDirectory, profileName));
+
+    public static void Save(string toolsDirectory, string profileName, ConfigurationStore store)
+    {
+        if (!Directory.Exists(toolsDirectory))
+            Directory.CreateDirectory(toolsDirectory);
+
+        // A profile from a newer build is left as it is: this build would drop what it doesn't read.
+        var path = GetJsonPath(toolsDirectory, profileName);
+        if (HitchMigration.IsNewerFormat(path)) return;
+
+        // Atomic write + .bak last-known-good (see AtomicJsonFile).
+        AtomicJsonFile.WriteJson(path, ToDto(store), Options);
+    }
+
+    public static bool Load(string toolsDirectory, string profileName, ConfigurationStore store)
+        => Load(toolsDirectory, profileName, store, out _, out _, out _);
+
+    /// <summary>
+    /// Load, transparently recovering from the <c>.bak</c> last-known-good copy
+    /// if the primary file is damaged. <paramref name="outcome"/> reports how
+    /// the file resolved so callers can surface a recovery prompt; <paramref name="held"/> that the primary is whole
+    /// but another program held it, so what was read is an older copy.
+    /// </summary>
+    public static bool Load(
+        string toolsDirectory,
+        string profileName,
+        ConfigurationStore store,
+        out LoadOutcome outcome,
+        out DateTime? backupTimestamp,
+        out bool held,
+        bool quarantineOnFailure = true)
+    {
+        var path = GetJsonPath(toolsDirectory, profileName);
+        var result = AtomicJsonFile.Read<ToolProfileDto>(path, Options, quarantineOnFailure: quarantineOnFailure);
+        outcome = result.Outcome;
+        backupTimestamp = result.BackupTimestamp;
+        held = result.Held;
+
+        if (!result.Loaded || result.Value is null)
+            return false;
+
+        ApplyDtoToStore(result.Value, profileName, path, store);
+        return true;
+    }
+
+    /// <summary>
+    /// Read-only corruption probe — no store mutation, no quarantine.
+    /// </summary>
+    public static ProfileFileProbe Probe(string toolsDirectory, string profileName)
+    {
+        var path = GetJsonPath(toolsDirectory, profileName);
+        var label = $"tool '{profileName}'";
+
+        if (!File.Exists(path) && !File.Exists(path + AtomicJsonFile.BackupSuffix))
+            return new ProfileFileProbe { Kind = ProfileKind.Tool, Label = label, Outcome = LoadOutcome.Missing };
+
+        var result = AtomicJsonFile.Read<ToolProfileDto>(path, Options, quarantineOnFailure: false);
+        return new ProfileFileProbe
+        {
+            Kind = ProfileKind.Tool,
+            Label = label,
+            Outcome = result.Outcome,
+            BackupTimestamp = result.BackupTimestamp,
+            Held = result.Held,
+        };
+    }
+
+    private static string GetJsonPath(string toolsDirectory, string profileName)
+        => Path.Combine(toolsDirectory, $"{profileName}.json");
+
+    // ── Store → DTO ────────────────────────────────────────────────────
+
+    internal static ToolProfileDto ToDto(ConfigurationStore store)
+    {
+        // Section widths (cm) are the runtime source of truth; persist live
+        // widths sized to the actual section count and derive Positions for
+        // backward-compat readers (#section-width-persistence).
+        int numSections = Math.Max(1, store.NumSections);
+        var sectionWidths = new double[numSections];
+        for (int i = 0; i < numSections; i++)
+            sectionWidths[i] = store.Tool.GetSectionWidth(i);
+
+        double totalMeters = 0;
+        for (int i = 0; i < numSections; i++)
+            totalMeters += sectionWidths[i] / 100.0;
+        var sectionPositions = new double[numSections + 1];
+        sectionPositions[0] = -totalMeters / 2.0 + store.Tool.Offset;
+        for (int i = 0; i < numSections; i++)
+            sectionPositions[i + 1] = sectionPositions[i] + sectionWidths[i] / 100.0;
+
+        return new ToolProfileDto
+        {
+            FormatVersion = HitchMigration.CurrentFormatVersion,
+            Tool = new ToolDto
+            {
+                Width = store.Tool.Width,
+                Overlap = store.Tool.Overlap,
+                Offset = store.Tool.Offset,
+                // Format 2's axle → working point, with this vehicle: an older build reads it.
+                HitchLength = Models.Tool.RigGeometry.AxleToWorkingPoint(store.Vehicle, store.Tool),
+                WorkingPointFromHitch = store.Tool.WorkingPointFromHitch,
+                Length = store.Tool.Length,
+                TrailingHitchLength = store.Tool.TrailingHitchLength,
+                TankTrailingHitchLength = store.Tool.TankTrailingHitchLength,
+                TrailingToolToPivotLength = store.Tool.TrailingToolToPivotLength,
+                HitchType = store.Tool.HitchType,
+                IsToolTrailing = store.Tool.IsToolTrailing,
+                IsToolTBT = store.Tool.IsToolTBT,
+                IsToolRearFixed = store.Tool.IsToolRearFixed,
+                IsToolFrontFixed = store.Tool.IsToolFrontFixed,
+                MinCoverage = store.Tool.MinCoverage,
+                IsMultiColoredSections = store.Tool.IsMultiColoredSections,
+                SingleCoverageColor = store.Tool.SingleCoverageColor,
+                IsSectionsNotZones = store.Tool.IsSectionsNotZones,
+                IsSectionOffWhenOut = store.Tool.IsSectionOffWhenOut,
+                IsHeadlandSectionControl = store.Tool.IsHeadlandSectionControl,
+                LookAheadOn = store.Tool.LookAheadOnSetting,
+                LookAheadOff = store.Tool.LookAheadOffSetting,
+                TurnOffDelay = store.Tool.TurnOffDelay,
+                DefaultSectionWidth = store.Tool.DefaultSectionWidth,
+                SlowSpeedCutoff = store.Tool.SlowSpeedCutoff,
+                CoverageMargin = store.Tool.CoverageMargin,
+                Zones = store.Tool.Zones,
+                ZoneRanges = (int[])store.Tool.ZoneRanges.Clone(),
+                IsWorkSwitchEnabled = store.Tool.IsWorkSwitchEnabled,
+                IsWorkSwitchActiveLow = store.Tool.IsWorkSwitchActiveLow,
+                IsWorkSwitchManualSections = store.Tool.IsWorkSwitchManualSections,
+                IsSteerSwitchEnabled = store.Tool.IsSteerSwitchEnabled,
+                IsSteerSwitchManualSections = store.Tool.IsSteerSwitchManualSections,
+                SectionColors = (uint[])store.Tool.SectionColors.Clone(),
+                Picture = (int)store.Tool.Picture,
+                PictureColor = store.Tool.PictureColor,
+                ImportedPicture = store.Tool.ImportedPicture,
+                PaintedArea = (int)store.Tool.PaintedArea,
+                PassesOverLowObstacles = store.Tool.PassesOverLowObstacles,
+                TrailingMaxAngle = store.Tool.TrailingMaxAngle,
+                SteerTrimInWork = store.Tool.SteerTrimInWork,
+                TankLitres = store.Tool.TankLitres,
+                TankUnusableLitres = store.Tool.TankUnusableLitres,
+                TankPlannedLha = store.Tool.TankPlannedLha,
+            },
+            Sections = new SectionsDto
+            {
+                Count = numSections,
+                Positions = sectionPositions,
+                Widths = sectionWidths,
+            },
+            Machine = new MachineDto
+            {
+                HydraulicLiftEnabled = store.Machine.HydraulicLiftEnabled,
+                RaiseTime = store.Machine.RaiseTime,
+                LowerTime = store.Machine.LowerTime,
+                LookAhead = store.Machine.LookAhead,
+                InvertRelay = store.Machine.InvertRelay,
+                User1Value = store.Machine.User1Value,
+                User2Value = store.Machine.User2Value,
+                User3Value = store.Machine.User3Value,
+                User4Value = store.Machine.User4Value,
+                PinAssignments = store.Machine.PinAssignments.Select(f => (int)f).ToArray(),
+            },
+            YouTurn = new YouTurnDto
+            {
+                TurnRadius = store.Guidance.UTurnRadius,
+                ExtensionLength = store.Guidance.UTurnExtension,
+                DistanceFromBoundary = store.Guidance.UTurnDistanceFromBoundary,
+                CrossGap = store.Guidance.UTurnCrossGap,
+                EntryMode = (int)store.Guidance.LineEntryMode,
+                EntryStraight = store.Guidance.LineEntryStraight,
+                ForFrontTool = store.Guidance.UTurnForFrontTool,
+                ForTrailedTool = store.Guidance.UTurnForTrailedTool,
+                TrailedOpen = store.Guidance.UTurnTrailedOpen,
+                DeadEndWay = (int)store.Guidance.DeadEndWay,
+                Teardrop = store.Guidance.UTurnTeardrop,
+                NearCrop = store.Guidance.UTurnNearCrop,
+                Style = store.Guidance.UTurnStyle,
+                Smoothing = store.Guidance.UTurnSmoothing,
+                GoAroundRadius = store.Guidance.GoAroundRadius,
+                GoAroundMargin = store.Guidance.GoAroundMargin,
+                MaxTurnLength = store.Guidance.MaxTurnLength,
+            },
+            Tram = new TramDto
+            {
+                Width = store.Tram.TramWidth,
+                Passes = store.Guidance.TramPasses,
+                Display = store.Guidance.TramDisplay,
+                Line = store.Guidance.TramLine,
+                OuterInverted = store.Tram.IsOuterInverted,
+                Highlight = store.Tram.HighlightPasses,
+                HighlightFirst = store.Tram.HighlightFirstPass,
+            },
+        };
+    }
+
+    // ── DTO → Store ────────────────────────────────────────────────────
+
+    internal static void ApplyDtoToStore(ToolProfileDto dto, string profileName, string filePath, ConfigurationStore store)
+    {
+        using var source = SettingSource.File(store, $"Tool profile '{profileName}'");
+        // Tool config — defaults match ToolConfig in-memory initializers so a
+        // partial file (older v2 profile, missing field) yields the same
+        // behavior as an unmodified store.
+        store.Tool.Width = dto.Tool?.Width ?? 6.0;
+        store.Tool.Overlap = dto.Tool?.Overlap ?? 0.0;
+        // Held to the settings page's range; a value that is no number is 0 (a file edited by hand: fork only).
+        store.Tool.Offset = dto.Tool?.Offset ?? 0.0;
+        store.Tool.Length = dto.Tool?.Length ?? 0.0;
+        // Legacy AOG sign convention used negative TrailingHitchLength; canonicalize.
+        store.Tool.TrailingHitchLength = Math.Abs(dto.Tool?.TrailingHitchLength ?? 2.5);
+        store.Tool.TankTrailingHitchLength = dto.Tool?.TankTrailingHitchLength ?? 3.0;
+        store.Tool.TrailingToolToPivotLength = dto.Tool?.TrailingToolToPivotLength ?? 0.0;
+        store.Tool.HitchType = dto.Tool?.HitchType ?? 0;
+        store.Tool.IsToolTrailing = dto.Tool?.IsToolTrailing ?? false;
+        store.Tool.IsToolTBT = dto.Tool?.IsToolTBT ?? false;
+        store.Tool.IsToolRearFixed = dto.Tool?.IsToolRearFixed ?? true;
+        store.Tool.IsToolFrontFixed = dto.Tool?.IsToolFrontFixed ?? false;
+        // The working point from the tractor's hitch (format 3); a format-2 tool's axle → working
+        // point is converted against the vehicle loaded with it (HitchMigration), after the type.
+        if (dto.FormatVersion >= 3 && dto.Tool?.WorkingPointFromHitch is double fromHitch)
+            store.Tool.WorkingPointFromHitch = fromHitch;
+        else
+            store.ProfileMigrationNote = $"Tool '{profileName}': " + HitchMigration.FromAxleToWorkingPoint(store, dto.Tool?.HitchLength ?? 1.8);
+        store.Tool.LookAheadOnSetting = dto.Tool?.LookAheadOn ?? Models.Configuration.ToolConfig.DefaultLookAheadOn;
+        store.Tool.LookAheadOffSetting = dto.Tool?.LookAheadOff ?? Models.Configuration.ToolConfig.DefaultLookAheadOff;
+        store.Tool.TurnOffDelay = dto.Tool?.TurnOffDelay ?? 0.0;
+        store.Tool.MinCoverage = dto.Tool?.MinCoverage ?? 100;
+        store.Tool.IsMultiColoredSections = dto.Tool?.IsMultiColoredSections ?? false;
+        // Single-color coverage: default matches the in-memory ToolConfig
+        // initializer (pale green) so a missing field in older v2 files
+        // round-trips identically to an unmodified store.
+        store.Tool.SingleCoverageColor = dto.Tool?.SingleCoverageColor ?? 0x98FB98u;
+        store.Tool.IsSectionsNotZones = dto.Tool?.IsSectionsNotZones ?? true;
+        store.Tool.IsSectionOffWhenOut = dto.Tool?.IsSectionOffWhenOut ?? true;
+        store.Tool.IsHeadlandSectionControl = dto.Tool?.IsHeadlandSectionControl ?? true;
+        store.Tool.DefaultSectionWidth = dto.Tool?.DefaultSectionWidth ?? 100.0;
+        store.Tool.SlowSpeedCutoff = dto.Tool?.SlowSpeedCutoff ?? 0.5;
+        store.Tool.CoverageMargin = dto.Tool?.CoverageMargin ?? 5.0;
+        store.Tool.Zones = dto.Tool?.Zones ?? 2;
+        if (dto.Tool?.ZoneRanges != null && dto.Tool.ZoneRanges.Length == 9)
+            store.Tool.ZoneRanges = (int[])dto.Tool.ZoneRanges.Clone();
+        store.Tool.IsWorkSwitchEnabled = dto.Tool?.IsWorkSwitchEnabled ?? false;
+        store.Tool.IsWorkSwitchActiveLow = dto.Tool?.IsWorkSwitchActiveLow ?? false;
+        store.Tool.IsWorkSwitchManualSections = dto.Tool?.IsWorkSwitchManualSections ?? false;
+        store.Tool.IsSteerSwitchEnabled = dto.Tool?.IsSteerSwitchEnabled ?? false;
+        store.Tool.IsSteerSwitchManualSections = dto.Tool?.IsSteerSwitchManualSections ?? false;
+        // The picture on the map (fork only); missing or unknown = none.
+        store.Tool.Picture = dto.Tool?.Picture is int pic && Enum.IsDefined(typeof(ToolPicture), pic)
+            ? (ToolPicture)pic : ToolPicture.None;
+        // Its colour (fork only); missing or not a colour = the default, red.
+        // No colour, or the old "own colours" (-1), is the red a new profile has (fork only).
+        store.Tool.PictureColor = dto.Tool?.PictureColor is int colour and not -1 ? colour : ToolConfig.DefaultPictureColor;
+        store.Tool.ImportedPicture = dto.Tool?.ImportedPicture ?? ""; // a pack the user imported, drawn in place of the app's own (fork only)
+        // How the painted area looks with a picture (fork only); missing or unknown = the work's texture.
+        store.Tool.PaintedArea = dto.Tool?.PaintedArea is int look && Enum.IsDefined(typeof(PaintedAreaLook), look)
+            ? (PaintedAreaLook)look : PaintedAreaLook.WorkTexture;
+        // Passes over low obstacles, a ditch (fork only); missing = off, as every implement before it.
+        store.Tool.PassesOverLowObstacles = dto.Tool?.PassesOverLowObstacles ?? false;
+        // A trailed implement's largest angle to the tractor (fork only); missing = 0, no limit, as before it.
+        store.Tool.TrailingMaxAngle = dto.Tool?.TrailingMaxAngle ?? 0;
+        // The steer angle it needs in work beside the tractor's zero (fork only); missing = 0, nothing added, as before it.
+        store.Tool.SteerTrimInWork = dto.Tool?.SteerTrimInWork ?? 0;
+        // The sprayer's tank (fork only); missing = 0, none followed, as before it.
+        store.Tool.TankLitres = dto.Tool?.TankLitres ?? 0;
+        store.Tool.TankUnusableLitres = dto.Tool?.TankUnusableLitres ?? 0;
+        store.Tool.TankPlannedLha = dto.Tool?.TankPlannedLha ?? 0;
+        // Overlay saved colors onto the full MaxSections-length array so older
+        // 16-color profiles keep palette defaults for sections 17–64.
+        if (dto.Tool?.SectionColors != null && dto.Tool.SectionColors.Length > 0)
+        {
+            var colors = (uint[])store.Tool.SectionColors.Clone();
+            Array.Copy(dto.Tool.SectionColors, colors,
+                Math.Min(dto.Tool.SectionColors.Length, colors.Length));
+            store.Tool.SectionColors = colors;
+        }
+
+        // Section count first so width derivation knows how many to populate.
+        store.NumSections = dto.Sections?.Count ?? 1;
+        var sectionPositions = new double[Models.Configuration.ToolConfig.MaxSections + 1];
+        if (dto.Sections?.Positions != null)
+            Array.Copy(dto.Sections.Positions, sectionPositions,
+                Math.Min(dto.Sections.Positions.Length, sectionPositions.Length));
+        store.SectionPositions = sectionPositions;
+
+        int restoredNum = Math.Max(1, store.NumSections);
+        if (dto.Sections?.Widths != null && dto.Sections.Widths.Length >= restoredNum)
+        {
+            for (int i = 0; i < restoredNum; i++)
+                store.Tool.SetSectionWidth(i, dto.Sections.Widths[i]);
+        }
+        else if (dto.Sections?.Positions != null && dto.Sections.Positions.Length >= restoredNum + 1)
+        {
+            for (int i = 0; i < restoredNum; i++)
+            {
+                double widthM = dto.Sections.Positions[i + 1] - dto.Sections.Positions[i];
+                if (widthM > 0)
+                    store.Tool.SetSectionWidth(i, widthM * 100.0);
+            }
+        }
+
+        // Machine module (the Machine tab of the tool configuration): hydraulic lift,
+        // user values and relay pin functions. A file without the section gets the
+        // MachineConfig defaults, not whatever the previous tool left in the store.
+        var mach = dto.Machine;
+        var dm = new MachineConfig();
+        store.Machine.HydraulicLiftEnabled = mach?.HydraulicLiftEnabled ?? dm.HydraulicLiftEnabled;
+        store.Machine.RaiseTime = mach?.RaiseTime ?? dm.RaiseTime;
+        store.Machine.LowerTime = mach?.LowerTime ?? dm.LowerTime;
+        store.Machine.LookAhead = mach?.LookAhead ?? dm.LookAhead;
+        store.Machine.InvertRelay = mach?.InvertRelay ?? dm.InvertRelay;
+        store.Machine.User1Value = mach?.User1Value ?? dm.User1Value;
+        store.Machine.User2Value = mach?.User2Value ?? dm.User2Value;
+        store.Machine.User3Value = mach?.User3Value ?? dm.User3Value;
+        store.Machine.User4Value = mach?.User4Value ?? dm.User4Value;
+        var pins = dm.PinAssignments;   // defaults; saved values overlay them
+        if (mach?.PinAssignments != null)
+            for (int i = 0; i < Math.Min(mach.PinAssignments.Length, pins.Length); i++)
+                pins[i] = Enum.IsDefined(typeof(PinFunction), mach.PinAssignments[i])
+                    ? (PinFunction)mach.PinAssignments[i] : PinFunction.None;
+        store.Machine.PinAssignments = pins;
+
+        // U-Turn and Tram tabs of the tool configuration (#330): the turn a rig can make
+        // and its tram spacing follow the implement, not the tractor. As with Machine, a
+        // file without the section gets the defaults, not the previous tool's values.
+        var dg = new GuidanceConfig();
+        store.Guidance.UTurnRadius = dto.YouTurn?.TurnRadius ?? dg.UTurnRadius;
+        store.Guidance.UTurnExtension = dto.YouTurn?.ExtensionLength ?? dg.UTurnExtension;
+        store.Guidance.UTurnDistanceFromBoundary = dto.YouTurn?.DistanceFromBoundary ?? dg.UTurnDistanceFromBoundary;
+        store.Guidance.UTurnCrossGap = dto.YouTurn?.CrossGap ?? dg.UTurnCrossGap;
+        store.Guidance.LineEntryMode = dto.YouTurn?.EntryMode is int em && Enum.IsDefined(typeof(LineEntryMode), em)
+            ? (LineEntryMode)em : dg.LineEntryMode;
+        store.Guidance.LineEntryStraight = dto.YouTurn?.EntryStraight ?? dg.LineEntryStraight;
+        store.Guidance.UTurnForFrontTool = dto.YouTurn?.ForFrontTool ?? dg.UTurnForFrontTool;
+        store.Guidance.SetUTurnForTrailedTool(dto.YouTurn?.ForTrailedTool ?? dg.UTurnForTrailedTool, dto.YouTurn?.TrailedOpen ?? dg.UTurnTrailedOpen);
+        store.Guidance.DeadEndWay = dto.YouTurn?.DeadEndWay is int dw && Enum.IsDefined(typeof(DeadEndWayMode), dw)
+            ? (DeadEndWayMode)dw : dg.DeadEndWay;
+        store.Guidance.UTurnTeardrop = dto.YouTurn?.Teardrop ?? dg.UTurnTeardrop;
+        store.Guidance.UTurnNearCrop = dto.YouTurn?.NearCrop ?? dg.UTurnNearCrop;
+        store.Guidance.UTurnStyle = dto.YouTurn?.Style ?? dg.UTurnStyle;
+        store.Guidance.UTurnSmoothing = dto.YouTurn?.Smoothing ?? dg.UTurnSmoothing;
+        store.Guidance.GoAroundRadius = dto.YouTurn?.GoAroundRadius ?? dg.GoAroundRadius;
+        store.Guidance.GoAroundMargin = dto.YouTurn?.GoAroundMargin ?? dg.GoAroundMargin;
+        store.Guidance.MaxTurnLength = dto.YouTurn?.MaxTurnLength ?? dg.MaxTurnLength;
+
+        store.Tram.TramWidth = dto.Tram?.Width ?? new TramConfig().TramWidth;
+        store.Guidance.TramPasses = dto.Tram?.Passes ?? dg.TramPasses;
+        store.Guidance.TramDisplay = dto.Tram?.Display ?? dg.TramDisplay;
+        store.Guidance.TramLine = dto.Tram?.Line ?? dg.TramLine;
+        store.Tram.IsOuterInverted = dto.Tram?.OuterInverted ?? false;
+        store.Tram.HighlightPasses = dto.Tram?.Highlight ?? false; // fork only: off in a profile saved before it
+        store.Tram.HighlightFirstPass = dto.Tram?.HighlightFirst ?? new TramConfig().HighlightFirstPass;
+
+        // Profile metadata
+        store.ActiveToolProfileName = profileName;
+        store.ActiveToolProfilePath = filePath;
+    }
+
+    // ── DTOs ───────────────────────────────────────────────────────────
+
+    internal class ToolProfileDto
+    {
+        public int FormatVersion { get; set; }
+        public ToolDto? Tool { get; set; }
+        public SectionsDto? Sections { get; set; }
+        public MachineDto? Machine { get; set; }
+        public YouTurnDto? YouTurn { get; set; }
+        public TramDto? Tram { get; set; }
+    }
+
+    internal class ToolDto
+    {
+        public double Width { get; set; }
+        public double Overlap { get; set; }
+        public double Offset { get; set; }
+        /// <summary>Format 2: rear axle → working point. Format 3 still writes it (with the vehicle it
+        /// was saved with) for older builds; it reads <see cref="WorkingPointFromHitch"/>.</summary>
+        public double HitchLength { get; set; }
+        /// <summary>Format 3: the working point from the tractor's hitch, away from the tractor.</summary>
+        public double? WorkingPointFromHitch { get; set; }
+        public double Length { get; set; }
+        public double TrailingHitchLength { get; set; }
+        public double TankTrailingHitchLength { get; set; }
+        public double TrailingToolToPivotLength { get; set; }
+        public int HitchType { get; set; }
+        public bool IsToolTrailing { get; set; }
+        public bool IsToolTBT { get; set; }
+        public bool IsToolRearFixed { get; set; }
+        public bool IsToolFrontFixed { get; set; }
+        public int MinCoverage { get; set; }
+        public bool IsMultiColoredSections { get; set; }
+        public uint? SingleCoverageColor { get; set; }
+        public bool IsSectionsNotZones { get; set; }
+        public bool IsSectionOffWhenOut { get; set; }
+        public bool IsHeadlandSectionControl { get; set; }
+        public double LookAheadOn { get; set; }
+        public double LookAheadOff { get; set; }
+        public double TurnOffDelay { get; set; }
+        public double? DefaultSectionWidth { get; set; }
+        public double? SlowSpeedCutoff { get; set; }
+        public double? CoverageMargin { get; set; }
+        public int? Zones { get; set; }
+        public int[]? ZoneRanges { get; set; }
+        public bool? IsWorkSwitchEnabled { get; set; }
+        public bool? IsWorkSwitchActiveLow { get; set; }
+        public bool? IsWorkSwitchManualSections { get; set; }
+        public bool? IsSteerSwitchEnabled { get; set; }
+        public bool? IsSteerSwitchManualSections { get; set; }
+        public uint[]? SectionColors { get; set; }
+        /// <summary>The implement's picture on the map (<see cref="ToolPicture"/>); fork only.</summary>
+        public int? Picture { get; set; }
+        /// <summary>The implement's colour on the map, 0xRRGGBB; fork only.</summary>
+        public int? PictureColor { get; set; }
+        public string? ImportedPicture { get; set; }
+        /// <summary>How the painted area looks with a picture (<see cref="PaintedAreaLook"/>); fork only.</summary>
+        public int? PaintedArea { get; set; }
+        /// <summary>The implement passes over low obstacles (a ditch); fork only, off when missing.</summary>
+        public bool? PassesOverLowObstacles { get; set; }
+        /// <summary>A trailed implement's largest angle to the tractor, degrees; fork only, 0 (no limit) when missing.</summary>
+        public double? TrailingMaxAngle { get; set; }
+        /// <summary>The steer angle the implement needs in work beside the tractor's zero, degrees; fork only, 0 when missing.</summary>
+        public double? SteerTrimInWork { get; set; }
+        /// <summary>The sprayer's tank, litres, the litres its pump can't reach and the L/ha planned; fork only, 0 when missing.</summary>
+        public double? TankLitres { get; set; }
+        public double? TankUnusableLitres { get; set; }
+        public double? TankPlannedLha { get; set; }
+    }
+
+    internal class SectionsDto
+    {
+        public int Count { get; set; }
+        public double[] Positions { get; set; } = Array.Empty<double>();
+        public double[]? Widths { get; set; }
+    }
+
+    internal class YouTurnDto
+    {
+        public double? TurnRadius { get; set; }
+        public double? ExtensionLength { get; set; }
+        public double? DistanceFromBoundary { get; set; }
+        public double? GoAroundRadius { get; set; }
+        public double? GoAroundMargin { get; set; }
+        public double? CrossGap { get; set; }
+        // Joining a new line in the headland (fork only): 0 nearest point, 1 ask, 2 start of the pass.
+        public int? EntryMode { get; set; }
+        public double? EntryStraight { get; set; }
+        // U-turns and the way onto a pass planned for a front implement's centre (fork only).
+        public bool? ForFrontTool { get; set; }
+        // A U-turn's exit swung wide for a trailed implement (fork only).
+        public bool? ForTrailedTool { get; set; }
+        // With it, the whole turn sized for the trailed implement where the passes are far enough apart (fork only).
+        public bool? TrailedOpen { get; set; }
+        // The way through the headland at a dead end (fork only): 0 off, 1 ask, 2 drive without asking.
+        public int? DeadEndWay { get; set; }
+        // The teardrop U-turn where an obstacle stops the pass (fork only).
+        public bool? Teardrop { get; set; }
+        // U-turns at the field's edge moved towards the crop, with the sections off in the headland (fork only).
+        public bool? NearCrop { get; set; }
+        public int? Style { get; set; }
+        public int? Smoothing { get; set; }
+        public double? MaxTurnLength { get; set; }
+    }
+
+    internal class TramDto
+    {
+        public double? Width { get; set; }
+        public int? Passes { get; set; }
+        public bool? Display { get; set; }
+        public int? Line { get; set; }
+        public bool? OuterInverted { get; set; } // AgOpenGPS setTool_isTramOuterInverted (#451)
+        public bool? Highlight { get; set; } // the tram passes highlighted on the map (fork only)
+        public int? HighlightFirst { get; set; } // the first of them, 1 = 1R (fork only)
+    }
+
+    internal class MachineDto
+    {
+        public bool? HydraulicLiftEnabled { get; set; }
+        public int? RaiseTime { get; set; }
+        public int? LowerTime { get; set; }
+        public double? LookAhead { get; set; }
+        public bool? InvertRelay { get; set; }
+        public int? User1Value { get; set; }
+        public int? User2Value { get; set; }
+        public int? User3Value { get; set; }
+        public int? User4Value { get; set; }
+        /// <summary>One <see cref="PinFunction"/> value per relay pin.</summary>
+        public int[]? PinAssignments { get; set; }
+    }
+}
