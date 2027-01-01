@@ -355,7 +355,12 @@ it, so for `MainViewModel.ModuleAnswerSeconds` (1 s) after the app took AutoStee
 guard, the screen button), the module reporting "steering" is its answer to that engage, not the operator
 (`IsModuleAnsweringTheApp`): a guard going off as AutoSteer went on was followed by 13 s of on and off, two sounds
 each time (Button, a bench module with the simulator driving it). After the module's own stop (its button, a
-kickout) the next press counts at once. Fork only.
+kickout) the next press counts at once. Fork only. **A
+message of a module that steers, switches or moves the position (PGN 253, 250, 211, 234, 240, 221) is used only whole**, its
+checksum right, as AgOpenGPS takes every one (`PgnProtocol.IsTaken`, asked in `UdpCommunicationService.ProcessReceivedData`; what is
+left out is one line in the log a minute): one bit changed in a PGN 253 turned AutoSteer on by itself (the random careless user,
+1 Jan 2027; official develop the same). A hello, a scan reply, 237 and the sprayer's own are not asked, as AgOpenGPS never looked at
+theirs. Tests: `DamagedModuleMessageTests`.
 
 **Engaged, the wheels are straight until this engagement's own guidance comes** (31 Dec 2026, CodeRabbit; official develop the
 same): `Engage` puts the angle of PGN 254 at 0, as a track leaves it while AutoSteer is off, and the first angle is taken

@@ -34,7 +34,7 @@ public class TwoLinkDetectorTests
 
     // PGN 253: the steer switch bit in byte 11 (switch byte), nothing else changing.
     private static byte[] Pgn253(bool steerSwitchOn) =>
-        new byte[] { 0x80, 0x81, 0x7E, 0xFD, 8, 0, 0, 0, 0, 0, 0, (byte)(steerSwitchOn ? 0 : 2), 12, 0 };
+        new byte[] { 0x80, 0x81, 0x7E, 0xFD, 8, 0, 0, 0, 0, 0, 0, (byte)(steerSwitchOn ? 0 : 2), 12, (byte)(steerSwitchOn ? 0x8F : 0x91) };
 
     private static bool Use(TwoLinkDetector d, uint sender, int link, long t) => d.Take(sender, link, t, out _);
 
