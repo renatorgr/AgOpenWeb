@@ -16,9 +16,11 @@ mkdir -p "$OUT"
 rm -f "$OUT"/rounds-*.txt "$OUT"/progress-*.txt
 dotnet build "$T" -c Release -v q -nologo > "$OUT/build.txt" 2>&1 || { { grep -E "error" "$OUT/build.txt" || tail -20 "$OUT/build.txt"; } | sort -u | head -20; exit 2; }
 
-alone() {   # a command in a network of its own, as the same user
+alone() {   # a command in a network of its own, as the same user (what it needs of the environment told: not every sudo keeps it)
+    local keep=() v
+    for v in $(compgen -e | grep -E '^(PATH|HOME|USER|LANG|TMPDIR|DOTNET_.*|NUGET_.*|AGOPENWEB_.*)$'); do keep+=("$v=${!v}"); done
     if [ "$(id -u)" = 0 ]; then unshare -n bash -c 'ip link set lo up; exec "$@"' _ "$@"
-    else sudo -E unshare -n bash -c 'ip link set lo up; u=$1 g=$2 p=$3; shift 3; exec setpriv --reuid="$u" --regid="$g" --init-groups env PATH="$p" "$@"' _ "$(id -u)" "$(id -g)" "$PATH" "$@"; fi
+    else sudo unshare -n bash -c 'ip link set lo up; u=$1 g=$2; shift 2; exec setpriv --reuid="$u" --regid="$g" --init-groups env "$@"' _ "$(id -u)" "$(id -g)" "${keep[@]}" "$@"; fi
 }
 
 AT=$((ROUNDS < AT ? ROUNDS : AT))
