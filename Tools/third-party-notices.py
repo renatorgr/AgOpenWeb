@@ -32,6 +32,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from xml.parsers import expat
 
 NOTICES = "THIRD-PARTY-NOTICES.txt"
 TEXTS = "Licences/"
@@ -45,6 +46,8 @@ OWN = ("renatorgr", "agopengps-official/agopenweb")
 
 LINK = re.compile(r"https?://(?:www\.)?((?:github|gitlab|codeberg|bitbucket)\.(?:com|org)|sourceforge\.net/projects)/([\w.-]+)(?:/([\w.-]+))?", re.I)
 PORTED = re.compile(r"\b(?:ported|adapted|translated) from (?:the )?([A-Z][\w.+-]*\w)", re.I)
+# What may follow "ported from" and names no project: "upstream" is AgOpenGPS in this source.
+NO_NAME = ("a", "an", "its", "our", "this", "that", "another", "upstream")
 FIELD = re.compile(r"^  ([A-Z]\w+):\s+(.*\S)\s*$")
 NEEDED = ("By", "Link", "Licence", "What")
 
@@ -87,6 +90,22 @@ def read(path):
         return path.read_text(encoding="utf-8-sig")
     except (UnicodeDecodeError, FileNotFoundError):
         return ""
+
+
+def references(text):
+    """The PackageReferences of a project file: (package, line). Read as XML, so the quotes, the spaces and the lines of
+    one make no difference, and one in a comment is none."""
+    found = []
+    parser = expat.ParserCreate()
+
+    def start(name, attributes):
+        if name == "PackageReference":
+            packs = attributes.get("Include") or attributes.get("Update") or ""
+            found.extend((p.strip(), parser.CurrentLineNumber) for p in packs.split(";") if p.strip())
+
+    parser.StartElementHandler = start
+    parser.Parse(text, True)
+    return found
 
 
 def restored(root):
@@ -140,10 +159,12 @@ def problems(root):
             continue
         low = name.lower()
         if name.endswith(PROJECTS):
-            text_of = read(root / name)
-            for m in re.finditer(r"<PackageReference\s[^>]*?(?:Include|Update)=\"([^\"]+)\"", text_of):
-                if not covered(m.group(1)):
-                    yield name, text_of.count("\n", 0, m.start(1)) + 1, f"the library {m.group(1)} has no entry"
+            try:
+                for package, line in references(read(root / name)):
+                    if not covered(package):
+                        yield name, line, f"the library {package} has no entry"
+            except expat.ExpatError as e:
+                yield name, e.lineno, f"can't be read as XML, so its libraries are not known ({e})"
         if ("/vendor/" in name or low.endswith(BINARY)) and name not in files:
             yield name, 1, "the file has no entry"
         elif low.endswith(SOURCE):
@@ -155,7 +176,7 @@ def problems(root):
                     if m.group(0).lower().rstrip("/.").removesuffix(".git") not in links:
                         yield name, n, f"{m.group(0)} has no entry"
                 for m in PORTED.finditer(line):
-                    if m.group(1)[0].isupper() and m.group(1).lower() not in called:
+                    if m.group(1).lower() not in called and m.group(1).lower() not in NO_NAME:
                         yield name, n, f"\"{m.group(0)}\": {m.group(1)} has no entry"
 
     told = set()

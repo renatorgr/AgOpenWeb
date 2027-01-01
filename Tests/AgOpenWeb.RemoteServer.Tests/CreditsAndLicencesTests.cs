@@ -97,6 +97,44 @@ public class CreditsAndLicencesTests
         });
     }
 
+    /// <summary>A text that comes late (CodeRabbit on fork #903) never takes the place of one chosen after it, nor hides
+    /// the list the operator went back to. The host's answers are held and given in the order the test wants.</summary>
+    [Test]
+    public void A_text_that_comes_late_never_takes_the_place_of_a_later_choice()
+    {
+        const string before = """
+            const made = {};
+            const make = () => ({ on: {}, kids: [], hidden: false, textContent: '', addEventListener(k, f) { this.on[k] = f; },
+              append(...k) { this.kids.push(...k); }, replaceChildren(...k) { this.kids = k; } });
+            globalThis.document = { getElementById: id => made[id] ??= make(), createElement: make };
+            const tr = s => s, LN_NAV_PANELS = [], openExternal = () => {}, renderAbout = () => {}, lnOpen = (id, from, draw) => draw();
+            const held = {};
+            globalThis.fetch = url => new Promise(go => { held[url.split('/').pop()] = text => go({ ok: true, text: async () => text }); });
+
+            """;
+        const string after = """
+
+            const press = e => e.on.pointerdown({ stopPropagation() {} });
+            const rest = () => new Promise(r => setTimeout(r, 0));
+            const answer = async (file, text) => { held[file](text); await rest(); };
+            const button = file => made['cr-files'].kids[Credits.TEXTS.findIndex(t => t[0] === file)];
+            const now = () => made['cr-list'].hidden ? made['cr-text'].textContent : 'the list';
+            (async () => {
+              const seen = [];
+              press(made['ab-credits']); await answer('THIRD-PARTY-NOTICES.txt', ''); seen.push(now());
+              press(button('dotnet.txt')); press(button('skia.txt'));
+              await answer('skia.txt', 'Skia text'); seen.push(now());
+              await answer('dotnet.txt', '.NET text'); seen.push(now());
+              press(button('photino.txt')); press(made['cr-tolist']); await rest();
+              await answer('photino.txt', 'Photino text'); seen.push(now());
+              press(button('photino.txt')); await answer('photino.txt', 'Photino text'); seen.push(now());
+              process.stdout.write(JSON.stringify(seen));
+            })();
+            """;
+        Assert.That(RunNode(before + Page(Path.Combine("js", "credits.js")) + after),
+            Is.EqualTo("""["the list","Skia text","Skia text","the list","Photino text"]"""));
+    }
+
     private static string RunNode(string script)
     {
         var info = new ProcessStartInfo("node", "-") { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };

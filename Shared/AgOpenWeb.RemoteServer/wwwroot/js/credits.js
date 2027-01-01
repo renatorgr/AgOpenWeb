@@ -46,6 +46,7 @@ const Credits = (() => {
 if (typeof document !== 'undefined' && document.getElementById('credits')) {
   const $ = id => document.getElementById(id);
   let notices = null;   // the notices' text once read
+  let chosen = 0;       // counts what was asked for, so a text that comes late never takes a later choice's place
 
   // The host's own file, or null when it can't be read (the host gone meanwhile).
   const read = async file => {
@@ -67,6 +68,7 @@ if (typeof document !== 'undefined' && document.getElementById('credits')) {
   }
 
   async function showList() {
+    chosen++;
     $('cr-text').hidden = true; $('cr-list').hidden = false; $('cr-tolist').hidden = true;
     if (notices === null) {
       $('cr-list').replaceChildren(el('div', 'sa-hint', tr('Asking the host…')));
@@ -77,7 +79,9 @@ if (typeof document !== 'undefined' && document.getElementById('credits')) {
   }
 
   async function showText(file) {
+    const mine = ++chosen;
     const text = await read(file);
+    if (mine !== chosen) return;
     $('cr-text').textContent = text === null ? tr('The text could not be read from the host.') : text;
     $('cr-list').hidden = true; $('cr-text').hidden = false; $('cr-tolist').hidden = false;
     $('cr-text').scrollTop = 0;

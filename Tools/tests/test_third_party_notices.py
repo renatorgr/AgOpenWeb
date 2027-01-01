@@ -79,7 +79,22 @@ class Made(unittest.TestCase):
                      '<PackageReference Include="Made.Up.Library" Version="9.9" />',
                      '<PackageReference', '  Include="Made.Up.Too" Version="9.9" />')
         self.assertEqual(self.found(), ["Shared/App/App.csproj:3: the library Made.Up.Library has no entry",
-                                        "Shared/App/App.csproj:5: the library Made.Up.Too has no entry"])
+                                        "Shared/App/App.csproj:4: the library Made.Up.Too has no entry"])
+
+    def test_a_library_is_found_however_its_line_is_written(self):
+        self.project("<PackageReference Include='Made.Up.Single' Version='1' />",
+                     '<PackageReference Include = "Made.Up.Spaced" Version = "1" />',
+                     '<PackageReference Version="1" Update="Made.Up.Updated" />',
+                     '<PackageReference Include="Good.Library; Made.Up.Listed"><Version>1</Version></PackageReference>',
+                     '<!-- <PackageReference Include="Made.Up.Commented.Out" Version="1" /> -->')
+        self.assertEqual(self.found(), ["Shared/App/App.csproj:2: the library Made.Up.Single has no entry",
+                                        "Shared/App/App.csproj:3: the library Made.Up.Spaced has no entry",
+                                        "Shared/App/App.csproj:4: the library Made.Up.Updated has no entry",
+                                        "Shared/App/App.csproj:5: the library Made.Up.Listed has no entry"])
+
+    def test_a_project_file_that_does_not_read_is_refused(self):
+        self.write("Shared/App/App.csproj", '<Project>\n<PackageReference Include="Made.Up.Library">\n</Project>')
+        self.assertEqual([f.split(",")[0] for f in self.found()], ["Shared/App/App.csproj:3: can't be read as XML"])
 
     def test_a_library_only_the_tests_use_needs_none(self):
         self.project('<PackageReference Include="Made.Up.Library" Version="9.9" />', name="Tests/App.Tests/App.Tests.csproj")
@@ -111,6 +126,11 @@ class Made(unittest.TestCase):
                                          "// Our own: https://github.com/renatorgr/Boards, https://github.com/AgOpenGPS-Official/AgOpenWeb/issues/1\n")
         self.assertEqual(self.found(), ["Shared/App/Cows.cs:2: https://github.com/madeup/cows has no entry",
                                         'Shared/App/Cows.cs:2: "Ported from Made-Up": Made-Up has no entry'])
+
+    def test_a_project_named_in_small_letters_needs_its_entry_too(self):
+        self.write("Shared/App/Cows.cs", "// Ported from uncredited-lib\n"
+                                         "// Adapted from goodlib, ported from upstream CCow.cs, translated from an older file of ours.\n")
+        self.assertEqual(self.found(), ['Shared/App/Cows.cs:1: "Ported from uncredited-lib": uncredited-lib has no entry'])
 
     def test_an_entry_that_says_too_little_or_names_a_file_gone_is_refused(self):
         self.write("THIRD-PARTY-NOTICES.txt", GOOD.replace("  Licence:   MIT (text A)\n", "").replace("vendor/good.js", "vendor/gone.js"))

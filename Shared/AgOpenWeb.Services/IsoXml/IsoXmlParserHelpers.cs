@@ -313,8 +313,8 @@ namespace AgOpenWeb.Services.IsoXml
             return localPlane.ConvertWgs84ToGeoCoord(new Wgs84(lat, lon));
         }
 
-        // The 100 m extension of each end, along the end segment. (The AgOpenGPS.Core copy this
-        // was ported from built the new points as Vec3(northing, easting): transposed.)
+        // The 100 m extension of each end, along the end segment. (Ported from AgOpenGPS.Core, whose
+        // copy built the new points as Vec3(northing, easting): transposed.)
         private static List<Vec3> ExtendEnds(List<Vec3> pts, double extendMeters)
         {
             if (pts == null || pts.Count < 2 || extendMeters <= 0) return pts;

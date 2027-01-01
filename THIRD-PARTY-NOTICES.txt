@@ -35,7 +35,7 @@ AgOpenGPS
              boundary, headland, heading and field file code was written from its source and changed
              for this app; most of the icons and all of the sounds are AgOpenGPS's. (AgOpenGPS was
              under the GPL until 27 February 2026, when it went over to the Apache License 2.0.)
-  Also:      AOG_Dev
+  Also:      AOG_Dev, AgOpenGPS.Core
 
 Fields2Cover
   By:        Gonzalo Mier and the Fields2Cover contributors, Wageningen University
