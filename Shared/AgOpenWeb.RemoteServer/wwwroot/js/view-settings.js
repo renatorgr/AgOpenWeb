@@ -98,6 +98,7 @@ const VS_GROUPS = [
     ['screenBrightness', 'Screen brightness, fixed', '%'], ['screenBrightnessLow', 'Screen brightness in the dark', '%'],
     ['screenBrightnessHigh', 'Screen brightness in daylight', '%'],
     ['lockWhileMoving', 'Lock Buttons While Moving'],
+    ['directionMarkersVisible', 'Direction Markers'],
   ]],
   ['autosteer', 'AutoSteer', [
     ['steerResponseHold', 'Steer Response'], ['integralGain', 'Integral', 'p0'],

@@ -21,7 +21,7 @@ namespace AgOpenWeb.Services.Tests.Isobus;
 [TestFixture, NonParallelizable] // the library allows one stack per process
 public class VirtualTerminalPoolTests
 {
-    private const ushort Mask = 1000, Added = 60000;
+    private const ushort Mask = 1000, Added = 60000, Alarm = 5086;
 
     // Object 60000 as a graphics context: 100 x 50, its viewport at 0,0, its canvas 100 x 50, zoom 1.0, cursor at 0,0,
     // black on white, no font, line or fill attributes, 8 bit colour.
@@ -37,6 +37,9 @@ public class VirtualTerminalPoolTests
 
     // Object 60000 as a number variable, then as an object pointer to nothing: the second takes its place.
     private static readonly byte[] ReplacedByAnotherType = [0x60, 0xEA, 21, 0, 0, 0, 0, 0x60, 0xEA, 27, 0xFF, 0xFF];
+
+    // An alarm with no soft keys, as all 94 of an Amazone sprayer's: background 1, low priority, no sound, nothing in it.
+    private static readonly byte[] AlarmMask = [Alarm & 0xFF, Alarm >> 8, 2, 1, 0xFF, 0xFF, 2, 3, 0, 0];
 
     /// <summary>The least an implement sends: its working set (object 0) and one empty data mask, and the object
     /// added.</summary>
@@ -145,6 +148,60 @@ public class VirtualTerminalPoolTests
                 stack.Start();
                 Assert.That(() => sent.Any(f => (f.Id >> 8 & 0xFFFF) == 0xFE0F && f.Data[0] == 'e' && f.Data[1] == 'n'),
                     Is.True.After(10_000, 50));
+            }
+            finally { stack.Stop(); }
+        }
+        catch (DllNotFoundException e)
+        {
+            Assert.Ignore("No native library for this computer: " + e.Message);
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    /// <summary>The terminal's ACK key tells the implement's alarm it was seen: a soft key with no object and key code 0,
+    /// its parent the alarm mask, pressed and then released, the release also once the implement has taken the alarm
+    /// away on the press. With no alarm on the screen nothing is sent. Without it a tester could not close a message of
+    /// his sprayer's (31 Dec 2026).</summary>
+    [Test]
+    public async Task The_ACK_key_answers_the_alarm_on_the_screen()
+    {
+        var folder = Directory.CreateTempSubdirectory("vt-ack-").FullName;
+        try
+        {
+            var keys = new ConcurrentQueue<string>();
+            using var service = new VirtualTerminalService(new TestSettingsService(folder), new Lines());
+            var stack = service.NewStack((channel, id, data, extended) =>
+            {
+                if (channel == 0 && (id >> 16 & 0xFF) == 0xE6 && data[0] == 0) keys.Enqueue(Convert.ToHexString(data)); // a soft key's message
+                Hear(1 - channel, id, data, extended);
+            }, () => true, 1, store: new MemoryPoolStore());
+            var vt = stack.Terminals[0];
+            var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            vt.PoolLoaded += (_, _) => loaded.TrySetResult();
+            int alarms = 0;
+            vt.AlarmsChanged += list => Volatile.Write(ref alarms, list.Count);
+            try
+            {
+                stack.Start();
+                Assert.That(await vt.InvokeAsync(() => AddImplement(ScreensWith(AlarmMask))), Is.Zero, "the pretend implement");
+                await loaded.Task.WaitAsync(TimeSpan.FromSeconds(30));
+                var repeater = new VirtualTerminalService.KeyRepeater(stack, (task, _) => task.GetAwaiter().GetResult());
+                (int, VirtualTerminalService.VtKey, ushort) ack = (0, VirtualTerminalService.VtKey.AlarmAck, 0);
+
+                repeater.Press(ack);
+                repeater.Release(ack, aborted: false);
+                Assert.That(keys, Is.Empty, "no alarm on the screen");
+
+                await vt.InvokeAsync(() => IsoShim.isoshim_test_show(0, Alarm));
+                Assert.That(() => Volatile.Read(ref alarms), Is.EqualTo(1).After(10_000, 20));
+                repeater.Press(ack);
+                await vt.InvokeAsync(() => IsoShim.isoshim_test_show(0, Mask));
+                Assert.That(() => Volatile.Read(ref alarms), Is.Zero.After(10_000, 20));
+                repeater.Release(ack, aborted: false);
+
+                Assert.That(() => keys.LastOrDefault(), Is.EqualTo("0000FFFFDE1300FF").After(10_000, 20));
+                Assert.That(keys.First(), Is.EqualTo("0001FFFFDE1300FF"));
+                Assert.That(keys.Where(k => !k.StartsWith("0002")), Has.Exactly(2).Items, "pressed and released once, held between");
             }
             finally { stack.Stop(); }
         }

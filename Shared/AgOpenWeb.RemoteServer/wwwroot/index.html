@@ -345,11 +345,12 @@
       <button class="sa-tgl" data-key="display.svennArrowVisible"><img class="sa-ic" src="/icons/ConD_SvennArrow.png" alt="">Svenn Arrow</button>
       <button class="sa-tgl" data-key="display.rollingWheels" data-fx="mapDrawings">Moving Parts</button>
       <button class="sa-tgl" data-key="display.headlandDistanceVisible"><img class="sa-ic" src="/icons/ConD_HeadlandDistance.png" alt="">Next Boundary Dist</button>
+      <button class="sa-tgl" data-key="display.directionMarkersVisible"><img class="sa-ic" src="/icons/ConD_DirectionMarker.png" alt="">Direction Markers</button>
       <button class="sa-tgl" data-key="display.lineSmoothEnabled">Smoothing</button>
       <button class="sa-tgl" data-key="display.autoDayNight"><img class="sa-ic" src="/icons/ConD_AutoDayNight.png" alt="">Auto Day/Night</button>
       <button class="sa-tgl" data-key="display.hardwareMessagesEnabled">AiO Board Msgs</button>
       <button class="sa-act" data-cmd="display.toggleTheme">Day/Night Theme</button>
-      <button class="sa-tgl" data-key="display.extraGuidelines"><img class="sa-ic" src="/icons/ConD_ExtraGuides.png" alt="">Extra Guides</button>
+      <button class="sa-tgl sa-newrow" data-key="display.extraGuidelines"><img class="sa-ic" src="/icons/ConD_ExtraGuides.png" alt="">Extra Guides</button>
       <input id="sa-extracount" class="cfg-num" type="number" step="1" min="1" max="50" title="Extra guide count">
       <button class="sa-act sa-newrow" data-cmd="display.cycleResolution">Quality: <span id="sa-quality">—</span></button>
       <button class="sa-tgl" id="sa-imagery"><img class="sa-ic" src="/icons/BoundaryByMap.png" alt="">Aerial Imagery</button>
@@ -1689,6 +1690,7 @@
       <div class="vt-body">
         <canvas class="vt-mask" width="480" height="480"></canvas>
         <div class="vt-keys"></div>
+        <button class="vt-ack" title="Acknowledge the alarm"><span translate="no">ACK</span></button>
         <div class="vt-msg"></div>
         <div class="vt-edit"></div>
         <div class="vt-ident"></div>

@@ -40,9 +40,9 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <SharpIsoTermRelease>v0.1.6</SharpIsoTermRelease>
-    <SharpIsoTermVersion>0.1.6-apple</SharpIsoTermVersion>
-    <SharpIsoTermSha256>fc05f27dde7f02f0b8dfec329b1aa79010b264e5619409c4d45d273225fbdde1</SharpIsoTermSha256>
+    <SharpIsoTermRelease>v0.1.7</SharpIsoTermRelease>
+    <SharpIsoTermVersion>0.1.7-apple</SharpIsoTermVersion>
+    <SharpIsoTermSha256>9d6aaa4447ac07abc948b347f238dfe8449fa2b56edbd844644c4a14914aa6ed</SharpIsoTermSha256>
     <SharpIsoTermFeed>$(MSBuildThisFileDirectory)../../nuget-local/</SharpIsoTermFeed>
     <SharpIsoTermPackage>$(SharpIsoTermFeed)SharpIsoTerm.$(SharpIsoTermVersion).nupkg</SharpIsoTermPackage>
   </PropertyGroup>
@@ -50,6 +50,7 @@
        runtimes/linux-arm64 (linux-x64 in an emulator), the desktop Linux library, which took the place of the
        Android one in the package's .aar and can't be loaded there. The app closed at once when an adapter or a
        gateway was chosen, and again at every start (31 Dec 2026). A head takes this choice with the reference.
+       The package itself keeps that library from Android since 0.1.7 (SharpIsoTerm #16).
        PR CI looks at the library in the APK (build-and-release.yml). -->
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
     <SharpIsoTermLeftOut>native</SharpIsoTermLeftOut>

@@ -58,6 +58,10 @@ public interface IVirtualTerminalService
     /// A press is repeated as held while it is down, and must end in a release or an abort.</summary>
     void Key(int terminal, bool button, ushort objectId, VtKeyAction action);
 
+    /// <summary>The terminal's own ACK key, for the alarm on its screen: most alarms have no key of their own to close
+    /// them with. Held and ended as <see cref="Key"/>; a press with no alarm shown does nothing.</summary>
+    void AcknowledgeAlarm(int terminal, VtKeyAction action);
+
     /// <summary>Opens an input field: an <c>edit</c> message follows.</summary>
     void Select(int terminal, ushort objectId);
 

@@ -182,12 +182,17 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         Task.Run(() => Connect(gateway, adapter, canlink, count));
     }
 
-    public void Key(int terminal, bool button, ushort objectId, VtKeyAction action)
+    public void Key(int terminal, bool button, ushort objectId, VtKeyAction action) =>
+        Key((terminal, button ? VtKey.Button : VtKey.SoftKey, objectId), action);
+
+    public void AcknowledgeAlarm(int terminal, VtKeyAction action) => Key((terminal, VtKey.AlarmAck, 0), action);
+
+    private void Key((int Terminal, VtKey Kind, ushort Id) key, VtKeyAction action)
     {
         var keys = Keys();
         if (keys is null) return;
-        if (action == VtKeyAction.Press) keys.Press(terminal, button, objectId);
-        else keys.Release(terminal, button, objectId, aborted: action == VtKeyAction.Abort);
+        if (action == VtKeyAction.Press) keys.Press(key);
+        else keys.Release(key, aborted: action == VtKeyAction.Abort);
     }
 
     public void Select(int terminal, ushort objectId) => Call(terminal, vt => vt.SelectAsync(objectId, open: true));
@@ -282,9 +287,9 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
     }
 
     /// <summary>Loads the library's native part, or throws (tests set their own). Called on the thread that starts the
-    /// terminals, where a failure is caught and said on the card: the library loads it first on a thread of its own, and
-    /// one that can't be loaded there (the Linux library in the Android app, 31 Dec 2026) closed the whole app, again at
-    /// every start as the adapter chosen is kept.</summary>
+    /// terminals, where a failure is caught and said on the card: before 0.1.7 the library loaded it first on a thread of
+    /// its own, and one that can't be loaded there (the Linux library in the Android app, 31 Dec 2026) closed the whole
+    /// app, again at every start as the adapter chosen is kept.</summary>
     internal Action LoadNativeLibrary { get; set; } = () => SharpIsoTerm.Interop.IsoShim.isoshim_version();
 
     internal const int NoObjectKnown = 0xFFFF; // the library's "no object at fault is known"
@@ -579,23 +584,31 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
         Message?.Invoke(-1, json);
     }
 
+    /// <summary>What was pressed: a soft key, a button on the mask, or the terminal's own ACK key (no object of the
+    /// implement's).</summary>
+    internal enum VtKey { SoftKey, Button, AlarmAck }
+
     /// <summary>A key's press, a held about every 200 ms while it is down (ISO 11783-6), and its
     /// release or abort. From SharpIsoTerm's integration guide.</summary>
-    private sealed class KeyRepeater(VirtualTerminalStack stack, Action<Task<bool>, Action<bool>?> observe)
+    internal sealed class KeyRepeater(VirtualTerminalStack stack, Action<Task<bool>, Action<bool>?> observe)
     {
         private sealed class Down { public Timer? Timer; }
-        private readonly Dictionary<(int Terminal, bool Button, ushort Id), Down> _down = new();
+        private readonly Dictionary<(int Terminal, VtKey Kind, ushort Id), Down> _down = new();
 
-        private void Send((int Terminal, bool Button, ushort Id) key, KeyState state)
+        private void Send((int Terminal, VtKey Kind, ushort Id) key, KeyState state)
         {
             if (key.Terminal < 0 || key.Terminal >= stack.Terminals.Count) return;
             var vt = stack.Terminals[key.Terminal];
-            observe(key.Button ? vt.ButtonAsync(key.Id, state) : vt.SoftKeyAsync(key.Id, state), null);
+            observe(key.Kind switch
+            {
+                VtKey.Button => vt.ButtonAsync(key.Id, state),
+                VtKey.AlarmAck => vt.AcknowledgeAlarmAsync(state),
+                _ => vt.SoftKeyAsync(key.Id, state),
+            }, null);
         }
 
-        public void Press(int terminal, bool button, ushort id)
+        public void Press((int Terminal, VtKey Kind, ushort Id) key)
         {
-            var key = (terminal, button, id);
             lock (_down)
             {
                 if (_down.ContainsKey(key)) return;
@@ -610,13 +623,13 @@ public sealed class VirtualTerminalService : IVirtualTerminalService, IDisposabl
             }
         }
 
-        public void Release(int terminal, bool button, ushort id, bool aborted)
+        public void Release((int Terminal, VtKey Kind, ushort Id) key, bool aborted)
         {
             lock (_down)
             {
-                if (!_down.Remove((terminal, button, id), out var d)) return;
+                if (!_down.Remove(key, out var d)) return;
                 d.Timer?.Dispose();
-                Send((terminal, button, id), aborted ? KeyState.Aborted : KeyState.Released);
+                Send(key, aborted ? KeyState.Aborted : KeyState.Released);
             }
         }
 

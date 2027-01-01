@@ -26,7 +26,7 @@ public class ScreenBrightnessFrameTests
     public const int ConfigTail = 1 + 1 + 1 + 1;
 
     /// <summary>From its first byte to the frame's end: it and what follows it.</summary>
-    public const int ToEnd = ConfigTail + MoveLockPageTests.ConfigTail;
+    public const int ToEnd = ConfigTail + MoveLockPageTests.ToEnd;
 
     /// <summary>The Status frame's tail bytes this adds, last of all.</summary>
     public const int StatusTail = 1 + 4 + 1;
@@ -51,12 +51,12 @@ public class ScreenBrightnessFrameTests
         Assert.Multiple(() =>
         {
             Assert.That(new[] { before, mode, level, low, p.ConfigFingerprint() }, Is.Unique, "each change sends the frame again");
-            Assert.That(byDefinition[^ToEnd..^MoveLockPageTests.ConfigTail], Is.EqualTo(new byte[] { 0, 80, 20, 100 }), "the system's, by definition");
-            Assert.That(set[^ToEnd..^MoveLockPageTests.ConfigTail], Is.EqualTo(new byte[] { 2, 60, 10, 90 }));
+            Assert.That(byDefinition[^ToEnd..^MoveLockPageTests.ToEnd], Is.EqualTo(new byte[] { 0, 80, 20, 100 }), "the system's, by definition");
+            Assert.That(set[^ToEnd..^MoveLockPageTests.ToEnd], Is.EqualTo(new byte[] { 2, 60, 10, 90 }));
             Assert.That(set[..^ToEnd], Is.EqualTo(byDefinition[..^ToEnd]), "every byte before them as before");
-            Assert.That(set[^MoveLockPageTests.ConfigTail..], Is.EqualTo(byDefinition[^MoveLockPageTests.ConfigTail..]), "and after them");
+            Assert.That(set[^MoveLockPageTests.ToEnd..], Is.EqualTo(byDefinition[^MoveLockPageTests.ToEnd..]), "and after them");
             Assert.That(ReadConfig(set), Is.EqualTo("2 60 10 90"));
-            Assert.That(ReadConfig(set[..^MoveLockPageTests.ConfigTail]), Is.EqualTo("2 60 10 90"), "a host from before what follows");
+            Assert.That(ReadConfig(set[..^MoveLockPageTests.ToEnd]), Is.EqualTo("2 60 10 90"), "a host from before what follows");
             Assert.That(ReadConfig(set[..^ToEnd]), Is.EqualTo("0 80 20 100"), "a host from before them: the system's");
         });
 

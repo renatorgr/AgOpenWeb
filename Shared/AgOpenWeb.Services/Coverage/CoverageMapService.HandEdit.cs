@@ -79,6 +79,7 @@ public partial class CoverageMapService
             if (!paint && cells > 0)
             {
                 PruneEdgesInside(area);
+                _directionMarks.RemoveWhere(m => InsideRings(area, m.Easting, m.Northing));
                 Interlocked.Increment(ref _workedGeneration);
                 Interlocked.Increment(ref _timesCleared);
             }

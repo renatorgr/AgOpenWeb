@@ -131,7 +131,8 @@ The map is drawn by the web client with CanvasKit (Skia compiled to WebAssembly,
 frames (`WireCodec` on the host, `transport.js` on the client): a 10 Hz `Tick` (pose, cross-track,
 sections), the `Scene` (tracks, boundary, imagery extent), `Config`, `Status`, coverage as an
 init, a seed of runs along each row (one entry a cell made a 40 ha job one 77 MB frame, #1105) and
-incremental cell deltas, and smaller frames for dialogs, prompts, sounds and toasts.
+incremental cell deltas, its direction markers (#1304: a mark every 60 m of a painted strip, a run of sections painting side by side, kept in the
+job's `coverage/directions.csv`, drawn with Direction Markers on), and smaller frames for dialogs, prompts, sounds and toasts.
 Position between ticks is extrapolated client-side (`RENDER_DELAY`); the pose estimator on the
 host does the same for the 100 Hz control loop.
 The whole `Scene` is sent again at each U-turn laid out, so it is kept small (the host-loop budget, 160 KB a broadcast;
@@ -423,7 +424,7 @@ way to the base (f32, u8 virtual, u8 by radio: *RTCM forwarding*, below), then t
 taken back (u8, f32: *The painted area fixed by hand*, below), then the simulator steered by the real wheels (u8, below), then the battery of the device AgOpenWeb runs on (u8, u8:
 *The battery on the status bar*, below), then the steer module's firmware (u8, its name: *The (i) beside a setting of the
 fork's own firmware*, below). **The Config frame has a tail too**
-(5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
+(5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32, then the screen's brightness, u8 each, the buttons locked while moving, u8, and the direction markers shown, u8 (official's #1304, which official writes beside the imagery switch)): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
 
@@ -505,8 +506,8 @@ put right, not a turn. Tests: `PositionEstimatorTests`,
 ### No position from the receiver
 A receiver with no satellites (its antenna off, a shed) still has its module send sentences: fix quality 0 and an empty
 position. That was published as a fix at 0, 0, which is the field's origin: the tractor was put there and AutoSteer went
-on steering from it, and nothing took it off, as the sentences fed both "GPS lost" checks (31 Dec 2026; official develop
-the same). `GpsData.HasPosition` (quality over 0 and a place that is a number) now says whether there is one: without it
+on steering from it, and nothing took it off, as the sentences fed both "GPS lost" checks (31 Dec 2026; official since
+#1319, without the place a receiver itself calls no fix). `GpsData.HasPosition` (quality over 0 and a place that is a number) now says whether there is one: without it
 `GpsPipelineService.OnGpsDataUpdated` runs no GPS cycle (PGN 214 still goes out) and the fix is not counted as heard, so
 AutoSteer goes off within a second, "the receiver sees no satellites", and the tractor stays where it was
 (`GpsService.HasNoPosition`, `WhyNoFix`; the status bar's fix and the IMU's roll go on, `VehicleState.UpdateWithoutPosition`).
@@ -1156,7 +1157,7 @@ already painted keeping its colour; the worked area grows by the ground painted 
 never below the ground still painted; painting makes a grid round the area with none yet, and grows one it goes past; the
 tiles touched are saved by the next save (an empty one deleted), and the screens get the whole coverage again. An erase moves
 `WorkedGeneration` and `TimesCleared` on (the way through the headland, the U-turn planner's worked stretches judge the ground
-again) and takes the crisp edge lines inside it out (`PruneEdgesInside`). `CoverageHandEditService` (`Services/Coverage`,
+again) and takes the crisp edge lines inside it out (`PruneEdgesInside`), and the direction markers on it (`DirectionMarks.RemoveWhere`). `CoverageHandEditService` (`Services/Coverage`,
 registered in `BackendServices`, host loop, its class comment states its thread) takes the commands, keeps the last change
 and tells the operator (a toast: m² under a tenth of a hectare, as the panel); `FieldProgressService.CoverageEditedByHand`
 makes the job's pace and the session not take the change for work (`JobPace.Rebase`) and counts the field at once. The Status
@@ -1541,7 +1542,7 @@ develop: not changed. Tests: `TrackPassPositionTests` (`..._with_no_width_...`, 
 `What_is_kept_is_what_the_field_file_keeps`), `GeoJsonFieldServiceTests` (`..._OfAKilometreOrMore_...`,
 `Load_ANudgeWithoutItsPassWidth_...`), `TrackPassWidthTests` (`Swap_AB_of_a_track_with_a_width_not_kept_...`).
 A line with a reference move or a smoothing not saved yet takes no other change of its points (`HasUnsavedChange`: Swap A/B,
-extend or trim, an edit on the map; 31 Dec 2026, official develop the same): swapped meanwhile, the file got the line as it was
+extend or trim, an edit on the map; 31 Dec 2026, official since #1328): swapped meanwhile, the file got the line as it was
 with the pass and nudge the other way round. Tests: `RefNudgeTests`.
 After Sourcery's review of the copy of official #1043 (7 Dec 2026): the pipeline takes a track with its pass and nudge
 in one step, at the cycle's start (`GpsPipelineService._cycleTrack`, from `_pendingTrack` in `TakeHostChanges`). The
@@ -1636,7 +1637,7 @@ field (`FormBuildTracks`). Tests: `SwapListServiceTests`, `AutoTrackPickerTests`
 `SwapListCommandTests` (ViewModels: through the wiring), `SwapListPageTests` (RemoteServer: the frame, `transport.js` and
 the hold in node).
 
-**Where a line's A and B were put** (fork only; Derek, an installer, 29 Dec 2026: "even though I drop the A point the system
+**Where a line's A and B were put** (official since #1294; Derek, an installer, 29 Dec 2026: "even though I drop the A point the system
 automatically uses the 'tractor as point A'"): a line made on the map or driven is run on straight past the fence, so its
 points start and end up to 180 m from the taps, and the map's letters stood there. `Track.Placed` (`PlacedEnds` in
 `Models/Track`: the two places, the code sent to the official app for its #1292) is kept as the line is made
@@ -1665,9 +1666,9 @@ AgOpenWeb may use different/improved formats from AgOpenGPS when it benefits cod
 
 - **Formats**: a field is `field.geojson` (origin, boundaries, headland, tracks, flags, headland lines, background image placement) beside `background.png`, `contours.geojson`, `recorded-paths.geojson` and `elevation.csv`; a job's coverage is world-anchored tiles under `jobs/<task>/coverage/`. Profiles are JSON; the spec for other programs is `Docs/FIELD_FILE_FORMATS.md` (keep it in step with the code).
 - **A file held for a moment** (Windows: an antivirus or the indexer opens a file just written, and a move over it is refused): a file written aside goes into its place with `AtomicJsonFile.MoveIntoPlace` (tried again for half a second, the refusal names the file), never a bare `File.Move`. Every file the app writes aside uses it (a field's drawing moved, `ReplaceKeeping`: the one before kept until all are in place). Tests: `HeldFileSaveTests`.
-- **Read while it is written** (30 Dec 2026): a field's saves go to disk on a thread of their own (official #1245), and on Windows a read is refused in the moment the file is replaced. A field with a headland saves it as it opens, and the read of its lines right after was refused: the field opened with no lines, and the close saved none over them (4 of the night's field jobs, 29 Dec 2026). `field.geojson` and its sidecars are read with `AtomicJsonFile.ReadAllText` (tried again for half a second); lines or flags still not read are never saved over (`FieldSessionData.TracksNotRead`, `FlagsNotRead`) and the operator is told to close the field and open it again. A `field.geojson` that can't be opened as the field opens is not renamed `.corrupt.` as a damaged one either (`FieldService.ReadGeoJsonField`): renamed, the field opened empty. Official since #1301. Tests: `HeldFileReadTests`, `FieldLinesNotReadTests`.
-- **The AutoSteer settings survive a power cut** (31 Dec 2026): `<vehicle>.AutoSteer.json` (gains, PWM limits, the WAS zero and counts) was written over in place, the one profile file that was, and a file that did not read was read as none with nothing said: cut short by a power cut, the next start steered with the defaults, and a vehicle loaded meanwhile kept the last vehicle's settings. It is written as the others (`AtomicJsonFile.WriteJson`: aside, moved into place, the one before kept as `.bak`), read from its last good copy when it is damaged, and told with the profiles (`ConfigurationService.ProbeAutoSteer`: the start-up prompt, the picker's message); with no good copy the defaults, never another vehicle's. A rename takes the copy along (the file first), a delete takes both away (the copy first); so do the vehicle, tool and NTRIP profiles (`AtomicJsonFile.RenameWithCopy`, `DeleteWithCopy`: left behind, a copy was read as the measures of the next profile made under that name and damaged), and an NTRIP profile saved for the first time takes a file no other profile has (a renamed one keeps its file). A tool that did not load is never written from the one in use, and an AgOpenGPS tractor whose AutoSteer settings the disk refused is imported again the next time. *New From Defaults* in the start-up prompt resets only what was damaged (`ResetDamagedToDefaults`: with the AutoSteer file alone it wiped the vehicle and the tool). A save the disk refuses is thrown, as the other profiles', and a screen's command that ends in one tells the operator (`RemoteServerWiring.ToldWhenNotSaved`; only the log had it). **A profile file another program holds is whole** (vehicle, tool or AutoSteer; tried for half a second): the picker loads nothing and says so; the first load of a start tries for 5 s (`HeldAtStartWait`), then uses the older copy or the defaults and says to load it again (`ProfileLoadProbe.HeldText`). Such a file is never set aside nor written over (`_notRead`, by each load's own answer, `LastLoad`, which also says whether it came from the copy: what the look before it found may have changed): a save leaves it as it is, and with anything changed in what is in use instead it says so (`ProfileNotReadException`). Tests: `AutoSteerFileDamagedTests`, `ProfilePickerTests` (`A_vehicles_damaged_AutoSteer_settings_...`, `A_pair_...`), `ProfileCommandLogTests`.
-- **A power cut while a field or a job is saved** (31 Dec 2026): `job.json` was written over in place every 30 s while working, and cut short it took the job and its painted area out of the list; `field.geojson` was put in place with its bytes maybe not yet on the disk, and a damaged one opened as an empty field where the last field was, which its close then saved. Both are now written with `AtomicJsonFile.WriteAtomic` (on the disk before it takes its place, the save before kept as `.bak`). A damaged one is read from that copy: the field says so as it opens (`GeoJsonFieldService.TakeRestored`), the damaged file kept as `.corrupt.<time>`; with no copy the field is not opened (its file set aside, told; only by the open, never by a look such as the field list's), and a job with a painted area is made again from its folder. The copy alone, with no file, is read too: Windows replaces a file in two steps. A file only held by another program is never read from its older copy. The field's small files (`TramConfig.json`, `TramSystems.json`, `UTurnSkip.json`, `HeadlandSegments.json`) go through `SmallFieldFile`: one that could not be read as the field opened is left as it was by every save until the field is opened again, and is never taken for "none" by each implement's own copy or the field's move (a switch of implement that has read it since writes over it, what it held kept as the last implement's); the operator is told which as the field opens (`NotReadIn`). A field's move cut short is undone, or finished, as the field opens (`GeoJsonFieldService.FinishMove`). A save the disk refuses is told: a queued one by `IFieldService.NotSaved` (once a minute at most), the close's own, each file of it saved whatever the others did, and the job let go with its field. A bug report and the day's work leave the `.bak` files out (`job.json`'s holds the treatment record too). Tests: `FieldFilesPowerCutTests`, `DamagedFieldTests`.
+- **Read while it is written** (30 Dec 2026): a field's saves go to disk on a thread of their own (official #1245), and on Windows a read is refused in the moment the file is replaced. A field with a headland saves it as it opens, and the read of its lines right after was refused: the field opened with no lines, and the close saved none over them (4 of the night's field jobs, 29 Dec 2026). `field.geojson` and its sidecars are read with `AtomicJsonFile.ReadAllText` (tried again for half a second); lines or flags still not read are never saved over (`FieldSessionData.TracksNotRead`, `FlagsNotRead`) and the operator is told to close the field and open it again. A `field.geojson` that can't be opened as the field opens is not renamed `.corrupt.` as a damaged one either (`FieldService.ReadGeoJsonField`): renamed, the field opened empty. Official since #1301, and a field whose file is held is not opened since #1317. Tests: `HeldFileReadTests`, `FieldLinesNotReadTests`.
+- **The AutoSteer settings survive a power cut** (31 Dec 2026): `<vehicle>.AutoSteer.json` (gains, PWM limits, the WAS zero and counts) was written over in place, the one profile file that was, and a file that did not read was read as none with nothing said: cut short by a power cut, the next start steered with the defaults, and a vehicle loaded meanwhile kept the last vehicle's settings. It is written as the others (`AtomicJsonFile.WriteJson`: aside, moved into place, the one before kept as `.bak`), read from its last good copy when it is damaged, and told with the profiles (`ConfigurationService.ProbeAutoSteer`: the start-up prompt, the picker's message); with no good copy the defaults, never another vehicle's. A rename takes the copy along (the file first), a delete takes both away (the copy first); so do the vehicle, tool and NTRIP profiles (`AtomicJsonFile.RenameWithCopy`, `DeleteWithCopy`: left behind, a copy was read as the measures of the next profile made under that name and damaged), and an NTRIP profile saved for the first time takes a file no other profile has (a renamed one keeps its file). A tool that did not load is never written from the one in use, and an AgOpenGPS tractor whose AutoSteer settings the disk refused is imported again the next time. *New From Defaults* in the start-up prompt resets only what was damaged (`ResetDamagedToDefaults`: with the AutoSteer file alone it wiped the vehicle and the tool). A save the disk refuses is thrown, as the other profiles', and a screen's command that ends in one tells the operator (`RemoteServerWiring.ToldWhenNotSaved`; only the log had it). **A profile file another program holds is whole** (vehicle, tool or AutoSteer; tried for half a second): the picker loads nothing and says so; the first load of a start tries for 5 s (`HeldAtStartWait`), then uses the older copy or the defaults and says to load it again (`ProfileLoadProbe.HeldText`). Such a file is never set aside nor written over (`_notRead`, by each load's own answer, `LastLoad`, which also says whether it came from the copy: what the look before it found may have changed): a save leaves it as it is, and with anything changed in what is in use instead it says so (`ProfileNotReadException`). Official since #1320 for the AutoSteer file; the other profiles' copies at a rename or a delete, the picker's refusal and the start's wait for a file held are fork only. Tests: `AutoSteerFileDamagedTests`, `ProfilePickerTests` (`A_vehicles_damaged_AutoSteer_settings_...`, `A_pair_...`), `ProfileCommandLogTests`.
+- **A power cut while a field or a job is saved** (31 Dec 2026): `job.json` was written over in place every 30 s while working, and cut short it took the job and its painted area out of the list; `field.geojson` was put in place with its bytes maybe not yet on the disk, and a damaged one opened as an empty field where the last field was, which its close then saved. Both are now written with `AtomicJsonFile.WriteAtomic` (on the disk before it takes its place, the save before kept as `.bak`). A damaged one is read from that copy: the field says so as it opens (`GeoJsonFieldService.TakeRestored`), the damaged file kept as `.corrupt.<time>`; with no copy the field is not opened (its file set aside, told; only by the open, never by a look such as the field list's), and a job with a painted area is made again from its folder. The copy alone, with no file, is read too: Windows replaces a file in two steps. A file only held by another program is never read from its older copy. The field's small files (`TramConfig.json`, `TramSystems.json`, `UTurnSkip.json`, `HeadlandSegments.json`) go through `SmallFieldFile`: one that could not be read as the field opened is left as it was by every save until the field is opened again, and is never taken for "none" by each implement's own copy or the field's move (a switch of implement that has read it since writes over it, what it held kept as the last implement's); the operator is told which as the field opens (`NotReadIn`). A field's move cut short is undone, or finished, as the field opens (`GeoJsonFieldService.FinishMove`). A save the disk refuses is told: a queued one by `IFieldService.NotSaved` (once a minute at most), the close's own, each file of it saved whatever the others did, and the job let go with its field. A bug report and the day's work leave the `.bak` files out (`job.json`'s holds the treatment record too). Official since #1320 for `job.json` only. Tests: `FieldFilesPowerCutTests`, `DamagedFieldTests`.
 - **Migration**: AgOpenGPS files found in a field folder are imported once (on open) and **deleted**; AgOpenWeb never writes AgOpenGPS formats. AgOpenGPS 6.8.2+ profiles copied into the data folder (`VehicleProfiles/`, `ToolProfiles/`, `Environment/environment.xml` or, on a fresh 6.8.2+ install, `DefaultEnvironment.xml`, as AgOpenGPS reads them) and AgIO's NTRIP caster (`AgIO/*.xml`; not the one AgIO ships with, and the default only if NTRIP was on there) are converted at start the same way (`AgOpenGpsProfileImport`, one mapping in `AgOpenGpsSettings`, which turns AgOpenGPS's signs and units into AgOpenWeb's; `NtripProfileService.ImportAgIoCastersAsync`), a profile of the same name left alone. An AB line under 10 m (AgOpenGPS's A+ line puts B 1 m from A) is read with B 100 m out along its heading (`Track.LengthenShortABLine`, from `field.geojson`, `TrackLines.txt` and `ABLines.txt`): an offset pass leaves out every point within 1 m of the one before, so it had no pass but the line itself. No compatibility code for files from older AgOpenWeb builds (no installed base yet). See `Plans/Completed/FILE_FORMAT_MODERNIZATION_PLAN.md`.
 
 ### Moving a field's drawing
@@ -3219,6 +3220,17 @@ sends is `vtConnectCommand` in `js/vt.js`, pure. Tried with the real `can-tcp-hu
 screens on the card, the hub stopped and started again), not on a tractor nor on the Teensy. Official develop has none.
 Tests: `VirtualTerminalCanlinkTests` (a pretend CANlink), `VtCardStatusPageTests` (`Connect_sends_...`).
 
+**The ACK key for an implement's alarm** (1 Jan 2027; fork first: official develop has the same card without it, switched off
+there; a tester's sprayer said its automatic mode was "not available" and the message could only be closed by disconnecting).
+An alarm mask mostly has no soft key of its own (none of the 94 of that Amazone): the terminal must offer an ACK key. With
+an alarm on the screen (`screen` with `kind` `alarm`) the card shows one (`.vt-ack`, `vtAckPlace` in `js/vt.js`, pure: over
+the last soft key places, which an alarm leaves empty, so nothing on the card moves; on the mask only when all twelve are
+taken), for the screen in control. `vt.key|t,a,0,p|r|a` goes to `VirtualTerminalService.AcknowledgeAlarm`, SharpIsoTerm
+0.1.7's `AcknowledgeAlarmAsync` (a soft key with no object and key code 0). Most implements take the alarm away on the press,
+so the key stays until the finger is up: hidden then, its release would go out as an abort. Tried with that sprayer's recorded
+screens through `can-tcp-hub`, not on the sprayer yet. Tests: `VirtualTerminalPoolTests` (`The_ACK_key_...`),
+`VtCardStatusPageTests` (`The_ACK_key_...`), `VtAckCommandTests` (ViewModels: through the wiring).
+
 **The library on Android** (31 Dec 2026; fork first, official develop the same: a tester's tablet closed the whole app when he
 chose his CAN adapter, and again at every start, until he deleted the app with its settings). NuGet counts Android as a Linux:
 for `android-arm64` and `android-x64` it took the package's `runtimes/linux-*/native/libisoshim.so`, the desktop Linux library,
@@ -3226,7 +3238,8 @@ over Android's own in the package's `.aar` (32-bit Android had the right one, as
 `AgOpenWeb.VirtualTerminal.csproj` now takes the package without its `native` assets, and PR CI reads the library in the APK
 (`[libc.so]`, never `libc.so.6`). A library that can't be loaded is said on the card (*The terminal could not start*):
 `VirtualTerminalService.LoadNativeLibrary` loads it on the thread that starts the terminals, inside the `try`, as SharpIsoTerm
-loads it on a thread of its own, where the exception ended the process. Tests: `VirtualTerminalLinkLogTests`
+loaded it on a thread of its own, where the exception ended the process. Since 0.1.7 the package keeps the Linux library from
+Android and `Start` throws by itself (SharpIsoTerm #16); ours stays beside it. Tests: `VirtualTerminalLinkLogTests`
 (`A_native_library_that_cannot_be_loaded_...`).
 
 **What an implement and the terminals said is in the bug report** (24 Dec 2026; fork only: an installer's implement sent its
@@ -3299,7 +3312,7 @@ zooms again before it writes them, another tab's zoom followed (`storage`). The 
 key heard on its way down (capture), so a button that stops its event does not keep the first alert silent (`js/alerts.js`;
 official has the same). Tests: `MdnsHttpBrowserTests`, `WebPageScannerTests`, `WebCardSearchPageTests` (RemoteServer).
 
-**A floating card stays in reach** (31 Dec 2026, a tester's sprayer screen; official develop the same as it was): the
+**A floating card stays in reach** (31 Dec 2026, a tester's sprayer screen; official since #1318): the
 status bar is drawn over the cards, and a card dragged under it could be neither moved nor closed. `cardPlace` in
 `js/hud-tools.js` keeps its header under the bar's measured bottom (`hudBarBottom`), above the window's lower edge and
 whole across (wider than the window: its right end, with the ✕), as it is dragged (`putCard`) and as it opens, changes
@@ -3383,7 +3396,10 @@ an accepted issue first, the whole feature in one PR, its own tests (a fix's tes
 raised, and the author fixes what review finds. After Release 1 a contributor's PR also carries a signed, clean
 harness round as its last commit (`Docs/HARNESS_ROUND.md`); a maintainer's does not (`harness-report.yml` lists
 the maintainers): the maintainers fix what the nightly harnesses find in their own work, and run a round on a
-risky change by choice. An agent working for a contributor tells its user
+risky change by choice. A PR that changes the navigation (`Services/YouTurn/`, `Services/Track/`,
+`Services/Pipeline/`, `Models/Guidance/`, `Models/Track/`) carries its author's walk report of the planner's corpus,
+develop against the PR with every difference explained, now and for everyone (rule 8; `Docs/HARNESS_ROUND.md`):
+the maintainers don't run walks for another's PR. An agent working for a contributor tells its user
 these rules before it opens a PR.
 
 ## Testing
@@ -4466,7 +4482,7 @@ bend: the offset times the tangent of half the bend), and `ExtendPass` runs a pa
 looked at 1 m past it, so a curve picked off the fence with A and B in rounded corners (an installer's test field) had
 passes that stopped in the middle of the field, and further out ones run on the wrong way. AgOpenGPS lengthens the curve
 by 199 m at each end first and offsets that (`CABCurve.GetExtendedReferenceCurve`). `CurveProcessing.PastBends` does the
-same where a pass lost its end, or points within 15 m of it: the curve offset with its 200 m run-ons on, the pass's own
+same wherever a bend takes points of the pass away: the curve offset with its 200 m run-ons on, the pass's own
 points kept with the first 10 of the run-on next to them, and `ExtendPass` runs on from there. Only where the straight
 from the pass to the run-on is as far from the curve as the pass is: a pass that does not fit between the arms of a U
 still has no tail (#694), and a curve whose ends face each other still ends at A and B. Run-ons that come together cross
@@ -4479,8 +4495,13 @@ than the pass by itself, does not refuse the run-on (`ChordNearer`, 0.5 m at mos
 puts nothing past A and B. The U-turn method before the planner asks its questions of a pass (`YouTurnPathingService`:
 in the field, its landing, the look ahead, worked, its piece at an end) on that same `CurvePass`; `PassCover` takes a point at most
 every 4 m of it, as the metres of the run-on have one every 2 m (CodeRabbit and Sourcery on fork #872: asked of the
-plain offset, a pass that is steered had no landing). Tests: `CurvePassPastBendTests` (Models),
-`PassMeasuredPastBendTests`.
+plain offset, a pass that is steered had no landing). Only a pass that lost its end, or a point within 15 m of it, was
+made so until 1 Jan 2027 (the official project's walk of its test fields): further in than the bends' passes reach the
+curve's own offset leaves a few points beside a corner, which lay as a short pass across those that go round it, and the
+U-turns went onto it; and down a wave a pass that lost points further from B ran on past B along what was left of the
+last bend. Nothing left of the curve with its run-ons on is now no pass, and one run-on alone is one (past the end of the
+other's 200 m), as in AgOpenGPS: all 21,336 passes of the planner's corpus lie where its offset puts them. Tests:
+`CurvePassPastBendTests` (Models), `PassMeasuredPastBendTests`.
 
 ## A short AB line, and a pass with no line
 AgOpenGPS's A+ line keeps B about 1 m from A, and an offset pass leaves out every point within 1 m of the one
