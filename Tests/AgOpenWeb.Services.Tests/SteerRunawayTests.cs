@@ -117,6 +117,18 @@ public class SteerRunawayDetectorTests
         Assert.That(hit, Is.False);
     }
 
+    /// <summary>In a bend the set point is some degrees to one side: wheels that drive on past it, further to that side, run away
+    /// as surely as round 0.</summary>
+    [TestCase(1)]
+    [TestCase(-1)]
+    public void A_runaway_past_a_set_point_to_the_same_side_is_found(int side)
+    {
+        var d = new SteerRunawayDetector();
+        bool hit = false;
+        for (int i = 0; i <= 30 && !hit; i++) hit = d.Add(i * 0.01, side * (17 + i * 0.44), side * 15);
+        Assert.That(hit, Is.True);
+    }
+
     /// <summary>Only what was read just before is compared: a reading from before the module was silent, or from before
     /// AutoSteer was off and on again, says nothing of where the steering turns the wheels now.</summary>
     [TestCase(false)]
