@@ -58,7 +58,7 @@ internal sealed class OffsetPassCache
             }
             else
             {
-                made = CurveProcessing.CurvePass(track.Points, distAway, track.IsClosed);
+                made = CurveProcessing.CurvePass(_points, distAway, track.IsClosed);
                 // A lap joined across a neck gets points along the join, to find where it stops fitting (Unfit; fork only).
                 if (track.IsClosed) made.Points = CurveProcessing.FillLongStretches(made.Points);
             }

@@ -553,6 +553,7 @@ public class TrackGuidanceService : ITrackGuidanceService
             for (int i = 0; i < segmentCount; i++)
             {
                 int nextIdx = (i + 1) % points.Count;
+                if (HasNoLength(points[i], points[nextIdx])) continue;
                 double dist = PerpendicularDistanceToSegment(position, points[i], points[nextIdx]);
                 if (dist < minDist)
                 {
@@ -594,6 +595,7 @@ public class TrackGuidanceService : ITrackGuidanceService
                 }
 
                 int nextIdx = (segIdx + 1) % points.Count;
+                if (HasNoLength(points[segIdx], points[nextIdx])) continue;
                 double dist = PerpendicularDistanceToSegment(position, points[segIdx], points[nextIdx]);
                 if (dist < minDist)
                 {
@@ -616,6 +618,10 @@ public class TrackGuidanceService : ITrackGuidanceService
             return (chosen, (chosen + 1) % points.Count);
         }
     }
+
+    // A point put twice (a closed line's last one repeats its first) is no segment: taken for the nearest, it gave no line.
+    private static bool HasNoLength(Vec3 a, Vec3 b) =>
+        Math.Abs(b.Easting - a.Easting) < double.Epsilon && Math.Abs(b.Northing - a.Northing) < double.Epsilon;
 
     /// <summary>
     /// Calculate perpendicular distance from a point to a line segment.

@@ -76,6 +76,10 @@ public static class TrackFile
         double dn = first.Northing - last.Northing;
         if (de * de + dn * dn < 1.0)
             track.IsClosed = true;
+        else if (track.IsClosed)
+            // Said closed by another program with its first point not repeated: closed here, so the way back to it is a
+            // stretch of the line like any other (its heading was the one before it, and the line was followed backwards there).
+            track.Points = new List<Vec3>(track.Points) { first };
 
         track.Points = Models.Guidance.CurveProcessing.CalculateHeadings(track.Points);
     }

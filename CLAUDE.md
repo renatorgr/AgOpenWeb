@@ -4277,6 +4277,9 @@ other: untested, a seam at the tip of a narrow slot into the field (a tester's f
 put the whole arc round the tip into the lap, out across the fence beyond it (8.7 m on a 12 m lap), and the lap
 crossed itself coming back, so AutoSteer engaged near the crossing could take the other leg. Tests:
 `ClosedPassSeamTests` (Models), `ClosedPassSeamPipelineTests`. Fork only (the official code has both).
+A closed line another program wrote without its first point again at the end is closed as it is read
+(`TrackFile.MigrateCurveTrack`), so the way back to it is steered like any stretch (`ClosedLineFromAFileTests`), and a
+point put twice is no stretch to steer on (`TrackGuidanceService.HasNoLength`). Fork only.
 
 ## Stepping onto a line beside a hard fence
 AutoSteer joining a line sideways (engaged off it, moved a pass, another track; `UpdateSideStep` in

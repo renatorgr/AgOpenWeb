@@ -978,7 +978,8 @@ internal sealed class GuidanceStep
     /// Fork only.</summary>
     public bool FrontToolFollowerEnabled { get; set; } = true;
 
-    private List<Vec3>? FrontToolSteered(Models.Track.Track track, double distAway, List<Vec3>? bent,
+    // trackPoints: the track's points as the pass was made from them (CalculateTrackGuidance).
+    private List<Vec3>? FrontToolSteered(Models.Track.Track track, List<Vec3> trackPoints, double distAway, List<Vec3>? bent,
         Models.Track.Track steered, bool forward)
     {
         var config = _configStore;
@@ -989,8 +990,8 @@ internal sealed class GuidanceStep
         // does a lap bent round Go around obstacles, moved by the pull as a loop (fork only).
         bool towedLap = steered.IsClosed && bent != null;
         if (steered.IsClosed && !towedLap) forward = true;
-        var key = (track, track.Points, distAway, bent, steered.Points.Count, steered.IsClosed, reach, minRadius, forward);
-        if (!ReferenceEquals(key.track, _frontLineKey.Track) || !ReferenceEquals(key.Points, _frontLineKey.TrackPoints)
+        var key = (track, trackPoints, distAway, bent, steered.Points.Count, steered.IsClosed, reach, minRadius, forward);
+        if (!ReferenceEquals(key.track, _frontLineKey.Track) || !ReferenceEquals(key.trackPoints, _frontLineKey.TrackPoints)
             || key.distAway != _frontLineKey.DistAway || !ReferenceEquals(bent, _frontLineKey.Bent)
             || key.Count != _frontLineKey.Count || key.IsClosed != _frontLineKey.Closed
             || reach != _frontLineKey.Reach || minRadius != _frontLineKey.MinRadius
@@ -1026,6 +1027,9 @@ internal sealed class GuidanceStep
         double distAway = Models.Track.PassGeometry.Offset(track, passNumber, widthMinusOverlap, nudgeOffset,
             Models.Track.PassGeometry.ToolShift(config.Tool.Offset, isHeadingSameWay));
 
+        // Read before the pass is made from them: a nudge of the reference line or an edit puts other points in the track
+        // while this cycle runs, and kept for the new points, the old line was steered until something else changed.
+        var trackPoints = track.Points;
         Models.Track.Track currentTrack;
         string? statusMessage = null;
 
@@ -1117,7 +1121,7 @@ internal sealed class GuidanceStep
         bool frontMoved = false;
         if (Models.Tool.RigGeometry.Mount(config.Tool) == Models.Tool.ToolMount.FrontFixed && currentTrack.Points.Count > 2
             && config.ForkExtras.IsOn(Models.ForkExtra.FrontImplementBends)
-            && FrontToolSteered(track, distAway, bent, currentTrack, isHeadingSameWay) is { } frontLine)
+            && FrontToolSteered(track, trackPoints, distAway, bent, currentTrack, isHeadingSameWay) is { } frontLine)
         {
             currentTrack = new Models.Track.Track
             {
@@ -1126,7 +1130,7 @@ internal sealed class GuidanceStep
             };
             frontMoved = true;
         }
-        _lastSteered = (track, track.Points, distAway, bent != null || frontMoved ? currentTrack.Points : null);
+        _lastSteered = (track, trackPoints, distAway, bent != null || frontMoved ? currentTrack.Points : null);
 
 
         // A trailed implement that slides on a slope (fork only): the tractor steers its line moved by the slip its own
@@ -1179,6 +1183,9 @@ internal sealed class GuidanceStep
         _lastHeadingSameWay = isHeadingSameWay;
 
         var output = _trackGuidanceService.CalculateGuidance(input);
+        // No line found on it (all its points at one place): no pass, as above, not a line steered straight on at 0
+        if (output.DistanceFromLinePivot >= NoLineDistance)
+            return (0, 0, 0, 0, statusMessage, false, false, false);
 
         // On a front implement's line, near it, Pure Pursuit's early turn into a bend and out of it
         // is swung out by the implement's reach: the wheels follow the line's own bend there instead
@@ -1642,7 +1649,8 @@ internal sealed class GuidanceStep
 
         // An open curve's pass is extended straight past A and B like the line the tractor steers,
         // the guidelines and the line shown while guiding, whether AutoSteer is engaged or not (#492).
-        bool extend = track.Points.Count > 2 && !track.IsClosed;
+        var trackPoints = track.Points; // before the pass is made from them, as the line steered
+        bool extend = trackPoints.Count > 2 && !track.IsClosed;
         bool onReference = Math.Abs(distAway) < 0.01;
 
         Models.Track.Track resultTrack;
@@ -1652,8 +1660,8 @@ internal sealed class GuidanceStep
             resultTrack = track;
         }
         else if (ReferenceEquals(_cachedOffsetSourceTrack, track)
-                 && ReferenceEquals(_cachedOffsetSourcePoints, track.Points)
-                 && _cachedOffsetSourceCount == track.Points.Count
+                 && ReferenceEquals(_cachedOffsetSourcePoints, trackPoints)
+                 && _cachedOffsetSourceCount == trackPoints.Count
                  && _cachedOffsetDistAway == distAway
                  && _cachedOffsetTrack != null)
         {
@@ -1677,8 +1685,8 @@ internal sealed class GuidanceStep
                 IsActive = true
             };
             _cachedOffsetSourceTrack = track;
-            _cachedOffsetSourcePoints = track.Points;
-            _cachedOffsetSourceCount = track.Points.Count;
+            _cachedOffsetSourcePoints = trackPoints;
+            _cachedOffsetSourceCount = trackPoints.Count;
             _cachedOffsetDistAway = distAway;
             _cachedOffsetTrack = resultTrack;
         }
