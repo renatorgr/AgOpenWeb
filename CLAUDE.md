@@ -4153,6 +4153,18 @@ it was never told; the warning now keeps a bend told only while the line has the
 line holds every stretch of the bend past the spike to the rig's fit. Tests: `FenceCornersTests`
 (`A_corner_that_takes_the_number_of_one_told_about_is_told_too`, `From_the_implements_own_line_...`).
 
+**The planner's way round along the outline is off here** (fork only, 1 Jan 2027, until the official app puts it right):
+official #1309 (the sync of 31 Dec 2026) gives the planner an obstacle's outline as the line of a way round
+(`TurnSearch.AlongTheOutline`, `SearchOptions.RoundTheObstacle`), and in the fork that option is **off by definition**. In
+the farm jobs of the night of 31 Dec on a field with ten obstacles four jobs stopped half way (92.0 to 50.7 % with an 8 m
+front boom, 78.8 to 39.2 with a 3 m drill, 92.0 to 50.0 with a 12 m spreader); the same commit with only that option off
+gave 91.9, 78.8 and 92.1. The ways round themselves were driven well: being cheaper they changed the order of the passes,
+the passes near were then all worked, and the turn onto one far over ran out of its poses and was found by the deeper search
+only once the tractor was past the place to leave, so the obstacle guard took AutoSteer off. At a sync keep the fork's
+`false` and the `OutlineOn` the official tests ask for it with (`TurnSearchTests`) until official fixes it; on again, the
+hedge of `PlannedGuardsTests` changes side and the last case of `PlannedTurnFenceTests` ends at the fence guard. Test:
+`RoundTheObstacleOffTests`.
+
 **With the search planner** (fork only; 13 Dec 2026, after official #1078 made the planner the U-turn method). The planner
 drives round an obstacle on a pass itself, whatever its choice (`PassOrder.Next`: a stretch whose end ahead is an obstacle is
 followed by the rest of the same pass), and its way round (along the obstacle's own outline since official #1310, 31 Dec 2026) hands back to the pass beyond it; the bend round a Go around
