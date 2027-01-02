@@ -282,7 +282,7 @@ public partial class MainViewModel
     internal bool ManualTurnTooFast()
     {
         var a = ConfigStore.AutoSteer;
-        if (!a.ManualTurnsEnabled || SpeedKmh < a.ManualTurnsSpeed) return false;
+        if (!a.ManualTurnsEnabled || Math.Abs(State.Vehicle.Speed) * 3.6 < a.ManualTurnsSpeed) return false; // (not SpeedKmh, the screen's, up to 0.2 s old)
         ReportFailure(ConfigStore.IsMetric
             ? $"Too fast: slow down below {a.ManualTurnsSpeed:F0} km/h"
             : $"Too fast: slow down below {a.ManualTurnsSpeed * 0.621371:F1} mph");

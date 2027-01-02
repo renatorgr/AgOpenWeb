@@ -17,13 +17,15 @@ namespace AgOpenWeb.Services.Track;
 /// the inside of a curve and overlaps on the outside, and a lap along a fence takes the boom
 /// across it. Steered on a bend of radius √(R² − h²) instead, the pivot keeps the implement on
 /// the pass: each point of the line is moved towards the bend's centre by R − √(R² − h²), with
-/// R the bend where the implement is (half way between the pivot and it, over a few metres
-/// either side), never tighter than the tractor turns. That is how a closed pass is moved. An
-/// open pass is moved to the line the implement's pull draws (<see cref="TowedShifts"/>): the pivot
-/// follows the implement as a trailer follows its hitch, which is the same √(R² − h²) on a steady
+/// R the bend where the implement is, never tighter than the tractor turns. The
+/// pass is moved to the line the implement's pull draws (<see cref="TowedShifts"/>): the pivot
+/// follows the implement as a trailer follows its hitch, which is that √(R² − h²) on a steady
 /// bend and also holds through a short S, such as a Go around bend round a tree; it depends on
-/// the way the pass is driven. A closed pass bent round Go around obstacles is moved the same way,
-/// as a loop (<see cref="TowedLoop"/>): round its bends' S the window fails as on an open pass.
+/// the way the pass is driven. A closed pass is moved the same way, as a loop (<see cref="TowedLoop"/>).
+/// Until 2 January 2027 a lap with no Go around bend was moved by its bend measured over a few metres either side
+/// (<see cref="ByTheBend"/>): round a 6 m corner that line bent at 3.1 m, tighter than the tractor turns, and took the
+/// implement 1.5 m off the lap, where the pull's bends at 4.6 m and keeps it within 0.1 m (CodeRabbit on fork #919). It is
+/// kept for a lap with a corner too sharp for the pull's line anywhere.
 /// </summary>
 public static class FrontToolLine
 {
@@ -39,24 +41,36 @@ public static class FrontToolLine
     /// <summary>
     /// The pass moved in round its bends for an implement <paramref name="reach"/> metres ahead
     /// of the pivot; null when it would move less than <see cref="MinShift"/> anywhere (straight).
-    /// A closed pass's points are the pass's, one for one (PassUnfit lines up with them); an open
-    /// pass gets points every <see cref="StretchStep"/> near the ends of a long straight stretch
+    /// The line has points of its own every <see cref="StretchStep"/> near the ends of a long straight stretch
     /// (<see cref="WithPointsNearStretchEnds"/>).
     /// </summary>
     /// <param name="pass">The pass steered, in its own order.</param>
     /// <param name="closed">The pass is a loop.</param>
     /// <param name="reach">How far ahead of the pivot the implement is, m (positive).</param>
     /// <param name="minRadius">The tightest the tractor turns, m.</param>
-    /// <param name="forward">The tractor drives the pass in its own order (false: against it). An open
-    /// pass's line depends on it (<see cref="TowedShifts"/>), and a towed loop's.</param>
-    /// <param name="towed">A closed pass moved by the implement's pull all round, as a loop
-    /// (<see cref="TowedLoop"/>), not one for one by the window: a lap bent round Go around
-    /// obstacles. Open passes are always towed.</param>
-    public static List<Vec3>? Steered(IReadOnlyList<Vec3> pass, bool closed, double reach, double minRadius, bool forward = true,
-        bool towed = false)
+    /// <param name="forward">The tractor drives the pass in its own order (false: against it). The
+    /// line depends on it (<see cref="TowedShifts"/>).</param>
+    public static List<Vec3>? Steered(IReadOnlyList<Vec3> pass, bool closed, double reach, double minRadius, bool forward = true)
     {
         if (pass.Count < 3 || reach <= 0.05) return null;
-        if (closed && towed) return TowedLoop(pass, reach, minRadius, forward);
+        if (!closed) return Moved(pass, false, reach, minRadius, forward);
+        return TowedLoop(pass, reach, minRadius, forward) ?? ByTheBend(pass, reach, minRadius);
+    }
+
+    /// <summary>
+    /// A lap with a corner the pull's line can't be made round (a sharp one, the field's own: a lap's corners are not
+    /// rounded): each point moved by the bend over a few metres either side, so the lap's other bends are still right.
+    /// Null, the lap steered as it is, where that would bend tighter than the tractor turns and tighter than the lap does.
+    /// </summary>
+    private static List<Vec3>? ByTheBend(IReadOnlyList<Vec3> lap, double reach, double minRadius)
+    {
+        if (Moved(lap, true, reach, minRadius, true) is not { } line) return null;
+        double tightest = TightestBendRound(line);
+        return tightest < minRadius * TightestBendShare && tightest < 0.8 * TightestBendRound(lap) ? null : line;
+    }
+
+    private static List<Vec3>? Moved(IReadOnlyList<Vec3> pass, bool closed, double reach, double minRadius, bool forward)
+    {
         // The pull of a bend dies away over a few reaches past it (TowedShifts), so the points added
         // near a stretch's ends reach that far.
         if (!closed) pass = WithPointsNearStretchEnds(pass, Math.Max(Math.Max(reach, MinWindow) + reach / 2 + Chord, TowSettle * reach) + StretchStep);
@@ -142,12 +156,9 @@ public static class FrontToolLine
     }
 
     /// <summary>
-    /// A closed pass moved by the implement's pull (<see cref="TowedShifts"/>) all round: a lap bent
-    /// round Go around obstacles has their S on it, which the window (one shift per point from the
-    /// bend over a few metres) averages out to nearly straight, so a front boom cut the bend into
-    /// the obstacle as on an open pass. The pull is walked round the lap three times, and the
-    /// middle time round is the line: whichever way the lap is driven, a pivot started straight
-    /// behind the implement has settled by then, and the headings there are the lap's own. Points every
+    /// A closed pass moved by the implement's pull (<see cref="TowedShifts"/>) all round. The pull is walked round the lap once,
+    /// with the stretch before its first point and the one after its last walked too (<see cref="LapLeadReaches"/>): whichever way the lap is
+    /// driven, a pivot started straight behind the implement has settled by then, and the headings there are the lap's own. Points every
     /// <see cref="StretchStep"/> near the ends of a long stretch, as an open pass gets
     /// (<see cref="WithPointsNearStretchEnds"/>); the lap's points once each, the first not
     /// repeated at the end. Null when it would move less than <see cref="MinShift"/> anywhere, or
@@ -166,25 +177,34 @@ public static class FrontToolLine
         int n = dense.Count - 1;
         if (n < 3) return null;
 
-        // Round three times and back to the start.
-        var thrice = new List<Vec3>(3 * n + 1);
-        for (int k = 0; k < 3; k++)
-            for (int i = 0; i < n; i++) thrice.Add(dense[i]);
-        thrice.Add(dense[0]);
-        var cum = new double[thrice.Count];
-        for (int i = 1; i < thrice.Count; i++) cum[i] = cum[i - 1] + GeometryMath.Distance(thrice[i - 1], thrice[i]);
+        // The lap once round, the last stretch of it before its first point and the first stretch of it after its last (all of
+        // it on a lap shorter than that). Walked three times round, a 2 km lap took the cycle 0.15 s, and it is made
+        // again as the tractor turns round on it.
+        double lead = LapLeadReaches * reach;
+        int Lead(Func<int, int> at) // how many points from the seam on cover it, at most a lap
+        {
+            double s = 0;
+            for (int i = 1; i < n; i++)
+                if ((s += GeometryMath.Distance(dense[at(i - 1)], dense[at(i)])) >= lead) return i;
+            return n;
+        }
+        int before = Lead(i => i == 0 ? 0 : n - i), after = Lead(i => i);
+        var round = new List<Vec3>(before + n + after + 1);
+        for (int i = -before; i <= n + after; i++) round.Add(dense[((i % n) + n) % n]);
+        var cum = new double[round.Count];
+        for (int i = 1; i < round.Count; i++) cum[i] = cum[i - 1] + GeometryMath.Distance(round[i - 1], round[i]);
         if (cum[^1] < 1e-6) return null;
-        var shifts = TowedShifts(thrice, cum, reach, forward, minRadius);
+        var shifts = TowedShifts(round, cum, reach, forward, minRadius);
 
         double most = 0;
         var line = new List<Vec3>(n);
         for (int i = 0; i < n; i++)
         {
-            int j = n + i; // the middle time round
+            int j = before + i;
             double shift = shifts[j];
             most = Math.Max(most, Math.Abs(shift));
-            double h = HeadingOn(thrice, cum, cum[j]);
-            var p = thrice[j];
+            double h = HeadingOn(round, cum, cum[j]);
+            var p = round[j];
             // Right of a heading h is (cos h, -sin h).
             line.Add(new Vec3(p.Easting + shift * Math.Cos(h), p.Northing - shift * Math.Sin(h), p.Heading));
         }
@@ -288,6 +308,10 @@ public static class FrontToolLine
     /// straight stretch without ever reaching 0.</summary>
     private const double TowNoise = 0.001;
 
+    /// <summary>The stretch walked before a lap's first point and after its last, in reaches: the pivot, started up to 2 m
+    /// beside its place, is within a tenth of a millimetre of it then.</summary>
+    private const double LapLeadReaches = 10;
+
     /// <summary>Past a bend the pivot comes back onto a straight pass as e^(−s/reach): within
     /// <see cref="TowNoise"/> of it after this many reaches from 2 m off.</summary>
     private const double TowSettle = 8.0;
@@ -312,15 +336,24 @@ public static class FrontToolLine
         int n = pass.Count;
         double length = cum[n - 1];
         var shifts = new double[n];
-        int steps = (int)Math.Ceiling(length / TowStep);
-        if (steps < 1) return shifts;
+        if (length < TowStep) return shifts;
+        // On past the pass's end, straight, until the pivot has come to it: the last metres, as long as the reach, had no
+        // pivot beside them and were not moved, and the line jumped half a metre there on a bend that ends the pass.
+        int steps = (int)Math.Ceiling((length + 2 * reach) / TowStep);
 
         // The implement along the pass the way the tractor drives, and the pivot behind it.
         var tow = new List<Vec2>(steps + 1);
         var towAt = new List<double>(steps + 1);  // where on the pass the implement was
         var towLag = new List<double>(steps + 1); // how far the pivot was from it (the reach, unless held)
         double mostLag = reach;
-        Vec2 Implement(int k) => PointOn(pass, cum, forward ? Math.Min(k * TowStep, length) : Math.Max(length - k * TowStep, 0));
+        var last = forward ? pass[n - 1] : pass[0];
+        double endWay = HeadingOn(pass, cum, forward ? length : 0) + (forward ? 0 : Math.PI);
+        Vec2 Implement(int k)
+        {
+            double s = k * TowStep;
+            if (s <= length) return PointOn(pass, cum, forward ? s : length - s);
+            return new Vec2(last.Easting + Math.Sin(endWay) * (s - length), last.Northing + Math.Cos(endWay) * (s - length));
+        }
         var q0 = Implement(0);
         var q1 = Implement(1);
         double dl = GeometryMath.Distance(q0, q1);
@@ -360,7 +393,7 @@ public static class FrontToolLine
                 }
             }
             tow.Add(pivot);
-            towAt.Add(forward ? Math.Min(k * TowStep, length) : Math.Max(length - k * TowStep, 0));
+            towAt.Add(forward ? k * TowStep : length - k * TowStep);
             double lag = GeometryMath.Distance(pivot, q);
             towLag.Add(lag);
             mostLag = Math.Max(mostLag, lag);

@@ -133,13 +133,21 @@ public sealed class GoAroundPasses
     }
 
     /// <summary>How far the pass keeps from a Go around obstacle with the settings now.</summary>
-    public double KeepOut
+    public double KeepOut => KeepOutWith(Margin);
+
+    // With a front implement the pivot runs inside the bend, on the obstacle's side (FrontToolLine), and a narrow
+    // implement's half width does not hold the wheels off it: 3 m wide, 4.5 m ahead, a tyre was 0.2 m in the tree
+    // (CodeRabbit on fork #919). Round one obstacle the pivot never settles as far in as on a long bend
+    // (TractorOffLineOnBend); what it does is under this share of how far ahead the implement is (GoAroundWheelsTests).
+    private const double PivotInsideShare = 0.2;
+
+    private double KeepOutWith(double margin)
     {
-        get
-        {
-            var c = _config;
-            return ObstacleDetour.KeepOutFor(c.ActualToolWidth, c.Tool.Offset, c.Vehicle.TrackWidth, Margin);
-        }
+        var c = _config;
+        double keep = ObstacleDetour.KeepOutFor(c.ActualToolWidth, c.Tool.Offset, c.Vehicle.TrackWidth, margin);
+        if (Models.Tool.RigGeometry.Mount(c.Tool) != Models.Tool.ToolMount.FrontFixed) return keep;
+        double h = Math.Abs(Models.Tool.RigGeometry.AttachX(c.Vehicle, c.Tool));
+        return double.IsFinite(h) ? Math.Max(keep, ObstacleDetour.TractorKeepOutFor(c.Vehicle.TrackWidth, PivotInsideShare * h, margin)) : keep;
     }
 
     /// <summary>
@@ -153,7 +161,7 @@ public sealed class GoAroundPasses
     {
         var c = _config;
         if (!c.Tool.MayPassOverLowObstacles) return double.NaN;
-        return Math.Min(ObstacleDetour.KeepOutFor(c.ActualToolWidth, c.Tool.Offset, c.Vehicle.TrackWidth, margin),
+        return Math.Min(KeepOutWith(margin),
             ObstacleDetour.TractorKeepOutFor(c.Vehicle.TrackWidth, TractorOffLineOnBend, margin));
     }
 
@@ -308,7 +316,7 @@ public sealed class GoAroundPasses
     // ── Corners of a hard fence (fork only) ───────────────────────────────
 
     // The field with this pass's fence corners after its own obstacles, for each pass asked for.
-    private readonly record struct CornerEntry(object Track, object Points, double DistAway, int PassCount, Vec3 PassStart,
+    private readonly record struct CornerEntry(object Track, long Pass, double DistAway, int PassCount, Vec3 PassStart,
         Vec3 PassEnd, Boundary Boundary, BoundaryPolygon Outer, long Outline, long Obstacles, BoundaryPolygon? Headland,
         double Reach, Boundary Field);
 
@@ -355,8 +363,9 @@ public sealed class GoAroundPasses
             return boundary;
         long outline = outer.OutlineStamp, obstacles = YouTurn.YouTurnCreationService.ObstacleStamp(boundary);
         Vec3 start = pass[0], end = pass[^1];
+        long shape = ObstacleDetour.PassStamp(pass);
         foreach (var e in _corners)
-            if (e is { } c && ReferenceEquals(c.Track, track) && ReferenceEquals(c.Points, track.Points) && c.DistAway == distAway
+            if (e is { } c && ReferenceEquals(c.Track, track) && c.Pass == shape && c.DistAway == distAway
                 && c.PassCount == pass.Count && SamePlace(c.PassStart, start) && SamePlace(c.PassEnd, end)
                 && ReferenceEquals(c.Boundary, boundary) && ReferenceEquals(c.Outer, outer) && c.Outline == outline
                 && c.Obstacles == obstacles && ReferenceEquals(c.Headland, boundary.HeadlandPolygon) && c.Reach == reach)
@@ -385,7 +394,7 @@ public sealed class GoAroundPasses
                 });
             }
         }
-        _corners[_nextCorner] = new CornerEntry(track, track.Points, distAway, pass.Count, start, end, boundary, outer, outline,
+        _corners[_nextCorner] = new CornerEntry(track, shape, distAway, pass.Count, start, end, boundary, outer, outline,
             obstacles, boundary.HeadlandPolygon, reach, field);
         _nextCorner = (_nextCorner + 1) % _corners.Length;
         return field;

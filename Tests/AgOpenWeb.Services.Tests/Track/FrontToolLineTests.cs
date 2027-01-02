@@ -43,7 +43,7 @@ public class FrontToolLineTests
         Assert.Multiple(() =>
         {
             foreach (var p in line!)
-                Assert.That(Math.Sqrt(p.Easting * p.Easting + p.Northing * p.Northing), Is.EqualTo(expected).Within(0.02));
+                Assert.That(Math.Sqrt(p.Easting * p.Easting + p.Northing * p.Northing), Is.EqualTo(expected).Within(0.03)); // (the chords of a point a metre lie 1.6 cm inside 8 m)
         });
         // The implement, 4.5 m ahead on the tangent of that circle, is on the pass.
         Assert.That(Math.Sqrt(expected * expected + Reach * Reach), Is.EqualTo(r).Within(1e-9));
@@ -271,20 +271,97 @@ public class FrontToolLineTests
         }
     }
 
-    [Test]
-    public void A_closed_pass_keeps_its_points_one_for_one()
+    // A lap of straight sides with its corners rounded, a point every quarter of a metre, clockwise.
+    private static List<Vec3> Lap(double corner, params (double E, double N)[] c)
     {
-        // PassUnfit marks a closed pass's points by index.
-        var square = new List<Vec3>();
-        for (int i = 0; i < 4; i++)
+        var lap = new List<Vec3>();
+        for (int i = 0; i < c.Length; i++)
         {
-            double a = Math.PI / 2 * i;
-            square.Add(new Vec3(50 * Math.Sin(a), 50 * Math.Cos(a), 0));
+            var (p, q, s) = (c[(i + c.Length - 1) % c.Length], c[i], c[(i + 1) % c.Length]);
+            double al = Math.Sqrt(Math.Pow(q.E - p.E, 2) + Math.Pow(q.N - p.N, 2)), bl = Math.Sqrt(Math.Pow(s.E - q.E, 2) + Math.Pow(s.N - q.N, 2));
+            var (ae, an) = ((q.E - p.E) / al, (q.N - p.N) / al);
+            double turn = Math.Acos(ae * (s.E - q.E) / bl + an * (s.N - q.N) / bl), tangent = corner * Math.Tan(turn / 2);
+            var (se, sn) = (q.E - ae * tangent, q.N - an * tangent);
+            var from = i == 0 ? (E: q.E - ae * al / 2, N: q.N - an * al / 2) : (E: lap[^1].Easting, N: lap[^1].Northing);
+            To(from.E, from.N, se, sn);
+            var (ce, cn) = (se + an * corner, sn - ae * corner); // right of the way in
+            int steps = Math.Max(1, (int)Math.Ceiling(corner * turn / 0.25));
+            for (int k = 0; k <= steps; k++)
+            {
+                double a = -turn * k / steps;
+                lap.Add(new Vec3(ce + (se - ce) * Math.Cos(a) - (sn - cn) * Math.Sin(a), cn + (se - ce) * Math.Sin(a) + (sn - cn) * Math.Cos(a), 0));
+            }
         }
-        var circle = Circle(20);
-        Assert.That(FrontToolLine.Steered(circle, closed: true, Reach, MinRadius)!.Count, Is.EqualTo(circle.Count));
-        var steered = FrontToolLine.Steered(square, closed: true, Reach, MinRadius);
-        Assert.That(steered == null || steered.Count == square.Count);
+        To(lap[^1].Easting, lap[^1].Northing, lap[0].Easting, lap[0].Northing);
+        return lap;
+
+        void To(double e, double n, double te, double tn)
+        {
+            double l = Math.Sqrt((te - e) * (te - e) + (tn - n) * (tn - n));
+            for (double d = 0.25; d < l - 0.1; d += 0.25) lap.Add(new Vec3(e + (te - e) * d / l, n + (tn - n) * d / l, 0));
+        }
+    }
+
+    private static readonly (double, double)[] Rectangle = { (0, 0), (0, 60), (40, 60), (40, 0) };
+    private static readonly (double, double)[] Triangle = { (0, 0), (0, 80), (50, 0) };
+
+    // The implement, reach ahead of a pivot driven exactly along a loop: the furthest it gets from the lap.
+    private static double OffLap(List<Vec3> lap, List<Vec3> line, bool forward)
+    {
+        var closed = lap.Append(lap[0]).ToList();
+        double worst = 0;
+        for (int i = 0; i < line.Count; i++)
+        {
+            var (a, b) = forward ? (line[i], line[(i + 1) % line.Count]) : (line[(i + 1) % line.Count], line[i]);
+            double dx = b.Easting - a.Easting, dy = b.Northing - a.Northing, l = Math.Sqrt(dx * dx + dy * dy);
+            if (l > 1e-9) worst = Math.Max(worst, DistanceToLine(closed, (a.Easting + b.Easting) / 2 + dx / l * Reach, (a.Northing + b.Northing) / 2 + dy / l * Reach));
+        }
+        return worst;
+    }
+
+    /// <summary>A boundary curve's lap with a front boom: by its bend measured over a few metres, the line round a corner
+    /// of 6 m came out at 4.4 m (a sharper one at 2.6 m), tighter than the tractor turns, and took the boom 1.5 m off.</summary>
+    [TestCase(6, true)]
+    [TestCase(6, false)]
+    [TestCase(8, true)]
+    public void Round_a_laps_corners_the_line_is_one_the_tractor_turns_on_and_the_implement_stays_on_the_lap(double corner, bool forward)
+    {
+        foreach (var shape in new[] { Rectangle, Triangle })
+        {
+            var lap = Lap(corner, shape);
+            var line = FrontToolLine.Steered(lap, closed: true, Reach, MinRadius, forward)!;
+            Assert.Multiple(() =>
+            {
+                Assert.That(FrontToolLine.TightestBendRound(line), Is.GreaterThan(MinRadius * FrontToolLine.TightestBendShare));
+                Assert.That(OffLap(lap, line, forward), Is.LessThan(0.15));
+            });
+        }
+    }
+
+    /// <summary>A corner sharper than any line of the pull: the lap as it is rather than one that bends at 1.4 m.</summary>
+    [Test]
+    public void A_lap_is_steered_as_it_is_where_moving_it_would_bend_it_tighter_than_the_tractor_turns()
+    {
+        var lap = Lap(3, Triangle);
+        Assume.That(FrontToolLine.TightestBendRound(lap), Is.EqualTo(3).Within(0.1));
+        Assert.That(FrontToolLine.Steered(lap, closed: true, Reach, MinRadius), Is.Null);
+    }
+
+    /// <summary>A bend that ends the pass (a curve whose ends face each other is not run on past them): its last metres
+    /// had no pivot beside them, and the line went from 0.5 m inside the pass back onto it between two points.</summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void The_line_does_not_jump_where_a_bend_ends_the_pass(bool forward)
+    {
+        var arc = Enumerable.Range(0, 378).Select(i => // 270 degrees of 20 m, a point every quarter of a metre
+        {
+            double a = 1.5 * Math.PI * i / 377;
+            return new Vec3(-20 * Math.Cos(a), 20 * Math.Sin(a), 0);
+        }).ToList();
+        var line = FrontToolLine.Steered(arc, closed: false, Reach, MinRadius, forward)!;
+        var inside = line.Select(p => 20 - Math.Sqrt(p.Easting * p.Easting + p.Northing * p.Northing)).ToList();
+        Assert.That(inside.Max(), Is.GreaterThan(0.45), "moved in round the bend");
+        Assert.That(inside.Zip(inside.Skip(1), (a, b) => Math.Abs(a - b)).Max(), Is.LessThan(0.05));
     }
 
     [Test]

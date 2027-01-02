@@ -76,6 +76,34 @@ public class BoundaryChangeRebuildsHeadlandTramTests
         return Math.Abs(sum) / 2;
     }
 
+    /// <summary>A KML file over the boundary left the headland and the tram lines on the old one (CodeRabbit on fork #920).</summary>
+    [Test]
+    public void A_boundary_from_a_KML_file_rebuilds_them_too()
+    {
+        string? old = Environment.GetEnvironmentVariable(AppDataRoot.EnvVar);
+        Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, _root);
+        try
+        {
+            (_vm.State.Field.OriginLatitude, _vm.State.Field.OriginLongitude) = (52, 5);
+            var plane = new LocalPlane(new Wgs84(52, 5), new SharedFieldProperties());
+            string Corner(double e, double n)
+            {
+                var p = plane.ConvertGeoCoordToWgs84(new GeoCoord(n, e));
+                return FormattableString.Invariant($"{p.Longitude:F8},{p.Latitude:F8},0");
+            }
+            string ring = string.Join(" ", Corner(50, 50), Corner(150, 50), Corner(150, 150), Corner(50, 150), Corner(50, 50));
+            Directory.CreateDirectory(Path.Combine(AppDataRoot.Documents, "Import"));
+            File.WriteAllText(Path.Combine(AppDataRoot.Documents, "Import", "new.kml"),
+                $"<kml><Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>{ring}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></kml>");
+
+            _vm.RemoteImportKmlBoundary("new.kml");
+
+            Assert.That(_vm.StatusMessage, Does.Contain("KML boundary imported").And.Contain("headland rebuilt on the new boundary").And.Contain("tram lines rebuilt"));
+            Assert.That(Area(_vm.CurrentHeadlandLine!), Is.InRange(3_500, 3_700), "20 m inside the new square");
+        }
+        finally { Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, old); }
+    }
+
     [Test]
     public void Redrawing_the_boundary_smaller_rebuilds_the_headland_and_the_tram_lines_on_it()
     {

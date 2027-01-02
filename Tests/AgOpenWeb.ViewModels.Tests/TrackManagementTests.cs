@@ -175,6 +175,7 @@ public class TrackManagementTests
         };
         vm.SelectedTrack = track;
         vm.State.Guidance.ActiveTrack = track;   // the cycle has run on it: its mirror
+        vm.State.Guidance.TrackPoints = track.Points;
         vm.State.Guidance.HowManyPathsAway = 3;
         vm.State.Guidance.NudgeOffset = 0.2;
         builder.GpsPipelineService.ClearReceivedCalls();

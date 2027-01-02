@@ -52,10 +52,12 @@ public sealed record TrackZone(int PassesLeft, int PassesRight, double PastEndsM
     /// <summary>
     /// Whether <paramref name="track"/> can have a zone: an open AB line or curve with passes either side. Not a closed
     /// track (its laps go round the field), a water pivot, a line with no passes beside it (a boundary-follow curve whose
-    /// passes are laid on the line, <see cref="Track.NoPassOffset"/>), a recorded path or contour.
+    /// passes are laid on the line, <see cref="Track.NoPassOffset"/>), a recorded path or contour, nor a line whose points
+    /// are all one place (a file's): it has no sides, and its zone held the tractor wherever it was.
     /// </summary>
     public static bool CanHave(Track? track) =>
-        track is { IsClosed: false, IsPivot: false, IsGuidanceTrack: true, NoPassOffset: false } && track.Points.Count >= 2;
+        track is { IsClosed: false, IsPivot: false, IsGuidanceTrack: true, NoPassOffset: false } && track.Points.Count >= 2
+        && track.Points.Exists(p => GeometryMath.Distance(p, track.Points[0]) > 0.01);
 
     /// <summary>The zone <paramref name="track"/> is worked in, or null: none set, one that can't be kept, a track that
     /// can have none, or the extra off (<paramref name="on"/> false).</summary>

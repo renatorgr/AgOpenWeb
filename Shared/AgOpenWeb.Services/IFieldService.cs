@@ -92,7 +92,7 @@ public interface IFieldService
     event Action<string>? NotSaved;
 
     /// <summary>Wait until the field writes given so far are done (a field closing, the app
-    /// stopping). False when <paramref name="timeout"/> ran out first.</summary>
+    /// stopping), a save the disk refused before tried once more. False when <paramref name="timeout"/> ran out first.</summary>
     bool FlushWrites(TimeSpan timeout);
 
     /// <summary>

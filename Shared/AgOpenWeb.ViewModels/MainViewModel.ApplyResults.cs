@@ -214,7 +214,7 @@ public partial class MainViewModel
             // single UI-thread point where they become PropertyChanged events
             // on State.Guidance.
             var sg = State.Guidance;
-            sg.ActiveTrack = g.ActiveTrack;
+            (sg.ActiveTrack, sg.TrackPoints) = (g.ActiveTrack, g.TrackPoints);
             sg.IsGuidanceActive = g.IsGuidanceActive;
             sg.CrossTrackError = g.CrossTrackError;
             sg.HeadingError = g.HeadingError;
@@ -358,7 +358,8 @@ public partial class MainViewModel
             // path is being worked. Was previously inside the legacy
             // UpdateCoveragePainting on the UI-thread tool-position path
             // (Phase B completion).
-            if (SelectedTrack != null && result.SectionStates.Any(s => s))
+            if (SelectedTrack != null && ReferenceEquals(State.Guidance.ActiveTrack, SelectedTrack) // not the last track's pass on the one just chosen
+                && result.SectionStates.Any(s => s))
             {
                 SelectedTrack.MarkPathWorked(State.Guidance.HowManyPathsAway);
             }

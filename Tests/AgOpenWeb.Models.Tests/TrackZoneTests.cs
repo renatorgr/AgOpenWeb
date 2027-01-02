@@ -104,6 +104,8 @@ public class TrackZoneTests
             Assert.That(TrackZone.CanHave(onTheLine), Is.False, "its passes are laid on the line");
             Assert.That(TrackZone.CanHave(TrackModel.FromRecordedPath("Path", NorthCurve())), Is.False);
             Assert.That(TrackZone.CanHave(null), Is.False);
+            // A file's line with no length has no sides: its zone held the tractor wherever it was, and Auto track took it.
+            Assert.That(TrackZone.CanHave(TrackModel.FromCurve("No length", new List<Vec3> { new(5, 5, 0), new(5, 5, 0) })), Is.False);
         });
     }
 

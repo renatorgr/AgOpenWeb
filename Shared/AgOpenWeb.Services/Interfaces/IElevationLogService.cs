@@ -21,6 +21,10 @@ public interface IElevationLogService
     /// <summary>Flush buffered rows to elevation.csv (starting it with its header row).</summary>
     void Flush(string fieldDirectory);
 
+    /// <summary>The rows so far, to be written off the host loop (null with none): a power cut loses only the ones
+    /// since. Refused by the disk, they are back in the buffer, unless <see cref="Clear"/> came meanwhile.</summary>
+    Action? TakeToWrite(string fieldDirectory);
+
     /// <summary>Clear buffer (on field close).</summary>
     void Clear();
 }

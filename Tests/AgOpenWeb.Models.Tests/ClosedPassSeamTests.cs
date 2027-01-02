@@ -127,6 +127,67 @@ public class ClosedPassSeamTests
         }
     }
 
+    /// <summary>The first lap is half a pass from the fence, so how near it is to the fence tells nothing: nothing of it
+    /// was found not to fit, and AutoSteer drove straight across the slot (found by CodeRabbit).</summary>
+    [TestCase(4, 4)]      // the first lap of an 8 m implement
+    [TestCase(4.3, 4)]    // nudged
+    [TestCase(20, 1.5)]   // a later lap of a 3 m one
+    public void A_lap_straight_across_a_slot_of_the_fence_does_not_fit_there(double d, double tolerance)
+    {
+        var loop = SlotFromItsTip();
+        var pass = CurveProcessing.FillLongStretches(CurveProcessing.CurvePass(loop, d, closed: true).Points);
+
+        var unfit = CurveProcessing.PassUnfit(loop, pass, d, tolerance);
+
+        Assert.That(unfit, Is.Not.Null);
+        for (int i = 0; i < pass.Count; i++)
+            if (!GeometryMath.IsPointInPolygon(loop, pass[i]))
+                Assert.That(unfit![i], Is.True, FormattableString.Invariant($"({pass[i].Easting:F1}, {pass[i].Northing:F1}) is out of the field"));
+        Assert.That(pass.Where((p, i) => unfit![i] && Math.Abs(p.Easting - 98) > 2 + d + 1), Is.Empty, "the rest of the lap fits");
+        // The other way round, the lap outside the fence and a lap with no slot.
+        loop.Reverse();
+        Assert.That(CurveProcessing.PassUnfit(loop, pass, -d, tolerance), Is.EqualTo(unfit));
+        Assert.That(CurveProcessing.PassUnfit(Round(), CurveProcessing.CurvePass(Round(), 4, closed: true).Points, 4, 4), Is.Null);
+        Assert.That(CurveProcessing.PassUnfit(Round(), CurveProcessing.CurvePass(Round(), -4, closed: true).Points, -4, 4), Is.Null);
+    }
+
+    /// <summary>A round boundary with a point every 0.94 m: each point was offset square to the stretch after it, so from
+    /// half the radius in every one of them came too near the one before it, and there was no lap (found by CodeRabbit).</summary>
+    [Test]
+    public void A_round_fence_with_close_points_has_every_lap_that_fits([Values(10.0, 14.0, 16.0, 20.0, 25.0)] double d)
+    {
+        var fence = CurveProcessing.DensifyLoop(Enumerable.Range(0, 200)
+            .Select(i => new Vec3(30 * Math.Sin(i * Math.PI / 100), 30 * Math.Cos(i * Math.PI / 100), 0)).ToList());
+
+        var pass = CurveProcessing.CurvePass(fence, d, closed: true).Points;
+
+        Assert.That(pass, Has.Count.GreaterThan(20));
+        foreach (var p in pass)
+            Assert.That(Math.Sqrt(p.Easting * p.Easting + p.Northing * p.Northing), Is.EqualTo(30 - d).Within(0.05));
+    }
+
+    /// <summary>A side of the field with corners both ways some 25 m apart, as Tapada da Casa's east side: no lap is
+    /// further in than its distance there. Each corner's point moved to where its two stretches' offsets meet, a lap ran up
+    /// to 7.8 m further in.</summary>
+    [Test]
+    public void A_lap_inside_several_corners_keeps_its_distance_from_the_fence([Values(12.0, 28.0, 44.0, 60.0, 76.0)] double d)
+    {
+        var fence = CurveProcessing.DensifyLoop(new List<Vec3>
+        {
+            new(0, 39, 0), new(0, 519, 0), new(247, 519, 0), new(236, 483, 0), new(235, 459, 0), new(222, 436, 0), new(221, 415, 0),
+            new(233, 387, 0), new(252, 370, 0), new(239, 348, 0), new(250, 327, 0), new(262, 330, 0), new(280, 324, 0),
+            new(279, 283, 0), new(302, 264, 0), new(185, 111, 0), new(163, 39, 0),
+        });
+
+        var pass = CurveProcessing.CurvePass(fence, d, closed: true).Points;
+
+        double Away(double e, double n) => Enumerable.Range(1, fence.Count - 1).Min(i => GeometryMath.PointToSegmentDistance(e, n,
+            fence[i - 1].Easting, fence[i - 1].Northing, fence[i].Easting, fence[i].Northing));
+        for (int i = 1; i < pass.Count; i++)
+            Assert.That(Away((pass[i].Easting + pass[i - 1].Easting) / 2, (pass[i].Northing + pass[i - 1].Northing) / 2), Is.EqualTo(d).Within(0.6),
+                FormattableString.Invariant($"({pass[i].Easting:F1}, {pass[i].Northing:F1})"));
+    }
+
     [Test]
     public void Every_point_of_an_inner_lap_keeps_its_distance_from_the_fence([Values(4.0, 12.0)] double d)
     {

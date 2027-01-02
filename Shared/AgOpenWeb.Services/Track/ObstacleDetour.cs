@@ -99,7 +99,7 @@ public sealed class ObstacleDetour
 
     public ObstacleDetour(IPolygonOffsetService offset) => _offset = offset;
 
-    private readonly record struct Entry(object Track, object Points, double DistAway, Boundary Boundary, long Key,
+    private readonly record struct Entry(object Track, long Pass, double DistAway, Boundary Boundary, long Key,
         double KeepOut, double Radius, double Margin, long Pins, int PassCount, Vec3 PassStart, Vec3 PassEnd, bool Loop,
         double LowKeepOut, Bend? Result);
 
@@ -126,12 +126,14 @@ public sealed class ObstacleDetour
         // inside it): a corner moved anywhere gets a bend of its own.
         long key = YouTurn.YouTurnCreationService.ObstacleStamp(boundary) * 31 + (boundary.OuterBoundary?.OutlineStamp ?? 0);
         long pins = PinsKey(pinnedSides);
-        // The pass is part of the key by its shape: the pipeline's two-point AB pass and the
+        // The pass is part of the key by its shape, every point of it: the pipeline's two-point AB pass and the
         // planner's densified one get bends of their own (the same geometry, on different points),
-        // and the planner never walks the sparse one.
+        // and the planner never walks the sparse one. Told by the track's points, read again after the bend was made,
+        // one edited meanwhile kept the bend of the line before (CodeRabbit on fork #919).
         Vec3 start = pass[0], end = pass[^1];
+        long shape = PassStamp(pass);
         foreach (var e in _cache)
-            if (e is { } c && ReferenceEquals(c.Track, track) && ReferenceEquals(c.Points, track.Points)
+            if (e is { } c && ReferenceEquals(c.Track, track) && c.Pass == shape
                 && c.DistAway == distAway && ReferenceEquals(c.Boundary, boundary) && c.Key == key
                 && c.KeepOut == keepOut && c.Radius == radius && c.Margin == margin && c.Pins == pins
                 && c.PassCount == pass.Count && SamePlace(c.PassStart, start) && SamePlace(c.PassEnd, end)
@@ -139,13 +141,26 @@ public sealed class ObstacleDetour
                 return c.Result;
 
         var result = Compute(pass, boundary, keepOut, radius, margin, pinnedSides, loop, lowKeepOut);
-        _cache[_next] = new Entry(track, track.Points, distAway, boundary, key, keepOut, radius, margin, pins,
+        _cache[_next] = new Entry(track, shape, distAway, boundary, key, keepOut, radius, margin, pins,
             pass.Count, start, end, loop, lowKeepOut, result);
         _next = (_next + 1) % _cache.Length;
         return result;
     }
 
     private static bool SamePlace(Vec3 a, Vec3 b) => a.Easting == b.Easting && a.Northing == b.Northing;
+
+    /// <summary>A stamp of every point of a pass: the same for the same places in the same order.</summary>
+    internal static long PassStamp(IReadOnlyList<Vec3> pass)
+    {
+        ulong h = 14695981039346656037;
+        for (int i = 0; i < pass.Count; i++)
+        {
+            var p = pass[i];
+            h = (h ^ BitConverter.DoubleToUInt64Bits(p.Easting)) * 1099511628211;
+            h = (h ^ (h >> 32) ^ BitConverter.DoubleToUInt64Bits(p.Northing)) * 1099511628211;
+        }
+        return (long)h;
+    }
 
     private static long PinsKey(IReadOnlyDictionary<int, int>? pins)
     {
@@ -327,7 +342,9 @@ public sealed class ObstacleDetour
 
             var (fenceHit, at, sideThere) = conflict.Value;
             Hit? culprit = fenceHit == null ? null : hits.FirstOrDefault(h => h.Fence == fenceHit);
-            if (culprit == null && fenceHit != null && !blocked.Contains(fenceHit.InnerIndex)
+            // One the tractor is beside keeps its side here too: taken round on the bend's, the line steered moved across it.
+            int pinned = fenceHit != null && pinnedSides != null && pinnedSides.TryGetValue(fenceHit.InnerIndex, out int held) ? held : 0;
+            if (culprit == null && fenceHit != null && !blocked.Contains(fenceHit.InnerIndex) && (pinned == 0 || pinned == sideThere)
                 && Across(frame, fenceHit, force: true) is { } more
                 && (sideThere > 0 ? more.NeedLeft : more.NeedRight) <= most)
             {
@@ -338,6 +355,7 @@ public sealed class ObstacleDetour
                 more.Group = by.Group;
                 more.Flipped = by.Flipped;
                 hits.Add(more);
+                if (pinned != 0) foreach (var h in hits) if (h.Group == by.Group) h.Flipped = true;
                 continue;
             }
             culprit ??= Nearest(hits, at);

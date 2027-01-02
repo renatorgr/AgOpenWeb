@@ -328,16 +328,19 @@ public partial class GeoJsonFieldService
 
     // The projection is the field's origin, which field.geojson keeps; read it again only when
     // that file changes, not on every contour strip.
-    private static Projection CachedProjectionOfField(string fieldDirectory)
+    // orLast: the last one read, when the file can't be now (another program holds it): without one the save could not even be
+    // queued, to be tried again.
+    private static Projection CachedProjectionOfField(string fieldDirectory, bool orLast = false)
     {
         var path = Path.Combine(fieldDirectory, FileName);
         var stamp = File.GetLastWriteTimeUtc(path);
-        lock (ProjectionCache)
-        {
-            if (ProjectionCache.TryGetValue(path, out var cached) && cached.Stamp == stamp)
-                return cached.Projection;
-        }
-        var projection = ProjectionOfField(fieldDirectory);
+        bool known;
+        (DateTime Stamp, Projection Projection) cached;
+        lock (ProjectionCache) known = ProjectionCache.TryGetValue(path, out cached);
+        if (known && cached.Stamp == stamp) return cached.Projection;
+        Projection projection;
+        try { projection = ProjectionOfField(fieldDirectory); }
+        catch (Exception ex) when (orLast && known && (ex is IOException or UnauthorizedAccessException)) { return cached.Projection; }
         lock (ProjectionCache)
             ProjectionCache[path] = (stamp, projection);
         return projection;
