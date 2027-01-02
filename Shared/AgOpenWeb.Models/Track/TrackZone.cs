@@ -56,8 +56,12 @@ public sealed record TrackZone(int PassesLeft, int PassesRight, double PastEndsM
     /// are all one place (a file's): it has no sides, and its zone held the tractor wherever it was.
     /// </summary>
     public static bool CanHave(Track? track) =>
-        track is { IsClosed: false, IsPivot: false, IsGuidanceTrack: true, NoPassOffset: false } && track.Points.Count >= 2
-        && track.Points.Exists(p => GeometryMath.Distance(p, track.Points[0]) > 0.01);
+        IsOpenLine(track) && track!.Points.Exists(p => GeometryMath.Distance(p, track.Points[0]) > 0.01);
+
+    /// <summary>Whether <paramref name="track"/> is an open AB line or curve with passes either side, wherever its points
+    /// are.</summary>
+    public static bool IsOpenLine(Track? track) =>
+        track is { IsClosed: false, IsPivot: false, IsGuidanceTrack: true, NoPassOffset: false } && track.Points.Count >= 2;
 
     /// <summary>The zone <paramref name="track"/> is worked in, or null: none set, one that can't be kept, a track that
     /// can have none, or the extra off (<paramref name="on"/> false).</summary>

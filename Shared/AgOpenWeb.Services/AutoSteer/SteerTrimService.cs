@@ -86,7 +86,12 @@ public sealed class SteerTrimService : ISteerTrimState
     /// <summary>Start the 10 Hz step. Called once, on the host loop, by the backend.</summary>
     public void Start()
     {
-        lock (_gate) _stopped = false;
+        lock (_gate)
+        {
+            _stopped = false;
+            // A PGN 253 kept from before the start is not one heard now.
+            _pgn253Ticks = _autoSteer.LastSteerReading.ReceivedTicks;
+        }
         _timer.Start();
     }
 
