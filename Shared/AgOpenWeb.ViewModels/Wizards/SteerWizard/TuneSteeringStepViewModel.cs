@@ -273,10 +273,9 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     internal const string HoldMovedText =
         "The wheels moved while the module was only asked to hold them, so the test stopped. " +
         "Run the motor test first (Back): the motor direction may be wrong.";
-    internal const string ModuleStoppedText =
-        "The steer module stopped steering (steer switch off, or a kickout), so the test stopped.";
     internal const string StuckText =
         "The wheels stopped answering, so the test stopped. A hand on the wheel, or the wheels against a stop?";
+    internal const string TooFastText = "Too fast for this test, so it stopped: keep to walking pace.";
     internal const string NothingChangedText = " Nothing was changed.";
     /// <summary>After this line of the result come the measurements, one a line (the page folds them away).</summary>
     internal const string MeasuredHeader = "\nMeasurements:\n";
@@ -290,6 +289,11 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     private volatile bool _holdWatch;
     private volatile bool _holdTripped;
     private double _holdAt;
+    // While arming: the module was seen steering, and then let go again (the operator's stop). Judged after ArmDeafMs: the
+    // module's answers to the drive before come until then.
+    private const int ArmDeafMs = 250;
+    private double _armingSinceMs;
+    private volatile bool _armSteered, _stoppedArming;
     // The PWM that moves each side (from the first part): a turn that asks for more has to move the wheels.
     private int _rightPwm, _leftPwm;
     /// <summary>Since when (ms) the module has been asking for clearly more than moves the wheels
@@ -332,7 +336,7 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     private static readonly string[] GainColumns = { "kp", "stepDeg", "bad", "settleS", "overshootDeg", "shortDeg" };
 
     /// <summary>A test stopped for a reason the operator has to read.</summary>
-    private sealed class TuneAbort(string message) : Exception(message);
+    private sealed class TuneAbort(string message) : TestStoppedException(message);
 
     /// <summary>
     /// One look at the module: when (ms), the wheel angle and PWM it reported, and the PGN 253 they came in
@@ -529,6 +533,17 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         _ => "The Stop button works: it is the only stop, keep a finger near it. Press Continue.",
     };
 
+    /// <summary>Why the wheels can't be moved now, or null: asked at Start and again at Continue (they were turned by hand
+    /// in the stop check, and the tractor may drive faster by then).</summary>
+    private string? WhyNotReady(string button)
+    {
+        double angle = CurrentWasAngle;
+        return Math.Abs(angle) > MaxStartAngleDeg
+            ? string.Create(Inv, $"Straighten the wheels first: they read {angle:F0}° and the test swings them either way.")
+            : _speedKmh > MaxStartSpeedKmh ? $"Too fast: slow down to walking pace, then press {button}."
+            : null;
+    }
+
     /// <summary>
     /// Start: check the wheels are straight and the tractor slow, arm Free Drive holding the
     /// wheels where they are, and wait for the operator to stop the module at the wheel.
@@ -540,17 +555,10 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             return;
         PhaseResult = "";
         double angle = CurrentWasAngle;
-        if (Math.Abs(angle) > MaxStartAngleDeg)
+        if (WhyNotReady("Start") is { } notReady)
         {
             Stage = TuneStage.Idle;
-            PhaseResult = string.Create(Inv,
-                $"Straighten the wheels first: they read {angle:F0}° and the test swings them either way.");
-            return;
-        }
-        if (_speedKmh > MaxStartSpeedKmh)
-        {
-            Stage = TuneStage.Idle;
-            PhaseResult = "Too fast: slow down to walking pace, then press Start.";
+            PhaseResult = notReady;
             return;
         }
         // A Max Limit under 50 is sent as 50 (PgnBuilder: the module's lowest), so the run would drive harder than the
@@ -607,6 +615,8 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
                     break;
                 if (Math.Abs(d.ActualSteerAngle - held) > mayMove)
                     throw new TuneAbort(HoldMovedText);
+                if (_speedKmh > MaxTestSpeedKmh)
+                    throw new TuneAbort(TooFastText);
                 if (NowMs() - t0 > StopCheckTimeoutMs)
                     throw new TuneAbort(_stopKind == TuneStopKind.Screen
                         ? "Stop was not pressed within 30 seconds, so the wheels were not moved. Press Start to begin again."
@@ -620,11 +630,12 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         }
         catch (OperationCanceledException)
         {
+            if (!IsLatestRun(token)) return; // left and started again meanwhile: the page is the newer run's
             PhaseDescription = "";
             PhaseResult = "Stopped.";
             Stage = TuneStage.Idle;
         }
-        catch (TuneAbort ex)
+        catch (TestStoppedException ex)
         {
             PhaseDescription = "";
             PhaseResult = ex.Message;
@@ -638,8 +649,11 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         }
         finally
         {
-            _inStopCheck = false;
-            Disarm();
+            if (IsLatestRun(token))
+            {
+                _inStopCheck = false;
+                Disarm();
+            }
         }
     }
 
@@ -670,6 +684,11 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
     {
         if (Stage != TuneStage.StopChecked)
             return;
+        if (WhyNotReady("Continue") is { } notReady)
+        {
+            PhaseResult = notReady;
+            return;
+        }
         var a = Config;
         _origKp = a.ProportionalGain;
         _origMax = a.MaxPwm;
@@ -693,6 +712,7 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         var token = NewTestToken();
         Stage = TuneStage.Running;
         var next = TuneStage.Idle;
+        string? stopped = null;
         try
         {
             _anchor = CurrentWasAngle;
@@ -813,10 +833,11 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         }
         catch (OperationCanceledException)
         {
-            PhaseResult = "Stopped." + NothingChangedText;
+            stopped = "Stopped." + NothingChangedText;
+            if (IsLatestRun(token)) PhaseResult = stopped;
             LogMeasuredSoFar();
         }
-        catch (TuneAbort ex)
+        catch (TestStoppedException ex)
         {
             PhaseResult = ex.Message + NothingChangedText + (_measured.Count > 0 ? MeasuredHeader + string.Join("\n", _measured) : "");
             // The module never armed (switch still off after the stop check): Continue again.
@@ -832,13 +853,18 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         {
             // The module off first (nothing drives while the settings change), then the
             // operator's own values back.
-            Disarm();
+            // Left and started again before this run ended: the module and the page are the newer run's.
+            bool latest = IsLatestRun(token);
+            if (latest) Disarm();
             PutOperatorValuesBack();
-            PhaseDescription = "";
-            Stage = next;
             // A run that did not end with values found: what it measured until then, and why it stopped.
             if (_record != null)
-                KeepRun(CalibrationOutcomes.Stopped, PhaseResult.Split('\n')[0]);
+                KeepRun(CalibrationOutcomes.Stopped, (stopped ?? PhaseResult).Split('\n')[0]);
+            if (latest)
+            {
+                PhaseDescription = "";
+                Stage = next;
+            }
         }
     }
 
@@ -2038,11 +2064,9 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
 
     // ============================================================ the pieces every part uses
 
-    private async Task WaitAsync(int ms, CancellationToken token)
-    {
-        await DelayFunc(ms, token);
-        token.ThrowIfCancellationRequested();
-    }
+    /// <summary>As the age of the reading the samples are made from.</summary>
+    protected override double FeedbackAgeMs => ReadFeedbackAge?.Invoke() ?? (ReadModuleData != null || ReadModuleArrival != null
+        ? ReadModuleArrival?.Invoke()?.AgeMs ?? 0 : base.FeedbackAgeMs);
 
     /// <summary>
     /// Free Drive on, holding the wheels where they are; throws when the module does not arm.
@@ -2056,22 +2080,24 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
         _pushSinceMs = double.NaN;
         _holdAt = CurrentWasAngle;
         _holdTripped = false;
+        _armSteered = _stoppedArming = false;
+        _armingSinceMs = NowMs();
         _holdWatch = true;
         bool armed;
         try
         {
             armed = await BeginFreeDriveAsync(token);
         }
-        catch (OperationCanceledException) when (_holdTripped)
+        catch (OperationCanceledException) when (_holdTripped || _stoppedArming)
         {
-            throw new TuneAbort(HoldMovedText);
+            throw new TuneAbort(_holdTripped ? HoldMovedText : ModuleStoppedText);
         }
         finally
         {
             _holdWatch = false;
         }
-        if (_holdTripped)
-            throw new TuneAbort(HoldMovedText);
+        if (_holdTripped || _stoppedArming)
+            throw new TuneAbort(_holdTripped ? HoldMovedText : ModuleStoppedText);
         if (!armed)
             throw new TuneAbort(NotArmedText);
         token.ThrowIfCancellationRequested();
@@ -2125,7 +2151,7 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             throw new TuneAbort(string.Create(Inv,
                 $"The wheels went more than {WindowDeg:F0}° from where they started, so the test stopped. Check the wheel angle sensor and the motor direction; a valve that goes on turning long after it is let go does this too."));
         if (_speedKmh > MaxTestSpeedKmh)
-            throw new TuneAbort("Too fast for this test, so it stopped: keep to walking pace.");
+            throw new TuneAbort(TooFastText);
         double now = NowMs();
         return new Sample(now, d.ActualSteerAngle, d.PwmDisplay, stamp, now - ageMs);
     }
@@ -2206,6 +2232,19 @@ public class TuneSteeringStepViewModel : SwitchGatedWizardStep
             _holdWatch = false;
             _holdTripped = true;
             StopFreeDriveTest();
+        }
+        else if (_holdWatch && NowMs() - _armingSinceMs >= ArmDeafMs)
+        {
+            // Arming again between two drives: a module that had taken it up and lets go was stopped by the operator (the
+            // button, a hand on the wheel). Not seen, the next drive started, or the second try armed it again.
+            if (!d.SteerSwitchActive)
+                _armSteered = true;
+            else if (_armSteered)
+            {
+                _holdWatch = false;
+                _stoppedArming = true;
+                StopFreeDriveTest();
+            }
         }
         _speedKmh = snapshot.SpeedKmh;
         if (!IsMeasuring)

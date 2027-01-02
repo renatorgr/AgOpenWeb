@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -46,8 +47,19 @@ public abstract class SwitchGatedWizardStep : WizardStepViewModel
     internal const double CenterToleranceDeg = 1.0;
     private const int CenterPollMs = 100;
 
+    /// <summary>The module's answer (PGN 253, many a second) is lost after this long: its last one says nothing of the wheels
+    /// now, and a test went on by it. The limit AutoSteer has without a position.</summary>
+    internal const int ModuleSilentMs = 1000;
+
     internal const string NotArmedText =
         "The steer module isn't steering — turn on the steer switch, then try again.";
+    internal const string ModuleSilentText =
+        "The steer module doesn't answer, so the test stopped. Check its power and its network, then try again.";
+    internal const string ModuleStoppedText =
+        "The steer module stopped steering (steer switch off, or a kickout), so the test stopped.";
+
+    /// <summary>A test that can't go on, with what the operator reads.</summary>
+    protected class TestStoppedException(string message) : Exception(message);
 
     protected IConfigurationService ConfigService { get; }
     protected IAutoSteerService? AutoSteerService { get; }
@@ -117,6 +129,56 @@ public abstract class SwitchGatedWizardStep : WizardStepViewModel
     /// <summary>Live WAS angle; steps with an injectable reader override this.</summary>
     protected virtual double CurrentWasAngle => CurrentModuleData.ActualSteerAngle;
 
+    /// <summary>How long ago the module answered last, ms: no end before its first answer, 0 when the service does not say
+    /// (a test's own). Steps with an injectable reader say it themselves.</summary>
+    protected virtual double FeedbackAgeMs
+    {
+        get
+        {
+            if (ReadFeedbackAge != null)
+                return ReadFeedbackAge();
+            if (AutoSteerService?.LastSteerReading is not var (_, utc, received))
+                return 0;
+            if (received == long.MinValue)
+                return double.PositiveInfinity;
+            return utc == DateTime.MinValue ? 0 : Stopwatch.GetElapsedTime(received).TotalMilliseconds;
+        }
+    }
+
+    /// <summary>The module's answer's age (ms) for the tests.</summary>
+    internal Func<double>? ReadFeedbackAge { get; set; }
+
+    /// <summary>A stamp of the module's last answer, another for each one; each look a new one where the service does not
+    /// say, or in the tests without <see cref="ReadFeedbackStamp"/>.</summary>
+    protected long FeedbackStamp =>
+        ReadFeedbackStamp != null ? ReadFeedbackStamp()
+        : AutoSteerService?.LastSteerReading is var (_, utc, received) && utc != DateTime.MinValue ? received
+        : ++_looks;
+    internal Func<long>? ReadFeedbackStamp { get; set; }
+    private long _looks;
+
+    private bool ModuleSilent => FeedbackAgeMs > ModuleSilentMs;
+
+    /// <summary>
+    /// Every wait of a test. One that ended just before the step was left goes no further (its continuation ran after the
+    /// operator's values were put back and wrote the test's own again), nor does a test whose module no longer answers.
+    /// </summary>
+    protected async Task WaitAsync(int ms, CancellationToken token)
+    {
+        await DelayFunc(ms, token);
+        token.ThrowIfCancellationRequested();
+        if (ModuleSilent)
+            throw new TestStoppedException(ModuleSilentText);
+    }
+
+    /// <summary>As <see cref="WaitAsync"/>, in a measurement: the module must also go on steering once it has armed.</summary>
+    protected async Task WaitSteeringAsync(int ms, CancellationToken token)
+    {
+        await WaitAsync(ms, token);
+        if (_armSettled && ModuleNotSteering)
+            throw new TestStoppedException(ModuleStoppedText);
+    }
+
     /// <summary>PGN 253 says the module isn't steering (steer switch off / not armed).</summary>
     private bool ModuleNotSteering => CurrentModuleData.SteerSwitchActive;
 
@@ -134,17 +196,23 @@ public abstract class SwitchGatedWizardStep : WizardStepViewModel
         return _testCts.Token;
     }
 
+    /// <summary>Whether no newer run was started since (a run still ending after the step was left and come back to).</summary>
+    protected bool IsLatestRun(CancellationToken token) => _testCts?.Token == token;
+
     /// <summary>
     /// Free Drive on, holding the wheels' current angle, then wait for the module to arm: first judged after
     /// <see cref="ArmSettleMs"/>, polled until <see cref="ArmTimeoutMs"/>. If it has not armed,
     /// Free Drive is dropped for <see cref="ArmRetryGapMs"/> and raised once more: a module
     /// that armed only on the second press of Start made the first press fail with "turn on
     /// the steer switch" although nothing needed turning on (#240). Returns false (Free Drive
-    /// already released) when it never arms — the caller reports <see cref="NotArmedText"/>.
+    /// already released) when it never arms — the caller reports <see cref="NotArmedText"/>. Nothing is turned on for a
+    /// module that does not answer: with no answer yet, "steering" was read from none.
     /// Callers must run this inside the try whose finally calls <see cref="EndFreeDriveAsync"/>.
     /// </summary>
     protected async Task<bool> BeginFreeDriveAsync(CancellationToken token)
     {
+        if (ModuleSilent)
+            throw new TestStoppedException(ModuleSilentText);
         for (int attempt = 0; attempt < 2; attempt++)
         {
             _armSettled = false;
@@ -154,7 +222,7 @@ public abstract class SwitchGatedWizardStep : WizardStepViewModel
             // wheels left a few degrees off centre back at once, and with the motor wired
             // the other way (unknown before the motor test) drove them into the lock.
             AutoSteerService?.SetFreeDriveAngle(CurrentWasAngle);
-            await DelayFunc(ArmSettleMs, token);
+            await WaitAsync(ArmSettleMs, token);
             for (int elapsed = ArmSettleMs; ; elapsed += ArmPollMs)
             {
                 if (!ModuleNotSteering)
@@ -164,12 +232,12 @@ public abstract class SwitchGatedWizardStep : WizardStepViewModel
                 }
                 if (elapsed >= ArmTimeoutMs)
                     break;
-                await DelayFunc(ArmPollMs, token);
+                await WaitAsync(ArmPollMs, token);
             }
             if (attempt == 0)
             {
                 AutoSteerService?.DisableFreeDrive(); // status 0: a second rising edge follows
-                await DelayFunc(ArmRetryGapMs, token);
+                await WaitAsync(ArmRetryGapMs, token);
             }
         }
         ReleaseFreeDrive();
@@ -185,9 +253,9 @@ public abstract class SwitchGatedWizardStep : WizardStepViewModel
     /// test saw them turn the wrong way (or never confirmed the motor direction), holding 0°
     /// drives them away from centre and pushes them against the lock until the timeout.
     /// </summary>
-    protected async Task EndFreeDriveAsync(bool centre = true)
+    protected async Task EndFreeDriveAsync(CancellationToken token, bool centre = true)
     {
-        if (!_freeDriveOn)
+        if (!_freeDriveOn || !IsLatestRun(token)) // the run's own, by the token it was started with
             return;
         if (!centre)
         {
@@ -195,13 +263,14 @@ public abstract class SwitchGatedWizardStep : WizardStepViewModel
             return;
         }
         AutoSteerService?.SetFreeDriveAngle(0);
-        for (int elapsed = 0; _freeDriveOn && elapsed < CenterHoldTimeoutMs; elapsed += CenterPollMs)
+        for (int elapsed = 0; _freeDriveOn && IsLatestRun(token) && elapsed < CenterHoldTimeoutMs; elapsed += CenterPollMs)
         {
-            if (Math.Abs(CurrentWasAngle) <= CenterToleranceDeg)
+            if (Math.Abs(CurrentWasAngle) <= CenterToleranceDeg || ModuleSilent)
                 break;
             await DelayFunc(CenterPollMs, CancellationToken.None);
         }
-        ReleaseFreeDrive();
+        if (_freeDriveOn && IsLatestRun(token)) // released meanwhile, it is the next test's by now
+            ReleaseFreeDrive();
     }
 
     /// <summary>
