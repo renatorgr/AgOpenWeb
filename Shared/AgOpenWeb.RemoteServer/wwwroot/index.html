@@ -507,6 +507,14 @@
         <select class="cfg-sel" id="vc-tanksel" aria-label="Tank colour"></select>
         <input id="vc-tank" class="cfg-color" type="color" title="Any colour" aria-label="Any colour">
       </div>
+      <!-- What a self-propelled sprayer steers with while AutoSteer is on (fork only, VehicleConfig.AllWheelSteering): it
+           changes the angle steered, so no Fork Extras switch hides it. -->
+      <div class="cfg-label" data-vshow="sprayer">Steering with AutoSteer on</div>
+      <div class="ln-seg cfg-seg-full vc-steerrow" data-vshow="sprayer">
+        <button class="cfg-typebtn" data-key="vehicle.allWheelSteering" data-val="0" data-active="false">Front wheels</button>
+        <button class="cfg-typebtn" data-key="vehicle.allWheelSteering" data-val="1" data-active="true">All four wheels</button>
+      </div>
+      <div class="sa-hint" data-vshow="sprayer">AgOpenWeb can't see what the machine steers with: keep it in the mode chosen here. In the other one AutoSteer corrects about twice as hard as it should, or half as hard. The Counts Per Degree and the measurements stay the real ones with both: don't halve them for four wheels.</div>
       <div class="cfg-label" data-fx="mapDrawings" data-vshow="notsprayer">Wheels</div>
       <div class="vc-colourrow" data-fx="mapDrawings" data-vshow="notsprayer">
         <select class="cfg-sel" id="vc-wheelsel" aria-label="Wheels"></select>

@@ -153,6 +153,43 @@ public class UTurnRadiusTighterThanSteeredTests
         Assert.That(turn.TurnPath, Is.Not.Null, $"the scenario: a turn fits here (\"{effects.StatusMessage}\")");
     }
 
+    [TestCase(false, 4.3, false)]
+    [TestCase(true, 4.3, true, Description = "3.2 m: half of the 6.4 m the front wheels alone turn on")]
+    [TestCase(true, 3.0, false)]
+    public void A_sprayer_steering_with_all_four_wheels_plans_the_turns_it_can_make(bool all, double uTurnRadius, bool planned)
+    {
+        SetUp(maxSteerAngle: 23, uTurnRadius);
+        ConfigurationStore.Instance.Vehicle.Type = VehicleType.Sprayer;
+        ConfigurationStore.Instance.Vehicle.AllWheelSteering = all;
+        var (guidance, turn) = OnPass0();
+
+        var effects = _sm.Tick(Ctx(-58), guidance, turn);
+
+        Assert.That(turn.TurnPath, planned ? Is.Not.Null : Is.Null, effects.StatusMessage);
+        if (planned) return;
+        Assert.That(effects.StatusMessage, Does.Contain(all
+            ? "Max Steer Angle 23° on a 2.7 m wheelbase, all four wheels steering, turns no tighter than 3.2 m"
+            : "Max Steer Angle 23° on a 2.7 m wheelbase turns no tighter than 6.4 m"));
+    }
+
+    [Test]
+    public void A_turn_planned_with_all_four_wheels_is_dropped_when_only_the_front_ones_steer()
+    {
+        SetUp(maxSteerAngle: 23, uTurnRadius: 4.3);
+        var vehicle = ConfigurationStore.Instance.Vehicle;
+        vehicle.Type = VehicleType.Sprayer;
+        vehicle.AllWheelSteering = true;
+        var (guidance, turn) = OnPass0();
+        _sm.Tick(Ctx(-58), guidance, turn);
+        Assert.That(turn.TurnPath, Is.Not.Null, "the scenario");
+
+        vehicle.AllWheelSteering = false;
+        var effects = _sm.Tick(Ctx(-58.3), guidance, turn);
+
+        Assert.That(turn.TurnPath, Is.Null, "a turn the machine can't follow any more");
+        Assert.That(effects.StatusMessage, Does.Contain("turns no tighter than 6.4 m"));
+    }
+
     [Test]
     public void A_manual_U_turn_tighter_than_AutoSteer_steers_is_refused_and_says_why()
     {

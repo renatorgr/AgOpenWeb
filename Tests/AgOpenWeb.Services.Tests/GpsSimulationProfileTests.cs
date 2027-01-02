@@ -84,6 +84,23 @@ public class GpsSimulationProfileTests
         Assert.That(pivot, Is.EqualTo(radius).Within(radius * 0.01), "the rear axle turns on wheelbase / tan(angle)");
     }
 
+    [TestCase(VehicleType.Sprayer, true, 0.5)]
+    [TestCase(VehicleType.Sprayer, false, 1.0)]
+    [TestCase(VehicleType.Tractor, true, 1.0)] // the choice is a sprayer's: another machine with it kept turns as before
+    public void A_sprayer_steering_with_all_four_wheels_turns_on_half_the_radius_about_its_middle(VehicleType type, bool all, double share)
+    {
+        var config = Tractor(3.3, 20, antennaAhead: 2.9);
+        config.Vehicle.Type = type;
+        config.Vehicle.AllWheelSteering = all;
+        double radius = share * 3.3 / Math.Tan(20 * Math.PI / 180), ahead = 2.9 - (share < 1 ? 3.3 / 2 : 0);
+
+        var (pivot, fix) = Circle(new GpsSimulationService(config), 20);
+
+        Assert.That(pivot, Is.EqualTo(radius).Within(radius * 0.01), "4.53 m with all four wheels, 9.07 m with two");
+        Assert.That(fix, Is.EqualTo(Math.Sqrt(radius * radius + ahead * ahead)).Within(radius * 0.01), "the receiver, ahead of the point it turns about");
+        Assert.That(config.Vehicle.MinTurningRadius, Is.EqualTo(radius).Within(1e-9));
+    }
+
     [Test]
     public void A_simulator_with_no_configuration_turns_as_AgOpenGPSs_CSim()
     {

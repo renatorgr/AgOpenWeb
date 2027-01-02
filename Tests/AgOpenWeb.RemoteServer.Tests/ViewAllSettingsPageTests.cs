@@ -247,6 +247,24 @@ public class ViewAllSettingsPageTests
     }
 
     [Test]
+    public void The_sprayers_own_settings_are_shown_for_a_self_propelled_sprayer_only()
+    {
+        string result = RunPage(null, """
+            const rows = type => vsGroups({ vehicle: { type, wheelbase: 3.3, tankColor: 0xF4F6F7, allWheelSteering: true } })[0]
+              .rows.map(r => r.key + '=' + r.text).join('|');
+            out([0, 1, 2, 3].map(rows).join('\n'));
+            """);
+        var lines = result.Split('\n');
+        Assert.Multiple(() =>
+        {
+            for (int type = 0; type < 3; type++)
+                Assert.That(lines[type], Does.Contain("wheelbase").And.Not.Contain("tankColor").And.Not.Contain("allWheelSteering"),
+                    $"type {type}: kept in the profile, and not a thing that machine has");
+            Assert.That(lines[3], Does.Contain("vehicle.tankColor=#F4F6F7").And.Contain("vehicle.allWheelSteering=All four wheels"));
+        });
+    }
+
+    [Test]
     public void Values_are_shown_in_words_and_units_and_the_text_file_and_its_name_say_what_they_are_of()
     {
         string result = RunPage(null, """

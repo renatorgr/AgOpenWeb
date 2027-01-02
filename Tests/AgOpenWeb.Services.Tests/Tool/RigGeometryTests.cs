@@ -47,6 +47,18 @@ public class RigGeometryTests
     }
 
     [TestCaseSource(nameof(Flags))]
+    public void With_all_four_wheels_steering_a_sprayers_tool_is_measured_from_its_middle(bool front, bool rear, bool trailing, bool tbt)
+    {
+        var v = new VehicleConfig { Type = AgOpenWeb.Models.VehicleType.Sprayer, Wheelbase = 3.3, HitchLength = 0.9, ThreePointHitchLength = 2.4, FrontHitchLength = 4.1 };
+        var t = Tool(front, rear, trailing, tbt);
+        double fromRearAxle = RigGeometry.AttachX(v, t);
+        v.AllWheelSteering = true;
+        Assert.That(RigGeometry.AttachX(v, t), Is.EqualTo(fromRearAxle - 1.65).Within(1e-9), "the same place on the machine, its pivot 1.65 m ahead of the rear axle");
+        v.Type = AgOpenWeb.Models.VehicleType.Tractor;
+        Assert.That(RigGeometry.AttachX(v, t), Is.EqualTo(fromRearAxle), "a tractor with the choice kept: as before");
+    }
+
+    [TestCaseSource(nameof(Flags))]
     public void The_hitch_point_is_where_the_tool_position_had_it(bool front, bool rear, bool trailing, bool tbt)
     {
         var v = new VehicleConfig { HitchLength = 0.9, ThreePointHitchLength = OldToolHitch, FrontHitchLength = OldToolHitch };

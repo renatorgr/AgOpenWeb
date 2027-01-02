@@ -39,7 +39,8 @@ public class AckermannTestStepViewModel : WizardStepViewModel
         "Turn the steering wheel to the LEFT about 20 degrees. While driving in a steady circle, " +
         "press Record and wait. Record puts Ackermann at 100 (neutral) while it measures the " +
         "turning diameter, then calculates the new value automatically. " +
-        "Use RTK Fixed if you can — with a lower fix quality the result may be off.";
+        "Use RTK Fixed if you can — with a lower fix quality the result may be off." +
+        CpdCircleTestStepViewModel.AllWheelsNote(_configService.Store.Vehicle);
 
     public override bool CanSkip => true;
 
@@ -312,7 +313,7 @@ public class AckermannTestStepViewModel : WizardStepViewModel
         {
             // Diameter stabilized - calculate Ackermann
             IsRecording = false;
-            double wheelbase = _configService.Store.Vehicle.Wheelbase;
+            double wheelbase = _configService.Store.Vehicle.TurningWheelbase;
             double trackWidth = _configService.Store.Vehicle.TrackWidth;
 
             if (CpdCircleTestStepViewModel.MeasurementError(Diameter, trackWidth, Math.Abs(_startAngle)) is { } error)
@@ -370,6 +371,7 @@ public class AckermannTestStepViewModel : WizardStepViewModel
             .Value("startAngleDeg", _startAngle)
             .Value("meanAngleDeg", _run.MeanAngle)
             .Value("wheelbaseM", store.Vehicle.Wheelbase)
+            .Value("turningWheelbaseM", store.Vehicle.TurningWheelbase)
             .Value("trackWidthM", store.Vehicle.TrackWidth)
             .Value("countsPerDegree", store.AutoSteer.CountsPerDegree)
             .Value("rtkFixedThroughout", !_sawNonRtkWhileRecording)

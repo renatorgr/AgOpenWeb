@@ -43,6 +43,18 @@ public class VehicleGeometryPgnTests
     }
 
     [Test]
+    public void A_sprayer_steering_with_all_four_wheels_sends_the_wheelbase_it_turns_on()
+    {
+        var v = new VehicleConfig { Type = AgOpenWeb.Models.VehicleType.Sprayer, Wheelbase = 3.3, AntennaPivot = 2.9 };
+        Assert.That(U16(PgnBuilder.BuildVehicleGeometryPgn(v), 7), Is.EqualTo(330), "the front wheels");
+
+        v.AllWheelSteering = true;
+        var b = PgnBuilder.BuildVehicleGeometryPgn(v);
+        Assert.That(U16(b, 7), Is.EqualTo(165), "half: a module takes the wheel angle a turn needs from it");
+        Assert.That(I16(b, 13), Is.EqualTo(290), "the antenna as measured, from the rear axle");
+    }
+
+    [Test]
     public void NoImuPosition_ClearsTheFlag()
     {
         var b = PgnBuilder.BuildVehicleGeometryPgn(new VehicleConfig());

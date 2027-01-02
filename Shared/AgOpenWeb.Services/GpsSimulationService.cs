@@ -252,10 +252,11 @@ namespace AgOpenWeb.Services
             if (!double.IsFinite(effectiveStep)) effectiveStep = 0; // a speed that is no number moves nothing
 
             // Heading change of a bicycle model: step * tan(wheel angle) / wheelbase. CSim's: a 2 m wheelbase and its
-            // own degree (DegreesToRadians); with a configuration the tractor's wheelbase and the true degree.
+            // own degree (DegreesToRadians); with a configuration the tractor's wheelbase (half of it steering with all
+            // four wheels, the place simulated then the middle of the machine) and the true degree.
             double headingChange = _config == null
                 ? effectiveStep * Math.Tan(_steerAngleAverage * DegreesToRadians) / CsimWheelbase
-                : effectiveStep * Math.Tan(_steerAngleAverage * Math.PI / 180.0) / Wheelbase(_config.Vehicle.Wheelbase);
+                : effectiveStep * Math.Tan(_steerAngleAverage * Math.PI / 180.0) / Wheelbase(_config.Vehicle.TurningWheelbase);
             // A turn that is no number (CSim's wheels asked an angle that is none) is no turn.
             if (double.IsFinite(headingChange))
                 _headingRadians = NormalizeHeading(_headingRadians + headingChange);
@@ -280,7 +281,7 @@ namespace AgOpenWeb.Services
             // The fix is the antenna's: where Vehicle > Antenna puts it on the tractor (fork only).
             Wgs84 fix = _config == null
                 ? _currentPosition
-                : AntennaAt(_currentPosition, _headingRadians, _config.Vehicle.AntennaPivot, _config.Vehicle.AntennaOffset);
+                : AntennaAt(_currentPosition, _headingRadians, _config.Vehicle.AntennaAheadOfPivot, _config.Vehicle.AntennaOffset);
 
             var data = new SimulatedGpsData
             {

@@ -17,12 +17,12 @@ namespace AgOpenWeb.RemoteServer.Tests;
 [TestFixture]
 public class SprayerSetupPageTests
 {
-    /// <summary>The tank colour's bytes: the last of the Config frame's tail. A setting added later goes after it, and its
-    /// test makes room for it here.</summary>
-    public const int ConfigTail = 4;
+    /// <summary>A sprayer's own bytes, the last of the Config frame's tail: the tank's colour, then the wheels it steers
+    /// with. A setting added later goes after them, and its test makes room for it here.</summary>
+    public const int ConfigTail = 4 + 1;
 
     [Test]
-    public void The_tank_colour_ends_the_config_frame()
+    public void A_sprayers_tank_colour_and_steering_end_the_config_frame()
     {
         var config = new ConfigurationStore();
         var p = TramPassFrameTests.Projector(config, new AgOpenWeb.Models.State.ApplicationState());
@@ -36,9 +36,20 @@ public class SprayerSetupPageTests
             Assert.That(BitConverter.ToUInt32(white.AsSpan()[^ConfigTail..]), Is.EqualTo(VehicleConfig.DefaultTankColor));
             Assert.That(BitConverter.ToUInt32(green.AsSpan()[^ConfigTail..]), Is.EqualTo(0x12AB34u));
             Assert.That(green[..^ConfigTail], Is.EqualTo(white[..^ConfigTail]), "every byte before it as before");
+            Assert.That(white[^1], Is.Zero, "the front wheels, by definition");
+        });
+
+        before = p.ConfigFingerprint();
+        config.Vehicle.AllWheelSteering = true;
+        byte[] four = WireCodec.EncodeConfig(p.BuildConfig());
+        Assert.Multiple(() =>
+        {
+            Assert.That(p.ConfigFingerprint(), Is.Not.EqualTo(before), "the change sends the frame again");
+            Assert.That(four[^1], Is.EqualTo(1));
+            Assert.That(four[..^1], Is.EqualTo(green[..^1]), "every byte before it as before");
             Assert.That(Read("transport.js"), Does.Match(
-                @"directionMarkersVisible = u8\(\) !== 0;\s*(?://[^\n]*\n\s*)*if \(o \+ 4 <= dv\.byteLength\) vehicle\.tankColor = i32\(\) & 0xFFFFFF;"),
-                "read where WireCodec.EncodeConfig writes it, only when the frame has it");
+                @"directionMarkersVisible = u8\(\) !== 0;\s*(?://[^\n]*\n\s*)*if \(o \+ 4 <= dv\.byteLength\) vehicle\.tankColor = i32\(\) & 0xFFFFFF;\s*(?://[^\n]*\n\s*)*if \(o \+ 1 <= dv\.byteLength\) vehicle\.allWheelSteering = u8\(\) !== 0;"),
+                "read where WireCodec.EncodeConfig writes them, only when the frame has them");
         });
     }
 
@@ -92,6 +103,58 @@ public class SprayerSetupPageTests
             + Function("map-draw.js", "sprayerTankColour") + $"process.stdout.write(String(sprayerTankColour({vehicle})));");
         Assert.That(uint.Parse(drawn), Is.EqualTo(expected));
         Assert.That(Regex.Match(map, @"function sprayerBodySk\(.*?\n\}", RegexOptions.Singleline).Value, Does.Contain("sprayerTankColour(veh)"));
+    }
+
+    // The page's own functions, drawn on a canvas that keeps only where the frame is and each wheel's angle.
+    [TestCase(3, true, "{\"wheels\":[[-0.9,-1.65,-12],[-0.9,1.65,12],[0.9,-1.65,-12],[0.9,1.65,12]],\"ahead\":1.65}")]
+    [TestCase(3, false, "{\"wheels\":[[-0.9,0,0],[-0.9,3.3,12],[0.9,0,0],[0.9,3.3,12]],\"ahead\":0}")]
+    [TestCase(0, true, "{\"wheels\":[[-0.9,0,0],[-0.9,3.3,12],[0.9,0,0],[0.9,3.3,12]],\"ahead\":0}", Description = "another machine with it kept")]
+    public void With_all_four_wheels_the_rear_ones_turn_the_other_way_about_the_machines_middle(int type, bool all, string expected)
+    {
+        string map = Read("js", "map-draw.js");
+        string drawn = Node($$"""
+            const veh = { type: {{type}}, allWheelSteering: {{(all ? "true" : "false")}}, wheelbase: 3.3, trackWidth: 1.8 }, tick = { vehicleSteerAngle: 12 };
+            const SPRAYER_TYRE = { w: 0.42, d: 1.57 }, vehTyresDrawn = () => false, wheels = [];
+            let at = [0, 0], dir = 0;
+            const canvas = { save() { at = [0, 0]; dir = 0; }, restore() {}, translate(x, y) { at = [x, y]; }, rotate(a) { dir = -a || 0; } };
+            const iTyre = () => wheels.push([at[0], at[1], dir]);
+            {{Regex.Match(map, @"function vehSteersAll\(.*").Value}}
+            {{Regex.Match(map, @"function vehPivotAhead\(.*").Value}}
+            {{Function("map-draw.js", "sprayerWheelsSk")}}
+            sprayerWheelsSk(canvas, veh.trackWidth, veh.wheelbase, {}, vehPivotAhead(veh), vehSteersAll(veh));
+            process.stdout.write(JSON.stringify({ wheels: wheels.map(w => w.map(n => Math.round(n * 1000) / 1000 || 0)), ahead: vehPivotAhead(veh) }));
+            """);
+        Assert.That(drawn, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void The_choice_is_asked_of_a_sprayer_only_and_says_to_keep_the_counts_per_degree()
+    {
+        string html = Read("index.html");
+        var buttons = Regex.Matches(html, @"<button[^>]*data-key=""vehicle\.allWheelSteering""[^>]*>").Select(m => m.Value).ToList();
+        Assert.That(buttons, Has.Count.EqualTo(2));
+        Assert.That(buttons.Select(b => Regex.Match(b, @"data-val=""(\d)""").Groups[1].Value), Is.EqualTo(new[] { "0", "1" }));
+        int first = html.IndexOf(buttons[0], StringComparison.Ordinal);
+        string around = html.Substring(first - 600, 1900);
+        Assert.That(around, Does.Contain("data-vshow=\"sprayer\"").And.Contain("Steering with AutoSteer on").And.Contain("don't halve them for four wheels"));
+    }
+
+    // hidden is display: none of the browser's own sheet, which any display in the page's css beats: the two buttons showed on
+    // a tractor's page.
+    [Test]
+    public void A_row_of_another_machine_is_really_hidden_whatever_its_class_shows_it_as()
+    {
+        string css = string.Concat(Directory.GetFiles(Path.Combine(WwwRoot(), "css"), "*.css").Select(File.ReadAllText));
+        bool Shown(string c) => Regex.IsMatch(css, $@"(^|\}}|,)\s*\.{Regex.Escape(c)}\s*(,[^{{}}]*)?\{{[^}}]*display:\s*(flex|grid|block)", RegexOptions.Multiline);
+        bool Hides(string c) => Regex.IsMatch(css, $@"\.{Regex.Escape(c)}\[hidden\][^{{}}]*\{{\s*display:\s*none");
+        var rows = Regex.Matches(Read("index.html"), @"<\w+[^>]*\bdata-vshow=""[^>]*>").Select(m => m.Value).ToList();
+        Assert.That(rows, Has.Count.GreaterThan(10));
+        foreach (string row in rows)
+        {
+            string[] classes = Regex.Match(row, @"\bclass=""([^""]*)""").Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (classes.Any(Shown)) Assert.That(classes.Any(Hides), Is.True, row);
+        }
+        Assert.That(Shown("ln-seg") && Shown("vc-colourrow"), Is.True, "the rows that made this needed are read");
     }
 
     private static string Function(string file, string name)

@@ -167,7 +167,7 @@ internal sealed class ContourStep
             if (contourOn)
             {
                 var p = ContourParamsFor(speedKmh);
-                double wb = config.Vehicle.Wheelbase;
+                double wb = config.Vehicle.TurningWheelbase;
                 var steerPos = new Vec3(pivotE + Math.Sin(headingRad) * wb, pivotN + Math.Cos(headingRad) * wb, headingRad);
                 steer = _contour.DistanceFromContourLine(pivot, steerPos, new Vec2(antennaE, antennaN), headingRad,
                     p, speedKmh, isReverse, autoSteerEngaged, roll);
@@ -231,7 +231,7 @@ internal sealed class ContourStep
         return new ContourParams(
             c.ActualToolWidth, c.Tool.Overlap, c.Tool.Offset,
             c.Guidance.IsStanley, c.Guidance.StanleyHeadingErrorGain, c.Guidance.StanleyDistanceErrorGain,
-            c.Vehicle.Wheelbase, c.Vehicle.MaxSteerAngle, c.Guidance.PurePursuitIntegralGain,
+            c.Vehicle.TurningWheelbase, c.Vehicle.MaxSteerAngle, c.Guidance.PurePursuitIntegralGain,
             c.AutoSteer.SideHillCompensation, GoalLookAheadDistance.For(_configStore, speedKmh, _contour.LastCrossTrackError));
     }
 

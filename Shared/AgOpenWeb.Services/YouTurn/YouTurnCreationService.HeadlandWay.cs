@@ -46,6 +46,7 @@ public sealed record HeadlandWayGoal(int Pass, bool SameWay, HybridAStar.Goal Go
 /// <param name="BackAlongAfterTimeOut">The search made once more after one that ran out of time
 /// (<see cref="Pipeline.HeadlandWayStep"/>): back along a pass already worked is searched for even when the search for a
 /// pass still to do runs out of its time again. False: only when that search found no way.</param>
+/// <param name="RearAxleBehind">The rear axle, behind the pivot (<see cref="RigFootprint.RearAxleBehind"/>).</param>
 public sealed record HeadlandWayInput(
     int FromPass, bool FromSameWay,
     List<Vec3> Prefix, Vec3 Start, double ExitToStart, IReadOnlyList<Vec3> Beyond,
@@ -54,7 +55,8 @@ public sealed record HeadlandWayInput(
     double MinE, double MinN, double MaxE, double MaxN, double Cell,
     ToolGeometry Tool, double TrackWidth, double Wheelbase, double Radius,
     bool FenceIsHard, double FenceMargin, double HardMargin, double MaxLength, double BudgetMs,
-    CoverageBits? Worked = null, IReadOnlyList<HeadlandWayGoal>? BackAlong = null, bool BackAlongAfterTimeOut = false);
+    CoverageBits? Worked = null, IReadOnlyList<HeadlandWayGoal>? BackAlong = null, bool BackAlongAfterTimeOut = false,
+    double RearAxleBehind = 0);
 
 /// <summary>A way found (fork only): the whole path from the tractor, the prefix along its pass first.</summary>
 /// <param name="PrefixCount">How many of <paramref name="Path"/>'s points are the tractor's own pass.</param>
@@ -115,7 +117,7 @@ public static class HeadlandWaySearch
             return null;
         }
         long gridMs = clock.ElapsedMilliseconds;
-        var rig = new RigFootprint(input.Tool, input.TrackWidth, input.Wheelbase);
+        var rig = new RigFootprint(input.Tool, input.TrackWidth, input.Wheelbase, input.RearAxleBehind);
 
         // Where the pass leaves the crop at a slant or runs on along its edge, half a metre past the
         // crop's end the pivot is still within the crop's room on the grid, or an end of the implement
@@ -146,7 +148,9 @@ public static class HeadlandWaySearch
                 var at = input.Beyond[i];
                 if (grid.FenceClear(at.Easting, at.Northing) < wheelsKeep
                     || grid.FenceClear(at.Easting + Math.Sin(at.Heading) * rig.Wheelbase,
-                                       at.Northing + Math.Cos(at.Heading) * rig.Wheelbase) < wheelsKeep) break;
+                                       at.Northing + Math.Cos(at.Heading) * rig.Wheelbase) < wheelsKeep
+                    || grid.FenceClear(at.Easting - Math.Sin(at.Heading) * rig.RearAxleBehind,
+                                       at.Northing - Math.Cos(at.Heading) * rig.RearAxleBehind) < wheelsKeep) break;
                 if (!ClearOfCrop(at)) continue;
                 walked = i + 1;
                 var prev = input.Start;
@@ -515,7 +519,7 @@ public partial class YouTurnCreationService
         if (exitS is not { } exit || exit - tractorS > HeadlandWaySearchFrom) { why = HeadlandWayEndNotNear; return null; }
 
         var tool = BuildToolGeometry(config);
-        var rig = new RigFootprint(tool, config.Vehicle.TrackWidth, config.Vehicle.Wheelbase);
+        var rig = new RigFootprint(tool, config.Vehicle.TrackWidth, config.Vehicle.TurningWheelbase, config.Vehicle.PivotAheadOfRearAxle);
         double behind = ImplementBehind(rig);
         double startS = exit + Math.Max(0.0, behind) + HeadlandWayStartClear;
         if (startS <= tractorS + 0.5) { why = "past the crop's end"; return null; }
@@ -586,9 +590,10 @@ public partial class YouTurnCreationService
         why = back is { Count: > 0 } ? $"{goals.Count} goals, {back.Count} back along a pass already worked" : $"{goals.Count} goals";
         return new HeadlandWayInput(passNumber, sameWayNow, prefix, start, startS - exit, beyond, goals, fence, crop, obstacles,
             minE, minN, maxE, maxN, HeadlandWaySearch.CellFor(minE, minN, maxE, maxN),
-            tool, config.Vehicle.TrackWidth, config.Vehicle.Wheelbase,
+            tool, config.Vehicle.TrackWidth, config.Vehicle.TurningWheelbase,
             Math.Max(config.Guidance.UTurnRadius, MinManualTurnRadius),
-            outer.IsHard, distance, distance, HeadlandWayMaxLength, budgetMs, worked, back);
+            outer.IsHard, distance, distance, HeadlandWayMaxLength, budgetMs, worked, back,
+            RearAxleBehind: config.Vehicle.PivotAheadOfRearAxle);
     }
 
     /// <summary>The run onto a pass after a goal: straight on from <paramref name="goalS"/> into the crop,
@@ -739,7 +744,7 @@ public partial class YouTurnCreationService
     {
         if (way.OnPassFrom <= way.PrefixCount || PolygonSlabIndex.Build(headlandLine) is not { } crop) return null;
         var config = _configStore;
-        var rig = new RigFootprint(BuildToolGeometry(config), config.Vehicle.TrackWidth, config.Vehicle.Wheelbase);
+        var rig = new RigFootprint(BuildToolGeometry(config), config.Vehicle.TrackWidth, config.Vehicle.TurningWheelbase, config.Vehicle.PivotAheadOfRearAxle);
         var pts = new Vec2[rig.MaxImplementPoints + 4];
         var path = way.Path;
         var goal = path[Math.Min(way.OnPassFrom, path.Count - 1)];
@@ -798,7 +803,7 @@ public partial class YouTurnCreationService
         var outer = boundary.OuterBoundary;
         if (outer == null || !outer.IsValid || !outer.IsHard || way.OnPassFrom >= way.Path.Count) return null;
         var config = _configStore;
-        var rig = new RigFootprint(BuildToolGeometry(config), config.Vehicle.TrackWidth, config.Vehicle.Wheelbase);
+        var rig = new RigFootprint(BuildToolGeometry(config), config.Vehicle.TrackWidth, config.Vehicle.TurningWheelbase, config.Vehicle.PivotAheadOfRearAxle);
         var pts = new Vec2[rig.MaxImplementPoints];
         var ring = outer.Points;
         double clear = double.PositiveInfinity;
@@ -838,7 +843,7 @@ public partial class YouTurnCreationService
         var config = _configStore;
         double margin = Math.Max(0.0, config.Guidance.UTurnDistanceFromBoundary);
         var tool = BuildToolGeometry(config);
-        var rig = new RigFootprint(tool, config.Vehicle.TrackWidth, config.Vehicle.Wheelbase);
+        var rig = new RigFootprint(tool, config.Vehicle.TrackWidth, config.Vehicle.TurningWheelbase, config.Vehicle.PivotAheadOfRearAxle);
         var swept = ImplementSweptPath.Compute(path, tool);
         var goal = path[way.OnPassFrom];
         var end = path[^1];

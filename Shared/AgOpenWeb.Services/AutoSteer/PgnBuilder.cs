@@ -469,7 +469,9 @@ public static class PgnBuilder
     /// ahead (+), offset = right (+), height = above the ground.
     /// Byte 5:      layout version (1); a module reads the fields it knows and skips the rest
     /// Byte 6:      flags, bit 0: IMU position entered (else bytes 17-22 are 0, not a position)
-    /// Bytes 7-8:   wheelbase, uint16
+    /// Bytes 7-8:   wheelbase, uint16: the one the vehicle turns on (VehicleConfig.TurningWheelbase),
+    ///              half the axles' distance for a sprayer steering with all four wheels: a module
+    ///              takes tan(wheel angle) = wheelbase x turn rate / speed from it
     /// Bytes 9-10:  track width, uint16
     /// Bytes 11-12: antenna height, uint16
     /// Bytes 13-14: antenna pivot, int16
@@ -492,7 +494,7 @@ public static class PgnBuilder
         buf[5] = VEHICLE_GEOMETRY_VERSION;
         bool imu = v.ImuPivot != 0 || v.ImuHeight != 0 || v.ImuOffset != 0;
         buf[6] = imu ? (byte)1 : (byte)0;
-        PutCm(buf, 7, v.Wheelbase, unsigned: true);
+        PutCm(buf, 7, v.TurningWheelbase, unsigned: true);
         PutCm(buf, 9, v.TrackWidth, unsigned: true);
         PutCm(buf, 11, v.AntennaHeight, unsigned: true);
         PutCm(buf, 13, v.AntennaPivot, unsigned: false);

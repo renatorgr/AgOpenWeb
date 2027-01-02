@@ -109,6 +109,7 @@ public class ConfigurationService(
         return
             $"Type: {v.Type}\n" +
             $"Wheelbase: {Len(v.Wheelbase, isMetric)}\n" +
+            (v.Type == VehicleType.Sprayer ? $"Steering: {(v.SteersAllWheels ? "all four wheels" : "front wheels")}\n" : "") +
             $"Track width: {Len(v.TrackWidth, isMetric)}\n" +
             $"Antenna height: {Len(v.AntennaHeight, isMetric)}\n" +
             $"Antenna pivot: {Len(v.AntennaPivot, isMetric)}\n" +

@@ -214,6 +214,7 @@ public class MapTyresPageTests
         "tyreSizes", "tyreMetres", "NO_TYRE_SIZES", "vehTyreSizes", "sizedAxleTyresSk", "artHalfSk", "vehicleBodySk",
         "vehicleSk", "implWheelAt", "implWheelRoll", "DRILL_BALLS_TO_PIN", "DRILL_WHEEL", "implSectionOn", "seedDrillPictureSk",
         "SPRAYER_TYRE", "SPRAYER_GREY", "SPRAYER_TANK", "sprayerColour", "sprayerTankColour", "sprayerWheelsSk", "sprayerBodySk",
+        "vehSteersAll", "vehPivotAhead",
     ];
 
     private static string Run(string body)

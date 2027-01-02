@@ -105,7 +105,7 @@ public static class UTurnSpeed
     public static Tractor TractorOf(ConfigurationStore c, bool plannerTurn = false)
     {
         var g = c.Guidance;
-        return new Tractor(c.Vehicle.Wheelbase, c.Vehicle.MaxSteerAngle, c.AutoSteer.WheelSpeedDegS,
+        return new Tractor(c.Vehicle.TurningWheelbase, c.Vehicle.MaxSteerAngle, c.AutoSteer.WheelSpeedDegS,
             g.IsStanley, g.StanleyHeadingErrorGain, g.StanleyDistanceErrorGain, g.UTurnCompensation,
             plannerTurn ? 0 : g.UTurnStyle,
             new LookAheadSettings(g.GoalPointLookAheadHold, g.GoalPointAcquireFactor, g.GoalPointLookAheadMult,

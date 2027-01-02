@@ -616,7 +616,7 @@ internal sealed class GuidanceStep
             // A recorded route playing replaces the track, as contour does: AutoSteer steers
             // along it (AgOpenGPS steers the module along it; here the operator engages AutoSteer).
             var cfgRp = _configStore.Vehicle;
-            if (recordedPath.Follow(driftedEasting, driftedNorthing, headingRad, cfgRp.Wheelbase, cfgRp.MaxSteerAngle) is { } rp)
+            if (recordedPath.Follow(driftedEasting, driftedNorthing, headingRad, cfgRp.TurningWheelbase, cfgRp.MaxSteerAngle) is { } rp)
             {
                 crossTrackError = rp.CrossTrackError;
                 goalE = rp.GoalE;
@@ -1031,8 +1031,8 @@ internal sealed class GuidanceStep
         double lookAhead = GoalLookAhead(speedKmh);
 
         // Steer axle position
-        double steerE = driftedEasting + Math.Sin(headingRad) * config.Vehicle.Wheelbase;
-        double steerN = driftedNorthing + Math.Cos(headingRad) * config.Vehicle.Wheelbase;
+        double steerE = driftedEasting + Math.Sin(headingRad) * config.Vehicle.TurningWheelbase;
+        double steerN = driftedNorthing + Math.Cos(headingRad) * config.Vehicle.TurningWheelbase;
 
         // Calculate parallel offset: the line that puts the tool on the pass (#446)
         bool isHeadingSameWay = _guidanceWorking.IsHeadingSameWay;
@@ -1173,7 +1173,7 @@ internal sealed class GuidanceStep
             StanleyDistanceErrorGain = StanleyDistanceGain,
             StanleyIntegralGain = config.Guidance.StanleyIntegralGainAB,
             IsHeadingSameWay = isHeadingSameWay,
-            Wheelbase = config.Vehicle.Wheelbase,
+            Wheelbase = config.Vehicle.TurningWheelbase,
             MaxSteerAngle = config.Vehicle.MaxSteerAngle,
             GoalPointDistance = lookAhead,
             // Side-hill compensation (AgOpenGPS gyd.sideHillCompFactor): steer += roll × −factor.
@@ -1208,7 +1208,7 @@ internal sealed class GuidanceStep
             && output.State != null
             && Track.FrontToolFollower.Steer(currentTrack.Points, currentTrack.IsClosed, output.CurrentLocationIndex,
                 output.State.IsHeadingSameWay, driftedEasting, driftedNorthing, headingRad,
-                GoalLookAheadFor(speedKmh, 0), Math.Abs(currentPosition.Speed), config.Vehicle.Wheelbase) is { Weight: > 0 } follow)
+                GoalLookAheadFor(speedKmh, 0), Math.Abs(currentPosition.Speed), config.Vehicle.TurningWheelbase) is { Weight: > 0 } follow)
         {
             double sideHill = roll != 88888 ? roll * -config.AutoSteer.SideHillCompensation : 0;
             double steer = follow.Weight * (follow.SteerDeg + sideHill) + (1 - follow.Weight) * output.SteerAngle;
@@ -1229,7 +1229,7 @@ internal sealed class GuidanceStep
         if (bent != null && bend != null && !isReverse && !lineStanley
             && config.ForkExtras.IsOn(Models.ForkExtra.GoAroundSlowDownWarning))
         {
-            var follower = new Track.GoAroundSpeed.Follower(config.Vehicle.Wheelbase, config.Vehicle.MaxSteerAngle,
+            var follower = new Track.GoAroundSpeed.Follower(config.Vehicle.TurningWheelbase, config.Vehicle.MaxSteerAngle,
                 LookAheadHold, config.Guidance.GoalPointLookAheadMult, config.Guidance.MinLookAheadDistance,
                 config.Guidance.GoalPointAcquireFactor);
             if (_goAroundSpeed.Check(track, distAway, bend, currentTrack.Points, driftedEasting, driftedNorthing, headingRad,
@@ -1313,13 +1313,13 @@ internal sealed class GuidanceStep
             Track = displayTrack,
             PivotPosition = new Vec3(pivotEasting, pivotNorthing, headingRad),
             SteerPosition = new Vec3(
-                pivotEasting + Math.Sin(headingRad) * config.Vehicle.Wheelbase,
-                pivotNorthing + Math.Cos(headingRad) * config.Vehicle.Wheelbase,
+                pivotEasting + Math.Sin(headingRad) * config.Vehicle.TurningWheelbase,
+                pivotNorthing + Math.Cos(headingRad) * config.Vehicle.TurningWheelbase,
                 headingRad),
             UseStanley = stanley,
             StanleyHeadingErrorGain = StanleyHeadingGain,
             StanleyDistanceErrorGain = StanleyDistanceGain,
-            Wheelbase = config.Vehicle.Wheelbase,
+            Wheelbase = config.Vehicle.TurningWheelbase,
             MaxSteerAngle = config.Vehicle.MaxSteerAngle,
             GoalPointDistance = GoalLookAhead(speedKmh),
             FixHeading = headingRad,
@@ -1808,10 +1808,10 @@ internal sealed class GuidanceStep
             PivotPosition = new Vec3(currentPosition.Easting, currentPosition.Northing, headingRad),
             // Front (steer) axle — Stanley measures its error there; Pure Pursuit ignores it.
             SteerPosition = new Vec3(
-                currentPosition.Easting + Math.Sin(headingRad) * config.Vehicle.Wheelbase,
-                currentPosition.Northing + Math.Cos(headingRad) * config.Vehicle.Wheelbase,
+                currentPosition.Easting + Math.Sin(headingRad) * config.Vehicle.TurningWheelbase,
+                currentPosition.Northing + Math.Cos(headingRad) * config.Vehicle.TurningWheelbase,
                 headingRad),
-            Wheelbase = config.Vehicle.Wheelbase,
+            Wheelbase = config.Vehicle.TurningWheelbase,
             MaxSteerAngle = config.Vehicle.MaxSteerAngle,
             UseStanley = config.Guidance.IsStanley,
             StanleyHeadingErrorGain = config.Guidance.StanleyHeadingErrorGain,

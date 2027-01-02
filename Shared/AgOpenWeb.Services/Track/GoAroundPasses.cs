@@ -185,7 +185,7 @@ public sealed class GoAroundPasses
                 double h = Math.Abs(Models.Tool.RigGeometry.AttachX(_config.Vehicle, _config.Tool));
                 if (double.IsFinite(h)) return h < r ? r - Math.Sqrt(r * r - h * h) : r;
             }
-            double wb = _config.Vehicle.Wheelbase;
+            double wb = _config.Vehicle.TurningWheelbase;
             if (!double.IsFinite(wb) || wb <= 0) return 0;
             return Math.Sqrt(r * r + wb * wb) - r;
         }
@@ -242,7 +242,8 @@ public sealed class GoAroundPasses
 
     // The safety margin plus a trailed tool's cut-in: round the obstacle the inside of the bend
     // is the obstacle's side.
-    private double Margin => SafetyMargin + ObstacleDetour.TrailedCutIn(_config.Tool, _config.Vehicle.HitchLength, Radius);
+    private double Margin => SafetyMargin + ObstacleDetour.TrailedCutIn(_config.Tool,
+        _config.Vehicle.HitchLength + _config.Vehicle.PivotAheadOfRearAxle, Radius);
 
     /// <summary>What the pass given to <see cref="For"/> is of a closed track's lap. Open tracks: not read.</summary>
     public enum Lap

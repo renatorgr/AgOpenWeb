@@ -1275,7 +1275,7 @@ left of it (−), height = above the ground.
 |---|---|---|
 | 5 | Layout version, 1. Later versions only add fields, at the end | uint8 |
 | 6 | Flags. Bit 0: IMU position entered (else bytes 17-22 are 0, not a position) | uint8 |
-| 7-8 | Wheelbase | uint16 |
+| 7-8 | Wheelbase the machine turns on: half the real one for a self-propelled sprayer set to steer with all four wheels (fork only), the real one for every other | uint16 |
 | 9-10 | Track width | uint16 |
 | 11-12 | Antenna height | uint16 |
 | 13-14 | Antenna pivot | int16 |

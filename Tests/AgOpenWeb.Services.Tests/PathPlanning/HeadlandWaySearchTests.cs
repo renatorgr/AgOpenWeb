@@ -302,6 +302,29 @@ public class HeadlandWaySearchTests
     }
 
     [Test]
+    public void With_all_four_wheels_steering_the_wheels_are_half_the_wheelbase_ahead_of_the_pivot_and_behind_it()
+    {
+        var rig = new RigFootprint(RearDrill, 2.0, 1.65, rearAxleBehind: 1.65);
+        foreach (double heading in new[] { 0, 0.8, 3.9 })
+        {
+            var pose = new Vec3(20, 40, heading);
+            var (rr, rl, fr, fl) = rig.Wheels(pose);
+            (double Ahead, double Right) Of(Vec2 w) => (
+                (w.Easting - 20) * Math.Sin(heading) + (w.Northing - 40) * Math.Cos(heading),
+                (w.Easting - 20) * Math.Cos(heading) - (w.Northing - 40) * Math.Sin(heading));
+            Assert.Multiple(() =>
+            {
+                Assert.That(Of(rr).Ahead, Is.EqualTo(-1.65).Within(1e-9));
+                Assert.That(Of(rl).Ahead, Is.EqualTo(-1.65).Within(1e-9));
+                Assert.That(Of(fr).Ahead, Is.EqualTo(1.65).Within(1e-9));
+                Assert.That(Of(fl).Ahead, Is.EqualTo(1.65).Within(1e-9));
+                Assert.That(Of(rr).Right, Is.EqualTo(1).Within(1e-9));
+                Assert.That(Of(rl).Right, Is.EqualTo(-1).Within(1e-9));
+            });
+        }
+    }
+
+    [Test]
     public void A_front_wheel_on_the_crop_still_to_do_stops_the_way()
     {
         // The tractor in the north headland of the dead end, heading south-west at the crop's corner: the

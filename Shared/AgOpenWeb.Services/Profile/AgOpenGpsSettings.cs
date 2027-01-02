@@ -62,6 +62,7 @@ public static class AgOpenGpsSettings
         // picture as drawn, single wheels and the picture's tyres and roof, not the ones of the vehicle open before.
         store.Vehicle.Color = VehicleConfig.DefaultColor;
         store.Vehicle.TankColor = VehicleConfig.DefaultTankColor;
+        store.Vehicle.AllWheelSteering = false;
         store.Vehicle.DualWheels = 0;
         store.Vehicle.FrontTyre = "";
         store.Vehicle.RearTyre = "";

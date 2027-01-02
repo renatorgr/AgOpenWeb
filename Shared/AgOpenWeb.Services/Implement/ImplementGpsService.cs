@@ -756,7 +756,7 @@ public sealed class ImplementGpsService : IDisposable
         var tool = _configStore.Tool;
         var v = _configStore.Vehicle;
         var ahrs = _configStore.Ahrs;
-        var now = new SlipMeasures(FittingNow(), v.HitchLength, tool.TrailingHitchLength, tool.Offset,
+        var now = new SlipMeasures(FittingNow(), v.HitchLength + v.PivotAheadOfRearAxle, tool.TrailingHitchLength, tool.Offset,
             v.AntennaHeight, v.AntennaOffset, ahrs.RollZero, ahrs.IsRollInvert);
         if (_slipMeasures is { } last && last != now) _lineShift.ForgetLearned();
         _slipMeasures = now;

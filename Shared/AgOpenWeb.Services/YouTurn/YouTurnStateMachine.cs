@@ -164,7 +164,7 @@ public sealed partial class YouTurnStateMachine
     private readonly record struct SteeringStamp(double UTurnRadius, double Wheelbase, double MaxSteerAngle);
     private SteeringStamp? _plannedSteering;
     private SteeringStamp SteeringNow() =>
-        new(_configStore.Guidance.UTurnRadius, _configStore.Vehicle.Wheelbase, _configStore.Vehicle.MaxSteerAngle);
+        new(_configStore.Guidance.UTurnRadius, _configStore.Vehicle.TurningWheelbase, _configStore.Vehicle.MaxSteerAngle);
     // The steering as this cycle (or this press of the U-turn button) first read it, before its check of the
     // radius and before anything is built: the stamp of a turn taken in it. The settings are changed from another
     // thread, and a build takes up to a quarter of a second: stamped with the settings as they were once the turn
@@ -2113,7 +2113,7 @@ public sealed partial class YouTurnStateMachine
                 YouTurnCreationService.NearCropStamp(c),
                 // What gives the tractor's tightest turn: a build stopped between two cycles is not gone on
                 // with for another steering, and an end with no turn is tried again (Sourcery on fork #572).
-                c.Vehicle.Wheelbase, c.Vehicle.MaxSteerAngle));
+                c.Vehicle.TurningWheelbase, c.Vehicle.MaxSteerAngle));
         return new EndTried(track, guidance.HowManyPathsAway, guidance.IsHeadingSameWay, guidance.NudgeOffset,
             turn.SnakeSequence, fieldStamp, ctx.UTurnSkipRows, turn.NextUTurnDirectionLeftOverride, settings);
     }
@@ -3709,8 +3709,9 @@ public sealed partial class YouTurnStateMachine
         if (!(tightest > 0) || double.IsInfinity(tightest) || !(radius < tightest - RadiusSlackM)) return null;
         double atLeast = Math.Ceiling(tightest * 10 - 1e-6) / 10;
         return string.Format(CultureInfo.InvariantCulture,
-            "No U-turn: the U-turn radius of {0:0.0} m is tighter than AutoSteer steers this tractor (Max Steer Angle {1:0.#}° on a {2:0.0#} m wheelbase turns no tighter than {3:0.0} m). Set the U-turn radius to {3:0.0} m or more - take over manually",
-            radius, vehicle.MaxSteerAngle, vehicle.Wheelbase, atLeast);
+            "No U-turn: the U-turn radius of {0:0.0} m is tighter than AutoSteer steers this tractor (Max Steer Angle {1:0.#}° on a {2:0.0#} m wheelbase{4} turns no tighter than {3:0.0} m). Set the U-turn radius to {3:0.0} m or more - take over manually",
+            radius, vehicle.MaxSteerAngle, vehicle.Wheelbase, atLeast,
+            vehicle.SteersAllWheels ? ", all four wheels steering," : "");
     }
 
     /// <summary>A radius this little under the tractor's tightest turn is taken as that turn, m.</summary>

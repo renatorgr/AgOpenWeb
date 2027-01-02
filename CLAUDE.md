@@ -1843,8 +1843,8 @@ Tests: `ToolPictureProfileTests`, `ImplementPictureListTests` (one row per `Tool
 **A self-propelled sprayer** (Vehicle › Type › *Self-propelled sprayer*, `VehicleType.Sprayer` = 3, the fourth card of the
 Vehicle page and of the steer wizard's step; fork only; an installer, 2 Jan 2027: set up as a tractor, its GPS antenna was
 drawn ahead of the bonnet, as the cab of such a machine is at the front): a drawing and its own setup pictures
-(`icons/*Sprayer*.png`), **nothing in the steering**: two-wheel steering as a tractor's, the pivot on the rear axle, the
-front wheels steering (four-wheel steering is in neither program). It is drawn from shapes in Vehicle › *Machine brand*'s
+(`icons/*Sprayer*.png`). By definition it steers as a tractor, the pivot on the rear axle, the front wheels steering
+(*The wheels it steers with*, below, for one on all four). It is drawn from shapes in Vehicle › *Machine brand*'s
 colour, sized by its wheelbase and track (`sprayerBodySk`, `sprayerWheelsSk` in `js/map-draw.js`): the cab ahead of the front
 axle, the engine right behind it, the tank over the rear axle, four tall narrow wheels (`SPRAYER_TYRE`, or Vehicle › *Tyres*)
 that roll as the others do. With Fork Extras › *Map drawings* off it is the same shape in grey, its wheels still: there is no
@@ -1862,6 +1862,28 @@ the two changes. The coupling (only the ISOXML job file has it) is 9, chassis mo
 back to 0 with another machine. With a front tool it is asked for the front 3-point hitch, with a trailed one the drawbar
 pin and the coupling (`vcShown` in `js/settings-panels.js`); dual wheels are not offered. Tests: `SprayerSetupPageTests`
 (RemoteServer), `SprayerSetupConfigSetTests` (ViewModels), `OwnImplementTests`, `VehicleColorProfileTests`.
+**The wheels it steers with** (Vehicle › *Steering with AutoSteer on*: Front wheels, the default, or All four wheels;
+`VehicleConfig.AllWheelSteering`, `vehicle.allWheelSteering`, saved with the vehicle profile, false in one saved before it and
+in an AgOpenGPS one, the last byte of the Config frame's tail; asked of the sprayer only, and no Fork Extras switch: it
+changes the angle steered; Renato, 2 Jan 2027). Many of these machines have a mode in which the rear wheels turn as far as
+the front ones the other way; others lock the rear axle in the field, so the operator says which, and the app can't see it.
+In that mode the machine turns about its middle on half the wheelbase (R = (L / 2) / tan of the front wheels' angle), so
+with it (`SteersAllWheels`: the sprayer and the setting) **the pivot is the middle of the machine**: `TurningWheelbase` (half),
+`PivotAheadOfRearAxle` (half), `AntennaAheadOfPivot` and `MinTurningRadius` are what the guidance, the simulator, the
+U-turns, the implement's place (`RigGeometry.AttachX`), the way through the headland (`RigFootprint`'s rear axle behind the
+pivot) and the steer wizard's circles read; the measures typed stay as measured (from the rear axle), and every other
+machine, and a sprayer on its front wheels, has the same numbers as before. PGN 247 sends `TurningWheelbase`, which a steer
+module holding a wheel IMU turns the yaw rate into a wheel angle with. The wheel angle stays the front wheels', so the
+**Counts Per Degree stays the real one**: halving it instead (a way round told for programs without this) reads 20° as 40°,
+right to 3 % at 10° and 15 % out at 20°, and with this choice it would correct twice. Crab steering (both axles the same way)
+is not modelled. Changed with AutoSteer on, it goes off (`SettingsUnderAutoSteer`). The page draws the rear wheels turning
+the other way and the machine half a wheelbase back from the pivot (`vehSteersAll`, `vehPivotAhead`). With one antenna the
+heading comes from its travel, as on a tractor, so an antenna away from the pivot (here the middle) reads the place a
+little wide in a tight turn (1.65 m from it at 20°: 5.2 m for a 4.5 m turn); a dual antenna does not. Not tried on a
+machine yet. Tests: `AllWheelSteeringTests` (Models), `AllWheelSteeringPipelineTests` (a two-axle machine of the test's own
+on the real GPS cycle), `GpsSimulationProfileTests`, `RigGeometryTests`, `VehicleGeometryPgnTests`, `CircleTestFeedbackTests`,
+`UTurnRadiusTighterThanSteeredTests`, `HeadlandWaySearchTests`, `VehicleColorProfileTests`, `AutoSteerOffWhenSettingsChangeTests`
+and `SprayerSetupConfigSetTests` (ViewModels), `SprayerSetupPageTests` (RemoteServer).
 **The implement a machine carries by definition** (`OwnImplement.ChooseVehicle`, Models/Configuration; the one door of the
 Vehicle page, the steer wizard's step and `ProfilePicker`): another type chosen gives a combine the grain header (front-fixed,
 as AgOpenGPS; a maize header is kept) and a sprayer with a rear tool, or a combine's header still on, its boom behind, where the map showed the section bars until a
