@@ -214,7 +214,7 @@ const AogImport = (() => {
     if (asked && !s.offer) { // answered: the folder is being read for this screen, or there is something here by now
       asked = false;
       if (s.byItself && !isOpen()) {
-        if (free()) openPanel(); else letGo();
+        if (iHoldControl && free()) openPanel(); else letGo(); // another screen has control by now
         return;
       }
     }
@@ -310,7 +310,7 @@ const AogImport = (() => {
   // A first start beside AgOpenGPS (the host's `offer`): the panel opens by itself, once, on the screen in control, with
   // nothing else open, nothing being drawn or tapped on the map, no field open and the tractor standing. The host is asked
   // first: it looks again at whether there is still nothing of the operator's here, and then reads the folder.
-  const AT_WORK = '.ln-panel.open, #dialoghost.open, #wizard-overlay.open, .bn-flyout.open, #osk:not([hidden]), #ht-win:not([hidden]), '
+  const AT_WORK = '.ln-panel.open, #dialoghost.open, #hostprompt.open, #wizard-overlay.open, .bn-flyout.open, #osk:not([hidden]), #ht-win:not([hidden]), '
     + '#exitbox:not([hidden]), .rf-panel:not([hidden]), #draw-toolbar.show, #maptap-hint.show';
   function free() {
     const t = lastTick;

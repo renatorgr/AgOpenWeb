@@ -185,7 +185,7 @@ public sealed class AgOpenGpsImportService
             return;
         }
         if (!TakeTurn()) return; // asked again a second later
-        Offered();
+        NoLongerOffered(); // told with the reading below: told before it, the screen that asked took it as withdrawn
         Forget();
         _byItself = true;
         Read(() => Places().FirstOrDefault(), "AgOpenGPS", null, given: false);
@@ -195,8 +195,14 @@ public sealed class AgOpenGpsImportService
     public void Offered()
     {
         OwnerThread.Assert(_host, "AgOpenGPS import");
+        if (NoLongerOffered()) Publish();
+    }
+
+    /// <summary>The same with nothing told yet; false when it was not offered.</summary>
+    private bool NoLongerOffered()
+    {
         _opened = true;
-        if (!_offer) return;
+        if (!_offer) return false;
         _offer = false;
         _settings.Settings.AgOpenGpsImportOffered = true;
         bool queued = _settings.Save();
@@ -205,7 +211,7 @@ public sealed class AgOpenGpsImportService
             if (!queued || !_settings.FlushWrites(TimeSpan.FromSeconds(5)))
                 _log?.LogWarning("[AgOpenGPS import] That the import was offered could not be saved: it is offered again at the next start");
         });
-        Publish();
+        return true;
     }
 
     /// <summary>No more fields copied after the one under way.</summary>

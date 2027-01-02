@@ -110,7 +110,7 @@ public class AgOpenGpsImportPageTests
             AogImport.set(none); AogImport.offer(); out(sent);                              // no AgOpenGPS here
             AogImport.set({ ...none, offer: true });
             iHoldControl = false; AogImport.offer(); iHoldControl = true;
-            for (const q of ['.ln-panel.open', '#dialoghost.open', '#ht-win', '#exitbox', '.rf-panel', '#draw-toolbar.show', '#maptap-hint.show']) {
+            for (const q of ['.ln-panel.open', '#dialoghost.open', '#hostprompt.open', '#ht-win', '#exitbox', '.rf-panel', '#draw-toolbar.show', '#maptap-hint.show']) {
               atWork = q; AogImport.offer();                                                // a panel, a dialog, a line being drawn ...
             }
             atWork = '';
@@ -143,8 +143,10 @@ public class AgOpenGpsImportPageTests
             AogImport.set({ ...none, stage: 'reading', byItself: true }); out(el('aogimport').open);
             AogImport.set({ ...none, offer: true }); AogImport.offer(); atWork = '.ln-panel.open';
             sent.length = 0; AogImport.set({ ...none, stage: 'reading', byItself: true }); out(el('aogimport').open, sent);
+            atWork = ''; AogImport.set({ ...none, offer: true }); AogImport.offer(); iHoldControl = false;
+            AogImport.set({ ...none, stage: 'reading', byItself: true }); out(el('aogimport').open);  // control given up meanwhile
             """);
-        Assert.That(r, Is.EqualTo("[false][false][false,[\"aogimport.close\"]]"));
+        Assert.That(r, Is.EqualTo("[false][false][false,[\"aogimport.close\"]][false]"));
     }
 
     // CodeRabbit on fork #904: the panel closed left a .zip's files, a login among them, on the disk.

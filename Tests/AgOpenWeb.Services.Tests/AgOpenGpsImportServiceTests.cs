@@ -646,6 +646,20 @@ public class AgOpenGpsImportServiceTests
         Assert.That(Stage(s), Is.EqualTo("listed"));
     }
 
+    // CodeRabbit on fork #907: a state with the offer gone and nothing read yet was told first, and the screen that asked did not open.
+    [Test]
+    public void The_offer_taken_is_told_with_the_folder_being_read_never_as_withdrawn()
+    {
+        var s = Service();
+        s.Start();
+        Assume.That(Offered(s), Is.True);
+        long before = s.Snapshot.Version;
+        _later = new(); // the folder is not read yet
+        s.TakeOffer();
+        Assert.That((s.Snapshot.Version - before, Stage(s), Offered(s), State(s).GetProperty("byItself").GetBoolean()),
+            Is.EqualTo((1L, "reading", false, true)));
+    }
+
     [TestCase(true)]
     [TestCase(false)]
     public void Opened_by_the_operator_before_the_offer_is_taken_it_is_not_offered_over_it(bool lookedFor)
