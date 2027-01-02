@@ -57,6 +57,15 @@ public interface IPipelineIntents
     /// </summary>
     void RequestGuidanceResetNudge();
 
+    /// <summary>How many resets of the nudge were asked for: a line tuning run asks it, as a move of its own in the same
+    /// tick as a reset is gone with it (fork only).</summary>
+    int NudgeResets { get; }
+
+    /// <summary>Another track was chosen: the nudges, the reset and the lateral move asked for and not taken by a cycle yet
+    /// were for the track before (fork only). With no cycles coming (the receiver silent) they waited, and moved the
+    /// track chosen meanwhile.</summary>
+    void DropLineMoves();
+
     /// <summary>
     /// The operator's answer to the offered way to the start of the pass through the headland
     /// (GuidanceConfig.LineEntryMode Ask; fork only): <c>true</c> drives it, <c>false</c> keeps

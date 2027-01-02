@@ -150,15 +150,15 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
         {
             // The values are in use whatever the disk says: a save that fails is told, not thrown
             // past the page with the result still asking to be taken.
-            try
-            {
-                _configService.SaveProfiles(vehicle, store.ActiveToolProfileName);
-                saved = " and saved with the vehicle " + vehicle;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                saved = ", but not saved with the vehicle " + vehicle + " (" + ex.Message + "): save the profile again";
-            }
+            var outcome = new ProfilesSaveOutcome();
+            string? failed = null;
+            try { _configService.SaveProfiles(vehicle, store.ActiveToolProfileName, outcome); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { failed = ex.Message; }
+            // This save's own answer: the vehicle profile can be written before the tool's save fails, and one of a newer
+            // AgOpenWeb's format is left as it is with nothing thrown.
+            saved = !outcome.VehicleProfileNotSaved ? " and saved with the vehicle " + vehicle
+                : failed != null ? ", but not saved with the vehicle " + vehicle + " (" + failed + "): save the profile again"
+                : ", but not saved: the vehicle " + vehicle + " is of a newer AgOpenWeb's format, which this one leaves as it is";
         }
         string values = stanley
             ? string.Create(Inv, $"Aggressiveness {f.StanleyDistanceGain:0.0#}, Overshoot Reduction {f.StanleyHeadingGain:0.0#}")
@@ -451,6 +451,8 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
     // ------------------------------------------------------------ ILineTuneActions
 
     void ILineTuneActions.Nudge(double meters) => _intents.RequestGuidanceNudge(meters);
+
+    int ILineTuneActions.NudgeResets => _intents.NudgeResets;
 
     void ILineTuneActions.SetGains(GuidanceGainsOverride? gains) => _pipeline.SetGuidanceGainsOverride(gains);
 }

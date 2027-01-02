@@ -515,6 +515,41 @@ public class LineTuneRunTests
     }
 
     [Test]
+    public void Values_that_steer_another_way_off_the_line_are_tried_though_the_minimum_makes_them_the_same_on_it()
+    {
+        // The same with an acquire factor of 2: 30 cm off the line 3.0 looks 6.4 m ahead and 2.5 looks 5.3 m.
+        var sim = new LineTuneSim { SpeedKmh = 4, MinLookAhead = 4.0, Hold = 3.0, Acquire = 2.0 };
+        Settle(sim, 30);
+        var run = NewRun(sim);
+        run.Start();
+        Drive(sim, run, 900);
+        Report(run, "min look-ahead, acquire 2");
+        Assert.That(run.Levels[0].Good(LineTuneRun.StepM), Is.True, "the scenario: the value it starts with is a good one");
+        Assert.That(run.Levels.Select(l => l.Gains.LookAheadHold), Has.Some.LessThan(3.0));
+    }
+
+    // The reset in the cycle that took the run's move never shows the move on the line. Turned off in that moment too, the
+    // run moved the line "back", 30 cm off the other way, and left it there.
+    [Test]
+    public void A_nudge_reset_in_the_cycle_of_the_runs_move_leaves_the_line_where_the_operator_put_it()
+    {
+        var sim = new LineTuneSim();
+        Settle(sim, 20);
+        var run = NewRun(sim);
+        run.Start();
+        for (int i = 0; i < 3000 && sim.NudgeCalls == 0; i++) run.OnSample(sim.Cycle());
+        Assert.That(sim.NudgeCalls, Is.EqualTo(1), "the scenario: the run has asked for its move");
+
+        sim.HandReset();
+        sim.Engaged = false;
+        for (int i = 0; i < 50; i++) run.OnSample(sim.Cycle());
+
+        Assert.That(sim.NudgeOffset, Is.EqualTo(0).Within(1e-9));
+        Assert.That(sim.Override, Is.Null, "the operator's own values steer");
+        Assert.That(run.Stage, Is.EqualTo(LineTuneStage.Stopped));
+    }
+
+    [Test]
     public void A_noisy_position_still_settles()
     {
         var sim = new LineTuneSim { NoiseM = 0.015 };
@@ -583,6 +618,7 @@ public class LineTuneRunTests
         public GuidanceGainsOverride? Gains;
         public int GainsCalls, Nudges;
         public double Moved;
+        public int NudgeResets => 0;
         public void Nudge(double meters) { Nudges++; Moved += meters; }
         public void SetGains(GuidanceGainsOverride? gains) { Gains = gains; if (gains != null) GainsCalls++; }
     }

@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text;
 using AgOpenWeb.Models.Pipeline;
+using AgOpenWeb.Services.Pipeline;
 
 namespace AgOpenWeb.ViewModels.LineTune;
 
@@ -48,6 +49,9 @@ public interface ILineTuneActions
 
     /// <summary>Steer by these gains from the next cycle; <c>null</c> = the operator's settings.</summary>
     void SetGains(GuidanceGainsOverride? gains);
+
+    /// <summary>How many times the operator has reset the nudge (<c>IPipelineIntents.NudgeResets</c>).</summary>
+    int NudgeResets { get; }
 }
 
 /// <summary>How the steering answered one move of the line.</summary>
@@ -368,6 +372,7 @@ public sealed class LineTuneRun : ILineTuneSession
     private double _requestAt;
     private double _movingBackUntil;  // a move back asked: the cycle shows it by then
     private double _pendingShift;     // the move asked last (cycle frame): the line shows it or not yet
+    private int _resets;              // the nudge resets seen (ILineTuneActions.NudgeResets)
     private object? _track;
     private int _pass;
     private double _phaseStart;
@@ -416,6 +421,7 @@ public sealed class LineTuneRun : ILineTuneSession
         _expectNudge = double.NaN;
         _movingBackUntil = 0;
         _pendingShift = 0;
+        _resets = _act.NudgeResets;
         _concludePending = false;
         _lastTurningAt = double.NegativeInfinity;
         _interrupt = "";
@@ -507,6 +513,17 @@ public sealed class LineTuneRun : ILineTuneSession
         double sum = 0;
         foreach (var v in _speeds) sum += v.Kmh;
         _speedMean = sum / _speeds.Count;
+
+        // The nudge reset by the operator takes the run's move with it, also one of the same cycle, which then never
+        // shows on the line: moved back all the same, it put the line 30 cm off the other way.
+        bool reset = _act.NudgeResets != _resets;
+        _resets = _act.NudgeResets;
+        if (reset && Math.Abs(_outstanding) > 1e-9)
+        {
+            _outstanding = 0;
+            HandTookTheLine(s, "The line was moved by hand.");
+            return;
+        }
 
         // The line moved by someone else (the nudge buttons, a snap, the nudge reset), or another
         // line chosen: the operator has taken the line over, and the run ends.
@@ -1260,16 +1277,18 @@ public sealed class LineTuneRun : ILineTuneSession
         return true;
     }
 
-    /// <summary>A Steer Response the minimum look-ahead makes the same as the calmer one before it.</summary>
+    /// <summary>A Steer Response the minimum look-ahead makes the same as the calmer one before it: on the line and as far
+    /// off it as the move puts the tractor, where the acquire factor makes the look-ahead another one.</summary>
     private bool SameAsPrevious(int index)
     {
         if (Stanley || index == 0 || RunSpeedKmh <= 0)
             return false;
-        return Math.Abs(LookAhead(_ladder[index]) - LookAhead(_ladder[index - 1])) < 0.05;
+        return Same(0) && Same(StepM);
+        bool Same(double xte) => Math.Abs(LookAhead(_ladder[index], xte) - LookAhead(_ladder[index - 1], xte)) < 0.05;
     }
 
-    private double LookAhead(double hold) =>
-        Math.Max(_minLookAhead, RunSpeedKmh * 0.05 * _mult * hold + hold);
+    private double LookAhead(double hold, double xte) =>
+        GoalLookAheadDistance.Of(hold, _acquire, _mult, _minLookAhead, RunSpeedKmh, xte);
 
     private int NearestIndex(double value)
     {

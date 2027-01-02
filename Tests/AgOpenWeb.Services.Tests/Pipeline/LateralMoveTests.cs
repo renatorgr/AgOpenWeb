@@ -139,6 +139,37 @@ public class LateralMoveTests
         });
     }
 
+    // Asked for with no cycle to take it (the receiver silent): another track chosen meanwhile, it was made on that one
+    // when the fixes came back (a tuning run's own 30 cm among them).
+    [TestCase("nudge")]
+    [TestCase("reset")]
+    [TestCase("lateral move")]
+    public void A_move_of_the_line_asked_for_before_another_track_is_chosen_does_not_move_that_one(string what)
+    {
+        var first = Models.Track.Track.FromABLine("First", new Vec3(0, -100, 0), new Vec3(0, 100, 0));
+        var second = Models.Track.Track.FromABLine("Second", new Vec3(40, -100, 0), new Vec3(40, 100, 0));
+        _pipeline.SetActiveTrack(first, passNumber: 0, nudgeOffset: 0);
+        _pipeline.SetAutoSteerEngaged(true);
+        Cycle();
+
+        if (what == "nudge") _intents.RequestGuidanceNudge(0.3);
+        else if (what == "reset") _intents.RequestGuidanceResetNudge();
+        else _intents.RequestGuidanceSnap(left: false);
+        _pipeline.SetActiveTrack(second, passNumber: 2, nudgeOffset: 0.1);
+        var now = Cycle();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(now.NudgeOffset, Is.EqualTo(0.1).Within(1e-9));
+            Assert.That(now.HowManyPathsAway, Is.EqualTo(2));
+        });
+
+        // Asked for on the track in use, also when it is pushed again before the cycle, it is made.
+        _intents.RequestGuidanceNudge(0.3);
+        _pipeline.SetActiveTrack(second, passNumber: 2, nudgeOffset: 0.1);
+        Assert.That(Cycle().NudgeOffset, Is.EqualTo(0.4).Within(1e-9));
+    }
+
     // The line moves a whole pass with no turn, and a tap on the lateral button is easy to miss: the
     // operator is told and the log a bug report carries says so (a report of the line moving to the
     // next pass with the tractor standing still had nothing in its log to show what moved it).

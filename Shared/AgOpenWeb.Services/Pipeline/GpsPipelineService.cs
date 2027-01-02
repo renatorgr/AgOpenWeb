@@ -627,6 +627,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             // and tells a nudge kept on it (fork only); a push of the same track before that cycle keeps the name.
             string? chosen = track == null ? null
                 : !ReferenceEquals(track, _activeTrack) ? track.Name : _pendingTrack?.Chosen;
+            if (!ReferenceEquals(track, _activeTrack)) _intents.DropLineMoves();   // asked for on the track before
             _activeTrack = track;
             // The pass, the nudge and the guidance's memory are the cycle's: it takes them at its
             // next start (TakeHostChanges), so a cycle under way finishes on the track it began.

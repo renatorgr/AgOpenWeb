@@ -100,7 +100,7 @@ public class LineTuneViewModelTests
         _vm.AcceptCommand.Execute(null);
         Assert.That(_vm.Stage, Is.EqualTo(LineTuneStage.Accepted));
         Assert.That(_store.Guidance.GoalPointLookAheadHold, Is.EqualTo(proposed).Within(0.006));
-        _config.Received(1).SaveProfiles("Maxxum", Arg.Any<string>());
+        _config.Received(1).SaveProfiles("Maxxum", Arg.Any<string>(), Arg.Any<ProfilesSaveOutcome>());
         Assert.That(_vm.ResultText, Does.Contain("saved with the vehicle Maxxum"));
     }
 
@@ -129,7 +129,7 @@ public class LineTuneViewModelTests
         Assert.That(_vm.Stage, Is.EqualTo(LineTuneStage.Accepted), "the result is closed");
         Assert.That(_vm.ResultText, Does.Contain("old values stay"));
         Assert.That(_store.Guidance.GoalPointLookAheadHold, Is.EqualTo(4.0));
-        _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>());
+        _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<ProfilesSaveOutcome>());
         // And it can't be taken afterwards.
         _vm.AcceptCommand.Execute(null);
         Assert.That(_store.Guidance.GoalPointLookAheadHold, Is.EqualTo(4.0));
@@ -172,15 +172,15 @@ public class LineTuneViewModelTests
 
         _vm.AcceptCommand.Execute(null);
         Assert.That(_store.Guidance.GoalPointLookAheadHold, Is.EqualTo(4.0), "the value found is not written");
-        _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>());
+        _config.DidNotReceive().SaveProfiles(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<ProfilesSaveOutcome>());
     }
 
     [Test]
     public void A_save_that_fails_still_says_the_values_are_in_use()
     {
         _store.ActiveVehicleProfileName = "Maxxum";
-        _config.When(c => c.SaveProfiles(Arg.Any<string>(), Arg.Any<string>()))
-            .Do(_ => throw new System.IO.IOException("disk full"));
+        _config.When(c => c.SaveProfiles(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<ProfilesSaveOutcome>()))
+            .Do(c => { c.Arg<ProfilesSaveOutcome>().VehicleProfileNotSaved = true; throw new System.IO.IOException("disk full"); });
         _vm.StartCommand.Execute(null);
         Run(900);
         Assert.That(_vm.Stage, Is.EqualTo(LineTuneStage.Result), _vm.ResultText);
@@ -189,6 +189,24 @@ public class LineTuneViewModelTests
         Assert.That(_vm.Stage, Is.EqualTo(LineTuneStage.Accepted));
         Assert.That(_store.Guidance.GoalPointLookAheadHold, Is.Not.EqualTo(4.0));
         Assert.That(_vm.ResultText, Does.Contain("In use now").And.Contain("not saved"));
+    }
+
+    // What the save says it did: one of a newer AgOpenWeb's format is left as it is with nothing thrown, and the vehicle
+    // profile can be written before the tool's save fails.
+    [TestCase(false, "not saved: the vehicle Maxxum is of a newer AgOpenWeb's format")]
+    [TestCase(true, "and saved with the vehicle Maxxum")]
+    public void The_save_is_told_as_it_went(bool toolRefused, string told)
+    {
+        _store.ActiveVehicleProfileName = "Maxxum";
+        _config.When(c => c.SaveProfiles(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<ProfilesSaveOutcome>())).Do(c =>
+        {
+            c.Arg<ProfilesSaveOutcome>().VehicleProfileNotSaved = !toolRefused;
+            if (toolRefused) throw new System.IO.IOException("the tool profile's disk is full");
+        });
+        _vm.StartCommand.Execute(null);
+        Run(900);
+        _vm.AcceptCommand.Execute(null);
+        Assert.That(_vm.ResultText, Does.Contain(told));
     }
 
     [Test]
@@ -492,7 +510,7 @@ public class LineTuneViewModelTests
         Assert.That(_store.Guidance.IsPurePursuit, Is.True, "the better way steers from now on");
         Assert.That(_store.Guidance.GoalPointLookAheadHold, Is.EqualTo(proposed).Within(0.006));
         Assert.That(_store.Guidance.StanleyDistanceErrorGain, Is.EqualTo(0.8), "Stanley's values are left as they were");
-        _config.Received(1).SaveProfiles("Maxxum", Arg.Any<string>());
+        _config.Received(1).SaveProfiles("Maxxum", Arg.Any<string>(), Arg.Any<ProfilesSaveOutcome>());
         Assert.That(_vm.ResultText, Does.Contain("Pure Pursuit, Steer Response"));
         var taken = _store.Calibrations.Latest(CalibrationKinds.LineTune)!;
         Assert.That(taken.Outcome, Is.EqualTo(CalibrationOutcomes.Taken));
