@@ -1,0 +1,89 @@
+# The corpus walks Chris asks for with an official PR that touches the navigation (develop against the change), each on a
+# runner of its own. Runs on a push to its own branch only; the results go to branches walk-results/*. Not for merging.
+name: Walk once
+on:
+  push:
+    branches: [test/walk-1368]
+permissions:
+  contents: write
+jobs:
+  walk:
+    name: ${{ matrix.walk }} ${{ matrix.side.name }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        side:
+          - { name: base, ref: 8ba3b94e7ed1d6f386952adf18bb37f9e08c1a01 }
+          - { name: fix, ref: 3a06a9f14a192c2cedfd2c8913cfeb0aab93b4c9 }
+        walk: [plain, pipeline, issues, turns]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.side.ref }}
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.404
+      - run: dotnet build Tests/AgOpenWeb.Services.Tests -c Release -v q
+      - name: Walk
+        env:
+          WALK: ${{ matrix.walk }}
+          WALK_THREADS: 4
+          TURNS_EVERY: 13
+          ISSUES: |
+            #1307 rounded|Curve rounded corners|3m-r6|soft|normal
+            #1307 rounded|Curve rounded corners|3m-r6|soft|skip1
+            #1307 rounded|Curve rounded corners|3m-r6|soft|alt1
+            #1307 rounded|Curve rounded corners|3m-r6|soft|snake
+            #1307 rounded|Curve rounded corners|3m-r6|hard|normal
+            #1307 rounded|Curve rounded corners|3m-r6|hard|skip1
+            #1307 rounded|Curve rounded corners|3m-r6|hard|alt1
+            #1307 rounded|Curve rounded corners|3m-r6|hard|snake
+            #1307 rounded|Curve rounded corners|6m-r6|soft|normal
+            #1307 rounded|Curve rounded corners|6m-r6|soft|skip1
+            #1307 rounded|Curve rounded corners|6m-r6|soft|alt1
+            #1307 rounded|Curve rounded corners|6m-r6|soft|snake
+            #1307 rounded|Curve rounded corners|6m-r6|hard|normal
+            #1307 rounded|Curve rounded corners|6m-r6|hard|skip1
+            #1307 rounded|Curve rounded corners|6m-r6|hard|alt1
+            #1307 rounded|Curve rounded corners|6m-r6|hard|snake
+            #1307 rounded|Curve rounded corners|12m-r8|soft|normal
+            #1307 rounded|Curve rounded corners|12m-r8|soft|skip1
+            #1307 rounded|Curve rounded corners|12m-r8|soft|alt1
+            #1307 rounded|Curve rounded corners|12m-r8|soft|snake
+            #1307 rounded|Curve rounded corners|12m-r8|hard|normal
+            #1307 rounded|Curve rounded corners|12m-r8|hard|skip1
+            #1307 rounded|Curve rounded corners|12m-r8|hard|alt1
+            #1307 rounded|Curve rounded corners|12m-r8|hard|snake
+            #1307 rounded|Curve rounded corners|21m-r8|soft|normal
+            #1307 rounded|Curve rounded corners|21m-r8|soft|skip1
+            #1307 rounded|Curve rounded corners|21m-r8|soft|alt1
+            #1307 rounded|Curve rounded corners|21m-r8|soft|snake
+            #1307 rounded|Curve rounded corners|21m-r8|hard|normal
+            #1307 rounded|Curve rounded corners|21m-r8|hard|skip1
+            #1307 rounded|Curve rounded corners|21m-r8|hard|alt1
+            #1307 rounded|Curve rounded corners|21m-r8|hard|snake
+            #1307 rounded|Curve rounded corners|36m-r10|soft|normal
+            #1307 rounded|Curve rounded corners|36m-r10|soft|skip1
+            #1307 rounded|Curve rounded corners|36m-r10|soft|alt1
+            #1307 rounded|Curve rounded corners|36m-r10|soft|snake
+            #1307 rounded|Curve rounded corners|36m-r10|hard|normal
+            #1307 rounded|Curve rounded corners|36m-r10|hard|skip1
+            #1307 rounded|Curve rounded corners|36m-r10|hard|alt1
+            #1307 rounded|Curve rounded corners|36m-r10|hard|snake
+        run: |
+          O=$GITHUB_WORKSPACE/out; mkdir -p $O; P=AgOpenWeb.Services.Tests.Planner
+          case $WALK in
+            plain) T=PlannerWalkTests.The_corpus_one_case_in_thirteen; export WALK_OUT=$O ;;
+            pipeline) T=PipelineWalkTests.The_planner_through_the_pipeline_on_a_sample_of_the_corpus; export WALK_OUT=$O ;;
+            issues) T=PipelineWalkTests.The_planner_through_the_pipeline_on_the_whole_corpus; export WALK_OUT=$O WALK_IDS="$(grep . <<<"$ISSUES" | paste -sd';')" ;;
+            turns) T=EveryTurnOfTheCorpusTests.Every_turn_of_the_corpus; export TURNS_OUT=$O/files ;;
+          esac
+          dotnet test Tests/AgOpenWeb.Services.Tests/bin/Release/net10.0/AgOpenWeb.Services.Tests.dll --filter "FullyQualifiedName=$P.$T" --logger "console;verbosity=detailed" > $O/out.txt 2>&1 || echo "the test failed: see out.txt"
+          tail -15 $O/out.txt | cut -c1-300
+      - name: Keep the result
+        if: always()
+        run: |
+          cd out; git init -q -b r; git add -A; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Walk ${{ matrix.walk }} ${{ matrix.side.name }} [skip ci]"
+          for i in 1 2 3 4; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/walk-results/1368-${{ matrix.walk }}-${{ matrix.side.name }} && break; sleep $((i*10)); done
