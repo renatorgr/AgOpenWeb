@@ -4685,7 +4685,8 @@ compared on real fences first (the fields of the job harness, `fields.json`): la
 With it: a point that comes twice in a file takes the heading of its neighbours (`CalculateHeadings`; it was 0, north); a
 curve with points far apart, another program's, is offset with one every 1 to 5 m (`WithPointsOnLongStretches`), as the
 offset asks each point's distance to the curve's points; and the run-ons of a curve (below) are used too where the
-pass's own ends would run on at another angle (`RunsOnAnotherWay`). Tests: `CurvePassPastBendTests`
+pass's own ends would run on at another angle (`RunsOnAnotherWay`) or not at all (the curve bent at A or B, no point of the
+pass taken away: it ended in the field, 2 Jan 2027). Tests: `CurvePassPastBendTests`
 (`Inside_a_wide_bend_...`, `A_point_that_comes_twice_...`, `A_curve_with_points_at_its_corners_only_...`, and every pass
 against AgOpenGPS's own way), `ClosedPassSeamTests` (`A_round_fence_...`, `A_lap_inside_several_corners_...`), `CurveOffsetCornerTests`. Fork first.
 
