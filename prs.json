@@ -1,0 +1,12 @@
+{
+ "48": {
+  "title": "Keya: no Danfoss scale on the motor command",
+  "body": "Fixes #48.\n\nWith a Keya found and Danfoss ticked in AgOpenGPS, `calcSteeringPID` put the Danfoss valve's scale on the Keya's command: 0 became 128, so the motor always turned the same way, also with nothing to steer.\n\nThe scale is now used only when there is no Keya. One line, in the Keya version only. Without a Keya nothing changes.\n\nTested:\n- It compiles for the Teensy 4.1 (Teensyduino 1.58).\n- The same line is in my own version of this firmware, checked on a simulated tractor. I have not tried it on a real tractor with Danfoss ticked.\n\nThe .hex files in the repository are not rebuilt.\n",
+  "branch": "keya-danfoss-scale"
+ },
+ "49": {
+  "title": "Cut autosteer when the WAS voltage is out of range",
+  "body": "Closes #49.\n\nWith the WAS plug out or its wire broken, the voltage can be one that no sensor gives, and the firmware still turned it into an angle. Autosteer now goes off when the voltage is:\n\n- single input: under 0.2 V or over 4.8 V\n- differential input: under -0.5 V or over 4.8 V (some sensors go a little below 0 V there)\n\nIt goes off the same way as with an angle outside the table, in the \"WAS fault\" code that was already there. Both 4.5 versions. With the Keya's own encoder in use, nothing is checked.\n\nNot covered: an input left floating can read as a normal voltage (3.93 V on my Puma with the plug out). What caught that one was the jump of the angle, 20 degrees or more within 0.15 s. I left that check out, as you said. I can add it if you want it after all.\n\nTested:\n- Both versions compile for the Teensy 4.1 (Teensyduino 1.58).\n- The same limits are in my own version of this firmware, in use on my tractors. I have not run this change itself on a tractor.\n\nThe .hex files in the repository are not rebuilt.\n",
+  "branch": "was-range-check"
+ }
+}
