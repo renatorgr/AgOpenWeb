@@ -269,6 +269,10 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
     public ICommand StartTestCommand { get; }
     public ICommand RedoCommand { get; }
 
+    internal const string KickoutAtTheLockText =
+        "If a pressure or current sensor let go as the wheels pushed against the lock, raise its trip point for this test, " +
+        "or type the angle in AutoSteer, Steering Sensor, Max Steer Angle.";
+
     /// <summary>
     /// Run a full-lock pulse in both directions, capturing each side's
     /// natural plateau. Stops before moving anything if the module isn't
@@ -329,7 +333,7 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             // Return through center with a short settle so the next
             // direction starts from a stable anchor.
             AutoSteerService?.SetFreeDriveAngle(0);
-            await DelayFunc(CenterReturnSettleMs, token);
+            await WaitSteeringAsync(CenterReturnSettleMs, token);
 
             Phase = MaxSteeringAnglePhase.MeasuringLeft;
             var leftPush = await DriveToPlateauAsync(-CommandedFullLockDeg, token);
@@ -349,7 +353,8 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             leftRead = leftPush;
             Progress = 1.0;
 
-            await EndFreeDriveAsync();
+            await EndFreeDriveAsync(token);
+            token.ThrowIfCancellationRequested(); // left while the wheels came back to the middle: nothing is set
 
             double right = rightPush.Angle, left = leftPush.Angle;
             // A push cut off by its time with the wheels still on their way read no lock.
@@ -371,7 +376,8 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
                 return;
             }
 
-            if (cutOff.Length > 0 || Math.Min(Math.Abs(right), Math.Abs(left)) < ShortLockDeg)
+            // Each lock on its own side of the middle: two readings on one side are wheels held, or the sensor's zero off.
+            if (cutOff.Length > 0 || Math.Min(right, -left) < ShortLockDeg)
             {
                 // Short of any lock, or cut off on the way to one: say so and what to check, and
                 // keep the setting. A steering that needs more than the test's time from one lock
@@ -432,9 +438,25 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
             }
             _pushNow = null;
         }
+        catch (TestStoppedException ex)
+        {
+            // A kickout as the wheels push against the lock too: where they were is not known to be the lock.
+            bool stopped = ex.Message == ModuleStoppedText;
+            if (stopped && _pushNow is not null)
+                _pushNow = new Push(CurrentWasAngle, StillTurning: false, PartWay: true); // where they are as it lets go
+            Push? right = rightRead ?? _pushNow, left = rightRead is null ? null : leftRead ?? _pushNow;
+            string at = stopped && _pushNow is { } now
+                ? string.Create(CultureInfo.InvariantCulture, $" The wheels were at {now.Angle:F1}°.") : "";
+            Phase = MaxSteeringAnglePhase.WaitingToStart;
+            Progress = 0;
+            PhaseResult = WarningMark + ex.Message + at + " Max steer angle not changed." + (stopped ? "\n" + KickoutAtTheLockText : "");
+            if (right is not null)
+                Keep(CalibrationOutcomes.Stopped, ex.Message + at, startAngle, right, left, null);
+            _pushNow = null;
+        }
         finally
         {
-            await EndFreeDriveAsync(centre: !wrongWay);
+            await EndFreeDriveAsync(token, centre: !wrongWay);
         }
     }
 
@@ -485,14 +507,21 @@ public class MaxSteeringAngleStepViewModel : SwitchGatedWizardStep
         double previous = start, beforePrevious = start;
         int stableCount = 0;
         int elapsed = 0;
+        long lastStamp = FeedbackStamp;
         var lastSecond = new Queue<double>();
         var readings = new List<double>(PlateauTimeoutMs / PollIntervalMs);
 
         while (elapsed < PlateauTimeoutMs)
         {
             token.ThrowIfCancellationRequested();
-            await DelayFunc(PollIntervalMs, token);
+            await WaitSteeringAsync(PollIntervalMs, token);
             elapsed += PollIntervalMs;
+            // The same answer read again says nothing of wheels standing still: five looks at the last one before the
+            // module went quiet were a lock.
+            long stamp = FeedbackStamp;
+            if (stamp == lastStamp)
+                continue;
+            lastStamp = stamp;
 
             double sample = CurrentWasAngle;
             LiveSteerAngle = Math.Round(sample, 1);

@@ -356,6 +356,18 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
             _configService.Store.Calibrations.Add(record);
         }
 
+        void Runaway(SteerModuleData module)
+        {
+            NoMovementDetected = true;
+            PhaseResult =
+                "Runaway detected — the wheel moved more than " +
+                $"{RunawayLimitDeg:F0}° from the start position. " +
+                "Stopping for safety. Check WAS calibration and motor wiring.";
+            Keep(CalibrationOutcomes.NotSet, "Runaway: the wheels moved more than " +
+                string.Create(CultureInfo.InvariantCulture, $"{RunawayLimitDeg:F0}° from the start."), module);
+            Phase = CalibrationPhase.RampResult;
+        }
+
         try
         {
             // Arm at the bottom of the ramp, not the operator's gain: Free Drive holds the
@@ -409,7 +421,7 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
                     Progress = (double)(kp - KpRampStartInclusive)
                                / (KpRampEndInclusive - KpRampStartInclusive);
 
-                    await DelayFunc(KpRampSettleMs, token);
+                    await WaitSteeringAsync(KpRampSettleMs, token);
 
                     var module = GetCurrentModuleData();
                     LiveSteerAngle = Math.Round(module.ActualSteerAngle, 1);
@@ -423,14 +435,7 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
                     // let the loop keep ramping Kp.
                     if (Math.Abs(delta) > RunawayLimitDeg)
                     {
-                        NoMovementDetected = true;
-                        PhaseResult =
-                            "Runaway detected — the wheel moved more than " +
-                            $"{RunawayLimitDeg:F0}° from the start position. " +
-                            "Stopping for safety. Check WAS calibration and motor wiring.";
-                        Keep(CalibrationOutcomes.NotSet, "Runaway: the wheels moved more than " +
-                            string.Create(CultureInfo.InvariantCulture, $"{RunawayLimitDeg:F0}° from the start."), module);
-                        Phase = CalibrationPhase.RampResult;
+                        Runaway(module);
                         return;
                     }
 
@@ -458,7 +463,24 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
                     if (delta > 0)
                     {
                         _rampDirectionConfirmed = true; // seen now: a test stopped while the wheels come to rest keeps it
-                        module = await AtRestAsync(module, token);
+                        bool rested;
+                        (module, rested) = await AtRestAsync(module, startAngle, token);
+                        if (Math.Abs(module.ActualSteerAngle - startAngle) > RunawayLimitDeg)
+                        {
+                            Runaway(module);
+                            return;
+                        }
+                        if (!rested)
+                        {
+                            // Still moving, the PWM is what drives them, not what they need.
+                            NoMovementDetected = true;
+                            directionConfirmed = true;
+                            PhaseResult = "The wheels did not come to rest, so there is no minimum PWM to read. " +
+                                          "Minimum PWM stays as it was. Let go of the wheel and run the test again.";
+                            Keep(CalibrationOutcomes.NotSet, "The wheels did not come to rest: no minimum read.", module);
+                            Phase = CalibrationPhase.RampResult;
+                            return;
+                        }
                         DetectedMinPwm = module.PwmDisplay;
                         minPwmFound = DetectedMinPwm;
                         speedAtReading = Volatile.Read(ref _speedKmh);
@@ -525,7 +547,7 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
                     invertTried = true;
                     flipped = !flipped;
                     autoSteerConfig.ProportionalGain = KpRampStartInclusive;
-                    await DelayFunc(500, token);
+                    await WaitAsync(500, token);
                     // Arm again (holding where the wheels are) and restart the ramp from
                     // the bottom with a fresh start anchor.
                     if (!await BeginFreeDriveAsync(token))
@@ -567,13 +589,21 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
             if (!kept && CurrentKp > 0)
                 Keep(CalibrationOutcomes.Stopped, $"Stopped at Kp {CurrentKp}.");
         }
+        catch (TestStoppedException ex)
+        {
+            Phase = CalibrationPhase.WaitingToStart;
+            PhaseResult = ex.Message;
+            if (!kept && CurrentKp > 0)
+                Keep(CalibrationOutcomes.Stopped, $"Stopped at Kp {CurrentKp}: {ex.Message}");
+        }
         finally
         {
             // Operator's Kp and minimum PWM back first, so the return to centre isn't at the
-            // ramped gain.
-            RestoreOperatorSettings();
+            // ramped gain. (Left and started again meanwhile, leaving put them back, and what is held now is the newer run's.)
+            if (IsLatestRun(token))
+                RestoreOperatorSettings();
             // Centre only a motor seen turning the right way; otherwise release in place.
-            await EndFreeDriveAsync(centre: directionConfirmed);
+            await EndFreeDriveAsync(token, centre: directionConfirmed);
         }
     }
 
@@ -640,24 +670,31 @@ public class AutoMotorCalibrationStepViewModel : SwitchGatedWizardStep
     /// step, and that read 44 for a motor that moves from 28. They stop where the PWM
     /// falls below what moves them, so the PWM at rest is the minimum. At rest on the
     /// target itself (PWM 0: the ramp's own minimum PWM is already more than enough, so
-    /// there is nothing to read) the operator's setting is kept.
+    /// there is nothing to read) the operator's setting is kept. Whether they did come to rest in
+    /// <see cref="RestMaxMs"/>; wheels past the ramp's own limit from <paramref name="start"/> are not waited for.
     /// </summary>
-    private async Task<SteerModuleData> AtRestAsync(SteerModuleData moving, CancellationToken token)
+    private async Task<(SteerModuleData At, bool Rested)> AtRestAsync(SteerModuleData moving, double start, CancellationToken token)
     {
         var last = moving;
+        bool still = false;
+        long lastStamp = FeedbackStamp;
         for (int waited = 0; waited < RestMaxMs; waited += RestSampleMs)
         {
-            await DelayFunc(RestSampleMs, token);
+            await WaitSteeringAsync(RestSampleMs, token);
+            long stamp = FeedbackStamp;
+            if (stamp == lastStamp)
+                continue; // no new answer: the last one read again is no wheels standing still
+            lastStamp = stamp;
             var now = GetCurrentModuleData();
             LiveSteerAngle = Math.Round(now.ActualSteerAngle, 1);
             ReportedModulePwm = now.PwmDisplay;
-            bool still = Math.Abs(now.ActualSteerAngle - last.ActualSteerAngle) < RestStillDeg;
+            still = Math.Abs(now.ActualSteerAngle - last.ActualSteerAngle) < RestStillDeg;
             last = now;
-            if (still) break;
+            if (still || Math.Abs(now.ActualSteerAngle - start) > RunawayLimitDeg) break;
         }
-        return last.PwmDisplay > 0
+        return (last.PwmDisplay > 0
             ? last
-            : last with { PwmDisplay = (byte)Math.Clamp(_operatorMinPwm, 0, 255) };
+            : last with { PwmDisplay = (byte)Math.Clamp(_operatorMinPwm, 0, 255) }, still);
     }
 
     protected override SteerModuleData CurrentModuleData => GetCurrentModuleData();
