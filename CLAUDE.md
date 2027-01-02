@@ -1361,7 +1361,11 @@ which is `NullMapService` on every head, so AutoSteer followed lines the map did
 route the pipeline was given at Play, so it is not replaced until playback stops: picking another path and starting a
 recording are refused ("Stop the recorded path first", `RefusedWhilePlaying`), and opening the panel no longer reloads
 it from the file (which lost a Reverse), as AgOpenGPS disables Pick and Record while it drives a path
-(`btnPathGoStop_Click`). `SceneProjector`; tests: `RecordedPathOnMapTests` (RemoteServer), `RecordedPathMapStateTests`.
+(`btnPathGoStop_Click`). After CodeRabbit's reading of 2 Jan 2027 (fork only): the
+nearest point is looked for within 20 m on along the path, and on all that is left of it only with the tractor over 3 m off
+it (`RecordedPathFollower.NearestAhead`, the pipeline's and the view model's: a lap recorded back to its start was at its end
+as it began, and AutoSteer went off); Play is refused while a path is recorded; and a recorded path deleted from the track
+list takes the one in use away only when it is that one. `SceneProjector`; tests: `RecordedPathOnMapTests` (RemoteServer), `RecordedPathMapStateTests`.
 Fork first, proposed to the official repo (25 Nov 2026).
 
 ### Tram passes highlighted

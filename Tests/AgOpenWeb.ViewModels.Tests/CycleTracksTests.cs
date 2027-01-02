@@ -121,6 +121,24 @@ public class CycleTracksTests
         Assert.That(vm.IsYouTurnEnabled, Is.False);
     }
 
+    /// <summary>The line in use tapped again in the Tracks list: with AutoSteer left on and no line, the module held the last
+    /// angle until the guidance was a second old (CodeRabbit, 2 Jan 2027).</summary>
+    [Test]
+    public void The_line_in_use_deactivated_takes_AutoSteer_off_and_says_so()
+    {
+        var vm = WithTracks(Line("A", 0), Line("B", 20));
+        var told = new List<string>();
+        vm.FailureReported += told.Add;
+        vm.ActivateTrackAt(0);
+        vm.IsAutoSteerEngaged = true;
+
+        vm.ActivateTrackAt(0);
+
+        Assert.That(vm.SelectedTrack, Is.Null);
+        Assert.That(vm.IsAutoSteerEngaged, Is.False);
+        Assert.That(told, Is.EqualTo(new[] { "Guidance stopped: track deactivated" }));
+    }
+
     private static Track Loop(string name) => new()
     {
         Name = name, Type = TrackType.Curve, IsClosed = true,

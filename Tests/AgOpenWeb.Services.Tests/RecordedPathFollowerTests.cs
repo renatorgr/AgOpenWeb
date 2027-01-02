@@ -78,4 +78,46 @@ public class RecordedPathFollowerTests
             e += step * Math.Sin(h); n += step * Math.Cos(h);
         }
     }
+
+    /// <summary>A lap recorded every 2 m until back past its start, the last points 0.3 m beside the first ones.</summary>
+    private static List<Vec3> Lap()
+    {
+        var pts = new List<Vec3>();
+        for (double a = 0; a <= 2 * Math.PI + 0.1; a += 2.0 / 30)
+        {
+            double r = 30 + 0.3 * a / (2 * Math.PI);
+            pts.Add(new Vec3(30 - r * Math.Cos(a), r * Math.Sin(a), a));
+        }
+        return pts;
+    }
+
+    /// <summary>The nearest point was looked for on all of the lap: begun nearer its last point than its first, playback and
+    /// AutoSteer stopped as it began (CodeRabbit, 2 Jan 2027).</summary>
+    [Test]
+    public void A_lap_back_to_its_start_is_driven_round_not_at_its_end_as_it_begins()
+    {
+        var lap = Lap();
+        var f = new RecordedPathFollower(lap, 0, approach: false);
+        double e = -0.25, n = 0, h = 0, wheelbase = 3.0, step = 8 / 3.6 * 0.1, driven = 0;
+        while (f.Follow(e, n, h, wheelbase, 35) is { } s && driven < 300)
+        {
+            h += step * Math.Tan(s.SteerAngleDegrees * Math.PI / 180) / wheelbase;
+            e += step * Math.Sin(h); n += step * Math.Cos(h);
+            driven += step;
+        }
+        Assert.That(driven, Is.EqualTo(2 * Math.PI * 30).Within(8), "once round");
+    }
+
+    [Test]
+    public void Off_the_path_the_nearest_point_is_looked_for_on_all_that_is_left()
+    {
+        // Driven by hand from the first pass of a field's route across to the third: playback goes on there.
+        var route = new List<Vec3>();
+        for (int pass = 0; pass < 4; pass++)
+            for (int y = 0; y <= 50; y++) route.Add(new Vec3(pass * 10, pass % 2 == 0 ? 2 * y : 100 - 2 * y, 0));
+        int At(int last, double e, double n) => RecordedPathFollower.NearestAhead(route, static p => p.Easting, static p => p.Northing, last, 5, e, n);
+
+        Assert.That(At(20, 0.5, 42), Is.EqualTo(21), "on it");
+        Assert.That(At(20, 20, 50), Is.EqualTo(2 * 51 + 25), "on its third pass");
+    }
 }

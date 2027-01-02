@@ -389,9 +389,10 @@ private List<TrackModel> TransformImportedTracks(IReadOnlyList<TrackModel> sourc
         SaveTracksToFile();
         // The recorded path in use is re-loaded on every field open (LoadRecPathFromField), so
         // removing it from SavedTracks alone isn't enough: it must go from the field too, else
-        // it reappears after restart.
+        // it reappears after restart. Only when it is this one: deleting another took it away too.
+        if (wasRecPath) ForgetRecordedPath(trackToRemove);
         if (wasRecPath && _fieldService.ActiveField is { } f)
-            _fieldService.WriteInBackground(Services.GeoJson.GeoJsonFieldService.PrepareSaveCurrentRecordedPath(f.DirectoryPath, null), ex => _logger.LogDebug($"[RecPath] Delete failed: {ex.Message}"));
+            _fieldService.WriteInBackground(Services.GeoJson.GeoJsonFieldService.PrepareDeleteCurrentRecordedPath(f.DirectoryPath, trackToRemove), ex => _logger.LogDebug($"[RecPath] Delete failed: {ex.Message}"));
         var dropped = DropTramSystemsFollowing(new[] { trackName });
         StatusMessage = dropped.Count == 0
             ? $"Deleted track '{trackName}'"
@@ -454,7 +455,9 @@ private List<TrackModel> TransformImportedTracks(IReadOnlyList<TrackModel> sourc
         }
         if (t == SelectedTrack)
         {
-            SelectedTrack = null;
+            // With AutoSteer on it goes off, told: left on with no line, the module held the last angle for a second.
+            if (IsAutoSteerEngaged) StopGuidanceOnActiveTrack("track deactivated", "Guidance stopped: track deactivated");
+            else SelectedTrack = null;
             StatusMessage = "Track deactivated";
             return;
         }
