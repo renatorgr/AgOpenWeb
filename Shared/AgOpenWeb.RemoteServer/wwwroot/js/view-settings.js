@@ -21,6 +21,7 @@ const VS_GROUPS = [
     ['wheelbase', 'Wheelbase', 'm'], ['trackWidth', 'Track width', 'm'], ['antennaPivot', 'Antenna pivot', 'm'],
     ['antennaHeight', 'Antenna height', 'm'], ['antennaOffset', 'Antenna offset', 'm'], ['imuPivot', 'IMU pivot', 'm'],
     ['imuHeight', 'IMU height', 'm'], ['imuOffset', 'IMU offset', 'm'], ['color', 'Colour', 'colour'], ['tankColor', 'Tank colour', 'colour'],
+    ['allWheelSteering', 'Steering', { false: 'Front wheels', true: 'All four wheels' }],
     ['dualWheels', 'Wheels', 'wheels'], ['frontTyre', 'Front tyre'], ['rearTyre', 'Rear tyre'],
     ['cabWidth', 'Cab roof width', 'm'], ['cabLength', 'Cab roof length', 'm'],
     ['cabBack', 'Cab roof back edge ahead of the rear axle', 'm'], ['importedPicture', 'Imported picture'],
@@ -194,6 +195,9 @@ function vsValue(v, how, vehicleType) {
   return { text: unit === '°' ? text + '°' : text + ' ' + unit };
 }
 
+// Asked of a self-propelled sprayer only: another machine has no such thing to show (a combine steers by its rear axle).
+const VS_SPRAYER_ONLY = new Set(['tankColor', 'allWheelSteering']);
+
 // The groups and their rows from a Config frame: [{ id, title, rows: [{ key, label, text, colours }] }]. The
 // section widths and colours stop at the number of sections, the zone ranges at the number of zones: the frame
 // always carries 64 and 9 of them, which buried the rest.
@@ -210,6 +214,7 @@ function vsGroups(cfg) {
       const [, label, how] = named.get(key) || [key, vsWords(key)];
       let v = obj[key];
       if (v === undefined || typeof v === 'function') continue;
+      if (id === 'vehicle' && VS_SPRAYER_ONLY.has(key) && obj.type !== 3) continue;
       if (id === 'tool' && (key === 'sectionWidths' || key === 'sectionColors') && Array.isArray(v))
         v = v.slice(0, Math.max(1, obj.numSections | 0));
       if (id === 'tool' && key === 'zoneRanges' && Array.isArray(v)) v = v.slice(0, Math.max(1, (obj.zones | 0) + 1));

@@ -54,6 +54,8 @@ public static class OwnImplement
             // The sprayer's coupling is not the next machine's: unknown, as by definition.
             if (store.Vehicle.HitchType == ChassisMounted) store.Vehicle.HitchType = 0;
             if (tool.HitchType == ChassisMounted) tool.HitchType = 0;
+            // Nor its steering with all four wheels: kept, it came back unseen with the next sprayer chosen.
+            store.Vehicle.AllWheelSteering = false;
         }
         if (another && store.Vehicle.Type == VehicleType.Sprayer && tool.Picture is (ToolPicture.GrainHeader or ToolPicture.MaizeHeader))
             tool.SetToolType("rear");

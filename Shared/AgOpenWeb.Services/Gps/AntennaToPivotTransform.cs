@@ -31,11 +31,13 @@ public static class AntennaToPivotTransform
         double imuRollDegrees)
     {
         // Fore/aft offset (AntennaPivot): antenna is AHEAD of pivot, so to
-        // recover pivot we move BACKWARD from antenna position.
-        if (Math.Abs(vehicle.AntennaPivot) > 0.001)
+        // recover pivot we move BACKWARD from antenna position. Measured from the rear axle, and
+        // a sprayer steering with all four wheels has its pivot ahead of that (AntennaAheadOfPivot).
+        double ahead = vehicle.AntennaAheadOfPivot;
+        if (Math.Abs(ahead) > 0.001)
         {
-            easting -= Math.Sin(headingRadians) * vehicle.AntennaPivot;
-            northing -= Math.Cos(headingRadians) * vehicle.AntennaPivot;
+            easting -= Math.Sin(headingRadians) * ahead;
+            northing -= Math.Cos(headingRadians) * ahead;
         }
 
         // Lateral offset (AntennaOffset): antenna RIGHT of centerline, so

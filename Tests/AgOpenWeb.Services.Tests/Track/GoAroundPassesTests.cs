@@ -419,6 +419,19 @@ public class GoAroundPassesTests
         Assert.That(passes.For(track, d2, p2, field)!.Blocked, Is.EqualTo(new[] { 0 }));
     }
 
+    [TestCase(false, 0)]
+    [TestCase(true, 1.65)]
+    public void The_rear_axle_of_a_sprayer_steering_with_all_four_wheels_is_behind_its_pivot(bool allWheels, double behind)
+    {
+        var (passes, _, _) = SpikeField();
+        var c = ConfigurationStore.Instance;
+        c.Vehicle.Type = AgOpenWeb.Models.VehicleType.Sprayer;
+        c.Vehicle.Wheelbase = 3.3;
+        c.Vehicle.AllWheelSteering = allWheels;
+        c.Tool.SetToolType("front");
+        Assert.That(passes.RigBehind, Is.EqualTo(behind).Within(1e-9), "a boom in front: the rear wheels are the last of the rig");
+    }
+
     [Test]
     public void An_obstacle_is_not_passed_while_the_rig_is_still_beside_it()
     {

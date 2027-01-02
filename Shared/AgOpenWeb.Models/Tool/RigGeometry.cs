@@ -56,7 +56,8 @@ namespace AgOpenWeb.Models.Tool
 
         /// <inheritdoc cref="AttachX(ToolMount, double, double, double, double)"/>
         public static double AttachX(VehicleConfig vehicle, ToolConfig tool) =>
-            AttachX(Mount(tool), vehicle.HitchLength, vehicle.ThreePointHitchLength, vehicle.FrontHitchLength, tool.WorkingPointFromHitch);
+            AttachX(Mount(tool), vehicle.HitchLength, vehicle.ThreePointHitchLength, vehicle.FrontHitchLength, tool.WorkingPointFromHitch)
+            - vehicle.PivotAheadOfRearAxle; // the hitches are measured from the rear axle; with all four wheels steering the pivot is ahead of it
 
         /// <summary>
         /// A fixed tool's working point from the rear axle, the way profiles stored it before the

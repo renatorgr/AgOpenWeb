@@ -63,6 +63,22 @@ public class AutoSteerOffWhenSettingsChangeTests
         Assert.That(_said, Is.EqualTo($"AutoSteer off: {what} settings changed"));
     }
 
+    [TestCase(AgOpenWeb.Models.VehicleType.Sprayer, true)]
+    [TestCase(AgOpenWeb.Models.VehicleType.Tractor, false)] // kept in its profile, it steers nothing there
+    public void The_wheels_a_sprayer_steers_with_changed_turn_AutoSteer_off(AgOpenWeb.Models.VehicleType type, bool off)
+    {
+        _vm.ToggleAutoSteerCommand!.Execute(null);
+        S.Vehicle.Type = type;
+        _vm.ToggleAutoSteerCommand!.Execute(null);
+        Assume.That(_vm.IsAutoSteerEngaged, Is.True);
+        _said = null;
+
+        S.Vehicle.AllWheelSteering = true;
+
+        Assert.That(_vm.IsAutoSteerEngaged, Is.EqualTo(!off));
+        Assert.That(_said, Is.EqualTo(off ? "AutoSteer off: vehicle settings changed" : null));
+    }
+
     [Test]
     public void The_same_value_again_leaves_it_on()
     {

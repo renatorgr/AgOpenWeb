@@ -349,6 +349,7 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
             case nameof(AutoSteerConfig.DeadzoneHeading):
             case nameof(AutoSteerConfig.DeadzoneDelay):
             case nameof(VehicleConfig.Wheelbase):
+            case nameof(VehicleConfig.AllWheelSteering):
             case nameof(VehicleConfig.MaxSteerAngle):
             case nameof(VehicleConfig.MaxAngularVelocity):
             case nameof(VehicleConfig.AntennaPivot):

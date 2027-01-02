@@ -3239,8 +3239,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
         _autoSteerService.SendGpsData(data, toLoopback: _configStore.Connections.SendCorrectedPosition);
         if (_configStore.Connections.SendCorrectedPosition && headingPlane != null && data.FixQuality > 0)
         {
-            double fixE = driftedEasting + Math.Sin(headingRad) * _configStore.Vehicle.AntennaPivot;
-            double fixN = driftedNorthing + Math.Cos(headingRad) * _configStore.Vehicle.AntennaPivot;
+            double ahead = _configStore.Vehicle.AntennaAheadOfPivot;
+            double fixE = driftedEasting + Math.Sin(headingRad) * ahead;
+            double fixN = driftedNorthing + Math.Cos(headingRad) * ahead;
             var fix = headingPlane.ConvertGeoCoordToWgs84(new GeoCoord(fixN, fixE));
             _autoSteerService.SendCorrectedPosition(fix.Latitude, fix.Longitude, pos.Heading);
         }
@@ -3386,7 +3387,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
     /// </summary>
     private HardFenceGuard.Steering GuardSteering(double askedDeg, double speed, ConfigurationStore config)
     {
-        double wheelbase = config.Vehicle.Wheelbase;
+        double wheelbase = config.Vehicle.TurningWheelbase;
         double wheelSpeed = GpsSimulationService.WheelSpeed(config.AutoSteer.WheelSpeedDegS);
         double moving = double.IsFinite(speed) ? Math.Max(Math.Abs(speed), HardFenceGuard.MovingSpeed) : HardFenceGuard.MovingSpeed;
         return HardFenceGuard.Steering.Towards(_driven.WheelAngleDeg(wheelbase), askedDeg, wheelSpeed / moving,
@@ -3901,7 +3902,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             Models.Tool.RigGeometry.Stamp(config.Vehicle, config.Tool), g.UTurnRadius, g.UTurnDistanceFromBoundary,
             HashCode.Combine(config.ActualToolWidth - config.Tool.Overlap, config.ActualToolWidth), g.LineEntryStraight,
             HashCode.Combine(g.GoAroundRadius, g.GoAroundMargin, config.Tool.MayPassOverLowObstacles,
-                config.Vehicle.TrackWidth, config.Vehicle.Wheelbase, config.Vehicle.MinTurningRadius));
+                config.Vehicle.TrackWidth, config.Vehicle.TurningWheelbase, config.Vehicle.MinTurningRadius));
         bool sameWay = _guidance.Working.IsHeadingSameWay;
         var pivot = new Vec3(e, n, headingRad);
         var view = new HeadlandWayStep.View(mode, wanted, HeadlandWayInline, track, passNumber, nudgeOffset, sameWay,

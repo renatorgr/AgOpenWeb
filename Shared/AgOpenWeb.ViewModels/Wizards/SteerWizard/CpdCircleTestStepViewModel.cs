@@ -41,7 +41,15 @@ public class CpdCircleTestStepViewModel : WizardStepViewModel
         "Turn the steering wheel to the RIGHT about 20 degrees and drive in a steady circle " +
         "at roughly 5 km/h. Press Record and keep the turn consistent — the system will measure " +
         "the turning diameter and calculate CPD automatically. Use RTK Fixed if you can — " +
-        "with a lower fix quality the measured circle, and so the CPD, may be off.";
+        "with a lower fix quality the measured circle, and so the CPD, may be off." +
+        AllWheelsNote(_configService.Store.Vehicle);
+
+    /// <summary>A sprayer set to steer with all four wheels drives its circles so: the angle worked out from the circle
+    /// is for its rear wheels turning as far as the front ones, and driven with the front wheels alone it would come out
+    /// half of what the sensor reads (fork only). Nothing for any other vehicle.</summary>
+    internal static string AllWheelsNote(VehicleConfig vehicle) => vehicle.SteersAllWheels
+        ? " This sprayer is set to steer with all four wheels: drive the circle with all four steering."
+        : "";
 
     public override bool CanSkip => true;
 
@@ -288,7 +296,7 @@ public class CpdCircleTestStepViewModel : WizardStepViewModel
         {
             // Diameter stabilized - calculate CPD
             IsRecording = false;
-            double wheelbase = _configService.Store.Vehicle.Wheelbase;
+            double wheelbase = _configService.Store.Vehicle.TurningWheelbase;
             double trackWidth = _configService.Store.Vehicle.TrackWidth;
             // The angle held over the circle, not the last reading.
             double actualAngle = Math.Abs(_run.MeanAngle);
@@ -346,6 +354,7 @@ public class CpdCircleTestStepViewModel : WizardStepViewModel
             .Value("startAngleDeg", _startAngle)
             .Value("meanAngleDeg", _run.MeanAngle)
             .Value("wheelbaseM", store.Vehicle.Wheelbase)
+            .Value("turningWheelbaseM", store.Vehicle.TurningWheelbase)
             .Value("trackWidthM", store.Vehicle.TrackWidth)
             .Value("rtkFixedThroughout", !_sawNonRtkWhileRecording)
             .Value("cpdBefore", store.AutoSteer.CountsPerDegree);

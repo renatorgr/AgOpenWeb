@@ -32,6 +32,7 @@ public class VehicleConfig : SettingsObject
             {
                 // Notify computed properties that depend on Type
                 OnPropertyChanged(nameof(VehicleTypeDisplayName));
+                OnPropertyChanged(nameof(MinTurningRadius));
             }
         }
     }
@@ -265,8 +266,51 @@ public class VehicleConfig : SettingsObject
         set => Set(ref _maxAngularVelocity, value);
     }
 
+    private bool _allWheelSteering;
+    /// <summary>
+    /// A self-propelled sprayer steers with all four wheels while AutoSteer is on (Vehicle > Steering), the rear ones
+    /// as far as the front ones the other way; saved with the vehicle profile, false (the front wheels) by definition.
+    /// Read through <see cref="SteersAllWheels"/>: on any other vehicle it says nothing (fork only).
+    /// </summary>
+    public bool AllWheelSteering
+    {
+        get => _allWheelSteering;
+        set
+        {
+            if (SetProperty(ref _allWheelSteering, value))
+            {
+                OnPropertyChanged(nameof(MinTurningRadius));
+            }
+        }
+    }
+
     // Computed properties
-    public double MinTurningRadius => Wheelbase / Math.Tan(MaxSteerAngle * Math.PI / 180.0);
+
+    /// <summary>The vehicle turns with both axles: a self-propelled sprayer set to all four wheels (fork only).</summary>
+    public bool SteersAllWheels => Type == VehicleType.Sprayer && AllWheelSteering;
+
+    /// <summary>
+    /// The wheelbase the vehicle turns on, metres: the distance from the point the guidance steers (the pivot) to the
+    /// front axle. With the rear wheels turned as far as the front ones the other way, the middle between the axles is
+    /// the point that goes where the machine points, and it turns as a vehicle of half the wheelbase (radius L / (2 tan
+    /// of the front wheels' angle)); on every other vehicle it is <see cref="Wheelbase"/>. Everything that works out a
+    /// turn from a steer angle, or a steer angle from a turn, reads this one; <see cref="Wheelbase"/> is the measure
+    /// itself (the drawing, the profile) (fork only).
+    /// </summary>
+    public double TurningWheelbase => SteersAllWheels ? Wheelbase / 2 : Wheelbase;
+
+    /// <summary>
+    /// How far ahead of the rear axle the pivot is, metres: half the wheelbase with all four wheels steering, 0 on
+    /// every other vehicle (the pivot is the rear axle, a combine's its front one). The measures the operator gives
+    /// from the rear axle (the antenna, the hitches, a sprayer's boom) are taken to the pivot with it (fork only).
+    /// </summary>
+    public double PivotAheadOfRearAxle => SteersAllWheels ? Wheelbase / 2 : 0;
+
+    /// <summary>The antenna ahead of the pivot, metres: <see cref="AntennaPivot"/>, which the operator measures from the
+    /// rear axle, less <see cref="PivotAheadOfRearAxle"/> (fork only).</summary>
+    public double AntennaAheadOfPivot => AntennaPivot - PivotAheadOfRearAxle;
+
+    public double MinTurningRadius => TurningWheelbase / Math.Tan(MaxSteerAngle * Math.PI / 180.0);
 
 
     /// <summary>

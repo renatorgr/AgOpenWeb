@@ -232,6 +232,7 @@ public static class ProfileJsonServiceV1
         // picture as drawn, single wheels and its own tyres and roof, not the ones of the vehicle open before.
         store.Vehicle.Color = VehicleConfig.DefaultColor;
         store.Vehicle.TankColor = VehicleConfig.DefaultTankColor;
+        store.Vehicle.AllWheelSteering = false;
         store.Vehicle.DualWheels = 0;
         store.Vehicle.FrontTyre = "";
         store.Vehicle.RearTyre = "";

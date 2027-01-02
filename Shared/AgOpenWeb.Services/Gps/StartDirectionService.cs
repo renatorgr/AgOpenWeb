@@ -357,7 +357,7 @@ public sealed class StartDirectionService
             && (_bendAgain || by is HeadingKnownBy.FirstMove or HeadingKnownBy.Parked))
         {
             var way = _bend.Add(easting, northing, headingDeg * Math.PI / 180.0, WheelsDeg(), _speedKmh,
-                _configStore.Vehicle.Wheelbase);
+                _configStore.Vehicle.TurningWheelbase);
             if (way != BendDirection.Way.None)
             {
                 if ((way == BendDirection.Way.Reverse) == reverse)

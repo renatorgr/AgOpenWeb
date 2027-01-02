@@ -2855,6 +2855,61 @@ uturn.trailedTool
   js       trailedOpen: not decoded by transport.js under this name
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
+vehicle.allWheelSteering
+  writes   VehicleConfig.AllWheelSteering
+  app      AckermannTestStepViewModel.Keep  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      AckermannTestStepViewModel.ProcessGpsUpdate  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      AntennaToPivotTransform.Apply  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      ContourStep.ContourParamsFor  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      ContourStep.ProcessContour  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      CpdCircleTestStepViewModel.AllWheelsNote  (via VehicleConfig.SteersAllWheels)
+  app      CpdCircleTestStepViewModel.Keep  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      CpdCircleTestStepViewModel.ProcessGpsUpdate  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GoAroundPasses.Margin  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      GoAroundPasses.Radius  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GoAroundPasses.RigBehind  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      GoAroundPasses.TractorOffLineOnBend  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GpsPipelineService.GuardSteering  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GpsPipelineService.PlanSideStep  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GpsPipelineService.SendPgns  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      GpsPipelineService.UpdateHeadlandWay  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GpsPipelineService.UpdateHeadlandWay  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GpsSimulationService.Tick  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      GpsSimulationService.Tick  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.CalculateDisplayGuidance  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.CalculateTrackGuidance  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.CalculateYouTurnGuidance  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.FrontToolSteered  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GuidanceStep.Run  (via VehicleConfig.SteersAllWheels)
+  app      ImplementGpsService.ForgetSlipByRollOfOtherMeasures  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      MainViewModel.SteeringGeometry  (via VehicleConfig.SteersAllWheels)
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      PlannedDrive.Automatic  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      RigFootprint (initializer)  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      RigGeometry.AttachX  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      StartDirectionService.After  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      UTurnSpeed.TractorOf  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      YouTurnCreationService.OffThePassDoneKeepsFence  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.OffThePassDoneKeepsFence  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      YouTurnCreationService.OnPassFenceClear  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.OnPassFenceClear  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      YouTurnCreationService.PrepareHeadlandWay  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.PrepareHeadlandWay  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      YouTurnCreationService.RigOverCrop  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.RigOverCrop  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      YouTurnStateMachine (initializer)  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      YouTurnStateMachine.EndKey  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      YouTurnStateMachine.RadiusTighterThanSteered  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      YouTurnStateMachine.RadiusTighterThanSteered  (via VehicleConfig.SteersAllWheels)
+  app      YouTurnStateMachine.SteeringNow  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  page     SceneProjector.BuildConfig -> AllWheelSteering
+  page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot  (via VehicleConfig.SteersAllWheels)
+  js       allWheelSteering: map-draw.js; shown in index.html
+  save     ConfigurationService, VehicleProfileJsonService
+
 vehicle.antennaHeight
   writes   VehicleConfig.AntennaHeight
   app      AntennaSetupStepViewModel.OnEntering
@@ -2892,11 +2947,11 @@ vehicle.antennaPivot
   writes   VehicleConfig.AntennaPivot
   app      AntennaSetupStepViewModel.OnEntering
   app      AntennaSetupStepViewModel.ReloadFromStore
-  app      AntennaToPivotTransform.Apply
-  app      GpsPipelineService.SendPgns
-  app      GpsSimulationService.Tick
+  app      AntennaToPivotTransform.Apply  (via VehicleConfig.AntennaAheadOfPivot)
+  app      GpsPipelineService.SendPgns  (via VehicleConfig.AntennaAheadOfPivot)
+  app      GpsSimulationService.Tick  (via VehicleConfig.AntennaAheadOfPivot)
   app      MainViewModel.SteeringGeometry
-  app      PgnBuilder.BuildVehicleGeometryPgn
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.AntennaAheadOfPivot)
   app      TractorRollTurnZeroService.Current
   page     SceneProjector.BuildConfig -> AntennaPivot
   page     SceneProjector.ConfigFingerprint
@@ -3106,43 +3161,93 @@ vehicle.trackWidth
   save     ConfigurationService, ProfileJsonServiceV1, VehicleProfileJsonService
 
 vehicle.type
-  writes   ToolConfig.HitchType, ToolConfig.IsToolFrontFixed, ToolConfig.IsToolRearFixed, ToolConfig.IsToolTBT, ToolConfig.IsToolTrailing, ToolConfig.Picture, VehicleConfig.HitchType, VehicleConfig.Type
+  writes   ToolConfig.HitchType, ToolConfig.IsToolFrontFixed, ToolConfig.IsToolRearFixed, ToolConfig.IsToolTBT, ToolConfig.IsToolTrailing, ToolConfig.Picture, VehicleConfig.AllWheelSteering, VehicleConfig.HitchType, VehicleConfig.Type
+  app      AckermannTestStepViewModel.Keep  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      AckermannTestStepViewModel.ProcessGpsUpdate  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      AntennaToPivotTransform.Apply  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
   app      BoundaryPolygon (initializer)  (via ToolConfig.MayPassOverLowObstacles)
+  app      ContourStep.ContourParamsFor  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      ContourStep.ProcessContour  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      CpdCircleTestStepViewModel.AllWheelsNote  (via VehicleConfig.SteersAllWheels)
+  app      CpdCircleTestStepViewModel.Keep  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      CpdCircleTestStepViewModel.ProcessGpsUpdate  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
   app      GoAroundPasses (initializer)  (via ToolConfig.MayPassOverLowObstacles)
   app      GoAroundPasses.LowKeepOutFor  (via ToolConfig.MayPassOverLowObstacles)
+  app      GoAroundPasses.Margin  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      GoAroundPasses.Radius  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GoAroundPasses.RigBehind  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      GoAroundPasses.TractorOffLineOnBend  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GpsPipelineService.GuardSteering  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GpsPipelineService.PlanSideStep  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
   app      GpsPipelineService.PlannerObstacleWithoutTurn  (via ToolConfig.MayPassOverLowObstacles)
   app      GpsPipelineService.RunCycle  (via ToolConfig.MayPassOverLowObstacles)
+  app      GpsPipelineService.SendPgns  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
   app      GpsPipelineService.UpdateHeadlandWay  (via ToolConfig.MayPassOverLowObstacles)
+  app      GpsPipelineService.UpdateHeadlandWay  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GpsPipelineService.UpdateHeadlandWay  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GpsSimulationService.Tick  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      GpsSimulationService.Tick  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.CalculateDisplayGuidance  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.CalculateTrackGuidance  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.CalculateYouTurnGuidance  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.FrontToolSteered  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GuidanceStep.Run  (via VehicleConfig.SteersAllWheels)
+  app      ImplementGpsService.ForgetSlipByRollOfOtherMeasures  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
   app      ImplementWorkSide.Shift
   app      JobRig.From
   app      LowObstacleService (initializer)  (via ToolConfig.MayPassOverLowObstacles)
   app      LowObstacleService.Tick  (via ToolConfig.MayPassOverLowObstacles)
   app      MainViewModel.ExportFieldIsoXml
   app      MainViewModel.SteeringGeometry
+  app      MainViewModel.SteeringGeometry  (via VehicleConfig.SteersAllWheels)
   app      ObstacleDetour.TrailedCutIn
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      PlannedDrive.Automatic  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
   app      ProfilePicker.Apply
   app      ProfilePicker.Apply  (via OwnImplement.ChooseVehicle)
   app      RemoteServerWiring.ApplyCheckedConfigSet
+  app      RigFootprint (initializer)  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      RigGeometry.AttachX  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
   app      RigGeometry.Mount
   app      RigGeometry.TrailedToolCentre
+  app      StartDirectionService.After  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      UTurnSpeed.TractorOf  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
   app      UTurnStep.OnTrack  (via ToolConfig.MayPassOverLowObstacles)
   app      VehicleTypeStepViewModel.OnEntering
   app      VehicleTypeStepViewModel.OnLeaving  (via OwnImplement.ChooseVehicle)
   app      YouTurnCreationService.ClearsTurnObstacles
+  app      YouTurnCreationService.OffThePassDoneKeepsFence  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.OffThePassDoneKeepsFence  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      YouTurnCreationService.OnPassFenceClear  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.OnPassFenceClear  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
   app      YouTurnCreationService.PrepareHeadlandWay  (via ToolConfig.MayPassOverLowObstacles)
+  app      YouTurnCreationService.PrepareHeadlandWay  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.PrepareHeadlandWay  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  app      YouTurnCreationService.RigOverCrop  (via VehicleConfig.SteersAllWheels > VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.RigOverCrop  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
   app      YouTurnCreationService.RoundObstacles  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnCreationService.TurnObstacles  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnPathingService.PieceAheadOfTurn  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnPathingService.TurnObstacleCuts  (via ToolConfig.MayPassOverLowObstacles)
+  app      YouTurnStateMachine (initializer)  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
   app      YouTurnStateMachine.EndKey  (via ToolConfig.MayPassOverLowObstacles)
+  app      YouTurnStateMachine.EndKey  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
   app      YouTurnStateMachine.ObstacleTurnedAt  (via ToolConfig.MayPassOverLowObstacles)
+  app      YouTurnStateMachine.RadiusTighterThanSteered  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      YouTurnStateMachine.RadiusTighterThanSteered  (via VehicleConfig.SteersAllWheels)
+  app      YouTurnStateMachine.SteeringNow  (via VehicleConfig.SteersAllWheels > VehicleConfig.TurningWheelbase)
+  page     SceneProjector.BuildConfig -> AllWheelSteering
   page     SceneProjector.BuildConfig -> HitchType
   page     SceneProjector.BuildConfig -> Picture
   page     SceneProjector.BuildConfig -> Type
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
+  report   DebugDumpService.BuildConfigSnapshot  (via VehicleConfig.SteersAllWheels)
   routing  RemoteServerWiring.ApplyConfigSet
   routing  RemoteServerWiring.ApplyConfigSet  (via OwnImplement.ChooseVehicle)
+  js       allWheelSteering: map-draw.js; shown in index.html
   js       hitchType: used by no script; shown in config-panels.js, index.html, settings-panels.js
   js       picture: fps-test.js, map-draw.js, map-layers.js, spray-tank.js; shown in config-panels.js, index.html
   js       type: day-replay.js, field-builder.js, fields.js, fps-test.js, frame.js, machine-pictures.js, map-draw.js, map-layers.js, move-lock.js, network.js, osk.js, swap-list.js, tracks.js, treatment.js, view-settings.js, vt.js, wizards.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
@@ -3151,40 +3256,56 @@ vehicle.type
 vehicle.wheelbase
   writes   VehicleConfig.Wheelbase
   app      AckermannTestStepViewModel.Keep
-  app      AckermannTestStepViewModel.ProcessGpsUpdate
-  app      ContourStep.ContourParamsFor
-  app      ContourStep.ProcessContour
+  app      AckermannTestStepViewModel.Keep  (via VehicleConfig.TurningWheelbase)
+  app      AckermannTestStepViewModel.ProcessGpsUpdate  (via VehicleConfig.TurningWheelbase)
+  app      AntennaToPivotTransform.Apply  (via VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      ContourStep.ContourParamsFor  (via VehicleConfig.TurningWheelbase)
+  app      ContourStep.ProcessContour  (via VehicleConfig.TurningWheelbase)
   app      CpdCircleTestStepViewModel.Keep
-  app      CpdCircleTestStepViewModel.ProcessGpsUpdate
-  app      GoAroundPasses.Radius  (via VehicleConfig.MinTurningRadius)
-  app      GoAroundPasses.TractorOffLineOnBend
-  app      GpsPipelineService.GuardSteering
-  app      GpsPipelineService.PlanSideStep  (via VehicleConfig.MinTurningRadius)
-  app      GpsPipelineService.UpdateHeadlandWay
-  app      GpsPipelineService.UpdateHeadlandWay  (via VehicleConfig.MinTurningRadius)
-  app      GpsSimulationService.Tick
-  app      GuidanceStep.CalculateDisplayGuidance
-  app      GuidanceStep.CalculateTrackGuidance
-  app      GuidanceStep.CalculateYouTurnGuidance
-  app      GuidanceStep.FrontToolSteered  (via VehicleConfig.MinTurningRadius)
+  app      CpdCircleTestStepViewModel.Keep  (via VehicleConfig.TurningWheelbase)
+  app      CpdCircleTestStepViewModel.ProcessGpsUpdate  (via VehicleConfig.TurningWheelbase)
+  app      GoAroundPasses.Margin  (via VehicleConfig.PivotAheadOfRearAxle)
+  app      GoAroundPasses.Radius  (via VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GoAroundPasses.RigBehind  (via VehicleConfig.PivotAheadOfRearAxle)
+  app      GoAroundPasses.TractorOffLineOnBend  (via VehicleConfig.TurningWheelbase)
+  app      GpsPipelineService.GuardSteering  (via VehicleConfig.TurningWheelbase)
+  app      GpsPipelineService.PlanSideStep  (via VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GpsPipelineService.SendPgns  (via VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      GpsPipelineService.UpdateHeadlandWay  (via VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      GpsPipelineService.UpdateHeadlandWay  (via VehicleConfig.TurningWheelbase)
+  app      GpsSimulationService.Tick  (via VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      GpsSimulationService.Tick  (via VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.CalculateDisplayGuidance  (via VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.CalculateTrackGuidance  (via VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.CalculateYouTurnGuidance  (via VehicleConfig.TurningWheelbase)
+  app      GuidanceStep.FrontToolSteered  (via VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
   app      GuidanceStep.Run
+  app      ImplementGpsService.ForgetSlipByRollOfOtherMeasures  (via VehicleConfig.PivotAheadOfRearAxle)
   app      MainViewModel.LoadDefaultVehicleProfile
   app      MainViewModel.SteeringGeometry
-  app      PgnBuilder.BuildVehicleGeometryPgn
-  app      PlannedDrive.Automatic  (via VehicleConfig.MinTurningRadius)
-  app      StartDirectionService.After
-  app      UTurnSpeed.TractorOf
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.PivotAheadOfRearAxle > VehicleConfig.AntennaAheadOfPivot)
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.PivotAheadOfRearAxle)
+  app      PgnBuilder.BuildVehicleGeometryPgn  (via VehicleConfig.TurningWheelbase)
+  app      PlannedDrive.Automatic  (via VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      RigFootprint (initializer)  (via VehicleConfig.PivotAheadOfRearAxle)
+  app      RigGeometry.AttachX  (via VehicleConfig.PivotAheadOfRearAxle)
+  app      StartDirectionService.After  (via VehicleConfig.TurningWheelbase)
+  app      UTurnSpeed.TractorOf  (via VehicleConfig.TurningWheelbase)
   app      VehicleDimensionsStepViewModel.OnEntering
   app      VehicleDimensionsStepViewModel.ReloadFromStore
-  app      YouTurnCreationService.OffThePassDoneKeepsFence
-  app      YouTurnCreationService.OnPassFenceClear
-  app      YouTurnCreationService.PrepareHeadlandWay
-  app      YouTurnCreationService.RigOverCrop
-  app      YouTurnStateMachine (initializer)  (via VehicleConfig.MinTurningRadius)
-  app      YouTurnStateMachine.EndKey
+  app      YouTurnCreationService.OffThePassDoneKeepsFence  (via VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.OffThePassDoneKeepsFence  (via VehicleConfig.TurningWheelbase)
+  app      YouTurnCreationService.OnPassFenceClear  (via VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.OnPassFenceClear  (via VehicleConfig.TurningWheelbase)
+  app      YouTurnCreationService.PrepareHeadlandWay  (via VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.PrepareHeadlandWay  (via VehicleConfig.TurningWheelbase)
+  app      YouTurnCreationService.RigOverCrop  (via VehicleConfig.PivotAheadOfRearAxle)
+  app      YouTurnCreationService.RigOverCrop  (via VehicleConfig.TurningWheelbase)
+  app      YouTurnStateMachine (initializer)  (via VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      YouTurnStateMachine.EndKey  (via VehicleConfig.TurningWheelbase)
   app      YouTurnStateMachine.RadiusTighterThanSteered
-  app      YouTurnStateMachine.RadiusTighterThanSteered  (via VehicleConfig.MinTurningRadius)
-  app      YouTurnStateMachine.SteeringNow
+  app      YouTurnStateMachine.RadiusTighterThanSteered  (via VehicleConfig.TurningWheelbase > VehicleConfig.MinTurningRadius)
+  app      YouTurnStateMachine.SteeringNow  (via VehicleConfig.TurningWheelbase)
   page     SceneProjector.BuildConfig -> Wheelbase
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
