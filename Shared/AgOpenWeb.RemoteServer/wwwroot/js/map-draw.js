@@ -1781,6 +1781,7 @@ function implementPictureSk(canvas) {
   catch (e) { if (!implPicFailed) { implPicFailed = true; console.warn('imported implement picture:', e); } }
   finally { canvas.restoreToCount(saves0); }
   if (imported) { implementStrip = imported; implementPictureOn = true; return true; }
+  implOwnLinks = false; // one that failed part way may have drawn its links
   const pic = IMPLEMENT_PICTURES.find(q => q.id === (tl.picture | 0));
   if (!pic || pic.type !== (tl.type | 0) || !pic.vehicles.includes(veh.type | 0)) return false;
   // A picture drawn from shapes has its rows, discs, guards and snouts made from the tool's width on every frame,
@@ -2145,6 +2146,14 @@ function iLowerLinks(c, L, pin = 0.43, topEnd = L - 0.05) {
   iBar(c, 0, 0.2, 0, topEnd, 0x55595E, 0.07);
   implOwnLinks = true;
 }
+// The same two lower links to the two balls of an implement wherever they are (m from the rear axle, [+ right, + back]):
+// an imported picture's (js/machine-pictures.js), turned with a trailed one. A rear one has the top link too, to topEnd.
+function iLowerLinksTo(c, left, right, topEnd = null) {
+  iBar(c, -0.25, 0.2, left[0], left[1], IC.dark, 0.08);
+  iBar(c, 0.25, 0.2, right[0], right[1], IC.dark, 0.08);
+  if (topEnd !== null) iBar(c, 0, 0.2, 0, topEnd, 0x55595E, 0.07);
+  implOwnLinks = true;
+}
 // A 3-point headstock (an A-frame) from the lower-link pins at y = L back to the frame at L + depth.
 function iHeadstock(c, L, depth, rgb, rgbD) {
   for (const s of [-1, 1]) {
@@ -2184,16 +2193,29 @@ function implToolPose() {
 // heading: its wheels at y = Trailing hitch, its working line at Trailing hitch + Pivot distance. False
 // without a tool position.
 function implTrailFrame(canvas, tl) {
-  const t = implToolPose();
-  if (!t) return false;
-  const back = tl.trailingHitchLength + tl.trailingToolToPivotLength; // the pin to the working line
-  const pe = t.e + Math.sin(t.heading) * back, pn = t.n + Math.cos(t.heading) * back;
+  const pin = implTrailPin(tl);
+  if (!pin) return false;
   canvas.save();
   canvas.concat(perspM);
-  canvas.translate(pe - camE, pn - camN);
-  canvas.rotate(-t.heading * 180 / Math.PI, 0, 0);
+  canvas.translate(pin.e - camE, pin.n - camN);
+  canvas.rotate(-pin.heading * 180 / Math.PI, 0, 0);
   canvas.scale(1, -1);
   return true;
+}
+// Where the pin a trailed tool turns about is, with the tool's heading; null before there is a tool position.
+function implTrailPin(tl) {
+  const t = implToolPose();
+  if (!t) return null;
+  const back = tl.trailingHitchLength + tl.trailingToolToPivotLength; // the pin to the working line
+  return { e: t.e + Math.sin(t.heading) * back, n: t.n + Math.cos(t.heading) * back, heading: t.heading };
+}
+// A point of a trailed tool, m from its pin (implTrailFrame: + right, + back), in the tractor's frame p
+// (implTractorFrame: from the rear axle, + right, + back), the tool turned behind the tractor as it is.
+function implTrailToTractor(pin, p, x, y) {
+  const s = Math.sin(pin.heading), c = Math.cos(pin.heading), ts = Math.sin(p.heading), tc = Math.cos(p.heading);
+  const back = vehPivotAhead(config && config.vehicle);
+  const e = pin.e + x * c - y * s - (p.e - ts * back), n = pin.n - x * s - y * c - (p.n - tc * back);
+  return [e * tc - n * ts, -(e * ts + n * tc)];
 }
 // The middle of the sections across the tool (m, + right): where the tool offset puts the implement.
 function implSectionsMiddle(tl) {

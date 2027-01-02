@@ -27,6 +27,9 @@ public enum MachinePictureKind : byte
 /// <summary>A point of the picture, in its pixels from the top left corner (x right, y down).</summary>
 public readonly record struct PicturePoint(double X, double Y);
 
+/// <summary>Where the tractor's two lower links hold an implement in its picture: the left and the right ball.</summary>
+public readonly record struct PictureLinks(PicturePoint Left, PicturePoint Right);
+
 /// <summary>
 /// What a machine picture pack's <c>machine.json</c> says, every field checked (fork only, Docs/MACHINE_PICTURES.md).
 /// A pack is a top view of one machine drawn by a user, front up, at its own scale: <see cref="PixelsPerMetre"/>. A
@@ -38,8 +41,8 @@ public sealed record MachinePictureInfo
     /// <summary>The <c>format</c> a pack's <c>machine.json</c> must name.</summary>
     public const string Format = "agopenweb-machine-picture";
 
-    /// <summary>The format version this build reads.</summary>
-    public const int Version = 1;
+    /// <summary>The newest format version this build reads: 2 is version 1 and <see cref="LowerLinks"/>.</summary>
+    public const int Version = 2;
 
     /// <summary>The longest name and author, and the longest licence, in characters.</summary>
     public const int MaxName = 60;
@@ -61,6 +64,11 @@ public sealed record MachinePictureInfo
     public const double MinWorkWidthM = 0.1;
     public const double MaxWorkWidthM = 60;
 
+    /// <summary>How far apart the two lower links' balls may be, and how far along from the hitch, metres.</summary>
+    public const double MinLinksApartM = 0.3;
+    public const double MaxLinksApartM = 1.6;
+    public const double MaxLinksFromHitchM = 2;
+
     public required string Name { get; init; }
     public required string Author { get; init; }
     public required string Licence { get; init; }
@@ -76,6 +84,10 @@ public sealed record MachinePictureInfo
     public PicturePoint Hitch { get; init; } = new(double.NaN, double.NaN);
     public double WorkLine { get; init; } = double.NaN;
     public double WorkWidth { get; init; } = double.NaN;
+
+    /// <summary>A rear or trailed implement's two points the tractor's lower links hold, for the map to draw the links to
+    /// them; null when the pack does not say.</summary>
+    public PictureLinks? LowerLinks { get; init; }
 
     public bool IsVehicle => IsVehicleKind(Kind);
 
@@ -108,6 +120,7 @@ public sealed record MachinePictureInfo
     private static readonly string[] Common = { "format", "version", "name", "author", "licence", "kind", "pixelsPerMetre" };
     private static readonly string[] VehicleKeys = { "rearAxle", "frontAxle" };
     private static readonly string[] ImplementKeys = { "hitch", "workLine", "workWidth" };
+    private const string LowerLinksKey = "lowerLinks";
 
     /// <summary>
     /// Read and check a pack's <c>machine.json</c> for a picture <paramref name="width"/> by <paramref name="height"/>
@@ -159,7 +172,7 @@ public sealed record MachinePictureInfo
         int version = WholeNumber(fields, "version");
         if (version > Version)
             throw new PackRefused($"This pack is made for a newer version of AgOpenWeb (format version {version}); this one reads version {Version}.");
-        if (version != Version) throw new PackRefused($"machine.json's \"version\" must be {Version}.");
+        if (version < 1) throw new PackRefused($"machine.json's \"version\" must be 1 to {Version}.");
 
         string kindWord = Text(fields, "kind", 20);
         MachinePictureKind kind = kindWord switch
@@ -176,6 +189,12 @@ public sealed record MachinePictureInfo
 
         var allowed = new HashSet<string>(Common, StringComparer.Ordinal);
         allowed.UnionWith(vehicle ? VehicleKeys : ImplementKeys);
+        if (kind is MachinePictureKind.Rear or MachinePictureKind.Trailed)
+        {
+            allowed.Add(LowerLinksKey);
+            if (version < 2 && fields.ContainsKey(LowerLinksKey))
+                throw new PackRefused($"machine.json's \"{LowerLinksKey}\" needs \"version\": 2.");
+        }
         foreach (var name in fields.Keys)
         {
             if (!allowed.Contains(name))
@@ -214,7 +233,30 @@ public sealed record MachinePictureInfo
             throw new PackRefused("A front implement works ahead of its hitch: workLine must be above the hitch (smaller y).");
         if (kind != MachinePictureKind.Front && workLine < hitch.Y)
             throw new PackRefused($"A {kindWord} implement works behind its hitch: workLine must be below the hitch (larger y).");
-        return info with { Hitch = hitch, WorkLine = workLine, WorkWidth = workWidth };
+        return info with
+        {
+            Hitch = hitch,
+            WorkLine = workLine,
+            WorkWidth = workWidth,
+            LowerLinks = fields.TryGetValue(LowerLinksKey, out var links) ? Links(links, hitch, ppm, width, height) : null,
+        };
+    }
+
+    /// <summary>The two points the tractor's lower links hold, the left one first however the file has them: as far
+    /// apart as lower links are, and by the hitch.</summary>
+    private static PictureLinks Links(JsonElement v, PicturePoint hitch, double ppm, int width, int height)
+    {
+        if (v.ValueKind != JsonValueKind.Array || v.GetArrayLength() != 2)
+            throw new PackRefused($"machine.json's \"{LowerLinksKey}\" must be two points, [[x, y], [x, y]].");
+        var a = Point(v[0], LowerLinksKey, width, height);
+        var b = Point(v[1], LowerLinksKey, width, height);
+        if (a.X > b.X) (a, b) = (b, a);
+        double apart = Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y)) / ppm;
+        if (apart < MinLinksApartM || apart > MaxLinksApartM)
+            throw new PackRefused($"machine.json's \"{LowerLinksKey}\" are {Num(apart)} m apart at this scale; they are {Num(MinLinksApartM)} to {Num(MaxLinksApartM)} m.");
+        if (Math.Max(Math.Abs(a.Y - hitch.Y), Math.Abs(b.Y - hitch.Y)) / ppm > MaxLinksFromHitchM)
+            throw new PackRefused($"machine.json's \"{LowerLinksKey}\" are more than {Num(MaxLinksFromHitchM)} m ahead of or behind the hitch.");
+        return new PictureLinks(a, b);
     }
 
     /// <summary>The most a <c>machine.json</c> may be, bytes.</summary>
@@ -253,9 +295,11 @@ public sealed record MachinePictureInfo
         return n;
     }
 
-    private static PicturePoint Point(Dictionary<string, JsonElement> fields, string name, int width, int height)
+    private static PicturePoint Point(Dictionary<string, JsonElement> fields, string name, int width, int height) =>
+        Point(Field(fields, name), name, width, height);
+
+    private static PicturePoint Point(JsonElement v, string name, int width, int height)
     {
-        var v = Field(fields, name);
         if (v.ValueKind != JsonValueKind.Array || v.GetArrayLength() != 2)
             throw new PackRefused($"machine.json's \"{name}\" must be [x, y], in pixels from the picture's top left corner.");
         double x = 0, y = 0;
@@ -288,7 +332,8 @@ public sealed record MachinePictureInfo
     private static string Num(double d) => d.ToString("0.##", CultureInfo.InvariantCulture);
 
     /// <summary>The pack's <c>machine.json</c> as the app keeps it: only the format's fields, in its order. What a
-    /// user's file had besides (spaces, the order) is not kept; the id of a pack is made from these bytes.</summary>
+    /// user's file had besides (spaces, the order) is not kept; the id of a pack is made from these bytes. A pack with
+    /// nothing of version 2 is written as version 1, so its id, and what an older app reads, stay as they were.</summary>
     public byte[] ToJson()
     {
         using var ms = new MemoryStream();
@@ -296,7 +341,7 @@ public sealed record MachinePictureInfo
         {
             w.WriteStartObject();
             w.WriteString("format", Format);
-            w.WriteNumber("version", Version);
+            w.WriteNumber("version", LowerLinks is null ? 1 : 2);
             w.WriteString("name", Name);
             w.WriteString("author", Author);
             w.WriteString("licence", Licence);
@@ -312,6 +357,13 @@ public sealed record MachinePictureInfo
                 WritePoint(w, "hitch", Hitch);
                 w.WriteNumber("workLine", WorkLine);
                 w.WriteNumber("workWidth", WorkWidth);
+                if (LowerLinks is { } links)
+                {
+                    w.WriteStartArray(LowerLinksKey);
+                    WritePoint(w, null, links.Left);
+                    WritePoint(w, null, links.Right);
+                    w.WriteEndArray();
+                }
             }
             w.WriteEndObject();
         }
@@ -319,9 +371,10 @@ public sealed record MachinePictureInfo
         return ms.ToArray();
     }
 
-    private static void WritePoint(Utf8JsonWriter w, string name, PicturePoint p)
+    private static void WritePoint(Utf8JsonWriter w, string? name, PicturePoint p)
     {
-        w.WriteStartArray(name);
+        if (name is null) w.WriteStartArray();
+        else w.WriteStartArray(name);
         w.WriteNumberValue(p.X);
         w.WriteNumberValue(p.Y);
         w.WriteEndArray();

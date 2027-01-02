@@ -307,6 +307,39 @@ public class MachinePictureFrameTests
         Assert.That(before2.RootElement.GetProperty("packs").GetArrayLength(), Is.Zero);
     }
 
+    /// <summary>The bytes the lower links' balls of the packs take with no pack that says them: their count, the last of
+    /// the Config frame's tail. A setting added later goes after them, and its test makes room for it here.</summary>
+    public const int LinksTail = 4;
+
+    [Test]
+    public void Where_the_lower_links_hold_an_implement_ends_the_config_frame()
+    {
+        var service = Service();
+        var p = Projector(new ConfigurationStore(), service);
+        service.Import(Zip(TractorJson, Png(200, 320)));
+        service.Import(Zip(DrillJson, Png(200, 320)));
+        byte[] none = WireCodec.EncodeConfig(p.BuildConfig());
+        Assert.That(none[^LinksTail..], Is.EqualTo(new byte[LinksTail]), "no pack says them");
+        long before = p.ConfigFingerprint();
+        string linked = DrillJson.Replace("\"version\": 1", "\"version\": 2").Replace("Seed drill", "Linked drill")
+            .Replace("\"workWidth\": 3", "\"workWidth\": 3, \"lowerLinks\": [[80, 10], [121, 11.5]]");
+        var pack = service.Import(Zip(linked, Png(200, 320)));
+        Assert.That(pack.Pack, Is.Not.Null, pack.Message);
+        Assert.That(p.ConfigFingerprint(), Is.Not.EqualTo(before));
+
+        byte[] frame = WireCodec.EncodeConfig(p.BuildConfig());
+        Assert.That(Links(frame), Is.EqualTo("Linked drill 80,10,121,11.5 / Red <b>tractor</b> null / Seed drill null"));
+        Assert.That(Links(frame[..^(LinksTail + 20)]), Is.EqualTo("Linked drill null / Red <b>tractor</b> null / Seed drill null"),
+            "a host from before them");
+
+        static string Links(byte[] f)
+        {
+            using var doc = JsonDocument.Parse(RunTransport(f));
+            return string.Join(" / ", doc.RootElement.GetProperty("packs").EnumerateArray().Select(e => e.GetProperty("name").GetString() + " "
+                + (e.GetProperty("links") is { ValueKind: JsonValueKind.Array } a ? string.Join(",", a.EnumerateArray().Select(v => v.GetRawText())) : "null")));
+        }
+    }
+
     [Test]
     public void A_profile_keeps_only_a_pack_id_as_its_choice()
     {
@@ -485,6 +518,95 @@ public class MachinePictureFrameTests
             out(drawn + ' ' + Math.round(-at[0] * 50) + ' ' + Math.round(-at[1] * 50));
             """);
         Assert.That(got, Is.EqualTo($"true 100 {pivotPx}"));
+    }
+
+    /// <summary>A function of <c>js/map-draw.js</c>, whole.</summary>
+    private static string MapFunction(string name)
+    {
+        string map = File.ReadAllText(Path.Combine(WwwRoot(), "js", "map-draw.js")).ReplaceLineEndings("\n");
+        int at = map.IndexOf($"\nfunction {name}(", StringComparison.Ordinal);
+        Assert.That(at, Is.GreaterThanOrEqualTo(0), name);
+        string rest = map[(at + 1)..];
+        string line = rest[..rest.IndexOf('\n')];
+        return (line.EndsWith('}') ? line : rest[..(rest.IndexOf("\n}", StringComparison.Ordinal) + 2)]) + "\n";
+    }
+
+    /// <summary>The tool drawn by the page with the map's own link and frame functions over a canvas that writes down what
+    /// it is asked: each bar in the tractor's frame (m from the rear axle, + right, + back), then where the picture goes.
+    /// The tractor at 100, 200 heading <paramref name="tractorDeg"/>, the drill heading <paramref name="toolDeg"/>.</summary>
+    private static string DrawTool(string pack, string vehicle, string tool, double tractorDeg = 0, double toolDeg = 0) =>
+        RunPage($"[{pack}]", vehicle, tool, string.Concat(new[] { "vehSteersAll", "vehPivotAhead", "implToolPose", "implTractorFrame",
+                "implTrailFrame", "implTrailPin", "implTrailToTractor", "iLowerLinks", "iLowerLinksTo", "iTractorDrawbar" }.Select(MapFunction))
+            + $$"""
+            globalThis.CK = { LTRBRect: (...a) => a, FilterMode: {}, MipmapMode: {} };
+            globalThis.implSprite = () => ({ width: () => 200, height: () => 320 });
+            globalThis.IC = { dark: 1, grey: 2 };
+            globalThis.perspM = []; globalThis.camE = 0; globalThis.camN = 0; globalThis.implOwnLinks = false;
+            const rad = Math.PI / 180, tr0 = { e: 100, n: 200, heading: {{tractorDeg.ToString(System.Globalization.CultureInfo.InvariantCulture)}} * rad };
+            const th = {{toolDeg.ToString(System.Globalization.CultureInfo.InvariantCulture)}} * rad, H = config.vehicle.hitchLength || 0;
+            // The pin the drawbar's length behind the axle, the tool's working line behind it along its own heading.
+            const back = (config.tool.trailingHitchLength || 0) + (config.tool.trailingToolToPivotLength || 0);
+            const pe = 100 - Math.sin(tr0.heading) * H, pn = 200 - Math.cos(tr0.heading) * H;
+            globalThis.renderPose = () => tr0;
+            globalThis.renderTool = () => ({ e: pe - Math.sin(th) * back, n: pn - Math.cos(th) * back, heading: th });
+            globalThis.beginVehicleFrame = c => c.save();
+            const m = v => (Math.round(v * 100) / 100 + 0).toFixed(2), did = [];
+            globalThis.iBar = (c, x1, y1, x2, y2) => did.push('bar ' + [x1, y1, x2, y2].map(m).join(','));
+            globalThis.iRRect = globalThis.iCircle = () => {}; globalThis.ip = () => null;
+            const canvas = { getSaveCount: () => 1, save() {}, restore() {}, scale() {}, concat() {}, rotate() {}, translate() {},
+              restoreToCount() {}, drawImageRectOptions: () => did.push('picture') };
+            const strip = MachinePictures.drawTool(canvas, config.tool, config.vehicle);
+            out(did.join(' | ') + ' | ' + !!strip + ' ' + implOwnLinks);
+            """);
+
+    private const string LinkedDrill = "{ id: '00000000000000cc', name: 'Drill', author: 'a', licence: 'l', kind: 5, ppm: 50, "
+        + "ax: 100, ay: 10, bx: NaN, by: 290, workWidth: 3, width: 200, height: 320, links: [80, 10, 120, 10] }";
+
+    [Test]
+    public void The_tractors_lower_links_reach_a_trailed_implements_balls()
+    {
+        const string maxxum = "{ type: 0, hitchLength: 1.2, threePointHitchLength: 1.8 }";
+        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3),
+            Is.EqualTo("bar -0.25,0.20,-0.40,1.20 | bar 0.25,0.20,0.40,1.20 | picture | true true"),
+            "drawn first, to the balls at the pin, and the tractor is drawn without its own");
+        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3, 90, 90),
+            Is.EqualTo("bar -0.25,0.20,-0.40,1.20 | bar 0.25,0.20,0.40,1.20 | picture | true true"), "whatever the heading");
+        // The drill 30 degrees to the right of the tractor's heading about the pin 1.2 m behind the axle: its left ball
+        // (0.4 m out) goes to 0.35 m left and 0.2 m ahead of the pin.
+        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3, 20, 50),
+            Is.EqualTo("bar -0.25,0.20,-0.35,1.00 | bar 0.25,0.20,0.35,1.40 | picture | true true"), "turned with it in a bend");
+        Assert.That(DrawTool(LinkedDrill.Replace("links: [80, 10, 120, 10]", "links: [80, 0, 120, 0]"), maxxum, Drill3),
+            Is.EqualTo("bar -0.25,0.20,-0.40,1.00 | bar 0.25,0.20,0.40,1.00 | picture | true true"), "balls ahead of the pin");
+        Assert.That(DrawTool(LinkedDrill, maxxum.Replace("1.2", "0.3"), Drill3), Is.EqualTo("picture | true false"),
+            "no room for links: the tractor keeps its own");
+    }
+
+    [Test]
+    public void An_implement_whose_pack_gives_no_balls_hangs_on_the_drawbar_or_the_3_point_hitch()
+    {
+        string plain = LinkedDrill.Replace("links: [80, 10, 120, 10]", "links: null");
+        Assert.That(DrawTool(plain, "{ type: 0, hitchLength: 1.2 }", Drill3), Is.EqualTo("bar 0.00,0.10,0.00,1.20 | picture | true false"));
+        Assert.That(DrawTool(LinkedDrill, "{ type: 2, hitchLength: 2.6, wheelbase: 3.6 }", Drill3),
+            Is.EqualTo("bar 0.00,1.90,0.00,2.60 | picture | true false"), "an articulated tractor's drawbar, balls or not");
+        Assert.That(DrawTool(plain, "{ type: 1, hitchLength: 2.6 }", Drill3), Is.EqualTo("picture | true false"), "nothing on a combine");
+
+        string rear = plain.Replace("kind: 5", "kind: 4"), rearTool = "{ type: 1, totalWidth: 3, importedPicture: '00000000000000cc' }";
+        Assert.That(DrawTool(rear, "{ type: 0, threePointHitchLength: 1.1 }", rearTool),
+            Is.EqualTo("bar -0.25,0.20,-0.43,1.10 | bar 0.25,0.20,0.43,1.10 | bar 0.00,0.20,0.00,1.05 | picture | true true"));
+        Assert.That(DrawTool(rear.Replace("links: null", "links: [80, 10, 120, 10]"), "{ type: 0, threePointHitchLength: 1.1 }", rearTool),
+            Is.EqualTo("bar -0.25,0.20,-0.40,1.10 | bar 0.25,0.20,0.40,1.10 | bar 0.00,0.20,0.00,1.05 | picture | true true"));
+        string front = plain.Replace("kind: 5", "kind: 3"), frontTool = rearTool.Replace("type: 1", "type: 0");
+        Assert.That(DrawTool(front, "{ type: 0, frontHitchLength: 3.7 }", frontTool), Is.EqualTo("picture | true false"), "a front one as it was");
+    }
+
+    [Test]
+    public void A_drawbar_pin_set_for_another_implement_is_said()
+    {
+        string Notes(string vehicle, string pack) => RunPage($"[{pack}]", vehicle, Drill3, "out(MachinePictures.toolNotes(config.tool).slice(1).join(' / '));");
+        Assert.That(Notes("{ type: 0, hitchLength: 1.7 }", LinkedDrill), Is.EqualTo(
+            "The tractor's lower links would be 1.70 m long from the rear axle to reach it: check Vehicle › Hitch › Drawbar pin, the distance from the rear axle to this implement's hitch."));
+        Assert.That(Notes("{ type: 0, hitchLength: 1.2 }", LinkedDrill), Is.Empty);
+        Assert.That(Notes("{ type: 0, hitchLength: 1.7 }", LinkedDrill.Replace("links: [80, 10, 120, 10]", "links: null")), Is.Empty, "on the drawbar any length may be");
     }
 
     [Test]

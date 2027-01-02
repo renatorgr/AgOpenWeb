@@ -2109,6 +2109,7 @@
   "the tractor's fix is on old corrections or held since RTK was lost": "the tractor's fix is on old corrections or held since RTK was lost",
   "The tractor's GPS gives no position: nothing to put the implement beside": "The tractor's GPS gives no position: nothing to put the implement beside",
   "The tractor's GPS is not heard": "The tractor's GPS is not heard",
+  "The tractor's lower links would be {links} long from the rear axle to reach it: check Vehicle › Hitch › Drawbar pin, the distance from the rear axle to this implement's hitch.": "The tractor's lower links would be {links} long from the rear axle to reach it: check Vehicle › Hitch › Drawbar pin, the distance from the rear axle to this implement's hitch.",
   "The tractor's position of that instant is missing (its GPS is silent or late): not drawn beside an older one": "The tractor's position of that instant is missing (its GPS is silent or late): not drawn beside an older one",
   "The tram width is less than two passes: set it in Tool › Tram": "The tram width is less than two passes: set it in Tool › Tram",
   "The tram width is not a whole number of passes: the highlighted passes drift off the tram tracks.": "The tram width is not a whole number of passes: the highlighted passes drift off the tram tracks.",
