@@ -38,9 +38,9 @@ internal sealed class SourceSilenceMonitor
     /// milliseconds if this packet ends one that was reported, else null.</summary>
     public double? MarkSeen(string name, string? from)
     {
-        long now = Time.GetTimestamp();
         lock (_lock)
         {
+            long now = Time.GetTimestamp(); // in the lock: two sockets hear one source, and the older time never goes last
             if (!_sources.TryGetValue(name, out var src))
             {
                 _sources[name] = new Source { LastSeen = now, From = from };

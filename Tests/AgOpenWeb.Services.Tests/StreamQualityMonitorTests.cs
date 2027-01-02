@@ -173,6 +173,23 @@ public class StreamQualityMonitorTests
         Assert.That(q.Faults, Is.EqualTo(1));
     }
 
+    /// <summary>A bad window, then too few arrivals to judge for 20 s, then a bad one again: those 20 s counted as bad, and the
+    /// fault was told at once (CodeRabbit, 2 Jan 2027).</summary>
+    [Test]
+    public void A_stretch_that_cannot_be_judged_is_no_part_of_the_hold_time()
+    {
+        var m = new StreamQualityMonitor("GPS positions");
+        IEnumerable<double> Bad(double seconds) { for (double t = 0; t < seconds * 1000; t += 600) { yield return 100; yield return 100; yield return 100; yield return 300; } }
+
+        var (_, end, early) = Feed(m, 100, Repeat(100, 15).Concat(Bad(9)));
+        Assert.That(early, Is.Null);
+        (_, end, early) = Feed(m, end + 1, Repeat(1000, 20));
+        Assert.That(early, Is.Null);
+        var (_, _, faultyAt) = Feed(m, end + 0.1, Bad(40));
+
+        Assert.That(faultyAt, Is.GreaterThan(StreamQualityMonitor.HoldSeconds));
+    }
+
     [Test]
     public void Silence_is_not_this_fault()
     {

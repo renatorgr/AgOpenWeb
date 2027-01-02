@@ -75,8 +75,7 @@ public sealed class DataQualityMonitor
             _explained[i] = by >= 0 && _readings[by].Faulty;
             if (_explained[i])
             {
-                _readings[i] = r with { Faulty = false };
-                _told[i] = false;
+                _readings[i] = r with { Faulty = false }; // one told before the other came is still told as over
                 continue;
             }
             if (r.Faulty == _told[i]) continue;

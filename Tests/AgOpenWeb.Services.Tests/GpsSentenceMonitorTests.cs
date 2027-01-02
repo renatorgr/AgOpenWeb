@@ -106,6 +106,18 @@ public class GpsSentenceMonitorTests
         Assert.That(m.GetSnapshot(At(t)).Missed, Is.EqualTo(missed + 2));
     }
 
+    /// <summary>A receiver set from 10 Hz to 1 Hz: the gaps until the new rate was learned stayed as 9 missed each
+    /// (CodeRabbit, 2 Jan 2027).</summary>
+    [Test]
+    public void A_receiver_set_to_a_slower_rate_has_missed_nothing()
+    {
+        var m = new GpsSentenceMonitor();
+        double t = 10;
+        for (int i = 0; i < 30; i++, t += 0.1) m.Record(B(Panda), NmeaParseResult.Accepted, At(t));
+        for (int i = 0; i < 60; i++, t += 1) m.Record(B(Panda), NmeaParseResult.Accepted, At(t));
+        Assert.That(m.GetSnapshot(At(t - 1)).Missed, Is.LessThan(10));
+    }
+
     [Test]
     public void Uneven_gaps_are_losses_and_keep_counting()
     {
