@@ -957,6 +957,7 @@ public static partial class RemoteServerWiring
                         calibrationsReport: services.GetService<AgOpenWeb.Services.Calibration.CalibrationHistoryService>()?.Report(),
                         implementGpsCsv: services.GetService<AgOpenWeb.Services.Implement.ImplementGpsService>()?.RecentCsv(),
                         controlLoop: services.GetService<AgOpenWeb.Services.Interfaces.ISteerMachineLoopService>(),
+                        tramLines: services.GetService<AgOpenWeb.Services.Interfaces.ITramLineService>(),
                         machinePicturesReport: services.GetService<AgOpenWeb.Services.MachinePictures.MachinePictureService>()?.Report(),
                         installerLockReport: services.GetService<AgOpenWeb.Services.InstallerLock.InstallerLockService>()?.Describe(),
                         restorePointsReport: services.GetService<AgOpenWeb.Services.RestorePoints.RestorePointService>()?.Describe());

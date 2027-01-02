@@ -136,7 +136,7 @@ public partial class MainViewModel
             {
                 ReportFailure($"Error creating field: {ex.Message}");
             }
-            finally { if (IsFieldOpen && !_sessionData.IsClosing) StartCoverageAutosave(); } // (not copied: the open field's goes on)
+            finally { if (IsFieldOpen && !_sessionData.IsClosing) StartCoverageAutosave(); } // not copied: the open field's goes on
         });
 
         ConfirmKmlImportDialogCommand = new AsyncRelayCommand(async () =>

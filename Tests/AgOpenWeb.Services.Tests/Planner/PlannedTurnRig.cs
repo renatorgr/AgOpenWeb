@@ -2,6 +2,7 @@
 // Copyright (C) 2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Linq;
 using AgOpenWeb.Models;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
@@ -83,6 +84,9 @@ public sealed class PlannedTurnRig : IDisposable
     public List<(int Pass, string Text)> Notices { get; } = new();
     /// <summary>Every notice as the toast carries it to the page (<see cref="OperatorText.Wire"/>).</summary>
     public List<string> RawNotices { get; } = new();
+    /// <summary>The notices but the one of the rig's own set-up: its 16 m headland is narrower than most of these
+    /// turns are deep, and the operator is told so once (#1344). What a test means by "nothing was told".</summary>
+    public IEnumerable<(int Pass, string Text)> NoticesOfTheTurns => Notices.Where(n => !n.Text.StartsWith("Headland too narrow for the U-turns"));
 
     /// <summary>Every cycle that failed (the pipeline logs the exception and goes on).</summary>
     public IReadOnlyList<Exception> CycleErrors => _errors.Errors;
@@ -105,6 +109,7 @@ public sealed class PlannedTurnRig : IDisposable
     internal TurnPlannerService Service => _service;
 
     private readonly List<Vec3>? _headland;
+    private Boundary _boundary;
 
     /// <summary>The host loop gives the cycle the field's headland line again, unchanged, as the app does with every
     /// sync of the guidance state (a turn completed, AutoSteer switched).</summary>
@@ -165,7 +170,7 @@ public sealed class PlannedTurnRig : IDisposable
         _pipeline.Start();
         _pipeline.SetHasActiveField(true);
         _pipeline.SetSimulatorEnabled(true);
-        var boundary = new Boundary
+        var boundary = _boundary = new Boundary
         {
             OuterBoundary = new BoundaryPolygon { Points = fence.Select(p => new BoundaryPoint(p.Easting, p.Northing, 0)).ToList(), IsHard = c.Hard },
             InnerBoundaries = c.Field.Obstacles.Select(o => new BoundaryPolygon { Points = o.Select(p => new BoundaryPoint(p.Easting, p.Northing, 0)).ToList() }).ToList(),
@@ -197,6 +202,19 @@ public sealed class PlannedTurnRig : IDisposable
         _h = Math.Atan2(pts[1].Easting - pts[0].Easting, pts[1].Northing - pts[0].Northing);
         for (int i = 0; i < 3 && Planner == null; i++) Cycle();
         for (int i = 0; i < 1000 && Planner == null; i++) { Thread.Sleep(10); Cycle(); }
+    }
+
+    /// <summary>The operator marks a round obstacle on the map; the cycle has it from the next fix.</summary>
+    public void MarkObstacle(Vec2 middle, double radius)
+    {
+        var ring = Enumerable.Range(0, 16).Select(i => i * Math.PI / 8)
+            .Select(a => new BoundaryPoint(middle.Easting + radius * Math.Sin(a), middle.Northing + radius * Math.Cos(a), 0));
+        _boundary = new Boundary
+        {
+            OuterBoundary = _boundary.OuterBoundary,
+            InnerBoundaries = [.. _boundary.InnerBoundaries, new BoundaryPolygon { Points = ring.ToList() }],
+        };
+        _pipeline.SetBoundary(_boundary);
     }
 
     /// <summary>The operator presses the manual U-turn button, left or right; it is taken on the next fix.</summary>
