@@ -782,7 +782,7 @@ namespace AgOpenWeb.Models.Guidance
             // AgOpenGPS collision detection threshold: offset² - small margin
             // If offset point is closer than this to ANY original point, it's a self-intersection
             double distSqAway = (offsetDistance * offsetDistance) - 0.01;
-            var dense = WithPointsOnLongStretches(originalPoints);
+            var dense = WithPointsOnLongStretches(originalPoints, offsetDistance);
             int refCount = dense.Count;
             // A long curve (a boundary with a point every metre) is bucketed once, so the test
             // looks only at the points near each offset point instead of all of them.
@@ -855,13 +855,13 @@ namespace AgOpenWeb.Models.Guidance
         /// <summary>
         /// The curve with points on its long bare stretches (a file of another program, a curve drawn with a few taps): the
         /// collision test looks at the distance to its points, and a corner's offset a stretch away from any lay on the
-        /// curve itself. A point every 1.5 m on them: the pass's corners are then cut by no more than a metre or two. The curve as
-        /// it is when it has none, and a straight line (two points).
+        /// curve itself. Half the offset apart, 1 to 5 m: a stretch is then told within 3 % of the offset, and a corner is cut by
+        /// no more than that. The curve as it is when it has none, and a straight line (two points).
         /// </summary>
-        private static List<Vec3> WithPointsOnLongStretches(IReadOnlyList<Vec3> points)
+        private static List<Vec3> WithPointsOnLongStretches(IReadOnlyList<Vec3> points, double offset)
         {
             var list = points as List<Vec3> ?? new List<Vec3>(points);
-            return list.Count < 3 ? list : FillLongStretches(list, 1.5);
+            return list.Count < 3 ? list : FillLongStretches(list, Math.Clamp(Math.Abs(offset) / 2, 1, 5));
         }
 
         // The offset of each of the curve's points that clears the collision test, with the outsides of its

@@ -4645,7 +4645,7 @@ than the pass** (`BendPointFurther`): at a corner of a fence with others near it
 up to 7.8 m further in than the pass (Tapada da Casa, lap 8), so a corner's point is moved as before. Any change here is
 compared on real fences first (the fields of the job harness, `fields.json`): laps, open pieces and bends, with and without noise.
 With it: a point that comes twice in a file takes the heading of its neighbours (`CalculateHeadings`; it was 0, north); a
-curve with points far apart, another program's, is offset with one every 1.5 m (`WithPointsOnLongStretches`), as the
+curve with points far apart, another program's, is offset with one every 1 to 5 m (`WithPointsOnLongStretches`), as the
 offset asks each point's distance to the curve's points; and the run-ons of a curve (below) are used too where the
 pass's own ends would run on at another angle (`RunsOnAnotherWay`). Tests: `CurvePassPastBendTests`
 (`Inside_a_wide_bend_...`, `A_point_that_comes_twice_...`, `A_curve_with_points_at_its_corners_only_...`, and every pass
