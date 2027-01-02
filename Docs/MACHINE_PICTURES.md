@@ -121,6 +121,7 @@ page.
 - In a bend the lower links keep their length and the **headstock** stays square to the tractor, drawn over the
   implement, which turns behind it about the pin. So draw the headstock apart, and the implement's tongue on up to its
   `hitch`, with a round end there: that end is under the headstock while the implement is straight behind.
+  Behind a tank (a TBT tool) the headstock stays on the implement and no lower links are drawn to it.
 - The GPS antennas are drawn over a vehicle picture as over the app's own, and the sections' thin strip over an
   implement picture.
 - Phase 1 draws the whole picture still: no front wheels turning, no tyres rolling, no lights, no plough changing

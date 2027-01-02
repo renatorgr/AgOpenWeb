@@ -5308,7 +5308,8 @@ optional, format version 2; `MachinePictureInfo.LowerLinks`, a pack without them
 stays), and the tractor drawn without its own (`implOwnLinks`). In a bend the links keep their length: the part of a
 trailed implement they hold (`headstock`, a box of the same picture where it is drawn apart, and `headstockPin`, both
 needed with `lowerLinks` there) stays square to the tractor, drawn over the implement, which turns behind it
-(`drawHeadstock`). Without them a rear one's 3-point links go to its hitch, a trailed one's drawbar to its pin. They end
+(`drawHeadstock`); behind a tank (a TBT tool) the tractor's links hold nothing of it, and the headstock stays with the
+implement (`behindTank`). Without them a rear one's 3-point links go to its hitch, a trailed one's drawbar to its pin. They end
 the Config frame's tail (i32 count, then each pack's place in the list and ten f32), and the Tool page says when Vehicle › Drawbar pin is
 another implement's (links over 1.5 m). A pack missing,
 of another kind, or still loading leaves the app's own picture (with a note on the profile screen). Phase 1 is the whole

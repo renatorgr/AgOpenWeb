@@ -76,6 +76,8 @@ const MachinePictures = (() => {
     const l = pack.links;
     return hitchBehindAxle(pack, veh) + (l ? ((l[1] + l[3]) / 2 - linksFrom(pack)[1]) / pack.ppm : 0);
   }
+  // A TBT tool hangs on its tank, not on the tractor, so the tractor's lower links never hold it.
+  function behindTank(tl) { return (tl.type | 0) === 2; }
   // The point of the picture the balls are measured from: a headstock's own pin, else the hitch.
   function linksFrom(pack) { return pack.headstock ? pack.headstock.slice(4) : [pack.ax, pack.ay]; }
   const SHORTEST_LINKS = 0.35; // m: nearer the axle than this there is no room for links, and the tractor keeps its own
@@ -109,7 +111,7 @@ const MachinePictures = (() => {
       out.push(tr('Its working width is {drawn}, the profile\'s {profile}: it is drawn at its own scale.',
         { drawn: fmtUnit(pack.workWidth, 'm', 2), profile: fmtUnit(width, 'm', 2) }));
     const veh = config.vehicle;
-    if (pack.kind === KIND.trailed && pack.links && veh && (veh.type | 0) === 0) {
+    if (pack.kind === KIND.trailed && pack.links && !behindTank(tl) && veh && (veh.type | 0) === 0) {
       const links = linksReach(pack, veh);
       if (links > LONGEST_LINKS)
         out.push(tr('The tractor\'s lower links would be {links} long from the rear axle to reach it: check Vehicle › Hitch › Drawbar pin, the distance from the rear axle to this implement\'s hitch.',
@@ -247,9 +249,9 @@ const MachinePictures = (() => {
   // the implement's picture. The tractor's picture has short links of its own that end where that picture does, so an
   // imported implement stood apart from them. Its lower links to the two balls the pack gives, or a rear one's to its
   // hitch; a trailed one that gives none hangs on the drawbar.
-  function drawLinks(canvas, veh, pack) {
+  function drawLinks(canvas, tl, veh, pack) {
     const type = veh.type | 0;
-    if (type !== 0 || (pack.kind === KIND.trailed && !pack.links)) {
+    if (type !== 0 || (pack.kind === KIND.trailed && (!pack.links || behindTank(tl)))) {
       if (pack.kind === KIND.trailed && (type === 0 || type === 2)) iTractorDrawbar(canvas, veh);
       return;
     }
@@ -264,13 +266,18 @@ const MachinePictures = (() => {
   }
   // A trailed implement's headstock (the cross shaft its lower links hold), drawn over it: it stays square to the
   // tractor while the implement turns about the pin, so the links keep their length in a bend. It is a part of the
-  // picture of its own (pack.headstock: its box, then where the pin is in it).
-  function drawHeadstock(canvas, veh, pack, sk) {
-    const p = renderPose();
-    if (!p) return;
+  // picture of its own (pack.headstock: its box, then where the pin is in it). Behind a tank it stays at the implement's
+  // own pin, square to the implement.
+  function drawHeadstock(canvas, tl, veh, pack, sk) {
     const [l, t, r, b, hx, hy] = pack.headstock, k = sk.width() / pack.width, s = 1 / pack.ppm;
-    implTractorFrame(canvas, p);
-    canvas.translate(0, hitchBehindAxle(pack, veh));
+    if (behindTank(tl)) {
+      if (!implTrailFrame(canvas, tl)) return;
+    } else {
+      const p = renderPose();
+      if (!p) return;
+      implTractorFrame(canvas, p);
+      canvas.translate(0, hitchBehindAxle(pack, veh));
+    }
     canvas.drawImageRectOptions(sk, CK.LTRBRect(l * k, t * k, r * k, b * k),
       CK.LTRBRect((l - hx) * s, (t - hy) * s, (r - hx) * s, (b - hy) * s), CK.FilterMode.Linear, CK.MipmapMode.Linear, null);
     canvas.restore();
@@ -316,7 +323,7 @@ const MachinePictures = (() => {
     const sk = image(pack);
     if (!sk) return null;
     if (pack.kind === KIND.trailed && !implToolPose()) return null;
-    if (pack.kind !== KIND.front) drawLinks(canvas, veh, pack);
+    if (pack.kind !== KIND.front) drawLinks(canvas, tl, veh, pack);
     if (pack.kind === KIND.trailed) {
       if (!implTrailFrame(canvas, tl)) return null; // origin at the pin, y backwards
     } else {
@@ -331,7 +338,7 @@ const MachinePictures = (() => {
       canvas.clipRect(CK.LTRBRect((l - pack.ax) * s, (t - pack.ay) * s, (r - pack.ax) * s, (b - pack.ay) * s), CK.ClipOp.Difference, false);
     }
     drawAt(canvas, sk, pack, pack.ax, pack.ay);
-    if (pack.headstock) { canvas.restore(); drawHeadstock(canvas, veh, pack, sk); }
+    if (pack.headstock) { canvas.restore(); drawHeadstock(canvas, tl, veh, pack, sk); }
     return { half: 0.05, ahead: 0 };
   }
 
