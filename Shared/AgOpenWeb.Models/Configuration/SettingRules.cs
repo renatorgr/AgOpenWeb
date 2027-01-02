@@ -241,6 +241,7 @@ public static class SettingRules
         // sync with the official app meets them in one place.
         // The vehicle and the implement on the map (drawing only). A colour is sent as hex, so its rule has no key.
         R<VehicleConfig>(nameof(VehicleConfig.Color), null, "Vehicle colour", 0, 0xFFFFFF, whole: true),
+        R<VehicleConfig>(nameof(VehicleConfig.TankColor), null, "Tank colour", 0, 0xFFFFFF, whole: true),
         R<VehicleConfig>(nameof(VehicleConfig.DualWheels), "vehicle.dualWheels", "Wheels", 0, 2, whole: true),
         R<VehicleConfig>(nameof(VehicleConfig.CabWidth), "vehicle.cabWidth", "Cab roof width", 0, VehicleConfig.MaxCabSize, SettingUnit.Metre),
         R<VehicleConfig>(nameof(VehicleConfig.CabLength), "vehicle.cabLength", "Cab roof length", 0, VehicleConfig.MaxCabSize, SettingUnit.Metre),

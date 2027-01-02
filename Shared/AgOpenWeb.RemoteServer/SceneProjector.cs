@@ -1065,7 +1065,7 @@ public sealed partial class SceneProjector : System.IDisposable
             new VehicleConfigDto(v.Name, (int)v.Type, v.HitchType, v.HitchLength, v.ThreePointHitchLength, v.FrontHitchLength, v.Wheelbase,
                 v.TrackWidth, v.AntennaPivot, v.AntennaHeight, v.AntennaOffset,
                 v.ImuPivot, v.ImuHeight, v.ImuOffset, (int)v.Color, v.DualWheels, v.FrontTyre, v.RearTyre,
-                v.CabWidth, v.CabLength, v.CabBack, v.ImportedPicture),
+                v.CabWidth, v.CabLength, v.CabBack, v.ImportedPicture, (int)v.TankColor),
             new GpsConfigDto(c.IsDualGps, c.DualHeadingOffset, c.DualReverseDistance, c.AutoDualFix,
                 c.DualSwitchSpeed, c.MinGpsStep, c.FixToFixDistance, c.HeadingFusionWeight,
                 c.ReverseDetection, c.RtkLostAlarm, c.RtkLostAction, c.RtkHold),
@@ -1191,6 +1191,7 @@ public sealed partial class SceneProjector : System.IDisposable
         h = h * 31 + v.Name.GetHashCode();
         h = h * 31 + (int)v.Type * 31 + v.HitchType;
         h = h * 31 + (int)v.Color;
+        h = h * 31 + (int)v.TankColor;
         h = h * 31 + v.DualWheels;
         h = h * 31 + HashCode.Combine(v.FrontTyre, v.RearTyre);
         h = h * 31 + HashCode.Combine(v.CabWidth, v.CabLength, v.CabBack);

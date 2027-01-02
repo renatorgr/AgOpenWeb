@@ -291,6 +291,8 @@ public static partial class RemoteServerWiring
                 return;
             case "vehicle.hitchType": if (I(out var ht)) veh.HitchType = ht; return;
             case "vehicle.color": if (uint.TryParse(val, System.Globalization.NumberStyles.HexNumber, inv, out var vcol)) veh.Color = vcol; return;
+            // A self-propelled sprayer's tank on the map, as hex (fork only).
+            case "vehicle.tankColor": if (uint.TryParse(val, System.Globalization.NumberStyles.HexNumber, inv, out var tcol)) veh.TankColor = tcol; return;
             // Dual wheels on the map: 0 single, 1 on the drive axle, 2 on both (fork only).
             case "vehicle.dualWheels": if (I(out var dw)) veh.DualWheels = dw; return;
             // The vehicle's tyres as written on them, "" for the picture's: a tractor's front and rear, a combine's drive
@@ -308,6 +310,8 @@ public static partial class RemoteServerWiring
             case "vehicle.hitchLength": if (D(out var d1)) veh.HitchLength = d1; return;
             case "vehicle.threePointHitchLength": if (D(out var d1b)) veh.ThreePointHitchLength = d1b; return;
             case "vehicle.frontHitchLength": if (D(out var d1c)) veh.FrontHitchLength = d1c; return;
+            // A self-propelled sprayer's own measure: its nozzles behind the rear axle (fork only).
+            case "vehicle.boomBehindAxle": if (D(out var boomBack)) AgOpenWeb.Models.Configuration.OwnImplement.SetBoomBehindAxle(store, boomBack); return;
             case "vehicle.wheelbase": if (D(out var d2)) veh.Wheelbase = d2; return;
             case "vehicle.trackWidth": if (D(out var d3)) veh.TrackWidth = d3; return;
             case "vehicle.antennaPivot": if (D(out var d4)) veh.AntennaPivot = d4; return;

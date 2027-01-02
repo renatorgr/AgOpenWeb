@@ -132,6 +132,7 @@ public static class VehicleProfileJsonService
             FrontHitchLength = store.Vehicle.FrontHitchLength,
             HitchType = store.Vehicle.HitchType,
             Color = store.Vehicle.Color,
+            TankColor = store.Vehicle.TankColor,
             DualWheels = store.Vehicle.DualWheels,
             FrontTyre = store.Vehicle.FrontTyre,
             RearTyre = store.Vehicle.RearTyre,
@@ -214,6 +215,7 @@ public static class VehicleProfileJsonService
         store.Vehicle.FrontHitchLength = dto.Vehicle?.FrontHitchLength ?? 0.0;
         store.Vehicle.HitchType = dto.Vehicle?.HitchType ?? 0;
         store.Vehicle.Color = dto.Vehicle?.Color ?? VehicleConfig.DefaultColor;
+        store.Vehicle.TankColor = dto.Vehicle?.TankColor ?? VehicleConfig.DefaultTankColor;
         store.Vehicle.DualWheels = dto.Vehicle?.DualWheels ?? 0; // missing or not a choice = single
         store.Vehicle.FrontTyre = dto.Vehicle?.FrontTyre ?? ""; // missing or not a size = the picture's tyres
         store.Vehicle.RearTyre = dto.Vehicle?.RearTyre ?? "";
@@ -307,6 +309,7 @@ public static class VehicleProfileJsonService
         public int HitchType { get; set; }
         /// <summary>The vehicle's colour on the map, 0xRRGGBB; missing = white (the picture as drawn).</summary>
         public uint? Color { get; set; }
+        public uint? TankColor { get; set; }
         /// <summary>Dual wheels on the map: 0 single, 1 on the drive axle, 2 on both; missing = single (fork only).</summary>
         public int? DualWheels { get; set; }
         /// <summary>

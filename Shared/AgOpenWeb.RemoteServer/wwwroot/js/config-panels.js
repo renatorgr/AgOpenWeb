@@ -127,7 +127,9 @@ function populateToolCfg(force) {
   const hi = document.getElementById('tc-img-hitch');
   // A fixed tool is measured from the tractor's lower-link pins (the vehicle has the pins' distance
   // from the rear axle, #547); a trailed one from the drawbar pin to its wheels.
-  const hp = '/icons/' + (['ToolHitch3ptFront', 'ToolHitch3ptRear', 'ToolHitchPageTBT', 'ToolHitchPageTrailing'][t.type] || 'ToolHitch3ptRear') + '.png';
+  // A self-propelled sprayer's rear tool is its boom: one measure, the vehicle page's, and no coupling to choose (fork only).
+  const ownBoom = t.type === 1 && cfgGet('vehicle.type') === 3;
+  const hp = '/icons/' + (ownBoom ? 'BoomSprayer' : ['ToolHitch3ptFront', 'ToolHitch3ptRear', 'ToolHitchPageTBT', 'ToolHitchPageTrailing'][t.type] || 'ToolHitch3ptRear') + '.png';
   if (!hi.src.endsWith(hp)) hi.src = hp;
   // The pivot picture shows the choice, as AgOpenGPS's buttons do: the tool ahead of its wheels,
   // or behind them (also for Zero).
@@ -136,6 +138,7 @@ function populateToolCfg(force) {
   if (!pi.src.endsWith(pp)) pi.src = pp;
   // Conditional visibility by tool type (0 front, 1 rear, 2 TBT, 3 trailing).
   const trailing = t.type === 3, tbt = t.type === 2, trailtbt = trailing || tbt;
+  tcShow('coupling', !ownBoom); tcShow('ownboom', ownBoom); tcShow('onhitch', !trailtbt && !ownBoom);
   tcShow('rigid', !trailtbt); tcShow('trailtbt', trailtbt); tcShow('tbt', tbt); tcShow('notrailtbt', !trailtbt);
   // U-turns planned for the front implement's centre (fork only): a front tool's choice.
   tcShow('fronttool', t.type === 0);

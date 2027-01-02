@@ -24,6 +24,12 @@ function cfgGet(key) {
     if (!a || typeof a.minPwm !== 'number' || typeof a.sideMinExtra !== 'number') return undefined;
     return key === 'autosteer.minPwmRight' ? a.minPwm + Math.max(a.sideMinExtra, 0) : a.minPwm - Math.min(a.sideMinExtra, 0);
   }
+  // A self-propelled sprayer's nozzles behind its rear axle (fork only): the rear hitch and the tool's working point from
+  // it, added up; the host puts the whole distance in the first (OwnImplement.SetBoomBehindAxle).
+  if (key === 'vehicle.boomBehindAxle') {
+    const h = config.vehicle && config.vehicle.threePointHitchLength, w = config.tool && config.tool.workingPointFromHitch;
+    return typeof h !== 'number' || typeof w !== 'number' ? undefined : Math.abs(h) + w;
+  }
   const p = key.split('.'); return config[p[0]] && config[p[0]][p[1]];
 }
 // The range a side's Minimum To Move slider can take beside the other side's (AutoSteerConfig

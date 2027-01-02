@@ -96,6 +96,13 @@ for (const t of vcPanel.querySelectorAll('.cfg-tab'))
   });
 wireCfgControls(vcPanel);
 vcHitchSel.addEventListener('change', () => cfgSend('vehicle.hitchType', vcHitchSel.value));
+// What each [data-vshow] of the page is for (fork only): the vehicle type chosen and, for the hitch, the tool in use. A
+// self-propelled sprayer is asked only for the measure its tool takes: its boom behind the rear axle, a front tool's hitch,
+// or a trailed tool's drawbar pin and coupling.
+function vcShown(type, tool) {
+  const sprayer = type === 3;
+  return { tractor: type === 0, sprayer, notsprayer: !sprayer, front: tool === 0, boom: sprayer && tool === 1, drawbar: !sprayer || tool > 1 };
+}
 // The hitch field being typed in picks the hitch picture (the rear 3-point, the drawbar pin or the front 3-point).
 let vcHitchKey = null;
 for (const k of ['vehicle.threePointHitchLength', 'vehicle.hitchLength', 'vehicle.frontHitchLength']) {
@@ -142,6 +149,20 @@ vcColorSel.addEventListener('change', () => {
   vcColorSel.blur();
 });
 vcColor.addEventListener('change', () => { cfgSend('vehicle.color', vcColor.value.slice(1)); vcColor.blur(); });
+// A self-propelled sprayer's tank (vehicle.tankColor, 0xRRGGBB hex; fork only): the implements' plain colours by name
+// (IMPLEMENT_COLOURS, js/config-panels.js), or any other from the picker beside the list. Drawing only.
+const vcTank = document.getElementById('vc-tank'), vcTankSel = document.getElementById('vc-tanksel');
+function vcTankOptions() {
+  if (vcTankSel.options.length && vcTankSel.options[0].textContent === IMPLEMENT_COLOURS[0][1]()) return;   // made in this language
+  const option = (v, label) => { const o = document.createElement('option'); o.value = v; o.textContent = label; return o; };
+  vcTankSel.replaceChildren(...IMPLEMENT_COLOURS.map(([hex, name]) => option(hex, name())), option('', tr('Another colour: pick it')));
+}
+vcTankSel.addEventListener('change', () => {
+  if (vcTankSel.value) cfgSend('vehicle.tankColor', vcTankSel.value);
+  else try { vcTank.showPicker(); } catch (_) { /* the picker beside the list */ }
+  vcTankSel.blur();
+});
+vcTank.addEventListener('change', () => { cfgSend('vehicle.tankColor', vcTank.value.slice(1)); vcTank.blur(); });
 // Wheels (vehicle.dualWheels: 0 single, 1 dual on the drive axle, 2 dual on both axles of a tractor; fork only):
 // the dual wheels some tractors, combines and articulated tractors carry, drawn on the map. Drawing only.
 const vcWheelSel = document.getElementById('vc-wheelsel');
@@ -204,7 +225,7 @@ function populateVehicleCfg(force) {
   const hk = vcHitchKey || ({ 0: 'vehicle.frontHitchLength', 2: 'vehicle.hitchLength', 3: 'vehicle.hitchLength' }[cfgGet('tool.type')] || 'vehicle.threePointHitchLength');
   setImg('vc-img-hitch', hk === 'vehicle.hitchLength' ? ['Hitch', '', 'HitchArticulated', '']
     : hk === 'vehicle.frontHitchLength' ? ['VehicleHitch3ptFront', '', 'VehicleHitch3ptFront', '']
-    : ['VehicleHitch3ptRear', '', 'VehicleHitch3ptRear', '']);
+    : ['VehicleHitch3ptRear', '', 'VehicleHitch3ptRear', 'BoomSprayer']);
   setImg('vc-img-wheelbase', ['WheelbaseTractor', 'WheelbaseHarvester', 'WheelbaseArticulated', 'WheelbaseSprayer']);
   setImg('vc-img-track', ['TrackWidthTractor', 'TrackWidthHarvester', 'TrackWidthArticulated', 'TrackWidthSprayer']);
   setImg('vc-img-antside', ['AntennaTractorTop', 'AntennaHarvesterTop', 'AntennaArticulatedTop', 'AntennaSprayerTop']);
@@ -218,14 +239,18 @@ function populateVehicleCfg(force) {
   vcWheelOptions(ty);
   const dw = Math.max(0, Math.min([2, 1, 1, 0][ty], cfgGet('vehicle.dualWheels') | 0));
   if (document.activeElement !== vcWheelSel) vcWheelSel.value = String(dw);
-  for (const el of vcPanel.querySelectorAll('[data-vshow="tractor"]')) el.hidden = ty !== 0;
+  const tank = typeof cfgGet('vehicle.tankColor') === 'number' ? cfgGet('vehicle.tankColor') & 0xFFFFFF : SPRAYER_TANK;
+  vcTankOptions();
+  if (document.activeElement !== vcTankSel)
+    vcTankSel.value = [...vcTankSel.options].some(o => o.value && parseInt(o.value, 16) === tank) ? hex6(tank).slice(1) : '';
+  if (document.activeElement !== vcTank) vcTank.value = hex6(tank);
+  // The front 3-point hitch is asked for only with a front-mounted tool (type 0).
+  const shown = vcShown(ty, cfgGet('tool.type'));
+  for (const el of vcPanel.querySelectorAll('[data-vshow]')) el.hidden = !shown[el.dataset.vshow];
   vcTyres.forEach((t, i) => {
     t.el.placeholder = TYRE_EXAMPLES[ty][i];
     if (force || document.activeElement !== t.el) t.el.value = config.vehicle[t.field] || '';
   });
-  // The front 3-point hitch is asked for only with a front-mounted tool (type 0).
-  const front = cfgGet('tool.type') === 0;
-  for (const el of vcPanel.querySelectorAll('[data-vshow="front"]')) el.hidden = !front;
   const w = cfgGet('gps.headingFusionWeight') || 0;
   vcFw.value = w; document.getElementById('vc-hfw').textContent = fusionLabel(w);
   // Dual-only fields are live only in Dual GPS mode; reverse detection only in single.

@@ -20,7 +20,7 @@ const VS_GROUPS = [
     ['threePointHitchLength', 'Rear 3-point hitch', 'm'], ['frontHitchLength', 'Front 3-point hitch', 'm'],
     ['wheelbase', 'Wheelbase', 'm'], ['trackWidth', 'Track width', 'm'], ['antennaPivot', 'Antenna pivot', 'm'],
     ['antennaHeight', 'Antenna height', 'm'], ['antennaOffset', 'Antenna offset', 'm'], ['imuPivot', 'IMU pivot', 'm'],
-    ['imuHeight', 'IMU height', 'm'], ['imuOffset', 'IMU offset', 'm'], ['color', 'Colour', 'colour'],
+    ['imuHeight', 'IMU height', 'm'], ['imuOffset', 'IMU offset', 'm'], ['color', 'Colour', 'colour'], ['tankColor', 'Tank colour', 'colour'],
     ['dualWheels', 'Wheels', 'wheels'], ['frontTyre', 'Front tyre'], ['rearTyre', 'Rear tyre'],
     ['cabWidth', 'Cab roof width', 'm'], ['cabLength', 'Cab roof length', 'm'],
     ['cabBack', 'Cab roof back edge ahead of the rear axle', 'm'], ['importedPicture', 'Imported picture'],

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.Tool;
 
 namespace AgOpenWeb.Models.Tests;
 
@@ -71,6 +72,53 @@ public class OwnImplementTests
         Assert.That(store.Vehicle.Type, Is.EqualTo(type));
         Assert.That(store.Tool.IsToolRearFixed, Is.True);
         Assert.That(store.Tool.Picture, Is.EqualTo(ToolPicture.Roller));
+    }
+
+    [Test]
+    public void A_sprayers_boom_is_coupled_to_the_chassis_until_another_machine_is_chosen()
+    {
+        var store = Tractor("rear", ToolPicture.None);
+        store.Vehicle.HitchType = 1;
+        OwnImplement.ChooseVehicle(store, VehicleType.Sprayer);
+        Assert.That((store.Vehicle.HitchType, store.Tool.HitchType), Is.EqualTo((OwnImplement.ChassisMounted, OwnImplement.ChassisMounted)));
+
+        OwnImplement.ChooseVehicle(store, VehicleType.Tractor);
+        Assert.That((store.Vehicle.HitchType, store.Tool.HitchType), Is.EqualTo((0, 0)), "the sprayer's coupling is not the tractor's");
+    }
+
+    [TestCase(ToolPicture.GrainHeader)]
+    [TestCase(ToolPicture.MaizeHeader)]
+    public void A_sprayer_chosen_after_a_combine_has_its_boom_behind_not_the_header(ToolPicture header)
+    {
+        var store = Tractor("front", header);
+        OwnImplement.ChooseVehicle(store, VehicleType.Harvester);
+        OwnImplement.ChooseVehicle(store, VehicleType.Sprayer);
+        Assert.That(store.Tool.IsToolRearFixed, Is.True);
+        Assert.That(store.Tool.Picture, Is.EqualTo(ToolPicture.SprayerBoom));
+        Assert.That(store.Vehicle.HitchType, Is.EqualTo(OwnImplement.ChassisMounted));
+    }
+
+    [Test]
+    public void A_sprayer_with_a_trailed_tool_keeps_the_coupling_chosen()
+    {
+        var store = Tractor("trailing", ToolPicture.None);
+        store.Vehicle.HitchType = store.Tool.HitchType = 1;
+        OwnImplement.ChooseVehicle(store, VehicleType.Sprayer);
+        Assert.That((store.Vehicle.HitchType, store.Tool.HitchType), Is.EqualTo((1, 1)));
+    }
+
+    [Test]
+    public void The_booms_one_measure_is_where_the_nozzles_work()
+    {
+        var store = Tractor("rear", ToolPicture.None);
+        store.Vehicle.ThreePointHitchLength = 1.2;
+        store.Tool.WorkingPointFromHitch = 0.7;
+        Assert.That(OwnImplement.BoomBehindAxle(store), Is.EqualTo(1.9).Within(1e-9));
+        Assert.That(RigGeometry.AttachX(store.Vehicle, store.Tool), Is.EqualTo(-1.9).Within(1e-9));
+
+        OwnImplement.SetBoomBehindAxle(store, 2.4);
+        Assert.That(OwnImplement.BoomBehindAxle(store), Is.EqualTo(2.4).Within(1e-9));
+        Assert.That(RigGeometry.AttachX(store.Vehicle, store.Tool), Is.EqualTo(-2.4).Within(1e-9));
     }
 
     private static ConfigurationStore Tractor(string toolType, ToolPicture picture)

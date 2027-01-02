@@ -501,8 +501,14 @@
         <select class="cfg-sel" id="vc-colorsel" aria-label="Machine brand"></select>
         <input id="vc-color" class="cfg-color" type="color" title="Any colour" aria-label="Any colour">
       </div>
-      <div class="cfg-label" data-fx="mapDrawings">Wheels</div>
-      <div class="vc-colourrow" data-fx="mapDrawings">
+      <!-- The colour of a self-propelled sprayer's tank on the map (fork only): the list and the code in js/settings-panels.js. -->
+      <div class="cfg-label" data-fx="mapDrawings" data-vshow="sprayer">Tank colour</div>
+      <div class="vc-colourrow" data-fx="mapDrawings" data-vshow="sprayer">
+        <select class="cfg-sel" id="vc-tanksel" aria-label="Tank colour"></select>
+        <input id="vc-tank" class="cfg-color" type="color" title="Any colour" aria-label="Any colour">
+      </div>
+      <div class="cfg-label" data-fx="mapDrawings" data-vshow="notsprayer">Wheels</div>
+      <div class="vc-colourrow" data-fx="mapDrawings" data-vshow="notsprayer">
         <select class="cfg-sel" id="vc-wheelsel" aria-label="Wheels"></select>
       </div>
       <div class="cfg-label" data-fx="mapDrawings">Tyres, as written on them</div>
@@ -532,13 +538,17 @@
       </div>
       <div class="vc-2col">
         <div>
-          <div class="cfg-label">Hitch / Wheelbase / Track</div>
+          <!-- A self-propelled sprayer has no linkage: one measure, its boom behind the rear axle, in place of the
+               hitch fields; the front hitch or the drawbar pin with such a tool (fork only, vcShown in js/settings-panels.js). -->
+          <div class="cfg-label" data-vshow="notsprayer">Hitch / Wheelbase / Track</div>
+          <div class="cfg-label" data-vshow="sprayer">Boom / Wheelbase / Track</div>
           <div class="vc-diagrow">
             <img id="vc-img-hitch" class="vc-diag" alt="">
             <div class="vc-fieldcol">
-              <label>Coupling type</label><select class="cfg-sel" data-key="vehicle.hitchType"></select>
-              <label>Rear 3-point hitch (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="vehicle.threePointHitchLength" type="number" step="0.01" inputmode="decimal">
-              <label>Drawbar pin (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="vehicle.hitchLength" type="number" step="0.01" inputmode="decimal">
+              <label data-vshow="drawbar">Coupling type</label><select class="cfg-sel" data-key="vehicle.hitchType" data-vshow="drawbar"></select>
+              <label data-vshow="boom">Boom behind the rear axle (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="vehicle.boomBehindAxle" data-vshow="boom" type="number" step="0.01" inputmode="decimal">
+              <label data-vshow="notsprayer">Rear 3-point hitch (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="vehicle.threePointHitchLength" data-vshow="notsprayer" type="number" step="0.01" inputmode="decimal">
+              <label data-vshow="drawbar">Drawbar pin (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="vehicle.hitchLength" data-vshow="drawbar" type="number" step="0.01" inputmode="decimal">
               <label data-vshow="front">Front 3-point hitch (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="vehicle.frontHitchLength" data-vshow="front" type="number" step="0.01" inputmode="decimal">
             </div>
           </div>
@@ -709,9 +719,10 @@
         <div class="vc-diagrow">
           <img id="tc-img-hitch" class="vc-diag" alt="">
           <div class="vc-fieldcol">
-            <label>Coupling type</label><select class="cfg-sel" data-key="tool.hitchType"></select>
-            <label data-show="rigid">Hitch to working point (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="tool.workingPointFromHitch" data-show="rigid" type="number" step="0.01">
-            <div class="sa-hint" data-show="rigid" id="tc-hitchsum"></div>
+            <label data-show="coupling">Coupling type</label><select class="cfg-sel" data-key="tool.hitchType" data-show="coupling"></select>
+            <label data-show="ownboom">Boom behind the rear axle (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="vehicle.boomBehindAxle" data-show="ownboom" type="number" step="0.01">
+            <label data-show="onhitch">Hitch to working point (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="tool.workingPointFromHitch" data-show="onhitch" type="number" step="0.01">
+            <div class="sa-hint" data-show="onhitch" id="tc-hitchsum"></div>
             <label data-show="trailtbt">Trailing hitch (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="tool.trailingHitchLength" data-show="trailtbt" type="number" step="0.01">
             <label data-show="tbt">Tank trailing hitch (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="tool.tankTrailingHitchLength" data-show="tbt" type="number" step="0.01">
             <!-- Where the drawbar touches a rear tyre: the map holds the implement there; 0 = no limit (fork only). -->

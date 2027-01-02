@@ -735,6 +735,7 @@ window.RemoteTransport = {
             frontTyre: str(), rearTyre: str(), // as written on the tyres, '' the picture's (fork only)
             cabWidth: f64(), cabLength: f64(), cabBack: f64(), // the cab roof (m), width or length 0 the picture's (fork only)
             importedPicture: '', // fork: a machine picture's pack id, from the frame's tail (below); none from a host before it
+            tankColor: 0xF4F6F7, // fork: a self-propelled sprayer's tank, from the frame's tail too
           };
           const gps = {
             isDualGps: !!u8(), dualHeadingOffset: f64(), dualReverseDistance: f64(),
@@ -859,6 +860,8 @@ window.RemoteTransport = {
           if (o + 1 <= dv.byteLength) display.lockWhileMoving = u8() !== 0;
           // The worked area's direction markers (#1304): off from a host from before them.
           if (o + 1 <= dv.byteLength) display.directionMarkersVisible = u8() !== 0;
+          // A self-propelled sprayer's tank colour: white from a host from before it.
+          if (o + 4 <= dv.byteLength) vehicle.tankColor = i32() & 0xFFFFFF;
           handlers.onConfig && handlers.onConfig({ vehicle, gps, roll, tool, uturn, tram, machine, display, autosteer, forkExtrasOff, barButtonsHidden, machinePictures, quickButtons });
           break;
         }

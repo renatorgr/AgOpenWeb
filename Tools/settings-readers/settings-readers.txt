@@ -1569,8 +1569,11 @@ tool.hitchType
   writes   ToolConfig.HitchType
   app      JobRig.From
   app      MainViewModel.ExportFieldIsoXml
+  app      ProfilePicker.Apply  (via OwnImplement.ChooseVehicle)
+  app      VehicleTypeStepViewModel.OnLeaving  (via OwnImplement.ChooseVehicle)
   page     SceneProjector.BuildConfig -> HitchType
   page     SceneProjector.ConfigFingerprint
+  routing  RemoteServerWiring.ApplyConfigSet  (via OwnImplement.ChooseVehicle)
   js       hitchType: used by no script; shown in config-panels.js, index.html, settings-panels.js
   save     ToolProfileJsonService, ToolProfileService
 
@@ -1698,7 +1701,7 @@ tool.length
   page     SceneProjector.BuildConfig -> Length
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       length: alerts.js, aog-import.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, credits.js, day-replay.js, field-builder.js, field-view.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, line-preview.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, perf-log.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, view-settings.js, vt.js, web-cards.js, wizards.js, work-textures.js, work-trail.js; shown in cfg-controls.js, index.html
+  js       length: alerts.js, aog-import.js, app-menu.js, bar-buttons.js, bars.js, card-pane.js, core.js, credits.js, day-replay.js, field-builder.js, field-view.js, fields.js, fork-extras.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, installer-lock.js, job-report.js, line-preview.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, perf-log.js, restore-points.js, skia-setup.js, spray-tank.js, tracks.js, treatment.js, view-settings.js, vt.js, web-cards.js, wizards.js, work-textures.js, work-trail.js; shown in cfg-controls.js, index.html, settings-panels.js
   save     ToolProfileJsonService, ToolProfileService
 
 tool.lookAheadOff
@@ -2491,7 +2494,7 @@ tool.workingPointFromHitch
   page     SceneProjector.BuildConfig -> WorkingPointFromHitch
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       workingPointFromHitch: machine-pictures.js, map-draw.js; shown in config-panels.js, index.html
+  js       workingPointFromHitch: machine-pictures.js, map-draw.js; shown in cfg-controls.js, config-panels.js, index.html
   save     HitchMigration, ToolProfileJsonService, ToolProfileService
 
 tool.zoneEnd
@@ -2925,6 +2928,21 @@ vehicle.antennaSide
   js       antennaOffset: map-draw.js, wizards.js; shown in cfg-controls.js, index.html
   save     ConfigurationService, ProfileJsonServiceV1, VehicleProfileJsonService
 
+vehicle.boomBehindAxle
+  writes   ToolConfig.WorkingPointFromHitch, VehicleConfig.ThreePointHitchLength
+  app      JobRig.From
+  app      MainViewModel.SteeringGeometry
+  app      RigGeometry.AttachX
+  app      RigGeometry.AxleToWorkingPoint
+  page     SceneProjector.BuildConfig -> ThreePointHitchLength
+  page     SceneProjector.BuildConfig -> WorkingPointFromHitch
+  page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot
+  routing  RemoteServerWiring.ApplyConfigSet  (via OwnImplement.SetBoomBehindAxle)
+  js       threePointHitchLength: machine-pictures.js, map-draw.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
+  js       workingPointFromHitch: machine-pictures.js, map-draw.js; shown in cfg-controls.js, config-panels.js, index.html
+  save     AgOpenGpsSettings, HitchMigration, ToolProfileJsonService, ToolProfileService, VehicleProfileJsonService
+
 vehicle.cabBack
   writes   VehicleConfig.CabBack
   page     SceneProjector.BuildConfig -> CabBack
@@ -2996,8 +3014,11 @@ vehicle.hitchType
   writes   VehicleConfig.HitchType
   app      JobRig.From
   app      MainViewModel.ExportFieldIsoXml
+  app      ProfilePicker.Apply  (via OwnImplement.ChooseVehicle)
+  app      VehicleTypeStepViewModel.OnLeaving  (via OwnImplement.ChooseVehicle)
   page     SceneProjector.BuildConfig -> HitchType
   page     SceneProjector.ConfigFingerprint
+  routing  RemoteServerWiring.ApplyConfigSet  (via OwnImplement.ChooseVehicle)
   js       hitchType: used by no script; shown in config-panels.js, index.html, settings-panels.js
   save     VehicleProfileJsonService
 
@@ -3036,6 +3057,13 @@ vehicle.rearTyre
   js       rearTyre: map-draw.js, wizards.js; shown in settings-panels.js
   save     VehicleProfileJsonService
 
+vehicle.tankColor
+  writes   VehicleConfig.TankColor
+  page     SceneProjector.BuildConfig -> TankColor
+  page     SceneProjector.ConfigFingerprint
+  js       tankColor: map-draw.js; shown in settings-panels.js
+  save     VehicleProfileJsonService
+
 vehicle.threePointHitchLength
   writes   VehicleConfig.ThreePointHitchLength
   app      JobRig.From
@@ -3045,7 +3073,8 @@ vehicle.threePointHitchLength
   page     SceneProjector.BuildConfig -> ThreePointHitchLength
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       threePointHitchLength: machine-pictures.js, map-draw.js; shown in config-panels.js, index.html, settings-panels.js
+  routing  RemoteServerWiring.ApplyConfigSet  (via OwnImplement.SetBoomBehindAxle)
+  js       threePointHitchLength: machine-pictures.js, map-draw.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
   save     AgOpenGpsSettings, HitchMigration, VehicleProfileJsonService
 
 vehicle.trackWidth
@@ -3084,7 +3113,7 @@ vehicle.trackWidth
   save     ConfigurationService, ProfileJsonServiceV1, VehicleProfileJsonService
 
 vehicle.type
-  writes   ToolConfig.IsToolFrontFixed, ToolConfig.IsToolRearFixed, ToolConfig.IsToolTBT, ToolConfig.IsToolTrailing, ToolConfig.Picture, VehicleConfig.Type
+  writes   ToolConfig.HitchType, ToolConfig.IsToolFrontFixed, ToolConfig.IsToolRearFixed, ToolConfig.IsToolTBT, ToolConfig.IsToolTrailing, ToolConfig.Picture, VehicleConfig.HitchType, VehicleConfig.Type
   app      BoundaryPolygon (initializer)  (via ToolConfig.MayPassOverLowObstacles)
   app      GoAroundPasses (initializer)  (via ToolConfig.MayPassOverLowObstacles)
   app      GoAroundPasses.LowKeepOutFor  (via ToolConfig.MayPassOverLowObstacles)
@@ -3095,6 +3124,7 @@ vehicle.type
   app      JobRig.From
   app      LowObstacleService (initializer)  (via ToolConfig.MayPassOverLowObstacles)
   app      LowObstacleService.Tick  (via ToolConfig.MayPassOverLowObstacles)
+  app      MainViewModel.ExportFieldIsoXml
   app      MainViewModel.SteeringGeometry
   app      ObstacleDetour.TrailedCutIn
   app      ProfilePicker.Apply
@@ -3113,12 +3143,14 @@ vehicle.type
   app      YouTurnPathingService.TurnObstacleCuts  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnStateMachine.EndKey  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnStateMachine.ObstacleTurnedAt  (via ToolConfig.MayPassOverLowObstacles)
+  page     SceneProjector.BuildConfig -> HitchType
   page     SceneProjector.BuildConfig -> Picture
   page     SceneProjector.BuildConfig -> Type
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
   routing  RemoteServerWiring.ApplyConfigSet  (via OwnImplement.ChooseVehicle)
+  js       hitchType: used by no script; shown in config-panels.js, index.html, settings-panels.js
   js       picture: fps-test.js, map-draw.js, map-layers.js, spray-tank.js; shown in config-panels.js, index.html
   js       type: day-replay.js, field-builder.js, fields.js, fps-test.js, frame.js, machine-pictures.js, map-draw.js, map-layers.js, move-lock.js, network.js, osk.js, swap-list.js, tracks.js, treatment.js, view-settings.js, vt.js, wizards.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService, VehicleProfileJsonService
