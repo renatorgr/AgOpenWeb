@@ -12,7 +12,7 @@ using TrackModel = AgOpenWeb.Models.Track.Track;
 
 namespace AgOpenWeb.ViewModels.Tests;
 
-/// <summary>A field made from the field that is open has the lines as they are on the screen, not as they were at the last save.</summary>
+/// <summary>A field made from the field that is open has the lines as they are on the screen, not as they were at the last save (#1330).</summary>
 [TestFixture]
 [NonParallelizable] // ConfigurationStore is a singleton
 public class CopyOpenFieldTests

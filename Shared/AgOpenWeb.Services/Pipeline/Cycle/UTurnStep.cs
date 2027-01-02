@@ -124,6 +124,11 @@ internal sealed class UTurnStep
     /// (#702): planned, never triggered.</summary>
     public bool HasTurnToStop => _youTurn.IsTriggered || _youTurn.IsExecuting || (_youTurn.TurnPath != null && _drive == null);
 
+    /// <summary>A turn of the planner's that AutoSteer off stopped, kept while the tractor is on it: engaged now, it is
+    /// taken up in this fix's <see cref="Tick"/> (<see cref="PlannedDrive.TurnKept"/>). Fork only: what joins a line as
+    /// AutoSteer is engaged waits for that (<c>GpsPipelineService.UpdateLineEntry</c>).</summary>
+    public bool TurnKept => _drive is { TurnKept: true };
+
     /// <summary>Drop the turn, whatever it was doing.</summary>
     public void Clear()
     {
@@ -142,12 +147,17 @@ internal sealed class UTurnStep
     /// side went back onto it once AutoSteer was on again (a tester's olive grove, 4 Dec 2026: the
     /// pressure sensor took AutoSteer off as he pressed the arrow, and engaged again 10 s later the
     /// turn went back onto the pass already sprayed). Fork only.
+    /// <para>With <paramref name="keepDriven"/> (the operator's stop, a switch, a rule) the planner's drive keeps the
+    /// turn being driven, to take it up again when AutoSteer is engaged on it (<see cref="PlannedDrive.TurnStopped"/>,
+    /// #1077: official's <c>StopTurn</c>). Not when one of the fork's guards stopped it: that turn was taking the
+    /// tractor or the implement into the fence or an obstacle, and the operator is told to steer by hand.</para>
     /// </summary>
-    public void ClearAsAutoSteerGoesOff(GuidanceWorkingState guidance)
+    public void ClearAsAutoSteerGoesOff(GuidanceWorkingState guidance, bool keepDriven)
     {
         bool? arrow = _youTurn.IsExecuting ? null : _youTurn.NextUTurnDirectionLeftOverride ?? _youTurn.HeldDirectionLeft;
         YouTurnStateMachine.ClearState(_youTurn);
-        _drive?.TurnDropped(_youTurn);
+        if (keepDriven) _drive?.TurnStopped(_youTurn);
+        else _drive?.TurnDropped(_youTurn);
         _arrowKept = arrow is { } left ? (left, _youTurnTrack, guidance.HowManyPathsAway, guidance.IsHeadingSameWay) : null;
         if (arrow is { } kept)
             _logger.LogDebug("[YouTurn] AutoSteer off with the U-turn arrow set {Side}: kept for pass {Pass} going the same way",
@@ -445,8 +455,9 @@ internal sealed class UTurnStep
         // first review: the replacement was taken for the planner of the turn).
         bool turnEndedHere = driveWasTurning && _drive is { Turning: false } && _turnStartedBy != null
             && _planner!.Planner != null;
-        if (_drive is { Turning: true }) { if (!driveWasTurning) _turnStartedBy = HerePlanner; }
-        else _turnStartedBy = null;
+        // A turn stopped by AutoSteer off and taken up again (#1077) is still the planner's that started it.
+        if (_drive is { Turning: true }) { if (!driveWasTurning) _turnStartedBy = HerePlanner ?? _turnStartedBy; }
+        else if (!TurnKept) _turnStartedBy = null;
         PlannerMakesTheTurns = _drive is { Turning: true }
             || (toTheDrive && (plannerMade || turnEndedHere) && youTurnEnabled && hasValidHeadlandLine && hasTickableTrack);
 

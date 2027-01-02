@@ -173,6 +173,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
     private bool _lineEntryOfferUntaken;
     private string? _lineEntryNotice;
     private bool _lineEntryWasEngaged;
+    private bool _turnKeptAtEngage;   // engaged this fix on a turn AutoSteer off had stopped, which the U-turn step takes up (#1077)
     private Models.Track.Track? _lineEntryTrack;
     private List<Vec3>? _lineEntryTrackPoints; // the track's points then: an edit replaces the list
     // The way being driven is to the pass AutoSteer chose itself as the nearest still to do
@@ -2003,6 +2004,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             _lineEntryPath != null || _sideStepPath != null,
             out bool hasValidHeadlandLine, out bool hasTickableTrack, out var tickCtx);
         SetGoAroundByThePlanner(_uTurnStep.PlannerMakesTheTurns, boundary); // fork only: as the step left it
+        if (_turnKeptAtEngage && !_uTurnStep.IsExecuting) _lineEntryWasEngaged = false; // fork only: joined on the next fix
 
         // Refresh the locals the downstream guidance branch reads — the tick
         // (or a drained intent above) may have updated them. CompleteTurn
@@ -2760,7 +2762,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
             _autoSteerService.SetSteerPaused(SteerPause.None);
             if (_uTurnStep.HasTurnToStop)
             {
-                _uTurnStep.ClearAsAutoSteerGoesOff(_guidance.Working);
+                // Dropped, never kept to be taken up again: a guard found it on its way into something.
+                _uTurnStep.ClearAsAutoSteerGoesOff(_guidance.Working, keepDriven: false);
                 isYouTurnTriggered = false;
                 isInYouTurn = false;
                 youTurnPath = null;
@@ -3160,10 +3163,12 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // Re-engaging autosteer rebuilds the turn from scratch via the auto
         // tick or a manual trigger.
         // (A turn the planner's drive only shows by hand, not triggered, is the drive's to keep and to drop: #702.)
+        // The planner's turn being driven is kept by its drive, shown and not triggered, and taken up again when
+        // AutoSteer is engaged on it (PlannedDrive.TurnStopped, #1077).
         if (!autoSteerEngaged
             && _uTurnStep.HasTurnToStop)
         {
-            _uTurnStep.ClearAsAutoSteerGoesOff(_guidance.Working);
+            _uTurnStep.ClearAsAutoSteerGoesOff(_guidance.Working, keepDriven: true);
             isYouTurnTriggered = false;
             isInYouTurn = false;
             youTurnPath = null;
@@ -3477,7 +3482,11 @@ public sealed class GpsPipelineService : IGpsPipelineService
         bool trackSwitched = !ReferenceEquals(track, _lineEntryTrack) || !ReferenceEquals(track?.Points, _lineEntryTrackPoints);
         _lineEntryTrack = track;
         _lineEntryTrackPoints = track?.Points;
-        bool engagedNow = autoSteerEngaged && !_lineEntryWasEngaged;
+        // Engaged on a turn AutoSteer off had stopped (#1077): this fix's U-turn step takes it up, so no line is joined:
+        // no way to the start of a pass, no S, no nearest pass still to do, no "the line runs out of the field". Not taken
+        // up (the tractor no longer on it), AutoSteer counts as engaged on the next fix (_turnKeptAtEngage).
+        _turnKeptAtEngage = autoSteerEngaged && !_lineEntryWasEngaged && _uTurnStep.TurnKept;
+        bool engagedNow = autoSteerEngaged && !_lineEntryWasEngaged && !_turnKeptAtEngage;
         _lineEntryWasEngaged = autoSteerEngaged;
 
         bool canPlan = autoSteerEngaged && !otherGuidance

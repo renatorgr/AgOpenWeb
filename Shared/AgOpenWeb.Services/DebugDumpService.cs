@@ -59,6 +59,7 @@ public class DebugDumpService
         string? calibrationsReport = null,
         string? implementGpsCsv = null,
         ISteerMachineLoopService? controlLoop = null,
+        ITramLineService? tramLines = null,
         string? machinePicturesReport = null,
         string? installerLockReport = null,
         string? restorePointsReport = null)
@@ -115,7 +116,7 @@ public class DebugDumpService
         // 4. Runtime state snapshot
         try
         {
-            entries.Add(("runtime_state.json", runtime.Json));
+            entries.Add(("runtime_state.json", WithTramLines(runtime.Json, tramLines)));
         }
         catch (Exception ex)
         {
@@ -670,6 +671,31 @@ public class DebugDumpService
                 store.Connections.MaxDifferentialAge,
                 store.Connections.MaxHdop
             },
+            // The tram lines (#1350: a report about them had none of their settings). The first three
+            // are what the tool's Tram tab sets; the systems are the Field Builder's.
+            Tram = new
+            {
+                store.Tram.TramWidth,
+                store.Guidance.TramPasses,
+                FirstTramPass = store.Guidance.TramLine,
+                store.Tram.StartPass,
+                TramLights = store.Guidance.TramDisplay,
+                store.Tram.IsOuterInverted,
+                DisplayMode = store.Tram.DisplayMode.ToString(),
+                store.Tram.IsEnabled,
+                Systems = store.Tram.Systems.Select(t => new
+                {
+                    t.Name,
+                    t.IsEnabled,
+                    t.ReferenceTrackName,
+                    t.ReferenceBoundaryIndex,
+                    t.TramWidth,
+                    Mode = t.Mode.ToString(),
+                    t.Offset,
+                    Direction = t.Direction.ToString(),
+                    t.PassCount
+                }).ToArray()
+            },
             Ahrs = store.Ahrs,
             AutoSteer = store.AutoSteer,
             NumSections = store.NumSections,
@@ -681,6 +707,25 @@ public class DebugDumpService
             ActiveToolProfile = store.ActiveToolProfileName
         };
         return JsonSerializer.Serialize(snapshot, JsonOptions);
+    }
+
+    /// <summary>
+    /// The runtime state with the tram lines that are on the map: how many of each kind. The settings
+    /// say what was asked for, this what was made of it (#1350).
+    /// </summary>
+    private static string WithTramLines(string runtimeJson, ITramLineService? tramLines)
+    {
+        if (tramLines == null) return runtimeJson;
+        if (System.Text.Json.Nodes.JsonNode.Parse(runtimeJson) is not System.Text.Json.Nodes.JsonObject obj) return runtimeJson;
+        obj["TramLines"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["HasTramLines"] = tramLines.HasTramLines,
+            ["OuterBoundaryTrackPoints"] = tramLines.OuterBoundaryTrack.Count,
+            ["InnerBoundaryTrackPoints"] = tramLines.InnerBoundaryTrack.Count,
+            ["BoundaryExtraLines"] = tramLines.BoundaryExtraLines.Count,
+            ["ParallelLines"] = tramLines.ParallelTramLines.Count
+        };
+        return obj.ToJsonString(JsonOptions);
     }
 
     /// <summary>

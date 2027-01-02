@@ -216,7 +216,7 @@ buttons only set them all, as AgOpenGPS. In Auto the look-ahead asks for on/off 
 coverage map wait the look-ahead time, so the valve acts at the edge and the map paints where
 the product lands (#707). With look-ahead off at 0 the turn-off delay is a plain overrun of both. In a bend it looks
 round it, for the boundary, the headland and ground already worked, by the tool's turn in rad/s whatever the loop's rate (31 Dec
-2026: taken for 10 ticks a second it bent a tenth of it), each section by its own way round it (a boom's outer end goes further
+2026: taken for 10 ticks a second it bent a tenth of it; official since #1339), each section by its own way round it (a boom's outer end goes further
 than its middle); no other section's start and no heading put right in one tick changes
 that turn (`SectionLookAheadInBendTests`). Look-ahead
 installs at AgOpenGPS's 1.0 s on / 0.5 s off (`ToolConfig.DefaultLookAheadOn/Off`): the time it
@@ -304,12 +304,21 @@ The sensors:
 - `RefusedSentenceSensor`: do the sentences arrive whole? A sentence the app decodes that fails its checksum
   or whose fields do not read was damaged between receiver and module. 5 in a minute is a fault (the rule
   the counting sensors share, `RecentEvents`). A kind the app does not decode is not counted.
+- `RefusedMessageSensor`: do the modules' messages arrive whole? A message the app reads (PGN 253, 250, 211,
+  212, 234, 237, 240, 221, a sprayer's 160 and 161 in this fork, and 251, 252, 254 from another program) whose checksum is wrong, or that is shorter
+  than its length says, is not used and does not count as the module heard (#1355: one changed bit of a
+  PGN 253 is the steer switch, and it put AutoSteer on), as AgOpenGPS (`ReceiveFromAgIO`). 5 in a minute is a
+  fault; it names the last one's PGN and address. Not asked (`PgnBuilder.AsksChecksum`): the hellos (126, 123,
+  121; most firmwares send a fixed last byte), the scan reply (203; two official modules send it wrong) and a
+  message nothing in the app reads. A PGN the app starts to read goes in that list.
 
 One message per cause: a sensor may name another that sees the cause of what it sees (`ExplainedBy`), and
 is not reported while that one is faulty. A damaged sentence is also a position that did not arrive, so the
-GPS arrival sensor yields to `RefusedSentenceSensor`.
+GPS arrival sensor yields to `RefusedSentenceSensor`, and the arrival sensors of PGN 253, 237, 211 and 240 to
+`RefusedMessageSensor`.
 
-**A warning only for now**: nothing is switched off, and nothing is repaired. Faulty data is put right where
+**A warning only for now**: nothing is switched off, and nothing is repaired (a damaged module
+message is not used, that is all). Faulty data is put right where
 it comes from (the cable, the set-up), never filtered or smoothed in the app.
 
 ### The simulator never steers the module
@@ -357,15 +366,15 @@ it, so for `MainViewModel.ModuleAnswerSeconds` (1 s) after the app took AutoStee
 guard, the screen button), the module reporting "steering" is its answer to that engage, not the operator
 (`IsModuleAnsweringTheApp`): a guard going off as AutoSteer went on was followed by 13 s of on and off, two sounds
 each time (Button, a bench module with the simulator driving it). After the module's own stop (its button, a
-kickout) the next press counts at once. Fork only. **A
-message of a module that steers, switches or moves the position (PGN 253, 250, 211, 234, 240, 221), or is the sprayer's own (160, 161), is used only whole**, its
-checksum right, as AgOpenGPS takes every one (`PgnProtocol.IsTaken`, asked in `UdpCommunicationService.ProcessReceivedData`; what is
-left out is one line in the log a minute): one bit changed in a PGN 253 turned AutoSteer on by itself (the random careless user,
-1 Jan 2027; official develop the same), and rubbish with the number 161 in it kept the map painting with the machine module silent
-(2 Jan). A hello, a scan reply and 237 are not asked, as AgOpenGPS never looked at theirs. Tests: `DamagedModuleMessageTests`.
+kickout) the next press counts at once. Fork only. A module's message that did not arrive whole is not used
+(`RefusedMessageSensor`, *Data quality* above; official since #1359, which took the place of the fork's own check, `PgnProtocol.IsTaken`):
+one bit changed in a PGN 253 turned AutoSteer on by itself (the random careless user, 1 Jan 2027). PGN 237 is asked too: the sprayer's
+and the seed drill's modules work its checksum out. So are the sprayer's own 160 and 161 (fork only: their lines in
+`PgnBuilder.AsksChecksum`): rubbish with the number 161 in it kept the map painting with the machine module silent (2 Jan). Tests:
+`DamagedModuleMessageTests`.
 
-**Engaged, the wheels are straight until this engagement's own guidance comes** (31 Dec 2026, CodeRabbit; official develop the
-same): `Engage` puts the angle of PGN 254 at 0, as a track leaves it while AutoSteer is off, and the first angle is taken
+**Engaged, the wheels are straight until this engagement's own guidance comes** (31 Dec 2026, CodeRabbit; official since
+#1335): `Engage` puts the angle of PGN 254 at 0, as a track leaves it while AutoSteer is off, and the first angle is taken
 whatever the deadzone held. Contour and a recorded path write no angle while it is off, so the last engagement's, a tight turn
 maybe, was steered to until the next fix, or for a second with no contour line near. The two flags of "on" change in one step
 (`_engageGate`). A section master the work switch asks for is pressed at once on the host loop, not queued: on and off again
@@ -538,7 +547,7 @@ between), and a GNS sentence with half a position is no fix, whatever its mode l
 available - no position from the receiver"; it went on and off again a second later, the module told to steer meanwhile), and contour that finds no line near the
 tractor goes off saying that, not "no GPS" (the random careless user, 1 Jan 2027). The module's steer switch is looked at with no position too
 (`CheckModules`, every 100 ms, that switch alone): looked at with each GPS cycle only, one put on meanwhile did nothing, and AutoSteer went on by
-itself as the GPS came back; now it is refused and told then, and asks for off and on again (official develop the same as it was; the work switch is
+itself as the GPS came back; now it is refused and told then, and asks for off and on again (both official since #1358; the work switch is
 still taken as the GPS comes back). A position's age goes by the monotonic clock (`IGpsService.PositionAge`). Tests: `WorkSwitchTests`, `NoPositionFromReceiverTests`, `SafetyReadingTests` (Services),
 `GpsLostWhyTests` (RemoteServer), `GpsLostTests`, `AutoSteerOffReasonTests`, `ControlLossGraceTests` (ViewModels).
 
@@ -1764,7 +1773,7 @@ and the name is forgotten (the operator was told the drill's line was put in, an
 field copied with its headland and its lines takes the line chosen (`ActiveTrack.txt`) with `PerImplement.json`, which
 names the implement whose line the field's file holds. A field copied (`FieldCopyService`) takes the headland line only with
 Headland ticked, a copy that fails leaves no folder, a file held or replaced by the job's autosave is tried again
-(`AtomicJsonFile.CopyFile`), and the open field is saved before it is copied (31 Dec 2026). Tests:
+(`AtomicJsonFile.CopyFile`), and the open field is saved before it is copied (31 Dec 2026; the line, the save and a copied field's jobs being the copy's own official since #1336, #1338 and #1357). Tests:
 `PerImplementTests` (ViewModels: the whole chain), `CopyOpenFieldTests`,
 `PerImplementFileTests`, `FieldCopyServiceTests`, `FieldMoveTests`, `HeadlandForImplementTests` (Models).
 
@@ -3814,10 +3823,23 @@ turns from the on-screen buttons) with paths built by `YouTurnCreationService`:
   for a turn built over GPS cycles that the tractor sped up during (`BuildTurnPath`). Tests: `NearCropTurnPlanTests`,
   `CropEdgeRoomTests` (Models), `YouTurnTrackSwitchTests` (`TurnsNearTheCrop_...`), `ToolProfileUTurnTramTests`.
 
-- **A planner turn waiting to be driven** (31 Dec 2026, fork only, safety; `PlannedDrive`): planned up to a pass ahead,
+- **A turn stopped by AutoSteer off is taken up again** (official #1348, 1 Jan 2027; `PlannedDrive.TurnStopped`,
+  `TakeUpStopped`): the planner's turn being driven is kept, shown and not driven, while the tractor is on it by hand
+  (within the U-turn radius of what is left of its path, heading along it, the planner the one that made it), and
+  AutoSteer engaged again drives it on onto its pass; driven off it, to its end, or with the line moved it is dropped. The
+  fork's part: a turn one of its guards stopped (the implement over a hard fence, the tractor or the implement in an
+  obstacle, an obstacle changed under it) is dropped, never kept (`UTurnStep.ClearAsAutoSteerGoesOff`'s `keepDriven`),
+  and what the fork does as AutoSteer is engaged in the headland (the way to the start of a pass, the nearest pass still
+  to do, the S beside a hard fence, off at once facing out of the field) leaves such a turn alone
+  (`GpsPipelineService._turnKeptAtEngage`): with none of it, AutoSteer went off again with "no room to move onto this
+  line". Let go on that very fix, the engagement counts on the next one. Tests: `TurnStoppedByAutoSteerOffTests`
+  (official's), `StoppedTurnBesideTheForkTests`.
+- **The planner says the headland is too narrow** (official #1356): once for a headland line, radius and distance from
+  boundary, when a turn that leaves its pass before the headland line, or comes onto the next one after it, is driven.
+- **A planner turn waiting to be driven** (31 Dec 2026, safety; `PlannedDrive`): planned up to a pass ahead,
   it was kept and driven when the U-turn radius, the distance from boundary, the implement or the fence had changed since
   (the planner is made again for each, the turn was not: `PlannedTurn.MadeBy`). It is now dropped as the planner changes
-  and its end asked again. The planner's turns, the button's too, are never tighter than AutoSteer steers
+  and its end asked again (official since #1327; the rest of this is fork only). The planner's turns, the button's too, are never tighter than AutoSteer steers
   (`YouTurnStateMachine.RadiusTighterThanSteered`, as the method before it): no turn, the operator told the radius that is,
   asked again when Max Steer Angle or the wheelbase change. A turn left for contour or a recorded path is over (kept as
   driven, it was steered back to as contour went off), more than half driven on the pass it lands on (`Complete`), and a
@@ -4588,7 +4610,7 @@ AutoSteer went off, and the lap outside the fence of the boundary curve was show
 nothing. Tests: `HardFencePassesTests`.
 
 ## A curve's pass past a bend near its end
-A curve's pass on the inside of a bend near A or B goes on past the bend, as AgOpenGPS's (fork #845, 30 Dec 2026).
+A curve's pass on the inside of a bend near A or B goes on past the bend, as AgOpenGPS's (fork #845, 30 Dec 2026; official since #1322).
 The offset takes away the bend, the curve's end and the first metres past it (30 m of them for a pass 72 m inside a 45°
 bend: the offset times the tangent of half the bend), and `ExtendPass` runs a pass on only at an end the offset kept,
 looked at 1 m past it, so a curve picked off the fence with A and B in rounded corners (an installer's test field) had
@@ -4842,8 +4864,8 @@ every run (a tester's tractor, 18 Nov 2026). A reading of two thirds of Max Limi
 (`IsStalledReading`, `StalledShare`). It was half: a proportional valve held to its coil's current works between about
 45 and 90 to 105, so its true minimum (42 to 48 on two tractors) read as stalled. Standing still the tyres hold the
 wheels (57 standing, 48 at walking pace on that tractor), and the refusal says to run the test at walking pace.
-**Invert Motor goes back too** unless the wheels were seen moving the right way with it (31 Dec 2026; official develop has
-the same): the ramp turns it round for its second try, and stopped there (a hand on the wheel as it began, a tyre that let
+**Invert Motor goes back too** unless the wheels were seen moving the right way with it (31 Dec 2026; official since
+#1334): the ramp turns it round for its second try, and stopped there (a hand on the wheel as it began, a tyre that let
 go, Cancel) it stayed turned round and was saved, so AutoSteer drove the wheels away from the line.
 Leaving the step mid-ramp puts the operator's gain and minimum PWM back at once (`RestoreOperatorSettings`): Cancel
 or a lost screen leaves the step and saves the profile straight away (`EndRemoteSteerWizard`), and the ramp's
