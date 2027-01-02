@@ -268,8 +268,11 @@ public class FieldFilesPowerCutTests
         string paths = Path.Combine(_dir, "recorded-paths.geojson"), strips = Path.Combine(_dir, "contours.geojson");
         GeoJsonFieldService.SaveRecordedPath(_dir, "One", path);
         GeoJsonFieldService.AppendContours(_dir, new[] { new List<Vec3> { new(0, 0, 0), new(0, 50, 0) } });
-        File.Move(paths, paths + ".bak", overwrite: true);
-        File.Move(strips, strips + ".bak", overwrite: true);
+        foreach (var file in new[] { paths, strips })
+        {
+            File.Copy(file, file + ".tmp");                    // the new file, not in its place yet
+            File.Move(file, file + ".bak", overwrite: true);
+        }
 
         Assert.That(GeoJsonFieldService.LoadContours(_dir), Has.Count.EqualTo(1));
         GeoJsonFieldService.AppendContours(_dir, new[] { new List<Vec3> { new(9, 0, 0), new(9, 50, 0) } });
@@ -280,5 +283,43 @@ public class FieldFilesPowerCutTests
         GeoJsonFieldService.DeleteRecordedPath(_dir, "One");
         GeoJsonFieldService.DeleteRecordedPath(_dir, "Two");
         Assert.That(GeoJsonFieldService.ListRecordedPaths(_dir), Is.Empty, "all deleted: the copy goes too");
+    }
+
+    /// <summary>A build before 2027 left the copy as the last path or the strips were deleted (Fable on fork #934).</summary>
+    [Test]
+    public void The_copy_left_by_an_older_build_as_the_last_one_was_deleted_brings_nothing_back()
+    {
+        var path = new List<Models.Track.RecPathPoint> { new(0, 0, 0, 5, false), new(0, 10, 0, 5, false) };
+        string paths = Path.Combine(_dir, "recorded-paths.geojson"), strips = Path.Combine(_dir, "contours.geojson");
+        GeoJsonFieldService.SaveRecordedPath(_dir, "One", path);
+        GeoJsonFieldService.AppendContours(_dir, new[] { new List<Vec3> { new(0, 0, 0), new(0, 50, 0) } });
+        File.Move(paths, paths + ".bak", overwrite: true);
+        File.Move(strips, strips + ".bak", overwrite: true);
+
+        Assert.That(GeoJsonFieldService.ListRecordedPaths(_dir), Is.Empty);
+        Assert.That(GeoJsonFieldService.LoadRecordedPath(_dir, "One"), Is.Null);
+        Assert.That(GeoJsonFieldService.LoadContours(_dir), Is.Empty);
+        Assert.That(File.Exists(paths), Is.False);
+    }
+
+    /// <summary>The broadcaster asks for the names at 10 Hz: one that threw left every screen with no tractor, no dialogs and
+    /// no sections (Fable on fork #934).</summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Recorded_paths_that_do_not_read_are_none_and_the_next_one_recorded_is_saved(bool copyAlone)
+    {
+        var path = new List<Models.Track.RecPathPoint> { new(0, 0, 0, 5, false), new(0, 10, 0, 5, false) };
+        string paths = Path.Combine(_dir, "recorded-paths.geojson");
+        if (copyAlone)
+        {
+            File.WriteAllText(paths + ".bak", "");
+            File.WriteAllText(paths + ".tmp", "");
+        }
+        else File.WriteAllText(paths, "{\"type\":");
+
+        Assert.That(GeoJsonFieldService.ListRecordedPaths(_dir), Is.Empty);
+        GeoJsonFieldService.SaveRecordedPath(_dir, "Two", path);
+        Assert.That(GeoJsonFieldService.ListRecordedPaths(_dir), Is.EqualTo(new[] { "Two" }));
+        Assert.That(Directory.GetFiles(_dir, "recorded-paths.geojson.corrupt.*"), Has.Length.EqualTo(copyAlone ? 0 : 1));
     }
 }

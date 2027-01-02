@@ -3336,7 +3336,8 @@ time it is opened). The tractor's hitches and gains are still read from every im
   `js/frame.js`) with nothing else open, nothing being drawn or tapped on the map, no field open and the tractor standing;
   the host looks again at whether there is still nothing here (`TakeOffer`: something made since, the offer goes), reads the
   folder and that screen opens the panel (`byItself`). Nothing comes in until Import is pressed. Opened once with an offer
-  there or on its way, by itself or by the operator (refused with AutoSteer on counts too), it is never offered again (`AppSettings.AgOpenGpsImportOffered`; the
+  there or on its way, by itself or by the operator (refused with AutoSteer on counts too), it is never offered again (`AppSettings.AgOpenGpsImportOffered`, set as
+  the panel opens, not as a screen asks: one that lost control meanwhile opens nothing, and the next start offers it; the
   settings reset with nothing here yet is a first start again).
 - **AgOpenGPS's folder is only read, and nothing of ours is written over**: a name taken is off by definition and comes in
   beside ours as "name (AOG)", "name (AOG 2)" (`AgOpenGpsFolder.FreeName`: a name no other of the folder has either; every

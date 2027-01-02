@@ -570,11 +570,12 @@ public class AgOpenGpsImportServiceTests
             Assert.That(Offered(next), Is.False);
             Assert.That(state.GetProperty("stage").GetString(), Is.EqualTo("listed"));
             Assert.That(state.GetProperty("byItself").GetBoolean(), Is.True);
-            Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.True);
+            Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.False, "the screen that asked may have lost control by now");
         });
         next.Open(); // as the panel does as it opens
         Assert.Multiple(() =>
         {
+            Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.True);
             Assert.That(State(next).GetProperty("list").GetInt64(), Is.EqualTo(state.GetProperty("list").GetInt64()), "the same list, not read again");
             Assert.That(State(next).GetProperty("byItself").GetBoolean(), Is.True);
             Assert.That(TreeOf(_data), Is.EqualTo(before), "nothing came in");
@@ -687,6 +688,7 @@ public class AgOpenGpsImportServiceTests
         s.Start();
         _host.RunAll();
         s.TakeOffer();
+        s.Open();
         Assert.That(_log.Lines.Count(l => l.Contains("could not be saved: it is offered again")), Is.EqualTo(lines));
     }
 

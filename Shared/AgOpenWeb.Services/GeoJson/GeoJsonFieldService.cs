@@ -223,6 +223,13 @@ public partial class GeoJsonFieldService
             .Where(p => p.TrackPoints.Count > 0)
             .Select(p => BuildHeadlandPathFeature(geo, p)));
 
+    /// <summary>The headland lines saved now; false when the disk refused them, or the file does not read.</summary>
+    public static bool TrySaveHeadlandLine(string fieldDirectory, HeadlandLine headlandLine)
+    {
+        try { PrepareSaveHeadlandLine(fieldDirectory, headlandLine).Write(); return true; }
+        catch (Exception ex) when (IsDamage(ex) || ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
     public static FieldWrite PrepareRemoveHeadlandPolygon(string fieldDirectory) =>
         PrepareRole(fieldDirectory, FeatureRoles.Headland, _ => Array.Empty<GeoJsonFeature>());
 

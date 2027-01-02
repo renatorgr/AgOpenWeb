@@ -345,9 +345,9 @@ public partial class MainViewModel
                     GeoJsonFieldService.SaveTracks(newFieldPath, tracks);
                 // The headland too, before the field is opened: the question about the worked area can put the opening off,
                 // and saved to the field open after it, the headland went over the one of the field before.
-                if (boundary?.HeadlandPolygon is { } headland)
-                    GeoJsonFieldService.PrepareSaveHeadlandLine(newFieldPath, HeadlandOf(headland.Points
-                        .Select(p => new Vec3(p.Easting, p.Northing, 0)).ToList(), DefaultHeadlandDistance)).Write();
+                if (boundary?.HeadlandPolygon is { } headland && !GeoJsonFieldService.TrySaveHeadlandLine(newFieldPath,
+                        HeadlandOf(headland.Points.Select(p => new Vec3(p.Easting, p.Northing, 0)).ToList(), DefaultHeadlandDistance)))
+                    ReportFailure("The headland of the field could not be saved. Make it again in the Field Builder.");
                 await OpenCreatedFieldAsync(newFieldPath, newFieldName);
 
                 var innerCount = hasBoundary ? parsedBoundaries.Count - 1 : 0;
