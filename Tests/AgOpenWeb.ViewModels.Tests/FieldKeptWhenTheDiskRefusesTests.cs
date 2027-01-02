@@ -72,6 +72,25 @@ public class FieldKeptWhenTheDiskRefusesTests
         Assert.That(GeoJsonFieldService.LoadFlags(_dir).Select(f => Math.Round(f.Easting)), Is.EqualTo(new[] { 2.0, 5.0 }));
     }
 
+    /// <summary>A save refused in a field, written when another one was closed, went over what had been written in the
+    /// first since: tracks copied in, a headland line (found in a review, 2 Jan 2027).</summary>
+    [Test]
+    public void A_refused_save_is_forgotten_once_its_field_is_closed()
+    {
+        var fields = new FieldService();
+        var written = new List<string>();
+        bool refuse = true;
+        fields.SetActiveField(new Field { Name = "F", DirectoryPath = _dir });
+
+        fields.WriteInBackground(new GeoJsonFieldService.FieldWrite(Path.Combine(_dir, "field.geojson") + "#track",
+            () => { if (refuse) throw new IOException("held"); written.Add("of the closed field"); }), _ => { });
+        fields.FlushWrites(TimeSpan.FromSeconds(10));
+        fields.SetActiveField(null);
+        refuse = false;
+        fields.FlushWrites(TimeSpan.FromSeconds(10));
+        Assert.That(written, Is.Empty);
+    }
+
     [Test]
     public void A_refused_save_is_kept_until_its_role_is_written_and_goes_with_its_field()
     {
@@ -101,6 +120,40 @@ public class FieldKeptWhenTheDiskRefusesTests
         Assert.That(written, Has.Count.EqualTo(1), "nothing is written for a field that was deleted");
     }
 
+    /// <summary>The recorded path is in a file of its own, and a write that can never be right again (the field's origin
+    /// changed) is not tried for ever (found by CodeRabbit on fork #923).</summary>
+    [Test]
+    public void Every_file_of_a_field_is_looked_at_and_a_save_that_can_no_longer_be_made_is_let_go()
+    {
+        var fields = new FieldService();
+        var written = new List<string>();
+        Exception? refusal = new IOException("held");
+        void Queue(string key) => fields.WriteInBackground(new GeoJsonFieldService.FieldWrite(Path.Combine(_dir, key),
+            () => { if (refusal != null) throw refusal; written.Add(key); }), _ => { });
+
+        Queue("recorded-paths.geojson#current");
+        Assert.That(() => fields.SaveField(fields.LoadField(_dir)), Throws.InstanceOf<IOException>());
+        refusal = null;
+        fields.SaveField(fields.LoadField(_dir));
+        Assert.That(written, Is.EqualTo(new[] { "recorded-paths.geojson#current" }));
+
+        refusal = new IOException("held");
+        Queue("field.geojson#flag");
+        fields.FlushWrites(TimeSpan.FromSeconds(10));
+        refusal = new InvalidDataException("the field was moved");
+        fields.FlushWrites(TimeSpan.FromSeconds(10));
+        Assert.That(() => fields.SaveField(fields.LoadField(_dir)), Throws.Nothing);
+
+        refusal = new IOException("held");
+        Queue("recorded-paths.geojson#current");
+        fields.FlushWrites(TimeSpan.FromSeconds(10));
+        fields.DeleteField(_dir);
+        Directory.CreateDirectory(_dir);
+        refusal = null;
+        fields.FlushWrites(TimeSpan.FromSeconds(10));
+        Assert.That(written, Has.Count.EqualTo(1), "not into a field made with the same name");
+    }
+
     [Test]
     public void At_exit_the_rest_is_saved_with_the_coverage_refused()
     {
@@ -114,7 +167,7 @@ public class FieldKeptWhenTheDiskRefusesTests
         Assert.That(vm.SaveOpenFieldForExit(TimeSpan.FromSeconds(5)), Is.False, "said so");
 
         b.FieldService.Received().SaveField(Arg.Is<Field>(f => f.Name == "F"));
-        b.JobService.Received().SaveActiveJob(Arg.Any<double>());
+        b.JobService.Received().SaveActiveJob(null); // its area as last saved with its coverage
         b.JobService.DidNotReceive().DiscardUnsavedCoverage(Arg.Any<string>());
     }
 
@@ -130,6 +183,7 @@ public class FieldKeptWhenTheDiskRefusesTests
 
         await vm.CloseFieldAsync();
 
+        b.JobService.Received().SuspendCurrentJob(null); // its area as last saved with its coverage
         b.JobService.DidNotReceive().DiscardUnsavedCoverage(Arg.Any<string>());
     }
 

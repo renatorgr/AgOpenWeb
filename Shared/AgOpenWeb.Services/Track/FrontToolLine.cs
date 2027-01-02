@@ -156,9 +156,9 @@ public static class FrontToolLine
     }
 
     /// <summary>
-    /// A closed pass moved by the implement's pull (<see cref="TowedShifts"/>) all round. The pull is walked round the lap three times, and the
-    /// middle time round is the line: whichever way the lap is driven, a pivot started straight
-    /// behind the implement has settled by then, and the headings there are the lap's own. Points every
+    /// A closed pass moved by the implement's pull (<see cref="TowedShifts"/>) all round. The pull is walked round the lap once,
+    /// with the stretch before its first point and the one after its last walked too (<see cref="LapLeadReaches"/>): whichever way the lap is
+    /// driven, a pivot started straight behind the implement has settled by then, and the headings there are the lap's own. Points every
     /// <see cref="StretchStep"/> near the ends of a long stretch, as an open pass gets
     /// (<see cref="WithPointsNearStretchEnds"/>); the lap's points once each, the first not
     /// repeated at the end. Null when it would move less than <see cref="MinShift"/> anywhere, or
@@ -177,25 +177,34 @@ public static class FrontToolLine
         int n = dense.Count - 1;
         if (n < 3) return null;
 
-        // Round three times and back to the start.
-        var thrice = new List<Vec3>(3 * n + 1);
-        for (int k = 0; k < 3; k++)
-            for (int i = 0; i < n; i++) thrice.Add(dense[i]);
-        thrice.Add(dense[0]);
-        var cum = new double[thrice.Count];
-        for (int i = 1; i < thrice.Count; i++) cum[i] = cum[i - 1] + GeometryMath.Distance(thrice[i - 1], thrice[i]);
+        // The lap once round, the last stretch of it before its first point and the first stretch of it after its last (all of
+        // it on a lap shorter than that). Walked three times round, a 2 km lap took the cycle 0.15 s, and it is made
+        // again as the tractor turns round on it.
+        double lead = LapLeadReaches * reach;
+        int Lead(Func<int, int> at) // how many points from the seam on cover it, at most a lap
+        {
+            double s = 0;
+            for (int i = 1; i < n; i++)
+                if ((s += GeometryMath.Distance(dense[at(i - 1)], dense[at(i)])) >= lead) return i;
+            return n;
+        }
+        int before = Lead(i => i == 0 ? 0 : n - i), after = Lead(i => i);
+        var round = new List<Vec3>(before + n + after + 1);
+        for (int i = -before; i <= n + after; i++) round.Add(dense[((i % n) + n) % n]);
+        var cum = new double[round.Count];
+        for (int i = 1; i < round.Count; i++) cum[i] = cum[i - 1] + GeometryMath.Distance(round[i - 1], round[i]);
         if (cum[^1] < 1e-6) return null;
-        var shifts = TowedShifts(thrice, cum, reach, forward, minRadius);
+        var shifts = TowedShifts(round, cum, reach, forward, minRadius);
 
         double most = 0;
         var line = new List<Vec3>(n);
         for (int i = 0; i < n; i++)
         {
-            int j = n + i; // the middle time round
+            int j = before + i;
             double shift = shifts[j];
             most = Math.Max(most, Math.Abs(shift));
-            double h = HeadingOn(thrice, cum, cum[j]);
-            var p = thrice[j];
+            double h = HeadingOn(round, cum, cum[j]);
+            var p = round[j];
             // Right of a heading h is (cos h, -sin h).
             line.Add(new Vec3(p.Easting + shift * Math.Cos(h), p.Northing - shift * Math.Sin(h), p.Heading));
         }
@@ -298,6 +307,10 @@ public static class FrontToolLine
     /// <summary>A move of the pivot's line smaller than this is none, m: the pull dies away along a
     /// straight stretch without ever reaching 0.</summary>
     private const double TowNoise = 0.001;
+
+    /// <summary>The stretch walked before a lap's first point and after its last, in reaches: the pivot, started up to 2 m
+    /// beside its place, is within a tenth of a millimetre of it then.</summary>
+    private const double LapLeadReaches = 10;
 
     /// <summary>Past a bend the pivot comes back onto a straight pass as e^(−s/reach): within
     /// <see cref="TowNoise"/> of it after this many reaches from 2 m off.</summary>

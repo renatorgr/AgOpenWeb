@@ -214,7 +214,7 @@ public partial class MainViewModel
             // single UI-thread point where they become PropertyChanged events
             // on State.Guidance.
             var sg = State.Guidance;
-            sg.ActiveTrack = g.ActiveTrack;
+            (sg.ActiveTrack, sg.TrackPoints) = (g.ActiveTrack, g.TrackPoints);
             sg.IsGuidanceActive = g.IsGuidanceActive;
             sg.CrossTrackError = g.CrossTrackError;
             sg.HeadingError = g.HeadingError;

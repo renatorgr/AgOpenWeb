@@ -75,7 +75,9 @@ public class LineTuneRunTests
         Assume.That(sim.NudgeOffset, Is.EqualTo(home + LineTuneRun.StepM).Within(0.001));
         int asked = sim.NudgeCalls;
 
-        run.MoveTakenOff();
+        run.MoveTakenOff("Swapped.");
+        Assert.That(run.Stage, Is.EqualTo(LineTuneStage.Stopped), "at once, with no GPS too");
+        run.Stop("Stop pressed.");
         sim.NudgeOffset = -home;
         for (int i = 0; i < 50; i++) run.OnSample(sim.Cycle());
 

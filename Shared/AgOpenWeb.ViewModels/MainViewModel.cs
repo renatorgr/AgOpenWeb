@@ -1495,7 +1495,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex) { refused = ex; }
         _fieldService.FlushWrites(TimeSpan.FromSeconds(5)); // the queued writes first (#1245)
-        SaveFieldFiles(field, refused, () => _jobService.SaveActiveJob(_coverageMapService.TotalWorkedArea)); // the job's totals (#1195)
+        SaveFieldFiles(field, refused, () => _jobService.SaveActiveJob(refused == null ? _coverageMapService.TotalWorkedArea : null)); // the job's totals (#1195), its area as last saved with its coverage
         _logger.LogDebug("[Field] Saved '{FieldName}' at exit", field.Name);
         return profiles;
     }
@@ -1565,7 +1565,7 @@ public partial class MainViewModel : ObservableObject
             await Task.Run(() => _fieldService.FlushWrites(TimeSpan.FromSeconds(10))); // the queued ones first (#1245)
             // Suspend rather than close: no operator action closes a job, so the field's next open
             // resumes it. Its totals are written, the area the coverage's just saved under it (#1195).
-            SaveFieldFiles(ActiveField, refused, () => _jobService.SuspendCurrentJob(worked));
+            SaveFieldFiles(ActiveField, refused, () => _jobService.SuspendCurrentJob(refused == null ? worked : null));
         }
         catch (Exception ex)
         {

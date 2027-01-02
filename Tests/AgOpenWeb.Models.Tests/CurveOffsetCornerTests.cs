@@ -67,7 +67,7 @@ public class CurveOffsetCornerTests
         Assert.That(pass.Min(ToSides), Is.GreaterThan(d - 0.6));
         foreach (int e in new[] { -1, 1 })
             foreach (int n in new[] { -1, 1 })
-                Assert.That(pass.Min(p => Math.Sqrt(Math.Pow(p.Easting - e * (50 - d), 2) + Math.Pow(p.Northing - n * (50 - d), 2))), Is.LessThan(2.6), "to each of its corners");
+                Assert.That(pass.Min(p => Math.Sqrt(Math.Pow(p.Easting - e * (50 - d), 2) + Math.Pow(p.Northing - n * (50 - d), 2))), Is.LessThan(5), "to each of its corners, a point's spacing at most");
     }
 
     // The largest change of heading from one segment of a line to the next (degrees).

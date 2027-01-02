@@ -77,7 +77,7 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
     /// operator's, so the track does not keep it (left for another line, or saved, with the move on it).</summary>
     public double MoveOnLine(object? track, double nudge) => _run?.MoveOnLine(track, nudge, NowS()) ?? 0;
     /// <summary>The line was given to the pipeline again without the run's move on it (Swap A/B).</summary>
-    public void MoveTakenOff() => _run?.MoveTakenOff();
+    public void MoveTakenOff() => _run?.MoveTakenOff("A and B of the line were swapped.");
     /// <summary>Stanley steers (else Pure Pursuit): what the run tunes now, or the way of the value found.</summary>
     public bool Stanley => _run?.Stanley ?? Guidance.IsStanley;
     /// <summary>The run tunes both ways and proposes the better.</summary>

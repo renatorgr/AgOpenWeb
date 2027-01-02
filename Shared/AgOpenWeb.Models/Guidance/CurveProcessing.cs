@@ -855,8 +855,8 @@ namespace AgOpenWeb.Models.Guidance
         /// <summary>
         /// The curve with points on its long bare stretches (a file of another program, a curve drawn with a few taps): the
         /// collision test looks at the distance to its points, and a corner's offset a stretch away from any lay on the
-        /// curve itself. Half the offset apart, 1 to 5 m: a stretch is then told within 3 % of the offset. The curve as it is
-        /// when it has none, and a straight line (two points).
+        /// curve itself. Half the offset apart, 1 to 5 m: a stretch is then told within 3 % of the offset, and a corner is cut by
+        /// no more than that. The curve as it is when it has none, and a straight line (two points).
         /// </summary>
         private static List<Vec3> WithPointsOnLongStretches(IReadOnlyList<Vec3> points, double offset)
         {
@@ -893,14 +893,16 @@ namespace AgOpenWeb.Models.Guidance
                 // between the stretch before it and the one after), where the two stretches' offsets meet. Square to the
                 // stretch after it alone, as the point's heading is, it leans back towards the point before: past half the
                 // bend's radius every one of the bend's points was too near and taken away, and the pass ran straight
-                // across the bend (13 m off inside a 100 m one; AgOpenGPS's heading is the one through the point,
-                // CABCurve.CalculateHeadings). On the outside the arc below starts from it.
+                // across the bend (14 m off inside a 100 m one with a point every metre; AgOpenGPS's heading is the one
+                // through the point, CABCurve.CalculateHeadings). Not at a corner (BendPointFurther). On the outside the arc
+                // below starts from it.
                 double way = pt.Heading, away = offsetDistance;
                 int before = i > 0 ? i - 1 : closed && refCount > 2 && SamePoint(pt, originalPoints[refCount - 1]) ? refCount - 2 : -1;
                 if (before >= 0)
                 {
                     double turn = Math.IEEERemainder(pt.Heading - originalPoints[before].Heading, 2 * Math.PI);
-                    if (turn * offsetDistance > 0 && Math.Abs(turn) <= Math.PI / 2) // (a sharper one is left out: SharpInsideBend)
+                    if (turn * offsetDistance > 0 && Math.Abs(turn) < Math.PI / 2
+                        && Math.Abs(offsetDistance) * (1 / Math.Cos(turn / 2) - 1) <= BendPointFurther)
                     {
                         way -= turn / 2;
                         away /= Math.Cos(turn / 2);
@@ -957,6 +959,12 @@ namespace AgOpenWeb.Models.Guidance
             }
             return offsetPoints;
         }
+
+        // How much further than the pass (metres) a point inside a bend may be moved along the bisector: the points of a
+        // round bend, a millimetre to some centimetres. At a corner (20° and more, far in) where the two stretches' offsets
+        // meet is on the pass only between two long straights: round a fence of several corners it lay up to 8 m further in
+        // than the pass, as far from every one of them (Tapada da Casa, lap 8), so a corner's point is moved as before.
+        private const double BendPointFurther = 0.1;
 
         // Points of its run-on a pass gets past a bend at its end: enough in one line for ExtendPass to run on
         // along them (it takes its direction from the last five).

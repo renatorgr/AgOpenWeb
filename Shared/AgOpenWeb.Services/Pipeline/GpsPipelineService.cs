@@ -644,6 +644,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
     // the result, with the last track's pass and nudge; the view model, taking that for the new track's own pair,
     // pushed it back, and the new line opened on the old one's pass. Cycle thread, under _stateLock.
     private Models.Track.Track? _cycleTrack;
+    private List<Vec3>? _cycleTrackPoints; // its points as the cycle began: Swap A/B replaces them under a cycle (fork only)
     private bool _steeringResetPending;
     private bool _fieldOpenedPending;
 
@@ -661,6 +662,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             _guidance.TrackChosen(t.PassNumber, t.NudgeOffset, t.Chosen);
             _pendingTrack = null;
         }
+        _cycleTrackPoints = _cycleTrack?.Points;
         if (_steeringResetPending)
         {
             _guidance.ForgetSteering();
@@ -1886,7 +1888,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             // Stamp which track this cycle's pass number / nudge belong to, so the VM can
             // tell a mirror of the current track's values from a stale one right after a
             // track switch (SaveTracksToFile, #107).
-            _guidance.Stamp(track);
+            _guidance.Stamp(track, _cycleTrackPoints);
             // Phase D D3: pass number / nudge offset live on _guidance.Working as
             // the single source of truth. Still read under lock here because
             // SetActiveTrack (UI-thread) writes them under the same lock.

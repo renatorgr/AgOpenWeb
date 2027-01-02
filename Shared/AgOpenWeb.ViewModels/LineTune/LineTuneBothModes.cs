@@ -36,7 +36,7 @@ public interface ILineTuneSession
     /// <summary>How much of the nudge the line shows is the run's own move (<see cref="LineTuneRun.MoveOnLine"/>).</summary>
     double MoveOnLine(object? track, double nudge, double now);
     /// <summary>The line was given to the pipeline again without the run's move on it (<see cref="LineTuneRun.MoveTakenOff"/>).</summary>
-    void MoveTakenOff();
+    void MoveTakenOff(string why);
 }
 
 /// <summary>
@@ -90,7 +90,12 @@ public sealed class LineTuneBothModes : ILineTuneSession
     public int Tried => First.Levels.Count + (Second?.Levels.Count ?? 0);
     public GuidanceGainsOverride? Found { get; private set; }
     public double MoveOnLine(object? track, double nudge, double now) => (Second ?? First).MoveOnLine(track, nudge, now);
-    public void MoveTakenOff() => (Second ?? First).MoveTakenOff();
+    public void MoveTakenOff(string why)
+    {
+        First.ForgetMove();
+        Second?.ForgetMove();
+        Stop(why);
+    }
 
     public string Measurements
     {

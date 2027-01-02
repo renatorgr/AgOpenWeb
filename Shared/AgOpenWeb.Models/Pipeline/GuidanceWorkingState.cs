@@ -17,6 +17,7 @@ public class GuidanceWorkingState
 {
     // Active track (unified Track model)
     public Track.Track? ActiveTrack { get; set; }
+    public System.Collections.Generic.List<Base.Vec3>? TrackPoints { get; set; } // as the cycle began (TrackPassPosition.IsOf); fork only
     public bool IsGuidanceActive { get; set; }
 
     // Cross-track error (meters, positive = right of line)

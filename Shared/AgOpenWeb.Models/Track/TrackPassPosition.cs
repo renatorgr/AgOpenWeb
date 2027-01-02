@@ -85,7 +85,20 @@ public static class TrackPassPosition
     /// the mirror is another track's: right after a track is chosen it holds the last one's until the next cycle (#107).
     /// <paramref name="borrowed"/> of the nudge is not the operator's (Tune on Line's own move) and is not kept.</summary>
     public static Kept? Driven(Track? track, State.GuidanceState mirror, double widthMinusOverlap, double borrowed = 0) =>
-        track != null && ReferenceEquals(mirror.ActiveTrack, track) ? Keep(mirror.HowManyPathsAway, mirror.NudgeOffset - borrowed, widthMinusOverlap) : null;
+        IsOf(mirror, track) ? Keep(mirror.HowManyPathsAway, mirror.NudgeOffset - borrowed, widthMinusOverlap) : null;
+
+    /// <summary>Whether the cycle's pass and nudge (<paramref name="mirror"/>) are <paramref name="track"/>'s: the same track,
+    /// and A and B not swapped since the cycle began (the same object, its points the other way round: its pass was counted
+    /// from the other side).</summary>
+    public static bool IsOf(State.GuidanceState mirror, Track? track)
+    {
+        if (track == null || !ReferenceEquals(mirror.ActiveTrack, track)) return false;
+        List<Base.Vec3>? before = mirror.TrackPoints, now = track.Points;
+        if (before == null || ReferenceEquals(before, now) || before.Count != now.Count || now.Count < 2) return true;
+        return !(SamePlace(now[0], before[^1]) && SamePlace(now[1], before[^2]));
+
+        static bool SamePlace(Base.Vec3 a, Base.Vec3 b) => a.Easting == b.Easting && a.Northing == b.Northing;
+    }
 
     /// <summary>The nudge reset: pass 0 and no nudge, the width the track was counted in kept.</summary>
     public static Kept Reset(Track track)
