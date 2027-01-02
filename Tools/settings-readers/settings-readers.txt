@@ -3055,7 +3055,7 @@ vehicle.hitchLength
   page     SceneProjector.BuildConfig -> HitchLength
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       hitchLength: map-draw.js; shown in index.html, settings-panels.js
+  js       hitchLength: machine-pictures.js, map-draw.js; shown in index.html, settings-panels.js
   save     ConfigurationService, HitchMigration, VehicleProfileJsonService
 
 vehicle.hitchType
