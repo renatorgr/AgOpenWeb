@@ -2237,7 +2237,10 @@ The default is one profile (the default profile) with an optional fallback servi
 changes nothing. With the setting on, a loaded field switches the profile and the fallback is not used. The client
 (`NtripClientService`, rules in `NtripFailover`) switches to the fallback by itself only with the profile's Auto-switch on:
 after `SwitchAfterFailures` failed attempts, or at once for a wrong login or mount point. The operator switches in both
-directions at any time (`ntrip.switch|main|fallback`, `INtripClientService.SwitchToAsync`). It **never goes back by itself**:
+directions at any time (`ntrip.switch|main|fallback`, `INtripClientService.SwitchToAsync`). The fallback tried before the switch, and the main
+service watched for coming back, count once they send corrections, by the rule of the service in use (`CorrectionsSeen`, `Ntrip/`:
+a whole RTCM 3 message, or 4 KB of another format; fork only: any byte counted, an empty chunked answer's end mark or a line
+of text after the 200 among them, CodeRabbit, 2 Jan 2027). It **never goes back by itself**:
 while the fallback is in use after a failure, the main service is tried slowly in the background and a `MainBack` notice
 says when it answers; not when both are one login on one caster. Every switch raises `Notice` and says that RTK may be lost.
 In the web client the Network IO card keeps to the first lines and the switch; NTRIP Settings (`renderNtripSettings` in

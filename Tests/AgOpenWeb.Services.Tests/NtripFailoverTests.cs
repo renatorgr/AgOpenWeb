@@ -31,9 +31,25 @@ public class NtripFailoverTests
         },
     };
 
-    // Accepts and sends corrections: a service counts as working once bytes arrive, not at the 200.
-    private static Task Accept(System.Net.Sockets.NetworkStream s) =>
-        NtripFakeCaster.SendAsync(s, "ICY 200 OK\r\n\r\nrtcm").ContinueWith(_ => Task.Delay(5000)).Unwrap();
+    // Accepts and sends corrections: a service counts as working once a whole message arrives, not at the 200.
+    private static async Task Accept(System.Net.Sockets.NetworkStream s)
+    {
+        await NtripFakeCaster.SendAsync(s, "ICY 200 OK\r\n\r\n");
+        await s.WriteAsync(Message);
+        await Task.Delay(5000);
+    }
+
+    // An RTCM 3 message of type 1005 with an empty rest.
+    private static readonly byte[] Message = MakeMessage();
+
+    private static byte[] MakeMessage()
+    {
+        var m = new byte[3 + 19 + 3];
+        (m[0], m[2], m[3], m[4]) = (RtcmFramer.Preamble, 19, 1005 >> 4, (byte)((1005 & 15) << 4));
+        uint crc = RtcmFramer.Crc24Q(m.AsSpan(0, m.Length - 3));
+        (m[^3], m[^2], m[^1]) = ((byte)(crc >> 16), (byte)(crc >> 8), (byte)crc);
+        return m;
+    }
 
     private static bool WaitFor(Func<bool> condition, int ms = 5000)
     {
@@ -124,7 +140,7 @@ public class NtripFailoverTests
         await svc.ConnectAsync(Config(main.Port, fallback.Port, autoSwitch: true, after: 2));
 
         Assert.That(WaitFor(() => svc.Using == NtripService.Fallback), Is.True);
-        Assert.That(WaitFor(() => svc.Status.State == NtripState.Connected), Is.True);
+        Assert.That(WaitFor(() => svc.Status.IsOpen), Is.True);
         Assert.That(main.Accepted, Is.GreaterThanOrEqualTo(2), "it tried the main service the set number of times first");
         Assert.That(fallback.Requests.First(), Does.StartWith("GET /FALLBACK "));
         NtripNoticeEventArgs notice = notices.Single(n => n.Kind == NtripNoticeKind.SwitchedToFallback);
@@ -172,14 +188,14 @@ public class NtripFailoverTests
         using var fallback = new NtripFakeCaster((_, _, s) => Accept(s));
         var (svc, notices) = Client();
         await svc.ConnectAsync(Config(main.Port, fallback.Port, autoSwitch: false));
-        Assert.That(WaitFor(() => svc.Status.State == NtripState.Connected), Is.True);
+        Assert.That(WaitFor(() => svc.Status.IsOpen), Is.True);
 
         await svc.SwitchToAsync(NtripService.Fallback);
-        Assert.That(WaitFor(() => fallback.Accepted == 1 && svc.Status.State == NtripState.Connected), Is.True);
+        Assert.That(WaitFor(() => fallback.Accepted == 1 && svc.Status.IsOpen), Is.True);
         Assert.That(svc.Using, Is.EqualTo(NtripService.Fallback));
 
         await svc.SwitchToAsync(NtripService.Main);
-        Assert.That(WaitFor(() => main.Accepted == 2 && svc.Status.State == NtripState.Connected), Is.True);
+        Assert.That(WaitFor(() => main.Accepted == 2 && svc.Status.IsOpen), Is.True);
         Assert.That(svc.Using, Is.EqualTo(NtripService.Main));
 
         Assert.That(notices.Select(n => (n.Kind, n.Automatic)), Is.EqualTo(new[]
@@ -197,7 +213,7 @@ public class NtripFailoverTests
         NtripConfiguration config = Config(main.Port, 1, autoSwitch: false);
         config.Fallback = null;
         await svc.ConnectAsync(config);
-        Assert.That(WaitFor(() => svc.Status.State == NtripState.Connected), Is.True);
+        Assert.That(WaitFor(() => svc.Status.IsOpen), Is.True);
 
         await svc.SwitchToAsync(NtripService.Fallback);
 
@@ -238,7 +254,7 @@ public class NtripFailoverTests
 
         await svc.ConnectAsync(config);
 
-        Assert.That(WaitFor(() => svc.Using == NtripService.Fallback && svc.Status.State == NtripState.Connected), Is.True);
+        Assert.That(WaitFor(() => svc.Using == NtripService.Fallback && svc.Status.IsOpen), Is.True);
         Thread.Sleep(500);
         Assert.That(caster.Requests.Count(r => r.StartsWith("GET /MAIN ")), Is.EqualTo(2), "no background try of the main mount point");
         Assert.That(svc.MainIsBack, Is.False);
@@ -390,6 +406,64 @@ public class NtripFailoverTests
         Assert.That(WaitFor(() => svc.Using == NtripService.Fallback), Is.True);
         Assert.That(WaitFor(() => main.Accepted >= 3), Is.True, "the probe was accepted");
         Assert.That(WaitFor(() => svc.MainIsBack, 1500), Is.False);
+        svc.Dispose();
+    }
+
+    // An accepted answer with no corrections in it: the end mark of an empty chunked body, or a line of text.
+    private static readonly string[] NoCorrections =
+    [
+        "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Type: gnss/data\r\n\r\n0\r\n\r\n",
+        "ICY 200 OK\r\n\r\nmount point offline\r\n",
+    ];
+
+    /// <summary>Any byte after the 200 counted as corrections: the client left the main service for a fallback that sends
+    /// none, and it never goes back by itself (CodeRabbit, 2 Jan 2027).</summary>
+    [TestCaseSource(nameof(NoCorrections))]
+    public async Task AFallbackThatAnswersWithNoCorrections_IsNotSwitchedTo(string answer)
+    {
+        using var main = new NtripFakeCaster((_, _, s) => NtripFakeCaster.SendAsync(s, Busy));
+        using var fallback = new NtripFakeCaster((_, _, s) => NtripFakeCaster.SendAsync(s, answer));
+        var (svc, notices) = Client();
+
+        await svc.ConnectAsync(Config(main.Port, fallback.Port, autoSwitch: true, after: 1));
+
+        Assert.That(WaitFor(() => fallback.Accepted >= 2), Is.True, "the fallback was tried, and again");
+        Assert.That(svc.Using, Is.EqualTo(NtripService.Main));
+        Assert.That(notices, Is.Empty);
+        svc.Dispose();
+    }
+
+    [TestCaseSource(nameof(NoCorrections))]
+    public async Task AMainServiceThatAnswersWithNoCorrections_IsNotReportedAsBack(string answer)
+    {
+        using var main = new NtripFakeCaster((connection, _, s) => NtripFakeCaster.SendAsync(s, connection <= 2 ? Busy : answer));
+        using var fallback = new NtripFakeCaster((_, _, s) => Accept(s));
+        var (svc, notices) = Client();
+        svc.ProbeBackoff = [1];
+
+        await svc.ConnectAsync(Config(main.Port, fallback.Port, autoSwitch: true, after: 1));
+
+        Assert.That(WaitFor(() => svc.Using == NtripService.Fallback), Is.True);
+        Assert.That(WaitFor(() => main.Accepted >= 4), Is.True, "the main service was tried, and again");
+        Assert.That(notices.Select(n => n.Kind), Has.None.EqualTo(NtripNoticeKind.MainBack));
+        svc.Dispose();
+    }
+
+    /// <summary>A stream in another format (no RTCM 3 in its first 4 KB) is corrections too, as on the service in use.</summary>
+    [Test]
+    public async Task AFallbackThatSendsAnotherFormat_IsSwitchedTo()
+    {
+        using var main = new NtripFakeCaster((_, _, s) => NtripFakeCaster.SendAsync(s, Busy));
+        using var fallback = new NtripFakeCaster(async (_, _, s) =>
+        {
+            await NtripFakeCaster.SendAsync(s, "ICY 200 OK\r\n\r\n" + new string('f', 5000));
+            await Task.Delay(5000);
+        });
+        var (svc, _) = Client();
+
+        await svc.ConnectAsync(Config(main.Port, fallback.Port, autoSwitch: true, after: 1));
+
+        Assert.That(WaitFor(() => svc.Using == NtripService.Fallback), Is.True);
         svc.Dispose();
     }
 }
