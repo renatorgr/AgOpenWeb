@@ -1,0 +1,59 @@
+1/59 at 0.6 min: I12 slant|AB 83 deg|3m-r6|hard|alt1 32 s
+2/59 at 0.7 min: G30 slant|Curve bow|3m-r6|hard|normal 41 s
+3/59 at 1.0 min: G13 tip|Curve wave|3m-r6|soft|alt1 15 s
+4/59 at 1.3 min: I03 slant|Curve wave|3m-r6|hard|skip1 38 s
+5/59 at 1.4 min: G08 endbay|Curve wave|3m-r6|hard|alt1 19 s
+6/59 at 1.6 min: G35 blob|Curve bow|3m-r6|soft|normal 13 s
+7/59 at 1.8 min: G12 slant|AB 116 deg|6m-r6|soft|snake 11 s
+8/59 at 2.3 min: I17 endbay|Curve wave|3m-r6|soft|alt1 24 s
+9/59 at 2.8 min: G04 sidebay|Curve bow|3m-r6|soft|skip1 30 s
+10/59 at 3.3 min: I10 blob|Curve bow|6m-r6|hard|snake 26 s
+11/59 at 3.4 min: I08 endbay|Curve wave|3m-r6|soft|skip1 8 s
+12/59 at 3.6 min: G17 blob|AB 14 deg|3m-r6|hard|snake 7 s
+13/59 at 3.8 min: G22 sidebay|AB 171 deg|3m-r6|soft|snake 13 s
+14/59 at 4.0 min: G03 neck|Curve wave|6m-r6|soft|alt1 11 s
+15/59 at 4.2 min: Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1 158 s
+16/59 at 4.2 min: Quinta Torta|AB 0°|3m-r6|soft|normal 222 s
+17/59 at 4.4 min: I07 blob|AB 22 deg|6m-r6|soft|alt1 11 s
+18/59 at 4.4 min: G24 slant|Curve wave|12m-r8|soft|skip1 11 s
+19/59 at 4.5 min: G29 blob|Curve wave|6m-r6|hard|skip1 7 s
+20/59 at 4.5 min: I02 endbay|AB 8 deg|6m-r6|hard|alt1 6 s
+21/59 at 4.6 min: G07 tip|AB 25 deg|6m-r6|hard|snake 5 s
+22/59 at 4.7 min: G20 endbay|Curve bow|6m-r6|hard|normal 9 s
+23/59 at 4.9 min: I16 blob|AB 29 deg|6m-r6|soft|snake 14 s
+24/59 at 5.1 min: I05 endbay|Curve bow|12m-r8|soft|snake 13 s
+25/59 at 5.2 min: G25 tip|Curve bow|6m-r6|soft|normal 3 s
+26/59 at 5.3 min: G33 neck|AB 83 deg|12m-r8|soft|alt1 31 s
+27/59 at 5.3 min: G34 sidebay|Curve wave|6m-r6|soft|skip1 5 s
+28/59 at 5.5 min: G10 sidebay|Curve bow|12m-r8|hard|normal 11 s
+29/59 at 5.6 min: G02 endbay|AB 4 deg|12m-r8|soft|snake 5 s
+30/59 at 5.6 min: I04 blob|Curve wave|21m-r8|hard|normal 17 s
+31/59 at 5.7 min: I00 slant|Curve bow|12m-r8|hard|snake 9 s
+32/59 at 5.7 min: I13 blob|AB 127 deg|21m-r8|hard|skip1 9 s
+33/59 at 6.2 min: G15 neck|Curve bow|12m-r8|soft|normal 26 s
+34/59 at 6.4 min: I14 endbay|Curve wave|12m-r8|hard|normal 7 s
+35/59 at 6.4 min: G28 sidebay|AB 73 deg|12m-r8|hard|alt1 4 s
+36/59 at 6.5 min: G14 endbay|Curve wave|21m-r8|soft|skip1 7 s
+37/59 at 6.6 min: G05 blob|Curve bow|21m-r8|soft|normal 6 s
+38/59 at 6.7 min: G26 endbay|Curve bow|21m-r8|hard|snake 7 s
+39/59 at 6.8 min: G23 blob|AB 29 deg|21m-r8|soft|alt1 6 s
+40/59 at 6.9 min: G00 slant|Curve bow|21m-r8|hard|normal 4 s
+41/59 at 7.1 min: Quinta Torta|Curve|12m-r8|hard|snake 156 s
+42/59 at 7.2 min: I09 slant|Curve wave|21m-r8|soft|normal 12 s
+43/59 at 7.3 min: I10 blob|Curve wave|36m-r10|hard|snake 8 s
+44/59 at 7.4 min: G19 tip|Curve wave|12m-r8|hard|skip1 3 s
+45/59 at 7.4 min: G09 neck|Curve wave|21m-r8|hard|skip1 18 s
+46/59 at 7.4 min: Quinta Torta|Curve|36m-r10|soft|skip1 88 s
+47/59 at 7.4 min: G18 slant|AB 124 deg|21m-r8|hard|alt1 4 s
+48/59 at 7.5 min: I05 endbay|Curve bow|36m-r10|soft|normal 5 s
+49/59 at 7.5 min: G26 endbay|Curve bow|36m-r10|soft|snake 9 s
+50/59 at 7.6 min: G21 neck|Curve bow|36m-r10|hard|normal 7 s
+51/59 at 7.6 min: G06 slant|Curve bow|36m-r10|hard|snake 4 s
+52/59 at 7.6 min: G16 sidebay|Curve bow|36m-r10|hard|skip1 9 s
+53/59 at 7.7 min: G31 tip|Curve bow|21m-r8|soft|snake 2 s
+54/59 at 7.7 min: G11 blob|Curve bow|36m-r10|hard|alt1 3 s
+55/59 at 7.7 min: G02 endbay|AB 4 deg|36m-r10|soft|normal 2 s
+56/59 at 7.7 min: G31 tip|Curve bow|36m-r10|soft|alt1 2 s
+57/59 at 7.8 min: I00 slant|Curve bow|36m-r10|soft|skip1 4 s
+58/59 at 8.1 min: I15 slant|Curve bow|36m-r10|hard|alt1 28 s
+59/59 at 11.8 min: Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1 649 s
