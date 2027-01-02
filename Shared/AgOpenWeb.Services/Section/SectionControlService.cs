@@ -298,7 +298,7 @@ public class SectionControlService : ISectionControlService
                 headingDelta += 2 * Math.PI;
 
             // In rad/s, whatever the loop's rate: taken for 10 updates a second when the loop runs at 100 Hz, the
-            // look-ahead below bent a tenth of what the tool turns, and in a bend it looked nearly straight on.
+            // look-ahead below bent a tenth of what the tool turns (#1331).
             // Never more than a tool can turn: a heading put right in one tick (the implement swung back, the tractor
             // turned round on the screen) had the look-ahead on a tight arc for a second or two.
             _instantYawRate = Math.Clamp(headingDelta * TickHz, -MAX_YAW_RATE, MAX_YAW_RATE);
@@ -474,8 +474,10 @@ public class SectionControlService : ISectionControlService
         double coverageMargin = tool.CoverageMarginMeters > 0 ? tool.CoverageMarginMeters : 0;
         double halfWidthWithMargin = halfWidth + coverageMargin;
 
-        // Project forward for the ON and the OFF check - curved, to "look around the corner"
+        // Project forward for ON check - use curved projection to "look around the corner"
         var (onCheckPoint, onCheckHeading) = ProjectForwardCurved(sectionCenter, toolHeading, lookAheadOnDist, speed, acrossOn);
+
+        // Project forward for OFF check - use curved projection
         var (offCheckPoint, offCheckHeading) = ProjectForwardCurved(sectionCenter, toolHeading, lookAheadOffDist, speed, acrossOff);
 
         // Check boundary conditions using segment-based detection
@@ -974,14 +976,14 @@ public class SectionControlService : ISectionControlService
     {
         const double Step = 0.5;
         for (double d = Step; d < distance; d += Step)
-            if (!SectionIsIn(d))
+            if (!IsInAt(d))
                 return false;
-        return SectionIsIn(distance);
+        return IsInAt(distance);
 
-        bool SectionIsIn(double ahead)
+        bool IsInAt(double ahead)
         {
             var (at, facing) = ProjectForwardCurved(center, heading, ahead, speed, across);
-            return this.SectionIsIn(at, facing, halfWidth);
+            return SectionIsIn(at, facing, halfWidth);
         }
     }
 

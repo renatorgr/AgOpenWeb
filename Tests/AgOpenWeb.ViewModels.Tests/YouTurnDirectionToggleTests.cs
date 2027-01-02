@@ -94,8 +94,10 @@ public class YouTurnDirectionToggleTests
     [Test]
     public void ToggleUTurnDirection_PressedAgainBeforeATurnTookIt_GoesBackToTheOtherSide()
     {
-        // The first press came while a cycle ran, whose result cleared this copy; the cycle after it has the side, no turn has
-        // used it yet and the arrow shows it. The next press starts from what the arrow shows, not from the planned turn's side.
+        // The first press came while a cycle ran, whose result cleared this
+        // copy; the cycle after it has the side, no turn has used it yet and
+        // the arrow shows it. The next press starts from what the arrow
+        // shows, not from the planned turn's side (#1329).
         var builder = new MainViewModelBuilder();
         var vm = builder.Build();
         vm.State.YouTurn.IsTurnLeft = true;
@@ -175,8 +177,9 @@ public class YouTurnDirectionToggleTests
             "Snapshot reported the working state's override as null "
             + "(consumed). UI cache must follow so the pipeline's "
             + "cycle-overwrite stops re-writing the stale value.");
-        // Nothing goes back to the pipeline (fork only): it took the side as its cycle began, once.
-        // Told null here, it lost an arrow pressed while that cycle ran.
+        // Nothing goes back to the pipeline: it took the side as its cycle
+        // began, once. Told null here, it lost an arrow pressed while that
+        // cycle ran (#1329).
         builder.GpsPipelineService
             .DidNotReceiveWithAnyArgs()
             .SetNextUTurnDirectionLeftOverride(default);

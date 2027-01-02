@@ -788,10 +788,10 @@ public partial class MainViewModel
             // A dual heading that doesn't match the way the tractor moves: guidance would steer
             // for a tractor driving across its line (offset 90° out), or backwards along it
             // (180° out, which reads as reversing). Engaging while really reversing isn't needed:
-            // engaged AutoSteer keeps on when the tractor reverses, as before. With no position it steered for a second.
-            if (!IsAutoSteerEngaged && (_gpsService.IsPositionStale ? _gpsService.WhyNoFix("no position from the receiver") : WhyDualHeadingCannotSteer()) is { } dualWhy)
+            // engaged AutoSteer keeps on when the tractor reverses, as before. Nor with no position (#1353): it steered for a second.
+            if (!IsAutoSteerEngaged && (_gpsService.IsPositionStale ? _gpsService.WhyNoFix("no position from the receiver") : WhyDualHeadingCannotSteer()) is { } why)
             {
-                ReportFailure("AutoSteer not available - " + dualWhy);
+                ReportFailure("AutoSteer not available - " + why);
                 return;
             }
 

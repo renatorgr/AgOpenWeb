@@ -95,6 +95,7 @@ public class MockGpsService : AgOpenWeb.Services.Interfaces.IGpsService
     public void MarkRealGpsParsed() { }
     public bool IsGpsLive => false;
     public bool HasNoPosition => false;
+    public bool IsPositionStale => false;
     public string WhyNoFix(string otherwise) => otherwise;
     public bool IsGpsDataOk() => true;
     public TimeSpan PositionAge => TimeSpan.Zero;
