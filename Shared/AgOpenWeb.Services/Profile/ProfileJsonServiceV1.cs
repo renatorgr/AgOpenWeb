@@ -231,6 +231,7 @@ public static class ProfileJsonServiceV1
         // This format is older than the vehicle's colour, wheels, tyres and cab roof on the map (fork only): the
         // picture as drawn, single wheels and its own tyres and roof, not the ones of the vehicle open before.
         store.Vehicle.Color = VehicleConfig.DefaultColor;
+        store.Vehicle.TankColor = VehicleConfig.DefaultTankColor;
         store.Vehicle.DualWheels = 0;
         store.Vehicle.FrontTyre = "";
         store.Vehicle.RearTyre = "";

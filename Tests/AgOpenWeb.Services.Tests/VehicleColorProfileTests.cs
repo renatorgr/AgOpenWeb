@@ -44,6 +44,29 @@ public class VehicleColorProfileTests
     }
 
     [Test]
+    public void A_self_propelled_sprayers_tank_colour_is_saved_with_it_and_white_by_definition()
+    {
+        var src = new ConfigurationStore();
+        src.Vehicle.TankColor = 0x2D7A32;
+        VehicleProfileJsonService.Save(_dir, "Sprayer", src);
+        var dst = new ConfigurationStore();
+        Assert.That(VehicleProfileJsonService.Load(_dir, "Sprayer", dst), Is.True);
+        Assert.That(dst.Vehicle.TankColor, Is.EqualTo(0x2D7A32u));
+
+        // One saved before the setting, loaded after it: white, not the colour of the sprayer before.
+        var path = Path.Combine(_dir, "Sprayer.json");
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        Assert.That(node["vehicle"]!.AsObject().Remove("tankColor"), Is.True, "the setting is written");
+        File.WriteAllText(path, node.ToJsonString());
+        Assert.That(VehicleProfileJsonService.Load(_dir, "Sprayer", dst), Is.True);
+        Assert.That(dst.Vehicle.TankColor, Is.EqualTo(VehicleConfig.DefaultTankColor));
+
+        dst.Vehicle.TankColor = 0x2D7A32;
+        new TestVehicleProfileService(_dir).CreateDefaultProfile("New", dst);
+        Assert.That(dst.Vehicle.TankColor, Is.EqualTo(VehicleConfig.DefaultTankColor));
+    }
+
+    [Test]
     public void A_profile_saved_before_the_setting_draws_the_picture_as_it_is()
     {
         VehicleProfileJsonService.Save(_dir, "Old", new ConfigurationStore());

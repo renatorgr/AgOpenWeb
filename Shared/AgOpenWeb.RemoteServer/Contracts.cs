@@ -881,7 +881,7 @@ public record WizardRollTurnDto(byte Step, double FirstDeg, double SecondsLeft, 
 /// <summary>Vehicle tab: type / hitch / dimensions / antenna (ConfigStore.Vehicle).</summary>
 public record VehicleConfigDto(
     string Name,
-    int Type,            // VehicleType: 0 Tractor, 1 Harvester, 2 FourWD
+    int Type,            // VehicleType: 0 Tractor, 1 Harvester, 2 FourWD, 3 Sprayer (fork)
     int HitchType,       // code; index into HitchTypeOptions = HitchType + 1
     double HitchLength,            // drawbar pin behind the rear axle
     double ThreePointHitchLength,  // rear 3-point (lower links) behind the rear axle
@@ -902,8 +902,9 @@ public record VehicleConfigDto(
     double CabWidth = 0,           // a tractor's cab roof on the map: width, length, back edge ahead of the rear
     double CabLength = 0,          // axle (m); width or length 0 = the picture's roof (fork only)
     double CabBack = 0,
-    string ImportedPicture = "");  // a machine picture a user imported, drawn in place of the app's own (a pack's id,
+    string ImportedPicture = "",   // a machine picture a user imported, drawn in place of the app's own (a pack's id,
                                    // "" none; fork only; sent in the Config frame's tail)
+    int TankColor = 0xF4F6F7);     // a self-propelled sprayer's tank on the map, 0xRRGGBB (fork only; in the tail too)
 
 /// <summary>Data Sources → GPS tab (ConfigStore.Connections).</summary>
 public record GpsConfigDto(

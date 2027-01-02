@@ -50,6 +50,19 @@ public class VehicleConfig : SettingsObject
         set => Set(ref _color, value);
     }
 
+    /// <summary>White, as most sprayers' tanks are (plastic).</summary>
+    public const uint DefaultTankColor = 0xF4F6F7;
+    private uint _tankColor = DefaultTankColor;
+    /// <summary>
+    /// The colour of a self-propelled sprayer's tank on the map (Vehicle > Tank colour, 0xRRGGBB), saved with the
+    /// vehicle profile. Drawing only, and only the sprayer's picture has a tank (fork only).
+    /// </summary>
+    public uint TankColor
+    {
+        get => _tankColor;
+        set => Set(ref _tankColor, value);
+    }
+
     private int _dualWheels;
     /// <summary>
     /// Dual wheels on the map (Vehicle > Wheels), saved with the vehicle profile: 0 single, 1 dual on the drive
@@ -263,6 +276,7 @@ public class VehicleConfig : SettingsObject
     {
         VehicleType.Harvester => "Harvester",
         VehicleType.FourWD => "Articulated",
+        VehicleType.Sprayer => "Self-propelled sprayer",
         _ => "Tractor"
     };
 }

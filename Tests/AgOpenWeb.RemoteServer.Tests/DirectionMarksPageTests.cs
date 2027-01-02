@@ -19,9 +19,11 @@ namespace AgOpenWeb.RemoteServer.Tests;
 [TestFixture]
 public class DirectionMarksPageTests
 {
-    /// <summary>The setting's bytes in the fork's Config frame: the last of its tail (official writes it beside the imagery
-    /// switch). A setting added later goes after it, and its test makes room for it here.</summary>
+    /// <summary>The setting's bytes in the fork's Config frame's tail (official writes it beside the imagery switch).</summary>
     public const int ConfigTail = 1;
+
+    /// <summary>From the setting to the frame's end: a setting added later goes after it, and its test makes room for it here.</summary>
+    public const int ToEnd = ConfigTail + SprayerSetupPageTests.ConfigTail;
 
     private const int W = 400, H = 300;
 
@@ -161,11 +163,11 @@ public class DirectionMarksPageTests
         // The button's key ends in the name the page's config has (js/settings-panels.js shows it on from that).
         Assert.That(html, Does.Contain("data-key=\"display.directionMarkersVisible\""));
         Assert.That(transport, Does.Match(@"display\.lockWhileMoving = u8\(\) !== 0;\s*//[^\n]*\n\s*if \(o \+ 1 <= dv\.byteLength\) display\.directionMarkersVisible = u8\(\) !== 0;"),
-            "read where the fork's WireCodec.EncodeConfig writes it: last of the frame's tail, after the buttons locked while moving");
+            "read where the fork's WireCodec.EncodeConfig writes it: in the frame's tail, after the buttons locked while moving");
     }
 
     [Test]
-    public void The_setting_ends_the_forks_config_frame()
+    public void The_setting_is_in_the_tail_of_the_forks_config_frame()
     {
         var config = new AgOpenWeb.Models.Configuration.ConfigurationStore();
         var p = TramPassFrameTests.Projector(config, new AgOpenWeb.Models.State.ApplicationState());
@@ -173,16 +175,12 @@ public class DirectionMarksPageTests
         long before = p.ConfigFingerprint();
         config.Display.DirectionMarkersVisible = true;
         byte[] on = WireCodec.EncodeConfig(p.BuildConfig());
-        string codec = File.ReadAllText(Path.Combine(WwwRoot(), "..", "WireCodec.cs")).Replace("\r\n", "\n");
-        string encode = codec[codec.IndexOf("public static byte[] EncodeConfig(", StringComparison.Ordinal)..];
-        encode = encode[..encode.IndexOf("return ms.ToArray();", StringComparison.Ordinal)].TrimEnd();
         Assert.Multiple(() =>
         {
             Assert.That(p.ConfigFingerprint(), Is.Not.EqualTo(before), "the change sends the frame again");
-            Assert.That(off[^ConfigTail..], Is.EqualTo(new byte[] { 0 }), "off, by definition");
-            Assert.That(on[^ConfigTail..], Is.EqualTo(new byte[] { 1 }));
-            Assert.That(on[..^ConfigTail], Is.EqualTo(off[..^ConfigTail]), "every byte before it as before");
-            Assert.That(encode, Does.EndWith("w.Write((byte)(d.DirectionMarkersVisible ? 1 : 0));"), "last of the frame's tail");
+            Assert.That(off[^ToEnd..^SprayerSetupPageTests.ConfigTail], Is.EqualTo(new byte[] { 0 }), "off, by definition");
+            Assert.That(on[^ToEnd..^SprayerSetupPageTests.ConfigTail], Is.EqualTo(new byte[] { 1 }));
+            Assert.That(on[..^ToEnd], Is.EqualTo(off[..^ToEnd]), "every byte before it as before");
         });
     }
 

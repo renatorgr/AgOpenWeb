@@ -81,7 +81,7 @@ public sealed class RigVehicle
 {
     public string ProfileName { get; set; } = string.Empty;
 
-    /// <summary><see cref="Models.VehicleType"/> by name: Tractor, Harvester, Articulated.</summary>
+    /// <summary><see cref="Models.VehicleType"/> by name: Tractor, Harvester, Articulated, Self-propelled sprayer.</summary>
     public string Type { get; set; } = string.Empty;
 
     /// <summary>ISO 11783 coupling type (DDI 157) on the vehicle's side; -1 not available, 0 unknown.</summary>

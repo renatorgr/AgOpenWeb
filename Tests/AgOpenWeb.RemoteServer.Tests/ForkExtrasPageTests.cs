@@ -287,7 +287,7 @@ public class ForkExtrasPageTests
             Assert.That(layers, Does.Contain("drawnByCpu() || !extraOn(FX.MAP_DRAWINGS)) return null;"), "the plain coverage colour");
             foreach (var setting in new[] { "data-key=\"display.rollingWheels\" data-fx=\"mapDrawings\"",
                          "<div class=\"cfg-label\" data-fx=\"mapDrawings\">Machine brand</div>",
-                         "<div class=\"cfg-label\" data-fx=\"mapDrawings\">Wheels</div>",
+                         "<div class=\"cfg-label\" data-fx=\"mapDrawings\" data-vshow=\"notsprayer\">Wheels</div>",
                          "<div class=\"cfg-label\" data-fx=\"mapDrawings\">Tyres, as written on them</div>",
                          "<div class=\"cfg-label\" data-fx=\"mapDrawings\">Picture on the map</div>",
                          "data-key=\"tool.picture\" data-fx=\"mapDrawings\"",
