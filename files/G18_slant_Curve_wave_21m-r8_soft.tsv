@@ -1,0 +1,85 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G18 slant|Curve wave|21m-r8|soft	-5	0	with	-4	0	1	1	Fence	Fence	turn	1.5	25.0	130.6	30.1	0.01	0.00	16.00	96.1	1009	8	30a767cdccbe0652
+G18 slant|Curve wave|21m-r8|soft	-5	0	with	-3	0	2	1	Fence	Fence	turn	2.0	38.5	163.6	51.1	0.00	0.01	6.33	0.0	1009	0	b347b34749fe2a36
+G18 slant|Curve wave|21m-r8|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	2.0	46.0	216.0	72.1	0.00	0.00	6.21	0.0	1017	0	21d72e54d3eafb92
+G18 slant|Curve wave|21m-r8|soft	-5	0	against	-4	0	1	1	Fence	Fence	turn	6.0	17.5	33.4	30.1	0.00	0.00	4.51	0.0	0	0	c23976e426b0e66a
+G18 slant|Curve wave|21m-r8|soft	-5	0	against	-3	0	2	1	Fence	Fence	turn	6.0	19.5	62.4	51.1	0.01	0.00	4.75	0.0	0	0	14cd2a13b620dac5
+G18 slant|Curve wave|21m-r8|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	6.0	20.0	91.1	72.1	0.00	0.00	4.93	0.0	0	0	fbfd1e1247bb5349
+G18 slant|Curve wave|21m-r8|soft	-4	0	with	-5	0	1	1	Fence	Fence	NoRoomToLand									0		
+G18 slant|Curve wave|21m-r8|soft	-4	0	with	-3	0	1	1	Fence	Fence	turn	2.0	38.5	39.9	30.1	0.01	0.00	6.33	0.0	0	0	76a3bfa50c6a6ca9
+G18 slant|Curve wave|21m-r8|soft	-4	0	with	-2	0	2	1	Fence	Fence	turn	2.0	46.0	92.4	51.1	0.01	0.00	6.21	0.0	1029	0	a63bc17d947c86b5
+G18 slant|Curve wave|21m-r8|soft	-4	0	with	-1	0	3	1	Fence	Fence	turn	1.5	25.0	213.2	72.1	6.33	0.00	17.54	178.7	1057	56	ef5a3ede4f5390e6
+G18 slant|Curve wave|21m-r8|soft	-4	0	against	-5	0	1	1	Fence	Fence	NoRoomToLand									0		
+G18 slant|Curve wave|21m-r8|soft	-4	0	against	-3	0	1	1	Fence	Fence	turn	4.0	19.5	32.9	30.1	0.01	0.00	4.75	0.0	0	0	8af451e44550f239
+G18 slant|Curve wave|21m-r8|soft	-4	0	against	-2	0	2	1	Fence	Fence	turn	4.0	20.0	61.6	51.1	0.01	0.00	4.93	0.0	0	0	c9d034533dc5bac5
+G18 slant|Curve wave|21m-r8|soft	-4	0	against	-1	0	3	1	Fence	Fence	turn	4.0	22.0	94.2	72.1	0.01	0.01	4.84	0.0	0	0	d6784c0fee35fe00
+G18 slant|Curve wave|21m-r8|soft	-3	0	with	-4	0	1	1	Fence	Fence	turn	38.5	3.0	40.9	30.1	0.01	0.00	6.33	0.0	0	0	ca5501aa7c760327
+G18 slant|Curve wave|21m-r8|soft	-3	0	with	-5	0	2	1	Fence	Fence	NoRoomToLand									0		
+G18 slant|Curve wave|21m-r8|soft	-3	0	with	-2	0	1	1	Fence	Fence	turn	2.5	46.0	39.2	30.1	0.00	0.00	6.21	0.0	0	0	7046a3d9b7007276
+G18 slant|Curve wave|21m-r8|soft	-3	0	with	-1	0	2	1	Fence	Fence	BudgetSpent									5000		
+G18 slant|Curve wave|21m-r8|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	3.0	60.0	115.6	72.1	21.50	0.00	18.55	87.5	1004	3	2410321abcc09408
+G18 slant|Curve wave|21m-r8|soft	-3	0	against	-4	0	1	1	Fence	Fence	turn	18.8	4.0	32.2	30.1	0.01	0.00	4.75	0.0	0	0	3f2c8a021033f7e6
+G18 slant|Curve wave|21m-r8|soft	-3	0	against	-5	0	2	1	Fence	Fence	NoRoomToLand									0		
+G18 slant|Curve wave|21m-r8|soft	-3	0	against	-2	0	1	1	Fence	Fence	turn	3.3	20.0	32.0	30.1	0.00	0.00	4.93	0.0	0	0	ece45516b9c2b1c5
+G18 slant|Curve wave|21m-r8|soft	-3	0	against	-1	0	2	1	Fence	Fence	turn	3.3	22.0	64.7	51.1	0.00	0.01	4.84	0.0	0	0	ca907c972b08b500
+G18 slant|Curve wave|21m-r8|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	3.3	19.0	92.5	72.1	0.00	0.01	4.77	0.0	0	0	64f82025444c2472
+G18 slant|Curve wave|21m-r8|soft	-2	0	with	-3	0	1	1	Fence	Fence	turn	44.8	2.5	38.0	30.1	0.00	0.00	6.21	0.0	0	0	e9f72b069da1418b
+G18 slant|Curve wave|21m-r8|soft	-2	0	with	-4	0	2	1	Fence	Fence	turn	44.8	3.0	92.1	51.1	0.01	0.00	6.21	0.0	1032	0	020b36dbd7f9f0fe
+G18 slant|Curve wave|21m-r8|soft	-2	0	with	-5	0	3	1	Fence	Fence	NoRoomToLand									0		
+G18 slant|Curve wave|21m-r8|soft	-2	0	with	-1	0	1	1	Fence	Fence	BudgetSpent									5000		
+G18 slant|Curve wave|21m-r8|soft	-2	0	with	0	0	2	1	Fence	Fence	turn	1.8	5.5	126.5	51.1	21.50	0.00	1.26	0.0	1003	0	ed8436bf24c4fbe3
+G18 slant|Curve wave|21m-r8|soft	-2	0	with	1	0	3	1	Fence	Fence	turn	1.8	6.0	149.8	72.1	21.50	0.00	1.25	0.0	1003	0	8673efa0ddda97c5
+G18 slant|Curve wave|21m-r8|soft	-2	0	against	-3	0	1	1	Fence	Fence	turn	20.0	4.0	32.7	30.1	0.00	0.00	4.93	0.0	0	0	63e377cecc2272dd
+G18 slant|Curve wave|21m-r8|soft	-2	0	against	-4	0	2	1	Fence	Fence	turn	20.0	4.0	61.6	51.1	0.01	0.00	4.93	0.0	0	0	1ed499db48dc7149
+G18 slant|Curve wave|21m-r8|soft	-2	0	against	-5	0	3	1	Fence	Fence	NoRoomToLand									0		
+G18 slant|Curve wave|21m-r8|soft	-2	0	against	-1	0	1	1	Fence	Fence	turn	3.9	22.0	35.0	30.1	0.00	0.00	4.84	0.0	0	0	7225565718307f3d
+G18 slant|Curve wave|21m-r8|soft	-2	0	against	0	0	2	1	Fence	Fence	turn	3.9	19.0	62.9	51.1	0.00	0.01	4.77	0.0	0	0	d1f014c843c19a87
+G18 slant|Curve wave|21m-r8|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	3.9	3.0	108.2	72.1	21.50	0.00	0.52	0.0	1005	0	253d8b35c1ec6939
+G18 slant|Curve wave|21m-r8|soft	-1	0	with	-2	0	1	1	Fence	Fence	turn	73.0	2.5	48.2	30.1	6.11	0.00	7.19	0.0	1054	0	e9086203c80ee9d9
+G18 slant|Curve wave|21m-r8|soft	-1	0	with	-3	0	2	1	Fence	Fence	turn	73.0	2.5	106.7	51.1	6.28	0.00	7.19	0.0	1054	0	8b2d9352862deedf
+G18 slant|Curve wave|21m-r8|soft	-1	0	with	-4	0	3	1	Fence	Fence	turn	73.0	3.0	160.8	72.1	6.33	0.00	7.19	0.0	1054	0	1819ae1bb9226292
+G18 slant|Curve wave|21m-r8|soft	-1	0	with	0	0	1	1	Fence	Fence	turn	12.5	5.5	30.6	30.1	0.00	0.00	3.61	0.0	0	0	fafc09194d96a1d0
+G18 slant|Curve wave|21m-r8|soft	-1	0	with	1	0	2	1	Fence	Fence	turn	12.5	6.0	53.9	51.1	0.00	0.00	3.61	0.0	0	0	9b452757c7061f42
+G18 slant|Curve wave|21m-r8|soft	-1	0	with	2	0	3	1	Fence	Fence	turn	12.5	6.0	76.6	72.1	0.00	0.00	3.61	0.0	0	0	0e1f9d6accf4221b
+G18 slant|Curve wave|21m-r8|soft	-1	0	against	-2	0	1	1	Fence	Fence	turn	22.0	5.0	36.1	30.1	0.00	0.00	4.84	0.0	0	0	50ca9651ca144c2e
+G18 slant|Curve wave|21m-r8|soft	-1	0	against	-3	0	2	1	Fence	Fence	turn	22.0	4.0	65.3	51.1	0.00	0.01	4.84	0.0	0	0	5269e5c8c450f274
+G18 slant|Curve wave|21m-r8|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	22.0	4.0	94.2	72.1	0.01	0.01	4.84	0.0	0	0	0058ddfbe3121fd8
+G18 slant|Curve wave|21m-r8|soft	-1	0	against	0	0	1	1	Fence	Fence	turn	3.5	19.0	32.1	30.1	0.00	0.01	4.77	0.0	0	0	28b6ee8d25b9f55a
+G18 slant|Curve wave|21m-r8|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	4.5	2.0	51.6	51.1	17.97	0.00	15.43	25.4	1005	4	f51e0ff88a5795ba
+G18 slant|Curve wave|21m-r8|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	4.5	0.0	173.8	72.1	21.50	0.05	21.29	146.0	58	4	99c4b0acf9fec5f4
+G18 slant|Curve wave|21m-r8|soft	0	0	with	-1	0	1	1	Fence	Fence	turn	5.5	12.5	30.6	30.1	0.00	0.00	3.61	0.0	0	0	5baf258bfd7315ac
+G18 slant|Curve wave|21m-r8|soft	0	0	with	-2	0	2	1	Fence	Fence	turn	5.5	2.5	127.1	51.1	21.50	0.00	1.26	0.0	1006	0	bc16e5f9b7385b07
+G18 slant|Curve wave|21m-r8|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	76.5	2.0	99.2	72.1	21.50	0.00	20.75	71.2	1053	52	d8c2570e22916483
+G18 slant|Curve wave|21m-r8|soft	0	0	with	1	0	1	1	Fence	Fence	turn	12.5	6.0	31.0	30.1	0.00	0.00	3.59	0.0	0	0	bae86379af5074fc
+G18 slant|Curve wave|21m-r8|soft	0	0	with	2	0	2	1	Fence	Fence	turn	12.5	6.0	53.6	51.1	0.00	0.00	3.59	0.0	0	0	55aaaf0cee227871
+G18 slant|Curve wave|21m-r8|soft	0	0	with	3	0	3	1	Fence	Fence	turn	12.5	6.0	76.3	72.1	0.00	0.00	3.59	0.1	0	0	249f1f6378411283
+G18 slant|Curve wave|21m-r8|soft	0	0	against	-1	0	1	1	Fence	Fence	turn	19.0	3.5	32.1	30.1	0.00	0.01	4.77	0.0	0	0	ef62842aa866a43e
+G18 slant|Curve wave|21m-r8|soft	0	0	against	-2	0	2	1	Fence	Fence	turn	19.0	5.0	64.0	51.1	0.00	0.01	4.77	0.0	0	0	de7913060b585560
+G18 slant|Curve wave|21m-r8|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	19.0	4.0	93.2	72.1	0.00	0.01	4.77	0.0	0	0	64b36f089b794ea6
+G18 slant|Curve wave|21m-r8|soft	0	0	against	1	0	1	1	Fence	Fence	turn	13.9	3.0	43.8	30.1	8.87	0.00	6.71	0.0	0	0	f4bede4187fb3222
+G18 slant|Curve wave|21m-r8|soft	0	0	against	2	0	2	1	Fence	Fence	turn	31.5	0.0	159.5	51.1	11.32	0.05	9.32	118.8	1023	22	f45c76ce79b9e28c
+G18 slant|Curve wave|21m-r8|soft	0	0	against	3	0	3	1	Fence	Fence	turn	13.9	3.5	292.3	72.1	11.67	0.00	6.71	0.0	1023	0	327bd4403329b9c9
+G18 slant|Curve wave|21m-r8|soft	1	0	with	0	0	1	1	Fence	Fence	turn	6.0	12.5	31.0	30.1	0.00	0.00	3.59	0.0	0	0	5a35035c0d2361a8
+G18 slant|Curve wave|21m-r8|soft	1	0	with	-1	0	2	1	Fence	Fence	turn	6.0	12.5	53.9	51.1	0.00	0.00	3.61	0.0	0	0	ad57207883a67142
+G18 slant|Curve wave|21m-r8|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	6.0	2.5	150.5	72.1	21.50	0.00	1.25	0.0	1006	0	ec04a9f669dda325
+G18 slant|Curve wave|21m-r8|soft	1	0	with	2	0	1	1	Fence	Fence	turn	12.5	6.0	31.1	30.1	0.00	0.00	3.48	0.0	0	0	ea3502577d2be386
+G18 slant|Curve wave|21m-r8|soft	1	0	with	3	0	2	1	Fence	Fence	turn	12.5	6.0	53.7	51.1	0.00	0.00	3.48	0.1	0	0	072b0c7b40194318
+G18 slant|Curve wave|21m-r8|soft	1	0	against	0	0	1	1	Fence	Fence	turn	2.0	15.0	43.8	30.1	8.87	0.00	6.71	0.0	0	0	6287217abba35102
+G18 slant|Curve wave|21m-r8|soft	1	0	against	-1	0	2	1	Fence	Fence	turn	2.0	3.5	76.5	51.1	17.97	0.00	0.59	0.0	0	0	1e10b09c2faa2741
+G18 slant|Curve wave|21m-r8|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	2.0	5.0	108.3	72.1	21.50	0.00	0.52	0.0	1003	0	914d874b4c5d5b47
+G18 slant|Curve wave|21m-r8|soft	1	0	against	2	0	1	1	Fence	Fence	turn	61.5	0.0	99.7	30.1	0.00	0.05	7.72	56.8	820	820	39c4614c17a1b027
+G18 slant|Curve wave|21m-r8|soft	1	0	against	3	0	2	1	Fence	Fence	turn	55.0	3.5	223.6	51.1	0.00	0.01	6.91	0.0	1038	0	f57d69824dddf974
+G18 slant|Curve wave|21m-r8|soft	2	0	with	1	0	1	1	Fence	Fence	turn	6.0	12.5	31.1	30.1	0.00	0.00	3.48	0.0	0	0	e9bfb20b41634f0a
+G18 slant|Curve wave|21m-r8|soft	2	0	with	0	0	2	1	Fence	Fence	turn	6.0	12.5	53.6	51.1	0.00	0.00	3.59	0.0	0	0	95f8d9bba69dfc25
+G18 slant|Curve wave|21m-r8|soft	2	0	with	-1	0	3	1	Fence	Fence	turn	6.0	12.5	76.6	72.1	0.00	0.00	3.61	0.0	0	0	a3686958efc0d863
+G18 slant|Curve wave|21m-r8|soft	2	0	with	3	0	1	1	Fence	Fence	turn	11.8	6.0	30.6	30.1	0.00	0.00	3.44	0.0	0	0	8e7ce2854d71ba86
+G18 slant|Curve wave|21m-r8|soft	2	0	against	1	0	1	1	Fence	Fence	turn	0.0	60.0	100.9	30.1	0.00	0.05	7.71	40.3	1085	84	4a0de9c3ecfd5a2f
+G18 slant|Curve wave|21m-r8|soft	2	0	against	0	0	2	1	Fence	Fence	turn	0.0	16.0	174.7	51.1	11.32	0.05	7.01	21.0	1002	1	565f2ec3e8c5e4cb
+G18 slant|Curve wave|21m-r8|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	0.0	4.0	174.3	72.1	21.50	0.05	21.22	147.0	1002	1	78d85b5ef5f0d096
+G18 slant|Curve wave|21m-r8|soft	2	0	against	3	0	1	1	Fence	Fence	turn	0.0	2.0	140.2	30.1	0.00	0.05	15.80	104.1	1002	1	95a344650a04eec9
+G18 slant|Curve wave|21m-r8|soft	3	0	with	2	0	1	1	Fence	Fence	turn	6.0	12.5	31.3	30.1	0.00	0.00	3.44	0.0	0	0	b8e770c2b19c9473
+G18 slant|Curve wave|21m-r8|soft	3	0	with	1	0	2	1	Fence	Fence	turn	6.0	12.5	53.7	51.1	0.00	0.00	3.48	0.1	0	0	dddc6da54cbdf9a4
+G18 slant|Curve wave|21m-r8|soft	3	0	with	0	0	3	1	Fence	Fence	turn	6.0	12.5	76.3	72.1	0.00	0.00	3.59	0.1	0	0	93b1db893ef677c7
+G18 slant|Curve wave|21m-r8|soft	3	0	against	2	0	1	1	Fence	Fence	turn	3.0	25.0	117.8	30.1	0.00	0.05	16.00	85.3	1769	768	260cb582e3242e63
+G18 slant|Curve wave|21m-r8|soft	3	0	against	1	0	2	1	Fence	Fence	turn	2.2	55.0	222.4	51.1	0.00	0.01	6.91	0.0	1057	0	dc254ec0b7003ab6
+G18 slant|Curve wave|21m-r8|soft	3	0	against	0	0	3	1	Fence	Fence	turn	2.2	15.0	292.1	72.1	11.67	0.00	6.71	0.0	1003	0	4f25c584db09e46e

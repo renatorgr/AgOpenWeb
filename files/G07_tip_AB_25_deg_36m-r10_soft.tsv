@@ -1,0 +1,37 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G07 tip|AB 25 deg|36m-r10|soft	-3	0	with	-2	0	1	1	Fence	Fence	NoTurnFits									4		
+G07 tip|AB 25 deg|36m-r10|soft	-3	0	with	-1	0	2	1	Fence	Fence	NoTurnFits									4		
+G07 tip|AB 25 deg|36m-r10|soft	-3	0	with	0	0	3	1	Fence	Fence	NoTurnFits									4		
+G07 tip|AB 25 deg|36m-r10|soft	-3	0	against	-2	0	1	1	Fence	Fence	BudgetSpent									5000		
+G07 tip|AB 25 deg|36m-r10|soft	-3	0	against	-1	0	2	1	Fence	Fence	turn	1.5	25.0	335.6	83.4	1.43	14.63	17.08	125.8	1005	4	b14d4bdd8c71f579
+G07 tip|AB 25 deg|36m-r10|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	1.5	10.0	321.8	119.4	14.00	0.00	20.89	115.5	1003	2	2c4954cf1d1f6f58
+G07 tip|AB 25 deg|36m-r10|soft	-2	0	with	-3	0	1	1	Fence	Fence	NoRoomToLand									0		
+G07 tip|AB 25 deg|36m-r10|soft	-2	0	with	-1	0	1	1	Fence	Fence	turn	9.5	11.5	47.8	47.4	0.00	0.01	3.28	0.0	0	0	8e95c8faa42744bb
+G07 tip|AB 25 deg|36m-r10|soft	-2	0	with	0	0	2	1	Fence	Fence	turn	9.5	11.5	83.9	83.4	0.00	0.01	3.28	0.0	0	0	39f992adf81bd5f2
+G07 tip|AB 25 deg|36m-r10|soft	-2	0	with	1	0	3	1	Fence	Fence	turn	9.5	11.5	120.0	119.4	0.00	0.01	3.37	0.0	0	0	2265850641dcb02f
+G07 tip|AB 25 deg|36m-r10|soft	-2	0	against	-3	0	1	1	Fence	Fence	NoRoomToLand									0		
+G07 tip|AB 25 deg|36m-r10|soft	-2	0	against	-1	0	1	1	Fence	Fence	turn	1.5	25.0	217.0	47.4	1.52	7.78	17.06	117.9	1057	56	398d6e40b843f620
+G07 tip|AB 25 deg|36m-r10|soft	-2	0	against	0	0	2	1	Fence	Fence	turn	4.5	5.5	246.4	83.4	14.00	0.00	0.99	0.0	1003	0	df1a78d9b11125ec
+G07 tip|AB 25 deg|36m-r10|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	4.5	5.5	292.0	119.4	14.00	0.00	1.06	0.0	1003	0	4d0c3ec34d122d24
+G07 tip|AB 25 deg|36m-r10|soft	-1	0	with	-2	0	1	1	Fence	Fence	turn	11.5	9.5	47.8	47.4	0.00	0.01	3.28	0.0	0	0	3fd86ccdd4c031d3
+G07 tip|AB 25 deg|36m-r10|soft	-1	0	with	-3	0	2	1	Fence	Fence	NoRoomToLand									0		
+G07 tip|AB 25 deg|36m-r10|soft	-1	0	with	0	0	1	1	Fence	Fence	turn	9.5	11.5	47.7	47.4	0.00	0.01	3.28	0.0	0	0	6a78d8f9518a065a
+G07 tip|AB 25 deg|36m-r10|soft	-1	0	with	1	0	2	1	Fence	Fence	turn	9.5	11.5	83.8	83.4	0.00	0.01	3.37	0.0	0	0	fc1c084754892c57
+G07 tip|AB 25 deg|36m-r10|soft	-1	0	against	-2	0	1	1	Fence	Fence	turn	21.0	2.0	221.3	47.4	1.52	7.78	16.40	118.8	2389	1388	27b0dd3cfbb43248
+G07 tip|AB 25 deg|36m-r10|soft	-1	0	against	-3	0	2	1	Fence	Fence	NoRoomToLand									0		
+G07 tip|AB 25 deg|36m-r10|soft	-1	0	against	0	0	1	1	Fence	Fence	turn	21.0	5.5	52.1	47.4	0.00	0.00	3.93	0.0	0	0	4750244d14ab7409
+G07 tip|AB 25 deg|36m-r10|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	21.0	5.5	97.8	83.4	0.00	0.00	3.93	0.0	0	0	fa457fc984533785
+G07 tip|AB 25 deg|36m-r10|soft	0	0	with	-1	0	1	1	Fence	Fence	turn	11.5	9.5	47.7	47.4	0.00	0.01	3.28	0.0	0	0	9003bd589972086a
+G07 tip|AB 25 deg|36m-r10|soft	0	0	with	-2	0	2	1	Fence	Fence	turn	11.5	9.5	83.9	83.4	0.00	0.01	3.28	0.0	0	0	27677cc0993a7b6a
+G07 tip|AB 25 deg|36m-r10|soft	0	0	with	-3	0	3	1	Fence	Fence	NoRoomToLand									0		
+G07 tip|AB 25 deg|36m-r10|soft	0	0	with	1	0	1	1	Fence	Fence	turn	9.5	11.5	47.7	47.4	0.00	0.01	3.37	0.0	0	0	7759de687878198a
+G07 tip|AB 25 deg|36m-r10|soft	0	0	against	-1	0	1	1	Fence	Fence	turn	5.5	21.0	52.1	47.4	0.00	0.00	3.93	0.0	0	0	b4616e4022080aa5
+G07 tip|AB 25 deg|36m-r10|soft	0	0	against	-2	0	2	1	Fence	Fence	turn	5.5	4.5	246.4	83.4	14.00	0.00	0.99	0.0	1008	0	5eb7fb8676496334
+G07 tip|AB 25 deg|36m-r10|soft	0	0	against	-3	0	3	1	Fence	Fence	NoRoomToLand									0		
+G07 tip|AB 25 deg|36m-r10|soft	0	0	against	1	0	1	1	Fence	Fence	turn	21.0	5.5	52.3	47.4	0.00	0.00	5.42	0.0	0	0	73c37079cb6eb201
+G07 tip|AB 25 deg|36m-r10|soft	1	0	with	0	0	1	1	Fence	Fence	turn	11.5	9.5	47.7	47.4	0.00	0.01	3.37	0.0	0	0	59fc4c21a35764fa
+G07 tip|AB 25 deg|36m-r10|soft	1	0	with	-1	0	2	1	Fence	Fence	turn	11.5	9.5	83.8	83.4	0.00	0.01	3.37	0.0	0	0	6f7f70b0409d1257
+G07 tip|AB 25 deg|36m-r10|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	11.5	9.5	120.0	119.4	0.00	0.01	3.37	0.0	0	0	da089448c23bf85f
+G07 tip|AB 25 deg|36m-r10|soft	1	0	against	0	0	1	1	Fence	Fence	turn	5.5	21.0	52.3	47.4	0.00	0.00	5.42	0.0	0	0	688667e8f34f0da5
+G07 tip|AB 25 deg|36m-r10|soft	1	0	against	-1	0	2	1	Fence	Fence	turn	5.5	21.0	97.8	83.4	0.00	0.00	3.93	0.0	0	0	cd9a2691daa8c1dd
+G07 tip|AB 25 deg|36m-r10|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	5.5	4.5	292.0	119.4	14.00	0.00	1.06	0.0	1006	0	486cd6cfce63746c

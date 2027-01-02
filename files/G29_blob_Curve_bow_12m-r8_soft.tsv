@@ -1,0 +1,229 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G29 blob|Curve bow|12m-r8|soft	-12	0	with	-11	0	1	0	Fence	Fence	turn	7.5	40.0	37.0	41.3					1065	64	f4cb8edaf4b18cbd
+G29 blob|Curve bow|12m-r8|soft	-12	0	with	-10	0	2	1	Fence	Fence	turn	2.5	19.5	42.0	33.1	3.40	0.00	5.39	0.0	0	0	7b9a2ddfefcd8057
+G29 blob|Curve bow|12m-r8|soft	-12	0	with	-9	0	3	1	Fence	Fence	turn	2.5	21.0	59.2	45.1	3.96	1.23	4.64	0.0	0	0	83b31ee2b59dfd8a
+G29 blob|Curve bow|12m-r8|soft	-12	0	against	-11	0	1	0	Fence	Fence	turn	1.7	25.0	37.1	41.3					1049	48	26a50b427dc5144d
+G29 blob|Curve bow|12m-r8|soft	-12	0	against	-10	0	2	1	Fence	Fence	turn	2.5	15.0	36.9	33.1	3.05	0.00	4.21	0.0	0	0	e18c02b9efe79f4e
+G29 blob|Curve bow|12m-r8|soft	-12	0	against	-9	0	3	1	Fence	Fence	turn	2.5	14.5	51.0	45.1	3.41	0.00	3.98	0.0	0	0	09483e51585a4244
+G29 blob|Curve bow|12m-r8|soft	-11	0	with	-12	0	1	0	Fence	Fence	turn	34.5	2.0	37.0	41.3					1025	24	e1f81fd5850c5ef8
+G29 blob|Curve bow|12m-r8|soft	-11	0	with	-10	0	1	0	Fence	Fence	turn	9.0	25.0	40.1	41.3					1049	48	139672aa7b7bb17b
+G29 blob|Curve bow|12m-r8|soft	-11	0	with	-9	0	2	1	Fence	Fence	turn	4.0	21.0	35.7	33.1	0.00	1.94	4.64	0.0	0	0	37a578912dcfb624
+G29 blob|Curve bow|12m-r8|soft	-11	0	with	-8	0	3	1	Fence	Fence	turn	4.5	40.0	48.8	45.1	0.00	6.06	7.18	22.7	1017	16	1bbbdbbea4d67641
+G29 blob|Curve bow|12m-r8|soft	-11	0	against	-12	0	1	0	Fence	Fence	turn	25.5	2.0	37.0	41.3					612	18	78fe0f5b7fe24160
+G29 blob|Curve bow|12m-r8|soft	-11	0	against	-10	0	1	0	Fence	Fence	turn	18.0	16.0	37.6	41.3					1014	13	917d64fa873e0072
+G29 blob|Curve bow|12m-r8|soft	-11	0	against	-9	0	2	1	Fence	Fence	turn	5.0	14.5	34.9	33.1	0.16	0.00	3.98	0.0	0	0	594d7b80d6d2724f
+G29 blob|Curve bow|12m-r8|soft	-11	0	against	-8	0	3	1	Fence	Fence	turn	5.0	15.5	50.9	45.1	0.55	0.00	3.86	0.0	0	0	57d0b10d9c854636
+G29 blob|Curve bow|12m-r8|soft	-10	0	with	-11	0	1	0	Fence	Fence	turn	25.5	4.0	37.2	41.3					1019	18	2d981ed1fe919e87
+G29 blob|Curve bow|12m-r8|soft	-10	0	with	-12	0	2	1	Fence	Fence	turn	19.5	2.5	42.0	33.1	3.40	0.00	5.39	0.0	0	0	87008f85ce7b7593
+G29 blob|Curve bow|12m-r8|soft	-10	0	with	-9	0	1	0	Fence	Fence	turn	10.5	30.0	39.9	41.3					1117	116	a51dd93034549575
+G29 blob|Curve bow|12m-r8|soft	-10	0	with	-8	0	2	1	Fence	Fence	turn	4.5	40.0	33.5	33.1	0.00	3.55	7.31	7.3	1017	16	4af7dca62989a100
+G29 blob|Curve bow|12m-r8|soft	-10	0	with	-7	0	3	1	Fence	Fence	turn	4.5	50.0	50.3	45.1	0.14	3.95	9.79	23.8	1017	16	9d87f29949c3b6f8
+G29 blob|Curve bow|12m-r8|soft	-10	0	against	-11	0	1	0	Fence	Fence	turn	22.5	6.0	38.1	41.3					1014	16	9ebb36f8f33e9903
+G29 blob|Curve bow|12m-r8|soft	-10	0	against	-12	0	2	1	Fence	Fence	turn	15.0	2.5	36.9	33.1	3.05	0.00	4.21	0.0	0	0	e1375147ef438366
+G29 blob|Curve bow|12m-r8|soft	-10	0	against	-9	0	1	0	Fence	Fence	turn	18.0	16.0	37.8	41.3					1014	13	768eb4f9999ac77f
+G29 blob|Curve bow|12m-r8|soft	-10	0	against	-8	0	2	1	Fence	Fence	turn	5.0	15.5	36.7	33.1	0.35	0.00	3.86	0.0	0	0	f6f739923ba58683
+G29 blob|Curve bow|12m-r8|soft	-10	0	against	-7	0	3	1	Fence	Fence	turn	5.0	14.0	48.6	45.1	0.43	0.00	3.99	0.0	0	0	216b2614094415c5
+G29 blob|Curve bow|12m-r8|soft	-9	0	with	-10	0	1	0	Fence	Fence	turn	28.5	4.0	37.1	41.3					1022	21	487df29286319bb5
+G29 blob|Curve bow|12m-r8|soft	-9	0	with	-11	0	2	1	Fence	Fence	turn	21.0	4.0	35.7	33.1	0.00	1.94	4.64	0.0	0	0	31ef3ce0fadb5bb0
+G29 blob|Curve bow|12m-r8|soft	-9	0	with	-12	0	3	1	Fence	Fence	turn	21.0	2.5	59.2	45.1	3.96	1.23	4.64	0.0	0	0	3c96962785adee3a
+G29 blob|Curve bow|12m-r8|soft	-9	0	with	-8	0	1	0	Fence	Fence	turn	6.0	40.0	37.6	41.3					1053	52	a332e6b46e98b3a8
+G29 blob|Curve bow|12m-r8|soft	-9	0	with	-7	0	2	1	Fence	Fence	turn	2.5	34.0	43.0	33.1	0.80	0.13	6.19	0.0	0	0	3a65f43420b6ab28
+G29 blob|Curve bow|12m-r8|soft	-9	0	with	-6	0	3	1	Fence	Fence	turn	2.5	29.0	72.1	45.1	1.96	0.00	5.73	0.0	1013	0	9900276289803071
+G29 blob|Curve bow|12m-r8|soft	-9	0	against	-10	0	1	0	Fence	Fence	turn	22.5	6.0	37.9	41.3					982	16	557252ebcaa4aa1b
+G29 blob|Curve bow|12m-r8|soft	-9	0	against	-11	0	2	1	Fence	Fence	turn	14.5	5.0	34.9	33.1	0.16	0.00	3.98	0.0	0	0	fa09bfb8d01fde83
+G29 blob|Curve bow|12m-r8|soft	-9	0	against	-12	0	3	1	Fence	Fence	turn	14.5	2.5	51.0	45.1	3.41	0.00	3.98	0.0	0	0	d52686a7c5cb00e4
+G29 blob|Curve bow|12m-r8|soft	-9	0	against	-8	0	1	0	Fence	Fence	turn	18.0	16.0	38.4	41.3					1014	13	433b01eec6d319a2
+G29 blob|Curve bow|12m-r8|soft	-9	0	against	-7	0	2	1	Fence	Fence	turn	5.0	14.0	34.5	33.1	0.00	0.00	3.99	0.0	0	0	779ed0af405c7380
+G29 blob|Curve bow|12m-r8|soft	-9	0	against	-6	0	3	1	Fence	Fence	turn	5.0	8.5	48.1	45.1	3.66	0.00	2.44	0.0	0	0	f3f31359229b2d3e
+G29 blob|Curve bow|12m-r8|soft	-8	0	with	-9	0	1	0	Fence	Fence	turn	37.5	2.0	37.1	41.3					1027	26	cfc4284672807514
+G29 blob|Curve bow|12m-r8|soft	-8	0	with	-10	0	2	1	Fence	Fence	turn	34.5	4.0	36.0	33.1	0.00	3.55	5.94	0.0	1025	24	d5ecae000cd68ded
+G29 blob|Curve bow|12m-r8|soft	-8	0	with	-11	0	3	1	Fence	Fence	turn	36.0	4.0	50.8	45.1	0.00	6.06	6.41	12.3	1026	25	c50869b11754e933
+G29 blob|Curve bow|12m-r8|soft	-8	0	with	-7	0	1	0	Fence	Fence	turn	6.0	40.0	37.0	41.3					1053	52	e079fcb277243999
+G29 blob|Curve bow|12m-r8|soft	-8	0	with	-6	0	2	1	Fence	Fence	turn	2.5	29.0	45.0	33.1	1.33	0.00	5.73	0.0	0	0	627c6278c1cff9b5
+G29 blob|Curve bow|12m-r8|soft	-8	0	with	-5	0	3	1	Fence	Fence	turn	2.5	26.0	67.2	45.1	1.85	0.00	5.57	0.0	0	0	1f208a70188ec495
+G29 blob|Curve bow|12m-r8|soft	-8	0	against	-9	0	1	0	Fence	Fence	turn	22.5	6.0	37.4	41.3					918	16	f76521a29a2cae0e
+G29 blob|Curve bow|12m-r8|soft	-8	0	against	-10	0	2	1	Fence	Fence	turn	15.5	5.0	36.7	33.1	0.35	0.00	3.86	0.0	0	0	889c7af67372ce9b
+G29 blob|Curve bow|12m-r8|soft	-8	0	against	-11	0	3	1	Fence	Fence	turn	15.5	5.0	50.9	45.1	0.55	0.00	3.86	0.0	0	0	f6f783b51fc4f66a
+G29 blob|Curve bow|12m-r8|soft	-8	0	against	-7	0	1	0	Fence	Fence	turn	18.0	16.0	38.4	41.3					1014	13	fdfe068567fc98a3
+G29 blob|Curve bow|12m-r8|soft	-8	0	against	-6	0	2	1	Fence	Fence	turn	5.0	8.5	34.4	33.1	3.03	0.00	2.44	0.0	0	0	90ebc2137c8b834e
+G29 blob|Curve bow|12m-r8|soft	-8	0	against	-5	0	3	1	Fence	Fence	turn	5.0	8.0	46.4	45.1	4.76	0.00	2.26	0.0	0	0	890b96a01bcf7b04
+G29 blob|Curve bow|12m-r8|soft	-7	0	with	-8	0	1	0	Fence	Fence	turn	36.0	2.0	37.1	41.3					1026	25	7404abe6979ebb05
+G29 blob|Curve bow|12m-r8|soft	-7	0	with	-9	0	2	1	Fence	Fence	turn	34.0	2.5	43.0	33.1	0.80	0.13	6.19	0.0	0	0	a59292056d7d2e7c
+G29 blob|Curve bow|12m-r8|soft	-7	0	with	-10	0	3	1	Fence	Fence	turn	46.5	4.0	52.3	45.1	0.14	3.95	8.91	14.8	1033	32	4d16e6face4ab03a
+G29 blob|Curve bow|12m-r8|soft	-7	0	with	-6	0	1	0	Fence	Fence	turn	19.5	30.0	38.7	41.3					1253	252	4088e028ab49069e
+G29 blob|Curve bow|12m-r8|soft	-7	0	with	-5	0	2	1	Fence	Fence	turn	3.0	26.0	41.7	33.1	0.70	0.00	5.57	0.0	0	0	4269b0df7133c9e6
+G29 blob|Curve bow|12m-r8|soft	-7	0	with	-4	0	3	1	Fence	Fence	turn	3.0	21.0	60.7	45.1	2.20	0.00	5.51	0.0	0	0	c46f068a99cae5c9
+G29 blob|Curve bow|12m-r8|soft	-7	0	against	-8	0	1	0	Fence	Fence	turn	22.5	6.0	37.4	41.3					861	16	1ef70af7a73657f1
+G29 blob|Curve bow|12m-r8|soft	-7	0	against	-9	0	2	1	Fence	Fence	turn	14.0	5.0	34.5	33.1	0.00	0.00	3.99	0.0	0	0	813855091e7f3ae4
+G29 blob|Curve bow|12m-r8|soft	-7	0	against	-10	0	3	1	Fence	Fence	turn	14.0	5.0	48.6	45.1	0.43	0.00	3.99	0.0	0	0	41b9ea157ba038b5
+G29 blob|Curve bow|12m-r8|soft	-7	0	against	-6	0	1	0	Fence	Fence	turn	18.0	8.0	37.1	41.3					458	13	3f4d680bd4664c97
+G29 blob|Curve bow|12m-r8|soft	-7	0	against	-5	0	2	1	Fence	Fence	turn	7.0	8.0	33.2	33.1	1.27	0.00	2.26	0.0	0	0	cbc6c74d80e4e3eb
+G29 blob|Curve bow|12m-r8|soft	-7	0	against	-4	0	3	1	Fence	Fence	turn	7.0	8.0	45.2	45.1	1.33	0.00	2.26	0.0	0	0	5c8dd6f5b0cfd440
+G29 blob|Curve bow|12m-r8|soft	-6	0	with	-7	0	1	0	Fence	Fence	turn	31.5	4.0	38.2	41.3					1023	22	8abf23a8feae0146
+G29 blob|Curve bow|12m-r8|soft	-6	0	with	-8	0	2	1	Fence	Fence	turn	28.0	2.5	43.9	33.1	1.33	0.00	5.73	0.0	0	0	636fcf05cfb17dbc
+G29 blob|Curve bow|12m-r8|soft	-6	0	with	-9	0	3	1	Fence	Fence	turn	28.0	2.5	71.1	45.1	1.96	0.00	5.73	0.0	1021	0	748cf308aa2effa4
+G29 blob|Curve bow|12m-r8|soft	-6	0	with	-5	0	1	0	Fence	Fence	turn	6.0	30.0	39.0	41.3					1057	56	f7f5c4ad4d8dfc3f
+G29 blob|Curve bow|12m-r8|soft	-6	0	with	-4	0	2	1	Fence	Fence	turn	3.0	21.0	38.5	33.1	2.02	0.00	5.51	0.0	0	0	6e2de2bac2caa16b
+G29 blob|Curve bow|12m-r8|soft	-6	0	with	-3	0	3	1	Fence	Fence	turn	3.0	10.5	57.0	45.1	6.81	0.00	3.07	0.0	0	0	7f9dd257bd9d20db
+G29 blob|Curve bow|12m-r8|soft	-6	0	against	-7	0	1	0	Fence	Fence	turn	19.5	8.0	36.8	41.3					660	14	3a3173b0974c6a75
+G29 blob|Curve bow|12m-r8|soft	-6	0	against	-8	0	2	1	Fence	Fence	turn	8.5	5.0	34.4	33.1	3.03	0.00	2.44	0.0	0	0	089bde1ed3a36806
+G29 blob|Curve bow|12m-r8|soft	-6	0	against	-9	0	3	1	Fence	Fence	turn	8.5	5.0	48.1	45.1	3.66	0.00	2.44	0.0	0	0	b90752fbd98f0f52
+G29 blob|Curve bow|12m-r8|soft	-6	0	against	-5	0	1	0	Fence	Fence	turn	19.5	8.0	37.1	41.3					694	14	afc161b385ddf6ce
+G29 blob|Curve bow|12m-r8|soft	-6	0	against	-4	0	2	1	Fence	Fence	turn	8.5	8.0	33.2	33.1	0.01	0.00	2.42	0.0	0	0	b4b68f438062d04f
+G29 blob|Curve bow|12m-r8|soft	-6	0	against	-3	0	3	1	Fence	Fence	turn	8.5	6.0	45.7	45.1	2.56	0.00	2.42	0.0	0	0	121d61388c4163cb
+G29 blob|Curve bow|12m-r8|soft	-5	0	with	-6	0	1	0	Fence	Fence	turn	30.0	4.0	37.4	41.3					1023	22	f76063a5bb743bcb
+G29 blob|Curve bow|12m-r8|soft	-5	0	with	-7	0	2	1	Fence	Fence	turn	25.1	3.0	40.9	33.1	0.70	0.00	5.57	0.0	0	0	012f20d1b668386f
+G29 blob|Curve bow|12m-r8|soft	-5	0	with	-8	0	3	1	Fence	Fence	turn	25.1	2.5	66.4	45.1	1.85	0.00	5.57	0.0	0	0	0148f5350b7850f4
+G29 blob|Curve bow|12m-r8|soft	-5	0	with	-4	0	1	0	Fence	Fence	turn	15.0	25.0	41.1	41.3					1137	136	be6e0f0c1d44ee60
+G29 blob|Curve bow|12m-r8|soft	-5	0	with	-3	0	2	1	Fence	Fence	turn	5.0	10.5	38.9	33.1	4.67	0.00	3.07	0.0	0	0	0f83a1b8ce4c115b
+G29 blob|Curve bow|12m-r8|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	5.0	10.5	51.3	45.1	5.94	0.00	3.07	0.0	0	0	44c7ab91e782cc88
+G29 blob|Curve bow|12m-r8|soft	-5	0	against	-6	0	1	0	Fence	Fence	turn	19.5	10.0	37.3	41.3					938	14	474266f1fb67a33e
+G29 blob|Curve bow|12m-r8|soft	-5	0	against	-7	0	2	1	Fence	Fence	turn	8.0	7.0	33.2	33.1	1.27	0.00	2.26	0.0	0	0	3e6c35385ab69f37
+G29 blob|Curve bow|12m-r8|soft	-5	0	against	-8	0	3	1	Fence	Fence	turn	8.0	5.0	46.4	45.1	4.76	0.00	2.26	0.0	0	0	04afab336aafde60
+G29 blob|Curve bow|12m-r8|soft	-5	0	against	-4	0	1	0	Fence	Fence	turn	19.5	8.0	37.1	41.3					717	14	8299e264acbf7c05
+G29 blob|Curve bow|12m-r8|soft	-5	0	against	-3	0	2	1	Fence	Fence	turn	8.5	6.0	33.7	33.1	1.89	0.00	2.45	0.0	0	0	eefde0763f7f622c
+G29 blob|Curve bow|12m-r8|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	8.5	7.0	47.6	45.1	2.53	0.00	2.45	0.0	0	0	5f4dd11048866371
+G29 blob|Curve bow|12m-r8|soft	-4	0	with	-5	0	1	0	Fence	Fence	turn	25.5	4.0	37.9	41.3					918	18	6ab6e939ce21813a
+G29 blob|Curve bow|12m-r8|soft	-4	0	with	-6	0	2	1	Fence	Fence	turn	21.0	3.0	38.5	33.1	2.02	0.00	5.51	0.0	0	0	7b8e63527fb80a5f
+G29 blob|Curve bow|12m-r8|soft	-4	0	with	-7	0	3	1	Fence	Fence	turn	21.0	3.0	60.7	45.1	2.20	0.00	5.51	0.0	0	0	12df32fc0ac7eea5
+G29 blob|Curve bow|12m-r8|soft	-4	0	with	-3	0	1	0	Fence	Fence	turn	18.0	12.0	38.1	41.3					861	13	a56ee4512fd9d159
+G29 blob|Curve bow|12m-r8|soft	-4	0	with	-2	0	2	1	Fence	Fence	turn	6.5	10.5	33.4	33.1	0.01	0.00	3.07	0.0	0	0	7c588dfc621488fe
+G29 blob|Curve bow|12m-r8|soft	-4	0	with	-1	0	3	1	Fence	Fence	turn	6.5	9.0	45.8	45.1	1.09	0.00	2.66	0.0	0	0	060dc16f34e2bd59
+G29 blob|Curve bow|12m-r8|soft	-4	0	against	-5	0	1	0	Fence	Fence	turn	19.5	10.0	37.3	41.3					802	14	c1abd3d289a9cb71
+G29 blob|Curve bow|12m-r8|soft	-4	0	against	-6	0	2	1	Fence	Fence	turn	8.0	8.5	33.2	33.1	0.01	0.00	2.42	0.0	0	0	2021fc6743b01b6f
+G29 blob|Curve bow|12m-r8|soft	-4	0	against	-7	0	3	1	Fence	Fence	turn	8.0	7.0	45.2	45.1	1.33	0.00	2.26	0.0	0	0	b22e9209316f8d24
+G29 blob|Curve bow|12m-r8|soft	-4	0	against	-3	0	1	0	Fence	Fence	turn	21.0	6.0	36.7	41.3					611	15	e2b8a49fb803aa7c
+G29 blob|Curve bow|12m-r8|soft	-4	0	against	-2	0	2	1	Fence	Fence	turn	12.0	7.0	35.3	33.1	0.08	0.00	3.26	0.0	0	0	1bf642ec2ed18577
+G29 blob|Curve bow|12m-r8|soft	-4	0	against	-1	0	3	1	Fence	Fence	turn	12.0	7.0	47.0	45.1	0.06	0.78	3.26	0.0	0	0	a08c5ebb6139508f
+G29 blob|Curve bow|12m-r8|soft	-3	0	with	-4	0	1	0	Fence	Fence	turn	21.0	8.0	37.2	41.3					935	15	14788da5d19fc749
+G29 blob|Curve bow|12m-r8|soft	-3	0	with	-5	0	2	1	Fence	Fence	turn	10.5	5.0	38.9	33.1	4.67	0.00	3.07	0.0	0	0	f04d8d0d768aae0f
+G29 blob|Curve bow|12m-r8|soft	-3	0	with	-6	0	3	1	Fence	Fence	turn	10.5	3.0	57.0	45.1	6.81	0.00	3.07	0.0	0	0	1b1964656a35790b
+G29 blob|Curve bow|12m-r8|soft	-3	0	with	-2	0	1	0	Fence	Fence	turn	18.0	12.0	38.1	41.3					966	13	1aa383e56caea607
+G29 blob|Curve bow|12m-r8|soft	-3	0	with	-1	0	2	1	Fence	Fence	turn	6.5	9.0	33.5	33.1	0.95	0.00	2.66	0.0	0	0	c999af3df8093ada
+G29 blob|Curve bow|12m-r8|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	6.5	9.0	45.8	45.1	1.67	0.00	2.41	0.0	0	0	ef93d1b0fd8a71a9
+G29 blob|Curve bow|12m-r8|soft	-3	0	against	-4	0	1	0	Fence	Fence	turn	18.0	12.0	36.9	41.3					750	13	e3a5eb86d70765c9
+G29 blob|Curve bow|12m-r8|soft	-3	0	against	-5	0	2	1	Fence	Fence	turn	6.0	8.5	33.7	33.1	1.89	0.00	2.45	0.0	0	0	54e3cd44a518fb08
+G29 blob|Curve bow|12m-r8|soft	-3	0	against	-6	0	3	1	Fence	Fence	turn	6.0	8.5	45.7	45.1	2.56	0.00	2.42	0.0	0	0	6b0df5ba87c5eb6f
+G29 blob|Curve bow|12m-r8|soft	-3	0	against	-2	0	1	0	Fence	Fence	turn	21.0	6.0	36.7	41.3					714	15	6fd841ed75b9e9ac
+G29 blob|Curve bow|12m-r8|soft	-3	0	against	-1	0	2	1	Fence	Fence	turn	12.0	7.0	34.0	33.1	0.00	0.73	3.52	0.0	0	0	71768ab697b66d47
+G29 blob|Curve bow|12m-r8|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	13.5	8.0	45.6	45.1	0.00	1.79	4.25	18.0	1013	12	27b68eb3e96f8dba
+G29 blob|Curve bow|12m-r8|soft	-2	0	with	-3	0	1	0	Fence	Fence	turn	21.0	8.0	37.2	41.3					923	15	9091a840b8f9597b
+G29 blob|Curve bow|12m-r8|soft	-2	0	with	-4	0	2	1	Fence	Fence	turn	10.5	6.5	33.4	33.1	0.01	0.00	3.07	0.0	0	0	a4b67d4ae8f1b1be
+G29 blob|Curve bow|12m-r8|soft	-2	0	with	-5	0	3	1	Fence	Fence	turn	10.5	5.0	51.3	45.1	5.94	0.00	3.07	0.0	0	0	6b7e8fbc125e1ae4
+G29 blob|Curve bow|12m-r8|soft	-2	0	with	-1	0	1	0	Fence	Fence	turn	18.0	10.0	37.7	41.3					809	13	b8cd9200bb1f268d
+G29 blob|Curve bow|12m-r8|soft	-2	0	with	0	0	2	1	Fence	Fence	turn	7.2	9.0	33.9	33.1	0.69	0.00	2.41	0.0	0	0	54a8e6b7a302653e
+G29 blob|Curve bow|12m-r8|soft	-2	0	with	1	0	3	1	Fence	Fence	turn	7.2	9.0	45.9	45.1	0.75	0.00	2.50	0.0	0	0	7c387f8bc05cbf93
+G29 blob|Curve bow|12m-r8|soft	-2	0	against	-3	0	1	0	Fence	Fence	turn	18.0	12.0	36.8	41.3					747	13	c55d088af0b9966c
+G29 blob|Curve bow|12m-r8|soft	-2	0	against	-4	0	2	1	Fence	Fence	turn	7.0	12.0	35.3	33.1	0.08	0.00	3.26	0.0	0	0	f088da607abd2147
+G29 blob|Curve bow|12m-r8|soft	-2	0	against	-5	0	3	1	Fence	Fence	turn	7.0	8.5	47.6	45.1	2.53	0.00	2.45	0.0	0	0	ef6c708fdd1fc169
+G29 blob|Curve bow|12m-r8|soft	-2	0	against	-1	0	1	0	Fence	Fence	turn	21.0	8.0	37.7	41.3					1016	15	54c505e9a029b7ea
+G29 blob|Curve bow|12m-r8|soft	-2	0	against	0	0	2	1	Fence	Fence	turn	11.5	7.0	33.5	33.1	0.00	1.04	3.14	0.0	0	0	afe7cfaa3e431277
+G29 blob|Curve bow|12m-r8|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	11.5	7.0	45.6	45.1	0.00	1.20	3.14	0.0	0	0	533a45ed8d36faad
+G29 blob|Curve bow|12m-r8|soft	-1	0	with	-2	0	1	0	Fence	Fence	turn	19.5	8.0	37.2	41.3					692	14	60c823fbc162ea1b
+G29 blob|Curve bow|12m-r8|soft	-1	0	with	-3	0	2	1	Fence	Fence	turn	8.5	6.5	33.0	33.1	0.95	0.00	2.66	0.0	0	0	ec567ce8e116e5d3
+G29 blob|Curve bow|12m-r8|soft	-1	0	with	-4	0	3	1	Fence	Fence	turn	8.5	6.5	45.3	45.1	1.09	0.00	2.66	0.0	0	0	3a2377532f0f9c80
+G29 blob|Curve bow|12m-r8|soft	-1	0	with	0	0	1	0	Fence	Fence	turn	19.5	10.0	37.1	41.3					867	14	383d32c405727e88
+G29 blob|Curve bow|12m-r8|soft	-1	0	with	1	0	2	1	Fence	Fence	turn	9.5	9.0	35.3	33.1	0.01	0.00	2.50	0.0	0	0	98962dd4ebf76083
+G29 blob|Curve bow|12m-r8|soft	-1	0	with	2	0	3	1	Fence	Fence	turn	9.5	7.0	47.0	45.1	1.42	0.00	2.02	0.0	0	0	5ade9651964b3f53
+G29 blob|Curve bow|12m-r8|soft	-1	0	against	-2	0	1	0	Fence	Fence	turn	18.0	12.0	37.7	41.3					893	13	b7427427cf30d621
+G29 blob|Curve bow|12m-r8|soft	-1	0	against	-3	0	2	1	Fence	Fence	turn	7.0	12.0	34.0	33.1	0.00	0.73	3.52	0.0	0	0	320410d95e2ea81f
+G29 blob|Curve bow|12m-r8|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	7.0	12.0	47.0	45.1	0.06	0.78	3.26	0.0	0	0	ee7c789bba71cc2f
+G29 blob|Curve bow|12m-r8|soft	-1	0	against	0	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					815	14	5f20c0a6c468c24c
+G29 blob|Curve bow|12m-r8|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	10.0	7.0	33.7	33.1	0.00	0.01	2.69	0.0	0	0	300419fcc981a712
+G29 blob|Curve bow|12m-r8|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	10.0	6.5	46.4	45.1	1.17	0.00	2.69	0.0	0	0	30ce12e443e6a363
+G29 blob|Curve bow|12m-r8|soft	0	0	with	-1	0	1	0	Fence	Fence	turn	19.5	8.0	36.9	41.3					692	14	510d61363bc8fac2
+G29 blob|Curve bow|12m-r8|soft	0	0	with	-2	0	2	1	Fence	Fence	turn	9.0	8.5	35.2	33.1	0.69	0.00	2.41	0.0	0	0	894ae1c09863e4c7
+G29 blob|Curve bow|12m-r8|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	9.0	6.5	45.8	45.1	1.67	0.00	2.41	0.0	0	0	841db813511bb6b5
+G29 blob|Curve bow|12m-r8|soft	0	0	with	1	0	1	0	Fence	Fence	turn	19.5	10.0	37.1	41.3					923	14	eb8184a213d4bbbd
+G29 blob|Curve bow|12m-r8|soft	0	0	with	2	0	2	1	Fence	Fence	turn	9.5	7.0	35.0	33.1	1.21	0.00	2.07	0.0	0	0	e976eb900e384dda
+G29 blob|Curve bow|12m-r8|soft	0	0	with	3	0	3	1	Fence	Fence	turn	9.5	7.0	47.3	45.1	2.00	0.00	2.07	0.0	0	0	e7009079e897e12c
+G29 blob|Curve bow|12m-r8|soft	0	0	against	-1	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					722	13	8b5b83521b71c53b
+G29 blob|Curve bow|12m-r8|soft	0	0	against	-2	0	2	1	Fence	Fence	turn	7.0	11.5	33.5	33.1	0.00	1.04	3.14	0.0	0	0	0da1b7fef0d339d7
+G29 blob|Curve bow|12m-r8|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	9.0	12.0	46.3	45.1	0.00	1.79	3.55	8.3	1008	7	17a8909171a2d35d
+G29 blob|Curve bow|12m-r8|soft	0	0	against	1	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					804	14	35341e737e6dd29c
+G29 blob|Curve bow|12m-r8|soft	0	0	against	2	0	2	1	Fence	Fence	turn	10.0	6.5	34.0	33.1	0.88	0.00	2.97	0.0	0	0	deb4d0480389c882
+G29 blob|Curve bow|12m-r8|soft	0	0	against	3	0	3	1	Fence	Fence	turn	10.0	6.5	46.6	45.1	1.20	0.00	2.97	0.0	0	0	793602d23714ca4c
+G29 blob|Curve bow|12m-r8|soft	1	0	with	0	0	1	0	Fence	Fence	turn	19.5	8.0	36.9	41.3					694	14	c5d365e913c48858
+G29 blob|Curve bow|12m-r8|soft	1	0	with	-1	0	2	1	Fence	Fence	turn	9.0	9.5	35.3	33.1	0.01	0.00	2.50	0.0	0	0	c047faec490029a3
+G29 blob|Curve bow|12m-r8|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	9.0	8.5	47.2	45.1	0.75	0.00	2.50	0.0	0	0	764c118a21cd3876
+G29 blob|Curve bow|12m-r8|soft	1	0	with	2	0	1	0	Fence	Fence	turn	19.5	8.0	37.0	41.3					676	14	67b7419e3f68009a
+G29 blob|Curve bow|12m-r8|soft	1	0	with	3	0	2	1	Fence	Fence	turn	9.0	7.0	33.5	33.1	0.71	0.00	2.68	0.0	0	0	21626f0ede3d74da
+G29 blob|Curve bow|12m-r8|soft	1	0	with	4	0	3	1	Fence	Fence	turn	9.0	7.0	45.6	45.1	0.75	0.00	2.68	0.0	0	0	9f3c3cf116946684
+G29 blob|Curve bow|12m-r8|soft	1	0	against	0	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					670	13	5e8b50d2ee182685
+G29 blob|Curve bow|12m-r8|soft	1	0	against	-1	0	2	1	Fence	Fence	turn	7.0	10.0	33.7	33.1	0.00	0.01	2.69	0.0	0	0	3d82c62e96275532
+G29 blob|Curve bow|12m-r8|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	7.0	11.5	45.6	45.1	0.00	1.20	3.14	0.0	0	0	5d60bf722a7b934d
+G29 blob|Curve bow|12m-r8|soft	1	0	against	2	0	1	0	Fence	Fence	turn	21.0	6.0	37.2	41.3					670	15	fc5564c17067cb8a
+G29 blob|Curve bow|12m-r8|soft	1	0	against	3	0	2	1	Fence	Fence	turn	11.5	6.5	34.1	33.1	0.04	0.00	3.25	0.0	0	0	b4be4530ce4bd18c
+G29 blob|Curve bow|12m-r8|soft	1	0	against	4	0	3	1	Fence	Fence	turn	11.5	4.0	48.5	45.1	3.92	0.00	3.25	0.0	0	0	1a758c13894e825d
+G29 blob|Curve bow|12m-r8|soft	2	0	with	1	0	1	0	Fence	Fence	turn	18.0	10.0	37.9	41.3					743	13	e2290801e598feeb
+G29 blob|Curve bow|12m-r8|soft	2	0	with	0	0	2	1	Fence	Fence	turn	7.0	9.5	35.0	33.1	1.21	0.00	2.07	0.0	0	0	90a7b15410abbd2e
+G29 blob|Curve bow|12m-r8|soft	2	0	with	-1	0	3	1	Fence	Fence	turn	7.0	9.5	47.0	45.1	1.42	0.00	2.02	0.0	0	0	1a87089d0b4a5567
+G29 blob|Curve bow|12m-r8|soft	2	0	with	3	0	1	0	Fence	Fence	turn	19.5	8.0	37.8	41.3					818	14	9d750ad48d39a9e9
+G29 blob|Curve bow|12m-r8|soft	2	0	with	4	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.95	0.0	0	0	ed44fa3b992b2557
+G29 blob|Curve bow|12m-r8|soft	2	0	with	5	0	3	1	Fence	Fence	turn	10.0	2.5	51.9	45.1	8.39	0.00	2.95	0.0	0	0	b613742de3b83d59
+G29 blob|Curve bow|12m-r8|soft	2	0	against	1	0	1	0	Fence	Fence	turn	18.0	12.0	37.5	41.3					873	13	ff14843af74bc66c
+G29 blob|Curve bow|12m-r8|soft	2	0	against	0	0	2	1	Fence	Fence	turn	6.5	10.0	34.0	33.1	0.88	0.00	2.97	0.0	0	0	160d919c7ce37e92
+G29 blob|Curve bow|12m-r8|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	6.5	10.0	46.4	45.1	1.17	0.00	2.69	0.0	0	0	dd1dfafc06956ebf
+G29 blob|Curve bow|12m-r8|soft	2	0	against	3	0	1	0	Fence	Fence	turn	21.0	6.0	37.2	41.3					747	15	660774b3ca7f8f44
+G29 blob|Curve bow|12m-r8|soft	2	0	against	4	0	2	1	Fence	Fence	turn	11.5	4.0	36.0	33.1	3.17	0.00	3.20	0.0	0	0	05a1baee340ee5e6
+G29 blob|Curve bow|12m-r8|soft	2	0	against	5	0	3	1	Fence	Fence	turn	11.5	4.0	53.0	45.1	4.81	0.00	3.20	0.0	0	0	18158bfe57b56abd
+G29 blob|Curve bow|12m-r8|soft	3	0	with	2	0	1	0	Fence	Fence	turn	18.0	10.0	37.1	41.3					688	13	70566c027b595f38
+G29 blob|Curve bow|12m-r8|soft	3	0	with	1	0	2	1	Fence	Fence	turn	7.0	9.0	33.5	33.1	0.71	0.00	2.68	0.0	0	0	3b645cc87a3794c2
+G29 blob|Curve bow|12m-r8|soft	3	0	with	0	0	3	1	Fence	Fence	turn	7.0	9.5	47.3	45.1	2.00	0.00	2.07	0.0	0	0	2fe22e2011bb826c
+G29 blob|Curve bow|12m-r8|soft	3	0	with	4	0	1	0	Fence	Fence	turn	19.5	8.0	37.8	41.3					849	14	5bd8eb695d46d079
+G29 blob|Curve bow|12m-r8|soft	3	0	with	5	0	2	1	Fence	Fence	turn	10.0	2.5	39.8	33.1	6.37	0.00	2.76	0.0	0	0	ed0f0cf60ee76445
+G29 blob|Curve bow|12m-r8|soft	3	0	with	6	0	3	1	Fence	Fence	turn	10.0	2.5	64.7	45.1	8.63	0.00	2.76	0.0	0	0	da90ee3860b05a79
+G29 blob|Curve bow|12m-r8|soft	3	0	against	2	0	1	0	Fence	Fence	turn	18.0	12.0	37.5	41.3					862	13	6fef69320f2e1f4e
+G29 blob|Curve bow|12m-r8|soft	3	0	against	1	0	2	1	Fence	Fence	turn	6.5	11.5	34.1	33.1	0.04	0.00	3.25	0.0	0	0	08ad36264e2dc928
+G29 blob|Curve bow|12m-r8|soft	3	0	against	0	0	3	1	Fence	Fence	turn	6.5	10.0	46.6	45.1	1.20	0.00	2.97	0.0	0	0	df48b72f6d3180a8
+G29 blob|Curve bow|12m-r8|soft	3	0	against	4	0	1	0	Fence	Fence	turn	24.0	4.0	36.9	41.3					704	17	15c3b23783b57d01
+G29 blob|Curve bow|12m-r8|soft	3	0	against	5	0	2	1	Fence	Fence	turn	17.5	4.0	37.3	33.1	1.54	0.00	4.90	0.0	0	0	64752913ff71d512
+G29 blob|Curve bow|12m-r8|soft	3	0	against	6	0	3	1	Fence	Fence	turn	17.5	4.0	54.2	45.1	1.60	0.00	4.90	0.0	0	0	001d258f69e6939a
+G29 blob|Curve bow|12m-r8|soft	4	0	with	3	0	1	0	Fence	Fence	turn	18.0	10.0	37.1	41.3					604	13	1a7f7d40e0c58c55
+G29 blob|Curve bow|12m-r8|soft	4	0	with	2	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.95	0.0	0	0	f55beaf7bc255cdb
+G29 blob|Curve bow|12m-r8|soft	4	0	with	1	0	3	1	Fence	Fence	turn	7.0	9.0	45.6	45.1	0.75	0.00	2.68	0.0	0	0	747ae8621bbe39b4
+G29 blob|Curve bow|12m-r8|soft	4	0	with	5	0	1	0	Fence	Fence	turn	30.0	2.0	37.5	41.3					998	21	cd2aa6b04ccdccbf
+G29 blob|Curve bow|12m-r8|soft	4	0	with	6	0	2	1	Fence	Fence	turn	26.0	2.5	42.0	33.1	2.13	0.00	5.75	0.0	0	0	7895d20e1df13e42
+G29 blob|Curve bow|12m-r8|soft	4	0	with	7	0	3	1	Fence	Fence	turn	26.0	3.0	70.9	45.1	2.75	0.00	5.75	0.0	1019	0	fefd680368a6c2ed
+G29 blob|Curve bow|12m-r8|soft	4	0	against	3	0	1	0	Fence	Fence	turn	9.0	25.0	39.7	41.3					1097	96	e0f6582f88d07d47
+G29 blob|Curve bow|12m-r8|soft	4	0	against	2	0	2	1	Fence	Fence	turn	4.0	11.5	36.0	33.1	3.17	0.00	3.20	0.0	0	0	c80d7c0e999a272a
+G29 blob|Curve bow|12m-r8|soft	4	0	against	1	0	3	1	Fence	Fence	turn	4.0	11.5	48.5	45.1	3.92	0.00	3.25	0.3	0	0	f27e88beb20995c1
+G29 blob|Curve bow|12m-r8|soft	4	0	against	5	0	1	0	Fence	Fence	turn	27.0	4.0	37.0	41.3					1021	20	4649fd6fc0aec582
+G29 blob|Curve bow|12m-r8|soft	4	0	against	6	0	2	1	Fence	Fence	turn	19.4	4.0	36.6	33.1	0.00	0.04	4.86	0.0	0	0	bb237a0731d798fe
+G29 blob|Curve bow|12m-r8|soft	4	0	against	7	0	3	1	Fence	Fence	turn	19.4	3.0	62.0	45.1	5.62	0.00	4.86	0.0	0	0	611238725fa83b35
+G29 blob|Curve bow|12m-r8|soft	5	0	with	4	0	1	0	Fence	Fence	turn	6.0	30.0	39.1	41.3					1057	56	4f75d690a97cdb82
+G29 blob|Curve bow|12m-r8|soft	5	0	with	3	0	2	1	Fence	Fence	turn	2.5	10.0	39.8	33.1	6.37	0.00	2.76	0.0	0	0	8a1f1be86dc766e5
+G29 blob|Curve bow|12m-r8|soft	5	0	with	2	0	3	1	Fence	Fence	turn	2.5	10.0	51.9	45.1	8.39	0.00	2.95	0.0	0	0	efeddf98265d0e09
+G29 blob|Curve bow|12m-r8|soft	5	0	with	6	0	1	0	Fence	Fence	turn	34.5	2.0	36.8	41.3					1025	24	286ad2c034c629cf
+G29 blob|Curve bow|12m-r8|soft	5	0	with	7	0	2	1	Fence	Fence	turn	32.5	3.0	44.9	33.1	1.16	0.00	6.26	0.0	0	0	8525ea24aae1732c
+G29 blob|Curve bow|12m-r8|soft	5	0	with	8	0	3	1	Fence	Fence	turn	32.5	3.5	73.3	45.1	1.42	0.00	6.26	0.0	1024	0	3440071fe8025856
+G29 blob|Curve bow|12m-r8|soft	5	0	against	4	0	1	0	Fence	Fence	turn	18.0	20.0	37.2	41.3					1269	268	80f151d8bd3ca941
+G29 blob|Curve bow|12m-r8|soft	5	0	against	3	0	2	1	Fence	Fence	turn	4.0	18.5	38.4	33.1	1.54	0.00	4.90	0.0	0	0	1f946251999d4801
+G29 blob|Curve bow|12m-r8|soft	5	0	against	2	0	3	1	Fence	Fence	turn	4.0	11.5	53.0	45.1	4.81	0.00	3.20	0.0	0	0	f1a4cc0be65b1251
+G29 blob|Curve bow|12m-r8|soft	5	0	against	6	0	1	0	Fence	Fence	turn	27.0	4.0	37.2	41.3					1021	20	e2f326858e6fae31
+G29 blob|Curve bow|12m-r8|soft	5	0	against	7	0	2	1	Fence	Fence	turn	19.5	3.0	45.3	33.1	4.86	0.00	4.83	0.0	0	0	d2cfb8f281d4fc62
+G29 blob|Curve bow|12m-r8|soft	5	0	against	8	0	3	1	Fence	Fence	turn	19.5	2.0	91.2	45.1	9.93	0.00	4.83	0.0	1015	0	a4d9a45fd3633ab5
+G29 blob|Curve bow|12m-r8|soft	6	0	with	5	0	1	0	Fence	Fence	turn	7.5	40.0	39.8	41.3					1093	92	44dce0ca5deb5f68
+G29 blob|Curve bow|12m-r8|soft	6	0	with	4	0	2	1	Fence	Fence	turn	2.5	26.0	42.0	33.1	2.13	0.00	5.75	0.0	0	0	81f1fb5458b365ae
+G29 blob|Curve bow|12m-r8|soft	6	0	with	3	0	3	1	Fence	Fence	turn	2.5	10.0	64.7	45.1	8.63	0.00	2.76	0.0	0	0	230656d590d10535
+G29 blob|Curve bow|12m-r8|soft	6	0	with	7	0	1	0	Fence	Fence	turn	3.0	6.0	66.8	41.3					1417	416	d40b17aa3d949e98
+G29 blob|Curve bow|12m-r8|soft	6	0	with	8	0	2	1	Fence	Fence	turn	36.5	3.5	45.0	33.1	0.01	0.00	6.16	0.0	0	0	609d47c4ccd901fd
+G29 blob|Curve bow|12m-r8|soft	6	0	against	5	0	1	0	Fence	Fence	turn	18.0	20.0	37.9	41.3					1225	224	077158155e37add9
+G29 blob|Curve bow|12m-r8|soft	6	0	against	4	0	2	1	Fence	Fence	turn	4.0	20.0	37.2	33.1	0.00	0.04	4.86	0.0	0	0	32caef1ec36e0acc
+G29 blob|Curve bow|12m-r8|soft	6	0	against	3	0	3	1	Fence	Fence	turn	4.0	18.5	55.2	45.1	1.60	0.00	4.90	0.0	0	0	6d747834b1392b41
+G29 blob|Curve bow|12m-r8|soft	6	0	against	7	0	1	0	Fence	Fence	turn	34.5	2.0	37.0	41.3					1025	24	f2ccb546b91f203c
+G29 blob|Curve bow|12m-r8|soft	6	0	against	8	0	2	1	Fence	Fence	turn	39.5	2.0	59.1	33.1	4.85	0.09	6.79	0.0	1032	0	3dab7fed2fd5dd2b
+G29 blob|Curve bow|12m-r8|soft	7	0	with	6	0	1	0	Fence	Fence	turn	4.5	40.0	38.9	41.3					1065	64	43aeeed3d8c6b065
+G29 blob|Curve bow|12m-r8|soft	7	0	with	5	0	2	1	Fence	Fence	turn	2.4	32.5	44.2	33.1	1.16	0.00	6.26	0.0	0	0	8a5308c72c9a0e61
+G29 blob|Curve bow|12m-r8|soft	7	0	with	4	0	3	1	Fence	Fence	turn	2.4	26.0	70.3	45.1	2.75	0.00	5.75	0.0	1013	0	c4ac699fe7a6a9a4
+G29 blob|Curve bow|12m-r8|soft	7	0	with	8	0	1	0	Fence	Fence	turn	3.0	6.0	66.7	41.3					1393	392	c80249baef175a87
+G29 blob|Curve bow|12m-r8|soft	7	0	against	6	0	1	0	Fence	Fence	turn	6.0	40.0	37.7	41.3					1053	52	e356d1976ee99ca3
+G29 blob|Curve bow|12m-r8|soft	7	0	against	5	0	2	1	Fence	Fence	turn	2.1	19.5	44.4	33.1	4.86	0.00	4.83	0.0	0	0	be3b1c9ed4f8992c
+G29 blob|Curve bow|12m-r8|soft	7	0	against	4	0	3	1	Fence	Fence	turn	2.1	20.0	61.7	45.1	5.62	0.00	4.86	0.0	0	0	4797fd0608e02d09
+G29 blob|Curve bow|12m-r8|soft	7	0	against	8	0	1	0	Fence	Fence	turn	1.5	2.0	79.2	41.3					1003	2	a914b8b80e9f4e21
+G29 blob|Curve bow|12m-r8|soft	8	0	with	7	0	1	0	Fence	Fence	turn	4.5	40.0	37.0	41.3					1041	40	a1cca7e5e662970b
+G29 blob|Curve bow|12m-r8|soft	8	0	with	6	0	2	1	Fence	Fence	turn	2.6	36.5	44.1	33.1	0.01	0.00	6.16	0.0	0	0	206bf822efc43def
+G29 blob|Curve bow|12m-r8|soft	8	0	with	5	0	3	1	Fence	Fence	turn	2.6	32.5	72.5	45.1	1.42	0.00	6.26	0.0	1017	0	fdf2f8851d7049cc
+G29 blob|Curve bow|12m-r8|soft	8	0	against	7	0	1	0	Fence	Fence	turn	1.5	60.0	39.1	41.3					1025	24	a4eec5e3901c5350
+G29 blob|Curve bow|12m-r8|soft	8	0	against	6	0	2	1	Fence	Fence	turn	2.0	39.5	59.1	33.1	4.85	0.09	6.79	0.0	1013	0	8f0f489d5a31babf
+G29 blob|Curve bow|12m-r8|soft	8	0	against	5	0	3	1	Fence	Fence	turn	2.0	19.5	91.2	45.1	9.93	0.00	4.83	0.0	1157	0	cc79aa30879e3675
