@@ -43,6 +43,24 @@ public class VehicleGeometryPgnTests
     }
 
     [Test]
+    public void A_sprayer_steering_with_all_four_wheels_sends_the_wheelbase_it_turns_on_and_the_places_from_its_middle()
+    {
+        var v = new VehicleConfig { Type = AgOpenWeb.Models.VehicleType.Sprayer, Wheelbase = 3.3, AntennaPivot = 2.9 };
+        var b = PgnBuilder.BuildVehicleGeometryPgn(v);
+        Assert.That((U16(b, 7), (int)I16(b, 13)), Is.EqualTo((330, 290)), "the front wheels: from the rear axle");
+
+        v.AllWheelSteering = true;
+        b = PgnBuilder.BuildVehicleGeometryPgn(v);
+        Assert.That(U16(b, 7), Is.EqualTo(165), "half: a module takes the wheel angle a turn needs from it");
+        Assert.That(I16(b, 13), Is.EqualTo(125), "the antenna ahead of the middle the half wheelbase turns about");
+        Assert.That((b[6], I16(b, 17)), Is.EqualTo((0, 0)), "no IMU place entered is still none");
+
+        v.ImuPivot = 0.65;
+        b = PgnBuilder.BuildVehicleGeometryPgn(v);
+        Assert.That((b[6], I16(b, 17)), Is.EqualTo((1, -100)), "the IMU from the same point");
+    }
+
+    [Test]
     public void NoImuPosition_ClearsTheFlag()
     {
         var b = PgnBuilder.BuildVehicleGeometryPgn(new VehicleConfig());

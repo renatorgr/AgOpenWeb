@@ -51,6 +51,17 @@ public class SprayerSetupConfigSetTests
         Assert.That(store.Vehicle.TankColor, Is.EqualTo(0x2D7A32u));
     }
 
+    [Test]
+    public void The_wheels_it_steers_with_are_taken_from_the_page()
+    {
+        var store = Sprayer();
+        store.Vehicle.Type = AgOpenWeb.Models.VehicleType.Sprayer;
+        Assert.That(Set(store, "vehicle.allWheelSteering", "1"), Is.Null);
+        Assert.That(store.Vehicle.SteersAllWheels, Is.True);
+        Assert.That(Set(store, "vehicle.allWheelSteering", "0"), Is.Null);
+        Assert.That(store.Vehicle.SteersAllWheels, Is.False);
+    }
+
     private static string? Set(ConfigurationStore store, string key, string value) =>
         RemoteServerWiring.ApplyCheckedConfigSet(store, Substitute.For<IConfigurationService>(), key, value);
 

@@ -293,6 +293,8 @@ public static partial class RemoteServerWiring
             case "vehicle.color": if (uint.TryParse(val, System.Globalization.NumberStyles.HexNumber, inv, out var vcol)) veh.Color = vcol; return;
             // A self-propelled sprayer's tank on the map, as hex (fork only).
             case "vehicle.tankColor": if (uint.TryParse(val, System.Globalization.NumberStyles.HexNumber, inv, out var tcol)) veh.TankColor = tcol; return;
+            // A self-propelled sprayer steering with its front wheels or with all four (fork only): half the wheelbase turns it.
+            case "vehicle.allWheelSteering": veh.AllWheelSteering = B(); return;
             // Dual wheels on the map: 0 single, 1 on the drive axle, 2 on both (fork only).
             case "vehicle.dualWheels": if (I(out var dw)) veh.DualWheels = dw; return;
             // The vehicle's tyres as written on them, "" for the picture's: a tractor's front and rear, a combine's drive

@@ -17,6 +17,10 @@ namespace AgOpenWeb.Services.PathPlanning;
 public sealed class RecordedPathFollower
 {
     private readonly IReadOnlyList<Vec3> _path;
+    /// <summary>The shortest wheelbase a route is steered with, metres: what a machine 2 m from axle to axle turns on
+    /// with all four wheels steering (fork only). The caller holds every other machine's to 2 m (GuidanceStep).</summary>
+    public const double LeastWheelbase = 1.0;
+
     private readonly bool _approach;
     private int _closest;
 
@@ -91,7 +95,7 @@ public sealed class RecordedPathFollower
             double cosH = Math.Cos(headingRad), sinH = Math.Sin(headingRad);
             double right = gx * cosH - gy * sinH;   // across, + right
             double forward = gx * sinH + gy * cosH;
-            double wb = Math.Max(wheelbase, 2.0);
+            double wb = Math.Max(wheelbase, LeastWheelbase);
             steerRad = forward > 0.1 ? Math.Atan2(2.0 * wb * right, lookSq) : (right > 0 ? 0.5 : -0.5);
             double max = maxSteerDegrees * Math.PI / 180.0;
             steerRad = Math.Clamp(steerRad, -max, max);

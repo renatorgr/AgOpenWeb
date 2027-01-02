@@ -573,7 +573,9 @@ public class DebugDumpService
             Vehicle = new
             {
                 store.Vehicle.Name,
+                Type = store.Vehicle.Type.ToString(),
                 store.Vehicle.Wheelbase,
+                store.Vehicle.SteersAllWheels,
                 store.Vehicle.TrackWidth,
                 store.Vehicle.AntennaHeight,
                 store.Vehicle.AntennaPivot,

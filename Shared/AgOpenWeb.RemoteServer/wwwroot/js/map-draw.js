@@ -725,9 +725,9 @@ function drawHitchSk(canvas) {
   // wheelbase ahead for front-mount) ± a lateral spread, converging on the tool.
   // spread = trackWidth*0.3; base = pivot (+wheelbase ahead if front).
   const spread = veh.trackWidth * 0.3;
-  const front = type === 0;
-  const baseE = p.e + (front ? Math.sin(p.heading) * veh.wheelbase : 0);
-  const baseN = p.n + (front ? Math.cos(p.heading) * veh.wheelbase : 0);
+  const front = type === 0, ahead = (front ? veh.wheelbase : 0) - vehPivotAhead(veh);
+  const baseE = p.e + Math.sin(p.heading) * ahead;
+  const baseN = p.n + Math.cos(p.heading) * ahead;
   const ps = Math.cos(p.heading), pc = -Math.sin(p.heading); // perpendicular
   strokePtsSk(canvas, [{ e: baseE - ps * spread, n: baseN - pc * spread }, { e: tool.e, n: tool.n }], false, SKP.hitch);
   strokePtsSk(canvas, [{ e: baseE + ps * spread, n: baseN + pc * spread }, { e: tool.e, n: tool.n }], false, SKP.hitch);
@@ -1352,6 +1352,11 @@ function gpsAntennasSk(canvas, veh) {
     canvas.drawRRect(rr(x - 0.018, y + 0.006, x + 0.002, y + 0.03, 0.008), SKP.gpsShine); // its front left catches the light
   }
 }
+// How far the pivot of the pose is ahead of the rear axle (fork only, VehicleConfig.PivotAheadOfRearAxle): half the
+// wheelbase for a self-propelled sprayer set to steer with all four wheels, which turns about its middle, else 0. The
+// measures of the vehicle (the antenna, the hitch, the boom) are all from the rear axle.
+function vehSteersAll(veh) { return !!veh && (veh.type | 0) === 3 && !!veh.allWheelSteering; }
+function vehPivotAhead(veh) { return vehSteersAll(veh) ? (Number(veh.wheelbase) || 0) / 2 : 0; }
 function beginVehicleFrame(canvas, p) {
   canvas.save();
   canvas.concat(perspM);
@@ -1364,7 +1369,7 @@ function svennArrowSk(canvas, p) {
   const veh = config && config.vehicle, disp = config && config.display;
   if (!veh || !disp || !disp.svennArrowVisible) return;
   const camDist = vh / pxPerM;                // ~ AgOpenGPS camSetDistance (m)
-  const dist = camDist * 0.07, width = dist * 0.22, wb = veh.wheelbase || 3;
+  const dist = camDist * 0.07, width = dist * 0.22, wb = (veh.wheelbase || 3) - vehPivotAhead(veh);
   if (!SKP.svenn) { SKP.svenn = new CK.Paint(); SKP.svenn.setStyle(CK.PaintStyle.Stroke); SKP.svenn.setColor(ckColor('rgb(242,242,26)')); SKP.svenn.setStrokeJoin(CK.StrokeJoin.Round); SKP.svenn.setStrokeCap(CK.StrokeCap.Round); lineSmoothApplied = null; }
   const lw = Math.max(1, (config.autosteer && config.autosteer.lineWidth) || 2);
   SKP.svenn.setStrokeWidth(lw / pxPerM);      // px → metres (drawn in the vehicle frame)
@@ -1388,7 +1393,7 @@ function antennaDotSk(canvas, p) {
   const veh = config && config.vehicle;
   if (!veh || vh / pxPerM > 75) return;       // ~ AgOpenGPS camSetDistance > -75
   const s = Math.sin(p.heading), c = Math.cos(p.heading);
-  const fwd = veh.antennaPivot || 0, right = veh.antennaOffset || 0;
+  const fwd = (veh.antennaPivot || 0) - vehPivotAhead(veh), right = veh.antennaOffset || 0;
   const xy = w2s(p.e + s * fwd + c * right, p.n + c * fwd - s * right);
   if (!SKP.antenna) {
     SKP.antennaUnder = new CK.Paint(); SKP.antennaUnder.setAntiAlias(true); SKP.antennaUnder.setColor(ckColor('#000000'));
@@ -1416,10 +1421,12 @@ function sprayerColour(veh) {
 function sprayerTankColour(veh) {
   return veh && typeof veh.tankColor === 'number' && extraOn(FX.MAP_DRAWINGS) ? veh.tankColor & 0xFFFFFF : SPRAYER_TANK;
 }
-function sprayerWheelsSk(canvas, tw, wb, sizes) {
+// The wheels are placed from the pivot, `back` ahead of the rear axle, so each rolls by the way its own place moved. With
+// all four steering the rear ones turn as far as the front ones, the other way.
+function sprayerWheelsSk(canvas, tw, wb, sizes, back, all) {
   const rolled = vehTyresDrawn(), steer = tick ? tick.vehicleSteerAngle : 0; // degrees, +right
   for (const s of [-1, 1]) for (const front of [false, true]) {
-    const t = (front ? sizes.front : sizes.rear) || SPRAYER_TYRE, side = s < 0 ? 'l' : 'r', at = { cx: s * tw / 2, cy: front ? wb : 0, dir: front ? steer : 0 };
+    const t = (front ? sizes.front : sizes.rear) || SPRAYER_TYRE, side = s < 0 ? 'l' : 'r', at = { cx: s * tw / 2, cy: (front ? wb : 0) - back, dir: front ? steer : all ? -steer : 0 };
     canvas.save();
     canvas.translate(at.cx, at.cy);
     canvas.rotate(-at.dir, 0, 0);
@@ -1434,9 +1441,10 @@ function sprayerBodySk(canvas, p, veh) {
   const tyreF = sizes.front || SPRAYER_TYRE, tyreR = sizes.rear || SPRAYER_TYRE, c = canvas;
   beginVehicleFrame(c, p);
   // The axles under the machine, then the wheels.
-  const axle = Math.max(0.1, tw / 2 - 0.2);
-  for (const y of [0, wb]) { hdrStroke(c, [[-axle, y, axle, y]], ip(0x1D1D1D, 1, 0.2)); hdrStroke(c, [[-axle, y, axle, y]], ip(0x4A4D52, 1, 0.15)); }
-  sprayerWheelsSk(c, tw, wb, sizes);
+  const axle = Math.max(0.1, tw / 2 - 0.2), back = vehPivotAhead(veh);
+  for (const y of [-back, wb - back]) { hdrStroke(c, [[-axle, y, axle, y]], ip(0x1D1D1D, 1, 0.2)); hdrStroke(c, [[-axle, y, axle, y]], ip(0x4A4D52, 1, 0.15)); }
+  sprayerWheelsSk(c, tw, wb, sizes, back, vehSteersAll(veh));
+  c.translate(0, -back); // the body from the rear axle
   c.scale(1, -1);
   const F = -wb, inner = Math.max(0.3, tw / 2 - Math.max(tyreF.w, tyreR.w) / 2 - 0.07); // the front axle; half the room between the tyres
   const hb = Math.min(0.72, inner), side = Math.max(hb + 0.1, Math.min(tw / 2 + 0.12, 1.15));
@@ -2163,6 +2171,8 @@ function iTractorDrawbar(canvas, veh) {
 // The tractor's frame, y backwards from the rear axle: for what rides on the tractor.
 function implTractorFrame(canvas, p) {
   beginVehicleFrame(canvas, p);
+  const back = vehPivotAhead(config && config.vehicle);
+  if (back) canvas.translate(0, -back);
   canvas.scale(1, -1);
 }
 // The tool's position, or null before there is one (a trailing picture asks first, so it draws neither half).

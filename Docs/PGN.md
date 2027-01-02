@@ -1268,14 +1268,15 @@ restarted after the app). Modules that don't know it ignore it.
 | Vehicle geometry | 7F | F7 | 247 | 19 |
 
 Lengths are in cm, little-endian. Positions are measured from the pivot (the rear axle
-centre): pivot = ahead of it (+) or behind it (−), offset = right of the centerline (+) or
+centre; fork only: the middle between the axles for a self-propelled sprayer set to steer with all
+four wheels, the point its half wheelbase turns about): pivot = ahead of it (+) or behind it (−), offset = right of the centerline (+) or
 left of it (−), height = above the ground.
 
 | Byte | Content | Type |
 |---|---|---|
 | 5 | Layout version, 1. Later versions only add fields, at the end | uint8 |
 | 6 | Flags. Bit 0: IMU position entered (else bytes 17-22 are 0, not a position) | uint8 |
-| 7-8 | Wheelbase | uint16 |
+| 7-8 | Wheelbase the machine turns on: half the real one for a self-propelled sprayer set to steer with all four wheels (fork only), the real one for every other | uint16 |
 | 9-10 | Track width | uint16 |
 | 11-12 | Antenna height | uint16 |
 | 13-14 | Antenna pivot | int16 |

@@ -128,6 +128,60 @@ public class CircleTestFeedbackTests
     }
 
     [Test]
+    public void The_same_circle_with_all_four_wheels_steering_needs_half_the_wheel_angle()
+    {
+        _store.Vehicle.Type = VehicleType.Sprayer;
+        _store.Vehicle.Wheelbase = 3.3;
+        int Measured(bool all)
+        {
+            _store.Vehicle.AllWheelSteering = all;
+            _store.AutoSteer.CountsPerDegree = 100;
+            var step = new CpdCircleTestStepViewModel(_configService, _autoSteer);
+            Assert.That(step.Description.Contains("drive the circle with all four steering"), Is.EqualTo(all), step.Description);
+            SetActive(step, true);
+            Publish(fixQuality: 4, speedMs: 1.5);
+            step.StartRecordingAt(100, 200);
+            DriveCircle(step.ProcessGpsUpdate, diameter: 24);
+            Assert.That(step.TestResult, Does.StartWith("CPD set to"));
+            SetActive(step, false);
+            return (int)_store.AutoSteer.CountsPerDegree;
+        }
+
+        int front = Measured(all: false), four = Measured(all: true);
+
+        // The sensor read 1500 counts on a circle the front wheels make at a wheelbase over its radius, all four at half that.
+        Assert.That(four / (double)front, Is.EqualTo(2.0).Within(0.1), $"CPD {front} with the front wheels, {four} with all four");
+        var record = _store.Calibrations.Latest(AgOpenWeb.Models.Calibration.CalibrationKinds.CpdCircle)!;
+        Assert.That(record.Values["wheelbaseM"], Is.EqualTo(3.3).Within(1e-9), "as set");
+        Assert.That(record.Values["turningWheelbaseM"], Is.EqualTo(1.65).Within(1e-9), "as used");
+    }
+
+    [Test]
+    public void The_Ackermann_circle_takes_all_four_wheels_into_account()
+    {
+        _store.Vehicle.Type = VehicleType.Sprayer;
+        _store.Vehicle.Wheelbase = 3.3;
+        SetSensorAngle(-9.0);
+        int Measured(bool all)
+        {
+            _store.Vehicle.AllWheelSteering = all;
+            _store.AutoSteer.Ackermann = 100;
+            var step = new AckermannTestStepViewModel(_configService, _autoSteer);
+            Assert.That(step.Description.Contains("drive the circle with all four steering"), Is.EqualTo(all), step.Description);
+            SetActive(step, true);
+            Publish(fixQuality: 4, speedMs: 1.5);
+            step.StartRecordingAt(100, 200, startAngle: -9.0);
+            DriveCircle(step.ProcessGpsUpdate, diameter: 24);
+            SetActive(step, false);
+            return (int)_store.AutoSteer.Ackermann;
+        }
+
+        int front = Measured(all: false), four = Measured(all: true);
+
+        Assert.That(four, Is.EqualTo(front / 2.0).Within(front * 0.06), $"Ackermann {front} with the front wheels, {four} with all four");
+    }
+
+    [Test]
     public void Cpd_result_flags_a_measurement_taken_without_rtk()
     {
         var step = new CpdCircleTestStepViewModel(_configService, _autoSteer);

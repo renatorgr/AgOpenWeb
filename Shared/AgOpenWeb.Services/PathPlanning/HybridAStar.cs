@@ -29,10 +29,15 @@ public sealed class RigFootprint
 
     public ToolGeometry Tool { get; }
     public double HalfTrack { get; }
+    /// <summary>The front axle, ahead of the pivot (m).</summary>
     public double Wheelbase { get; }
+    /// <summary>The rear axle, behind the pivot (m): 0 but for a sprayer steering with all four wheels, whose
+    /// pivot is its middle (<see cref="Models.Configuration.VehicleConfig.PivotAheadOfRearAxle"/>).</summary>
+    public double RearAxleBehind { get; }
 
-    public RigFootprint(ToolGeometry tool, double trackWidth, double wheelbase)
+    public RigFootprint(ToolGeometry tool, double trackWidth, double wheelbase, double rearAxleBehind = 0)
     {
+        RearAxleBehind = Math.Max(0.0, rearAxleBehind);
         Tool = tool;
         HalfTrack = Math.Max(0.0, trackWidth) / 2;
         Wheelbase = Math.Max(0.0, wheelbase);
@@ -149,13 +154,14 @@ public sealed class RigFootprint
     public int MaxImplementPoints => 3 * (Math.Max(1, (int)Math.Ceiling(Tool.Width / 1.0)) + 1);
 
     /// <summary>The tractor's four wheels for the pivot at <paramref name="pose"/>: the rear ones half the
-    /// track either side of the pivot, the front ones a wheelbase ahead of them.</summary>
+    /// track either side of the pivot (of <see cref="RearAxleBehind"/> it), the front ones a wheelbase ahead of it.</summary>
     public (Vec2 RearRight, Vec2 RearLeft, Vec2 FrontRight, Vec2 FrontLeft) Wheels(Vec3 pose)
     {
         double sh = Math.Sin(pose.Heading), ch = Math.Cos(pose.Heading);
         double ae = ch * HalfTrack, an = -sh * HalfTrack; // half the track to the right
         double fe = pose.Easting + sh * Wheelbase, fn = pose.Northing + ch * Wheelbase;
-        return (new Vec2(pose.Easting + ae, pose.Northing + an), new Vec2(pose.Easting - ae, pose.Northing - an),
+        double re = pose.Easting - sh * RearAxleBehind, rn = pose.Northing - ch * RearAxleBehind;
+        return (new Vec2(re + ae, rn + an), new Vec2(re - ae, rn - an),
             new Vec2(fe + ae, fn + an), new Vec2(fe - ae, fn - an));
     }
 
@@ -354,6 +360,9 @@ public static class HybridAStar
         {
             if (grid.FenceClear(pose.Easting, pose.Northing) < q.TractorFenceClear) return false;
             double sh = Math.Sin(pose.Heading), ch = Math.Cos(pose.Heading);
+            // The rear axle, when it is not the pivot (a sprayer steering with all four wheels).
+            if (rig.RearAxleBehind > 0 && grid.FenceClear(pose.Easting - sh * rig.RearAxleBehind,
+                    pose.Northing - ch * rig.RearAxleBehind) < q.TractorFenceClear) return false;
             double fe = pose.Easting + sh * rig.Wheelbase;
             double fn = pose.Northing + ch * rig.Wheelbase;
             if (grid.FenceClear(fe, fn) < q.TractorFenceClear) return false;
@@ -419,6 +428,8 @@ public static class HybridAStar
         string? WhatStops(Vec3 pose, in RigState s)
         {
             double pc = grid.FenceClear(pose.Easting, pose.Northing);
+            if (rig.RearAxleBehind > 0) pc = Math.Min(pc, grid.FenceClear(
+                pose.Easting - Math.Sin(pose.Heading) * rig.RearAxleBehind, pose.Northing - Math.Cos(pose.Heading) * rig.RearAxleBehind));
             if (pc <= 0) return "the tractor outside the fence";
             if (!grid.PivotFree(pose.Easting, pose.Northing))
                 return grid.InCrop(pose.Easting, pose.Northing) ? "the tractor on the crop still to do"

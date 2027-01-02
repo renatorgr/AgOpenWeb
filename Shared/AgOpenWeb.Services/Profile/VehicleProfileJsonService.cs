@@ -133,6 +133,7 @@ public static class VehicleProfileJsonService
             HitchType = store.Vehicle.HitchType,
             Color = store.Vehicle.Color,
             TankColor = store.Vehicle.TankColor,
+            AllWheelSteering = store.Vehicle.AllWheelSteering,
             DualWheels = store.Vehicle.DualWheels,
             FrontTyre = store.Vehicle.FrontTyre,
             RearTyre = store.Vehicle.RearTyre,
@@ -216,6 +217,7 @@ public static class VehicleProfileJsonService
         store.Vehicle.HitchType = dto.Vehicle?.HitchType ?? 0;
         store.Vehicle.Color = dto.Vehicle?.Color ?? VehicleConfig.DefaultColor;
         store.Vehicle.TankColor = dto.Vehicle?.TankColor ?? VehicleConfig.DefaultTankColor;
+        store.Vehicle.AllWheelSteering = dto.Vehicle?.AllWheelSteering ?? false; // missing = the front wheels
         store.Vehicle.DualWheels = dto.Vehicle?.DualWheels ?? 0; // missing or not a choice = single
         store.Vehicle.FrontTyre = dto.Vehicle?.FrontTyre ?? ""; // missing or not a size = the picture's tyres
         store.Vehicle.RearTyre = dto.Vehicle?.RearTyre ?? "";
@@ -310,6 +312,8 @@ public static class VehicleProfileJsonService
         /// <summary>The vehicle's colour on the map, 0xRRGGBB; missing = white (the picture as drawn).</summary>
         public uint? Color { get; set; }
         public uint? TankColor { get; set; }
+        /// <summary>A self-propelled sprayer steers with all four wheels; missing = the front ones (fork only).</summary>
+        public bool? AllWheelSteering { get; set; }
         /// <summary>Dual wheels on the map: 0 single, 1 on the drive axle, 2 on both; missing = single (fork only).</summary>
         public int? DualWheels { get; set; }
         /// <summary>

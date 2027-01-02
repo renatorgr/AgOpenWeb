@@ -185,7 +185,7 @@ public sealed class GoAroundPasses
                 double h = Math.Abs(Models.Tool.RigGeometry.AttachX(_config.Vehicle, _config.Tool));
                 if (double.IsFinite(h)) return h < r ? r - Math.Sqrt(r * r - h * h) : r;
             }
-            double wb = _config.Vehicle.Wheelbase;
+            double wb = _config.Vehicle.TurningWheelbase;
             if (!double.IsFinite(wb) || wb <= 0) return 0;
             return Math.Sqrt(r * r + wb * wb) - r;
         }
@@ -242,7 +242,8 @@ public sealed class GoAroundPasses
 
     // The safety margin plus a trailed tool's cut-in: round the obstacle the inside of the bend
     // is the obstacle's side.
-    private double Margin => SafetyMargin + ObstacleDetour.TrailedCutIn(_config.Tool, _config.Vehicle.HitchLength, Radius);
+    private double Margin => SafetyMargin + ObstacleDetour.TrailedCutIn(_config.Tool,
+        _config.Vehicle.HitchLength + _config.Vehicle.PivotAheadOfRearAxle, Radius);
 
     /// <summary>What the pass given to <see cref="For"/> is of a closed track's lap. Open tracks: not read.</summary>
     public enum Lap
@@ -662,7 +663,8 @@ public sealed class GoAroundPasses
     /// <summary>
     /// How far the rig reaches behind the pivot, metres: a rear implement's working point, a
     /// trailed one's wheels or working centre (the further back) behind the drawbar pin, a TBT
-    /// tank's axle between them; nothing for a front implement.
+    /// tank's axle between them; nothing for a front implement, or the rear axle of a sprayer steering
+    /// with all four wheels, whose pivot is ahead of it.
     /// </summary>
     public double RigBehind
     {
@@ -670,7 +672,7 @@ public sealed class GoAroundPasses
         {
             var tool = _config.Tool;
             var mount = Models.Tool.RigGeometry.Mount(tool);
-            if (mount == Models.Tool.ToolMount.FrontFixed) return 0;
+            if (mount == Models.Tool.ToolMount.FrontFixed) return _config.Vehicle.PivotAheadOfRearAxle;
             double behind = Math.Max(0, -Models.Tool.RigGeometry.AttachX(_config.Vehicle, tool));
             if (mount is Models.Tool.ToolMount.Trailing or Models.Tool.ToolMount.TBT)
             {

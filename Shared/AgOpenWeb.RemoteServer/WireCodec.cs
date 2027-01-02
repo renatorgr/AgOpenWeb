@@ -693,6 +693,8 @@ public static class WireCodec
         w.Write((byte)(d.DirectionMarkersVisible ? 1 : 0));
         // A self-propelled sprayer's tank colour (fork only): i32, 0xRRGGBB.
         w.Write(c.Vehicle.TankColor);
+        // A self-propelled sprayer steers with all four wheels (fork only): u8, 1 all four, 0 the front ones.
+        w.Write((byte)(c.Vehicle.AllWheelSteering ? 1 : 0));
         return ms.ToArray();
     }
 
