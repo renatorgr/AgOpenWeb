@@ -206,6 +206,7 @@ public class RecordedPathMapStateTests
         Assert.That(GeoJsonFieldService.LoadCurrentRecordedPath(dir), Has.Count.EqualTo(200), "another one deleted");
         Assert.That(_vm.State.RecordedPath.RecordedPoints, Has.Count.EqualTo(200));
 
+        _vm.ReverseRecordedPathCommand!.Execute(null); // in memory only
         _vm.DeleteTrackAt(0);
         _b.FieldService.FlushWrites(TimeSpan.FromSeconds(10));
         Assert.That(GeoJsonFieldService.LoadCurrentRecordedPath(dir), Is.Null);

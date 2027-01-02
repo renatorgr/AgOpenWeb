@@ -1393,7 +1393,7 @@ public partial class MainViewModel
             var p = track.Points[i];
             reversed.Add(new Vec3(p.Easting, p.Northing, (p.Heading + Math.PI) % (2 * Math.PI)));
         }
-        (track.Points, track.Placed) = (reversed, track.Placed?.Swapped());
+        (track.Points, track.Placed) = (reversed, track.Placed?.Swapped()); track.CountSwap();
 
         // "Right of the line" flips with the direction, so mirror the pass number and
         // nudge to keep the guidance line where it physically is (an engaged tractor on

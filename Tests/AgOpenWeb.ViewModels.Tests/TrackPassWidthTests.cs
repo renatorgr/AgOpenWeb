@@ -134,7 +134,7 @@ public class TrackPassWidthTests
     private static void CycleRanOn(MainViewModel vm, Track track, int pass, double nudge) =>
         vm.ApplyGpsCycleResult(new AgOpenWeb.Models.State.GpsCycleResult
         {
-            Guidance = new AgOpenWeb.Models.Pipeline.GuidanceSnapshot { ActiveTrack = track, TrackPoints = track.Points, HowManyPathsAway = pass, NudgeOffset = nudge },
+            Guidance = new AgOpenWeb.Models.Pipeline.GuidanceSnapshot { ActiveTrack = track, TrackSwaps = track.SwapsSoFar(), HowManyPathsAway = pass, NudgeOffset = nudge },
         });
 
     /// <summary>The last track, pass and nudge the view model gave the pipeline.</summary>
@@ -237,7 +237,7 @@ public class TrackPassWidthTests
         builder.FieldService.ActiveField.Returns(field);
         var (vm, curve, _) = DrivingTheCurve(builder);
         CycleRanOn(vm, curve, 10, 0.2);   // nudged since the line was saved 0.6 m left
-        var before = curve.Points;
+        int before = curve.SwapsSoFar();
 
         vm.SwapTrackABAt(0);
 
@@ -251,7 +251,7 @@ public class TrackPassWidthTests
         // The cycle under way as the line was swapped, whose result comes after it.
         vm.ApplyGpsCycleResult(new AgOpenWeb.Models.State.GpsCycleResult
         {
-            Guidance = new AgOpenWeb.Models.Pipeline.GuidanceSnapshot { ActiveTrack = curve, TrackPoints = before, HowManyPathsAway = 10, NudgeOffset = 0.2 },
+            Guidance = new AgOpenWeb.Models.Pipeline.GuidanceSnapshot { ActiveTrack = curve, TrackSwaps = before, HowManyPathsAway = 10, NudgeOffset = 0.2 },
         });
         vm.SaveTracksToFile();
         Assert.That(curve.NudgeDistance, Is.EqualTo(-11 * 3 - 0.2).Within(1e-9), "a save after the cycle that began before the swap");

@@ -1548,8 +1548,8 @@ nudge, so a push before then (`SyncGuidanceStateToPipeline`, with `State.Guidanc
 track's own pair again, not the mirror's, and Swap A/B mirrors that pair: the line cycle button pushed twice and gave the
 next line the last one's pass and nudge (a tester's line opened 66 cm off, Couto da Ribeira, 5 Dec 2026). Swapped while it is
 driven, the line first keeps the pass and nudge it is driven on, without Tune on Line's own move (`MoveTakenOff`), and the
-mirror is not its own until a cycle has taken it the other way round (`TrackPassPosition.IsOf`: the same track object, the
-points the cycle began with reversed since, `GuidanceSnapshot.TrackPoints`): with no GPS, or by the result of a cycle
+mirror is not its own until a cycle has taken it the other way round (`TrackPassPosition.IsOf`: the same track object, and
+no swap since the pair was given to the cycle, `Track.SwapsSoFar`, `GuidanceSnapshot.TrackSwaps`): with no GPS, or by the result of a cycle
 under way, a save put the pass of before on the line driven the other way (CodeRabbit, Fable, 2 Jan 2027). Tests: `TrackPassPositionTests`
 (Models), `TrackPassWidthTests`, `ToolProfilePassWidthsTests`, `GeoJsonFieldServiceTests` (`..._TheWidthATracksPassWasCountedIn_...`).
 After Sourcery's review of fork #478 (6 Dec 2026): the nudge is kept beside the number too (`Track.Nudge`, `nudge` in
@@ -4650,7 +4650,8 @@ same). A curve driven with a receiver's noise keeps some points and is out by le
 points between its corners stay); a curve driven in the simulator, or smoothed with Smooth Curve, is out by all of it. AgOpenGPS moves a point square to the heading through it (`CABCurve.CalculateHeadings`). A point inside a
 bend now goes along the bisector, the offset over the cosine of half the turn, **while that is no more than 10 cm further
 than the pass** (`BendPointFurther`): at a corner of a fence with others near it, where the two stretches' offsets meet lay
-up to 7.8 m further in than the pass (Tapada da Casa, lap 8), so a corner's point is moved as before. Any change here is
+up to 7.8 m further in than the pass (Tapada da Casa, lap 8), so a corner's point is moved as before. Moved so too are
+points 3 m or more apart that turn up to 10° each (`BendPointTurn`): a round fence of 60 m with a point every 8 m had no lap past 45 m. Any change here is
 compared on real fences first (the fields of the job harness, `fields.json`): laps, open pieces and bends, with and without noise.
 With it: a point that comes twice in a file takes the heading of its neighbours (`CalculateHeadings`; it was 0, north); a
 curve with points far apart, another program's, is offset with one every 1 to 5 m (`WithPointsOnLongStretches`), as the

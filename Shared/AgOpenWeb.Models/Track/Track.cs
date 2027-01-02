@@ -72,6 +72,13 @@ public class Track : INotifyPropertyChanged
     /// </summary>
     public List<Vec3> Points { get; set; } = new();
 
+    /// <summary>How many times A and B were swapped since the track was made or read (not saved): which way round the
+    /// cycle's pass and nudge were counted (<see cref="TrackPassPosition.IsOf"/>). Fork only.</summary>
+    public int SwapsSoFar() => _swaps;
+    /// <summary>A and B change places now.</summary>
+    public void CountSwap() => _swaps++;
+    private int _swaps;
+
     /// <summary>
     /// Track type for behavior variations and file compatibility.
     /// </summary>

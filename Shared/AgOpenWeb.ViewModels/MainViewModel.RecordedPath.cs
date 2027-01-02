@@ -577,9 +577,9 @@ public partial class MainViewModel
     private void ForgetRecordedPath(Track? deleted)
     {
         var rec = State.RecordedPath;
-        if (rec.IsDrivingRecordedPath || deleted != null && !Services.Track.TrackFile.SamePoints(deleted, rec.RecordedPoints)) return;
-        rec.RecordedPoints = new();
-        rec.CurrentPositionIndex = 0;
+        bool Is(IEnumerable<RecPathPoint> path) => Services.Track.TrackFile.SamePoints(deleted, path.ToList());
+        if (rec.IsDrivingRecordedPath || deleted != null && !Is(rec.RecordedPoints) && !Is(Enumerable.Reverse(rec.RecordedPoints))) return; // Reverse is in memory only
+        (rec.RecordedPoints, rec.CurrentPositionIndex) = (new(), 0);
         RecordedPathInfo = "No path loaded";
         _mapService.SetYouTurnPath(null);
     }

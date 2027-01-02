@@ -902,7 +902,8 @@ namespace AgOpenWeb.Models.Guidance
                 {
                     double turn = Math.IEEERemainder(pt.Heading - originalPoints[before].Heading, 2 * Math.PI);
                     if (turn * offsetDistance > 0 && Math.Abs(turn) < Math.PI / 2
-                        && Math.Abs(offsetDistance) * (1 / Math.Cos(turn / 2) - 1) <= BendPointFurther)
+                        && (Math.Abs(offsetDistance) * (1 / Math.Cos(turn / 2) - 1) <= BendPointFurther
+                            || Math.Abs(turn) <= BendPointTurn && GeometryMath.DistanceSquared(pt, originalPoints[before]) >= BendPointApart * BendPointApart))
                     {
                         way -= turn / 2;
                         away /= Math.Cos(turn / 2);
@@ -965,6 +966,11 @@ namespace AgOpenWeb.Models.Guidance
         // meet is on the pass only between two long straights: round a fence of several corners it lay up to 8 m further in
         // than the pass, as far from every one of them (Tapada da Casa, lap 8), so a corner's point is moved as before.
         private const double BendPointFurther = 0.1;
+
+        // A round bend told by points far apart (at least so many metres) turns up to this much at each: on one of 60 m with a
+        // point every 8 m every point far in was over the 10 cm above, moved square to the stretch after it, and taken away
+        // as too near the one before: no lap there.
+        private const double BendPointTurn = 10 * Math.PI / 180, BendPointApart = 3;
 
         // Points of its run-on a pass gets past a bend at its end: enough in one line for ExtendPass to run on
         // along them (it takes its direction from the last five).

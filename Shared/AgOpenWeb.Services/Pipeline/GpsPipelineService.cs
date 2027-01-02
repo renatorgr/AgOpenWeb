@@ -632,19 +632,19 @@ public sealed class GpsPipelineService : IGpsPipelineService
             _activeTrack = track;
             // The pass, the nudge and the guidance's memory are the cycle's: it takes them at its
             // next start (TakeHostChanges), so a cycle under way finishes on the track it began.
-            _pendingTrack = (track, passNumber, nudgeOffset, chosen);
+            _pendingTrack = (track, passNumber, nudgeOffset, chosen, track?.SwapsSoFar() ?? 0);
         }
     }
 
     // What the host loop changed in the cycle's own state, taken by the next cycle at its start.
     // Under _stateLock.
-    private (Models.Track.Track? Track, int PassNumber, double NudgeOffset, string? Chosen)? _pendingTrack;
+    private (Models.Track.Track? Track, int PassNumber, double NudgeOffset, string? Chosen, int Swaps)? _pendingTrack;
     // The track whose pass and nudge the cycle took last (TakeHostChanges): the cycle reads this one, not the
     // track last pushed. Read after the pair was taken, a track pushed between the two was steered, and named in
     // the result, with the last track's pass and nudge; the view model, taking that for the new track's own pair,
     // pushed it back, and the new line opened on the old one's pass. Cycle thread, under _stateLock.
     private Models.Track.Track? _cycleTrack;
-    private List<Vec3>? _cycleTrackPoints; // its points as the cycle began: Swap A/B replaces them under a cycle (fork only)
+    private int _cycleTrackSwaps; // its Track.SwapsSoFar as the pair was pushed: until a swap's own pair is taken, the pass is the line's of before (fork only)
     private bool _steeringResetPending;
     private bool _fieldOpenedPending;
 
@@ -658,11 +658,10 @@ public sealed class GpsPipelineService : IGpsPipelineService
     {
         if (_pendingTrack is { } t)
         {
-            _cycleTrack = t.Track;
+            (_cycleTrack, _cycleTrackSwaps) = (t.Track, t.Swaps);
             _guidance.TrackChosen(t.PassNumber, t.NudgeOffset, t.Chosen);
             _pendingTrack = null;
         }
-        _cycleTrackPoints = _cycleTrack?.Points;
         if (_steeringResetPending)
         {
             _guidance.ForgetSteering();
@@ -1888,7 +1887,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             // Stamp which track this cycle's pass number / nudge belong to, so the VM can
             // tell a mirror of the current track's values from a stale one right after a
             // track switch (SaveTracksToFile, #107).
-            _guidance.Stamp(track, _cycleTrackPoints);
+            _guidance.Stamp(track, _cycleTrackSwaps);
             // Phase D D3: pass number / nudge offset live on _guidance.Working as
             // the single source of truth. Still read under lock here because
             // SetActiveTrack (UI-thread) writes them under the same lock.
