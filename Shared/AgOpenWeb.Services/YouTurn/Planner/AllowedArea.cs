@@ -129,10 +129,10 @@ public sealed class AllowedArea
     /// </summary>
     private static short[] Distances(IReadOnlyList<IReadOnlyList<Vec2>> rings, double e0, double n0, int nx, int ny, bool insideIsPositive)
     {
-        var edges = new List<(double Ae, double An, double Be, double Bn)>();
-        foreach (var ring in rings)
-            for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
-                edges.Add((ring[j].Easting, ring[j].Northing, ring[i].Easting, ring[i].Northing));
+        var edges = new List<(double Ae, double An, double Be, double Bn, int Ring)>();
+        for (int r = 0; r < rings.Count; r++)
+            for (int i = 0, j = rings[r].Count - 1; i < rings[r].Count; j = i++)
+                edges.Add((rings[r][j].Easting, rings[r][j].Northing, rings[r][i].Easting, rings[r][i].Northing, r));
         var grid = new short[nx * ny];
         const double reach2 = Reach * Reach;
 
@@ -141,11 +141,11 @@ public sealed class AllowedArea
             double n = n0 + iy * Cell;
             var d2 = new float[nx];
             Array.Fill(d2, (float)reach2);
-            var crossings = new List<double>();
-            foreach (var (ae, an, be, bn) in edges)
+            var crossings = new List<(double At, int Ring)>();
+            foreach (var (ae, an, be, bn, ring) in edges)
             {
                 // Where the row crosses this edge: inside and outside change there.
-                if ((an > n) != (bn > n)) crossings.Add(ae + (n - an) * (be - ae) / (bn - an));
+                if ((an > n) != (bn > n)) crossings.Add((ae + (n - an) * (be - ae) / (bn - an), ring));
 
                 if (n < Math.Min(an, bn) - Reach || n > Math.Max(an, bn) + Reach) continue;
                 int from = Math.Max(0, (int)Math.Floor((Math.Min(ae, be) - Reach - e0) / Cell));
@@ -161,13 +161,16 @@ public sealed class AllowedArea
                 }
             }
             crossings.Sort();
-            int next = 0; bool inside = false;
+            // Of each ring on its own: where two obstacles overlap, a crossing of one is no way out of the other (counted
+            // together, the ground in both, or an obstacle drawn twice, read as free).
+            var isIn = new bool[rings.Count];
+            int next = 0, inside = 0;
             for (int ix = 0; ix < nx; ix++)
             {
                 double e = e0 + ix * Cell;
-                while (next < crossings.Count && crossings[next] < e) { inside = !inside; next++; }
+                for (; next < crossings.Count && crossings[next].At < e; next++) inside += (isIn[crossings[next].Ring] ^= true) ? 1 : -1;
                 double d = Math.Sqrt(d2[ix]);
-                grid[iy * nx + ix] = (short)Math.Round((inside == insideIsPositive ? d : -d) * PerMetre);
+                grid[iy * nx + ix] = (short)Math.Round((inside > 0 == insideIsPositive ? d : -d) * PerMetre);
             }
         });
         return grid;

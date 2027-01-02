@@ -99,4 +99,20 @@ public class FieldNameTwinTests
         Assert.That(vm.Fields.Select(f => f.Name), Is.EqualTo(new[] { "Vinha", "vinha" }), "both folders are listed, nearest first");
         Assert.That(vm.Fields.Select(f => f.DistanceKm), Is.EqualTo(new[] { 1.0, 2.0 }), "each row keeps its own distance");
     }
+
+    [Test]
+    public async Task CopyAField_RefusesANameThatExistsInOtherCapitals()
+    {
+        var b = new MainViewModelBuilder();
+        b.SettingsService.Settings.Returns(new AppSettings { FieldsDirectory = _root });
+        var vm = b.Build();
+        string? failure = null;
+        vm.FailureReported += m => failure = m;
+
+        vm.RemoteCreateFromExisting("Vinha", "vinha", false, false, false, false);
+        if (((IAsyncRelayCommand)vm.ConfirmFromExistingFieldDialogCommand!).ExecutionTask is { } running) await running;
+
+        Assert.That(failure, Does.Contain("'Vinha' already exists"));
+        Assert.That(Directory.GetDirectories(_root), Has.Length.EqualTo(1), "no second folder was made");
+    }
 }

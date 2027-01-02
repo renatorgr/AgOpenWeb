@@ -68,4 +68,16 @@ public class DriveInPickTests
         vm.DriveInOpen("south"); // case-insensitive, like field names elsewhere
         Assert.That(failure, Is.Null);
     }
+
+    [Test]
+    public void DriveInOpen_OpensTheOneAsWritten_OfTwoThatDifferInCapitals()
+    {
+        var (vm, b) = Build(new NearbyField("Vinha", "/f/Vinha", 0.1, 5), new NearbyField("vinha", "/f/vinha", 0.3, 7));
+        vm.DriveInCommand!.Execute(null);
+
+        vm.DriveInOpen("vinha");
+
+        Assert.That(() => b.FieldService.ReceivedCalls().SelectMany(c => c.GetArguments()).OfType<string>(), Has.Some.EqualTo("/f/vinha").After(3000, 20));
+        Assert.That(b.FieldService.ReceivedCalls().SelectMany(c => c.GetArguments()).OfType<string>(), Has.None.EqualTo("/f/Vinha"));
+    }
 }

@@ -136,7 +136,16 @@ public partial class MainViewModel
 
         ComputeSegmentOffset(segment);
         if (!WholeBoundaryOffsetFits(segment)) return;
+        ReplaceWholeHeadland(segment);
+    }
+
+    /// <summary>A whole-boundary or along-the-passes headland takes the place of the one there: two closed rings can't both
+    /// be the headland, and the one left under it came back once the new one was deleted. Undo gives it back.</summary>
+    private void ReplaceWholeHeadland(HeadlandSegment segment)
+    {
         _sessionData.Headland.Remember();
+        for (int i = HeadlandSegments.Count - 1; i >= 0; i--)
+            if (HeadlandSegments[i].Type is HeadlandSegmentType.Boundary or HeadlandSegmentType.AlongPasses) _sessionData.Headland.RemoveAt(i);
         _sessionData.Headland.Add(segment);
         SelectedHeadlandSegment = segment;
         BuildHeadlandFromSegments();
@@ -198,15 +207,7 @@ public partial class MainViewModel
         ComputeSegmentOffset(segment);
         if (!AlongPassesFits(segment)) return;
 
-        for (int i = HeadlandSegments.Count - 1; i >= 0; i--)
-        {
-            if (HeadlandSegments[i].Type is not (HeadlandSegmentType.Boundary or HeadlandSegmentType.AlongPasses)) continue;
-            if (ReferenceEquals(SelectedHeadlandSegment, HeadlandSegments[i])) SelectedHeadlandSegment = null;
-            HeadlandSegments.RemoveAt(i);
-        }
-        HeadlandSegments.Add(segment);
-        SelectedHeadlandSegment = segment;
-        BuildHeadlandFromSegments();
+        ReplaceWholeHeadland(segment);
         _logger.LogInformation(FormattableString.Invariant(
             $"[Headland] Along the passes of '{track.Name}' ({heading * 180 / Math.PI:0.0} deg): {ends:0.##} m at the ends, {sides:0.##} m at the sides, {segment.OffsetPoints.Count} points"));
     }
@@ -251,6 +252,7 @@ public partial class MainViewModel
             ReportFailure("Headland distance must be more than 0 m");
             return;
         }
+        var before = _sessionData.Headland.Copy();
         double previous = seg.SideOffset;
         var previousPoints = seg.OffsetPoints;
         seg.SideOffset = sides;
@@ -261,6 +263,7 @@ public partial class MainViewModel
             seg.OffsetPoints = previousPoints;
             return;
         }
+        _sessionData.Headland.Remember(before);
         BuildHeadlandFromSegments();
     }
 

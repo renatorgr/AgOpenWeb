@@ -102,7 +102,7 @@ public partial class MainViewModel
             var newFieldPath = Path.Combine(fieldsDir, newFieldName);
 
             // One at a time (a second tap): the wait below lets another command in
-            if ((Directory.Exists(newFieldPath) ? $"Field '{newFieldName}' already exists"
+            if ((FieldNames.ExistingTwin(fieldsDir, newFieldName) is { } twin ? FieldNames.ExistsMessage(newFieldName, twin)
                 : State.UI.IsBusy ? "Wait until the field is saved or opened before copying it" : null) is { } refused)
             {
                 ReportFailure(refused);
@@ -343,16 +343,12 @@ public partial class MainViewModel
                 if (boundary != null) SaveFieldBoundary(boundary, newFieldPath);
                 if (tracks.Count > 0)
                     GeoJsonFieldService.SaveTracks(newFieldPath, tracks);
+                // The headland too, before the field is opened: the question about the worked area can put the opening off,
+                // and saved to the field open after it, the headland went over the one of the field before.
+                if (boundary?.HeadlandPolygon is { } headland)
+                    GeoJsonFieldService.PrepareSaveHeadlandLine(newFieldPath, HeadlandOf(headland.Points
+                        .Select(p => new Vec3(p.Easting, p.Northing, 0)).ToList(), DefaultHeadlandDistance)).Write();
                 await OpenCreatedFieldAsync(newFieldPath, newFieldName);
-
-                // The headland save writes to the ACTIVE field, so it runs once the new field is
-                // open; then reload it into the live state.
-                if (boundary?.HeadlandPolygon != null)
-                {
-                    SaveHeadlandToFile(boundary.HeadlandPolygon.Points
-                        .Select(p => new Vec3(p.Easting, p.Northing, 0)).ToList());
-                    LoadHeadlandFromField(_fieldService.ActiveField);
-                }
 
                 var innerCount = hasBoundary ? parsedBoundaries.Count - 1 : 0;
                 var extras = new List<string>();
@@ -493,8 +489,7 @@ public partial class MainViewModel
     /// a single match. Only a name from the last Drive In list is accepted.</summary>
     public void DriveInOpen(string name)
     {
-        var f = _driveInCandidates.FirstOrDefault(c =>
-            string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+        var f = Named(_driveInCandidates, c => c.Name, name);
         if (f == null)
         {
             ReportFailure("Press Drive In again");
@@ -504,6 +499,10 @@ public partial class MainViewModel
         _ = OpenFieldAsync(f.DirectoryPath, f.Name);
         IsFieldOperationsPanelVisible = false;
     }
+
+    /// <summary>The one of this name: as written first ("Vinha" and "vinha" are two fields on Linux), then whatever its capitals.</summary>
+    private static T? Named<T>(IEnumerable<T> list, Func<T, string> nameOf, string name) where T : class =>
+        list.FirstOrDefault(x => nameOf(x) == name) ?? list.FirstOrDefault(x => string.Equals(nameOf(x), name, StringComparison.OrdinalIgnoreCase));
 
     public StartWorkSessionDialogViewModel EnsureRemoteStartWorkSession()
     {
@@ -572,8 +571,7 @@ public partial class MainViewModel
         bool copyFlags, bool copyMapping, bool copyHeadland, bool copyLines)
     {
         PopulateAvailableFields(RemoteFieldsDir());
-        FromExistingSelectedField = AvailableFields.FirstOrDefault(f =>
-            string.Equals(f.Name, sourceName, StringComparison.OrdinalIgnoreCase));
+        FromExistingSelectedField = Named(AvailableFields, f => f.Name, sourceName);
         FromExistingFieldName = newName;
         CopyFlags = copyFlags; CopyMapping = copyMapping; CopyHeadland = copyHeadland; CopyLines = copyLines;
         ConfirmFromExistingFieldDialogCommand.Execute(null);

@@ -258,4 +258,27 @@ public class FieldFilesPowerCutTests
         Assert.That(HeadlandSegmentFileService.Load(_dir).Single().Name, Is.EqualTo("New"));
         Assert.That(File.ReadAllText(Directory.GetFiles(_dir, HeadlandSegmentFileService.FileName + ".corrupt.*").Single()), Is.EqualTo("[{\"Name\":"));
     }
+
+    /// <summary>A recorded path, a contour strip: with the copy alone (Windows replaces a file in two steps) there were none,
+    /// and the next one saved was the only one left (CodeRabbit).</summary>
+    [Test]
+    public void The_recorded_paths_and_strips_of_the_copy_alone_are_read_and_kept()
+    {
+        var path = new List<Models.Track.RecPathPoint> { new(0, 0, 0, 5, false), new(0, 10, 0, 5, false) };
+        string paths = Path.Combine(_dir, "recorded-paths.geojson"), strips = Path.Combine(_dir, "contours.geojson");
+        GeoJsonFieldService.SaveRecordedPath(_dir, "One", path);
+        GeoJsonFieldService.AppendContours(_dir, new[] { new List<Vec3> { new(0, 0, 0), new(0, 50, 0) } });
+        File.Move(paths, paths + ".bak", overwrite: true);
+        File.Move(strips, strips + ".bak", overwrite: true);
+
+        Assert.That(GeoJsonFieldService.LoadContours(_dir), Has.Count.EqualTo(1));
+        GeoJsonFieldService.AppendContours(_dir, new[] { new List<Vec3> { new(9, 0, 0), new(9, 50, 0) } });
+        Assert.That(GeoJsonFieldService.LoadContours(_dir), Has.Count.EqualTo(2));
+
+        GeoJsonFieldService.SaveRecordedPath(_dir, "Two", path);
+        Assert.That(GeoJsonFieldService.ListRecordedPaths(_dir), Is.EqualTo(new[] { "One", "Two" }));
+        GeoJsonFieldService.DeleteRecordedPath(_dir, "One");
+        GeoJsonFieldService.DeleteRecordedPath(_dir, "Two");
+        Assert.That(GeoJsonFieldService.ListRecordedPaths(_dir), Is.Empty, "all deleted: the copy goes too");
+    }
 }

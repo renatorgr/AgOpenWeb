@@ -149,7 +149,7 @@ public partial class MainViewModel
         // The builder's undo goes: the lists it kept name points of the old boundary.
         _sessionData.Headland.ForgetHistory();
         var done = new List<string>();
-        var droppedNames = new List<string>();
+        List<string> droppedNames = new(), tooWide = new();
         var outer = State.Field.CurrentBoundary?.OuterBoundary;
         bool hasOuter = outer?.Points != null && outer.Points.Count >= 3;
 
@@ -183,16 +183,22 @@ public partial class MainViewModel
                     var ring = new List<Vec3>(outer!.Points.Count + 1);
                     foreach (var p in outer.Points) ring.Add(new Vec3(p.Easting, p.Northing, p.Heading));
                     ring.Add(ring[0]);
-                    foreach (var seg in HeadlandSegments)
+                    foreach (var seg in HeadlandSegments.ToList())
                     {
                         seg.BoundaryPoints = new List<Vec3>(ring);
                         seg.BoundaryStartIndex = 0;
                         seg.BoundaryEndIndex = outer.Points.Count - 1;
                         ComputeSegmentOffset(seg);
+                        if (seg.OffsetPoints.Count >= 4) continue;
+                        // Too wide for the new field (as WholeBoundaryOffsetFits): kept, the fence itself became the headland.
+                        tooWide.Add(FormattableString.Invariant($"{seg.Name} ({seg.Offset:0.#} m)"));
+                        if (ReferenceEquals(SelectedHeadlandSegment, seg)) SelectedHeadlandSegment = null;
+                        _sessionData.Headland.Remove(seg);
                     }
-                    BuildHeadlandFromSegments();
-                    done.Add(dropped > 0
-                        ? $"headland rebuilt on the new boundary ({dropped} line/curve segment(s) of the old one dropped)"
+                    if (HeadlandSegments.Count == 0) ClearHeadland();
+                    else BuildHeadlandFromSegments();
+                    done.Add(HeadlandSegments.Count == 0 ? "headland removed (it leaves nothing of the new field)"
+                        : dropped > 0 ? $"headland rebuilt on the new boundary ({dropped} line/curve segment(s) of the old one dropped)"
                         : "headland rebuilt on the new boundary");
                 }
             }
@@ -210,6 +216,8 @@ public partial class MainViewModel
         if (droppedNames.Count > 0)
             FailureReported?.Invoke(
                 $"Headland: {string.Join(", ", droppedNames)} drawn on the old boundary, removed. Draw them again on the new boundary.");
+        if (tooWide.Count > 0)
+            FailureReported?.Invoke($"Headland: {string.Join(", ", tooWide)} leaves nothing of the new field, removed. Make it again, narrower.");
         return summary;
     }
 
