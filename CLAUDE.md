@@ -254,6 +254,12 @@ L-shaped field, is deep inside the box, so with *Off outside boundary* off and n
 sections stayed on outside the field (a tester's field, the simulator steered by hand across a
 60 m notch: 464 m² sprayed outside). Tests: `PolygonClearGridTests`, `SectionInFenceNotchTests`
 (Models), `SectionsOffInFenceNotchTests`. Fork only.
+**The share of a section inside is the section's own** (2 Jan 2027; found by CodeRabbit in whole files; official develop the
+same): `GetSegmentBoundaryStatus` laid the section out with the heading's sign turned round, so it looked at the section's
+mirror image, right only heading north or south. Heading east along a fence the part inside was read as the part outside, and
+on a slant a 3 m section went off up to 1.5 m before a fence or an obstacle ahead and on as late; `PassEnds.RigFits` asks it
+too. `GeometryMath.ToLocalCoords` turns by the heading as it is now. Tests: `SectionNearBoundaryEdgeTests` (Models: the share at
+every heading against points looked at one by one), `SectionsInASlantedFieldTests`.
 
 ### A boundary edit keeps the job's worked area
 `MainViewModel.SetCurrentBoundary` gives the coverage map the outer boundary's box (plus 50 m) at every boundary

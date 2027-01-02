@@ -284,10 +284,11 @@ public class GeometryMathTests
         var center = new Vec2(0, 0);
         var local = GeometryMath.ToLocalCoords(world, center, Math.PI / 2);
 
-        // ToLocalCoords rotates by -heading. With heading=PI/2, a point at (5,0)
-        // maps to (0, -5) in local coords (east world -> negative Y in local)
+        // Facing east, a point 5 m east is 5 m ahead (Y is along the heading, X to the right of it)
         Assert.That(local.Easting, Is.EqualTo(0).Within(1e-6));
-        Assert.That(local.Northing, Is.EqualTo(-5).Within(1e-6));
+        Assert.That(local.Northing, Is.EqualTo(5).Within(1e-6));
+        var south = GeometryMath.ToLocalCoords(new Vec2(0, -5), center, Math.PI / 2);
+        Assert.That(south.Easting, Is.EqualTo(5).Within(1e-6), "south is to the right");
     }
 
     [Test]
@@ -298,8 +299,8 @@ public class GeometryMathTests
         double heading = 0.7;
 
         var result1 = GeometryMath.ToLocalCoords(world, center, heading);
-        double cos = Math.Cos(-heading);
-        double sin = Math.Sin(-heading);
+        double cos = Math.Cos(heading);
+        double sin = Math.Sin(heading);
         var result2 = GeometryMath.ToLocalCoords(world, center, cos, sin);
 
         Assert.That(result2.Easting, Is.EqualTo(result1.Easting).Within(1e-10));

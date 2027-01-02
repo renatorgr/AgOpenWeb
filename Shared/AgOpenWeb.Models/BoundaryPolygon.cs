@@ -440,6 +440,7 @@ public class BoundaryPolygon
         // bounding box moved in 50 m was used here, and a section in a notch of the fence (deep
         // inside the box, outside the field) was answered "inside": the sections stayed on there.
         var index = Current();
+        bool Inside(double easting, double northing) => index.Slabs?.Contains(easting, northing) ?? false; // one outline for all of it
         if (index.Clear != null && index.Clear.IsClearInside(sectionCenter.Easting, sectionCenter.Northing, halfWidth))
         {
             return BoundaryResult.FullyInside;
@@ -457,9 +458,12 @@ public class BoundaryPolygon
                 return BoundaryResult.FullyOutside;
         }
 
-        // Precompute transform
-        double cos = Math.Cos(-heading);
-        double sin = Math.Sin(-heading);
+        // Precompute transform: X along the section, to its right, as its ends are placed below. Turned the other way round
+        // (the sine's sign) it was the section's mirror image: right only heading north or south; heading east or west the
+        // part inside read as the part outside, and on a slant another line was looked at.
+        double cos = Math.Cos(heading);
+        double sin = Math.Sin(heading);
+        var points = index.Source;   // the outline the index was made from: another put in its place meanwhile has other corners
 
         // Find where boundary edges cross Y=0 (the section line) in local coords
         var crossings = new List<double>();
@@ -471,25 +475,24 @@ public class BoundaryPolygon
         foreach (int i in GetNearbySegments(index, sectionCenter.Easting, sectionCenter.Northing, searchRadius))
         {
             WorkCounters.PolygonEdges++;
-            int j = (i + 1) % Points.Count;
+            int j = (i + 1) % points.Count;
 
             // Transform boundary points to local coordinates
             var p1 = GeometryMath.ToLocalCoords(
-                new Vec2(Points[i].Easting, Points[i].Northing),
+                new Vec2(points[i].Easting, points[i].Northing),
                 sectionCenter, cos, sin);
             var p2 = GeometryMath.ToLocalCoords(
-                new Vec2(Points[j].Easting, Points[j].Northing),
+                new Vec2(points[j].Easting, points[j].Northing),
                 sectionCenter, cos, sin);
 
             // Find X intercept where edge crosses Y=0
             var intercept = GeometryMath.GetXInterceptAtYZero(p1, p2);
             if (intercept.HasValue)
             {
-                // Only crossings on the section itself: the walk below starts at its left end
-                // (inside or not), so a crossing beyond either end must not toggle it. Counted up to
-                // 1 m beyond the ends, an edge crossing the section's line just past its end turned
-                // a section wholly in the field to 0 % inside (path job scenarios P1, the outer
-                // section shut along the boundary on the first lap).
+                // Only crossings on the section itself. Counted up to 1 m beyond the ends, an edge
+                // crossing the section's line just past its end turned a section wholly in the field to
+                // 0 % inside (path job scenarios P1, the outer section shut along the boundary on the
+                // first lap).
                 if (intercept.Value > -halfWidth && intercept.Value < halfWidth)
                 {
                     crossings.Add(intercept.Value);
@@ -497,56 +500,31 @@ public class BoundaryPolygon
             }
         }
 
-        // Check endpoints: perpendicular to heading
-        double perpHeading = heading + Math.PI / 2.0;
-        bool leftEdgeInside = IsPointInside(
-            sectionCenter.Easting + Math.Sin(perpHeading) * (-halfWidth),
-            sectionCenter.Northing + Math.Cos(perpHeading) * (-halfWidth));
-        bool rightEdgeInside = IsPointInside(
-            sectionCenter.Easting + Math.Sin(perpHeading) * halfWidth,
-            sectionCenter.Northing + Math.Cos(perpHeading) * halfWidth);
-
         // No crossings - entire segment is either inside or outside
         if (crossings.Count == 0)
         {
             // Check center point to determine
-            bool centerInside = IsPointInside(sectionCenter.Easting, sectionCenter.Northing);
+            bool centerInside = Inside(sectionCenter.Easting, sectionCenter.Northing);
             if (centerInside)
                 return BoundaryResult.FullyInside;
             else
                 return BoundaryResult.FullyOutside;
         }
 
-        // Sort crossings from left to right
+        // From one crossing to the next the section is all in or all out: asked at the middle of each stretch. Told from
+        // its left end and turned over at each crossing, an end right on the outline, or a corner right on the section's
+        // line (crossed by both its edges), gave the other side.
         crossings.Sort();
-
-        // Calculate inside percentage by walking along section
-        // Start from left edge, toggle inside/outside at each crossing
         double totalWidth = halfWidth * 2;
         double insideLength = 0;
-
-        // Determine starting state (is left edge inside?)
-        bool currentlyInside = leftEdgeInside;
         double lastX = -halfWidth;
-
-        foreach (double crossX in crossings)
+        for (int k = 0; k <= crossings.Count; k++)
         {
-            // Clip to section bounds
-            double clippedX = Math.Max(-halfWidth, Math.Min(halfWidth, crossX));
-
-            if (currentlyInside)
-            {
-                insideLength += clippedX - lastX;
-            }
-
-            lastX = clippedX;
-            currentlyInside = !currentlyInside;
-        }
-
-        // Handle final segment to right edge
-        if (currentlyInside)
-        {
-            insideLength += halfWidth - lastX;
+            double x = k < crossings.Count ? crossings[k] : halfWidth;
+            double mid = (lastX + x) / 2;
+            if (x > lastX && Inside(sectionCenter.Easting + cos * mid, sectionCenter.Northing - sin * mid))
+                insideLength += x - lastX;
+            lastX = x;
         }
 
         double insidePercent = Math.Max(0, Math.Min(1, insideLength / totalWidth));

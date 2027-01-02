@@ -517,8 +517,8 @@ namespace AgOpenWeb.Models.Base
         /// <returns>Point in local coordinates (X = across section, Y = along heading).</returns>
         public static Vec2 ToLocalCoords(Vec2 worldPoint, Vec2 sectionCenter, double sectionHeading)
         {
-            double cos = Math.Cos(-sectionHeading);
-            double sin = Math.Sin(-sectionHeading);
+            double cos = Math.Cos(sectionHeading);
+            double sin = Math.Sin(sectionHeading);
 
             double dx = worldPoint.Easting - sectionCenter.Easting;
             double dy = worldPoint.Northing - sectionCenter.Northing;
