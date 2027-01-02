@@ -1125,7 +1125,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// Module switches (#106): feed PGN 253's switch bits to the module communication service
-    /// each GPS cycle, as AgOpenGPS does each frame (CModuleComm.CheckWorkAndSteerSwitch). With no position the steer switch only (CheckModules).
+    /// each GPS cycle, as AgOpenGPS does each frame (CModuleComm.CheckWorkAndSteerSwitch). With no position: the steer switch only.
     /// <list type="bullet">
     /// <item>Work / steer switch → section buttons (Tool config switches).</item>
     /// <item>Steer switch / button engages and disengages AutoSteer when AutoSteer config →

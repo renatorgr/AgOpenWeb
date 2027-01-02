@@ -213,9 +213,9 @@ public partial class MainViewModel
         get => _nextUTurnDirectionLeftOverride;
         set
         {
-            // Only a side asked for goes to the cycle, which takes it once: the clearing of this copy as a result comes in
-            // took away an arrow pressed while that cycle ran.
-            if (SetProperty(ref _nextUTurnDirectionLeftOverride, value) && value.HasValue) _gpsPipelineService.SetNextUTurnDirectionLeftOverride(value);
+            // Only a side asked for goes to the cycle, which takes it once: told null, it lost a press made while it ran (#1329).
+            if (SetProperty(ref _nextUTurnDirectionLeftOverride, value) && value.HasValue)
+                _gpsPipelineService.SetNextUTurnDirectionLeftOverride(value);
         }
     }
 

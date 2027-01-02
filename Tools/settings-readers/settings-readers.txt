@@ -63,7 +63,7 @@ autosteer.countsPerDegree
   app      WasCalibrationStepViewModel.ZeroWas
   page     SceneProjector.BuildAutoSteer -> CountsPerDegree
   page     SceneProjector.ConfigFingerprint
-  js       countsPerDegree: restore-points.js, wizards.js; shown in config-panels.js, index.html
+  js       countsPerDegree: restore-points.js, wizards.js; shown in cfg-controls.js, config-panels.js, index.html
   save     AgOpenGpsSettings, ConfigurationService
 
 autosteer.currentSensorEnabled
@@ -2505,6 +2505,7 @@ tram.display
   page     SceneProjector.BuildConfig -> Display
   page     SceneProjector.BuildTick
   page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot
   js       display: app-menu.js, bars.js, card-pane.js, core.js, fields.js, fps-test.js, hud-tools.js, map-draw.js, map-input.js, map-layers.js, move-lock.js, osk.js, overlays.js, perf-log.js, screen-brightness.js, tracks.js, vt.js, web-cards.js, wizards.js, xte-filter.js; shown in config-panels.js, index.html, settings-panels.js
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
@@ -2529,6 +2530,7 @@ tram.line
   writes   GuidanceConfig.TramLine
   app      MainViewModel.ctor
   page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot
   save     ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tram.outerInverted
@@ -2537,6 +2539,7 @@ tram.outerInverted
   app      TramLineService.DetectTramWheels
   page     SceneProjector.BuildConfig -> OuterInverted
   page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot
   js       outerInverted: used by no script; shown in index.html
   save     AgOpenGpsSettings, ToolProfileJsonService
 
@@ -2545,6 +2548,7 @@ tram.passes
   app      MainViewModel.ctor
   page     SceneProjector.BuildConfig -> Passes
   page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot
   js       passes: day-replay.js, map-draw.js, map-layers.js, work-textures.js
   save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
@@ -2559,6 +2563,7 @@ tram.width
   app      TramLineService.GenerateParallelTramLines
   page     SceneProjector.BuildConfig -> Width
   page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot
   js       width: alerts.js, app-menu.js, card-pane.js, core.js, day-replay.js, field-builder.js, field-view.js, fps-test.js, frame.js, hand-tests.js, hud-tools.js, machine-pictures.js, map-draw.js, map-layers.js, network.js, overlays.js, skia-setup.js, spray-tank.js, view-settings.js, vt.js, wizards.js, work-textures.js, work-trail.js; shown in cfg-controls.js, config-panels.js, index.html
   save     AgOpenGpsSettings, ToolProfileJsonService, ToolProfileService
 
@@ -2614,6 +2619,7 @@ uturn.distanceFromBoundary
   app      GuidanceStep.CheckUTurnSpeed
   app      HandTestPassRunner.Setting
   app      PerImplementService.Offer
+  app      PlannedDrive.TellNarrow
   app      PlannerInputsFromApp.Build
   app      UTurnPlannerLink.KeyOf
   app      UTurnStep.GetOrComputeSyntheticHeadland
@@ -2748,6 +2754,8 @@ uturn.radius
   app      MainViewModel.RecalculateDubinsPreview
   app      MainViewModel.StartDrivingRecordedPath
   app      PerImplementService.Offer
+  app      PlannedDrive.TakeUpStopped
+  app      PlannedDrive.TellNarrow
   app      PlannedDrive.TighterThanSteered
   app      PlannedDrive.Trigger
   app      PlannerInputsFromApp.Build

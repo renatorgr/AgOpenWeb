@@ -87,13 +87,14 @@ function saveProfile() {
 // panel. cfg-typebtn active state compares the config value to data-active (falling
 // back to data-val) so name-valued buttons (tool type) can match an int field.
 // Slider readout formatter (data-fmt): f0/f1/f2 fixed decimals, p0 = value×100 %,
-// pct = value %, deg = value °, lr = a side and its value in words (Left 10, Right 10, 0 both
-// alike: the left / right balance), cm = a length kept in cm, shown in cm or inches as the units
-// are, one decimal (its caption names the unit: the XTE display filter's minimum deviation).
-// Used by generic .cfg-slider controls.
+// pct = value %, deg = value °, wasdeg = sensor counts shown as degrees, lr = a side and its value in words
+// (Left 10, Right 10, 0 both alike: the left / right balance), cm = a length kept in cm, shown in cm or
+// inches as the units are, one decimal (its caption names the unit: the XTE display filter's minimum
+// deviation). Used by generic .cfg-slider controls.
 function fmtRo(v, fmt) {
   const n = Number(v);
   switch (fmt) {
+    case 'wasdeg': return (n / wasCountsPerDegree()).toFixed(2) + '°';
     case 'f0': return n.toFixed(0);
     case 'f1': return n.toFixed(1);
     case 'f2': return n.toFixed(2);
@@ -201,14 +202,24 @@ function guardSliderTap(s, ro) {
 }
 // A slider is hard to set to one exact value with a finger, so each gets − / + buttons (one
 // step a tap, repeating while held; sent once on release) and its value box can be tapped to
-// type the value. Typed values are in the readout's terms (p0: percent; cm: cm or inches, as the
-// units are) and are clamped and snapped to the slider's range and step.
+// type the value. Typed values are in the readout's terms (p0: percent; wasdeg: degrees; cm: cm or inches, as
+// the units are) and are clamped and snapped to the slider's range and step.
+// The WAS offset is kept, sent and slid in sensor counts, and shown and typed in degrees, as AgOpenGPS
+// (its FormSteer: the count over Counts Per Degree, two decimals). Shown as a bare count it was read as
+// degrees: "the zero only steps by 1°", where one count was 0.005° (#1349).
+function wasCountsPerDegree() { const c = Number(cfgGet('autosteer.countsPerDegree')); return c > 0 ? c : 1; }
+// What a slider's value box is typed in (p0: percent; wasdeg: degrees; cm: as the units are), to the slider's value and back.
 function sliderTyped(s) {
-  const v = Number(s.value);
-  return s.dataset.fmt === 'p0' ? Math.round(v * 100) : s.dataset.fmt === 'cm' ? roundDisplay(toDisplayUnit(v, 'cm'), 'cm') : s.value;
+  if (s.dataset.fmt === 'p0') return Math.round(Number(s.value) * 100);
+  if (s.dataset.fmt === 'wasdeg') return (Number(s.value) / wasCountsPerDegree()).toFixed(2);
+  if (s.dataset.fmt === 'cm') return roundDisplay(toDisplayUnit(Number(s.value), 'cm'), 'cm'); // fork only
+  return s.value;
 }
 function sliderFromTyped(s, v) {
-  return s.dataset.fmt === 'p0' ? v / 100 : s.dataset.fmt === 'cm' ? fromDisplayUnit(v, 'cm') : v;
+  if (s.dataset.fmt === 'p0') return v / 100;
+  if (s.dataset.fmt === 'wasdeg') return v * wasCountsPerDegree();
+  if (s.dataset.fmt === 'cm') return fromDisplayUnit(v, 'cm');
+  return v;
 }
 function sliderSnap(s, v) {
   const min = Number(s.min), max = Number(s.max), step = Number(s.step) || 1;

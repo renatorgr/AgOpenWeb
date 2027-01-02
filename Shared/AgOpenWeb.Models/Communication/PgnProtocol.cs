@@ -100,25 +100,6 @@ public static class PgnProtocol
     }
 
     /// <summary>
-    /// Whether the app uses a message a module sent. One that steers, switches or moves the position (253, 250, 211, 234,
-    /// 240, 221) is taken only whole, as AgOpenGPS takes every message (its ReceiveFromAgIO): the checksum right after the
-    /// bytes its length says, and nothing with less. So are the sprayer module's own (160, 161; renatorgr/Boards, which
-    /// writes it right): a damaged one gave litres and pressures that were none, and told the map that the module was there,
-    /// which then painted with the valves closed. The others are not asked: a hello's last byte is a fixed one in many
-    /// firmwares (AgIO looks at none), and AgOpenGPS does nothing with 237, so one that gets it wrong there would not have
-    /// shown.
-    /// </summary>
-    public static bool IsTaken(ReadOnlySpan<byte> data)
-    {
-        if (data.Length < 6 || data[3] is not (PGN_STEER_DATA or PGN_SENSOR_DATA or 211 or 234 or 240 or 221 or 160 or 161)) return true;
-        int end = data[4] + 5;
-        if (data.Length <= end) return false;
-        byte crc = 0;
-        foreach (byte b in data[2..end]) crc += b;
-        return crc == data[end];
-    }
-
-    /// <summary>
     /// Extract PGN number from a valid packet.
     /// </summary>
     public static byte GetPgn(byte[] data) => data[3];
