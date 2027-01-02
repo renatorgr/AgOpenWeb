@@ -300,6 +300,7 @@ public sealed class LineTuneRun : ILineTuneSession
     public double MoveOnLine(object? track, double nudge, double now)
     {
         if (track is null || !ReferenceEquals(track, _track) || double.IsNaN(_expectNudge)) return 0;
+        if (now < _resetUntil && Math.Abs(nudge - _resetNudge) <= 0.005) return _resetMove;
         bool onItsWay = Stage == LineTuneStage.Measuring && _phase == Phase.AwaitNudge || now < _movingBackUntil;
         // The run's move itself, never what the line is off it: a nudge of 2.5 mm made after the run was taken for a part of it.
         if (Math.Abs(nudge - _expectNudge) <= 0.005) return _outstanding;
@@ -373,6 +374,9 @@ public sealed class LineTuneRun : ILineTuneSession
     private double _movingBackUntil;  // a move back asked: the cycle shows it by then
     private double _pendingShift;     // the move asked last (cycle frame): the line shows it or not yet
     private int _resets;              // the nudge resets seen (ILineTuneActions.NudgeResets)
+    // A reset counts as it is asked for, and the line carries the run's move until the cycle takes it: another line chosen
+    // just then drops the reset, and the one left kept the 30 cm. What it carried, the nudge it showed, and until when.
+    private double _resetMove, _resetNudge, _resetUntil = double.NegativeInfinity;
     private object? _track;
     private int _pass;
     private double _phaseStart;
@@ -520,6 +524,12 @@ public sealed class LineTuneRun : ILineTuneSession
         _resets = _act.NudgeResets;
         if (reset && Math.Abs(_outstanding) > 1e-9)
         {
+            if (Math.Abs(s.NudgeOffset) > 0.005)
+            {
+                _resetMove = MoveOnLine(s.Track, s.NudgeOffset, s.TimeS);
+                _resetNudge = s.NudgeOffset;
+                _resetUntil = s.TimeS + NudgeTimeoutS;
+            }
             _outstanding = 0;
             HandTookTheLine(s, "The line was moved by hand.");
             return;

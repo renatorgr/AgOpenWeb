@@ -140,6 +140,7 @@ public sealed class RtkLossHold
                 _stepE = (easting - _beforeE) / (epochs + _beforeEpochs);
                 _stepN = (northing - _beforeN) / (epochs + _beforeEpochs);
                 _stepAt = timeS;
+                _hasStep = true; // measured anew, also after one too old was let go
             }
             else if (timeS - _stepAt > TravelKeptS) _hasStep = false;
 

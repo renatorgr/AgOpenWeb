@@ -61,6 +61,31 @@ public class LineTuneRunTests
         Assert.That(run.MoveOnLine(sim.Track, home + 0.0025, sim.Time), Is.Zero);
     }
 
+    [Test]
+    public void The_runs_move_is_still_told_as_its_own_until_the_operators_reset_is_taken()
+    {
+        // The reset counts as it is pressed, the line is moved back by the next cycle: another line chosen between the two
+        // drops the reset, and the one left kept the run's 30 cm (CodeRabbit on fork #918).
+        const double home = 0.12;
+        var sim = new LineTuneSim { NudgeOffset = home };
+        Settle(sim, 10);
+        var run = NewRun(sim);
+        run.Start();
+        LineTuneSample s = default;
+        for (int i = 0; i < 2000 && Math.Abs(sim.NudgeOffset - home - LineTuneRun.StepM) > 0.001; i++) run.OnSample(s = sim.Cycle());
+        Assume.That(s.NudgeOffset, Is.EqualTo(home + LineTuneRun.StepM).Within(0.001));
+
+        sim.HandReset();
+        run.OnSample(s);
+        Assert.That(run.Active, Is.False);
+        Assert.That(s.NudgeOffset - run.MoveOnLine(sim.Track, s.NudgeOffset, sim.Time), Is.EqualTo(home).Within(0.001), "the line left here keeps the operator's");
+
+        var after = sim.Cycle();
+        Assert.That(after.NudgeOffset, Is.Zero);
+        Assert.That(run.MoveOnLine(sim.Track, after.NudgeOffset, sim.Time), Is.Zero, "once taken, nothing of the run is on it");
+        Assert.That(run.MoveOnLine(sim.Track, s.NudgeOffset, sim.Time + 2), Is.Zero, "and a nudge to the same place later is the operator's");
+    }
+
     private static void Settle(LineTuneSim sim, double seconds)
     {
         for (double t = 0; t < seconds; t += LineTuneSim.CycleS) sim.Cycle();

@@ -177,8 +177,10 @@ public class WebSocketHubTests
         hub.CommandHandler = (id, _) =>
         {
             var holder = Guid.Parse(authority.Snapshot().HolderId);
-            lost = Task.Run(() => authority.Drop(holder)); // the link goes just now
-            lost.Wait(300);
+            using var going = new ManualResetEventSlim();
+            lost = Task.Run(() => { going.Set(); authority.Drop(holder); }); // the link goes just now
+            Assert.That(going.Wait(5000), Is.True);
+            lost.Wait(300); // (time for the Drop to end, were it let in)
             lock (order) order.Add(id);
         };
 

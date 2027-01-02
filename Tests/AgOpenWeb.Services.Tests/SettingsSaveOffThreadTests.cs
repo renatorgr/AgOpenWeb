@@ -162,4 +162,41 @@ public class SettingsSaveOffThreadTests
         Save();
         Assert.That(told, Has.Count.EqualTo(2), "refused again after one that was taken");
     }
+
+    [Test]
+    public void A_save_refused_before_anyone_listens_is_told_to_the_first_who_does()
+    {
+        // The profiles load, and save, before the screen's messages are joined: refused then, nothing was told all day.
+        var settings = new SettingsService(_dir);
+        string scratch = Path.Combine(_dir, "appsettings.json.tmp");
+        Directory.CreateDirectory(scratch); // the file written aside can't be
+        Assume.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.False);
+        var told = new List<string>();
+
+        settings.NotSaved += told.Add;
+        settings.SaveNow(TimeSpan.FromSeconds(5));
+        Assert.That(told, Has.Count.EqualTo(1), "told once");
+
+        Directory.Delete(scratch);
+        Assume.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.True);
+        Directory.CreateDirectory(scratch);
+        settings.SaveNow(TimeSpan.FromSeconds(5));
+        Assert.That(told, Has.Count.EqualTo(2), "and again after one was taken");
+    }
+
+    [Test]
+    public void A_save_refused_and_then_taken_before_anyone_listens_is_not_told()
+    {
+        var settings = new SettingsService(_dir);
+        string scratch = Path.Combine(_dir, "appsettings.json.tmp");
+        Directory.CreateDirectory(scratch);
+        Assume.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.False);
+        Directory.Delete(scratch);
+        Assume.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.True);
+        var told = new List<string>();
+
+        settings.NotSaved += told.Add;
+
+        Assert.That(told, Is.Empty);
+    }
 }

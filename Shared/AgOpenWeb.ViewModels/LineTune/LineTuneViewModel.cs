@@ -157,6 +157,7 @@ public sealed partial class LineTuneViewModel : ObservableObject, ILineTuneActio
             // This save's own answer: the vehicle profile can be written before the tool's save fails, and one of a newer
             // AgOpenWeb's format is left as it is with nothing thrown.
             saved = !outcome.VehicleProfileNotSaved ? " and saved with the vehicle " + vehicle
+                    + (failed != null ? "; the rest of the profiles was not saved (" + failed + "): save them again" : "")
                 : failed != null ? ", but not saved with the vehicle " + vehicle + " (" + failed + "): save the profile again"
                 : ", but not saved: the vehicle " + vehicle + " is of a newer AgOpenWeb's format, which this one leaves as it is";
         }

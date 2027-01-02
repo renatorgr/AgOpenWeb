@@ -194,7 +194,7 @@ public class LineTuneViewModelTests
     // What the save says it did: one of a newer AgOpenWeb's format is left as it is with nothing thrown, and the vehicle
     // profile can be written before the tool's save fails.
     [TestCase(false, "not saved: the vehicle Maxxum is of a newer AgOpenWeb's format")]
-    [TestCase(true, "and saved with the vehicle Maxxum")]
+    [TestCase(true, "and saved with the vehicle Maxxum; the rest of the profiles was not saved (the tool profile's disk is full)")]
     public void The_save_is_told_as_it_went(bool toolRefused, string told)
     {
         _store.ActiveVehicleProfileName = "Maxxum";

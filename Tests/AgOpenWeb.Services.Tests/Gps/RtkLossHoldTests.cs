@@ -402,4 +402,32 @@ public class RtkLossHoldTests
 
         Assert.That(_hold.OffsetN, Is.LessThan(2.6), "a second of the old travel at most, not six");
     }
+
+    [Test]
+    public void The_travel_measured_again_after_it_was_let_go_holds_the_place()
+    {
+        // Let go as too old, it was measured again at every change and never used: each float fix jumped (CodeRabbit on
+        // fork #918).
+        Drive(30, 4);
+        var (e, n) = Truth(_epoch);
+        double Shown(int quality, double error)
+        {
+            _t += Rate;
+            _hold.Update(quality, e + error, n, _t, enabled: true);
+            return ShownEast(error);
+        }
+        for (int i = 0; i < 10; i++) Shown(4, 0);
+        int[] inTurn = { 5, 1, 4 };
+        for (int i = 0; i < 30; i++) Shown(inTurn[i % 3], 0);
+
+        double before = double.NaN, furthest = 0;
+        for (int i = 0; i < 20; i++)
+        {
+            double shown = Shown(i % 2 == 0 ? 5 : 4, i % 2 == 0 ? 0.3 : 0);
+            if (i > 2) furthest = Math.Max(furthest, Math.Abs(shown - before));
+            before = shown;
+        }
+
+        Assert.That(furthest, Is.LessThan(0.05), "the place shown goes from one fix to the next with no jump");
+    }
 }

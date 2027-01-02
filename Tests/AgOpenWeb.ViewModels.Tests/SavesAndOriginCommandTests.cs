@@ -20,6 +20,7 @@ namespace AgOpenWeb.ViewModels.Tests;
 [NonParallelizable] // ConfigurationStore.Instance
 public class SavesAndOriginCommandTests
 {
+    private string _dir = null!;
     private MainViewModelBuilder _b = null!;
     private MainViewModel _vm = null!;
     private INtripProfileService _profiles = null!;
@@ -39,12 +40,18 @@ public class SavesAndOriginCommandTests
     [SetUp]
     public void SetUp()
     {
+        _dir = Path.Combine(Path.GetTempPath(), "aow-origin-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_dir);
         _b = new MainViewModelBuilder();
+        _b.SettingsService.Settings.FieldsDirectory = _dir;
         _vm = _b.Build();
         _told.Clear();
         _vm.FailureReported += _told.Add;
         _profiles = _b.NtripProfileService;
     }
+
+    [TearDown]
+    public void TearDown() { try { Directory.Delete(_dir, true); } catch { } }
 
     private void Send(string cmd, string arg) =>
         RemoteServerWiring.ApplyNtripCommand(_profiles, new ApplicationState(), new Inline(), cmd, arg, _vm);
@@ -80,5 +87,7 @@ public class SavesAndOriginCommandTests
         RemoteServerWiring.ApplyFieldCommand(_vm, "field.new", "Greenwich");
 
         Assert.That((_vm.NewFieldLatitude, _vm.NewFieldLongitude), Is.EqualTo((lat, lon)));
+        var origin = Services.GeoJson.GeoJsonFieldService.Load(Path.Combine(_dir, "Greenwich")).field.Origin;
+        Assert.That((origin.Latitude, origin.Longitude), Is.EqualTo((lat, lon)), "and in the field made");
     }
 }

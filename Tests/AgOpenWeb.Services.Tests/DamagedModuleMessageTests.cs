@@ -41,6 +41,8 @@ public class DamagedModuleMessageTests
     [TestCase(234)]
     [TestCase(240)]
     [TestCase(221)]
+    [TestCase(160)]
+    [TestCase(161)]
     public void A_message_that_steers_or_switches_is_used_only_whole(byte pgn)
     {
         byte[] whole = Message(pgn), bit = Message(pgn), cut = Message(pgn)[..^1], longer = [.. Message(pgn), 0, 0];
@@ -64,7 +66,6 @@ public class DamagedModuleMessageTests
     [TestCase(121)]
     [TestCase(203)]
     [TestCase(237)]
-    [TestCase(160)]
     public void The_others_are_used_as_before(byte pgn)
     {
         var m = Message(pgn);
@@ -82,5 +83,16 @@ public class DamagedModuleMessageTests
         Assert.That(udp.GetModuleIpAddress(ModuleType.AutoSteer), Is.Null);
         udp.ProcessReceivedData(Message(253), Module, 1);
         Assert.That(udp.GetModuleIpAddress(ModuleType.AutoSteer), Is.EqualTo("192.168.5.126"));
+    }
+
+    /// <summary>With the sprayer module silent, rubbish with its number in it kept the map painting (the random careless user,
+    /// round 11311 of 2 Jan 2027).</summary>
+    [TestCase(160)]
+    [TestCase(161)]
+    public void Rubbish_with_a_sprayer_s_number_is_not_the_machine_module_heard(byte pgn)
+    {
+        var udp = new UdpCommunicationService(new NoNetwork());
+        udp.ProcessReceivedData([0x80, 0x81, 0x7E, pgn, 177, 4, 90, 211, 3, 8], Module, 1);
+        Assert.That(udp.IsModuleDataOk(ModuleType.Machine), Is.False);
     }
 }

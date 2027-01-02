@@ -42,7 +42,29 @@ namespace AgOpenWeb.Services
         private volatile bool _lastWriteFailed;
 
         /// <inheritdoc/>
-        public event Action<string>? NotSaved;
+        public event Action<string>? NotSaved
+        {
+            add
+            {
+                string? waiting;
+                lock (_tellLock) { _notSaved += value; waiting = _lastWriteFailed ? _notTold : null; _notTold = null; }
+                if (waiting != null) value?.Invoke(waiting);
+            }
+            remove { lock (_tellLock) _notSaved -= value; }
+        }
+
+        // The first save comes as the profiles load, before anyone listens: refused then, it was never told, nor any after it
+        // (told once until a save is taken). Kept for the first to listen.
+        private readonly object _tellLock = new();
+        private Action<string>? _notSaved;
+        private string? _notTold;
+
+        private void TellNotSaved(string text)
+        {
+            Action<string>? told;
+            lock (_tellLock) { told = _notSaved; if (told == null) _notTold = text; }
+            told?.Invoke(text);
+        }
 
         /// <inheritdoc/>
         public bool SaveNow(TimeSpan timeout) => Save() && _writer.Flush(timeout) && !_lastWriteFailed;
@@ -195,7 +217,7 @@ namespace AgOpenWeb.Services
                         bool told = _lastWriteFailed;
                         _lastWriteFailed = true;
                         WriteSaveError(ex);
-                        if (!told) NotSaved?.Invoke("The settings could not be saved: the disk refused it. They are tried again with the next change");
+                        if (!told) TellNotSaved("The settings could not be saved: the disk refused it. They are tried again with the next change");
                     }
                 });
 

@@ -280,7 +280,7 @@ public static class AtomicJsonFile
     {
         for (int attempt = 0; ; attempt++)
         {
-            try { return new FileStream(path, FileMode.Open, FileAccess.ReadWrite); }
+            try { return new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.Read, bufferSize: 1); } // (none: a write refused is refused then)
             catch (Exception ex) when (attempt < HeldFileWaitsMs.Length && (ex is UnauthorizedAccessException
                                        or (IOException and not FileNotFoundException and not DirectoryNotFoundException)))
             {
