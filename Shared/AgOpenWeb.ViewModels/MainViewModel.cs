@@ -2199,16 +2199,14 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>Append contour strips finished since the last save to the field's contours (#110).</summary>
-    private void SaveContoursToField()
+    private void SaveContoursToField(bool closing = false)
     {
-        var strips = _gpsPipelineService.TakeContoursToSave();
+        var strips = _gpsPipelineService.TakeContoursToSave(closing);
         var dir = _fieldService.ActiveField?.DirectoryPath;
         if (strips is not { Count: > 0 } || !IsFieldOpen || string.IsNullOrEmpty(dir)) return;
-        _fieldService.WriteInBackground(null, () => // off the host loop, which applies the GPS cycle (#1245)
-        {
-            try { Services.GeoJson.GeoJsonFieldService.AppendContours(dir, strips); }
-            catch (Exception ex) { _logger.LogWarning(ex, "[Contour] Failed to save contours"); }
-        });
+        // Off the host loop, which applies the GPS cycle (#1245). Refused by the disk, they go with the next save.
+        _fieldService.WriteInBackground(new(null, () => Services.GeoJson.GeoJsonFieldService.AppendContours(dir, strips)),
+            ex => { _logger.LogWarning(ex, "[Contour] Failed to save contours"); _gpsPipelineService.GiveBackContours(strips); });
     }
 
     /// <summary>Replace the flags with the field's (empty when <paramref name="fieldPath"/> is null).</summary>

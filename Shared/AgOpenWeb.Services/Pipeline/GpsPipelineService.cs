@@ -663,6 +663,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         if (_steeringResetPending)
         {
             _guidance.ForgetSteering();
+            _autoSteerRules.NotSteering(); // off and on again between two cycles: the wait below the least speed starts again
             _steeringResetPending = false;
         }
         if (_fieldOpenedPending)
@@ -766,7 +767,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
     public bool ToggleContourLock() => _contourStep.ToggleContourLock();
     public void LoadContours(IEnumerable<List<Vec3>> strips) => _contourStep.LoadContours(strips);
     public void ResetContours() => _contourStep.ResetContours();
-    public List<List<Vec3>> TakeContoursToSave() => _contourStep.TakeContoursToSave();
+    public List<List<Vec3>> TakeContoursToSave(bool closing = false) => _contourStep.TakeContoursToSave(closing);
+    public void GiveBackContours(IReadOnlyList<List<Vec3>> strips) => _contourStep.GiveBackContours(strips);
 
     public void SetHasActiveField(bool hasActiveField)
     {
@@ -3283,6 +3285,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
     /// <summary>Why AutoSteer went off in a U-turn the tractor ran wide of: more than 4 m off its path, the turn is
     /// lost (<see cref="Models.YouTurn.YouTurnGuidanceOutput.IsTurnLost"/>).</summary>
     public const string TurnLostReason = "AutoSteer off: the tractor is more than 4 m off the U-turn. Finish the turn by hand, and take the next one slower.";
+    /// <summary>Why AutoSteer went off on a way onto a pass the tractor ran wide of, as in a U-turn. Fork only.</summary>
+    public const string WayLostReason = "AutoSteer off: the tractor is more than 4 m off its way onto the pass. Steer by hand, and go slower there.";
     public const string RecordedPathEndReason = "AutoSteer disengaged - end of the recorded path";
     /// <summary>Why AutoSteer went off before a stretch of a closed track's pass that does not fit
     /// (<see cref="CurveProcessing.PassUnfit"/>). Fork only.</summary>

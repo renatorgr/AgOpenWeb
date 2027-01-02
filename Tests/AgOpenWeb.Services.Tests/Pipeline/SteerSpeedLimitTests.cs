@@ -174,4 +174,22 @@ public class SteerSpeedLimitTests
 
         Assert.That(Last.AutoSteerDisengagedThisCycle, Is.False);
     }
+
+    [Test]
+    public void BelowMin_AutoSteer_off_and_on_again_between_two_fixes_waits_the_whole_time_again()
+    {
+        // No cycle saw it off, and the wait of the engagement before went on: off again a second after it was
+        // put on (CodeRabbit on fork #914).
+        Engage(min: 3, max: 0);
+        Drive(1);
+        _now = 7000; Drive(1);
+
+        _pipeline.SetAutoSteerEngaged(false);
+        _pipeline.SetAutoSteerEngaged(true);
+        _now = 8100; Drive(1);
+        Assert.That(Last.AutoSteerDisengagedThisCycle, Is.False);
+
+        _now = 16300; Drive(1);
+        Assert.That(Last.AutoSteerDisengagedThisCycle, Is.True, "its own 8 s are over");
+    }
 }

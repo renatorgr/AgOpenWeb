@@ -336,7 +336,7 @@ public partial class MainViewModel
     {
         // Contour (#110): save finished strips, then forget them and turn contour off
         // (AgOpenGPS FileSaveContour, ResetContour, isContourBtnOn = false).
-        SaveContoursToField();
+        SaveContoursToField(closing: true);
         ExportFieldIsoXml(); // AgOpenGPS ExportFieldAs_ISOXMLv4 on close (#110)
         _gpsPipelineService.LoadContours(new List<List<Vec3>>());
         IsContourModeOn = false;

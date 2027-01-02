@@ -93,8 +93,8 @@ public record GpsCycleResult
     public double ContourAheadM { get; init; }
 
     /// <summary>
-    /// Phase E: non-null on the single cycle where the cycle worker auto-creates
-    /// a <see cref="LocalPlane"/> from the first GPS fix (no field open yet).
+    /// Phase E: non-null from the cycle where the cycle worker auto-creates
+    /// a <see cref="LocalPlane"/> from the first GPS fix (no field open yet), until it is committed.
     /// <see cref="MainViewModel.ApplyGpsCycleResult"/> mirrors it onto
     /// <c>State.Field.LocalPlane</c> on the UI thread — the cycle keeps its own
     /// reference for coord conversion in the meantime. Null on every other cycle.

@@ -142,8 +142,9 @@ internal sealed class PoseStep
                     new Wgs84(pos.Latitude, pos.Longitude),
                     new SharedFieldProperties());
                 _cycleLocalPlane = localPlane;
-                firstFixLocalPlane = localPlane; // emit to UI this cycle
             }
+            // Given to the UI until it has one: a cycle that threw after making it never gave it.
+            if (committedLocalPlane == null) firstFixLocalPlane = localPlane;
 
             var geoCoord = localPlane.ConvertWgs84ToGeoCoord(
                 new Wgs84(pos.Latitude, pos.Longitude));

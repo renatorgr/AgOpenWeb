@@ -490,4 +490,64 @@ public class HeadlandWayStepTests
         way = way with { Path = onto };
         Assert.That(creation.HeadlandWayFits(way, _headland, _boundary, out why), Is.True, why);
     }
+
+    [TestCase("no boundary")]
+    [TestCase("no headland")]
+    public void A_way_driven_is_stopped_when_the_boundary_or_the_headland_is_taken_away(string what)
+    {
+        // The cycle lets every way onto a pass go then, so the step saw a way at its end and said nothing, and the
+        // next pass's line steered the tractor across the headland (CodeRabbit on fork #914).
+        var way = EastWay();
+        _answer = _ => (way, "found after 9 poses");
+        _step.Tick(WorkedView(120, EastWorked, 7), Input, answer: null);
+        var path = _step.Tick(WorkedView(121, EastWorked, 7), Input, answer: true).Way!.Path;
+        _step.Tick(WorkedView(122, EastWorked, 7, path), Input, answer: null);
+
+        var gone = WorkedView(123, EastWorked, 7) with { Wanted = false }; // WayDriven null: let go by the cycle
+        gone = what == "no boundary" ? gone with { Boundary = new Boundary() } : gone with { HeadlandLine = null };
+        var stop = _step.Tick(gone, Input, answer: null);
+
+        Assert.That(stop.Action, Is.EqualTo(HeadlandWayStep.Action.Stop));
+        Assert.That(stop.Reason, Is.EqualTo(HeadlandWayStep.FieldChangedReason));
+    }
+
+    [Test]
+    public void A_way_driven_to_its_end_is_no_stop()
+    {
+        var way = EastWay();
+        _answer = _ => (way, "found after 9 poses");
+        _step.Tick(WorkedView(120, EastWorked, 7), Input, answer: null);
+        _step.Tick(WorkedView(121, EastWorked, 7), Input, answer: true);
+
+        Assert.That(_step.Tick(WorkedView(122, EastWorked, 7), Input, answer: null).Action, Is.EqualTo(HeadlandWayStep.Action.None));
+    }
+
+    [Test]
+    public void How_far_the_way_starts_is_measured_along_a_pass_that_bends_back()
+    {
+        // North 20 m, 210 degrees of a bend of 18 m, and the way from there: along the start's own heading the
+        // tractor at the beginning is already past it, with 86 m of the pass to drive (CodeRabbit on fork #914).
+        var path = new List<Vec3>();
+        for (double n = 0; n < 20; n++) path.Add(new Vec3(0, n, 0));
+        const double r = 18;
+        for (double a = 0; a <= 210; a += 3)
+        {
+            double t = a * Math.PI / 180;
+            path.Add(new Vec3(r - r * Math.Cos(t), 20 + r * Math.Sin(t), t));
+        }
+        int start = path.Count - 1;
+        var s = path[start];
+        for (int i = 1; i <= 20; i++) path.Add(new Vec3(s.Easting + i * Math.Sin(s.Heading), s.Northing + i * Math.Cos(s.Heading), s.Heading));
+        var way = new HeadlandWayFound(path, PrefixCount: start, OnPassFrom: path.Count - 2, Pass: 1, SameWay: false,
+            Length: 20, ExitToStart: 2, Why: "found", Milliseconds: 5);
+
+        double whole = 20 + r * 210 * Math.PI / 180;
+        Assert.Multiple(() =>
+        {
+            Assert.That(HeadlandWayStep.ToStart(path[0], way), Is.EqualTo(-whole).Within(0.1));
+            Assert.That(HeadlandWayStep.ToStart(path[start], way), Is.EqualTo(0).Within(1e-6));
+            Assert.That(HeadlandWayStep.ToStart(path[start + 3], way), Is.EqualTo(3).Within(1e-6), "past it");
+            Assert.That(HeadlandWayStep.Along(path[0], s), Is.GreaterThan(-whole / 2), "the measure it was");
+        });
+    }
 }

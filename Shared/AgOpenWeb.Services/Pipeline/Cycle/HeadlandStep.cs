@@ -46,6 +46,7 @@ internal sealed class HeadlandStep
         => _headlandIndex.Contains(headlandLine, easting, northing);
 
     private double? _lastHeadlandDistance;
+    private List<Vec3>? _lastHeadlandLine; // the line it was measured to
     private bool _lastHeadlandWarning;
 
     /// <summary>
@@ -67,8 +68,10 @@ internal sealed class HeadlandStep
         {
             _lastHeadlandDistance = headlandDist;
             _lastHeadlandWarning = headlandWarning;
+            _lastHeadlandLine = headlandLine;
         }
-        else if (headlandOn && _lastHeadlandDistance != null && headlandLine != null)
+        else if (headlandOn && _lastHeadlandDistance != null && headlandLine != null
+            && ReferenceEquals(headlandLine, _lastHeadlandLine)) // another line: the distance was to the one before
         {
             headlandDist = _lastHeadlandDistance;
             headlandWarning = _lastHeadlandWarning;
@@ -77,6 +80,7 @@ internal sealed class HeadlandStep
         {
             _lastHeadlandDistance = null;
             _lastHeadlandWarning = false;
+            _lastHeadlandLine = null;
         }
     }
 
@@ -129,22 +133,13 @@ internal sealed class HeadlandStep
         if (InWorkArea(left) || InWorkArea(right)) return false;
 
         // The look-ahead band: AgOpenGPS scans every pixel across the tool out to the look-ahead
-        // at each edge (the edges' own speeds; the tool's speed here). Three columns, four steps.
+        // at each edge (the edges' own speeds; the tool's speed here). With no corner of it in the
+        // work area, there is work area in the band only where the line crosses it. Looked at in three columns, a strip
+        // of crop between two of them was missed (up to half the tool's width) and the lift raised over it.
         double ahead = Math.Min(Math.Abs(speed) * Math.Max(0, _configStore.Machine.LookAhead), 20.0);
-        double se = Math.Sin(toolHeading), ce = Math.Cos(toolHeading);
         var centre = new Vec2((left.Easting + right.Easting) / 2, (left.Northing + right.Northing) / 2);
         if (InWorkArea(centre)) return false;
-        if (ahead > 0)
-        {
-            for (int step = 1; step <= 4; step++)
-            {
-                double d = ahead * step / 4;
-                if (InWorkArea(new Vec2(left.Easting + se * d, left.Northing + ce * d)) ||
-                    InWorkArea(new Vec2(centre.Easting + se * d, centre.Northing + ce * d)) ||
-                    InWorkArea(new Vec2(right.Easting + se * d, right.Northing + ce * d)))
-                    return false;
-            }
-        }
+        if (_headlandIndex.For(headlandLine)?.CrossesBand(left, right, toolHeading, ahead) == true) return false;
         return true;
 
         bool InWorkArea(Vec2 p) => _headlandIndex.Contains(headlandLine, p.Easting, p.Northing);

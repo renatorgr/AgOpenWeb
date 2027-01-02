@@ -642,8 +642,9 @@ internal sealed class GuidanceStep
         }
         else if (autoSteerEngaged && hasTrack)
         {
+            bool wayLost = false;
             if (lineEntryPath != null && FollowWay(ref lineEntryPath, pos with { Easting = driftedEasting, Northing = driftedNorthing },
-                    isReverse, out var entrySteer))
+                    isReverse, out var entrySteer, ref wayLost))
             {
                 // On the way to the start of the pass (fork only); the line takes over at its end.
                 steerAngle = entrySteer.steerAngle;
@@ -652,8 +653,8 @@ internal sealed class GuidanceStep
                 goalN = entrySteer.goalN;
                 hasGuidance = true;
             }
-            else if (sideStepPath != null && FollowWay(ref sideStepPath, pos with { Easting = driftedEasting, Northing = driftedNorthing },
-                    isReverse, out var stepSteer))
+            else if (sideStepPath != null && !wayLost && FollowWay(ref sideStepPath, pos with { Easting = driftedEasting, Northing = driftedNorthing },
+                    isReverse, out var stepSteer, ref wayLost))
             {
                 // On the S onto a line beside a hard fence (fork only); the line takes over at its end.
                 steerAngle = stepSteer.steerAngle;
@@ -661,6 +662,17 @@ internal sealed class GuidanceStep
                 goalE = stepSteer.goalE;
                 goalN = stepSteer.goalN;
                 hasGuidance = true;
+            }
+            else if (wayLost)
+            {
+                // Run wide of the way, not at its end: as a U-turn lost (below). The pass's line, taken instead, steered
+                // the tractor to it from wherever it was, over ground the way was kept off.
+                autoSteerEngaged = false;
+                autoSteerDisengaged = true;
+                disengageReason = GpsPipelineService.WayLostReason;
+                _trackGuidanceState = null; // as SetAutoSteerEngaged(false)
+                _autoSteerService.UpdateGuidanceResults(0, NoLineDistance);
+                _audioService.Play(SoundEffect.UTurnTooClose);
             }
             else if (isYouTurnTriggered && youTurnPath != null && youTurnPath.Count > 0)
             {
@@ -1737,14 +1749,18 @@ internal sealed class GuidanceStep
     /// fence); false, and the way dropped, at its end, where the line takes over in the same cycle.
     /// Fork only.</summary>
     private bool FollowWay(ref List<Vec3>? way, Position pivot, bool isReverse,
-        out (double steerAngle, double xte, double goalE, double goalN) steer)
+        out (double steerAngle, double xte, double goalE, double goalN) steer, ref bool lost)
     {
         steer = default;
         // Not a planner turn: a way is dropped when the tractor reverses, so the style's K-turn end never acts on it.
-        if (way is { } path && CalculateYouTurnGuidance(pivot, path, isReverse, plannerTurn: false) is { turnComplete: false } g)
+        if (way is { } path && CalculateYouTurnGuidance(pivot, path, isReverse, plannerTurn: false) is { } g)
         {
-            steer = (g.steerAngle, g.xte, g.goalE, g.goalN);
-            return true;
+            if (!g.turnComplete)
+            {
+                steer = (g.steerAngle, g.xte, g.goalE, g.goalN);
+                return true;
+            }
+            lost = g.turnLost && !isReverse && !IsPastTurnEnd(path, pivot.Easting, pivot.Northing, pivot.Heading * Math.PI / 180.0);
         }
         way = null;
         return false;
