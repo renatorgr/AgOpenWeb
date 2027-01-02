@@ -229,6 +229,7 @@ public static class HeadlandSegmentBuilder
         var offsetLines = new List<(List<Models.Headland.HeadlandSegment> segs, List<Vec3> line)>();
         foreach (var seg in segments)
         {
+            seg.IsEffective = false; // until this build uses it
             if (seg.OffsetPoints.Count < 2) continue;
 
             // Detect closed-loop offset (boundary covers full polygon)
@@ -239,7 +240,7 @@ public static class HeadlandSegmentBuilder
                     System.Math.Pow(seg.BoundaryPoints[0].Northing - seg.BoundaryPoints[^1].Northing, 2))
                 : double.MaxValue;
 
-            if (bndCloseDist < 5.0 && seg.OffsetPoints.Count >= 4)
+            if (bndCloseDist < 5.0 && seg.OffsetPoints.Count >= 3) // a field of three corners too
             {
                 // Closed boundary segment - use offset directly as headland polygon
                 var closedPoly = new List<Vec3>(seg.OffsetPoints);
@@ -267,7 +268,8 @@ public static class HeadlandSegmentBuilder
 
         // Pre-check: which offset lines already individually reach the boundary on both ends
         // These should NOT be merged with other lines (merging could break them)
-        var reachesBothEnds = new HashSet<int>();
+        // Known by their own list of segments: by their place, one after two merged was taken for the next one and cut.
+        var reachesBothEnds = new HashSet<List<Models.Headland.HeadlandSegment>>();
         for (int i = 0; i < offsetLines.Count; i++)
         {
             var line = offsetLines[i].line;
@@ -282,7 +284,7 @@ public static class HeadlandSegmentBuilder
             for (int oi = line.Count - 1; oi >= System.Math.Max(1, line.Count - halfCk) && !endReaches; oi--)
                 endReaches = HeadlandGeometry.FindLineHeadlandIntersection(line[oi - 1], line[oi], headland, out _) >= 0;
 
-            if (startReaches && endReaches) reachesBothEnds.Add(i);
+            if (startReaches && endReaches) reachesBothEnds.Add(offsetLines[i].segs);
         }
 
         // Try to merge chained offset lines that intersect each other
@@ -295,10 +297,10 @@ public static class HeadlandSegmentBuilder
             merged = false;
             for (int a = 0; a < offsetLines.Count && !merged; a++)
             {
-                if (reachesBothEnds.Contains(a)) continue;
+                if (reachesBothEnds.Contains(offsetLines[a].segs)) continue;
                 for (int b = a + 1; b < offsetLines.Count && !merged; b++)
                 {
-                    if (reachesBothEnds.Contains(b)) continue;
+                    if (reachesBothEnds.Contains(offsetLines[b].segs)) continue;
                     // Check if end of A intersects any segment of B
                     var lineA = offsetLines[a].line;
                     var lineB = offsetLines[b].line;

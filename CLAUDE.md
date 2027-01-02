@@ -1777,7 +1777,8 @@ same segments, points, headings and distance (`Same`: another distance read as t
 open (`OnExtrasChanged`): off, the files' are kept as their holder's and the file names no holder, so what is edited
 while it is off is the field's, not the last implement's; on, what the field holds is the implement's in use. An
 implement's own line renamed or deleted since is not put in (`LineInField`): the line in use is kept, the toast says so
-and the name is forgotten (the operator was told the drill's line was put in, and the view model kept the one in use). A
+and the name is forgotten (the operator was told the drill's line was put in, and the view model kept the one in use). A field with no headland keeps each implement's line and skip too
+(CodeRabbit, 2 Jan 2027: nothing was kept as it closed). A
 field copied with its headland and its lines takes the line chosen (`ActiveTrack.txt`) with `PerImplement.json`, which
 names the implement whose line the field's file holds. A field copied (`FieldCopyService`) takes the headland line only with
 Headland ticked, a copy that fails leaves no folder, a file held or replaced by the job's autosave is tried again

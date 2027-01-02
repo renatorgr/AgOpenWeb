@@ -44,7 +44,7 @@ public class BoundaryRecordingService : IBoundaryRecordingService
     }
 
     /// <inheritdoc/>
-    public IReadOnlyList<BoundaryPoint> RecordedPoints => _recordedPoints.AsReadOnly();
+    public IReadOnlyList<BoundaryPoint> RecordedPoints { get { lock (_recordedPoints) return _recordedPoints.ToArray(); } }
 
     /// <inheritdoc/>
     public event EventHandler<BoundaryRecordingStateChangedEventArgs>? StateChanged;
@@ -55,7 +55,7 @@ public class BoundaryRecordingService : IBoundaryRecordingService
     /// <inheritdoc/>
     public void StartRecording(BoundaryType boundaryType = BoundaryType.Outer)
     {
-        _recordedPoints.Clear();
+        lock (_recordedPoints) _recordedPoints.Clear();
         _lastPoint = null;
         _currentBoundaryType = boundaryType;
         _state = BoundaryRecordingState.Recording;
@@ -96,7 +96,7 @@ public class BoundaryRecordingService : IBoundaryRecordingService
         // Need at least 3 points for a valid polygon
         if (_recordedPoints.Count < 3)
         {
-            _recordedPoints.Clear();
+            lock (_recordedPoints) _recordedPoints.Clear();
             _lastPoint = null;
             OnStateChanged();
             return null;
@@ -116,7 +116,7 @@ public class BoundaryRecordingService : IBoundaryRecordingService
         polygon.UpdateBounds();
 
         // Clear recorded points for next recording
-        _recordedPoints.Clear();
+        lock (_recordedPoints) _recordedPoints.Clear();
         _lastPoint = null;
 
         OnStateChanged();
@@ -127,7 +127,7 @@ public class BoundaryRecordingService : IBoundaryRecordingService
     /// <inheritdoc/>
     public void CancelRecording()
     {
-        _recordedPoints.Clear();
+        lock (_recordedPoints) _recordedPoints.Clear();
         _lastPoint = null;
         _state = BoundaryRecordingState.Idle;
 
@@ -156,7 +156,7 @@ public class BoundaryRecordingService : IBoundaryRecordingService
         }
 
         var point = new BoundaryPoint(easting, northing, heading);
-        _recordedPoints.Add(point);
+        lock (_recordedPoints) _recordedPoints.Add(point);
         _lastPoint = point;
 
         OnPointAdded(point);
@@ -172,7 +172,7 @@ public class BoundaryRecordingService : IBoundaryRecordingService
         }
 
         var point = new BoundaryPoint(easting, northing, heading);
-        _recordedPoints.Add(point);
+        lock (_recordedPoints) _recordedPoints.Add(point);
         _lastPoint = point;
 
         OnPointAdded(point);
@@ -186,7 +186,7 @@ public class BoundaryRecordingService : IBoundaryRecordingService
             return false;
         }
 
-        _recordedPoints.RemoveAt(_recordedPoints.Count - 1);
+        lock (_recordedPoints) _recordedPoints.RemoveAt(_recordedPoints.Count - 1);
         _lastPoint = _recordedPoints.Count > 0 ? _recordedPoints[^1] : null;
 
         OnStateChanged();
@@ -196,7 +196,7 @@ public class BoundaryRecordingService : IBoundaryRecordingService
     /// <inheritdoc/>
     public void ClearPoints()
     {
-        _recordedPoints.Clear();
+        lock (_recordedPoints) _recordedPoints.Clear();
         _lastPoint = null;
 
         OnStateChanged();
@@ -207,17 +207,20 @@ public class BoundaryRecordingService : IBoundaryRecordingService
     /// </summary>
     private double CalculateArea()
     {
-        if (_recordedPoints.Count < 3)
-        {
-            return 0;
-        }
-
         double area = 0;
-        for (int i = 0; i < _recordedPoints.Count; i++)
+        lock (_recordedPoints) // the screens ask from their own thread while it is recorded
         {
-            int j = (i + 1) % _recordedPoints.Count;
-            area += _recordedPoints[i].Easting * _recordedPoints[j].Northing;
-            area -= _recordedPoints[j].Easting * _recordedPoints[i].Northing;
+            if (_recordedPoints.Count < 3)
+            {
+                return 0;
+            }
+
+            for (int i = 0; i < _recordedPoints.Count; i++)
+            {
+                int j = (i + 1) % _recordedPoints.Count;
+                area += _recordedPoints[i].Easting * _recordedPoints[j].Northing;
+                area -= _recordedPoints[j].Easting * _recordedPoints[i].Northing;
+            }
         }
 
         // Convert square meters to hectares

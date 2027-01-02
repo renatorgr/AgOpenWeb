@@ -1432,8 +1432,9 @@ public static partial class RemoteServerWiring
                             items.Add(new AgOpenWeb.RemoteServer.BoundaryItemDto(
                                 it.Index, it.BoundaryType, it.AreaHectares, it.IsDriveThrough, it.IsHard,
                                 it.IsInner, (int)it.AtObstacle, it.SizeMeters, it.CircleDiameter, it.IsLow));
-                        var bpts = new System.Collections.Generic.List<double>(brs.RecordedPoints.Count * 2);
-                        foreach (var p in brs.RecordedPoints) { bpts.Add(p.Easting); bpts.Add(p.Northing); }
+                        var recorded = brs.RecordedPoints;
+                        var bpts = new System.Collections.Generic.List<double>(recorded.Count * 2);
+                        foreach (var p in recorded) { bpts.Add(p.Easting); bpts.Add(p.Northing); }
                         return new AgOpenWeb.RemoteServer.BoundaryDto(
                             items,
                             vm.SelectedBoundaryIndex,

@@ -170,7 +170,11 @@ public sealed class PerImplementService
     }
 
     // What the field's files hold now.
-    private sealed record InField(ImplementHeadland Headland, UTurnSkipFileService.Choice? Skip, string? Line);
+    private sealed record InField(ImplementHeadland Headland, UTurnSkipFileService.Choice? Skip, string? Line)
+    {
+        /// <summary>Nothing of any implement's: no headland, no line chosen, the U-turn skip as by definition.</summary>
+        public bool IsNone => Headland.IsNone && Line == null && (Skip is null || Skip == UTurnSkipFileService.Choice.Normal);
+    }
 
     // The line chosen is written off the host loop (official #1248): one still waiting is written first, or the line
     // before it was kept as the holder's, and it then went over the implement's own put in the field.
@@ -242,7 +246,11 @@ public sealed class PerImplementService
                 {
                     // Refused, the switch is put back as for the headland: gone on with, the skip still in the file was kept
                     // as this implement's at the next one.
-                    undo.Add(() => UTurnSkipFileService.Save(dir, skipNow, kept: true));
+                    undo.Add(() =>
+                    {
+                        if (!UTurnSkipFileService.Save(dir, skipNow, kept: true))
+                            throw new IOException("the U-turn skip could not be put back");
+                    });
                     if (!UTurnSkipFileService.Save(dir, ownSkip, kept: true))
                         throw new IOException($"{tool}'s U-turn skip could not be written in the field");
                     changed = true;
@@ -333,7 +341,7 @@ public sealed class PerImplementService
             if (GeoJsonFieldService.IsNewerFormat(dir)) return;
             if (PerImplementFile.Load(dir) is not { } root) return;
             var now = ReadInField(dir);
-            if (!PerImplementFile.Exists(dir) && now.Headland.IsNone) return;
+            if (!PerImplementFile.Exists(dir) && now.IsNone) return;
             Keep(root, tool, now);
             PerImplementFile.SetHolder(root, tool);
             PerImplementFile.Save(dir, root);
@@ -347,7 +355,7 @@ public sealed class PerImplementService
     }
 
     // The field closes: its files' kept as the implement's they hold (the one the file names, else the one in use: a
-    // headland made since a field with none was opened). A field with no headland and no file is left without. With
+    // headland made since a field with none was opened). A field with nothing to keep and no file is left without. With
     // forget, the file then names no holder (the extra switched off).
     private void KeepForHolder(string dir, string tool, bool forget = false)
     {
@@ -356,7 +364,7 @@ public sealed class PerImplementService
             if (GeoJsonFieldService.IsNewerFormat(dir)) return;
             if (PerImplementFile.Load(dir) is not { } root) return;
             var now = ReadInField(dir);
-            if (!PerImplementFile.Exists(dir) && now.Headland.IsNone) return;
+            if (!PerImplementFile.Exists(dir) && now.IsNone) return;
             var holder = PerImplementFile.Holder(root) ?? (string.IsNullOrEmpty(tool) ? null : tool);
             if (holder == null) return;
             Keep(root, holder, now);
