@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         side:
-          - { name: fix2, ref: 4033f83e7adc1b31d07467189771322817b2f970 }
+          - { name: fix3, ref: 650c9f91ef93e9614de81bbe45c547f2e1eeb7a7 }
         walk: [plain, pipeline, issues, turns]
     steps:
       - uses: actions/checkout@v7
