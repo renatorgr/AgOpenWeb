@@ -1,0 +1,443 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G21 neck|AB 60 deg|12m-r8|soft	-11	0	with	-10	0	1	0	Fence	Fence	turn	12.0	25.0	40.5	41.3					1093	92	9357af36ba0b4d0a
+G21 neck|AB 60 deg|12m-r8|soft	-11	0	with	-9	0	2	1	Fence	Fence	turn	4.5	13.5	36.2	33.1	1.89	0.00	3.65	0.0	0	0	7a387aedb4e305ab
+G21 neck|AB 60 deg|12m-r8|soft	-11	0	with	-8	0	3	1	Fence	Fence	turn	4.5	14.5	50.7	45.1	1.96	0.00	3.61	0.0	0	0	ced4865af4702228
+G21 neck|AB 60 deg|12m-r8|soft	-11	0	against	-10	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					721	13	acc03016338c8a88
+G21 neck|AB 60 deg|12m-r8|soft	-11	0	against	-9	0	2	1	Fence	Fence	turn	6.6	10.0	33.2	33.1	0.00	0.00	2.69	0.0	0	0	18111a76f54ea732
+G21 neck|AB 60 deg|12m-r8|soft	-11	0	against	-8	0	3	1	Fence	Fence	turn	6.6	10.0	45.2	45.1	0.00	0.00	2.90	0.0	0	0	e76e77bfadb25b51
+G21 neck|AB 60 deg|12m-r8|soft	-10	0	with	-11	0	1	0	Fence	Fence	turn	22.5	4.0	37.1	41.3					609	16	a10c263602b4a4a6
+G21 neck|AB 60 deg|12m-r8|soft	-10	0	with	-9	0	1	0	Fence	Fence	turn	18.0	16.0	38.8	41.3					1014	13	8b5d1c51b652a315
+G21 neck|AB 60 deg|12m-r8|soft	-10	0	with	-8	0	2	1	Fence	Fence	turn	5.3	14.5	35.7	33.1	0.00	0.00	3.61	0.0	0	0	8cf31d448a7fdf48
+G21 neck|AB 60 deg|12m-r8|soft	-10	0	with	-7	0	3	1	Fence	Fence	turn	5.3	13.5	47.7	45.1	0.00	0.00	3.77	0.0	0	0	d8661869944a8ae7
+G21 neck|AB 60 deg|12m-r8|soft	-10	0	against	-11	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					809	14	22ca12a9beedd54b
+G21 neck|AB 60 deg|12m-r8|soft	-10	0	against	-9	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					755	13	d2b6f6cba4c46b5e
+G21 neck|AB 60 deg|12m-r8|soft	-10	0	against	-8	0	2	1	Fence	Fence	turn	7.0	10.0	33.5	33.1	0.00	0.00	2.90	0.0	0	0	63c63eff660fdcf7
+G21 neck|AB 60 deg|12m-r8|soft	-10	0	against	-7	0	3	1	Fence	Fence	turn	7.0	10.0	45.5	45.1	0.00	0.00	2.84	0.0	0	0	029f1f40ba36229c
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	with	-10	0	1	0	Fence	Fence	turn	22.5	6.0	36.7	41.3					803	16	f96f38abf17f5503
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	with	-11	0	2	1	Fence	Fence	turn	13.5	4.5	36.2	33.1	1.89	0.00	3.65	0.0	0	0	53e54066ee9a7b27
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	with	-8	0	1	0	Fence	Fence	turn	18.0	16.0	38.8	41.3					1014	13	9215938509e78b12
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	with	-7	0	2	1	Fence	Fence	turn	5.5	13.5	34.5	33.1	0.00	0.00	3.77	0.0	0	0	f9b07d37c84b04bb
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	with	-6	0	3	1	Fence	Fence	turn	5.5	13.5	47.9	45.1	0.00	0.00	3.77	0.0	0	0	4f82ee8b15bb4868
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	against	-10	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					825	14	1651386bdc2dd7b9
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	against	-11	0	2	1	Fence	Fence	turn	10.0	7.0	33.6	33.1	0.00	0.00	2.69	0.0	0	0	cb9ca96c7ad5158b
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	against	-8	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					774	13	eb2e4bbb52a18bb4
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	against	-7	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.84	0.0	0	0	5cf795b3fa1a7395
+G21 neck|AB 60 deg|12m-r8|soft	-9	0	against	-6	0	3	1	Fence	Fence	turn	7.0	10.0	45.8	45.1	0.00	0.00	2.76	0.0	0	0	6eb0b9cf4b9c0b84
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	with	-10	0	1	0	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	with	-11	0	2	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	with	-8	1	1	0	Fence	Fence	turn	0.0	25.0	82.5	41.3					1017	16	8d3d46334a05ba93
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	with	-7	1	2	1	Fence	Fence	turn	2.0	37.5	78.2	33.1	9.13	0.00	7.30	0.0	1017	0	afc2f937a1a119e9
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	with	-6	1	3	1	Fence	Fence	turn	2.0	7.0	112.2	45.1	17.72	0.00	1.78	0.0	1002	0	ec24be75e711efa0
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	against	-10	0	1	0	Fence	Fence	turn	4.5	20.0	255.0	41.3					4957	3956	0bac4b63f4016078
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	against	-11	0	2	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	against	-8	1	1	0	Fence	Fence	turn	18.0	20.0	37.3	41.3					1241	240	4cf187ebf46ee61d
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	against	-7	1	2	1	Fence	Fence	turn	4.0	20.5	38.0	33.1	0.00	0.00	4.85	0.0	0	0	ef260dc92e3bd690
+G21 neck|AB 60 deg|12m-r8|soft	-9	1	against	-6	1	3	1	Fence	Fence	turn	4.0	19.5	53.6	45.1	0.00	0.00	4.84	0.0	0	0	6b67d2f2b2f63431
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	with	-9	0	1	0	Fence	Fence	turn	22.5	6.0	36.7	41.3					835	16	0f24c48ed5ceb6cb
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	with	-10	0	2	1	Fence	Fence	turn	13.4	6.0	35.3	33.1	0.00	0.00	3.61	0.0	0	0	d1635aa919d32ee9
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	with	-11	0	3	1	Fence	Fence	turn	13.4	4.5	49.6	45.1	1.96	0.00	3.61	0.0	0	0	6e85bc04b989b4cc
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	with	-7	0	1	0	Fence	Fence	turn	18.0	16.0	38.8	41.3					1014	13	af6b2b104e3e1380
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	with	-6	0	2	1	Fence	Fence	turn	5.5	13.5	34.5	33.1	0.00	0.00	3.77	0.0	0	0	822c6e72369b3d12
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	with	-5	0	3	1	Fence	Fence	turn	5.5	13.5	48.0	45.1	0.00	0.00	3.68	0.0	0	0	a1be0b5896759896
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	against	-9	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					801	14	a46e59c92deb11a6
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	against	-10	0	2	1	Fence	Fence	turn	10.0	7.0	33.5	33.1	0.00	0.00	2.90	0.0	0	0	62445eb9fe1b9777
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	against	-11	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.00	2.90	0.0	0	0	257757d6680a1eb8
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	against	-7	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					759	13	5d2a1468ed7449c4
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	against	-6	0	2	1	Fence	Fence	turn	7.0	10.0	33.6	33.1	0.00	0.00	2.76	0.0	0	0	137456c7880f02bb
+G21 neck|AB 60 deg|12m-r8|soft	-8	0	against	-5	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.00	2.80	0.0	0	0	b01ed4ae580e82d2
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	with	-9	1	1	0	Fence	Fence	turn	0.0	0.0	105.0	41.3					438	1	8e818e344fe2f01d
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	with	-10	0	2	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	with	-11	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	with	-7	1	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1093	92	d7e8eb88d8837e0e
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	with	-6	1	2	1	Fence	Fence	turn	2.1	7.0	36.6	33.1	7.47	0.00	1.78	0.0	0	0	6d28c3a11a878f12
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	with	-5	1	3	1	Fence	Fence	turn	2.1	7.0	48.8	45.1	8.41	0.00	1.80	0.0	0	0	d104103b74995b94
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	against	-9	1	1	0	Fence	Fence	turn	27.0	4.0	37.1	41.3					1021	20	353b6e2d198ea2b6
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	against	-10	0	2	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	against	-11	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	against	-7	1	1	0	Fence	Fence	turn	18.0	20.0	37.3	41.3					1229	228	74ba831dbb3333de
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	against	-6	1	2	1	Fence	Fence	turn	5.0	19.5	37.8	33.1	0.00	0.00	4.84	0.0	0	0	a953f8e16fd51322
+G21 neck|AB 60 deg|12m-r8|soft	-8	1	against	-5	1	3	1	Fence	Fence	turn	5.0	19.5	54.7	45.1	0.00	0.00	4.74	0.0	0	0	0939f5a0523324f0
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	with	-8	0	1	0	Fence	Fence	turn	22.5	6.0	36.8	41.3					820	16	97d2cc5b3f013a04
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	with	-9	0	2	1	Fence	Fence	turn	13.5	5.5	34.5	33.1	0.00	0.00	3.77	0.0	0	0	abd18e8e7d845e83
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	with	-10	0	3	1	Fence	Fence	turn	13.5	6.0	48.4	45.1	0.00	0.00	3.77	0.0	0	0	66905463bdcd791a
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	with	-6	0	1	0	Fence	Fence	turn	18.0	16.0	38.8	41.3					1014	13	96927e41a5e8dbe5
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	with	-5	0	2	1	Fence	Fence	turn	5.5	13.5	34.6	33.1	0.00	0.00	3.68	0.0	0	0	28b4d698d700387b
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	with	-4	0	3	1	Fence	Fence	turn	5.5	13.5	48.1	45.1	0.00	0.01	3.67	0.0	0	0	7dad202ab194266a
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	against	-8	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					796	14	a150bc2f8341c3db
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	against	-9	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.84	0.0	0	0	24af58367a6d17a1
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	against	-10	0	3	1	Fence	Fence	turn	10.0	7.0	45.5	45.1	0.00	0.00	2.84	0.0	0	0	6e930f795e03f094
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	against	-6	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					754	13	8b28e4cf52fbc550
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	against	-5	0	2	1	Fence	Fence	turn	7.0	10.0	33.5	33.1	0.00	0.00	2.80	0.0	0	0	92bf695924d47533
+G21 neck|AB 60 deg|12m-r8|soft	-7	0	against	-4	0	3	1	Fence	Fence	turn	7.0	10.0	45.6	45.1	0.00	0.00	2.83	0.0	0	0	7b14c7e183724eec
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	with	-8	1	1	0	Fence	Fence	turn	21.0	0.0	37.3	41.3					243	15	1a042c8f180023ab
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	with	-9	1	2	1	Fence	Fence	turn	37.5	2.5	78.7	33.1	9.13	0.00	7.30	0.0	285	0	3ba780eaf22f6246
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	with	-10	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	with	-6	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					763	14	e2150c0659ad88d0
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	with	-5	1	2	1	Fence	Fence	turn	10.0	7.0	33.5	33.1	0.00	0.00	2.78	0.0	0	0	9528ef8269e0db22
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	with	-4	1	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.00	2.78	0.0	0	0	abdc0f686a6719ca
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	against	-8	1	1	0	Fence	Fence	turn	27.0	4.0	37.1	41.3					1021	20	6a23fa62e9af727c
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	against	-9	1	2	1	Fence	Fence	turn	19.7	4.0	37.2	33.1	0.00	0.00	4.85	0.0	0	0	6215d9557dee651b
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	against	-10	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	against	-6	1	1	0	Fence	Fence	turn	18.0	20.0	37.3	41.3					1229	228	fa727e8d8b7e8713
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	against	-5	1	2	1	Fence	Fence	turn	3.2	19.5	36.0	33.1	0.00	0.00	4.74	0.0	0	0	15e467129900ea7b
+G21 neck|AB 60 deg|12m-r8|soft	-7	1	against	-4	1	3	1	Fence	Fence	turn	3.2	19.5	52.9	45.1	0.00	0.00	4.92	0.0	0	0	e05b5d639fb5b9c5
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	with	-7	0	1	0	Fence	Fence	turn	22.5	6.0	36.7	41.3					924	16	7407968841b0601f
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	with	-8	0	2	1	Fence	Fence	turn	13.5	5.5	34.5	33.1	0.00	0.00	3.77	0.0	0	0	b8a09f114ff33b1e
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	with	-9	0	3	1	Fence	Fence	turn	13.5	5.5	47.9	45.1	0.00	0.00	3.77	0.0	0	0	2c89823434b77294
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	with	-5	0	1	0	Fence	Fence	turn	18.0	16.0	38.8	41.3					1014	13	b60760a4e11fd9c5
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	with	-4	0	2	1	Fence	Fence	turn	5.5	13.5	34.6	33.1	0.00	0.01	3.67	0.0	0	0	de76545160a480cc
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	with	-3	0	3	1	Fence	Fence	turn	6.0	25.0	215.7	45.1	29.00	15.16	30.00	169.6	1197	196	0cf123163e34d3cb
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	against	-7	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					783	14	4eeaa5b181461295
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	against	-8	0	2	1	Fence	Fence	turn	10.0	7.0	33.6	33.1	0.00	0.00	2.76	0.0	0	0	3f34a427535b9133
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	against	-9	0	3	1	Fence	Fence	turn	10.0	7.0	45.8	45.1	0.00	0.00	2.76	0.0	0	0	0471853579686860
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	against	-5	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					718	13	84e42fbf8589cbbb
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	against	-4	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.83	0.0	0	0	de0808f2053eb2e9
+G21 neck|AB 60 deg|12m-r8|soft	-6	0	against	-3	0	3	1	Fence	Fence	turn	7.0	10.0	45.8	45.1	0.01	0.00	2.81	0.0	0	0	07057f39fc9f7158
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	with	-7	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					769	13	a92bcb345e628adb
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	with	-8	1	2	1	Fence	Fence	turn	7.0	3.0	37.6	33.1	7.47	0.00	1.78	0.0	0	0	b0f730f2ac8eda65
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	with	-9	1	3	1	Fence	Fence	turn	7.0	2.5	112.6	45.1	17.72	0.00	1.78	0.0	61	0	d378749de8691d33
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	with	-5	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					796	14	33e5fd0f540a893d
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	with	-4	1	2	1	Fence	Fence	turn	9.2	7.0	32.9	33.1	0.00	0.00	2.77	0.0	0	0	447e591816eacde2
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	with	-3	0	3	1	Fence	Fence	turn	9.2	7.0	45.0	45.1	0.00	0.00	2.77	0.0	0	0	354c542e5e8a8043
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	against	-7	1	1	0	Fence	Fence	turn	27.0	4.0	37.1	41.3					1021	20	8d96edb85bba52eb
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	against	-8	1	2	1	Fence	Fence	turn	19.5	5.0	37.8	33.1	0.00	0.00	4.84	0.0	0	0	e92d0522916ecf46
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	against	-9	1	3	1	Fence	Fence	turn	19.5	4.0	53.6	45.1	0.00	0.00	4.84	0.0	0	0	3c0406e1a0573591
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	against	-5	1	1	0	Fence	Fence	turn	18.0	20.0	37.3	41.3					1241	240	b8dd4b6363a20779
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	against	-4	1	2	1	Fence	Fence	turn	4.0	19.5	36.8	33.1	0.00	0.00	4.92	0.0	0	0	17d31283a051e630
+G21 neck|AB 60 deg|12m-r8|soft	-6	1	against	-3	0	3	1	Fence	Fence	turn	4.5	25.0	175.2	45.1	29.00	13.90	30.00	132.8	2721	1720	e2c5ae93c15c0074
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	with	-6	0	1	0	Fence	Fence	turn	22.5	6.0	36.7	41.3					882	16	dcde464669c570a8
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	with	-7	0	2	1	Fence	Fence	turn	13.5	5.5	34.6	33.1	0.00	0.00	3.68	0.0	0	0	8683e89fea719437
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	with	-8	0	3	1	Fence	Fence	turn	13.5	5.5	48.0	45.1	0.00	0.00	3.68	0.0	0	0	5cb11dfd56f1e0fa
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	with	-4	0	1	0	Fence	Fence	turn	18.0	16.0	38.8	41.3					1014	13	3c158736f68b5622
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	with	-3	0	2	1	Fence	Fence	turn	6.0	25.0	202.0	33.1	29.00	9.22	30.00	156.4	1117	116	76a474b5f87dbfe3
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	6.0	60.0	165.0	45.1	29.00	8.77	30.00	122.1	1325	324	87aac5546d7f0351
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	against	-6	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					782	14	e348bdd58cd41dcc
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	against	-7	0	2	1	Fence	Fence	turn	10.0	7.0	33.5	33.1	0.00	0.00	2.80	0.0	0	0	4cd4dea5e2ad6e07
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	against	-8	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.00	2.80	0.0	0	0	4d81fddbeb1b86ea
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	against	-4	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					668	13	690eda3753fcb473
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	against	-3	0	2	1	Fence	Fence	turn	7.0	10.0	33.7	33.1	0.01	0.00	2.81	0.0	0	0	2ee6a3171b4bbdbd
+G21 neck|AB 60 deg|12m-r8|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.00	2.73	0.0	0	0	9278db52954449dd
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	with	-6	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					788	13	e49f0f31bf68fa36
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	with	-7	1	2	1	Fence	Fence	turn	7.0	10.0	33.5	33.1	0.00	0.00	2.78	0.0	0	0	beec1c6aab531266
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	with	-8	1	3	1	Fence	Fence	turn	7.0	3.0	49.7	45.1	8.41	0.00	1.80	0.0	0	0	b631cd8d4a80d2b3
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	with	-4	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					823	14	b873f2610f112f45
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	with	-3	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.85	0.0	0	0	c8b58d7ee626624a
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	with	-2	0	3	1	Fence	Fence	turn	10.0	7.0	45.6	45.1	0.00	0.00	2.85	0.0	0	0	19bb0bc4a9f19642
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	against	-6	1	1	0	Fence	Fence	turn	27.0	4.0	37.1	41.3					1021	20	935911736754c5be
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	against	-7	1	2	1	Fence	Fence	turn	19.5	4.0	36.8	33.1	0.00	0.00	4.74	0.0	0	0	7a75c4ee9bd689d0
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	against	-8	1	3	1	Fence	Fence	turn	19.5	5.0	54.7	45.1	0.00	0.00	4.74	0.0	0	0	f625f14962cd2f30
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	against	-4	1	1	0	Fence	Fence	turn	18.0	20.0	37.8	41.3					1265	264	2f67633385eb1811
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	against	-3	0	2	1	Fence	Fence	turn	4.5	25.0	158.7	33.1	29.00	8.77	30.00	115.0	2293	1292	2fd3dd1fac1fdbae
+G21 neck|AB 60 deg|12m-r8|soft	-5	1	against	-2	0	3	1	Fence	Fence	turn	4.5	60.0	124.7	45.1	29.00	8.01	30.00	77.6	1413	412	2ac63fbab82e5b09
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	with	-5	0	1	0	Fence	Fence	turn	22.5	6.0	36.7	41.3					1017	16	01f7c7503b2fcffd
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	with	-6	0	2	1	Fence	Fence	turn	13.5	5.5	34.6	33.1	0.00	0.01	3.67	0.0	0	0	a373c19de64dbd54
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	with	-7	0	3	1	Fence	Fence	turn	13.5	5.5	48.1	45.1	0.00	0.01	3.67	0.0	0	0	0c62d5336874cbc2
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	with	-3	0	1	0	Fence	Fence	turn	4.5	25.0	188.1	41.3					1081	80	83fe3e2d7dd1edba
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	with	-2	0	2	1	Fence	Fence	turn	4.5	60.0	151.0	33.1	29.00	2.82	30.00	111.7	1077	76	030038737548bba4
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	with	-1	0	3	1	Fence	Fence	turn	4.5	60.0	150.0	45.1	29.00	2.65	30.00	112.4	1077	76	588ebb58c93d63d6
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	against	-5	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					804	14	a10ac49b3c59f73c
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	against	-6	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.83	0.0	0	0	5e93609bd8a0fc81
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	against	-7	0	3	1	Fence	Fence	turn	10.0	7.0	45.6	45.1	0.00	0.00	2.83	0.0	0	0	a143d7807ac85c80
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	against	-3	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					694	13	e5ef47b8092f1b85
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	against	-2	0	2	1	Fence	Fence	turn	7.0	10.0	33.5	33.1	0.00	0.00	2.73	0.0	0	0	28632a4d2b39ecf4
+G21 neck|AB 60 deg|12m-r8|soft	-4	0	against	-1	0	3	1	Fence	Fence	turn	7.0	10.0	45.6	45.1	0.01	0.00	2.83	0.0	0	0	0dff7569baf9d609
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	with	-5	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					765	13	472c3f8d616ee597
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	with	-6	1	2	1	Fence	Fence	turn	7.0	10.0	33.7	33.1	0.00	0.00	2.77	0.0	0	0	781d282c985a544a
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	with	-7	1	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.00	2.78	0.0	0	0	e95f960321be3baa
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	with	-3	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					813	14	5d04a9e3043e0f57
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	with	-2	0	2	1	Fence	Fence	turn	10.0	7.0	33.5	33.1	0.00	0.00	2.75	0.0	0	0	af53ceb5d2679bb4
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	with	-1	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.00	2.75	0.0	0	0	5be54db91bb2e1fe
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	against	-5	1	1	0	Fence	Fence	turn	27.0	4.0	37.1	41.3					1021	20	c6c7af061e5f2683
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	against	-6	1	2	1	Fence	Fence	turn	19.5	4.0	36.8	33.1	0.00	0.00	4.92	0.0	0	0	3534a6d4200a15c0
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	against	-7	1	3	1	Fence	Fence	turn	19.5	4.0	53.7	45.1	0.00	0.00	4.92	0.0	0	0	5a150e0931ee55b6
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	against	-3	0	1	0	Fence	Fence	turn	4.5	25.0	141.1	41.3					1117	116	c0507969f0261e18
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	against	-2	0	2	1	Fence	Fence	turn	4.5	60.0	107.8	33.1	29.00	2.62	30.00	71.6	1129	128	20b28a148dd8a2cc
+G21 neck|AB 60 deg|12m-r8|soft	-4	1	against	-1	0	3	1	Fence	Fence	turn	4.5	60.0	111.4	45.1	29.00	2.33	30.00	76.1	1081	80	5094f8a350b85417
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	with	-4	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					714	13	deb2c4ad729ab3b3
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	with	-5	1	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.85	0.0	0	0	c8eac619b3fa0e9e
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	with	-6	1	3	1	Fence	Fence	turn	7.0	10.0	45.8	45.1	0.00	0.00	2.77	0.0	0	0	562f9b22c0076603
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	with	-2	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					807	14	3fea8c9f455896c4
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	with	-1	0	2	1	Fence	Fence	turn	10.0	7.0	33.6	33.1	0.00	0.00	2.80	0.0	0	0	0c3a7da1e6b80e9b
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	with	0	1	3	1	Fence	Fence	turn	10.0	7.0	45.8	45.1	0.00	0.00	2.80	0.0	0	0	d6fdb3968c9c9227
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	against	-4	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					798	14	f608f559a2f07fc8
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	against	-5	0	2	1	Fence	Fence	turn	10.0	7.0	33.7	33.1	0.01	0.00	2.81	0.0	0	0	27384b37ff7016b9
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	against	-6	0	3	1	Fence	Fence	turn	10.0	7.0	45.8	45.1	0.01	0.00	2.81	0.0	0	0	75efb0ff49ba24d0
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	against	-2	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					733	13	9d5326b8665b754f
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	against	-1	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.01	0.00	2.83	0.0	0	0	a4e0d0a36e99c321
+G21 neck|AB 60 deg|12m-r8|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	7.0	10.5	46.4	45.1	0.01	0.00	2.75	0.0	0	0	76b915c173a6cea8
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	with	-3	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					722	13	5a058b437cf2cc6e
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	with	-4	1	2	1	Fence	Fence	turn	7.0	10.0	33.5	33.1	0.00	0.00	2.75	0.0	0	0	cc946b3f0deb28e8
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	with	-5	1	3	1	Fence	Fence	turn	7.0	10.0	45.6	45.1	0.00	0.00	2.85	0.0	0	0	05e2c68a86d2fe72
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	with	-1	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					805	14	d5c2d0a0d30c51e0
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	with	0	1	2	1	Fence	Fence	turn	11.5	7.0	35.3	33.1	0.00	0.00	2.71	0.0	0	0	74b35aa42559582c
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	with	1	1	3	1	Fence	Fence	turn	11.5	7.0	47.5	45.1	0.00	0.00	2.71	0.0	0	0	5fafe60ddd45b9a4
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	against	-3	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					805	14	8bc4e427d0672f3b
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	against	-4	0	2	1	Fence	Fence	turn	10.0	7.0	33.5	33.1	0.00	0.00	2.73	0.0	0	0	2d87e4e890e42cd0
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	against	-5	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.00	2.73	0.0	0	0	d3117e46af6e2e89
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	against	-1	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					726	13	9285392c4e319b5f
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	against	0	0	2	1	Fence	Fence	turn	7.0	10.5	34.2	33.1	0.00	0.00	2.75	0.0	0	0	33229507b8aa9753
+G21 neck|AB 60 deg|12m-r8|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.00	2.82	0.0	0	0	ee9127339e824f69
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	with	-2	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					727	13	4227be241b14aa28
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	with	-3	0	2	1	Fence	Fence	turn	7.0	10.0	33.6	33.1	0.00	0.00	2.80	0.0	0	0	86343ce30d0275b3
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	with	-4	1	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.00	2.75	0.0	0	0	da3a80154910921a
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	with	0	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					814	14	eedbc1089ea71213
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	with	1	1	2	1	Fence	Fence	turn	10.0	7.0	33.5	33.1	0.00	0.00	2.86	0.0	0	0	758d006977dafd16
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	with	2	1	3	1	Fence	Fence	turn	10.0	7.0	45.6	45.1	0.00	0.00	2.86	0.0	0	0	575c9d9862a1be33
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	against	-2	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					777	14	3954799bad645304
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	against	-3	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.01	0.00	2.83	0.0	0	0	e450fc8390288f99
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	10.0	7.0	45.6	45.1	0.01	0.00	2.83	0.0	0	0	4c6aa5a5e74cc1dd
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	against	0	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					758	13	c86f6f4dae5f510c
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	7.0	10.0	33.6	33.1	0.01	0.00	2.82	0.0	0	0	044020bd7c179681
+G21 neck|AB 60 deg|12m-r8|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	7.0	10.0	45.6	45.1	0.01	0.00	2.83	0.0	0	0	aa04db50c3d27f64
+G21 neck|AB 60 deg|12m-r8|soft	0	0	with	-1	0	1	0	Fence	Fence	turn	4.5	25.0	196.8	41.3					1101	100	74b41f1e810206e0
+G21 neck|AB 60 deg|12m-r8|soft	0	0	with	-2	0	2	1	Fence	Fence	turn	4.5	25.0	197.5	33.1	29.00	4.33	30.00	153.3	1089	88	58c63f5cd127e20f
+G21 neck|AB 60 deg|12m-r8|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	4.5	60.0	165.0	45.1	29.00	4.22	30.00	122.3	1081	80	50aae780841a31f2
+G21 neck|AB 60 deg|12m-r8|soft	0	0	with	1	0	1	0	Fence	Fence	turn	24.0	6.0	37.2	41.3					1018	17	6d43bd2f64272a9f
+G21 neck|AB 60 deg|12m-r8|soft	0	0	with	2	0	2	1	Fence	Fence	turn	15.5	4.5	34.8	33.1	0.01	0.00	4.13	0.0	0	0	c98f3a5bef9838e8
+G21 neck|AB 60 deg|12m-r8|soft	0	0	with	3	0	3	1	Fence	Fence	turn	15.5	4.5	49.2	45.1	0.01	0.00	4.13	0.0	0	0	cf8296abb9040883
+G21 neck|AB 60 deg|12m-r8|soft	0	0	against	-1	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					817	14	995101c756cc0f13
+G21 neck|AB 60 deg|12m-r8|soft	0	0	against	-2	0	2	1	Fence	Fence	turn	9.7	7.0	33.4	33.1	0.00	0.00	2.75	0.0	0	0	d63593ec75adeb15
+G21 neck|AB 60 deg|12m-r8|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	9.7	7.0	45.5	45.1	0.01	0.00	2.75	0.0	0	0	da9353d59c75e4ba
+G21 neck|AB 60 deg|12m-r8|soft	0	0	against	1	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					756	13	0e506a20dcc69d82
+G21 neck|AB 60 deg|12m-r8|soft	0	0	against	2	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.83	0.0	0	0	9f115c9ef8301f0f
+G21 neck|AB 60 deg|12m-r8|soft	0	0	against	3	0	3	1	Fence	Fence	turn	7.0	11.0	46.9	45.1	0.00	0.00	2.77	0.0	0	0	28dfabc1074deccb
+G21 neck|AB 60 deg|12m-r8|soft	0	1	with	-1	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					693	13	a1a0ae265beea99d
+G21 neck|AB 60 deg|12m-r8|soft	0	1	with	-2	0	2	1	Fence	Fence	turn	7.0	11.5	35.3	33.1	0.00	0.00	2.71	0.0	0	0	b64ceed3ccba24c4
+G21 neck|AB 60 deg|12m-r8|soft	0	1	with	-3	0	3	1	Fence	Fence	turn	7.0	10.0	45.8	45.1	0.00	0.00	2.80	0.0	0	0	abf46f401a9ec7fb
+G21 neck|AB 60 deg|12m-r8|soft	0	1	with	1	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					782	14	1e27cf5f28cb7441
+G21 neck|AB 60 deg|12m-r8|soft	0	1	with	2	1	2	1	Fence	Fence	turn	10.0	7.0	33.6	33.1	0.00	0.00	2.73	0.0	0	0	2469dec6fef493d2
+G21 neck|AB 60 deg|12m-r8|soft	0	1	with	3	1	3	1	Fence	Fence	turn	10.0	7.0	45.8	45.1	0.00	0.00	2.73	0.0	0	0	bd6e91a4f9a3ecbf
+G21 neck|AB 60 deg|12m-r8|soft	0	1	against	-1	0	1	0	Fence	Fence	turn	7.5	25.0	144.1	41.3					1141	140	c3a8d3959bb74c42
+G21 neck|AB 60 deg|12m-r8|soft	0	1	against	-2	0	2	1	Fence	Fence	turn	7.5	60.0	105.1	33.1	29.00	4.26	28.87	64.0	3569	2568	6ffd0a39fe269aeb
+G21 neck|AB 60 deg|12m-r8|soft	0	1	against	-3	0	3	1	Fence	Fence	turn	7.5	60.0	104.4	45.1	29.00	4.18	30.00	66.6	1545	544	f544572993f36ce7
+G21 neck|AB 60 deg|12m-r8|soft	0	1	against	1	1	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					1016	15	15b06595fe3ba0c7
+G21 neck|AB 60 deg|12m-r8|soft	0	1	against	2	1	2	1	Fence	Fence	turn	11.0	7.5	34.8	33.1	0.00	0.00	3.13	0.0	0	0	328856936633455a
+G21 neck|AB 60 deg|12m-r8|soft	0	1	against	3	1	3	1	Fence	Fence	turn	11.0	6.5	46.1	45.1	0.00	0.01	3.13	0.0	0	0	53d5351bfa90fbdc
+G21 neck|AB 60 deg|12m-r8|soft	1	0	with	0	0	1	0	Fence	Fence	turn	18.0	16.0	37.3	41.3					1014	13	742eeb184365e03a
+G21 neck|AB 60 deg|12m-r8|soft	1	0	with	-1	0	2	1	Fence	Fence	turn	4.5	25.0	210.9	33.1	29.00	9.05	30.00	150.4	1125	124	396f1314bc4e8ce0
+G21 neck|AB 60 deg|12m-r8|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	4.5	25.0	212.2	45.1	29.00	8.66	30.00	152.6	1125	124	af619095d3b46d10
+G21 neck|AB 60 deg|12m-r8|soft	1	0	with	2	0	1	0	Fence	Fence	turn	24.0	6.0	37.2	41.3					1018	17	65bf8bd699cbc249
+G21 neck|AB 60 deg|12m-r8|soft	1	0	with	3	0	2	1	Fence	Fence	turn	15.5	4.5	34.7	33.1	0.01	0.00	4.19	0.0	0	0	9f3798921a5a952f
+G21 neck|AB 60 deg|12m-r8|soft	1	0	with	4	0	3	1	Fence	Fence	turn	15.5	4.5	49.1	45.1	0.01	0.00	4.19	0.0	0	0	ffd0a7a295f4db68
+G21 neck|AB 60 deg|12m-r8|soft	1	0	against	0	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					811	14	13e0cce46935820b
+G21 neck|AB 60 deg|12m-r8|soft	1	0	against	-1	0	2	1	Fence	Fence	turn	10.0	7.0	33.6	33.1	0.01	0.00	2.82	0.0	0	0	213635ba1f409009
+G21 neck|AB 60 deg|12m-r8|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.00	2.82	0.0	0	0	5683d475fd021e79
+G21 neck|AB 60 deg|12m-r8|soft	1	0	against	2	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					750	13	ea0bd959879c6533
+G21 neck|AB 60 deg|12m-r8|soft	1	0	against	3	0	2	1	Fence	Fence	turn	7.0	11.0	34.8	33.1	0.00	0.00	2.77	0.0	0	0	56133c78a84b4967
+G21 neck|AB 60 deg|12m-r8|soft	1	0	against	4	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.00	2.69	0.0	0	0	8e392658fe17f58a
+G21 neck|AB 60 deg|12m-r8|soft	1	1	with	0	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					742	13	f74fdc2aa1a69b98
+G21 neck|AB 60 deg|12m-r8|soft	1	1	with	-1	0	2	1	Fence	Fence	turn	7.0	10.0	33.5	33.1	0.00	0.00	2.86	0.0	0	0	bee7c204a17bb1ee
+G21 neck|AB 60 deg|12m-r8|soft	1	1	with	-2	0	3	1	Fence	Fence	turn	7.0	11.5	47.5	45.1	0.00	0.00	2.71	0.0	0	0	a7a30dc61d96c9b4
+G21 neck|AB 60 deg|12m-r8|soft	1	1	with	2	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					791	14	1ec52634ddf976e9
+G21 neck|AB 60 deg|12m-r8|soft	1	1	with	3	1	2	1	Fence	Fence	turn	11.0	7.0	34.8	33.1	0.00	0.00	2.77	0.0	0	0	df371ca27ebbc088
+G21 neck|AB 60 deg|12m-r8|soft	1	1	with	4	1	3	1	Fence	Fence	turn	11.0	7.0	46.9	45.1	0.00	0.00	2.77	0.0	0	0	1dd8e01633722337
+G21 neck|AB 60 deg|12m-r8|soft	1	1	against	0	1	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					923	13	9c4609f861701d27
+G21 neck|AB 60 deg|12m-r8|soft	1	1	against	-1	0	2	1	Fence	Fence	turn	7.5	25.0	155.3	33.1	29.00	8.92	26.98	106.2	1165	164	f4edbe87af782074
+G21 neck|AB 60 deg|12m-r8|soft	1	1	against	-2	0	3	1	Fence	Fence	turn	7.5	25.0	152.7	45.1	29.00	8.58	28.88	102.5	1145	144	d12dd2b2f03b0319
+G21 neck|AB 60 deg|12m-r8|soft	1	1	against	2	1	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					931	15	bf781be1957db296
+G21 neck|AB 60 deg|12m-r8|soft	1	1	against	3	1	2	1	Fence	Fence	turn	11.0	6.5	33.6	33.1	0.00	0.01	3.23	0.0	0	0	a2cbf1157520dd6d
+G21 neck|AB 60 deg|12m-r8|soft	1	1	against	4	1	3	1	Fence	Fence	turn	11.0	6.5	46.0	45.1	0.00	0.01	3.23	0.0	0	0	300447bba1bb2488
+G21 neck|AB 60 deg|12m-r8|soft	2	0	with	1	0	1	0	Fence	Fence	turn	18.0	16.0	37.3	41.3					1014	13	e4f41b2b7c20401a
+G21 neck|AB 60 deg|12m-r8|soft	2	0	with	0	0	2	1	Fence	Fence	turn	4.5	15.5	34.8	33.1	0.01	0.00	4.13	0.0	0	0	2deef803a604ea84
+G21 neck|AB 60 deg|12m-r8|soft	2	0	with	-1	0	3	1	Fence	Fence	turn	4.5	25.0	224.9	45.1	29.00	13.10	30.00	167.7	3553	2552	7229effd4efa4742
+G21 neck|AB 60 deg|12m-r8|soft	2	0	with	3	0	1	0	Fence	Fence	turn	24.0	6.0	37.2	41.3					1018	17	731cf477a95b5ed1
+G21 neck|AB 60 deg|12m-r8|soft	2	0	with	4	0	2	1	Fence	Fence	turn	15.5	4.5	35.1	33.1	0.01	0.00	4.02	0.0	0	0	39ebae837279f598
+G21 neck|AB 60 deg|12m-r8|soft	2	0	with	5	0	3	1	Fence	Fence	turn	15.5	6.0	51.1	45.1	0.01	0.00	4.02	0.0	0	0	6137fa06f355277c
+G21 neck|AB 60 deg|12m-r8|soft	2	0	against	1	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					776	14	8fb5005b3fccc0c0
+G21 neck|AB 60 deg|12m-r8|soft	2	0	against	0	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.83	0.0	0	0	874f4b7f9a3030cb
+G21 neck|AB 60 deg|12m-r8|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	10.0	7.0	45.6	45.1	0.01	0.00	2.83	0.0	0	0	bba601a47a172720
+G21 neck|AB 60 deg|12m-r8|soft	2	0	against	3	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					723	13	080d341665b3c6dc
+G21 neck|AB 60 deg|12m-r8|soft	2	0	against	4	0	2	1	Fence	Fence	turn	7.0	10.0	33.6	33.1	0.00	0.00	2.69	0.0	0	0	3c4569a260b0f401
+G21 neck|AB 60 deg|12m-r8|soft	2	0	against	5	0	3	1	Fence	Fence	turn	7.0	10.0	45.6	45.1	0.00	0.00	2.85	0.0	0	0	f2535665a9236765
+G21 neck|AB 60 deg|12m-r8|soft	2	1	with	1	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					722	13	69e8c3c68ef8c3fb
+G21 neck|AB 60 deg|12m-r8|soft	2	1	with	0	1	2	1	Fence	Fence	turn	7.0	10.0	33.6	33.1	0.00	0.00	2.73	0.0	0	0	f37654d820f710ca
+G21 neck|AB 60 deg|12m-r8|soft	2	1	with	-1	0	3	1	Fence	Fence	turn	7.0	10.0	45.6	45.1	0.00	0.00	2.86	0.0	0	0	2fa2e98c640898db
+G21 neck|AB 60 deg|12m-r8|soft	2	1	with	3	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					794	14	a8f509160e0e0948
+G21 neck|AB 60 deg|12m-r8|soft	2	1	with	4	1	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.87	0.0	0	0	aab8e8105ad74b7e
+G21 neck|AB 60 deg|12m-r8|soft	2	1	with	5	1	3	1	Fence	Fence	turn	10.0	8.0	46.7	45.1	0.00	0.00	2.87	0.0	0	0	a5ddceb598680764
+G21 neck|AB 60 deg|12m-r8|soft	2	1	against	1	1	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					919	13	1c75d3051eb10b8d
+G21 neck|AB 60 deg|12m-r8|soft	2	1	against	0	1	2	1	Fence	Fence	turn	6.7	11.0	34.0	33.1	0.00	0.00	3.13	0.0	0	0	e7f68ab5eecec5d7
+G21 neck|AB 60 deg|12m-r8|soft	2	1	against	-1	0	3	1	Fence	Fence	turn	7.5	25.0	168.2	45.1	29.00	13.01	27.00	118.3	1809	808	3a98a84c9e361a0c
+G21 neck|AB 60 deg|12m-r8|soft	2	1	against	3	1	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					976	15	9768a3e2811025a1
+G21 neck|AB 60 deg|12m-r8|soft	2	1	against	4	1	2	1	Fence	Fence	turn	10.8	6.5	33.8	33.1	0.00	0.00	3.02	0.0	0	0	8aba07ab3817759f
+G21 neck|AB 60 deg|12m-r8|soft	2	1	against	5	1	3	1	Fence	Fence	turn	10.8	6.5	46.2	45.1	0.00	0.00	3.02	0.0	0	0	833b2aa00f02be8e
+G21 neck|AB 60 deg|12m-r8|soft	3	0	with	2	0	1	0	Fence	Fence	turn	18.0	16.0	37.3	41.3					1014	13	f0a7c4e9c8522b31
+G21 neck|AB 60 deg|12m-r8|soft	3	0	with	1	0	2	1	Fence	Fence	turn	4.5	15.5	34.7	33.1	0.01	0.00	4.19	0.0	0	0	c81905a0703a911f
+G21 neck|AB 60 deg|12m-r8|soft	3	0	with	0	0	3	1	Fence	Fence	turn	4.5	15.5	49.2	45.1	0.01	0.00	4.13	0.0	0	0	8ea988402a06c113
+G21 neck|AB 60 deg|12m-r8|soft	3	0	with	4	0	1	0	Fence	Fence	turn	24.0	6.0	37.2	41.3					1018	17	79e351c2429214e9
+G21 neck|AB 60 deg|12m-r8|soft	3	0	with	5	0	2	1	Fence	Fence	turn	15.5	6.0	36.5	33.1	0.01	0.00	4.23	0.0	0	0	ef829f203cab1c80
+G21 neck|AB 60 deg|12m-r8|soft	3	0	with	6	0	3	1	Fence	Fence	turn	15.5	4.5	49.3	45.1	0.01	0.01	4.23	0.0	0	0	0eb777e2d036e265
+G21 neck|AB 60 deg|12m-r8|soft	3	0	against	2	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					780	14	08da0ea68e8fc234
+G21 neck|AB 60 deg|12m-r8|soft	3	0	against	1	0	2	1	Fence	Fence	turn	9.9	7.0	33.7	33.1	0.00	0.00	2.77	0.0	0	0	0733139bc8e8ef0c
+G21 neck|AB 60 deg|12m-r8|soft	3	0	against	0	0	3	1	Fence	Fence	turn	9.9	7.0	45.8	45.1	0.00	0.00	2.77	0.0	0	0	b165ae55bf1e4d58
+G21 neck|AB 60 deg|12m-r8|soft	3	0	against	4	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					716	13	4ed7bfc4f99b20d6
+G21 neck|AB 60 deg|12m-r8|soft	3	0	against	5	0	2	1	Fence	Fence	turn	7.0	10.0	33.5	33.1	0.00	0.00	2.85	0.0	0	0	af6ba6001fa52e7f
+G21 neck|AB 60 deg|12m-r8|soft	3	0	against	6	0	3	1	Fence	Fence	turn	7.0	10.0	45.5	45.1	0.00	0.00	2.84	0.0	0	0	f7a1b46c34149bc3
+G21 neck|AB 60 deg|12m-r8|soft	3	1	with	2	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					754	13	c4e2337fd683ee60
+G21 neck|AB 60 deg|12m-r8|soft	3	1	with	1	1	2	1	Fence	Fence	turn	7.0	11.0	34.8	33.1	0.00	0.00	2.77	0.0	0	0	57693f745102e6e8
+G21 neck|AB 60 deg|12m-r8|soft	3	1	with	0	1	3	1	Fence	Fence	turn	7.0	10.0	45.8	45.1	0.00	0.00	2.73	0.0	0	0	5370625c3bed1023
+G21 neck|AB 60 deg|12m-r8|soft	3	1	with	4	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					814	14	19131bb4f088efe0
+G21 neck|AB 60 deg|12m-r8|soft	3	1	with	5	1	2	1	Fence	Fence	turn	10.0	8.0	34.6	33.1	0.00	0.00	2.87	0.0	0	0	45024774064d8508
+G21 neck|AB 60 deg|12m-r8|soft	3	1	with	6	1	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.00	2.87	0.0	0	0	06d635cd729dc9d0
+G21 neck|AB 60 deg|12m-r8|soft	3	1	against	2	1	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					964	13	73df9d491debf235
+G21 neck|AB 60 deg|12m-r8|soft	3	1	against	1	1	2	1	Fence	Fence	turn	6.5	11.0	33.6	33.1	0.00	0.01	3.23	0.0	0	0	52e87d4e629bb065
+G21 neck|AB 60 deg|12m-r8|soft	3	1	against	0	1	3	1	Fence	Fence	turn	6.5	11.0	46.1	45.1	0.00	0.01	3.13	0.0	0	0	b07303af61a57c04
+G21 neck|AB 60 deg|12m-r8|soft	3	1	against	4	1	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					1007	15	4c80dd336997e143
+G21 neck|AB 60 deg|12m-r8|soft	3	1	against	5	1	2	1	Fence	Fence	turn	11.0	6.5	33.9	33.1	0.00	0.01	3.05	0.0	0	0	645ead7816e6f75a
+G21 neck|AB 60 deg|12m-r8|soft	3	1	against	6	1	3	1	Fence	Fence	turn	11.0	6.5	46.3	45.1	0.00	0.01	3.05	0.0	0	0	a623b66d97817011
+G21 neck|AB 60 deg|12m-r8|soft	4	0	with	3	0	1	0	Fence	Fence	turn	18.0	16.0	37.3	41.3					1014	13	41f119a09327965f
+G21 neck|AB 60 deg|12m-r8|soft	4	0	with	2	0	2	1	Fence	Fence	turn	4.5	15.5	35.1	33.1	0.01	0.00	4.02	0.0	0	0	662e08ef1958794c
+G21 neck|AB 60 deg|12m-r8|soft	4	0	with	1	0	3	1	Fence	Fence	turn	4.5	15.5	49.1	45.1	0.01	0.00	4.19	0.0	0	0	ec04de8061ae90f4
+G21 neck|AB 60 deg|12m-r8|soft	4	0	with	5	0	1	0	Fence	Fence	turn	24.0	6.0	37.2	41.3					1018	17	3ade45dc9b6aa141
+G21 neck|AB 60 deg|12m-r8|soft	4	0	with	6	0	2	1	Fence	Fence	turn	15.5	4.5	34.8	33.1	0.00	0.01	4.12	0.0	0	0	ab92fa98b2037ae8
+G21 neck|AB 60 deg|12m-r8|soft	4	0	with	7	0	3	1	Fence	Fence	turn	15.5	4.5	49.2	45.1	0.00	0.00	4.12	0.0	0	0	818953ce025f63ff
+G21 neck|AB 60 deg|12m-r8|soft	4	0	against	3	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					800	14	23801ce205329043
+G21 neck|AB 60 deg|12m-r8|soft	4	0	against	2	0	2	1	Fence	Fence	turn	10.0	7.5	34.1	33.1	0.00	0.00	2.69	0.0	0	0	8ac568366a114712
+G21 neck|AB 60 deg|12m-r8|soft	4	0	against	1	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.00	2.69	0.0	0	0	165989ccdb2055ee
+G21 neck|AB 60 deg|12m-r8|soft	4	0	against	5	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					702	13	b1417731fd9ef346
+G21 neck|AB 60 deg|12m-r8|soft	4	0	against	6	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.84	0.0	0	0	26f753d2894935e8
+G21 neck|AB 60 deg|12m-r8|soft	4	0	against	7	0	3	1	Fence	Fence	turn	7.0	10.0	45.8	45.1	0.00	0.00	2.75	0.0	0	0	46661d3fe0584cdc
+G21 neck|AB 60 deg|12m-r8|soft	4	1	with	3	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					749	13	bff5abfb490e2a39
+G21 neck|AB 60 deg|12m-r8|soft	4	1	with	2	1	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.87	0.0	0	0	23d3636d2a3b414a
+G21 neck|AB 60 deg|12m-r8|soft	4	1	with	1	1	3	1	Fence	Fence	turn	7.0	11.0	46.9	45.1	0.00	0.00	2.77	0.0	0	0	7ef67d5106f749ab
+G21 neck|AB 60 deg|12m-r8|soft	4	1	with	5	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					807	14	13a8247aecae6164
+G21 neck|AB 60 deg|12m-r8|soft	4	1	with	6	1	2	1	Fence	Fence	turn	9.8	7.0	33.5	33.1	0.00	0.00	2.71	0.0	0	0	d198c32c1025012f
+G21 neck|AB 60 deg|12m-r8|soft	4	1	with	7	1	3	1	Fence	Fence	turn	9.8	7.0	45.6	45.1	0.00	0.00	2.71	0.0	0	0	3d921ad4cc1ade6c
+G21 neck|AB 60 deg|12m-r8|soft	4	1	against	3	1	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					896	13	a0a67bf48496ea6a
+G21 neck|AB 60 deg|12m-r8|soft	4	1	against	2	1	2	1	Fence	Fence	turn	6.5	12.0	35.0	33.1	0.00	0.00	3.02	0.0	0	0	b6f0d156358805c2
+G21 neck|AB 60 deg|12m-r8|soft	4	1	against	1	1	3	1	Fence	Fence	turn	6.5	11.0	46.0	45.1	0.00	0.01	3.23	0.0	0	0	4f9b8047d5306a78
+G21 neck|AB 60 deg|12m-r8|soft	4	1	against	5	1	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					964	15	97d25912944798c1
+G21 neck|AB 60 deg|12m-r8|soft	4	1	against	6	1	2	1	Fence	Fence	turn	11.0	6.5	33.8	33.1	0.00	0.01	3.07	0.0	0	0	b3faf3833f3522ae
+G21 neck|AB 60 deg|12m-r8|soft	4	1	against	7	1	3	1	Fence	Fence	turn	11.0	6.5	46.3	45.1	0.00	0.01	3.07	0.0	0	0	ad82a21dca46ed48
+G21 neck|AB 60 deg|12m-r8|soft	5	0	with	4	0	1	0	Fence	Fence	turn	18.0	16.0	37.3	41.3					1014	13	b41d926d9bd3f7ec
+G21 neck|AB 60 deg|12m-r8|soft	5	0	with	3	0	2	1	Fence	Fence	turn	6.0	15.5	36.5	33.1	0.01	0.00	4.23	0.0	0	0	f75ce9c97c1b2f44
+G21 neck|AB 60 deg|12m-r8|soft	5	0	with	2	0	3	1	Fence	Fence	turn	6.0	15.5	51.1	45.1	0.01	0.00	4.02	0.0	0	0	c121ced4bc9470d4
+G21 neck|AB 60 deg|12m-r8|soft	5	0	with	6	0	1	0	Fence	Fence	turn	24.0	6.0	37.2	41.3					1018	17	fbeab541fbee1760
+G21 neck|AB 60 deg|12m-r8|soft	5	0	with	7	0	2	1	Fence	Fence	turn	15.5	4.5	34.7	33.1	0.01	0.00	4.22	0.0	0	0	3a955b3185aa89ba
+G21 neck|AB 60 deg|12m-r8|soft	5	0	with	8	0	3	1	Fence	Fence	turn	15.5	4.5	49.1	45.1	0.01	0.01	4.22	0.0	0	0	9784f300c2990f4b
+G21 neck|AB 60 deg|12m-r8|soft	5	0	against	4	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					797	14	5d0eb3bc9e45bf1a
+G21 neck|AB 60 deg|12m-r8|soft	5	0	against	3	0	2	1	Fence	Fence	turn	10.0	7.0	33.5	33.1	0.00	0.00	2.85	0.0	0	0	f4d4c70ec0c7914b
+G21 neck|AB 60 deg|12m-r8|soft	5	0	against	2	0	3	1	Fence	Fence	turn	10.0	7.5	46.1	45.1	0.00	0.00	2.85	0.0	0	0	dd15f81846407716
+G21 neck|AB 60 deg|12m-r8|soft	5	0	against	6	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					743	13	5f5e03e39ec231f7
+G21 neck|AB 60 deg|12m-r8|soft	5	0	against	7	0	2	1	Fence	Fence	turn	7.0	10.0	33.6	33.1	0.00	0.00	2.75	0.0	0	0	40c52e5e13ba650a
+G21 neck|AB 60 deg|12m-r8|soft	5	0	against	8	0	3	1	Fence	Fence	turn	7.0	9.5	45.4	45.1	0.13	0.01	1.90	0.0	0	0	1e8511d59feff898
+G21 neck|AB 60 deg|12m-r8|soft	5	1	with	4	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					748	13	ef22a89f27e8d332
+G21 neck|AB 60 deg|12m-r8|soft	5	1	with	3	1	2	1	Fence	Fence	turn	7.4	10.0	34.0	33.1	0.00	0.00	2.87	0.0	0	0	eda6944d44b41a10
+G21 neck|AB 60 deg|12m-r8|soft	5	1	with	2	1	3	1	Fence	Fence	turn	7.4	10.0	46.0	45.1	0.00	0.00	2.87	0.0	0	0	f6fd2461da9bead0
+G21 neck|AB 60 deg|12m-r8|soft	5	1	with	6	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					797	14	ddff3d06205d1fac
+G21 neck|AB 60 deg|12m-r8|soft	5	1	with	7	1	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.87	0.0	0	0	5b7a633a13797664
+G21 neck|AB 60 deg|12m-r8|soft	5	1	with	8	1	3	1	Fence	Fence	turn	10.0	8.5	47.2	45.1	0.00	0.00	2.87	0.0	0	0	38978f1ae23485e0
+G21 neck|AB 60 deg|12m-r8|soft	5	1	against	4	1	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					891	13	68c61111d1a0a2e2
+G21 neck|AB 60 deg|12m-r8|soft	5	1	against	3	1	2	1	Fence	Fence	turn	6.5	11.0	33.9	33.1	0.00	0.01	3.05	0.0	0	0	22c203866be7c79e
+G21 neck|AB 60 deg|12m-r8|soft	5	1	against	2	1	3	1	Fence	Fence	turn	6.5	12.0	47.4	45.1	0.00	0.00	3.02	0.0	0	0	1b95fbb9cdf162e7
+G21 neck|AB 60 deg|12m-r8|soft	5	1	against	6	1	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					959	15	ecff7ca200dddbcf
+G21 neck|AB 60 deg|12m-r8|soft	5	1	against	7	1	2	1	Fence	Fence	turn	11.0	6.5	33.8	33.1	0.00	0.01	3.07	0.0	0	0	fefb444852d786a7
+G21 neck|AB 60 deg|12m-r8|soft	5	1	against	8	1	3	1	Fence	Fence	turn	11.0	6.5	46.2	45.1	0.00	0.01	3.07	0.0	0	0	9af0e559c99c0f87
+G21 neck|AB 60 deg|12m-r8|soft	6	0	with	5	0	1	0	Fence	Fence	turn	18.0	16.0	37.3	41.3					1014	13	c64d88e5abca9610
+G21 neck|AB 60 deg|12m-r8|soft	6	0	with	4	0	2	1	Fence	Fence	turn	4.5	15.5	34.8	33.1	0.00	0.01	4.12	0.0	0	0	4ef7717d57e075e4
+G21 neck|AB 60 deg|12m-r8|soft	6	0	with	3	0	3	1	Fence	Fence	turn	4.5	15.5	49.3	45.1	0.01	0.01	4.23	0.0	0	0	34d8a374985866f9
+G21 neck|AB 60 deg|12m-r8|soft	6	0	with	7	0	1	0	Fence	Fence	turn	24.0	6.0	37.2	41.3					1018	17	ccb62394deaf849a
+G21 neck|AB 60 deg|12m-r8|soft	6	0	with	8	0	2	1	Fence	Fence	turn	15.5	4.5	35.1	33.1	0.00	0.01	4.01	0.0	0	0	a8a4f9bf83190f07
+G21 neck|AB 60 deg|12m-r8|soft	6	0	with	9	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	6	0	against	5	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					775	14	ed745b55c31670ce
+G21 neck|AB 60 deg|12m-r8|soft	6	0	against	4	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.84	0.0	0	0	a0e1d75b5038c580
+G21 neck|AB 60 deg|12m-r8|soft	6	0	against	3	0	3	1	Fence	Fence	turn	10.0	7.0	45.5	45.1	0.00	0.00	2.84	0.0	0	0	fe45488c9d078037
+G21 neck|AB 60 deg|12m-r8|soft	6	0	against	7	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					703	13	e83dcc2a3fcc1029
+G21 neck|AB 60 deg|12m-r8|soft	6	0	against	8	0	2	1	Fence	Fence	turn	7.0	9.5	33.2	33.1	0.13	0.01	1.83	0.0	0	0	70edee080f9e1584
+G21 neck|AB 60 deg|12m-r8|soft	6	0	against	9	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	6	1	with	5	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					713	13	0a0d551802281cd1
+G21 neck|AB 60 deg|12m-r8|soft	6	1	with	4	1	2	1	Fence	Fence	turn	7.0	10.5	34.2	33.1	0.00	0.00	2.71	0.0	0	0	4de1b1114f3cab88
+G21 neck|AB 60 deg|12m-r8|soft	6	1	with	3	1	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.00	2.87	0.0	0	0	6f329e9f211c8570
+G21 neck|AB 60 deg|12m-r8|soft	6	1	with	7	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					800	14	14ff9fb0ef3f22ef
+G21 neck|AB 60 deg|12m-r8|soft	6	1	with	8	1	2	1	Fence	Fence	turn	10.0	8.5	35.1	33.1	0.00	0.00	2.80	0.0	0	0	86cf918c86fb13cf
+G21 neck|AB 60 deg|12m-r8|soft	6	1	with	9	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.00	2.80	0.0	0	0	d2cee3d58a03fb48
+G21 neck|AB 60 deg|12m-r8|soft	6	1	against	5	1	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					941	13	b9a47d714a3d249d
+G21 neck|AB 60 deg|12m-r8|soft	6	1	against	4	1	2	1	Fence	Fence	turn	6.5	11.0	33.8	33.1	0.00	0.01	3.07	0.0	0	0	bf9e28901877c9ca
+G21 neck|AB 60 deg|12m-r8|soft	6	1	against	3	1	3	1	Fence	Fence	turn	6.5	11.0	46.3	45.1	0.00	0.01	3.05	0.0	0	0	d6b8d522239693a1
+G21 neck|AB 60 deg|12m-r8|soft	6	1	against	7	1	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					971	15	3f0d8abc1d68b359
+G21 neck|AB 60 deg|12m-r8|soft	6	1	against	8	1	2	1	Fence	Fence	turn	11.0	6.5	33.8	33.1	0.00	0.01	3.12	0.0	0	0	d2801457656bb16b
+G21 neck|AB 60 deg|12m-r8|soft	6	1	against	9	0	3	1	Fence	Fence	turn	11.0	7.5	47.2	45.1	0.00	0.01	3.12	0.0	0	0	d8bf2e24c7c29aa7
+G21 neck|AB 60 deg|12m-r8|soft	7	0	with	6	0	1	0	Fence	Fence	turn	18.0	16.0	37.3	41.3					1014	13	85a73cb358818047
+G21 neck|AB 60 deg|12m-r8|soft	7	0	with	5	0	2	1	Fence	Fence	turn	4.5	15.5	34.7	33.1	0.01	0.00	4.22	0.0	0	0	8405f0e397f9dd46
+G21 neck|AB 60 deg|12m-r8|soft	7	0	with	4	0	3	1	Fence	Fence	turn	4.5	15.5	49.2	45.1	0.00	0.00	4.12	0.0	0	0	9b502ff7b41f39a3
+G21 neck|AB 60 deg|12m-r8|soft	7	0	with	8	0	1	0	Fence	Fence	turn	24.0	6.0	37.2	41.3					1018	17	f78d21ce79eb2efa
+G21 neck|AB 60 deg|12m-r8|soft	7	0	with	9	0	2	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	7	0	with	10	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	7	0	against	6	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					813	14	f0637c5846902bd0
+G21 neck|AB 60 deg|12m-r8|soft	7	0	against	5	0	2	1	Fence	Fence	turn	10.0	7.0	33.6	33.1	0.00	0.00	2.75	0.0	0	0	4862044e56bba112
+G21 neck|AB 60 deg|12m-r8|soft	7	0	against	4	0	3	1	Fence	Fence	turn	10.0	7.0	45.8	45.1	0.00	0.00	2.75	0.0	0	0	575dedcb239dd4b0
+G21 neck|AB 60 deg|12m-r8|soft	7	0	against	8	0	1	0	Fence	Fence	turn	18.0	10.0	37.4	41.3					727	13	373630b6ab0d69a2
+G21 neck|AB 60 deg|12m-r8|soft	7	0	against	9	0	2	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	7	0	against	10	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	7	1	with	6	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					762	13	093da0f919ab79c5
+G21 neck|AB 60 deg|12m-r8|soft	7	1	with	5	1	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.87	0.0	0	0	b469471dbd60a818
+G21 neck|AB 60 deg|12m-r8|soft	7	1	with	4	1	3	1	Fence	Fence	turn	7.0	10.5	46.4	45.1	0.00	0.00	2.71	0.0	0	0	b0807f732501e5db
+G21 neck|AB 60 deg|12m-r8|soft	7	1	with	8	1	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					769	14	5a9fbe1fa713e12c
+G21 neck|AB 60 deg|12m-r8|soft	7	1	with	9	0	2	1	Fence	Fence	turn	9.2	7.0	32.9	33.1	0.00	0.00	2.69	0.0	0	0	5d692cabe5222bd1
+G21 neck|AB 60 deg|12m-r8|soft	7	1	with	10	0	3	1	Fence	Fence	turn	9.2	7.0	45.1	45.1	0.00	0.00	2.69	0.0	0	0	0fd2f370b4abb0e4
+G21 neck|AB 60 deg|12m-r8|soft	7	1	against	6	1	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					918	13	5cc1207a8b89b134
+G21 neck|AB 60 deg|12m-r8|soft	7	1	against	5	1	2	1	Fence	Fence	turn	6.5	11.0	33.8	33.1	0.00	0.01	3.07	0.0	0	0	7e4151925db3957f
+G21 neck|AB 60 deg|12m-r8|soft	7	1	against	4	1	3	1	Fence	Fence	turn	6.5	11.0	46.3	45.1	0.00	0.01	3.07	0.0	0	0	6449a9c0d7888fb0
+G21 neck|AB 60 deg|12m-r8|soft	7	1	against	8	1	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					933	15	b1099f55955e175a
+G21 neck|AB 60 deg|12m-r8|soft	7	1	against	9	0	2	1	Fence	Fence	turn	11.0	7.5	34.8	33.1	0.00	0.00	3.22	0.0	0	0	77c5550ff050e350
+G21 neck|AB 60 deg|12m-r8|soft	7	1	against	10	0	3	1	Fence	Fence	turn	11.0	6.5	46.1	45.1	0.00	0.00	3.22	0.0	0	0	f9f279e354d669a7
+G21 neck|AB 60 deg|12m-r8|soft	8	0	with	7	0	1	0	Fence	Fence	turn	18.0	16.0	37.3	41.3					1014	13	0abb6532bc8724ac
+G21 neck|AB 60 deg|12m-r8|soft	8	0	with	6	0	2	1	Fence	Fence	turn	4.5	15.5	35.1	33.1	0.00	0.01	4.01	0.0	0	0	33563e54504ef263
+G21 neck|AB 60 deg|12m-r8|soft	8	0	with	5	0	3	1	Fence	Fence	turn	4.5	15.5	49.1	45.1	0.01	0.01	4.22	0.0	0	0	a618621217b9de57
+G21 neck|AB 60 deg|12m-r8|soft	8	0	with	9	0	1	0	Fence	Fence	turn	4.5	25.0	349.3	41.3					3153	2152	daa779a742758761
+G21 neck|AB 60 deg|12m-r8|soft	8	0	with	10	0	2	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	8	0	with	11	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	8	0	against	7	0	1	0	Fence	Fence	turn	16.5	16.0	41.2	41.3					644	12	436c0c21da30d21b
+G21 neck|AB 60 deg|12m-r8|soft	8	0	against	6	0	2	1	Fence	Fence	turn	9.5	7.0	33.2	33.1	0.13	0.01	1.83	0.0	0	0	34aa04f068fe2464
+G21 neck|AB 60 deg|12m-r8|soft	8	0	against	5	0	3	1	Fence	Fence	turn	9.5	7.0	45.4	45.1	0.13	0.01	1.90	0.0	0	0	c45f1455e6ce3858
+G21 neck|AB 60 deg|12m-r8|soft	8	0	against	9	0	1	0	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	8	0	against	10	0	2	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	8	0	against	11	0	3	1	Fence	Fence	BudgetSpent									5000		
+G21 neck|AB 60 deg|12m-r8|soft	8	1	with	7	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					699	13	133aa35a2b3fea28
+G21 neck|AB 60 deg|12m-r8|soft	8	1	with	6	1	2	1	Fence	Fence	turn	8.5	10.0	35.1	33.1	0.00	0.00	2.80	0.0	0	0	6bd31c860d46360b
+G21 neck|AB 60 deg|12m-r8|soft	8	1	with	5	1	3	1	Fence	Fence	turn	8.5	10.0	47.2	45.1	0.00	0.00	2.87	0.0	0	0	4337bb27e59a4534
+G21 neck|AB 60 deg|12m-r8|soft	8	1	with	9	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					814	14	3c52ebdd42870759
+G21 neck|AB 60 deg|12m-r8|soft	8	1	with	10	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.94	0.0	0	0	b96e291ef49dce7c
+G21 neck|AB 60 deg|12m-r8|soft	8	1	with	11	0	3	1	Fence	Fence	turn	10.0	9.0	47.7	45.1	0.00	0.00	2.94	0.0	0	0	0a37205e744e5ce3
+G21 neck|AB 60 deg|12m-r8|soft	8	1	against	7	1	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					927	13	aeb61174303a09a8
+G21 neck|AB 60 deg|12m-r8|soft	8	1	against	6	1	2	1	Fence	Fence	turn	6.5	11.0	33.8	33.1	0.00	0.01	3.12	0.0	0	0	6ca0eb23f37999bf
+G21 neck|AB 60 deg|12m-r8|soft	8	1	against	5	1	3	1	Fence	Fence	turn	6.5	11.0	46.2	45.1	0.00	0.01	3.07	0.0	0	0	8d83b984fe09e937
+G21 neck|AB 60 deg|12m-r8|soft	8	1	against	9	0	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					1007	15	436c0022bfc8d384
+G21 neck|AB 60 deg|12m-r8|soft	8	1	against	10	0	2	1	Fence	Fence	turn	11.0	6.5	33.6	33.1	0.00	0.01	3.28	0.0	0	0	0b7660ffb5644b54
+G21 neck|AB 60 deg|12m-r8|soft	8	1	against	11	0	3	1	Fence	Fence	turn	11.0	2.0	75.9	45.1	15.83	0.00	3.28	0.0	1009	0	2b206b0ad8e71f07
+G21 neck|AB 60 deg|12m-r8|soft	9	0	with	8	1	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					716	13	b5cd7645034ca9a1
+G21 neck|AB 60 deg|12m-r8|soft	9	0	with	7	1	2	1	Fence	Fence	turn	7.0	10.0	33.7	33.1	0.00	0.00	2.69	0.0	0	0	885148a973cc8834
+G21 neck|AB 60 deg|12m-r8|soft	9	0	with	6	1	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.00	2.80	0.0	0	0	457f9af351e9843c
+G21 neck|AB 60 deg|12m-r8|soft	9	0	with	10	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					765	14	a6ac6c7f79e42edb
+G21 neck|AB 60 deg|12m-r8|soft	9	0	with	11	0	2	1	Fence	Fence	turn	10.0	9.0	35.6	33.1	0.00	0.01	2.74	0.0	0	0	51eb3a9d41f5065a
+G21 neck|AB 60 deg|12m-r8|soft	9	0	with	12	0	3	1	Fence	Fence	NoRoomToLand									0		
+G21 neck|AB 60 deg|12m-r8|soft	9	0	against	8	1	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					971	13	82f15bd61a08278e
+G21 neck|AB 60 deg|12m-r8|soft	9	0	against	7	1	2	1	Fence	Fence	turn	6.4	11.0	33.7	33.1	0.00	0.00	3.22	0.0	0	0	f63949ee3b856f89
+G21 neck|AB 60 deg|12m-r8|soft	9	0	against	6	1	3	1	Fence	Fence	turn	6.4	11.0	46.2	45.1	0.00	0.01	3.12	0.0	0	0	175f56d4cc36d992
+G21 neck|AB 60 deg|12m-r8|soft	9	0	against	10	0	1	0	Fence	Fence	turn	21.0	8.0	37.5	41.3					961	15	a3e5c45f09050aa2
+G21 neck|AB 60 deg|12m-r8|soft	9	0	against	11	0	2	1	Fence	Fence	turn	12.0	2.0	64.8	33.1	11.40	0.00	3.11	0.0	1009	0	4e3c4827e2a68480
+G21 neck|AB 60 deg|12m-r8|soft	9	0	against	12	0	3	1	Fence	Fence	NoRoomToLand									0		
+G21 neck|AB 60 deg|12m-r8|soft	10	0	with	9	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					744	13	f5adc9df6eb73867
+G21 neck|AB 60 deg|12m-r8|soft	10	0	with	8	1	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.94	0.0	0	0	822d00b624c07e38
+G21 neck|AB 60 deg|12m-r8|soft	10	0	with	7	1	3	1	Fence	Fence	turn	7.0	10.0	45.8	45.1	0.00	0.00	2.69	0.0	0	0	fd223a0a38d58835
+G21 neck|AB 60 deg|12m-r8|soft	10	0	with	11	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					777	14	f2e9a54d4d7531c0
+G21 neck|AB 60 deg|12m-r8|soft	10	0	with	12	0	2	1	Fence	Fence	NoRoomToLand									0		
+G21 neck|AB 60 deg|12m-r8|soft	10	0	against	9	0	1	0	Fence	Fence	turn	18.0	12.0	37.9	41.3					856	13	4d640d302c08d770
+G21 neck|AB 60 deg|12m-r8|soft	10	0	against	8	1	2	1	Fence	Fence	turn	6.5	11.0	33.6	33.1	0.00	0.01	3.28	0.0	0	0	6431aa272ddde3a0
+G21 neck|AB 60 deg|12m-r8|soft	10	0	against	7	1	3	1	Fence	Fence	turn	6.5	11.0	46.1	45.1	0.00	0.00	3.22	0.0	0	0	d0b01b152f69a19f
+G21 neck|AB 60 deg|12m-r8|soft	10	0	against	11	0	1	0	Fence	Fence	turn	7.5	2.0	71.5	41.3					1007	6	29d63985152ab9cb
+G21 neck|AB 60 deg|12m-r8|soft	10	0	against	12	0	2	1	Fence	Fence	NoRoomToLand									0		
+G21 neck|AB 60 deg|12m-r8|soft	11	0	with	10	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					752	13	9785d58af3831718
+G21 neck|AB 60 deg|12m-r8|soft	11	0	with	9	0	2	1	Fence	Fence	turn	9.0	10.0	35.6	33.1	0.00	0.01	2.74	0.0	0	0	ce87ad276dde8faa
+G21 neck|AB 60 deg|12m-r8|soft	11	0	with	8	1	3	1	Fence	Fence	turn	9.0	10.0	47.7	45.1	0.00	0.00	2.94	0.0	0	0	da7388f3dfc0d403
+G21 neck|AB 60 deg|12m-r8|soft	11	0	with	12	0	1	0	Fence	Fence	NoRoomToLand									0		
+G21 neck|AB 60 deg|12m-r8|soft	11	0	against	10	0	1	0	Fence	Fence	turn	1.5	50.0	42.3	41.3					1037	36	d8902bf21c7840d6
+G21 neck|AB 60 deg|12m-r8|soft	11	0	against	9	0	2	1	Fence	Fence	turn	1.4	12.0	64.2	33.1	11.40	0.00	3.11	0.0	1003	0	05243f57e4fa62cf
+G21 neck|AB 60 deg|12m-r8|soft	11	0	against	8	1	3	1	Fence	Fence	turn	1.4	11.0	75.3	45.1	15.83	0.00	3.28	0.0	1003	0	43cc1cde1a41a724
+G21 neck|AB 60 deg|12m-r8|soft	11	0	against	12	0	1	0	Fence	Fence	NoRoomToLand									0		
+G21 neck|AB 60 deg|12m-r8|soft	12	0	with	11	0	1	0	Fence	Fence	NoTurnFits									10		
+G21 neck|AB 60 deg|12m-r8|soft	12	0	with	10	0	2	1	Fence	Fence	NoTurnFits									10		
+G21 neck|AB 60 deg|12m-r8|soft	12	0	with	9	0	3	1	Fence	Fence	NoTurnFits									10		
+G21 neck|AB 60 deg|12m-r8|soft	12	0	against	11	0	1	0	Fence	Fence	turn	0.0	20.0	86.9	41.3					1005	4	ea1bace1ec7841fd
+G21 neck|AB 60 deg|12m-r8|soft	12	0	against	10	0	2	1	Fence	Fence	turn	0.0	25.0	124.8	33.1	5.02	0.00	16.00	87.3	1013	12	84d0f39767f6978e
+G21 neck|AB 60 deg|12m-r8|soft	12	0	against	9	0	3	1	Fence	Fence	turn	0.0	12.0	134.2	45.1	14.29	0.00	3.71	79.7	1002	1	4d429585baf14800

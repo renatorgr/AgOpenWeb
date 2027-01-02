@@ -1,0 +1,613 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G19 tip|Curve wave|6m-r6|soft	-21	0	with	-20	0	1	0	Fence	Fence	turn	13.5	30.0	34.3	36.2					1185	184	0bc8bbd25988215b
+G19 tip|Curve wave|6m-r6|soft	-21	0	with	-19	0	2	0	Fence	Fence	turn	0.0	8.0	19.0	18.8					12	1	82a19a9ee24c57e2
+G19 tip|Curve wave|6m-r6|soft	-21	0	with	-18	0	3	1	Fence	Fence	turn	1.1	6.5	27.5	24.8	5.21	0.00	1.81	0.0	0	0	0ee79a32e9c965d8
+G19 tip|Curve wave|6m-r6|soft	-21	0	against	-20	0	1	0	Fence	Fence	turn	6.0	10.0	135.7	36.2					1006	5	3aa91905cb4e3d1b
+G19 tip|Curve wave|6m-r6|soft	-21	0	against	-19	0	2	0	Fence	Fence	turn	0.0	40.0	99.2	18.8					1097	96	57a8ad5f747c61e0
+G19 tip|Curve wave|6m-r6|soft	-21	0	against	-18	0	3	1	Fence	Fence	turn	0.0	60.0	74.6	24.8	14.60	0.00	7.32	42.4	1002	1	4833ca404a516b36
+G19 tip|Curve wave|6m-r6|soft	-20	0	with	-21	0	1	0	Fence	Fence	turn	18.0	0.0	31.5	36.2					177	13	c275d70a15bbfabf
+G19 tip|Curve wave|6m-r6|soft	-20	0	with	-19	0	1	0	Fence	Fence	turn	6.0	16.0	31.3	36.2					384	5	bb7220c1eb435d78
+G19 tip|Curve wave|6m-r6|soft	-20	0	with	-18	0	2	0	Fence	Fence	turn	6.1	6.0	18.9	18.8					51	6	0bb715d047731adf
+G19 tip|Curve wave|6m-r6|soft	-20	0	with	-17	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	401ec71dad678207
+G19 tip|Curve wave|6m-r6|soft	-20	0	against	-21	0	1	0	Fence	Fence	turn	9.0	0.0	130.8	36.2					256	256	d9041c1e9089f7c2
+G19 tip|Curve wave|6m-r6|soft	-20	0	against	-19	0	1	0	Fence	Fence	turn	16.5	10.0	35.3	36.2					994	12	eabd1dc6a89d96f5
+G19 tip|Curve wave|6m-r6|soft	-20	0	against	-18	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					50	7	8728529cc3a0637f
+G19 tip|Curve wave|6m-r6|soft	-20	0	against	-17	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.01	2.34	0.0	0	0	6993bfe48aa083c1
+G19 tip|Curve wave|6m-r6|soft	-19	0	with	-20	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					659	12	cf49b5d088ebffe8
+G19 tip|Curve wave|6m-r6|soft	-19	0	with	-21	0	2	0	Fence	Fence	turn	7.9	0.0	18.9	18.8					39	7	5090bdcc3b6e3ad1
+G19 tip|Curve wave|6m-r6|soft	-19	0	with	-18	0	1	0	Fence	Fence	turn	6.0	16.0	31.3	36.2					909	5	40e348c6c7d22544
+G19 tip|Curve wave|6m-r6|soft	-19	0	with	-17	0	2	0	Fence	Fence	turn	6.1	6.0	18.9	18.8					53	6	ad20cdd2a1d9269b
+G19 tip|Curve wave|6m-r6|soft	-19	0	with	-16	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.81	0.0	0	0	2878227c5fa94c59
+G19 tip|Curve wave|6m-r6|soft	-19	0	against	-20	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	f1dc520bd2f36d59
+G19 tip|Curve wave|6m-r6|soft	-19	0	against	-21	0	2	0	Fence	Fence	turn	9.0	0.0	129.7	18.8					1008	7	b205cbf8d92e9b7c
+G19 tip|Curve wave|6m-r6|soft	-19	0	against	-18	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					921	13	5141329435deb5df
+G19 tip|Curve wave|6m-r6|soft	-19	0	against	-17	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					55	7	5d9799eb9b5814e2
+G19 tip|Curve wave|6m-r6|soft	-19	0	against	-16	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.00	2.38	0.0	0	0	2460abd14ed580cb
+G19 tip|Curve wave|6m-r6|soft	-18	0	with	-19	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					901	12	ef7d13ac8fb10be4
+G19 tip|Curve wave|6m-r6|soft	-18	0	with	-20	0	2	0	Fence	Fence	turn	5.9	6.0	18.8	18.8					47	6	0de7bf3368d5151a
+G19 tip|Curve wave|6m-r6|soft	-18	0	with	-21	0	3	1	Fence	Fence	turn	6.5	1.5	27.9	24.8	5.21	0.00	1.81	0.0	0	0	c3f233cd65350a2f
+G19 tip|Curve wave|6m-r6|soft	-18	0	with	-17	0	1	0	Fence	Fence	turn	6.0	16.0	31.3	36.2					751	5	d2b1382d38b1dbe6
+G19 tip|Curve wave|6m-r6|soft	-18	0	with	-16	0	2	0	Fence	Fence	turn	6.1	6.0	18.9	18.8					55	6	63dc9b55642bbd0e
+G19 tip|Curve wave|6m-r6|soft	-18	0	with	-15	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.01	0.00	1.80	0.0	0	0	09fd086597222403
+G19 tip|Curve wave|6m-r6|soft	-18	0	against	-19	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	699ea71a5f285052
+G19 tip|Curve wave|6m-r6|soft	-18	0	against	-20	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					54	4	98966aab393bec72
+G19 tip|Curve wave|6m-r6|soft	-18	0	against	-21	0	3	1	Fence	Fence	turn	67.5	0.0	66.9	24.8	14.60	0.00	7.21	36.3	1047	46	34223c34219080a6
+G19 tip|Curve wave|6m-r6|soft	-18	0	against	-17	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	9587393d963be193
+G19 tip|Curve wave|6m-r6|soft	-18	0	against	-16	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					51	7	40a7e9ff9acb36cf
+G19 tip|Curve wave|6m-r6|soft	-18	0	against	-15	0	3	1	Fence	Fence	turn	8.5	5.5	26.2	24.8	0.00	0.00	2.35	0.0	0	0	4768de502c1f9bfd
+G19 tip|Curve wave|6m-r6|soft	-17	0	with	-18	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					908	12	ed2036a9e6927a11
+G19 tip|Curve wave|6m-r6|soft	-17	0	with	-19	0	2	0	Fence	Fence	turn	5.9	6.0	18.8	18.8					49	6	b8a44db626c81c9a
+G19 tip|Curve wave|6m-r6|soft	-17	0	with	-20	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	d1ee4e894e1dd183
+G19 tip|Curve wave|6m-r6|soft	-17	0	with	-16	0	1	0	Fence	Fence	turn	7.5	16.0	32.7	36.2					1007	6	d676f8d9d1677914
+G19 tip|Curve wave|6m-r6|soft	-17	0	with	-15	0	2	0	Fence	Fence	turn	6.0	6.0	18.9	18.8					31	5	52b19bd8edc47099
+G19 tip|Curve wave|6m-r6|soft	-17	0	with	-14	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	741ff5622a37a19a
+G19 tip|Curve wave|6m-r6|soft	-17	0	against	-18	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	fd685412dffeac03
+G19 tip|Curve wave|6m-r6|soft	-17	0	against	-19	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					51	4	92e3496139157315
+G19 tip|Curve wave|6m-r6|soft	-17	0	against	-20	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.01	2.34	0.0	0	0	2d7e5112e9c9e4f9
+G19 tip|Curve wave|6m-r6|soft	-17	0	against	-16	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	79b281d562eee528
+G19 tip|Curve wave|6m-r6|soft	-17	0	against	-15	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					65	7	6b68b9952b931db4
+G19 tip|Curve wave|6m-r6|soft	-17	0	against	-14	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.00	2.35	0.0	0	0	33929f310d543791
+G19 tip|Curve wave|6m-r6|soft	-16	0	with	-17	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					953	12	2e7f5e12d64e967f
+G19 tip|Curve wave|6m-r6|soft	-16	0	with	-18	0	2	0	Fence	Fence	turn	5.9	6.0	18.8	18.8					48	6	aa5a2606ddbe2957
+G19 tip|Curve wave|6m-r6|soft	-16	0	with	-19	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.81	0.0	0	0	f782b37b2c78d355
+G19 tip|Curve wave|6m-r6|soft	-16	0	with	-15	0	1	0	Fence	Fence	turn	7.5	16.0	32.7	36.2					1007	6	614a67eb37298f42
+G19 tip|Curve wave|6m-r6|soft	-16	0	with	-14	0	2	0	Fence	Fence	turn	6.0	6.0	18.9	18.8					31	5	b6fc23f8862978f0
+G19 tip|Curve wave|6m-r6|soft	-16	0	with	-13	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.01	1.81	0.0	0	0	7b7655da8cc39e1e
+G19 tip|Curve wave|6m-r6|soft	-16	0	against	-17	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	a7f543a18ba96254
+G19 tip|Curve wave|6m-r6|soft	-16	0	against	-18	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					48	4	055d32ecb5d3f939
+G19 tip|Curve wave|6m-r6|soft	-16	0	against	-19	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.00	2.38	0.0	0	0	423358dd5eeddc0b
+G19 tip|Curve wave|6m-r6|soft	-16	0	against	-15	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	b6a528f8764dc19d
+G19 tip|Curve wave|6m-r6|soft	-16	0	against	-14	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					66	7	034188498033915b
+G19 tip|Curve wave|6m-r6|soft	-16	0	against	-13	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.01	2.39	0.0	0	0	35c617fd494ee886
+G19 tip|Curve wave|6m-r6|soft	-15	0	with	-16	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					941	12	435238664759b21c
+G19 tip|Curve wave|6m-r6|soft	-15	0	with	-17	0	2	0	Fence	Fence	turn	6.0	6.0	18.9	18.8					31	5	03d2e0db9dd7f1dd
+G19 tip|Curve wave|6m-r6|soft	-15	0	with	-18	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.01	0.00	1.80	0.0	0	0	5adad73d8301efa3
+G19 tip|Curve wave|6m-r6|soft	-15	0	with	-14	0	1	0	Fence	Fence	turn	7.5	16.0	32.8	36.2					1007	6	451c9cb1f2226192
+G19 tip|Curve wave|6m-r6|soft	-15	0	with	-13	0	2	0	Fence	Fence	turn	6.0	6.0	18.9	18.8					59	6	cae022f5aa587ef8
+G19 tip|Curve wave|6m-r6|soft	-15	0	with	-12	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.87	0.0	0	0	06f0a60f5a539f47
+G19 tip|Curve wave|6m-r6|soft	-15	0	against	-16	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	f1d6f111c70a231c
+G19 tip|Curve wave|6m-r6|soft	-15	0	against	-17	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					60	4	3c2b8d86a4e72bc0
+G19 tip|Curve wave|6m-r6|soft	-15	0	against	-18	0	3	1	Fence	Fence	turn	4.8	8.5	25.5	24.8	0.00	0.00	2.35	0.0	0	0	32f6294b1cff06ca
+G19 tip|Curve wave|6m-r6|soft	-15	0	against	-14	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	770e866408b7c7a8
+G19 tip|Curve wave|6m-r6|soft	-15	0	against	-13	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					55	7	aacbddbda66ec823
+G19 tip|Curve wave|6m-r6|soft	-15	0	against	-12	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.00	2.34	0.0	0	0	c772e785b8e60ec1
+G19 tip|Curve wave|6m-r6|soft	-14	0	with	-15	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					905	12	a69f3ae5cf440f4c
+G19 tip|Curve wave|6m-r6|soft	-14	0	with	-16	0	2	0	Fence	Fence	turn	6.0	6.0	18.9	18.8					29	5	18baf8da0b886878
+G19 tip|Curve wave|6m-r6|soft	-14	0	with	-17	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	51f1df79a43c30be
+G19 tip|Curve wave|6m-r6|soft	-14	0	with	-13	0	1	0	Fence	Fence	turn	7.5	16.0	32.7	36.2					1007	6	9d87efeaefb02b23
+G19 tip|Curve wave|6m-r6|soft	-14	0	with	-12	0	2	0	Fence	Fence	turn	6.0	6.0	18.9	18.8					62	6	1a0f46b204293379
+G19 tip|Curve wave|6m-r6|soft	-14	0	with	-11	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.90	0.0	0	0	df01ad5b7d20fd5a
+G19 tip|Curve wave|6m-r6|soft	-14	0	against	-15	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	8a01a8ef964921fb
+G19 tip|Curve wave|6m-r6|soft	-14	0	against	-16	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					55	4	eec59181addd451f
+G19 tip|Curve wave|6m-r6|soft	-14	0	against	-17	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.00	2.35	0.0	0	0	e6d7a0a737ca3981
+G19 tip|Curve wave|6m-r6|soft	-14	0	against	-13	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	a89ee9491b98079a
+G19 tip|Curve wave|6m-r6|soft	-14	0	against	-12	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					50	7	b74ac036bebbec20
+G19 tip|Curve wave|6m-r6|soft	-14	0	against	-11	0	3	1	Fence	Fence	turn	9.0	4.5	25.6	24.8	0.00	0.00	2.39	0.0	0	0	4f36e75860398498
+G19 tip|Curve wave|6m-r6|soft	-13	0	with	-14	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					879	12	0bc29f6c300661d8
+G19 tip|Curve wave|6m-r6|soft	-13	0	with	-15	0	2	0	Fence	Fence	turn	6.0	6.0	18.8	18.8					52	6	817c548b27aa131e
+G19 tip|Curve wave|6m-r6|soft	-13	0	with	-16	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.01	1.81	0.0	0	0	78552567e1fb94b2
+G19 tip|Curve wave|6m-r6|soft	-13	0	with	-12	0	1	0	Fence	Fence	turn	7.5	16.0	32.7	36.2					1007	6	3d20572ceb17e0a0
+G19 tip|Curve wave|6m-r6|soft	-13	0	with	-11	0	2	0	Fence	Fence	turn	6.1	6.0	18.9	18.8					59	6	bf857c98c7021ba6
+G19 tip|Curve wave|6m-r6|soft	-13	0	with	-10	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	84cc83b79b0a0582
+G19 tip|Curve wave|6m-r6|soft	-13	0	against	-14	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	9aa4de2e691c339d
+G19 tip|Curve wave|6m-r6|soft	-13	0	against	-15	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					54	4	32b67e8aed1f84fa
+G19 tip|Curve wave|6m-r6|soft	-13	0	against	-16	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.01	2.39	0.0	0	0	89dd4f37b9532136
+G19 tip|Curve wave|6m-r6|soft	-13	0	against	-12	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	d48f82cbb1560937
+G19 tip|Curve wave|6m-r6|soft	-13	0	against	-11	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					54	7	8ad529f08e980a01
+G19 tip|Curve wave|6m-r6|soft	-13	0	against	-10	0	3	1	Fence	Fence	turn	9.0	4.5	25.4	24.8	0.00	0.00	2.53	0.0	0	0	7b1b0712a6aefd2e
+G19 tip|Curve wave|6m-r6|soft	-12	0	with	-13	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					892	12	8569e06de63799e6
+G19 tip|Curve wave|6m-r6|soft	-12	0	with	-14	0	2	0	Fence	Fence	turn	6.0	6.0	18.8	18.8					47	6	51528697137f83e4
+G19 tip|Curve wave|6m-r6|soft	-12	0	with	-15	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.87	0.0	0	0	761d3ef62ee8a39f
+G19 tip|Curve wave|6m-r6|soft	-12	0	with	-11	0	1	0	Fence	Fence	turn	7.5	16.0	32.7	36.2					1007	6	58bad3b783b50716
+G19 tip|Curve wave|6m-r6|soft	-12	0	with	-10	0	2	0	Fence	Fence	turn	6.1	6.0	18.9	18.8					60	6	c7c8f107753e2432
+G19 tip|Curve wave|6m-r6|soft	-12	0	with	-9	0	3	1	Fence	Fence	turn	6.5	6.5	25.3	24.8	0.01	0.00	1.79	0.0	0	0	82bc8843bf4e1d2c
+G19 tip|Curve wave|6m-r6|soft	-12	0	against	-13	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	34217c5dd8ba1598
+G19 tip|Curve wave|6m-r6|soft	-12	0	against	-14	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					46	4	edfe099c3f99bc09
+G19 tip|Curve wave|6m-r6|soft	-12	0	against	-15	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.00	2.34	0.0	0	0	8ed9bdd1a18451bd
+G19 tip|Curve wave|6m-r6|soft	-12	0	against	-11	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	895f1f885cd9815f
+G19 tip|Curve wave|6m-r6|soft	-12	0	against	-10	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					50	7	c5ecf7d3798068ed
+G19 tip|Curve wave|6m-r6|soft	-12	0	against	-9	0	3	1	Fence	Fence	turn	8.5	6.0	26.8	24.8	0.01	0.00	2.32	0.0	0	0	00772a755a038baa
+G19 tip|Curve wave|6m-r6|soft	-11	0	with	-12	0	1	0	Fence	Fence	turn	16.5	6.0	31.4	36.2					936	12	eb6fdc8de976b0d3
+G19 tip|Curve wave|6m-r6|soft	-11	0	with	-13	0	2	0	Fence	Fence	turn	6.0	6.0	18.8	18.8					49	6	541e35f64fb6b8e6
+G19 tip|Curve wave|6m-r6|soft	-11	0	with	-14	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.90	0.0	0	0	549ebbed180f35a6
+G19 tip|Curve wave|6m-r6|soft	-11	0	with	-10	0	1	0	Fence	Fence	turn	16.5	8.0	33.4	36.2					1013	12	e852be94ce0d2918
+G19 tip|Curve wave|6m-r6|soft	-11	0	with	-9	0	2	0	Fence	Fence	turn	6.1	6.0	19.0	18.8					59	6	66e07c1e716c91c8
+G19 tip|Curve wave|6m-r6|soft	-11	0	with	-8	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	4f891233b97b4eef
+G19 tip|Curve wave|6m-r6|soft	-11	0	against	-12	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	4056361e4a407f3f
+G19 tip|Curve wave|6m-r6|soft	-11	0	against	-13	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					52	4	1f18fc822036307d
+G19 tip|Curve wave|6m-r6|soft	-11	0	against	-14	0	3	1	Fence	Fence	turn	4.5	9.0	25.6	24.8	0.00	0.00	2.39	0.0	0	0	794938d9200a6580
+G19 tip|Curve wave|6m-r6|soft	-11	0	against	-10	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	4e1aba52ca41cfad
+G19 tip|Curve wave|6m-r6|soft	-11	0	against	-9	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					54	7	4b577c4127f3b365
+G19 tip|Curve wave|6m-r6|soft	-11	0	against	-8	0	3	1	Fence	Fence	turn	9.0	4.5	25.6	24.8	0.00	0.00	2.48	0.0	0	0	a896c90ff256da36
+G19 tip|Curve wave|6m-r6|soft	-10	0	with	-11	0	1	0	Fence	Fence	turn	16.5	6.0	31.4	36.2					894	12	19608e3421db8819
+G19 tip|Curve wave|6m-r6|soft	-10	0	with	-12	0	2	0	Fence	Fence	turn	5.9	6.0	18.7	18.8					48	6	c4a38006d6170736
+G19 tip|Curve wave|6m-r6|soft	-10	0	with	-13	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	6f244422f1a8c7aa
+G19 tip|Curve wave|6m-r6|soft	-10	0	with	-9	0	1	0	Fence	Fence	turn	16.5	8.0	33.4	36.2					1013	12	528108cd171759fd
+G19 tip|Curve wave|6m-r6|soft	-10	0	with	-8	0	2	0	Fence	Fence	turn	6.2	6.0	18.8	18.8					54	6	a59fd38b9008d889
+G19 tip|Curve wave|6m-r6|soft	-10	0	with	-7	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	4642de69489bd19a
+G19 tip|Curve wave|6m-r6|soft	-10	0	against	-11	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	8222ce39e164af44
+G19 tip|Curve wave|6m-r6|soft	-10	0	against	-12	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					51	4	491c3eab4ee650a5
+G19 tip|Curve wave|6m-r6|soft	-10	0	against	-13	0	3	1	Fence	Fence	turn	4.5	9.0	25.4	24.8	0.00	0.00	2.53	0.0	0	0	a77c218a52020a0a
+G19 tip|Curve wave|6m-r6|soft	-10	0	against	-9	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	f57f4c027953d45d
+G19 tip|Curve wave|6m-r6|soft	-10	0	against	-8	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					52	7	11d491489493886e
+G19 tip|Curve wave|6m-r6|soft	-10	0	against	-7	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.00	2.33	0.0	0	0	c034983c260f6caa
+G19 tip|Curve wave|6m-r6|soft	-9	0	with	-10	0	1	0	Fence	Fence	turn	16.5	6.0	31.4	36.2					898	12	9dadda028137cdb7
+G19 tip|Curve wave|6m-r6|soft	-9	0	with	-11	0	2	0	Fence	Fence	turn	5.9	6.0	18.7	18.8					49	6	3328118d2d3d8c02
+G19 tip|Curve wave|6m-r6|soft	-9	0	with	-12	0	3	1	Fence	Fence	turn	6.5	6.5	25.3	24.8	0.01	0.00	1.79	0.0	0	0	843f93ebb9c66424
+G19 tip|Curve wave|6m-r6|soft	-9	0	with	-8	0	1	0	Fence	Fence	turn	16.5	8.0	33.4	36.2					1013	12	f99693981bddb5b8
+G19 tip|Curve wave|6m-r6|soft	-9	0	with	-7	0	2	0	Fence	Fence	turn	6.0	6.0	18.8	18.8					29	5	bd6dad6b78e9ffd0
+G19 tip|Curve wave|6m-r6|soft	-9	0	with	-6	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.79	0.0	0	0	d8f8f23c5e8a0abe
+G19 tip|Curve wave|6m-r6|soft	-9	0	against	-10	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	c730cbdb014c04ae
+G19 tip|Curve wave|6m-r6|soft	-9	0	against	-11	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					51	4	2c32730a215fc7bf
+G19 tip|Curve wave|6m-r6|soft	-9	0	against	-12	0	3	1	Fence	Fence	turn	4.8	8.5	25.6	24.8	0.01	0.00	2.32	0.0	0	0	42c9ac79abe4c580
+G19 tip|Curve wave|6m-r6|soft	-9	0	against	-8	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	2d8b3615c917e533
+G19 tip|Curve wave|6m-r6|soft	-9	0	against	-7	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					58	7	d6d896a39e4ab100
+G19 tip|Curve wave|6m-r6|soft	-9	0	against	-6	0	3	1	Fence	Fence	turn	8.5	6.0	26.8	24.8	0.00	0.00	2.31	0.0	0	0	f89d1ec58f7f9050
+G19 tip|Curve wave|6m-r6|soft	-8	0	with	-9	0	1	0	Fence	Fence	turn	16.5	6.0	31.4	36.2					928	12	2ca96d158fce098c
+G19 tip|Curve wave|6m-r6|soft	-8	0	with	-10	0	2	0	Fence	Fence	turn	5.9	6.0	18.7	18.8					44	6	b87b7aecbd775f7f
+G19 tip|Curve wave|6m-r6|soft	-8	0	with	-11	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	17d1a64b43c5d1fb
+G19 tip|Curve wave|6m-r6|soft	-8	0	with	-7	0	1	0	Fence	Fence	turn	16.5	8.0	33.3	36.2					1013	12	f5efbb4035821046
+G19 tip|Curve wave|6m-r6|soft	-8	0	with	-6	0	2	0	Fence	Fence	turn	6.0	6.0	19.0	18.8					30	5	6c583c268ba8d642
+G19 tip|Curve wave|6m-r6|soft	-8	0	with	-5	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.01	0.00	1.79	0.0	0	0	10ca1df5f7edd397
+G19 tip|Curve wave|6m-r6|soft	-8	0	against	-9	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	2d673e7cbcbdfd8b
+G19 tip|Curve wave|6m-r6|soft	-8	0	against	-10	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					52	4	5b2a4c48fa161dfc
+G19 tip|Curve wave|6m-r6|soft	-8	0	against	-11	0	3	1	Fence	Fence	turn	4.5	9.0	25.6	24.8	0.00	0.00	2.48	0.0	0	0	861fdd7073cd28b6
+G19 tip|Curve wave|6m-r6|soft	-8	0	against	-7	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	4a833b2cfbe31b5b
+G19 tip|Curve wave|6m-r6|soft	-8	0	against	-6	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					66	7	3b4a867795321bf0
+G19 tip|Curve wave|6m-r6|soft	-8	0	against	-5	0	3	1	Fence	Fence	turn	9.0	4.5	25.6	24.8	0.00	0.00	2.37	0.0	0	0	2721ae2d5f7841ec
+G19 tip|Curve wave|6m-r6|soft	-7	0	with	-8	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					947	720	e093c1e1868c47ee
+G19 tip|Curve wave|6m-r6|soft	-7	0	with	-9	0	2	0	Fence	Fence	turn	6.0	6.0	18.7	18.8					32	5	d71649658e326abc
+G19 tip|Curve wave|6m-r6|soft	-7	0	with	-10	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.80	0.0	0	0	ef0cd2d440ad0b8a
+G19 tip|Curve wave|6m-r6|soft	-7	0	with	-6	0	1	0	Fence	Fence	turn	16.5	8.0	33.3	36.2					1013	12	5aef1a03828119ce
+G19 tip|Curve wave|6m-r6|soft	-7	0	with	-5	0	2	0	Fence	Fence	turn	6.2	6.0	18.8	18.8					53	6	9b67a65cdd8f190f
+G19 tip|Curve wave|6m-r6|soft	-7	0	with	-4	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.79	0.0	0	0	932a87f5fbb88f7f
+G19 tip|Curve wave|6m-r6|soft	-7	0	against	-8	0	1	0	Fence	Fence	turn	16.5	10.0	33.1	36.2					1013	12	c7d6becaaa0cb8ad
+G19 tip|Curve wave|6m-r6|soft	-7	0	against	-9	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					55	4	3654a3cb51c163ac
+G19 tip|Curve wave|6m-r6|soft	-7	0	against	-10	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.00	2.33	0.0	0	0	8cdac251522f816e
+G19 tip|Curve wave|6m-r6|soft	-7	0	against	-6	0	1	0	Fence	Fence	turn	16.5	8.0	34.4	36.2					1013	12	ddb29ecf97b50f21
+G19 tip|Curve wave|6m-r6|soft	-7	0	against	-5	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					60	7	5db105182d9a4e32
+G19 tip|Curve wave|6m-r6|soft	-7	0	against	-4	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.00	2.30	0.0	0	0	7e9fdbb5cf3060ff
+G19 tip|Curve wave|6m-r6|soft	-6	0	with	-7	0	1	0	Fence	Fence	turn	16.5	8.0	32.8	36.2					1013	12	9aa4259309c5b432
+G19 tip|Curve wave|6m-r6|soft	-6	0	with	-8	0	2	0	Fence	Fence	turn	5.8	6.0	18.8	18.8					31	5	bd05794253b50b33
+G19 tip|Curve wave|6m-r6|soft	-6	0	with	-9	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.79	0.0	0	0	6104ee74471f3afa
+G19 tip|Curve wave|6m-r6|soft	-6	0	with	-5	0	1	0	Fence	Fence	turn	16.5	8.0	33.3	36.2					1013	12	d23c49f758c84cb5
+G19 tip|Curve wave|6m-r6|soft	-6	0	with	-4	0	2	0	Fence	Fence	turn	6.2	6.0	18.8	18.8					52	6	6f6e997028fcaa1a
+G19 tip|Curve wave|6m-r6|soft	-6	0	with	-3	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.79	0.0	0	0	bea1ba548632a17e
+G19 tip|Curve wave|6m-r6|soft	-6	0	against	-7	0	1	0	Fence	Fence	turn	16.5	10.0	32.9	36.2					1013	12	7d67fb44d8689250
+G19 tip|Curve wave|6m-r6|soft	-6	0	against	-8	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					51	4	69d7442432db5c7d
+G19 tip|Curve wave|6m-r6|soft	-6	0	against	-9	0	3	1	Fence	Fence	turn	6.0	8.5	26.8	24.8	0.00	0.00	2.31	0.0	0	0	cb0250ecd1ec2014
+G19 tip|Curve wave|6m-r6|soft	-6	0	against	-5	0	1	0	Fence	Fence	turn	18.0	6.0	31.8	36.2					1014	13	602325984ce20bcf
+G19 tip|Curve wave|6m-r6|soft	-6	0	against	-4	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					57	7	9b622894762ff305
+G19 tip|Curve wave|6m-r6|soft	-6	0	against	-3	0	3	1	Fence	Fence	turn	10.0	4.5	26.8	24.8	0.00	0.00	2.29	0.0	0	0	d804dc09c8d98d24
+G19 tip|Curve wave|6m-r6|soft	-5	0	with	-6	0	1	0	Fence	Fence	turn	16.5	8.0	32.8	36.2					1013	12	83e85602a13d91f1
+G19 tip|Curve wave|6m-r6|soft	-5	0	with	-7	0	2	0	Fence	Fence	turn	7.5	8.0	19.1	18.8					55	6	f2f06a39d03af3f9
+G19 tip|Curve wave|6m-r6|soft	-5	0	with	-8	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.01	0.00	1.79	0.0	0	0	c9dc4d53b3de0bdb
+G19 tip|Curve wave|6m-r6|soft	-5	0	with	-4	0	1	0	Fence	Fence	turn	16.5	8.0	33.3	36.2					1013	12	b029b46f41d9f438
+G19 tip|Curve wave|6m-r6|soft	-5	0	with	-3	0	2	0	Fence	Fence	turn	6.0	6.0	19.0	18.8					29	5	6ced63e834d14267
+G19 tip|Curve wave|6m-r6|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.78	0.0	0	0	380c7b97ff42c9ab
+G19 tip|Curve wave|6m-r6|soft	-5	0	against	-6	0	1	0	Fence	Fence	turn	16.5	10.0	33.0	36.2					1013	12	449fd14d12fecb9b
+G19 tip|Curve wave|6m-r6|soft	-5	0	against	-7	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					54	4	d11b5a81edb47ba4
+G19 tip|Curve wave|6m-r6|soft	-5	0	against	-8	0	3	1	Fence	Fence	turn	4.5	9.0	25.6	24.8	0.00	0.00	2.37	0.0	0	0	21acef243a4223b8
+G19 tip|Curve wave|6m-r6|soft	-5	0	against	-4	0	1	0	Fence	Fence	turn	16.5	8.0	34.4	36.2					1013	12	6d035c657a650188
+G19 tip|Curve wave|6m-r6|soft	-5	0	against	-3	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					65	7	f73661515e8c4072
+G19 tip|Curve wave|6m-r6|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.00	2.38	0.0	0	0	adce9545162775ae
+G19 tip|Curve wave|6m-r6|soft	-4	0	with	-5	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					940	12	067e8972b4b317b5
+G19 tip|Curve wave|6m-r6|soft	-4	0	with	-6	0	2	0	Fence	Fence	turn	7.5	8.0	19.3	18.8					51	6	d382fb778d75eea1
+G19 tip|Curve wave|6m-r6|soft	-4	0	with	-7	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.79	0.0	0	0	5b4739e1900b8693
+G19 tip|Curve wave|6m-r6|soft	-4	0	with	-3	0	1	0	Fence	Fence	turn	16.5	8.0	33.3	36.2					1013	12	441002b919804c8f
+G19 tip|Curve wave|6m-r6|soft	-4	0	with	-2	0	2	0	Fence	Fence	turn	6.2	6.0	18.8	18.8					54	6	14588398ac9e48b4
+G19 tip|Curve wave|6m-r6|soft	-4	0	with	-1	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.78	0.0	0	0	050a6b349ca50d91
+G19 tip|Curve wave|6m-r6|soft	-4	0	against	-5	0	1	0	Fence	Fence	turn	18.0	10.0	32.0	36.2					1014	13	1f3d88baf421a22c
+G19 tip|Curve wave|6m-r6|soft	-4	0	against	-6	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					53	4	934d356f3391a8b8
+G19 tip|Curve wave|6m-r6|soft	-4	0	against	-7	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.00	2.30	0.0	0	0	ee9a978bee23c097
+G19 tip|Curve wave|6m-r6|soft	-4	0	against	-3	0	1	0	Fence	Fence	turn	16.5	8.0	34.3	36.2					1013	12	586fe8f6bc3226ae
+G19 tip|Curve wave|6m-r6|soft	-4	0	against	-2	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					56	7	9d23c4c81b5b7314
+G19 tip|Curve wave|6m-r6|soft	-4	0	against	-1	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.00	2.30	0.0	0	0	b4d4da93cc6e4e61
+G19 tip|Curve wave|6m-r6|soft	-3	0	with	-4	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1013	12	e2b9f4d5dfe25f85
+G19 tip|Curve wave|6m-r6|soft	-3	0	with	-5	0	2	0	Fence	Fence	turn	5.8	6.0	18.8	18.8					30	5	02e0f199db68be02
+G19 tip|Curve wave|6m-r6|soft	-3	0	with	-6	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.79	0.0	0	0	bb45a3849285094e
+G19 tip|Curve wave|6m-r6|soft	-3	0	with	-2	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					785	12	963dc21b4230c6b7
+G19 tip|Curve wave|6m-r6|soft	-3	0	with	-1	0	2	0	Fence	Fence	turn	6.2	6.0	18.8	18.8					52	6	0188699eaaf4d346
+G19 tip|Curve wave|6m-r6|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.78	0.0	0	0	274230c73866c987
+G19 tip|Curve wave|6m-r6|soft	-3	0	against	-4	0	1	0	Fence	Fence	turn	18.0	10.0	32.0	36.2					1014	13	84875899519fdcd5
+G19 tip|Curve wave|6m-r6|soft	-3	0	against	-5	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					57	4	b0523786fe6e6a8f
+G19 tip|Curve wave|6m-r6|soft	-3	0	against	-6	0	3	1	Fence	Fence	turn	4.5	10.0	26.8	24.8	0.00	0.00	2.29	0.0	0	0	7d43067b6aaf8c14
+G19 tip|Curve wave|6m-r6|soft	-3	0	against	-2	0	1	0	Fence	Fence	turn	16.5	6.0	32.9	36.2					1013	12	331187f7fd9c1b9e
+G19 tip|Curve wave|6m-r6|soft	-3	0	against	-1	0	2	0	Fence	Fence	turn	9.0	6.0	19.6	18.8					46	7	a7f9226dd1ca5e3d
+G19 tip|Curve wave|6m-r6|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	8.5	5.0	25.5	24.8	0.00	0.00	2.32	0.0	0	0	ab29c165fd17b25e
+G19 tip|Curve wave|6m-r6|soft	-2	0	with	-3	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					940	12	c749496d11a67c77
+G19 tip|Curve wave|6m-r6|soft	-2	0	with	-4	0	2	0	Fence	Fence	turn	7.5	8.0	19.3	18.8					57	6	7103119ba65952ae
+G19 tip|Curve wave|6m-r6|soft	-2	0	with	-5	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.78	0.0	0	0	85ab9f82792d52ab
+G19 tip|Curve wave|6m-r6|soft	-2	0	with	-1	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					794	12	76390e2fcc4a01bc
+G19 tip|Curve wave|6m-r6|soft	-2	0	with	0	0	2	0	Fence	Fence	turn	6.0	6.0	19.0	18.8					30	5	3b5f176aae02386d
+G19 tip|Curve wave|6m-r6|soft	-2	0	with	1	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.77	0.0	0	0	7d7a86c18204143f
+G19 tip|Curve wave|6m-r6|soft	-2	0	against	-3	0	1	0	Fence	Fence	turn	16.5	12.0	34.5	36.2					1013	12	c6c69dcd0c40c2c7
+G19 tip|Curve wave|6m-r6|soft	-2	0	against	-4	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					64	4	8b31787133d6d04a
+G19 tip|Curve wave|6m-r6|soft	-2	0	against	-5	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.00	2.38	0.0	0	0	6d8e5098f9d36dc6
+G19 tip|Curve wave|6m-r6|soft	-2	0	against	-1	0	1	0	Fence	Fence	turn	16.5	6.0	32.9	36.2					964	12	2fcf3d93435ce780
+G19 tip|Curve wave|6m-r6|soft	-2	0	against	0	0	2	0	Fence	Fence	turn	9.0	6.0	19.6	18.8					50	7	a6936d4e05bdad60
+G19 tip|Curve wave|6m-r6|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	8.5	5.0	25.5	24.8	0.00	0.00	2.41	0.0	0	0	3f831f64f5781fa5
+G19 tip|Curve wave|6m-r6|soft	-1	0	with	-2	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					881	12	da76a35cc6bf53a1
+G19 tip|Curve wave|6m-r6|soft	-1	0	with	-3	0	2	0	Fence	Fence	turn	7.5	8.0	19.3	18.8					56	6	40898e5d73cebeaf
+G19 tip|Curve wave|6m-r6|soft	-1	0	with	-4	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.78	0.0	0	0	2c1402694f589fbd
+G19 tip|Curve wave|6m-r6|soft	-1	0	with	0	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					855	12	5dde3e7d6d10ed16
+G19 tip|Curve wave|6m-r6|soft	-1	0	with	1	0	2	0	Fence	Fence	turn	6.2	6.0	18.8	18.8					50	6	699ee0e57039151b
+G19 tip|Curve wave|6m-r6|soft	-1	0	with	2	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.77	0.0	0	0	0adf8a06b44769f7
+G19 tip|Curve wave|6m-r6|soft	-1	0	against	-2	0	1	0	Fence	Fence	turn	16.5	12.0	34.5	36.2					1013	12	e4987e804519b28e
+G19 tip|Curve wave|6m-r6|soft	-1	0	against	-3	0	2	0	Fence	Fence	turn	4.5	10.0	20.3	18.8					57	4	ad6046fbe1876d25
+G19 tip|Curve wave|6m-r6|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.00	2.30	0.0	0	0	dd3f07df7075cbe1
+G19 tip|Curve wave|6m-r6|soft	-1	0	against	0	0	1	0	Fence	Fence	turn	16.5	6.0	32.9	36.2					985	12	5aa9748a229e0baf
+G19 tip|Curve wave|6m-r6|soft	-1	0	against	1	0	2	0	Fence	Fence	turn	9.0	6.0	19.8	18.8					53	7	1d94388222841e71
+G19 tip|Curve wave|6m-r6|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	8.5	5.5	26.2	24.8	0.01	0.00	2.32	0.0	0	0	ef193d43229089df
+G19 tip|Curve wave|6m-r6|soft	0	0	with	-1	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1013	12	19f45480fbbb9b95
+G19 tip|Curve wave|6m-r6|soft	0	0	with	-2	0	2	0	Fence	Fence	turn	5.8	6.0	18.8	18.8					34	5	e7a3d76f7fd726ec
+G19 tip|Curve wave|6m-r6|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.78	0.0	0	0	4fc8dab22ff499b3
+G19 tip|Curve wave|6m-r6|soft	0	0	with	1	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					821	12	b3ce41b5d78738fd
+G19 tip|Curve wave|6m-r6|soft	0	0	with	2	0	2	0	Fence	Fence	turn	6.2	6.0	18.8	18.8					53	6	9133523fab2a3552
+G19 tip|Curve wave|6m-r6|soft	0	0	with	3	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.78	0.0	0	0	0e2faa4b664ebe41
+G19 tip|Curve wave|6m-r6|soft	0	0	against	-1	0	1	0	Fence	Fence	turn	10.5	16.0	35.6	36.2					1089	88	fce8be4dcdbc86bd
+G19 tip|Curve wave|6m-r6|soft	0	0	against	-2	0	2	0	Fence	Fence	turn	6.0	10.0	18.9	18.8					61	5	360c9f636e200c3b
+G19 tip|Curve wave|6m-r6|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	5.0	8.5	25.5	24.8	0.00	0.00	2.32	0.0	0	0	37332b67e111a326
+G19 tip|Curve wave|6m-r6|soft	0	0	against	1	0	1	0	Fence	Fence	turn	16.5	6.0	33.0	36.2					935	12	2e296b2405ceee5c
+G19 tip|Curve wave|6m-r6|soft	0	0	against	2	0	2	0	Fence	Fence	turn	9.0	6.0	19.9	18.8					62	7	96c3758ef0cbc963
+G19 tip|Curve wave|6m-r6|soft	0	0	against	3	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.00	2.41	0.0	0	0	5f530ac1312cb322
+G19 tip|Curve wave|6m-r6|soft	1	0	with	0	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					905	12	25b2135be64ef1c1
+G19 tip|Curve wave|6m-r6|soft	1	0	with	-1	0	2	0	Fence	Fence	turn	6.0	8.0	20.6	18.8					56	5	03b2fc65d1a01c63
+G19 tip|Curve wave|6m-r6|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.77	0.0	0	0	e6208aef47a96b47
+G19 tip|Curve wave|6m-r6|soft	1	0	with	2	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					823	12	87f6b2ed7d945ab0
+G19 tip|Curve wave|6m-r6|soft	1	0	with	3	0	2	0	Fence	Fence	turn	6.2	6.0	18.8	18.8					52	6	0e30857d43c5bf3a
+G19 tip|Curve wave|6m-r6|soft	1	0	with	4	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.77	0.0	0	0	3ab78107a7487cf2
+G19 tip|Curve wave|6m-r6|soft	1	0	against	0	0	1	0	Fence	Fence	turn	10.5	16.0	35.6	36.2					1097	96	7cdf56d474fa9c9f
+G19 tip|Curve wave|6m-r6|soft	1	0	against	-1	0	2	0	Fence	Fence	turn	6.0	10.0	18.9	18.8					60	5	f33480f248ba84a3
+G19 tip|Curve wave|6m-r6|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	5.0	8.5	25.5	24.8	0.00	0.00	2.41	0.0	0	0	4695513642888f8d
+G19 tip|Curve wave|6m-r6|soft	1	0	against	2	0	1	0	Fence	Fence	turn	16.5	6.0	33.0	36.2					1013	12	e126824803088988
+G19 tip|Curve wave|6m-r6|soft	1	0	against	3	0	2	0	Fence	Fence	turn	9.0	6.0	20.0	18.8					65	7	b95d9082464767e0
+G19 tip|Curve wave|6m-r6|soft	1	0	against	4	0	3	1	Fence	Fence	turn	9.0	6.0	25.5	24.8	0.00	0.94	2.49	0.1	0	0	de35f97d58bef700
+G19 tip|Curve wave|6m-r6|soft	2	0	with	1	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					904	12	e20cf8afc2223567
+G19 tip|Curve wave|6m-r6|soft	2	0	with	0	0	2	0	Fence	Fence	turn	6.0	8.0	20.6	18.8					56	5	adc2efada5f6f462
+G19 tip|Curve wave|6m-r6|soft	2	0	with	-1	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.77	0.0	0	0	cd898b3324bf5017
+G19 tip|Curve wave|6m-r6|soft	2	0	with	3	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					835	12	d583b31f654429f8
+G19 tip|Curve wave|6m-r6|soft	2	0	with	4	0	2	0	Fence	Fence	turn	6.0	6.0	19.0	18.8					31	5	fbe6e9424e8b9028
+G19 tip|Curve wave|6m-r6|soft	2	0	with	5	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.77	0.0	0	0	20ab68949baade55
+G19 tip|Curve wave|6m-r6|soft	2	0	against	1	0	1	0	Fence	Fence	turn	18.0	10.0	31.8	36.2					1014	13	24fae4cae8fe3c0e
+G19 tip|Curve wave|6m-r6|soft	2	0	against	0	0	2	0	Fence	Fence	turn	5.9	10.0	18.8	18.8					59	5	8044e2459c3ccea6
+G19 tip|Curve wave|6m-r6|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	4.7	8.5	25.3	24.8	0.01	0.00	2.32	0.0	0	0	72463180cda141b1
+G19 tip|Curve wave|6m-r6|soft	2	0	against	3	0	1	0	Fence	Fence	turn	16.5	6.0	33.1	36.2					977	12	717f43f974cd0cc4
+G19 tip|Curve wave|6m-r6|soft	2	0	against	4	0	2	0	Fence	Fence	turn	8.9	6.0	18.9	18.8					56	7	278b342a0ff79dc2
+G19 tip|Curve wave|6m-r6|soft	2	0	against	5	0	3	1	Fence	Fence	turn	9.0	6.0	24.8	24.8	0.00	1.31	2.51	0.0	153	8	9b6bfde487bcf1ef
+G19 tip|Curve wave|6m-r6|soft	3	0	with	2	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					943	12	a3500a359eb015f4
+G19 tip|Curve wave|6m-r6|soft	3	0	with	1	0	2	0	Fence	Fence	turn	6.0	8.0	20.6	18.8					53	5	7f3dec6ea8b3f5fd
+G19 tip|Curve wave|6m-r6|soft	3	0	with	0	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.78	0.0	0	0	d83cd499beae9359
+G19 tip|Curve wave|6m-r6|soft	3	0	with	4	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					843	12	8287df34848f18a4
+G19 tip|Curve wave|6m-r6|soft	3	0	with	5	0	2	0	Fence	Fence	turn	6.2	6.0	18.8	18.8					55	6	f17ed90d27407966
+G19 tip|Curve wave|6m-r6|soft	3	0	with	6	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.01	1.79	0.0	0	0	9a995880f4255b11
+G19 tip|Curve wave|6m-r6|soft	3	0	against	2	0	1	0	Fence	Fence	turn	18.0	10.0	31.7	36.2					2333	1332	fade10feccbdd5e6
+G19 tip|Curve wave|6m-r6|soft	3	0	against	1	0	2	0	Fence	Fence	turn	5.8	10.0	18.8	18.8					57	5	c93a677da1f5e412
+G19 tip|Curve wave|6m-r6|soft	3	0	against	0	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.00	2.41	0.0	0	0	20c3365dbdf88122
+G19 tip|Curve wave|6m-r6|soft	3	0	against	4	0	1	0	Fence	Fence	turn	16.5	6.0	31.9	36.2					986	12	4e91c53aaac338f0
+G19 tip|Curve wave|6m-r6|soft	3	0	against	5	0	2	0	Fence	Fence	turn	7.1	6.0	18.8	18.8					46	6	e66d10ec9fa55af7
+G19 tip|Curve wave|6m-r6|soft	3	0	against	6	0	3	1	Fence	Fence	turn	7.0	6.0	24.9	24.8	0.00	0.48	1.73	0.0	0	0	126c3e470c482fd1
+G19 tip|Curve wave|6m-r6|soft	4	0	with	3	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1013	12	671e15afd018727f
+G19 tip|Curve wave|6m-r6|soft	4	0	with	2	0	2	0	Fence	Fence	turn	5.8	6.0	18.8	18.8					33	5	76e0172dd0dac34e
+G19 tip|Curve wave|6m-r6|soft	4	0	with	1	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.77	0.0	0	0	c970973c7e01204a
+G19 tip|Curve wave|6m-r6|soft	4	0	with	5	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					879	12	9e737ac27ac872e3
+G19 tip|Curve wave|6m-r6|soft	4	0	with	6	0	2	0	Fence	Fence	turn	6.0	6.0	19.0	18.8					33	5	c7fe31e8fd1d6a13
+G19 tip|Curve wave|6m-r6|soft	4	0	with	7	0	3	1	Fence	Fence	turn	6.5	4.0	25.3	24.8	2.00	0.00	1.76	0.0	0	0	704d2403cc4804df
+G19 tip|Curve wave|6m-r6|soft	4	0	against	3	0	1	0	Fence	Fence	turn	16.5	8.0	32.5	36.2					1533	560	ab466d2af06a7f78
+G19 tip|Curve wave|6m-r6|soft	4	0	against	2	0	2	0	Fence	Fence	turn	6.0	10.0	20.0	18.8					77	5	de6e51d4d054e2be
+G19 tip|Curve wave|6m-r6|soft	4	0	against	1	0	3	1	Fence	Fence	turn	6.0	9.0	25.5	24.8	0.00	0.94	2.49	0.1	0	0	0204b77b0144b3b8
+G19 tip|Curve wave|6m-r6|soft	4	0	against	5	0	1	0	Fence	Fence	turn	16.5	6.0	31.4	36.2					917	12	18dac30900e716ba
+G19 tip|Curve wave|6m-r6|soft	4	0	against	6	0	2	0	Fence	Fence	turn	6.5	6.0	18.8	18.8					51	6	0f40edc1929b2e6f
+G19 tip|Curve wave|6m-r6|soft	4	0	against	7	0	3	1	Fence	Fence	turn	6.5	6.0	24.9	24.8	0.00	0.00	1.73	0.0	0	0	8f7626aa13c74fcc
+G19 tip|Curve wave|6m-r6|soft	5	0	with	4	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					877	12	a4997f3efd44a156
+G19 tip|Curve wave|6m-r6|soft	5	0	with	3	0	2	0	Fence	Fence	turn	6.0	8.0	20.6	18.8					54	5	c8f076f2bdb3af88
+G19 tip|Curve wave|6m-r6|soft	5	0	with	2	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.00	1.77	0.0	0	0	b16ac762a5b60855
+G19 tip|Curve wave|6m-r6|soft	5	0	with	6	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					834	12	057288d6d7ca1b24
+G19 tip|Curve wave|6m-r6|soft	5	0	with	7	0	2	0	Fence	Fence	turn	6.6	4.0	18.8	18.8					32	6	fe993582aa5bb50c
+G19 tip|Curve wave|6m-r6|soft	5	0	with	8	0	3	1	Fence	Fence	turn	6.5	3.0	28.0	24.8	3.97	0.00	1.78	0.0	0	0	dc756ef5c3b6d3e1
+G19 tip|Curve wave|6m-r6|soft	5	0	against	4	0	1	0	Fence	Fence	turn	16.5	8.0	33.0	36.2					1495	576	28a5593281e83f91
+G19 tip|Curve wave|6m-r6|soft	5	0	against	3	0	2	0	Fence	Fence	turn	6.0	8.0	19.8	18.8					56	5	025bc55c9920e78d
+G19 tip|Curve wave|6m-r6|soft	5	0	against	2	0	3	1	Fence	Fence	turn	6.0	10.0	24.9	24.8	0.00	1.31	3.08	3.6	215	5	310808d5ce1f9c9b
+G19 tip|Curve wave|6m-r6|soft	5	0	against	6	0	1	0	Fence	Fence	turn	16.5	6.0	31.4	36.2					824	12	87c74c6244dd44d7
+G19 tip|Curve wave|6m-r6|soft	5	0	against	7	0	2	0	Fence	Fence	turn	6.5	6.0	18.8	18.8					47	6	24ae84c6eb4217a8
+G19 tip|Curve wave|6m-r6|soft	5	0	against	8	0	3	1	Fence	Fence	turn	6.5	6.0	24.9	24.8	0.00	0.00	1.74	0.0	0	0	e5b6239727834fa8
+G19 tip|Curve wave|6m-r6|soft	6	0	with	5	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					830	12	655aed79c686e64d
+G19 tip|Curve wave|6m-r6|soft	6	0	with	4	0	2	0	Fence	Fence	turn	5.8	6.0	18.8	18.8					30	5	88b7a932eb6e3ecc
+G19 tip|Curve wave|6m-r6|soft	6	0	with	3	0	3	1	Fence	Fence	turn	6.5	6.5	25.2	24.8	0.00	0.01	1.79	0.0	0	0	ad67d5e3669da955
+G19 tip|Curve wave|6m-r6|soft	6	0	with	7	0	1	0	Fence	Fence	turn	16.5	4.0	32.1	36.2					440	12	e5461ab7ea7e9856
+G19 tip|Curve wave|6m-r6|soft	6	0	with	8	0	2	0	Fence	Fence	turn	12.0	4.0	20.0	18.8					78	9	0c83a77c1b3bb2fc
+G19 tip|Curve wave|6m-r6|soft	6	0	with	9	0	3	1	Fence	Fence	turn	12.0	3.0	28.1	24.8	2.33	0.00	3.74	0.0	0	0	69d4dd6ff56c123f
+G19 tip|Curve wave|6m-r6|soft	6	0	against	5	0	1	0	Fence	Fence	turn	16.5	8.0	33.0	36.2					1367	556	5188a08ece2c747f
+G19 tip|Curve wave|6m-r6|soft	6	0	against	4	0	2	0	Fence	Fence	turn	7.4	8.0	18.8	18.8					55	6	d8ed16ff0cc74890
+G19 tip|Curve wave|6m-r6|soft	6	0	against	3	0	3	1	Fence	Fence	turn	6.0	7.0	24.9	24.8	0.00	0.48	1.73	0.0	0	0	d319a27eaf5f6c39
+G19 tip|Curve wave|6m-r6|soft	6	0	against	7	0	1	0	Fence	Fence	turn	16.5	6.0	31.4	36.2					799	12	897d61af1537cfa0
+G19 tip|Curve wave|6m-r6|soft	6	0	against	8	0	2	0	Fence	Fence	turn	6.5	6.0	18.9	18.8					54	6	8f6bcf25cae06792
+G19 tip|Curve wave|6m-r6|soft	6	0	against	9	0	3	1	Fence	Fence	turn	6.5	6.0	24.9	24.8	0.00	0.00	1.77	0.0	0	0	8e92ac5ac59f29b1
+G19 tip|Curve wave|6m-r6|soft	7	0	with	6	0	1	0	Fence	Fence	turn	7.5	16.0	34.7	36.2					1007	6	aae5a470bdc5ebdb
+G19 tip|Curve wave|6m-r6|soft	7	0	with	5	0	2	0	Fence	Fence	turn	4.5	8.0	19.7	18.8					29	4	c105dc3aead19ab6
+G19 tip|Curve wave|6m-r6|soft	7	0	with	4	0	3	1	Fence	Fence	turn	4.0	6.5	25.3	24.8	2.00	0.00	1.76	0.0	0	0	7316181afc6d7707
+G19 tip|Curve wave|6m-r6|soft	7	0	with	8	0	1	0	Fence	Fence	turn	21.0	4.0	31.6	36.2					969	15	401cd90da6e34cdd
+G19 tip|Curve wave|6m-r6|soft	7	0	with	9	0	2	0	Fence	Fence	turn	16.5	4.0	19.2	18.8					97	12	a55c27e001def6da
+G19 tip|Curve wave|6m-r6|soft	7	0	with	10	0	3	1	Fence	Fence	turn	15.8	3.0	28.1	24.8	0.00	0.00	3.62	0.0	0	0	14b8f652f05e12c0
+G19 tip|Curve wave|6m-r6|soft	7	0	against	6	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1384	540	0e37b79bebc53814
+G19 tip|Curve wave|6m-r6|soft	7	0	against	5	0	2	0	Fence	Fence	turn	7.4	8.0	18.8	18.8					53	6	aa2aa7dd2fd1f4f8
+G19 tip|Curve wave|6m-r6|soft	7	0	against	4	0	3	1	Fence	Fence	turn	6.0	6.5	24.9	24.8	0.00	0.00	1.73	0.0	0	0	e92e5407735da108
+G19 tip|Curve wave|6m-r6|soft	7	0	against	8	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					816	12	a2c4c865b2a80c2d
+G19 tip|Curve wave|6m-r6|soft	7	0	against	9	0	2	0	Fence	Fence	turn	6.5	6.0	18.9	18.8					54	6	d19d048e12f8b0af
+G19 tip|Curve wave|6m-r6|soft	7	0	against	10	0	3	1	Fence	Fence	turn	6.5	6.0	24.9	24.8	0.01	0.00	1.86	0.0	0	0	8124ca696e71eaca
+G19 tip|Curve wave|6m-r6|soft	8	0	with	7	0	1	0	Fence	Fence	turn	19.5	16.0	31.6	36.2					1015	14	e8188fccde7b25a9
+G19 tip|Curve wave|6m-r6|soft	8	0	with	6	0	2	0	Fence	Fence	turn	2.9	12.0	18.9	18.8					49	3	8ad39170a40804fa
+G19 tip|Curve wave|6m-r6|soft	8	0	with	5	0	3	1	Fence	Fence	turn	3.0	6.5	28.0	24.8	3.97	0.00	1.78	0.0	0	0	58b1383626c79641
+G19 tip|Curve wave|6m-r6|soft	8	0	with	9	0	1	0	Fence	Fence	turn	19.5	4.0	32.7	36.2					1015	14	51b8d8a0c8d143fa
+G19 tip|Curve wave|6m-r6|soft	8	0	with	10	0	2	0	Fence	Fence	turn	15.0	4.0	20.2	18.8					96	11	abfa789cbf131cdd
+G19 tip|Curve wave|6m-r6|soft	8	0	with	11	0	3	1	Fence	Fence	turn	15.5	4.0	28.5	24.8	0.00	0.00	3.81	0.0	0	0	304c57bfc69098ae
+G19 tip|Curve wave|6m-r6|soft	8	0	against	7	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1345	568	73795b56f955dd25
+G19 tip|Curve wave|6m-r6|soft	8	0	against	6	0	2	0	Fence	Fence	turn	7.4	8.0	18.8	18.8					55	6	8434307facc6de1d
+G19 tip|Curve wave|6m-r6|soft	8	0	against	5	0	3	1	Fence	Fence	turn	6.0	6.5	24.9	24.8	0.00	0.00	1.74	0.0	0	0	5563930f0765c604
+G19 tip|Curve wave|6m-r6|soft	8	0	against	9	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					811	12	1862d068cd160168
+G19 tip|Curve wave|6m-r6|soft	8	0	against	10	0	2	0	Fence	Fence	turn	6.6	6.0	18.9	18.8					46	6	27cc7a530964f9e1
+G19 tip|Curve wave|6m-r6|soft	8	0	against	11	0	3	1	Fence	Fence	turn	6.5	6.0	24.9	24.8	0.00	0.00	1.83	0.0	0	0	110fc01d98bd0757
+G19 tip|Curve wave|6m-r6|soft	9	0	with	8	0	1	0	Fence	Fence	turn	19.5	16.0	31.9	36.2					1015	14	818bd5931b74be7c
+G19 tip|Curve wave|6m-r6|soft	9	0	with	7	0	2	0	Fence	Fence	turn	3.0	16.0	18.9	18.8					83	3	6dc407be01aaea70
+G19 tip|Curve wave|6m-r6|soft	9	0	with	6	0	3	1	Fence	Fence	turn	3.0	12.0	28.1	24.8	2.33	0.00	3.74	0.0	0	0	464e366d4219018b
+G19 tip|Curve wave|6m-r6|soft	9	0	with	10	0	1	0	Fence	Fence	turn	19.5	4.0	32.5	36.2					1015	14	c74ef8d39a149f13
+G19 tip|Curve wave|6m-r6|soft	9	0	with	11	0	2	0	Fence	Fence	turn	15.0	4.0	19.6	18.8					83	11	be3f5a067012b7a8
+G19 tip|Curve wave|6m-r6|soft	9	0	with	12	0	3	1	Fence	Fence	turn	14.3	3.0	26.9	24.8	0.00	0.00	3.49	0.0	0	0	2f061aa4bc13b10d
+G19 tip|Curve wave|6m-r6|soft	9	0	against	8	0	1	0	Fence	Fence	turn	16.5	8.0	33.0	36.2					1330	556	6bd7fe91a3ec45d9
+G19 tip|Curve wave|6m-r6|soft	9	0	against	7	0	2	0	Fence	Fence	turn	7.4	8.0	18.8	18.8					54	6	9b874165ad489c21
+G19 tip|Curve wave|6m-r6|soft	9	0	against	6	0	3	1	Fence	Fence	turn	6.0	6.5	24.9	24.8	0.00	0.00	1.77	0.0	0	0	218b8ce4ae7d3a0d
+G19 tip|Curve wave|6m-r6|soft	9	0	against	10	0	1	0	Fence	Fence	turn	16.5	6.0	31.4	36.2					791	12	0e08c639ea17107d
+G19 tip|Curve wave|6m-r6|soft	9	0	against	11	0	2	0	Fence	Fence	turn	6.6	6.0	18.8	18.8					40	6	67066376c4e362de
+G19 tip|Curve wave|6m-r6|soft	9	0	against	12	0	3	1	Fence	Fence	turn	6.5	6.0	24.9	24.8	0.01	0.00	1.75	0.0	0	0	e5e2ecfde59a7357
+G19 tip|Curve wave|6m-r6|soft	10	0	with	9	0	1	0	Fence	Fence	turn	19.5	16.0	32.2	36.2					1015	14	f067d75525096b55
+G19 tip|Curve wave|6m-r6|soft	10	0	with	8	0	2	0	Fence	Fence	turn	3.0	16.0	19.5	18.8					89	3	25d26b7fa41b58e1
+G19 tip|Curve wave|6m-r6|soft	10	0	with	7	0	3	1	Fence	Fence	turn	3.0	17.0	29.3	24.8	0.00	0.00	3.62	0.0	0	0	810139defadd6e67
+G19 tip|Curve wave|6m-r6|soft	10	0	with	11	0	1	0	Fence	Fence	turn	19.5	4.0	32.2	36.2					1015	14	c70d7f392fae0c84
+G19 tip|Curve wave|6m-r6|soft	10	0	with	12	0	2	0	Fence	Fence	turn	15.0	4.0	19.1	18.8					76	11	8287d74e23992eaa
+G19 tip|Curve wave|6m-r6|soft	10	0	with	13	0	3	1	Fence	Fence	turn	14.5	3.0	27.0	24.8	0.00	0.00	3.63	0.0	0	0	fb0031d5a0c78000
+G19 tip|Curve wave|6m-r6|soft	10	0	against	9	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1389	540	d9e83b3ad5e37f8b
+G19 tip|Curve wave|6m-r6|soft	10	0	against	8	0	2	0	Fence	Fence	turn	7.4	8.0	18.8	18.8					51	6	8cfb23d6c3198c4a
+G19 tip|Curve wave|6m-r6|soft	10	0	against	7	0	3	1	Fence	Fence	turn	6.0	6.5	24.9	24.8	0.01	0.00	1.86	0.0	0	0	6915ad078c17b4fe
+G19 tip|Curve wave|6m-r6|soft	10	0	against	11	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					848	12	3e0de690222716a6
+G19 tip|Curve wave|6m-r6|soft	10	0	against	12	0	2	0	Fence	Fence	turn	6.6	6.0	18.8	18.8					44	6	b9a5696391d3280e
+G19 tip|Curve wave|6m-r6|soft	10	0	against	13	0	3	1	Fence	Fence	turn	6.5	6.0	24.9	24.8	0.00	0.00	1.75	0.0	0	0	9f609c2475492aee
+G19 tip|Curve wave|6m-r6|soft	11	0	with	10	0	1	0	Fence	Fence	turn	19.5	16.0	32.5	36.2					1015	14	9a98e125392ff15f
+G19 tip|Curve wave|6m-r6|soft	11	0	with	9	0	2	0	Fence	Fence	turn	3.0	16.0	20.1	18.8					111	3	bb45a3a7c69ce3fe
+G19 tip|Curve wave|6m-r6|soft	11	0	with	8	0	3	1	Fence	Fence	turn	3.0	15.5	27.4	24.8	0.00	0.00	3.81	0.0	0	0	f517de9c0cf74339
+G19 tip|Curve wave|6m-r6|soft	11	0	with	12	0	1	0	Fence	Fence	turn	19.5	4.0	31.9	36.2					973	14	e1beb42e66aed4aa
+G19 tip|Curve wave|6m-r6|soft	11	0	with	13	0	2	0	Fence	Fence	turn	13.5	4.0	20.1	18.8					84	10	d92fde4e23b8ebec
+G19 tip|Curve wave|6m-r6|soft	11	0	with	14	0	3	1	Fence	Fence	turn	14.0	3.0	26.8	24.8	0.01	0.00	3.43	0.0	0	0	673a38e2d358041c
+G19 tip|Curve wave|6m-r6|soft	11	0	against	10	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1323	540	c6bfbabb64e6fd9d
+G19 tip|Curve wave|6m-r6|soft	11	0	against	9	0	2	0	Fence	Fence	turn	6.0	8.0	20.2	18.8					59	5	53be30e6422c5568
+G19 tip|Curve wave|6m-r6|soft	11	0	against	8	0	3	1	Fence	Fence	turn	6.0	6.5	24.9	24.8	0.00	0.00	1.83	0.0	0	0	cfbd7d6b7b4f9997
+G19 tip|Curve wave|6m-r6|soft	11	0	against	12	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					808	12	954e0787cdb5c838
+G19 tip|Curve wave|6m-r6|soft	11	0	against	13	0	2	0	Fence	Fence	turn	6.6	6.0	18.9	18.8					45	6	934cdbcd66d17432
+G19 tip|Curve wave|6m-r6|soft	11	0	against	14	0	3	1	Fence	Fence	turn	6.5	6.0	24.9	24.8	0.00	0.00	1.83	0.0	0	0	c084e3d020c5c217
+G19 tip|Curve wave|6m-r6|soft	12	0	with	11	0	1	0	Fence	Fence	turn	10.5	20.0	35.8	36.2					1093	92	c863b2275eb9473f
+G19 tip|Curve wave|6m-r6|soft	12	0	with	10	0	2	0	Fence	Fence	turn	4.5	16.0	19.2	18.8					108	4	340504d672a836fe
+G19 tip|Curve wave|6m-r6|soft	12	0	with	9	0	3	1	Fence	Fence	turn	3.0	15.0	27.6	24.8	0.00	0.00	3.49	0.0	0	0	ad589a7380ab6227
+G19 tip|Curve wave|6m-r6|soft	12	0	with	13	0	1	0	Fence	Fence	turn	19.5	4.0	31.7	36.2					1001	14	2b911c1e3e7df0b3
+G19 tip|Curve wave|6m-r6|soft	12	0	with	14	0	2	0	Fence	Fence	turn	13.5	4.0	19.8	18.8					75	10	1d5e3fa3da0deff5
+G19 tip|Curve wave|6m-r6|soft	12	0	with	15	0	3	1	Fence	Fence	turn	13.5	3.5	27.1	24.8	0.00	0.00	3.47	0.0	0	0	6de48228846c73c9
+G19 tip|Curve wave|6m-r6|soft	12	0	against	11	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1337	576	66014d4adb91a33d
+G19 tip|Curve wave|6m-r6|soft	12	0	against	10	0	2	0	Fence	Fence	turn	6.0	8.0	20.2	18.8					51	5	837bd496c49b8837
+G19 tip|Curve wave|6m-r6|soft	12	0	against	9	0	3	1	Fence	Fence	turn	6.0	6.5	24.9	24.8	0.01	0.00	1.75	0.0	0	0	8e4affe83ef8a2c7
+G19 tip|Curve wave|6m-r6|soft	12	0	against	13	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					811	12	3cf9c18761c3601b
+G19 tip|Curve wave|6m-r6|soft	12	0	against	14	0	2	0	Fence	Fence	turn	6.6	6.0	18.9	18.8					43	6	670b622502dd914b
+G19 tip|Curve wave|6m-r6|soft	12	0	against	15	0	3	1	Fence	Fence	turn	6.5	6.0	24.9	24.8	0.00	0.00	1.85	0.0	0	0	f774d843e055bd21
+G19 tip|Curve wave|6m-r6|soft	13	0	with	12	0	1	0	Fence	Fence	turn	18.0	16.0	33.9	36.2					1629	628	5476062cc77b31f0
+G19 tip|Curve wave|6m-r6|soft	13	0	with	11	0	2	0	Fence	Fence	turn	3.0	16.0	21.0	18.8					119	3	c8d31c613c193a49
+G19 tip|Curve wave|6m-r6|soft	13	0	with	10	0	3	1	Fence	Fence	turn	3.0	14.5	27.0	24.8	0.00	0.00	3.63	0.0	0	0	79ad141e79dabe84
+G19 tip|Curve wave|6m-r6|soft	13	0	with	14	0	1	0	Fence	Fence	turn	19.5	4.0	31.5	36.2					940	14	b9a08f4b5b2ed1e8
+G19 tip|Curve wave|6m-r6|soft	13	0	with	15	0	2	0	Fence	Fence	turn	13.5	4.0	19.4	18.8					69	10	a8c7aa27b6a356e8
+G19 tip|Curve wave|6m-r6|soft	13	0	with	16	0	3	1	Fence	Fence	turn	13.5	3.5	27.3	24.8	0.00	0.01	3.37	0.0	0	0	ce21058533353108
+G19 tip|Curve wave|6m-r6|soft	13	0	against	12	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1356	524	97862cf3ea8d86db
+G19 tip|Curve wave|6m-r6|soft	13	0	against	11	0	2	0	Fence	Fence	turn	6.0	8.0	20.2	18.8					56	5	d3989ac9a57986bd
+G19 tip|Curve wave|6m-r6|soft	13	0	against	10	0	3	1	Fence	Fence	turn	6.0	6.5	24.9	24.8	0.00	0.00	1.75	0.0	0	0	2907bd4891cb2b6e
+G19 tip|Curve wave|6m-r6|soft	13	0	against	14	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					809	12	653737ecc92db2c8
+G19 tip|Curve wave|6m-r6|soft	13	0	against	15	0	2	0	Fence	Fence	turn	6.7	6.0	18.8	18.8					42	6	5cb228a382ed1b08
+G19 tip|Curve wave|6m-r6|soft	13	0	against	16	0	3	1	Fence	Fence	turn	6.5	7.5	26.6	24.8	0.00	0.00	1.77	0.0	0	0	3def691803b5a0f7
+G19 tip|Curve wave|6m-r6|soft	14	0	with	13	0	1	0	Fence	Fence	turn	10.5	20.0	35.4	36.2					1077	76	28780ec9bf3ae63e
+G19 tip|Curve wave|6m-r6|soft	14	0	with	12	0	2	0	Fence	Fence	turn	4.5	16.0	19.9	18.8					135	4	594faa4619f083ae
+G19 tip|Curve wave|6m-r6|soft	14	0	with	11	0	3	1	Fence	Fence	turn	3.0	14.0	26.8	24.8	0.01	0.00	3.43	0.0	0	0	df5a90cfcc8e7e08
+G19 tip|Curve wave|6m-r6|soft	14	0	with	15	0	1	0	Fence	Fence	turn	19.5	4.0	31.4	36.2					930	14	cca47ca0207c346a
+G19 tip|Curve wave|6m-r6|soft	14	0	with	16	0	2	0	Fence	Fence	turn	13.5	4.0	19.1	18.8					71	10	da2db3dbf1132310
+G19 tip|Curve wave|6m-r6|soft	14	0	with	17	0	3	1	Fence	Fence	turn	13.0	3.5	26.8	24.8	0.01	0.00	3.29	0.0	0	0	e99d04ba62c8ac56
+G19 tip|Curve wave|6m-r6|soft	14	0	against	13	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1013	12	8cdc22ec94bb4bce
+G19 tip|Curve wave|6m-r6|soft	14	0	against	12	0	2	0	Fence	Fence	turn	6.0	8.0	20.2	18.8					55	5	60a01909dd7531ba
+G19 tip|Curve wave|6m-r6|soft	14	0	against	11	0	3	1	Fence	Fence	turn	6.0	6.5	24.9	24.8	0.00	0.00	1.83	0.0	0	0	61a1878addb4dab3
+G19 tip|Curve wave|6m-r6|soft	14	0	against	15	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					836	12	5dbc0c2052f24a22
+G19 tip|Curve wave|6m-r6|soft	14	0	against	16	0	2	0	Fence	Fence	turn	6.7	6.0	18.8	18.8					42	6	5b6805f76025fddc
+G19 tip|Curve wave|6m-r6|soft	14	0	against	17	0	3	1	Fence	Fence	turn	7.0	6.0	25.3	24.8	0.00	0.00	1.86	0.0	0	0	1568539722c55198
+G19 tip|Curve wave|6m-r6|soft	15	0	with	14	0	1	0	Fence	Fence	turn	18.0	16.0	34.1	36.2					1661	660	bb647271f2b62417
+G19 tip|Curve wave|6m-r6|soft	15	0	with	13	0	2	0	Fence	Fence	turn	4.5	16.0	20.3	18.8					144	4	32d0f4ddb27425e4
+G19 tip|Curve wave|6m-r6|soft	15	0	with	12	0	3	1	Fence	Fence	turn	3.5	13.5	27.1	24.8	0.00	0.00	3.47	0.0	0	0	f7af3214942f19e5
+G19 tip|Curve wave|6m-r6|soft	15	0	with	16	0	1	0	Fence	Fence	turn	19.5	4.0	31.5	36.2					995	14	51113821e24568c4
+G19 tip|Curve wave|6m-r6|soft	15	0	with	17	0	2	0	Fence	Fence	turn	13.5	4.0	18.9	18.8					64	10	6df0cafef6e5f02f
+G19 tip|Curve wave|6m-r6|soft	15	0	with	18	0	3	1	Fence	Fence	turn	13.0	4.5	28.0	24.8	0.01	0.00	3.45	0.0	0	0	58c1793ca5577d4a
+G19 tip|Curve wave|6m-r6|soft	15	0	against	14	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1013	12	d38315bcd2dc4836
+G19 tip|Curve wave|6m-r6|soft	15	0	against	13	0	2	0	Fence	Fence	turn	6.0	8.0	20.1	18.8					45	5	08a55440d3f1567c
+G19 tip|Curve wave|6m-r6|soft	15	0	against	12	0	3	1	Fence	Fence	turn	6.0	6.5	24.9	24.8	0.00	0.00	1.85	0.0	0	0	0759a48a308188fd
+G19 tip|Curve wave|6m-r6|soft	15	0	against	16	0	1	0	Fence	Fence	turn	16.5	6.0	31.5	36.2					846	12	417210eb19bb5d61
+G19 tip|Curve wave|6m-r6|soft	15	0	against	17	0	2	0	Fence	Fence	turn	6.7	6.0	18.9	18.8					45	6	dce87399949f9c6d
+G19 tip|Curve wave|6m-r6|soft	15	0	against	18	0	3	1	Fence	Fence	turn	7.0	6.0	25.3	24.8	0.00	0.00	1.88	0.0	0	0	6b8d25cd01e3d752
+G19 tip|Curve wave|6m-r6|soft	16	0	with	15	0	1	0	Fence	Fence	turn	18.0	16.0	34.2	36.2					1629	628	5709304d3646eb53
+G19 tip|Curve wave|6m-r6|soft	16	0	with	14	0	2	0	Fence	Fence	turn	4.5	16.0	20.6	18.8					143	4	1106748207f6768a
+G19 tip|Curve wave|6m-r6|soft	16	0	with	13	0	3	1	Fence	Fence	turn	3.5	13.5	27.3	24.8	0.00	0.01	3.37	0.0	0	0	231beb64a9d51b5c
+G19 tip|Curve wave|6m-r6|soft	16	0	with	17	0	1	0	Fence	Fence	turn	19.5	4.0	31.6	36.2					1015	14	5d486118bf952728
+G19 tip|Curve wave|6m-r6|soft	16	0	with	18	0	2	0	Fence	Fence	turn	13.3	4.0	18.8	18.8					67	10	7822eeb7587b8f2f
+G19 tip|Curve wave|6m-r6|soft	16	0	with	19	0	3	1	Fence	Fence	turn	12.5	4.5	27.8	24.8	0.00	0.01	3.23	0.0	0	0	a23b39e6566dfe04
+G19 tip|Curve wave|6m-r6|soft	16	0	against	15	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1013	12	b298ae8bdd81e846
+G19 tip|Curve wave|6m-r6|soft	16	0	against	14	0	2	0	Fence	Fence	turn	6.0	8.0	20.1	18.8					53	5	6a6c4916b5d5221b
+G19 tip|Curve wave|6m-r6|soft	16	0	against	13	0	3	1	Fence	Fence	turn	7.5	6.5	26.6	24.8	0.00	0.00	1.77	0.0	0	0	f1ceb04862acb31b
+G19 tip|Curve wave|6m-r6|soft	16	0	against	17	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					875	12	e02a47ce891817da
+G19 tip|Curve wave|6m-r6|soft	16	0	against	18	0	2	0	Fence	Fence	turn	6.7	6.0	18.9	18.8					44	6	331c75fb7ebbeeb8
+G19 tip|Curve wave|6m-r6|soft	16	0	against	19	0	3	1	Fence	Fence	turn	7.0	6.0	25.3	24.8	0.00	0.00	1.87	0.0	0	0	5a1fcd938e42ea0a
+G19 tip|Curve wave|6m-r6|soft	17	0	with	16	0	1	0	Fence	Fence	turn	18.0	16.0	34.4	36.2					1613	612	0efbee9e8fc700ea
+G19 tip|Curve wave|6m-r6|soft	17	0	with	15	0	2	0	Fence	Fence	turn	3.0	16.0	22.3	18.8					143	3	0a105306c7eeacdd
+G19 tip|Curve wave|6m-r6|soft	17	0	with	14	0	3	1	Fence	Fence	turn	3.5	13.0	26.8	24.8	0.01	0.00	3.29	0.0	0	0	5d5ee690cbeae36a
+G19 tip|Curve wave|6m-r6|soft	17	0	with	18	0	1	0	Fence	Fence	turn	18.0	4.0	32.4	36.2					809	13	5e3a17a9440bcf42
+G19 tip|Curve wave|6m-r6|soft	17	0	with	19	0	2	0	Fence	Fence	turn	13.1	4.0	18.8	18.8					66	10	2ff9a3a9af0cca7c
+G19 tip|Curve wave|6m-r6|soft	17	0	with	20	0	3	1	Fence	Fence	turn	12.5	4.5	27.8	24.8	0.01	0.00	3.29	0.0	0	0	0669ae2cbcb5f14d
+G19 tip|Curve wave|6m-r6|soft	17	0	against	16	0	1	0	Fence	Fence	turn	16.5	8.0	32.9	36.2					1013	12	3eef18858d86f449
+G19 tip|Curve wave|6m-r6|soft	17	0	against	15	0	2	0	Fence	Fence	turn	6.0	8.0	20.1	18.8					55	5	0b909543ac925dcd
+G19 tip|Curve wave|6m-r6|soft	17	0	against	14	0	3	1	Fence	Fence	turn	6.0	7.0	25.3	24.8	0.00	0.00	1.86	0.0	0	0	e665c216f4ee9160
+G19 tip|Curve wave|6m-r6|soft	17	0	against	18	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					831	12	5aba9f2b5e750393
+G19 tip|Curve wave|6m-r6|soft	17	0	against	19	0	2	0	Fence	Fence	turn	6.8	6.0	18.8	18.8					43	6	2a539650d8921a78
+G19 tip|Curve wave|6m-r6|soft	17	0	against	20	0	3	1	Fence	Fence	turn	7.0	7.0	26.5	24.8	0.00	0.00	1.80	0.0	0	0	a7bc72afb7cda132
+G19 tip|Curve wave|6m-r6|soft	18	0	with	17	0	1	0	Fence	Fence	turn	16.5	16.0	35.1	36.2					1397	396	15c5d7dbe36d6f24
+G19 tip|Curve wave|6m-r6|soft	18	0	with	16	0	2	0	Fence	Fence	turn	3.0	16.0	22.5	18.8					146	3	8763793e7eebfb0f
+G19 tip|Curve wave|6m-r6|soft	18	0	with	15	0	3	1	Fence	Fence	turn	4.5	13.0	28.0	24.8	0.01	0.00	3.45	0.0	0	0	e74ec4fb5cfcb9a6
+G19 tip|Curve wave|6m-r6|soft	18	0	with	19	0	1	0	Fence	Fence	turn	18.0	4.0	32.3	36.2					824	13	b5651eedfb84e700
+G19 tip|Curve wave|6m-r6|soft	18	0	with	20	0	2	0	Fence	Fence	turn	12.0	4.0	19.9	18.8					64	9	25097ad0e8e46d1b
+G19 tip|Curve wave|6m-r6|soft	18	0	with	21	0	3	1	Fence	Fence	turn	12.5	5.0	28.4	24.8	0.01	0.00	3.13	0.0	0	0	3f0978b18b66466f
+G19 tip|Curve wave|6m-r6|soft	18	0	against	17	0	1	0	Fence	Fence	turn	16.5	8.0	32.8	36.2					1013	12	415bbb9f18daf974
+G19 tip|Curve wave|6m-r6|soft	18	0	against	16	0	2	0	Fence	Fence	turn	6.0	8.0	20.1	18.8					51	5	e6f91840283c1f68
+G19 tip|Curve wave|6m-r6|soft	18	0	against	15	0	3	1	Fence	Fence	turn	6.0	7.0	25.3	24.8	0.00	0.00	1.88	0.0	0	0	a9b04294c4ba1502
+G19 tip|Curve wave|6m-r6|soft	18	0	against	19	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					828	628	7f6c7cb44a4e69d6
+G19 tip|Curve wave|6m-r6|soft	18	0	against	20	0	2	0	Fence	Fence	turn	6.8	6.0	18.9	18.8					41	6	fc958e109d851679
+G19 tip|Curve wave|6m-r6|soft	18	0	against	21	0	3	1	Fence	Fence	turn	7.0	7.0	26.5	24.8	0.00	0.00	1.86	0.0	0	0	e15dbd4d1759f0b2
+G19 tip|Curve wave|6m-r6|soft	19	0	with	18	0	1	0	Fence	Fence	turn	18.0	12.0	31.5	36.2					1014	13	b0210d69b517f346
+G19 tip|Curve wave|6m-r6|soft	19	0	with	17	0	2	0	Fence	Fence	turn	3.0	16.0	22.7	18.8					146	3	40f63379a47fc331
+G19 tip|Curve wave|6m-r6|soft	19	0	with	16	0	3	1	Fence	Fence	turn	3.4	12.5	26.7	24.8	0.00	0.01	3.23	0.0	0	0	a33d141ee224280c
+G19 tip|Curve wave|6m-r6|soft	19	0	with	20	0	1	0	Fence	Fence	turn	18.0	4.0	32.3	36.2					814	13	febffb6eb2177862
+G19 tip|Curve wave|6m-r6|soft	19	0	with	21	0	2	0	Fence	Fence	turn	12.0	4.0	19.7	18.8					57	9	fd55e7f4e41e2df3
+G19 tip|Curve wave|6m-r6|soft	19	0	with	22	0	3	1	Fence	Fence	turn	12.5	3.5	26.7	24.8	0.00	0.00	3.13	0.0	0	0	4d42859ecbc64608
+G19 tip|Curve wave|6m-r6|soft	19	0	against	18	0	1	0	Fence	Fence	turn	16.5	8.0	32.8	36.2					1013	12	021cb3b5af1cde15
+G19 tip|Curve wave|6m-r6|soft	19	0	against	17	0	2	0	Fence	Fence	turn	6.0	8.0	20.0	18.8					52	5	005802f271e67e0d
+G19 tip|Curve wave|6m-r6|soft	19	0	against	16	0	3	1	Fence	Fence	turn	6.0	7.0	25.3	24.8	0.00	0.00	1.87	0.0	0	0	a2feed1accd8e12a
+G19 tip|Curve wave|6m-r6|soft	19	0	against	20	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					779	660	ae2eb7bd4edc6802
+G19 tip|Curve wave|6m-r6|soft	19	0	against	21	0	2	0	Fence	Fence	turn	6.8	6.0	18.9	18.8					42	6	9d3b3d840c9ff97b
+G19 tip|Curve wave|6m-r6|soft	19	0	against	22	0	3	1	Fence	Fence	turn	7.0	6.5	26.0	24.8	0.00	0.00	1.87	0.0	0	0	cb875790113c068c
+G19 tip|Curve wave|6m-r6|soft	20	0	with	19	0	1	0	Fence	Fence	turn	18.0	12.0	31.5	36.2					1014	13	468f30d7a761e0ab
+G19 tip|Curve wave|6m-r6|soft	20	0	with	18	0	2	0	Fence	Fence	turn	3.0	12.0	18.8	18.8					42	3	0c83c7188b7d620f
+G19 tip|Curve wave|6m-r6|soft	20	0	with	17	0	3	1	Fence	Fence	turn	3.5	12.5	26.8	24.8	0.01	0.00	3.29	0.0	0	0	b67070833a2e61aa
+G19 tip|Curve wave|6m-r6|soft	20	0	with	21	0	1	0	Fence	Fence	turn	18.0	4.0	32.2	36.2					791	13	0963a4f4d9196d05
+G19 tip|Curve wave|6m-r6|soft	20	0	with	22	0	2	0	Fence	Fence	turn	12.0	4.0	19.6	18.8					51	9	67ae401ce09de119
+G19 tip|Curve wave|6m-r6|soft	20	0	with	23	0	3	1	Fence	Fence	turn	12.0	3.5	26.4	24.8	0.00	0.01	3.13	0.0	0	0	bf827eb68dec77fe
+G19 tip|Curve wave|6m-r6|soft	20	0	against	19	0	1	0	Fence	Fence	turn	16.5	8.0	32.8	36.2					1013	12	c0af3171aac78479
+G19 tip|Curve wave|6m-r6|soft	20	0	against	18	0	2	0	Fence	Fence	turn	6.0	8.0	20.0	18.8					57	5	9e41850f4bd91b23
+G19 tip|Curve wave|6m-r6|soft	20	0	against	17	0	3	1	Fence	Fence	turn	7.0	7.0	26.5	24.8	0.00	0.00	1.80	0.0	0	0	c5b68bd8016cc456
+G19 tip|Curve wave|6m-r6|soft	20	0	against	21	0	1	0	Fence	Fence	turn	16.5	6.0	31.6	36.2					910	12	2e0d60e35c0fd111
+G19 tip|Curve wave|6m-r6|soft	20	0	against	22	0	2	0	Fence	Fence	turn	6.9	6.0	18.8	18.8					45	6	1790244606ff0eae
+G19 tip|Curve wave|6m-r6|soft	20	0	against	23	0	3	1	Fence	Fence	turn	7.0	6.5	26.0	24.8	0.01	0.00	1.81	0.0	0	0	c3f76d0627059d21
+G19 tip|Curve wave|6m-r6|soft	21	0	with	20	0	1	0	Fence	Fence	turn	18.0	12.0	31.4	36.2					1014	13	2114ecea2d60addd
+G19 tip|Curve wave|6m-r6|soft	21	0	with	19	0	2	0	Fence	Fence	turn	3.0	12.0	19.0	18.8					46	3	d93cc9669cb81816
+G19 tip|Curve wave|6m-r6|soft	21	0	with	18	0	3	1	Fence	Fence	turn	5.0	12.5	28.4	24.8	0.01	0.00	3.13	0.0	0	0	cd13f39a83a305c3
+G19 tip|Curve wave|6m-r6|soft	21	0	with	22	0	1	0	Fence	Fence	turn	18.0	4.0	32.1	36.2					809	13	cf398722e0db79ba
+G19 tip|Curve wave|6m-r6|soft	21	0	with	23	0	2	0	Fence	Fence	turn	12.0	4.0	19.5	18.8					52	9	74312479b6427481
+G19 tip|Curve wave|6m-r6|soft	21	0	with	24	0	3	1	Fence	Fence	turn	12.0	3.5	26.4	24.8	0.00	0.01	3.11	0.0	0	0	d4baaec776635ba8
+G19 tip|Curve wave|6m-r6|soft	21	0	against	20	0	1	0	Fence	Fence	turn	16.5	8.0	32.8	36.2					1013	12	9e9dafe2955c6128
+G19 tip|Curve wave|6m-r6|soft	21	0	against	19	0	2	0	Fence	Fence	turn	6.0	8.0	20.0	18.8					59	5	f8a5fb4a66fbd6e7
+G19 tip|Curve wave|6m-r6|soft	21	0	against	18	0	3	1	Fence	Fence	turn	5.9	7.0	25.4	24.8	0.00	0.00	1.86	0.0	0	0	9fa496f15751ae31
+G19 tip|Curve wave|6m-r6|soft	21	0	against	22	0	1	0	Fence	Fence	turn	16.5	6.0	31.7	36.2					818	660	4e78d287beefbd01
+G19 tip|Curve wave|6m-r6|soft	21	0	against	23	0	2	0	Fence	Fence	turn	6.9	6.0	18.9	18.8					48	6	4e4f0fc224e5e755
+G19 tip|Curve wave|6m-r6|soft	21	0	against	24	0	3	1	Fence	Fence	turn	6.5	6.0	25.0	24.8	0.00	0.00	1.88	0.0	0	0	19888288da1f78fa
+G19 tip|Curve wave|6m-r6|soft	22	0	with	21	0	1	0	Fence	Fence	turn	18.0	12.0	31.5	36.2					1014	13	dc38be1a69c8e3eb
+G19 tip|Curve wave|6m-r6|soft	22	0	with	20	0	2	0	Fence	Fence	turn	3.0	12.0	19.1	18.8					44	3	f9caefe072069579
+G19 tip|Curve wave|6m-r6|soft	22	0	with	19	0	3	1	Fence	Fence	turn	3.5	12.5	26.7	24.8	0.00	0.00	3.13	0.0	0	0	8005e3208f9a5410
+G19 tip|Curve wave|6m-r6|soft	22	0	with	23	0	1	0	Fence	Fence	turn	18.0	4.0	32.1	36.2					830	13	2d624a6d0163d688
+G19 tip|Curve wave|6m-r6|soft	22	0	with	24	0	2	0	Fence	Fence	turn	12.0	4.0	19.4	18.8					53	9	42dce3c8ccd720f9
+G19 tip|Curve wave|6m-r6|soft	22	0	with	25	0	3	1	Fence	Fence	turn	12.0	4.5	27.4	24.8	0.00	0.01	3.15	0.0	0	0	37c3e547ce8f965f
+G19 tip|Curve wave|6m-r6|soft	22	0	against	21	0	1	0	Fence	Fence	turn	16.5	8.0	32.8	36.2					1013	12	670a3da63bf52d7f
+G19 tip|Curve wave|6m-r6|soft	22	0	against	20	0	2	0	Fence	Fence	turn	6.0	8.0	20.0	18.8					57	5	2b8a9d1328a18a91
+G19 tip|Curve wave|6m-r6|soft	22	0	against	19	0	3	1	Fence	Fence	turn	5.9	7.0	25.5	24.8	0.00	0.00	1.87	0.0	0	0	09bbeb4d06192bf4
+G19 tip|Curve wave|6m-r6|soft	22	0	against	23	0	1	0	Fence	Fence	turn	16.5	6.0	31.7	36.2					788	644	ed9de3e47782c2d4
+G19 tip|Curve wave|6m-r6|soft	22	0	against	24	0	2	0	Fence	Fence	turn	6.9	6.0	18.8	18.8					46	6	e969c28e378f0efb
+G19 tip|Curve wave|6m-r6|soft	22	0	against	25	0	3	1	Fence	Fence	turn	6.7	6.0	25.2	24.8	0.01	0.00	1.81	0.0	0	0	3e3f8f247eec69b4
+G19 tip|Curve wave|6m-r6|soft	23	0	with	22	0	1	0	Fence	Fence	turn	18.0	12.0	31.5	36.2					1014	13	6eb27f2d4c2a5c9b
+G19 tip|Curve wave|6m-r6|soft	23	0	with	21	0	2	0	Fence	Fence	turn	3.0	12.0	19.2	18.8					44	3	2465c790e518ef0c
+G19 tip|Curve wave|6m-r6|soft	23	0	with	20	0	3	1	Fence	Fence	turn	3.5	12.0	26.4	24.8	0.00	0.01	3.13	0.0	0	0	93e00e6468aa2336
+G19 tip|Curve wave|6m-r6|soft	23	0	with	24	0	1	0	Fence	Fence	turn	18.0	4.0	32.0	36.2					777	13	1e8c466b27015149
+G19 tip|Curve wave|6m-r6|soft	23	0	with	25	0	2	0	Fence	Fence	turn	12.0	4.0	19.4	18.8					51	9	55c9035e645080e9
+G19 tip|Curve wave|6m-r6|soft	23	0	with	26	0	3	1	Fence	Fence	turn	12.0	3.5	26.4	24.8	0.00	0.01	3.15	0.0	0	0	8032fa62366f08c5
+G19 tip|Curve wave|6m-r6|soft	23	0	against	22	0	1	0	Fence	Fence	turn	16.5	8.0	32.7	36.2					1013	12	44e01f51d005e13d
+G19 tip|Curve wave|6m-r6|soft	23	0	against	21	0	2	0	Fence	Fence	turn	6.0	8.0	20.0	18.8					60	5	5c85f41fc4050e07
+G19 tip|Curve wave|6m-r6|soft	23	0	against	20	0	3	1	Fence	Fence	turn	5.8	7.0	25.3	24.8	0.01	0.00	1.81	0.0	0	0	352ba65441fc6446
+G19 tip|Curve wave|6m-r6|soft	23	0	against	24	0	1	0	Fence	Fence	turn	16.5	6.0	31.7	36.2					818	664	aad0ebfb86a48f65
+G19 tip|Curve wave|6m-r6|soft	23	0	against	25	0	2	0	Fence	Fence	turn	6.9	6.0	18.9	18.8					49	6	9bdefa16a87fb2d5
+G19 tip|Curve wave|6m-r6|soft	23	0	against	26	0	3	1	Fence	Fence	turn	6.9	6.0	25.4	24.8	0.00	0.00	1.86	0.0	0	0	c77a0e046c828233
+G19 tip|Curve wave|6m-r6|soft	24	0	with	23	0	1	0	Fence	Fence	turn	18.0	12.0	31.6	36.2					1014	13	913c536f98212482
+G19 tip|Curve wave|6m-r6|soft	24	0	with	22	0	2	0	Fence	Fence	turn	3.0	12.0	19.3	18.8					44	3	2311b6c439881871
+G19 tip|Curve wave|6m-r6|soft	24	0	with	21	0	3	1	Fence	Fence	turn	3.5	12.0	26.4	24.8	0.00	0.01	3.11	0.0	0	0	9a4cf0d904850590
+G19 tip|Curve wave|6m-r6|soft	24	0	with	25	0	1	0	Fence	Fence	turn	18.0	4.0	32.0	36.2					774	13	8cc6dfa6ef43d976
+G19 tip|Curve wave|6m-r6|soft	24	0	with	26	0	2	0	Fence	Fence	turn	12.0	4.0	19.4	18.8					52	9	5cb9ef5716d88d74
+G19 tip|Curve wave|6m-r6|soft	24	0	with	27	0	3	1	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	24	0	against	23	0	1	0	Fence	Fence	turn	16.5	8.0	32.7	36.2					1013	12	9fbc3cc69ba00e3c
+G19 tip|Curve wave|6m-r6|soft	24	0	against	22	0	2	0	Fence	Fence	turn	6.0	8.0	19.9	18.8					63	5	408cf674a483591b
+G19 tip|Curve wave|6m-r6|soft	24	0	against	21	0	3	1	Fence	Fence	turn	5.4	7.0	25.0	24.8	0.00	0.00	1.88	0.0	0	0	879eb3124e45f348
+G19 tip|Curve wave|6m-r6|soft	24	0	against	25	0	1	0	Fence	Fence	turn	16.5	6.0	31.7	36.2					844	564	c639f61529530481
+G19 tip|Curve wave|6m-r6|soft	24	0	against	26	0	2	0	Fence	Fence	turn	7.0	6.0	18.8	18.8					43	6	a75a512be89c1a14
+G19 tip|Curve wave|6m-r6|soft	24	0	against	27	0	3	1	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	25	0	with	24	0	1	0	Fence	Fence	turn	18.0	12.0	31.6	36.2					1014	13	f046988ce2221b4b
+G19 tip|Curve wave|6m-r6|soft	25	0	with	23	0	2	0	Fence	Fence	turn	3.0	12.0	19.3	18.8					49	3	790a4b9902421be0
+G19 tip|Curve wave|6m-r6|soft	25	0	with	22	0	3	1	Fence	Fence	turn	4.5	12.0	27.4	24.8	0.00	0.01	3.15	0.0	0	0	0c497c781a071a1b
+G19 tip|Curve wave|6m-r6|soft	25	0	with	26	0	1	0	Fence	Fence	turn	18.0	4.0	32.0	36.2					1014	13	dfb660d526350368
+G19 tip|Curve wave|6m-r6|soft	25	0	with	27	0	2	0	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	25	0	with	28	0	3	1	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	25	0	against	24	0	1	0	Fence	Fence	turn	16.5	8.0	32.7	36.2					1013	12	4c60b10fcebfda62
+G19 tip|Curve wave|6m-r6|soft	25	0	against	23	0	2	0	Fence	Fence	turn	6.0	8.0	19.9	18.8					60	5	5a9860b798e7f7c1
+G19 tip|Curve wave|6m-r6|soft	25	0	against	22	0	3	1	Fence	Fence	turn	6.0	7.5	26.0	24.8	0.01	0.00	1.81	0.0	0	0	0cc0e2575b40ed53
+G19 tip|Curve wave|6m-r6|soft	25	0	against	26	0	1	0	Fence	Fence	turn	16.5	6.0	31.8	36.2					803	12	551deca6aa65fdb0
+G19 tip|Curve wave|6m-r6|soft	25	0	against	27	0	2	0	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	25	0	against	28	0	3	1	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	26	0	with	25	0	1	0	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	26	0	with	24	0	2	0	Fence	Fence	turn	3.0	12.0	19.3	18.8					39	3	c6ee69174aa8cebb
+G19 tip|Curve wave|6m-r6|soft	26	0	with	23	0	3	1	Fence	Fence	turn	3.5	12.0	26.4	24.8	0.00	0.01	3.15	0.0	0	0	725e1e9fb06cef81
+G19 tip|Curve wave|6m-r6|soft	26	0	with	27	0	1	0	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	26	0	with	28	0	2	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	26	0	with	29	0	3	1	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	26	0	against	25	0	1	0	Fence	Fence	turn	16.5	8.0	32.7	36.2					1013	12	b03244c42f3a72a8
+G19 tip|Curve wave|6m-r6|soft	26	0	against	24	0	2	0	Fence	Fence	turn	6.0	8.0	19.8	18.8					59	5	894a9aa42d61bdf9
+G19 tip|Curve wave|6m-r6|soft	26	0	against	23	0	3	1	Fence	Fence	turn	6.0	7.5	26.0	24.8	0.00	0.00	1.86	0.0	0	0	362a5954ce029f7a
+G19 tip|Curve wave|6m-r6|soft	26	0	against	27	0	1	0	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	26	0	against	28	0	2	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	26	0	against	29	0	3	1	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	27	0	with	26	0	1	0	Fence	Fence	turn	19.5	4.0	46.9	36.2					1031	30	4563a299dc4c5e6c
+G19 tip|Curve wave|6m-r6|soft	27	0	with	25	0	2	0	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	27	0	with	24	0	3	1	Fence	Fence	turn	3.5	12.0	26.4	24.8	0.00	0.01	3.24	0.0	0	0	eee109be671a549d
+G19 tip|Curve wave|6m-r6|soft	27	0	with	28	0	1	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	27	0	with	29	0	2	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	27	0	with	30	0	3	1	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	27	0	against	26	0	1	0	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	27	0	against	25	0	2	0	Fence	Fence	turn	6.0	8.0	19.8	18.8					56	5	ef76d4868a9417e9
+G19 tip|Curve wave|6m-r6|soft	27	0	against	24	0	3	1	Fence	Fence	turn	6.0	8.0	26.5	24.8	0.00	0.00	1.86	0.0	0	0	da51ce0e680483c3
+G19 tip|Curve wave|6m-r6|soft	27	0	against	28	0	1	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	27	0	against	29	0	2	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	27	0	against	30	0	3	1	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	28	0	with	27	0	1	0	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	28	0	with	26	0	2	0	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	28	0	with	25	0	3	1	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	28	0	with	29	0	1	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	28	0	with	30	0	2	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	28	0	with	31	0	3	1	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	28	0	against	27	0	1	0	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	28	0	against	26	0	2	0	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	28	0	against	25	0	3	1	Fence	Fence	turn	6.0	8.0	26.5	24.8	0.00	0.00	1.81	0.0	0	0	b4c86a559f674963
+G19 tip|Curve wave|6m-r6|soft	28	0	against	29	0	1	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	28	0	against	30	0	2	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	28	0	against	31	0	3	1	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	29	0	with	28	0	1	0	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	29	0	with	27	0	2	0	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	29	0	with	26	0	3	1	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	29	0	with	30	0	1	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	29	0	with	31	0	2	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	29	0	against	28	0	1	0	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	29	0	against	27	0	2	0	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	29	0	against	26	0	3	1	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	29	0	against	30	0	1	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	29	0	against	31	0	2	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	30	0	with	29	0	1	0	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	30	0	with	28	0	2	0	Fence	Fence	BudgetSpent									5000		
+G19 tip|Curve wave|6m-r6|soft	30	0	with	27	0	3	1	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	30	0	with	31	0	1	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	30	0	against	29	0	1	0	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	30	0	against	28	0	2	0	Fence	Fence	turn	6.0	8.0	19.7	18.8					43	5	6cc04e6077f75d3a
+G19 tip|Curve wave|6m-r6|soft	30	0	against	27	0	3	1	Fence	Fence	NoTurnFits									300		
+G19 tip|Curve wave|6m-r6|soft	30	0	against	31	0	1	0	Fence	Fence	NoRoomToLand									0		
+G19 tip|Curve wave|6m-r6|soft	31	0	with	30	0	1	0	Fence	Fence	NoTurnFits									1		
+G19 tip|Curve wave|6m-r6|soft	31	0	with	29	0	2	0	Fence	Fence	NoTurnFits									1		
+G19 tip|Curve wave|6m-r6|soft	31	0	with	28	0	3	1	Fence	Fence	NoTurnFits									1		
+G19 tip|Curve wave|6m-r6|soft	31	0	against	30	0	1	0	Fence	Fence	NoTurnFits									1		
+G19 tip|Curve wave|6m-r6|soft	31	0	against	29	0	2	0	Fence	Fence	NoTurnFits									1		
+G19 tip|Curve wave|6m-r6|soft	31	0	against	28	0	3	1	Fence	Fence	NoTurnFits									1		

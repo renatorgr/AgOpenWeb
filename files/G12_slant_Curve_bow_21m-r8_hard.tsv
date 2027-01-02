@@ -1,0 +1,241 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G12 slant|Curve bow|21m-r8|hard	-10	0	with	-9	0	1	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-10	0	with	-8	0	2	1	Fence	Fence	NoTurnFits									45		
+G12 slant|Curve bow|21m-r8|hard	-10	0	with	-7	0	3	1	Fence	Fence	NoTurnFits									45		
+G12 slant|Curve bow|21m-r8|hard	-10	0	against	-9	0	1	1	Fence	Fence	NoTurnFits									45		
+G12 slant|Curve bow|21m-r8|hard	-10	0	against	-8	0	2	1	Fence	Fence	NoTurnFits									45		
+G12 slant|Curve bow|21m-r8|hard	-10	0	against	-7	0	3	1	Fence	Fence	NoTurnFits									45		
+G12 slant|Curve bow|21m-r8|hard	-9	0	with	-10	0	1	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-9	0	with	-8	0	1	1	Fence	Fence	turn	75.0	30.0	70.6	30.1	0.01	0.00	7.85	12.0	1052	51	89231545287ea32b
+G12 slant|Curve bow|21m-r8|hard	-9	0	with	-7	0	2	1	Fence	Fence	turn	75.0	25.0	81.8	51.1	0.01	0.00	17.57	53.1	1057	56	5d05f2e67e5099d9
+G12 slant|Curve bow|21m-r8|hard	-9	0	with	-6	0	3	1	Fence	Fence	turn	75.0	20.0	97.9	72.1	0.01	0.00	22.42	69.6	1052	51	c59e0bc1266e1b12
+G12 slant|Curve bow|21m-r8|hard	-9	0	against	-10	0	1	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-9	0	against	-8	0	1	1	Fence	Fence	turn	17.5	21.0	30.6	30.1	0.01	0.00	2.81	0.0	0	0	1ac1618169322ed2
+G12 slant|Curve bow|21m-r8|hard	-9	0	against	-7	0	2	1	Fence	Fence	turn	17.5	21.0	51.8	51.1	0.00	0.00	3.12	0.0	0	0	84489ade762c6204
+G12 slant|Curve bow|21m-r8|hard	-9	0	against	-6	0	3	1	Fence	Fence	turn	17.5	21.0	73.2	72.1	0.00	0.00	3.06	0.0	0	0	47135bee914895a9
+G12 slant|Curve bow|21m-r8|hard	-8	0	with	-9	0	1	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-8	0	with	-10	0	2	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-8	0	with	-7	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.01	0.00	2.48	0.0	0	0	14a54de44b466d58
+G12 slant|Curve bow|21m-r8|hard	-8	0	with	-6	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.01	0.00	2.48	0.0	0	0	33ddaf51fe71f75b
+G12 slant|Curve bow|21m-r8|hard	-8	0	with	-5	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.01	0.00	2.46	0.0	0	0	7ebcabe708200afb
+G12 slant|Curve bow|21m-r8|hard	-8	0	against	-9	0	1	1	Fence	Fence	turn	21.0	18.0	31.1	30.1	0.01	0.00	2.81	0.0	0	0	5c62a08cef535232
+G12 slant|Curve bow|21m-r8|hard	-8	0	against	-10	0	2	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-8	0	against	-7	0	1	1	Fence	Fence	turn	17.5	21.0	30.4	30.1	0.00	0.00	3.12	0.0	0	0	5a657e0a086bd4c7
+G12 slant|Curve bow|21m-r8|hard	-8	0	against	-6	0	2	1	Fence	Fence	turn	17.5	21.0	51.8	51.1	0.01	0.00	3.06	0.0	0	0	f9758b5165c91036
+G12 slant|Curve bow|21m-r8|hard	-8	0	against	-5	0	3	1	Fence	Fence	turn	17.5	21.0	73.2	72.1	0.01	0.00	2.95	0.0	0	0	3ed025ab0021b975
+G12 slant|Curve bow|21m-r8|hard	-7	0	with	-8	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.01	0.00	2.48	0.0	0	0	6cadcf922ea3bff4
+G12 slant|Curve bow|21m-r8|hard	-7	0	with	-9	0	2	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-7	0	with	-10	0	3	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-7	0	with	-6	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.00	2.48	0.0	0	0	6aec8c545988dd4b
+G12 slant|Curve bow|21m-r8|hard	-7	0	with	-5	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.00	2.46	0.0	0	0	e4fdf34501609a0b
+G12 slant|Curve bow|21m-r8|hard	-7	0	with	-4	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.00	2.44	0.0	0	0	266d5279349444c9
+G12 slant|Curve bow|21m-r8|hard	-7	0	against	-8	0	1	1	Fence	Fence	turn	21.0	17.5	30.4	30.1	0.00	0.00	3.12	0.0	0	0	cad42d7ad5ed6267
+G12 slant|Curve bow|21m-r8|hard	-7	0	against	-9	0	2	1	Fence	Fence	turn	21.0	18.0	52.3	51.1	0.00	0.00	3.12	0.0	0	0	67283d0ef116cb74
+G12 slant|Curve bow|21m-r8|hard	-7	0	against	-10	0	3	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-7	0	against	-6	0	1	1	Fence	Fence	turn	17.5	21.0	30.4	30.1	0.00	0.00	3.06	0.0	0	0	e6a2a913e488a8d2
+G12 slant|Curve bow|21m-r8|hard	-7	0	against	-5	0	2	1	Fence	Fence	turn	17.5	21.0	51.8	51.1	0.00	0.00	2.95	0.0	0	0	cb26c5848f5d20d9
+G12 slant|Curve bow|21m-r8|hard	-7	0	against	-4	0	3	1	Fence	Fence	turn	17.5	21.0	73.3	72.1	0.00	0.00	2.95	0.0	0	0	77a32987e86277ac
+G12 slant|Curve bow|21m-r8|hard	-6	0	with	-7	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.00	2.48	0.0	0	0	868519532607bcf3
+G12 slant|Curve bow|21m-r8|hard	-6	0	with	-8	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.01	0.00	2.48	0.0	0	0	9bc9558b92b1fa7b
+G12 slant|Curve bow|21m-r8|hard	-6	0	with	-9	0	3	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	-6	0	with	-5	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.00	2.46	0.0	0	0	7b5d8b5d7191d4d2
+G12 slant|Curve bow|21m-r8|hard	-6	0	with	-4	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.00	2.44	0.0	0	0	6c68872ebcf48f40
+G12 slant|Curve bow|21m-r8|hard	-6	0	with	-3	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.39	0.0	0	0	d604d1b720522f19
+G12 slant|Curve bow|21m-r8|hard	-6	0	against	-7	0	1	1	Fence	Fence	turn	21.0	17.5	30.4	30.1	0.00	0.00	3.06	0.0	0	0	e21121b706c75b82
+G12 slant|Curve bow|21m-r8|hard	-6	0	against	-8	0	2	1	Fence	Fence	turn	21.0	17.5	51.8	51.1	0.01	0.00	3.06	0.0	0	0	b1da2f4097e4cfee
+G12 slant|Curve bow|21m-r8|hard	-6	0	against	-9	0	3	1	Fence	Fence	turn	21.0	18.0	73.7	72.1	0.00	0.00	3.06	0.0	0	0	1195c71de4a7fcd9
+G12 slant|Curve bow|21m-r8|hard	-6	0	against	-5	0	1	1	Fence	Fence	turn	17.5	21.0	30.4	30.1	0.00	0.00	2.95	0.0	0	0	351e91ccf97b8f84
+G12 slant|Curve bow|21m-r8|hard	-6	0	against	-4	0	2	1	Fence	Fence	turn	17.5	21.0	51.9	51.1	0.00	0.00	2.95	0.0	0	0	365ad12d0927b26d
+G12 slant|Curve bow|21m-r8|hard	-6	0	against	-3	0	3	1	Fence	Fence	turn	17.5	21.0	73.4	72.1	0.01	0.00	2.85	0.0	0	0	fd1f00e141af28e6
+G12 slant|Curve bow|21m-r8|hard	-5	0	with	-6	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.00	2.46	0.0	0	0	c19add296870421e
+G12 slant|Curve bow|21m-r8|hard	-5	0	with	-7	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.00	2.46	0.0	0	0	efc9f934ca7f48b3
+G12 slant|Curve bow|21m-r8|hard	-5	0	with	-8	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.01	0.00	2.46	0.0	0	0	1e90fc8082fc96bb
+G12 slant|Curve bow|21m-r8|hard	-5	0	with	-4	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.00	2.44	0.0	0	0	349fee94c723e088
+G12 slant|Curve bow|21m-r8|hard	-5	0	with	-3	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.00	2.39	0.0	0	0	b076dd0b16828e61
+G12 slant|Curve bow|21m-r8|hard	-5	0	with	-2	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.39	0.0	0	0	ee438cc6a9415d9a
+G12 slant|Curve bow|21m-r8|hard	-5	0	against	-6	0	1	1	Fence	Fence	turn	21.0	17.5	30.4	30.1	0.00	0.00	2.95	0.0	0	0	41713374e6c0e270
+G12 slant|Curve bow|21m-r8|hard	-5	0	against	-7	0	2	1	Fence	Fence	turn	21.0	17.5	51.8	51.1	0.00	0.00	2.95	0.0	0	0	bbc38fd9d202acd1
+G12 slant|Curve bow|21m-r8|hard	-5	0	against	-8	0	3	1	Fence	Fence	turn	21.0	17.5	73.2	72.1	0.01	0.00	2.95	0.0	0	0	e94753149c7ced55
+G12 slant|Curve bow|21m-r8|hard	-5	0	against	-4	0	1	1	Fence	Fence	turn	17.5	21.0	30.5	30.1	0.00	0.00	2.95	0.0	0	0	aa390e7d2306ac47
+G12 slant|Curve bow|21m-r8|hard	-5	0	against	-3	0	2	1	Fence	Fence	turn	17.5	21.0	52.0	51.1	0.00	0.00	2.85	0.0	0	0	a557bc3814496c58
+G12 slant|Curve bow|21m-r8|hard	-5	0	against	-2	0	3	1	Fence	Fence	turn	17.5	22.0	74.5	72.1	0.00	0.01	2.76	0.0	0	0	c5fc97d806fac8b9
+G12 slant|Curve bow|21m-r8|hard	-4	0	with	-5	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.00	2.44	0.0	0	0	d7790646c87d4164
+G12 slant|Curve bow|21m-r8|hard	-4	0	with	-6	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.00	2.44	0.0	0	0	098b4728a8b405c8
+G12 slant|Curve bow|21m-r8|hard	-4	0	with	-7	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.00	2.44	0.0	0	0	8bf1627c0de22b99
+G12 slant|Curve bow|21m-r8|hard	-4	0	with	-3	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.00	2.39	0.0	0	0	59919d3acf8d3e5e
+G12 slant|Curve bow|21m-r8|hard	-4	0	with	-2	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.39	0.0	0	0	96909ab0a6648b79
+G12 slant|Curve bow|21m-r8|hard	-4	0	with	-1	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.39	0.0	0	0	a527090b22ecc8b3
+G12 slant|Curve bow|21m-r8|hard	-4	0	against	-5	0	1	1	Fence	Fence	turn	21.0	17.5	30.5	30.1	0.00	0.00	2.95	0.0	0	0	2825e0d9a29aa253
+G12 slant|Curve bow|21m-r8|hard	-4	0	against	-6	0	2	1	Fence	Fence	turn	21.0	17.5	51.9	51.1	0.00	0.00	2.95	0.0	0	0	881f4ffe323897a1
+G12 slant|Curve bow|21m-r8|hard	-4	0	against	-7	0	3	1	Fence	Fence	turn	21.0	17.5	73.3	72.1	0.00	0.00	2.95	0.0	0	0	2d7c48f412ef47cc
+G12 slant|Curve bow|21m-r8|hard	-4	0	against	-3	0	1	1	Fence	Fence	turn	17.5	21.0	30.6	30.1	0.00	0.00	2.85	0.0	0	0	f30e16695492dbc0
+G12 slant|Curve bow|21m-r8|hard	-4	0	against	-2	0	2	1	Fence	Fence	turn	17.5	22.0	53.1	51.1	0.00	0.01	2.76	0.0	0	0	e08b997c65baea51
+G12 slant|Curve bow|21m-r8|hard	-4	0	against	-1	0	3	1	Fence	Fence	turn	17.5	21.0	73.2	72.1	0.00	0.00	3.08	0.0	0	0	d3595d184c0d8b94
+G12 slant|Curve bow|21m-r8|hard	-3	0	with	-4	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.00	2.39	0.0	0	0	e03526a24d9feb8e
+G12 slant|Curve bow|21m-r8|hard	-3	0	with	-5	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.00	2.39	0.0	0	0	374b0815cb76aa25
+G12 slant|Curve bow|21m-r8|hard	-3	0	with	-6	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.39	0.0	0	0	98327e56d4c792a1
+G12 slant|Curve bow|21m-r8|hard	-3	0	with	-2	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.43	0.0	0	0	707881b8749ce652
+G12 slant|Curve bow|21m-r8|hard	-3	0	with	-1	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.43	0.0	0	0	ae36fb7937356a98
+G12 slant|Curve bow|21m-r8|hard	-3	0	with	0	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.43	0.0	0	0	a900c5eaf2d0a5f3
+G12 slant|Curve bow|21m-r8|hard	-3	0	against	-4	0	1	1	Fence	Fence	turn	21.0	17.5	30.6	30.1	0.00	0.00	2.85	0.0	0	0	8ac671f9b5088cb8
+G12 slant|Curve bow|21m-r8|hard	-3	0	against	-5	0	2	1	Fence	Fence	turn	21.0	17.5	52.0	51.1	0.00	0.00	2.85	0.0	0	0	7941042633eff298
+G12 slant|Curve bow|21m-r8|hard	-3	0	against	-6	0	3	1	Fence	Fence	turn	21.0	17.5	73.4	72.1	0.01	0.00	2.85	0.0	0	0	a671a0c6a0247856
+G12 slant|Curve bow|21m-r8|hard	-3	0	against	-2	0	1	1	Fence	Fence	turn	17.5	22.0	31.7	30.1	0.00	0.00	2.76	0.0	0	0	280e9cb37e4c1b89
+G12 slant|Curve bow|21m-r8|hard	-3	0	against	-1	0	2	1	Fence	Fence	turn	17.5	21.0	51.8	51.1	0.00	0.00	3.08	0.0	0	0	57dc71cdf299542c
+G12 slant|Curve bow|21m-r8|hard	-3	0	against	0	0	3	1	Fence	Fence	turn	17.5	21.0	73.2	72.1	0.00	0.00	3.03	0.0	0	0	9a445c1adf9c0ddc
+G12 slant|Curve bow|21m-r8|hard	-2	0	with	-3	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.43	0.0	0	0	5088c232b5705c62
+G12 slant|Curve bow|21m-r8|hard	-2	0	with	-4	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.39	0.0	0	0	ff92dd7043c5c275
+G12 slant|Curve bow|21m-r8|hard	-2	0	with	-5	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.39	0.0	0	0	72be4910f8dff702
+G12 slant|Curve bow|21m-r8|hard	-2	0	with	-1	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.43	0.0	0	0	2ebf200b5984b5ea
+G12 slant|Curve bow|21m-r8|hard	-2	0	with	0	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.43	0.0	0	0	0968537429528ff9
+G12 slant|Curve bow|21m-r8|hard	-2	0	with	1	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.43	0.0	0	0	8b84e942a25211de
+G12 slant|Curve bow|21m-r8|hard	-2	0	against	-3	0	1	1	Fence	Fence	turn	22.0	17.5	31.7	30.1	0.00	0.00	2.76	0.0	0	0	d0c1fdb9a9588a41
+G12 slant|Curve bow|21m-r8|hard	-2	0	against	-4	0	2	1	Fence	Fence	turn	22.0	17.5	53.1	51.1	0.00	0.01	2.76	0.0	0	0	6d693f6ba5cecd55
+G12 slant|Curve bow|21m-r8|hard	-2	0	against	-5	0	3	1	Fence	Fence	turn	22.0	17.5	74.5	72.1	0.00	0.01	2.76	0.0	0	0	d63504c42ea188e5
+G12 slant|Curve bow|21m-r8|hard	-2	0	against	-1	0	1	1	Fence	Fence	turn	17.5	21.0	30.3	30.1	0.00	0.01	3.08	0.0	0	0	943f72dc8b1185e3
+G12 slant|Curve bow|21m-r8|hard	-2	0	against	0	0	2	1	Fence	Fence	turn	17.5	21.0	51.8	51.1	0.00	0.01	3.03	0.0	0	0	f547ea2f2d1d2deb
+G12 slant|Curve bow|21m-r8|hard	-2	0	against	1	0	3	1	Fence	Fence	turn	17.5	21.0	73.3	72.1	0.00	0.01	3.00	0.0	0	0	ca5ca2ef88fdf825
+G12 slant|Curve bow|21m-r8|hard	-1	0	with	-2	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.43	0.0	0	0	fef27bf43178797a
+G12 slant|Curve bow|21m-r8|hard	-1	0	with	-3	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.43	0.0	0	0	c54f6e630fe4e9f0
+G12 slant|Curve bow|21m-r8|hard	-1	0	with	-4	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.39	0.0	0	0	a524687ab1d21203
+G12 slant|Curve bow|21m-r8|hard	-1	0	with	0	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.44	0.0	0	0	2a34c3e8c7029e49
+G12 slant|Curve bow|21m-r8|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.44	0.0	0	0	9349fede5fd3e96e
+G12 slant|Curve bow|21m-r8|hard	-1	0	with	2	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.46	0.0	0	0	43e5bcb0e4400eec
+G12 slant|Curve bow|21m-r8|hard	-1	0	against	-2	0	1	1	Fence	Fence	turn	21.0	17.5	30.3	30.1	0.00	0.01	3.08	0.0	0	0	35f083cc535f0023
+G12 slant|Curve bow|21m-r8|hard	-1	0	against	-3	0	2	1	Fence	Fence	turn	21.0	17.5	51.8	51.1	0.00	0.00	3.08	0.0	0	0	c6edc84e93212c80
+G12 slant|Curve bow|21m-r8|hard	-1	0	against	-4	0	3	1	Fence	Fence	turn	21.0	17.5	73.2	72.1	0.00	0.00	3.08	0.0	0	0	4a08642db95f437c
+G12 slant|Curve bow|21m-r8|hard	-1	0	against	0	0	1	1	Fence	Fence	turn	17.5	21.0	30.4	30.1	0.00	0.00	3.03	0.0	0	0	e53c1d30f9d9ce30
+G12 slant|Curve bow|21m-r8|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	17.5	21.0	51.8	51.1	0.00	0.00	3.00	0.0	0	0	725df243dce40956
+G12 slant|Curve bow|21m-r8|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	17.5	21.0	73.3	72.1	0.00	0.01	2.84	0.0	0	0	6c18a1b35333a09f
+G12 slant|Curve bow|21m-r8|hard	0	0	with	-1	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.44	0.0	0	0	f2e4d0a05814ae45
+G12 slant|Curve bow|21m-r8|hard	0	0	with	-2	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.43	0.0	0	0	39e6a3b54703531d
+G12 slant|Curve bow|21m-r8|hard	0	0	with	-3	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.43	0.0	0	0	aae80cc6cb1e0fe3
+G12 slant|Curve bow|21m-r8|hard	0	0	with	1	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.45	0.0	0	0	5945727ca8ee0bab
+G12 slant|Curve bow|21m-r8|hard	0	0	with	2	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.46	0.0	0	0	6194d3f9b6e0ea21
+G12 slant|Curve bow|21m-r8|hard	0	0	with	3	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.45	0.0	0	0	a9f82e425a6b8071
+G12 slant|Curve bow|21m-r8|hard	0	0	against	-1	0	1	1	Fence	Fence	turn	21.0	17.5	30.4	30.1	0.00	0.00	3.03	0.0	0	0	00bccae2e4433744
+G12 slant|Curve bow|21m-r8|hard	0	0	against	-2	0	2	1	Fence	Fence	turn	21.0	17.5	51.8	51.1	0.00	0.01	3.03	0.0	0	0	a9de7afa623ccf93
+G12 slant|Curve bow|21m-r8|hard	0	0	against	-3	0	3	1	Fence	Fence	turn	21.0	17.5	73.2	72.1	0.00	0.00	3.03	0.0	0	0	90db7ea368f85110
+G12 slant|Curve bow|21m-r8|hard	0	0	against	1	0	1	1	Fence	Fence	turn	19.5	21.0	32.5	30.1	0.00	0.00	3.00	0.0	0	0	ae65d97f41bb0991
+G12 slant|Curve bow|21m-r8|hard	0	0	against	2	0	2	1	Fence	Fence	turn	19.5	21.0	54.0	51.1	0.00	0.01	2.84	0.0	0	0	5638fd6fb39e7af4
+G12 slant|Curve bow|21m-r8|hard	0	0	against	3	0	3	1	Fence	Fence	turn	19.5	21.0	75.5	72.1	0.00	0.00	2.88	0.0	0	0	f7c1fae184599eec
+G12 slant|Curve bow|21m-r8|hard	1	0	with	0	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.45	0.0	0	0	ece9c51bf0233dff
+G12 slant|Curve bow|21m-r8|hard	1	0	with	-1	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.44	0.0	0	0	df8e684b2c0bc372
+G12 slant|Curve bow|21m-r8|hard	1	0	with	-2	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.43	0.0	0	0	3203816844d0ac2e
+G12 slant|Curve bow|21m-r8|hard	1	0	with	2	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.46	0.0	0	0	0cf3556b45a6d826
+G12 slant|Curve bow|21m-r8|hard	1	0	with	3	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.45	0.0	0	0	033d057ed8c68d46
+G12 slant|Curve bow|21m-r8|hard	1	0	with	4	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.45	0.0	0	0	fa21106083368e04
+G12 slant|Curve bow|21m-r8|hard	1	0	against	0	0	1	1	Fence	Fence	turn	21.0	19.5	32.5	30.1	0.00	0.00	3.00	0.0	0	0	759670407d46e15d
+G12 slant|Curve bow|21m-r8|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	21.0	17.5	51.8	51.1	0.00	0.00	3.00	0.0	0	0	462e4da9508e1d1a
+G12 slant|Curve bow|21m-r8|hard	1	0	against	-2	0	3	1	Fence	Fence	turn	21.0	17.5	73.3	72.1	0.00	0.01	3.00	0.0	0	0	fa64cd805b1bd05d
+G12 slant|Curve bow|21m-r8|hard	1	0	against	2	0	1	1	Fence	Fence	turn	17.5	21.0	30.4	30.1	0.00	0.00	2.84	0.0	0	0	23018879621f6df1
+G12 slant|Curve bow|21m-r8|hard	1	0	against	3	0	2	1	Fence	Fence	turn	17.5	21.0	51.9	51.1	0.00	0.00	2.88	0.0	0	0	4cbd17f303105ed1
+G12 slant|Curve bow|21m-r8|hard	1	0	against	4	0	3	1	Fence	Fence	turn	17.5	21.0	73.4	72.1	0.00	0.01	2.93	0.0	0	0	b3b28337e07ef5f9
+G12 slant|Curve bow|21m-r8|hard	2	0	with	1	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.46	0.0	0	0	e3e454fcdb1a47c2
+G12 slant|Curve bow|21m-r8|hard	2	0	with	0	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.46	0.0	0	0	4fb8a6ff13cf8661
+G12 slant|Curve bow|21m-r8|hard	2	0	with	-1	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.46	0.0	0	0	4b13e41e169a0f94
+G12 slant|Curve bow|21m-r8|hard	2	0	with	3	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.45	0.0	0	0	684454e88a6a942c
+G12 slant|Curve bow|21m-r8|hard	2	0	with	4	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.45	0.0	0	0	e8805fdd447d42b2
+G12 slant|Curve bow|21m-r8|hard	2	0	with	5	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.45	0.0	0	0	f7d7824652a5d949
+G12 slant|Curve bow|21m-r8|hard	2	0	against	1	0	1	1	Fence	Fence	turn	21.0	17.5	30.4	30.1	0.00	0.00	2.84	0.0	0	0	bc2303a7eb41e875
+G12 slant|Curve bow|21m-r8|hard	2	0	against	0	0	2	1	Fence	Fence	turn	21.0	19.5	54.0	51.1	0.00	0.01	2.84	0.0	0	0	a13683181dfd7b50
+G12 slant|Curve bow|21m-r8|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	21.0	17.5	73.3	72.1	0.00	0.01	2.84	0.0	0	0	d1bd8c198d15c277
+G12 slant|Curve bow|21m-r8|hard	2	0	against	3	0	1	1	Fence	Fence	turn	17.5	21.0	30.5	30.1	0.00	0.00	2.88	0.0	0	0	de584ad4b6f06262
+G12 slant|Curve bow|21m-r8|hard	2	0	against	4	0	2	1	Fence	Fence	turn	17.5	21.0	52.0	51.1	0.00	0.01	2.93	0.0	0	0	94d3cc55c5e20166
+G12 slant|Curve bow|21m-r8|hard	2	0	against	5	0	3	1	Fence	Fence	turn	17.5	21.0	73.5	72.1	0.00	0.01	2.79	0.0	0	0	69eab76a72f0e70f
+G12 slant|Curve bow|21m-r8|hard	3	0	with	2	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.45	0.0	0	0	20d1de88e0a32614
+G12 slant|Curve bow|21m-r8|hard	3	0	with	1	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.45	0.0	0	0	54f3a6051f12eeee
+G12 slant|Curve bow|21m-r8|hard	3	0	with	0	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.45	0.0	0	0	474466ef2535aedd
+G12 slant|Curve bow|21m-r8|hard	3	0	with	4	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.42	0.0	0	0	7ca8bcfd7a90286b
+G12 slant|Curve bow|21m-r8|hard	3	0	with	5	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.45	0.0	0	0	da0a0e6d58f49458
+G12 slant|Curve bow|21m-r8|hard	3	0	with	6	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.01	0.01	2.46	0.0	0	0	65450e423e75fbb2
+G12 slant|Curve bow|21m-r8|hard	3	0	against	2	0	1	1	Fence	Fence	turn	21.0	17.5	30.5	30.1	0.00	0.00	2.88	0.0	0	0	002190f6430823e6
+G12 slant|Curve bow|21m-r8|hard	3	0	against	1	0	2	1	Fence	Fence	turn	21.0	17.5	51.9	51.1	0.00	0.00	2.88	0.0	0	0	4ae085ecde673e29
+G12 slant|Curve bow|21m-r8|hard	3	0	against	0	0	3	1	Fence	Fence	turn	21.0	19.5	75.5	72.1	0.00	0.00	2.88	0.0	0	0	0d295c36963e98e4
+G12 slant|Curve bow|21m-r8|hard	3	0	against	4	0	1	1	Fence	Fence	turn	17.5	21.0	30.5	30.1	0.00	0.00	2.93	0.0	0	0	33a87992d0de9087
+G12 slant|Curve bow|21m-r8|hard	3	0	against	5	0	2	1	Fence	Fence	turn	17.5	21.0	52.0	51.1	0.00	0.00	2.79	0.0	0	0	201fd9b7f8616c32
+G12 slant|Curve bow|21m-r8|hard	3	0	against	6	0	3	1	Fence	Fence	turn	17.5	22.0	74.5	72.1	0.00	0.00	2.84	0.0	0	0	35e7f4142418141d
+G12 slant|Curve bow|21m-r8|hard	4	0	with	3	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.42	0.0	0	0	7baad8eaeca936af
+G12 slant|Curve bow|21m-r8|hard	4	0	with	2	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.45	0.0	0	0	d41818fe604f5512
+G12 slant|Curve bow|21m-r8|hard	4	0	with	1	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.45	0.0	0	0	d3f0f23a4277e060
+G12 slant|Curve bow|21m-r8|hard	4	0	with	5	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.45	0.0	0	0	0d17e3a67b79dbf0
+G12 slant|Curve bow|21m-r8|hard	4	0	with	6	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.01	0.01	2.46	0.0	0	0	6547175373b6f68a
+G12 slant|Curve bow|21m-r8|hard	4	0	with	7	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.01	0.01	2.42	0.0	0	0	df689778782074cd
+G12 slant|Curve bow|21m-r8|hard	4	0	against	3	0	1	1	Fence	Fence	turn	21.0	17.5	30.5	30.1	0.00	0.00	2.93	0.0	0	0	da8ccddd35867b1b
+G12 slant|Curve bow|21m-r8|hard	4	0	against	2	0	2	1	Fence	Fence	turn	21.0	17.5	52.0	51.1	0.00	0.01	2.93	0.0	0	0	63e99f60afefae46
+G12 slant|Curve bow|21m-r8|hard	4	0	against	1	0	3	1	Fence	Fence	turn	21.0	17.5	73.4	72.1	0.00	0.01	2.93	0.0	0	0	a0e36bcf2b9a54c9
+G12 slant|Curve bow|21m-r8|hard	4	0	against	5	0	1	1	Fence	Fence	turn	17.5	21.0	30.6	30.1	0.00	0.00	2.79	0.0	0	0	04f16f96d3a55239
+G12 slant|Curve bow|21m-r8|hard	4	0	against	6	0	2	1	Fence	Fence	turn	17.5	22.0	53.1	51.1	0.00	0.00	2.84	0.0	0	0	0fd1b62138fca312
+G12 slant|Curve bow|21m-r8|hard	4	0	against	7	0	3	1	Fence	Fence	turn	17.5	22.5	75.1	72.1	0.00	0.00	2.74	0.0	0	0	b9fc6be2b8dca6ca
+G12 slant|Curve bow|21m-r8|hard	5	0	with	4	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.00	0.01	2.45	0.0	0	0	ffc46cfd75ce7358
+G12 slant|Curve bow|21m-r8|hard	5	0	with	3	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.00	0.01	2.45	0.0	0	0	8e482d36135589d4
+G12 slant|Curve bow|21m-r8|hard	5	0	with	2	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.00	0.01	2.45	0.0	0	0	0d69c56113956d9d
+G12 slant|Curve bow|21m-r8|hard	5	0	with	6	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.01	0.01	2.46	0.0	0	0	8de1a68c896fe3a1
+G12 slant|Curve bow|21m-r8|hard	5	0	with	7	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.01	0.01	2.42	0.0	0	0	4e968bfb59303612
+G12 slant|Curve bow|21m-r8|hard	5	0	with	8	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.01	0.01	2.48	0.0	0	0	16cc8ffcfc8d61e8
+G12 slant|Curve bow|21m-r8|hard	5	0	against	4	0	1	1	Fence	Fence	turn	21.0	17.5	30.6	30.1	0.00	0.00	2.79	0.0	0	0	d5671ea5650dba29
+G12 slant|Curve bow|21m-r8|hard	5	0	against	3	0	2	1	Fence	Fence	turn	21.0	17.5	52.0	51.1	0.00	0.00	2.79	0.0	0	0	2693fca26056958a
+G12 slant|Curve bow|21m-r8|hard	5	0	against	2	0	3	1	Fence	Fence	turn	21.0	17.5	73.5	72.1	0.00	0.01	2.79	0.0	0	0	7d1749977d4d25bb
+G12 slant|Curve bow|21m-r8|hard	5	0	against	6	0	1	1	Fence	Fence	turn	17.5	22.0	31.6	30.1	0.00	0.00	2.84	0.0	0	0	0899a130ed28555e
+G12 slant|Curve bow|21m-r8|hard	5	0	against	7	0	2	1	Fence	Fence	turn	17.5	22.5	53.6	51.1	0.00	0.00	2.74	0.0	0	0	3fa6e07d2d10120e
+G12 slant|Curve bow|21m-r8|hard	5	0	against	8	0	3	1	Fence	Fence	turn	17.5	21.0	73.3	72.1	0.00	0.00	2.99	0.0	0	0	6d3517d273b505b9
+G12 slant|Curve bow|21m-r8|hard	6	0	with	5	0	1	1	Fence	Fence	turn	19.0	19.0	30.5	30.1	0.01	0.01	2.46	0.0	0	0	de5d1e57220d22c5
+G12 slant|Curve bow|21m-r8|hard	6	0	with	4	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.01	0.01	2.46	0.0	0	0	a35a2837e7875386
+G12 slant|Curve bow|21m-r8|hard	6	0	with	3	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.01	0.01	2.46	0.0	0	0	67dbb9ffe99bf126
+G12 slant|Curve bow|21m-r8|hard	6	0	with	7	0	1	1	Fence	Fence	turn	18.5	19.0	30.2	30.1	0.01	0.00	2.42	0.0	0	0	9c267e766815ed2e
+G12 slant|Curve bow|21m-r8|hard	6	0	with	8	0	2	1	Fence	Fence	turn	18.5	19.0	51.2	51.1	0.01	0.00	2.48	0.0	0	0	680b7888263feda4
+G12 slant|Curve bow|21m-r8|hard	6	0	with	9	0	3	1	Fence	Fence	turn	22.5	43.5	89.5	72.1	0.01	0.00	2.27	0.0	0	0	490084aa3c3a4121
+G12 slant|Curve bow|21m-r8|hard	6	0	against	5	0	1	1	Fence	Fence	turn	20.9	17.5	30.5	30.1	0.00	0.00	2.84	0.0	0	0	b832c66827903c1f
+G12 slant|Curve bow|21m-r8|hard	6	0	against	4	0	2	1	Fence	Fence	turn	20.9	17.5	52.0	51.1	0.00	0.00	2.84	0.0	0	0	adab389e89a9d8a7
+G12 slant|Curve bow|21m-r8|hard	6	0	against	3	0	3	1	Fence	Fence	turn	20.9	17.5	73.5	72.1	0.00	0.00	2.84	0.0	0	0	e25d40a393c14070
+G12 slant|Curve bow|21m-r8|hard	6	0	against	7	0	1	1	Fence	Fence	turn	17.5	22.5	32.1	30.1	0.00	0.00	2.74	0.0	0	0	5635e6af83640336
+G12 slant|Curve bow|21m-r8|hard	6	0	against	8	0	2	1	Fence	Fence	turn	17.5	21.0	51.8	51.1	0.00	0.00	2.99	0.0	0	0	ffa5484fa91784b1
+G12 slant|Curve bow|21m-r8|hard	6	0	against	9	0	3	1	Fence	Fence	turn	17.5	21.0	73.3	72.1	0.00	0.00	2.97	0.0	0	0	d37262e4970a1217
+G12 slant|Curve bow|21m-r8|hard	7	0	with	6	0	1	1	Fence	Fence	turn	19.0	18.5	30.2	30.1	0.01	0.00	2.42	0.0	0	0	761eb39f0827de32
+G12 slant|Curve bow|21m-r8|hard	7	0	with	5	0	2	1	Fence	Fence	turn	19.0	19.0	51.5	51.1	0.01	0.01	2.42	0.0	0	0	f771a0a07c099206
+G12 slant|Curve bow|21m-r8|hard	7	0	with	4	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.01	0.01	2.42	0.0	0	0	8b1c56aab4f06089
+G12 slant|Curve bow|21m-r8|hard	7	0	with	8	0	1	1	Fence	Fence	turn	18.5	19.0	30.2	30.1	0.01	0.00	2.48	0.0	0	0	252b4d791fa70396
+G12 slant|Curve bow|21m-r8|hard	7	0	with	9	0	2	1	Fence	Fence	turn	22.5	43.5	68.5	51.1	0.01	0.00	2.34	0.0	0	0	6db5240630a5a560
+G12 slant|Curve bow|21m-r8|hard	7	0	with	10	0	3	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	7	0	against	6	0	1	1	Fence	Fence	turn	21.1	17.5	30.8	30.1	0.00	0.00	2.74	0.0	0	0	3c4371eaa909676e
+G12 slant|Curve bow|21m-r8|hard	7	0	against	5	0	2	1	Fence	Fence	turn	21.1	17.5	52.2	51.1	0.00	0.00	2.74	0.0	0	0	53ad8fdf41dce39a
+G12 slant|Curve bow|21m-r8|hard	7	0	against	4	0	3	1	Fence	Fence	turn	21.1	17.5	73.7	72.1	0.00	0.00	2.74	0.0	0	0	7e561574968fda9a
+G12 slant|Curve bow|21m-r8|hard	7	0	against	8	0	1	1	Fence	Fence	turn	17.5	21.0	30.3	30.1	0.00	0.00	2.99	0.0	0	0	bcd75f51854783b5
+G12 slant|Curve bow|21m-r8|hard	7	0	against	9	0	2	1	Fence	Fence	turn	17.5	21.0	51.8	51.1	0.00	0.00	2.97	0.0	0	0	8aca4432dbc2eae3
+G12 slant|Curve bow|21m-r8|hard	7	0	against	10	0	3	1	Fence	Fence	turn	17.5	21.0	73.3	72.1	0.00	0.00	3.00	0.0	0	0	ab0a2bad0583249b
+G12 slant|Curve bow|21m-r8|hard	8	0	with	7	0	1	1	Fence	Fence	turn	19.0	18.5	30.2	30.1	0.01	0.00	2.48	0.0	0	0	ed40038bc75659aa
+G12 slant|Curve bow|21m-r8|hard	8	0	with	6	0	2	1	Fence	Fence	turn	19.0	18.5	51.2	51.1	0.01	0.00	2.48	0.0	0	0	0aadb76df69f1658
+G12 slant|Curve bow|21m-r8|hard	8	0	with	5	0	3	1	Fence	Fence	turn	19.0	19.0	72.5	72.1	0.01	0.01	2.48	0.0	0	0	2c4766a6b1fc35a0
+G12 slant|Curve bow|21m-r8|hard	8	0	with	9	0	1	1	Fence	Fence	turn	22.5	43.5	47.4	30.1	0.01	0.00	2.29	0.0	1015	0	300581a2487e0a84
+G12 slant|Curve bow|21m-r8|hard	8	0	with	10	0	2	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	8	0	with	11	0	3	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	8	0	against	7	0	1	1	Fence	Fence	turn	21.0	17.5	30.3	30.1	0.00	0.00	2.99	0.0	0	0	165b87491ea1c935
+G12 slant|Curve bow|21m-r8|hard	8	0	against	6	0	2	1	Fence	Fence	turn	21.0	17.5	51.8	51.1	0.00	0.00	2.99	0.0	0	0	e50f259026feb511
+G12 slant|Curve bow|21m-r8|hard	8	0	against	5	0	3	1	Fence	Fence	turn	21.0	17.5	73.3	72.1	0.00	0.00	2.99	0.0	0	0	1f18f1e0d2adaa11
+G12 slant|Curve bow|21m-r8|hard	8	0	against	9	0	1	1	Fence	Fence	turn	17.5	21.0	30.3	30.1	0.00	0.00	2.97	0.0	0	0	f8737b39e41da7de
+G12 slant|Curve bow|21m-r8|hard	8	0	against	10	0	2	1	Fence	Fence	turn	17.5	21.0	51.8	51.1	0.00	0.00	3.00	0.0	0	0	816b1af43a0dfeee
+G12 slant|Curve bow|21m-r8|hard	8	0	against	11	0	3	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	9	0	with	8	0	1	1	Fence	Fence	turn	21.0	20.0	30.2	30.1	0.01	0.00	2.00	0.0	796	15	2e9456aecc23e6ca
+G12 slant|Curve bow|21m-r8|hard	9	0	with	7	0	2	1	Fence	Fence	turn	43.5	22.5	68.5	51.1	0.01	0.00	2.34	0.0	0	0	24c07083d9ef34d4
+G12 slant|Curve bow|21m-r8|hard	9	0	with	6	0	3	1	Fence	Fence	turn	43.5	22.5	89.5	72.1	0.01	0.00	2.27	0.0	0	0	8f0dd2ff9c4d8d45
+G12 slant|Curve bow|21m-r8|hard	9	0	with	10	0	1	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	9	0	with	11	0	2	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	9	0	against	8	0	1	1	Fence	Fence	turn	21.0	17.5	30.3	30.1	0.00	0.00	2.97	0.0	0	0	80cfd7afbc6d6cfe
+G12 slant|Curve bow|21m-r8|hard	9	0	against	7	0	2	1	Fence	Fence	turn	21.0	17.5	51.8	51.1	0.00	0.00	2.97	0.0	0	0	bdcf3d5106acb583
+G12 slant|Curve bow|21m-r8|hard	9	0	against	6	0	3	1	Fence	Fence	turn	21.0	17.5	73.3	72.1	0.00	0.00	2.97	0.0	0	0	0714c0cf46395bb3
+G12 slant|Curve bow|21m-r8|hard	9	0	against	10	0	1	1	Fence	Fence	turn	17.5	21.0	30.3	30.1	0.00	0.00	3.00	0.0	0	0	00c888dd69185a8e
+G12 slant|Curve bow|21m-r8|hard	9	0	against	11	0	2	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	10	0	with	9	0	1	1	Fence	Fence	turn	78.0	25.0	167.1	30.1	6.22	0.00	15.58	127.7	1054	53	03c47d2b09eff418
+G12 slant|Curve bow|21m-r8|hard	10	0	with	8	0	2	1	Fence	Fence	turn	78.0	20.0	168.7	51.1	20.55	0.00	3.24	109.7	1054	53	1485e287b76e88a6
+G12 slant|Curve bow|21m-r8|hard	10	0	with	7	0	3	1	Fence	Fence	turn	78.0	20.0	174.2	72.1	21.50	0.00	21.59	142.1	1054	53	dcc6309ce322d988
+G12 slant|Curve bow|21m-r8|hard	10	0	with	11	0	1	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	10	0	against	9	0	1	1	Fence	Fence	turn	21.0	17.5	30.3	30.1	0.00	0.00	3.00	0.0	0	0	acf62ed3fa7c31ea
+G12 slant|Curve bow|21m-r8|hard	10	0	against	8	0	2	1	Fence	Fence	turn	21.0	17.5	51.8	51.1	0.00	0.00	3.00	0.0	0	0	40df04f49d5e141a
+G12 slant|Curve bow|21m-r8|hard	10	0	against	7	0	3	1	Fence	Fence	turn	21.0	17.5	73.3	72.1	0.00	0.00	3.00	0.0	0	0	6e9f86ad52f16af7
+G12 slant|Curve bow|21m-r8|hard	10	0	against	11	0	1	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	11	0	with	10	0	1	1	Fence	Fence	NoRoomToLand									0		
+G12 slant|Curve bow|21m-r8|hard	11	0	with	9	0	2	1	Fence	Fence	NoTurnFits									15		
+G12 slant|Curve bow|21m-r8|hard	11	0	with	8	0	3	1	Fence	Fence	NoTurnFits									15		
+G12 slant|Curve bow|21m-r8|hard	11	0	against	10	0	1	1	Fence	Fence	NoTurnFits									15		
+G12 slant|Curve bow|21m-r8|hard	11	0	against	9	0	2	1	Fence	Fence	NoTurnFits									15		
+G12 slant|Curve bow|21m-r8|hard	11	0	against	8	0	3	1	Fence	Fence	NoTurnFits									15		
