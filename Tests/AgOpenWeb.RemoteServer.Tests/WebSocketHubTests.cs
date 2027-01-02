@@ -164,6 +164,31 @@ public class WebSocketHubTests
         await tabletTask;
     }
 
+    [Test]
+    public async Task A_command_under_way_as_control_is_lost_is_handed_on_before_the_end_of_control_is_told()
+    {
+        // Looked at first and posted after, Free Drive pressed as the link went could be put behind the end of control,
+        // which had just turned it off: on again, with no screen (CodeRabbit on fork #913).
+        var authority = new ControlAuthority();
+        var hub = new WebSocketHub(authority) { IsRestrictedCommand = _ => true };
+        var order = new List<string>();
+        Task? lost = null;
+        authority.Revoked += _ => { lock (order) order.Add("control ended"); };
+        hub.CommandHandler = (id, _) =>
+        {
+            var holder = Guid.Parse(authority.Snapshot().HolderId);
+            lost = Task.Run(() => authority.Drop(holder)); // the link goes just now
+            lost.Wait(300);
+            lock (order) order.Add(id);
+        };
+
+        await hub.HandleAsync(new ScriptedSocket("control.acquire|Tablet", "autosteer.freedrive.toggle"), CancellationToken.None)
+            .WaitAsync(TimeSpan.FromSeconds(5));
+        await lost!.WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.That(order, Is.EqualTo(new[] { "autosteer.freedrive.toggle", "control ended" }));
+    }
+
     // A tester's run on the simulator (bug report 19 Nov 2026, "tractor left field mostly
     // undone"): the log said only "[AutoSteer] Off: browser control ended: presence lost
     // (deadman)". Nothing said whether the browser's link was still open, whether the host had

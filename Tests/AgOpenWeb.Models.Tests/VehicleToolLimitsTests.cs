@@ -215,6 +215,28 @@ public class VehicleToolLimitsTests
     }
 
     [Test]
+    public void The_Overlap_and_Gap_buttons_are_held_to_the_rule_of_the_number_they_make()
+    {
+        // 6 m with a 3 m gap, then one section of 1 m: the Overlap button made the gap a 3 m overlap of a 1 m implement,
+        // and AutoSteer refused to engage (CodeRabbit on fork #913).
+        var s = new ConfigurationStore();
+        s.NumSections = 1;
+        s.Tool.SetSectionWidth(0, 100);
+        s.Tool.Overlap = -3;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(VehicleToolLimits.Check("tool.overlapSide", "overlap", s), Does.Contain("less than the implement width"));
+            Assert.That(VehicleToolLimits.Check("tool.overlapSide", "zero", s), Is.Null);
+            Assert.That(s.Tool.Overlap, Is.EqualTo(-3), "nothing changed by the look");
+        });
+        s.Tool.Overlap = 0.2;
+        Assert.That(VehicleToolLimits.Check("tool.overlapSide", "gap", s), Is.Null);
+        Assert.That(VehicleToolLimits.OverlapOf("gap", 0.2), Is.EqualTo(-0.2));
+        Assert.That(VehicleToolLimits.OverlapOf("overlap", 0), Is.EqualTo(0.1));
+    }
+
+    [Test]
     public void A_section_narrowed_below_the_overlap_is_refused_and_one_not_in_use_is_not_counted()
     {
         var s = new ConfigurationStore();

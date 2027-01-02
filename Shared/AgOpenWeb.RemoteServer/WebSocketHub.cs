@@ -360,17 +360,21 @@ public sealed class WebSocketHub
                 return;
         }
 
-        if (IsRestrictedCommand is { } restricted && restricted(id) && !_authority.HoldsFresh(conn))
+        if (IsRestrictedCommand is { } restricted && restricted(id))
         {
             // No fresh authority → dropped (an observer changes nothing). Say so to that
             // screen, or an edit typed there looks saved while the host kept its value.
-            if (_clients.TryGetValue(conn, out var refused))
+            if (!_authority.IfHoldsFresh(conn, Accept) && _clients.TryGetValue(conn, out var refused))
                 CommandRefused?.Invoke(conn, id, refused.ShouldTellRefusal());
             return;
         }
+        Accept();
 
-        CommandAccepted?.Invoke(id);
-        CommandHandler?.Invoke(id, arg);
+        void Accept()
+        {
+            CommandAccepted?.Invoke(id);
+            CommandHandler?.Invoke(id, arg);
+        }
     }
 
     // The report's FPS, LINK, CTRL, TICK and Moving Parts as one line in the app's log (fork only, PerfLogLine): at most

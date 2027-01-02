@@ -188,7 +188,9 @@ presence on a timer and on every frame from the host (`sendPresence` in `js/cont
 minimized window or a background tab gets its timers throttled but still hears the host (#766). When control
 ends, `MainViewModel.OnBrowserControlEnded` turns off AutoSteer, Free Drive, the sections (every
 one whose own button is not Off: On by hand, or left in Auto with neither master on) and the steer wizard, and the
-next screen to take control is told why.
+next screen to take control is told why. A recorded path being played stops too (2 Jan 2027: it put the section
+master back as it was recorded at the next fix, with no screen in control), and a command is looked at and queued in one step
+with who holds control (`ControlAuthority.IfHoldsFresh`), so none is run after the end of control.
 Released on purpose, all of it at once; lost by accident (the socket closed, the deadman), Free Drive and the
 wizard at once and the work (AutoSteer, the sections) after a 10 s grace (`ControlLossGrace`, #1221). The seat is
 kept for the screen that lost it (each tab sends its id first on every link, `control.screen`): back within the

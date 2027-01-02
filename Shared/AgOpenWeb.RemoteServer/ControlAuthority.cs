@@ -82,6 +82,20 @@ public sealed class ControlAuthority
             return _holder == conn && (Environment.TickCount64 - _lastPresenceTicks) <= DeadmanMs;
     }
 
+    /// <summary>Runs <paramref name="post"/> when <paramref name="conn"/> holds control, fresh; false when it does not.
+    /// The look and the post are one step: control lost is told after it. Looked at first and posted after, a command
+    /// could be put behind the end of control, and Free Drive went on with no screen (CodeRabbit on fork #913).
+    /// <paramref name="post"/> only queues: the authority waits for it.</summary>
+    public bool IfHoldsFresh(Guid conn, Action post)
+    {
+        lock (_lock)
+        {
+            if (!HoldsFresh(conn)) return false;
+            post();
+            return true;
+        }
+    }
+
     /// <summary>Take control. Granted if free or already held by this connection;
     /// denied if another connection holds it (first-come, single authority), or the empty seat is kept for
     /// another screen (#1221: the work its screen left on goes on, and only that screen picks it up).</summary>

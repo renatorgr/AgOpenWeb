@@ -179,6 +179,8 @@ public sealed class WebBackend
         // A change of the field the disk refused was only in the log; told from the writer's thread.
         if (sp.GetService<IFieldService>() is { } fields && host != null)
             fields.NotSaved += text => host.Post(() => vm.ReportFailure(text));
+        if (sp.GetService<ISettingsService>() is { } appSettings && host != null)
+            appSettings.NotSaved += text => host.Post(() => vm.ReportFailure(text)); // (only a file beside them said it)
         if (sp.GetService<Services.Fields.JobReportService>() is { } jobReport)
         {   // the job's report (fork only): hears what the view model tells the operator, for why AutoSteer went off
             vm.FailureReported += jobReport.Told;

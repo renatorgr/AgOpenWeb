@@ -139,4 +139,27 @@ public class SettingsSaveOffThreadTests
         Directory.Delete(scratch);
         Assert.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.True, "and again once it can");
     }
+
+    [Test]
+    public void A_save_the_disk_refuses_is_told_once_until_one_is_taken_again()
+    {
+        // Every setting of this computer looked saved with the disk full: only save_error.txt had it (CodeRabbit on fork #913).
+        var settings = new SettingsService(_dir);
+        var told = new List<string>();
+        settings.NotSaved += text => { lock (told) told.Add(text); };
+        void Save() { settings.Save(); settings.FlushWrites(TimeSpan.FromSeconds(5)); }
+
+        string scratch = Path.Combine(_dir, "appsettings.json.tmp");
+        Directory.CreateDirectory(scratch); // the file written aside can't be
+        Save();
+        Save();
+        Assert.That(told, Has.Count.EqualTo(1));
+        Assert.That(told[0], Does.Contain("could not be saved").And.Not.Contain(_dir), "the folder is not named on a screen");
+
+        Directory.Delete(scratch);
+        Save();
+        Directory.CreateDirectory(scratch);
+        Save();
+        Assert.That(told, Has.Count.EqualTo(2), "refused again after one that was taken");
+    }
 }
