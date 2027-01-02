@@ -350,8 +350,9 @@ internal sealed class GuidanceStep
     /// <summary>AutoSteer switched off on the host loop, taken at the cycle's start: the next engage searches the line afresh.</summary>
     public void ForgetSteering() => _trackGuidanceState = null;
 
-    /// <summary>The track this cycle's pass and nudge belong to (#107), and this cycle's contour and reversing.</summary>
-    public void Stamp(Models.Track.Track? track) => _guidanceWorking.ActiveTrack = track;
+    /// <summary>The track this cycle's pass and nudge belong to (#107), its points as the cycle began, and this cycle's contour and reversing.</summary>
+    public void Stamp(Models.Track.Track? track, List<Vec3>? points) => (_guidanceWorking.ActiveTrack, _stampedPoints) = (track, points);
+    private List<Vec3>? _stampedPoints;
     public void SetContourMode(bool contourOn) => _guidanceWorking.IsContourMode = contourOn;
     public void SetReverse(bool isReverse) => _guidanceWorking.IsReverse = isReverse;
 
@@ -889,7 +890,7 @@ internal sealed class GuidanceStep
         BuildGuidanceSnapshot(
             WithLineLabel(_guidanceWorking, shownLandingPass), displayTrack, baseTrack, hasGuidance,
             diagPathAnchorA, diagPathAnchorB, diagTurnPathCount, diagAntiTangentGuardFired)
-            with { GuideLines = guideLines, ToolPass = toolPass, XteToPass = _xteToPass, TramPasses = _tramPasses };
+            with { GuideLines = guideLines, ToolPass = toolPass, XteToPass = _xteToPass, TramPasses = _tramPasses, TrackPoints = _stampedPoints };
 
     // This cycle's cross-track error is to the pass (GuidanceSnapshot.XteToPass); set by Run, read by Snapshot.
     private bool _xteToPass;
@@ -984,8 +985,10 @@ internal sealed class GuidanceStep
     // The line a front-mounted implement's pivot steers (FrontToolLine), for the pass, bend and
     // implement it was made for. Cycle-owned. Fork only.
     private (Models.Track.Track? Track, List<Vec3>? TrackPoints, double DistAway, List<Vec3>? Bent, int Count,
-        bool Closed, double Reach, double MinRadius, bool Forward) _frontLineKey;
-    private List<Vec3>? _frontLine;
+        bool Closed, double Reach, double MinRadius) _frontLineKey;
+    // Driven against its own order and along it, each once made: as the tractor turns round on a lap the way changes from
+    // fix to fix, and a 2 km lap's line takes the cycle some 50 ms.
+    private readonly (bool Made, List<Vec3>? Line)[] _frontLines = new (bool, List<Vec3>?)[2];
 
     /// <summary>A front implement's line is followed by <see cref="Track.FrontToolFollower"/> near it
     /// (true, the default); false leaves it to Pure Pursuit, as before, for tests that compare the two.
@@ -1000,19 +1003,19 @@ internal sealed class GuidanceStep
         // The working point ahead of the rear axle: the vehicle's front hitch plus the tool's distance from it (#547).
         double reach = Math.Abs(Models.Tool.RigGeometry.AttachX(config.Vehicle, config.Tool));
         double minRadius = config.Vehicle.MinTurningRadius;
-        var key = (track, trackPoints, distAway, bent, steered.Points.Count, steered.IsClosed, reach, minRadius, forward);
+        var key = (track, trackPoints, distAway, bent, steered.Points.Count, steered.IsClosed, reach, minRadius);
         if (!ReferenceEquals(key.track, _frontLineKey.Track) || !ReferenceEquals(key.trackPoints, _frontLineKey.TrackPoints)
             || key.distAway != _frontLineKey.DistAway || !ReferenceEquals(bent, _frontLineKey.Bent)
             || key.Count != _frontLineKey.Count || key.IsClosed != _frontLineKey.Closed
-            || reach != _frontLineKey.Reach || minRadius != _frontLineKey.MinRadius
-            || forward != _frontLineKey.Forward)
+            || reach != _frontLineKey.Reach || minRadius != _frontLineKey.MinRadius)
         {
-            // The line first, then the key with it: a line that failed is not taken for this pass's.
-            var line = Track.FrontToolLine.Steered(ReferenceEquals(steered, track) ? trackPoints : steered.Points, steered.IsClosed, reach, minRadius, forward);
-            _frontLine = line;
+            Array.Clear(_frontLines);
             _frontLineKey = key;
         }
-        return _frontLine;
+        ref var made = ref _frontLines[forward ? 1 : 0];
+        // Made only once it is there: a line that failed is not taken for this pass's.
+        if (!made.Made) made = (true, Track.FrontToolLine.Steered(ReferenceEquals(steered, track) ? trackPoints : steered.Points, steered.IsClosed, reach, minRadius, forward));
+        return made.Line;
     }
 
 

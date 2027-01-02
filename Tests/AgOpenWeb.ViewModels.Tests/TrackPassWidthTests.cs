@@ -237,6 +237,14 @@ public class TrackPassWidthTests
         vm.SaveTracksToFile();
         Assert.That(curve.NudgeDistance, Is.EqualTo(-11 * 3 - 0.2).Within(1e-9), "a save with no cycle since");
 
+        // The cycle under way as the line was swapped, whose result comes after it.
+        vm.ApplyGpsCycleResult(new AgOpenWeb.Models.State.GpsCycleResult
+        {
+            Guidance = new AgOpenWeb.Models.Pipeline.GuidanceSnapshot { ActiveTrack = curve, TrackPoints = new List<Vec3>(curve.Points), HowManyPathsAway = 10, NudgeOffset = 0.2 },
+        });
+        vm.SaveTracksToFile();
+        Assert.That(curve.NudgeDistance, Is.EqualTo(-11 * 3 - 0.2).Within(1e-9), "a save after the cycle that began before the swap");
+
         vm.SwapTrackABAt(0);
 
         var (_, pass, nudge) = LastPush(builder);

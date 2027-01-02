@@ -72,6 +72,25 @@ public class FieldKeptWhenTheDiskRefusesTests
         Assert.That(GeoJsonFieldService.LoadFlags(_dir).Select(f => Math.Round(f.Easting)), Is.EqualTo(new[] { 2.0, 5.0 }));
     }
 
+    /// <summary>A save refused in a field, written when another one was closed, went over what had been written in the
+    /// first since: tracks copied in, a headland line (found in a review, 2 Jan 2027).</summary>
+    [Test]
+    public void A_refused_save_is_forgotten_once_its_field_is_closed()
+    {
+        var fields = new FieldService();
+        var written = new List<string>();
+        bool refuse = true;
+        fields.SetActiveField(new Field { Name = "F", DirectoryPath = _dir });
+
+        fields.WriteInBackground(new GeoJsonFieldService.FieldWrite(Path.Combine(_dir, "field.geojson") + "#track",
+            () => { if (refuse) throw new IOException("held"); written.Add("of the closed field"); }), _ => { });
+        fields.FlushWrites(TimeSpan.FromSeconds(10));
+        fields.SetActiveField(null);
+        refuse = false;
+        fields.FlushWrites(TimeSpan.FromSeconds(10));
+        Assert.That(written, Is.Empty);
+    }
+
     [Test]
     public void A_refused_save_is_kept_until_its_role_is_written_and_goes_with_its_field()
     {

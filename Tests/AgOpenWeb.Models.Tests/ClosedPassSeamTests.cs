@@ -166,6 +166,28 @@ public class ClosedPassSeamTests
             Assert.That(Math.Sqrt(p.Easting * p.Easting + p.Northing * p.Northing), Is.EqualTo(30 - d).Within(0.05));
     }
 
+    /// <summary>A side of the field with corners both ways some 25 m apart, as Tapada da Casa's east side: no lap is
+    /// further in than its distance there. Each corner's point moved to where its two stretches' offsets meet, a lap ran up
+    /// to 7.8 m further in.</summary>
+    [Test]
+    public void A_lap_inside_several_corners_keeps_its_distance_from_the_fence([Values(12.0, 28.0, 44.0, 60.0, 76.0)] double d)
+    {
+        var fence = CurveProcessing.DensifyLoop(new List<Vec3>
+        {
+            new(0, 39, 0), new(0, 519, 0), new(247, 519, 0), new(236, 483, 0), new(235, 459, 0), new(222, 436, 0), new(221, 415, 0),
+            new(233, 387, 0), new(252, 370, 0), new(239, 348, 0), new(250, 327, 0), new(262, 330, 0), new(280, 324, 0),
+            new(279, 283, 0), new(302, 264, 0), new(185, 111, 0), new(163, 39, 0),
+        });
+
+        var pass = CurveProcessing.CurvePass(fence, d, closed: true).Points;
+
+        double Away(double e, double n) => Enumerable.Range(1, fence.Count - 1).Min(i => GeometryMath.PointToSegmentDistance(e, n,
+            fence[i - 1].Easting, fence[i - 1].Northing, fence[i].Easting, fence[i].Northing));
+        for (int i = 1; i < pass.Count; i++)
+            Assert.That(Away((pass[i].Easting + pass[i - 1].Easting) / 2, (pass[i].Northing + pass[i - 1].Northing) / 2), Is.EqualTo(d).Within(0.6),
+                FormattableString.Invariant($"({pass[i].Easting:F1}, {pass[i].Northing:F1})"));
+    }
+
     [Test]
     public void Every_point_of_an_inner_lap_keeps_its_distance_from_the_fence([Values(4.0, 12.0)] double d)
     {

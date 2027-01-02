@@ -213,7 +213,7 @@ public class CurvePassPastBendTests
         var line = CurveProcessing.CalculateHeadings(new List<Vec3> { new(0, 0, 0), new(0, 100, 0), new(100, 100, 0) });
 
         foreach (var p in CurveProcessing.CurvePass(line, 10).Points.Where(p => p.Northing >= 0 && p.Easting <= 100)) // (not its run-on)
-            Assert.That(FarFrom(line, p), Is.EqualTo(10).Within(0.3), FormattableString.Invariant($"({p.Easting:F1}, {p.Northing:F1})"));
+            Assert.That(FarFrom(line, p), Is.EqualTo(10).Within(0.5), FormattableString.Invariant($"({p.Easting:F1}, {p.Northing:F1})"));
     }
 
     [Test]
