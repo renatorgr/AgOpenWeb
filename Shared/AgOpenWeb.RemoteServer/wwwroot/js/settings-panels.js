@@ -118,20 +118,35 @@ document.getElementById('vc-save').addEventListener('pointerdown', e => { e.stop
 // Machine brand (vehicle.color, 0xRRGGBB hex; fork only): the makers' own colours for the vehicle
 // type chosen (a tester asked for the main makers, 24 Nov 2026), or any colour from the picker beside
 // the list. Each is the colour the map shows (vehicleTinted in map-draw.js). Where the maker
-// publishes no code the value is the nearest published one, and says so. A maker that paints one
-// type in another colour has a line for it (New Holland: blue tractors, yellow combines).
+// publishes no code the value is the nearest published one, and says so, or the paint in the pictures of its
+// machines (the self-propelled sprayers' makers, 2 Jan 2027: the middle value of the paint in up to 14 pictures, less the 12 %
+// the same look read too bright for the makers with a code). A maker that paints one type in another colour has a line for
+// it (New Holland: blue tractors, yellow combines). The list goes back to a name by its colour, so no two lines of one type
+// have the same. Sprayers whose machines have no one colour (Househam, Knight, Evrard: grey, white or dark blue) have no line.
 const VEHICLE_COLOURS = [
-  // types: 0 tractor, 1 harvester, 2 articulated, 3 self-propelled sprayer (the makers that build one)
+  // types: 0 tractor, 1 harvester, 2 articulated, 3 self-propelled sprayer (only the makers that build one)
+  { name: 'Agrifac', color: 'ae2626', types: [3] },                 // from pictures of its Condor
+  { name: 'Amazone', color: '2c8c33', types: [3] },                 // from pictures of its Pantera (the orange is its tank)
+  { name: 'Bateman', color: 'a32d2e', types: [3] },                 // from pictures of its RB series
+  { name: 'Berthoud', color: '3f9fb3', types: [3] },                // from pictures of its Raptor
   { name: 'Case IH', color: 'a6192e', types: [0, 1, 2, 3] },       // PMS 187 C (Case IH logo rules, dealer brand manual)
+  { name: 'Chafer', color: 'f4a900', types: [3] },                  // nearest published: RAL 1028, for its Interceptor's yellow
   { name: 'Claas', color: '57a639', types: [0, 1] },                // its green: RAL 6018 (paint listing)
+  { name: 'Dammann', color: '5d953e', types: [3] },                 // from pictures of its DT series (the yellow is its tank)
   { name: 'Deutz-Fahr', color: '76b824', types: [0, 1] },            // its green (brandcolorcode.com)
   { name: 'Fendt', color: '35682d', types: [0, 1, 3] },             // its green: RAL 6010 (paint listing)
+  { name: 'Hardi', color: '901e30', types: [3] },                   // from pictures of its Alpha
+  { name: 'Horsch', color: 'a2231d', types: [3] },                  // its red: RAL 3002 (its own spray can, 00390729)
   { name: 'JCB', color: 'fcb026', types: [0, 2] },                // its yellow (brandcolorcode.com)
   { name: 'John Deere', color: '367c2b', types: [0, 1, 2, 3] },    // PMS 364 C, its logo green
   { name: 'Kubota', color: 'e35205', types: [0] },                  // nearest published: no official code
-  { name: 'Massey Ferguson', color: 'c71121', types: [0, 1] },       // its red (brandcolorcode.com)
-  { name: 'New Holland', color: '1b4f9c', types: [0, 2] },           // nearest published: no official code
+  { name: 'Kuhn', color: 'ce3f26', types: [3] },                    // from pictures of its F40
+  { name: 'Kverneland', color: 'd1392f', types: [3] },              // from pictures of its iXdrive
+  { name: 'Massey Ferguson', color: 'c71121', types: [0, 1, 3] },    // its red (brandcolorcode.com)
+  { name: 'New Holland', color: '1b4f9c', types: [0, 2, 3] },        // nearest published: no official code
   { name: 'New Holland', color: 'ffc72c', types: [1] },              // its combines' yellow: PMS 123 C (brandcolorcode.com)
+  { name: 'Sands', color: 'c33330', types: [3] },                   // from pictures of its Horizon and Infinity
+  { name: 'Tecnoma', color: '4d8824', types: [3] },                 // from pictures of its Laser
 ];
 const vcColor = document.getElementById('vc-color'), vcColorSel = document.getElementById('vc-colorsel');
 let vcColorType = -1;

@@ -1964,7 +1964,10 @@ leaves the picture as it is. The setting is a list of the makers' colours for th
 `js/settings-panels.js`, each with where its value comes from) and a picker for any other. A tester's three tractors are
 red and he asked for the makers' own colours (24 Nov 2026). A maker that paints one vehicle type in another colour has a
 line of its own for that type: New Holland's tractors and articulated tractors are blue, its combines yellow (PMS 123 C,
-asked 6 Dec 2026). Tests: `VehicleColorProfileTests`.
+asked 6 Dec 2026). A self-propelled sprayer's list holds only makers that build one (the tester, 2 Jan 2027), most of them
+makers of sprayers only; few publish a paint code, so their value is the paint in the pictures of their machines. The page
+finds the name by the colour kept, so no two lines of one type have the same colour. Tests: `VehicleColorProfileTests`,
+`VehicleColourListTests` (RemoteServer).
 
 **Dual wheels on the map** (Vehicle › *Wheels*, `VehicleConfig.DualWheels` 0 single, 1 dual on the drive axle, 2 dual on
 both axles of a tractor; `vehicle.dualWheels`, saved with the vehicle profile, the Config frame's i32 after the colour;
