@@ -45,4 +45,56 @@ public class SectionNearBoundaryEdgeTests
         var r = Field().GetSegmentBoundaryStatus(new Vec2(2.0, 50), System.Math.PI, 1.0);
         Assert.That(r.InsidePercent, Is.EqualTo(1.0).Within(1e-6));
     }
+
+    // Driving along an edge of the field whichever way it lies: the section a quarter out.
+    // Heading south, east or west, or on a slant, the section was looked at as its mirror image.
+    [Test]
+    public void Driving_along_an_edge_a_quarter_of_the_section_out([Range(0, 345, 15)] int headingDeg, [Values(true, false)] bool edgeOnTheLeft)
+    {
+        double h = headingDeg * System.Math.PI / 180, rightE = System.Math.Cos(h), rightN = -System.Math.Sin(h);
+        double aheadE = System.Math.Sin(h), aheadN = System.Math.Cos(h), side = edgeOnTheLeft ? 1 : -1;
+        // a field 200 m long and 100 m wide beside the line through (0, 0) along the heading
+        var field = new BoundaryPolygon();
+        foreach (var (along, across) in new[] { (-100.0, 0.0), (100.0, 0.0), (100.0, 100.0), (-100.0, 100.0) })
+            field.Points.Add(new BoundaryPoint(aheadE * along + rightE * across * side, aheadN * along + rightN * across * side, 0));
+        field.UpdateBounds();
+
+        // 6 m wide, its middle 1.5 m in
+        var r = field.GetSegmentBoundaryStatus(new Vec2(rightE * 1.5 * side, rightN * 1.5 * side), h, 3.0);
+        Assert.That(r.InsidePercent, Is.EqualTo(0.75).Within(1e-6));
+    }
+
+    /// <summary>Anywhere over a field that bends in and out, facing any way: the share is the one of 2000 points along it.</summary>
+    [Test]
+    public void The_share_is_the_sections_own_wherever_it_is_and_faces()
+    {
+        var field = new BoundaryPolygon();
+        foreach (var (e, n) in new[] { (0.0, 0.0), (60.0, 20.0), (120.0, 0.0), (140.0, 70.0), (95.0, 60.0), (80.0, 130.0), (50.0, 75.0), (-10.0, 110.0), (20.0, 50.0) })
+            field.Points.Add(new BoundaryPoint(e, n, 0));
+        field.UpdateBounds();
+        var rng = new System.Random(20270102);
+        for (int k = 0; k < 4000; k++)
+        {
+            double e = -20 + rng.NextDouble() * 170, n = -20 + rng.NextDouble() * 160, h = rng.NextDouble() * 2 * System.Math.PI, half = 0.5 + rng.NextDouble() * 7;
+            int inside = 0;
+            for (int i = 0; i < 2000; i++)
+            {
+                double x = ((i + 0.5) / 1000 - 1) * half;
+                if (field.IsPointInside(e + System.Math.Cos(h) * x, n - System.Math.Sin(h) * x)) inside++;
+            }
+            var r = field.GetSegmentBoundaryStatus(new Vec2(e, n), h, half);
+            Assert.That(r.InsidePercent, Is.EqualTo(inside / 2000.0).Within(0.005), $"({e:0.0}, {n:0.0}) facing {h * 180 / System.Math.PI:0} half {half:0.0}");
+        }
+    }
+
+    [Test]
+    public void A_corner_or_an_end_right_on_the_line_counts_once()
+    {
+        var diamond = new BoundaryPolygon();
+        foreach (var (e, n) in new[] { (0.0, 0.0), (10.0, 10.0), (20.0, 0.0), (10.0, -10.0) }) diamond.Points.Add(new BoundaryPoint(e, n, 0));
+        diamond.UpdateBounds();
+        Assert.That(diamond.GetSegmentBoundaryStatus(new Vec2(10, 0), 0, 15).InsidePercent, Is.EqualTo(2.0 / 3).Within(1e-6), "through two corners");
+
+        Assert.That(Field().GetSegmentBoundaryStatus(new Vec2(70, 50), 0, 70).InsidePercent, Is.EqualTo(100.0 / 140).Within(1e-6), "its left end on the west edge");
+    }
 }
