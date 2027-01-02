@@ -4637,9 +4637,9 @@ nothing. Tests: `HardFencePassesTests`.
 point before. From half the bend's radius in, every point of a smooth bend came nearer that one than the offset and was left
 out, and the pass cut the bend: 14 m beside where it lies just past half the radius of a 100 m bend, 9 m on 60 m, 4 m on
 30 m, and a round fence of 30 m with close points had no lap past 15 m (found by CodeRabbit, 2 Jan 2027; official develop the
-same). A curve driven with a receiver's noise keeps some points and is out by less (0.1 to 0.6 m with a point every metre,
-up to 5 m with one every 3 to 5 m), a boundary curve hardly (the points between its corners stay); a curve driven in the simulator or smoothed is
-out by all of it. AgOpenGPS moves a point square to the heading through it (`CABCurve.CalculateHeadings`). A point inside a
+same). A curve driven with a receiver's noise keeps some points and is out by less (the app smooths it as it is finished: with
+0.5 to 1.5 cm of noise, 0.5 to 3 m on a 30 m bend, 0.1 to 2 m on 60 m, 0.2 m or less on 100 m), a boundary curve hardly (the
+points between its corners stay); a curve driven in the simulator, or smoothed with Smooth Curve, is out by all of it. AgOpenGPS moves a point square to the heading through it (`CABCurve.CalculateHeadings`). A point inside a
 bend now goes along the bisector, the offset over the cosine of half the turn, **while that is no more than 10 cm further
 than the pass** (`BendPointFurther`): at a corner of a fence with others near it, where the two stretches' offsets meet lay
 up to 7.8 m further in than the pass (Tapada da Casa, lap 8), so a corner's point is moved as before. Any change here is
