@@ -1,0 +1,75 @@
+VSTest version 18.7.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+/home/runner/work/AgOpenWeb/AgOpenWeb/Tests/AgOpenWeb.Services.Tests/bin/Release/net10.0/AgOpenWeb.Services.Tests.dll
+NUnit Adapter 4.6.0.0: Test execution started
+Running selected tests in /home/runner/work/AgOpenWeb/AgOpenWeb/Tests/AgOpenWeb.Services.Tests/bin/Release/net10.0/AgOpenWeb.Services.Tests.dll
+   NUnit3TestExecutor discovered 1 of 1 NUnit test cases using Current Discovery mode, Explicit run
+428 fields walked: 25580 turns, 3193 moves by hand (52 fields with none)
+  2004 of the moves by hand are onto a stretch no turn may land on (under the landing room at both ends: 2425 such stretches)
+  farm                  30 fields:  4165 turns, 1922 by hand (1306 onto such stretches), 0 fields with none
+  from issues            2 fields:    49 turns,    1 by hand (1 onto such stretches), 1 fields with none
+  generated            265 fields: 13810 turns,  859 by hand (485 onto such stretches), 31 fields with none
+  generated, obstacles 131 fields:  7556 turns,  411 by hand (212 onto such stretches), 20 fields with none
+  pass driven: 85.5 % of what the tables hold; before the first move by hand 37.3 %
+  alt1    107 fields:  6481 turns,  770 by hand, driven 85.3 %, before a hand move 34.6 %, stretches left 0
+  normal  107 fields:  6561 turns,  765 by hand, driven 84.8 %, before a hand move 49.2 %, stretches left 0
+  skip1   107 fields:  6188 turns,  877 by hand, driven 86.2 %, before a hand move 23.2 %, stretches left 0
+  snake   107 fields:  6350 turns,  781 by hand, driven 85.8 %, before a hand move 41.9 %, stretches left 0
+  by hand  266 normal : no turn from pass # #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+  by hand  255 skip1  : the field is done
+  by hand  253 alt1   : no turn from pass # #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+  by hand  243 snake  : no turn from pass # #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+  by hand  201 normal : no turn from pass #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+  by hand  188 skip1  : no turn from pass # #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+  by hand  176 snake  : no turn from pass #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+  by hand  175 alt1   : no turn from pass #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+  by hand  162 skip1  : no turn from pass #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+  by hand  112 snake  : no turn from pass # #: No turn fits between here and the next pass.
+  by hand   99 alt1   : no turn from pass # #: No turn fits between here and the next pass.
+  by hand   87 snake  : no turn from pass #: No turn fits between here and the next pass.
+  by hand   85 alt1   : no turn from pass #: No turn fits between here and the next pass.
+  by hand   81 snake  : the field is done
+  turns: half under 34 m, 99 % under 178 m, the longest 399 m
+  a field takes 5.5 s to walk at the mean, 90.6 s at the most (all cores busy)
+  ended 428: the field is done; stretches left 0
+
+NUnit Adapter 4.6.0.0: Test execution complete
+  Passed The_corpus_one_case_in_thirteen [7 m 11 s]
+  Standard Output Messages:
+ 428 fields walked: 25580 turns, 3193 moves by hand (52 fields with none)
+   2004 of the moves by hand are onto a stretch no turn may land on (under the landing room at both ends: 2425 such stretches)
+   farm                  30 fields:  4165 turns, 1922 by hand (1306 onto such stretches), 0 fields with none
+   from issues            2 fields:    49 turns,    1 by hand (1 onto such stretches), 1 fields with none
+   generated            265 fields: 13810 turns,  859 by hand (485 onto such stretches), 31 fields with none
+   generated, obstacles 131 fields:  7556 turns,  411 by hand (212 onto such stretches), 20 fields with none
+   pass driven: 85.5 % of what the tables hold; before the first move by hand 37.3 %
+   alt1    107 fields:  6481 turns,  770 by hand, driven 85.3 %, before a hand move 34.6 %, stretches left 0
+   normal  107 fields:  6561 turns,  765 by hand, driven 84.8 %, before a hand move 49.2 %, stretches left 0
+   skip1   107 fields:  6188 turns,  877 by hand, driven 86.2 %, before a hand move 23.2 %, stretches left 0
+   snake   107 fields:  6350 turns,  781 by hand, driven 85.8 %, before a hand move 41.9 %, stretches left 0
+   by hand  266 normal : no turn from pass # #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+   by hand  255 skip1  : the field is done
+   by hand  253 alt1   : no turn from pass # #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+   by hand  243 snake  : no turn from pass # #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+   by hand  201 normal : no turn from pass #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+   by hand  188 skip1  : no turn from pass # #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+   by hand  176 snake  : no turn from pass #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+   by hand  175 alt1   : no turn from pass #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+   by hand  162 skip1  : no turn from pass #: The next pass has only # m in the field at this end; # m is needed to turn onto it.
+   by hand  112 snake  : no turn from pass # #: No turn fits between here and the next pass.
+   by hand   99 alt1   : no turn from pass # #: No turn fits between here and the next pass.
+   by hand   87 snake  : no turn from pass #: No turn fits between here and the next pass.
+   by hand   85 alt1   : no turn from pass #: No turn fits between here and the next pass.
+   by hand   81 snake  : the field is done
+   turns: half under 34 m, 99 % under 178 m, the longest 399 m
+   a field takes 5.5 s to walk at the mean, 90.6 s at the most (all cores busy)
+   ended 428: the field is done; stretches left 0
+
+
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 7.2013 Minutes
