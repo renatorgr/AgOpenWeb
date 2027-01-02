@@ -252,4 +252,19 @@ public class FieldFilesKeptWholeTests
         Assert.That(Directory.GetFiles(_dir, "*.bak").Select(Path.GetFileName).Where(f => f != "field.geojson.bak"), Is.Empty,
             "read in the place of the next file of that name when it is damaged, it brought the deleted ones back");
     }
+
+    [Test]
+    public void Contour_strips_wait_for_a_file_another_program_holds_for_a_moment()
+    {
+        // Refused at once, the strips added as the field closes were gone: nobody tried again (Fable on fork #918).
+        GeoJsonFieldService.AppendContours(_dir, new[] { Strip(10) });
+        string file = Path.Combine(_dir, GeoJsonFieldService.ContoursFileName);
+        var held = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var letGo = Task.Run(async () => { await Task.Delay(120); held.Dispose(); });
+
+        GeoJsonFieldService.AppendContours(_dir, new[] { Strip(20) });
+        letGo.Wait();
+
+        Assert.That(StripsRead(), Is.EqualTo(new[] { 10.0, 20.0 }));
+    }
 }

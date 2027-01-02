@@ -2,10 +2,12 @@
 // Copyright (C) 2024-2026 AgOpenWeb Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
+using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.Interfaces;
 using AgOpenWeb.Services.Pipeline;
 using NSubstitute;
@@ -17,14 +19,17 @@ namespace AgOpenWeb.Services.Tests.Pipeline;
 /// still painted as the field closes, and the ones the disk refused. Fork first.
 /// </summary>
 [TestFixture]
+[NonParallelizable] // Clock.Current
 public class ContourStepTests
 {
+    private TestClock _clock = null!;
     private ContourStep _step = null!;
     private SectionControlState _section = null!;
 
     [SetUp]
     public void SetUp()
     {
+        Clock.Set(_clock = new TestClock());
         var config = new ConfigurationStore();
         config.NumSections = 1;
         config.Tool.SetSectionWidth(0, 600);
@@ -33,6 +38,9 @@ public class ContourStepTests
         sections.SectionStates.Returns(new List<SectionControlState> { _section });
         _step = new ContourStep(config, sections, (_, _) => false, Substitute.For<IAudioService>());
     }
+
+    [TearDown]
+    public void TearDown() => Clock.Reset();
 
     private void Cycle(double north) =>
         _step.ProcessContour(contourOn: false, hasActiveField: true, 0, north, 0, 0, north, 8, false, false, 0, out _);
@@ -50,10 +58,28 @@ public class ContourStepTests
         PaintAndStop();
         _section.IsMappingOn = false;
         Cycle(30);
+        _clock.Advance(TimeSpan.FromSeconds(1.1));
+        Cycle(30);
 
         Assert.That(_step.HasPending, Is.True);
         Assert.That(_step.TakeContoursToSave(), Has.Count.EqualTo(1));
         Assert.That(_step.TakeContoursToSave(), Is.Empty, "given once");
+    }
+
+    [Test]
+    public void A_work_switch_that_drops_for_a_tenth_of_a_second_does_not_cut_the_strip()
+    {
+        PaintAndStop();
+        for (double n = 30.2; n <= 45; n += 0.2) // 7 km/h at 10 Hz, a strip's point every metre
+        {
+            _section.IsMappingOn = (int)(n * 5) % 10 != 3; // off for one fix in two metres, between two points
+            _clock.Advance(TimeSpan.FromSeconds(0.1));
+            Cycle(n);
+        }
+
+        var strips = _step.TakeContoursToSave(closing: true);
+        Assert.That(strips, Has.Count.EqualTo(1));
+        Assert.That(strips[0], Has.Count.GreaterThan(30), "from N 0 to N 45 in one");
     }
 
     [Test]
@@ -74,6 +100,8 @@ public class ContourStepTests
         var refused = _step.TakeContoursToSave(closing: true);
         _step.GiveBackContours(refused);
         _section.IsMappingOn = false;
+        Cycle(30);
+        _clock.Advance(TimeSpan.FromSeconds(2));
         Cycle(30);
         Assert.That(_step.HasPending, Is.False, "not tried again on every fix");
 

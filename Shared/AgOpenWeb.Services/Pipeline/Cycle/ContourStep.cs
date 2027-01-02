@@ -51,6 +51,7 @@ internal sealed class ContourStep
     private readonly object _contourLock = new();
     // Strips the disk refused, for the next save (GiveBackContours); not pending, or every cycle would try again.
     private readonly List<List<Vec3>> _contoursNotSaved = new();
+    private double? _paintingEndedAt; // since when nothing is painted with a strip still recorded, s
     private bool _contourOn;
     private Vec2? _lastContourPos; // AgOpenGPS prevContourPos
     private int _contourLineVersion = -1;           // display track cache
@@ -141,9 +142,16 @@ internal sealed class ContourStep
                 bool painting = false;
                 var states = _sectionControlService.SectionStates;
                 for (int i = 0; i < states.Count && !painting; i++) painting = states[i].IsMappingOn;
-                // The strip ends as the painting does, the tractor moving or not: ended only at the next move, one
-                // painted up to a stop was not there to save when the field was closed standing.
-                if (!painting && _contour.IsRecording) _contour.StopContourLine();
+                // The strip ends at the next move with nothing painted (below), and a second after the painting when the
+                // tractor stands: one painted up to a stop waited for it to drive on, and a power cut lost it. Not at
+                // once: a work switch that drops for a tenth of a second would cut the strip in pieces.
+                if (painting || !_contour.IsRecording) _paintingEndedAt = null;
+                else
+                {
+                    double now = Clock.Current.GetTimestamp() / (double)Clock.Current.Frequency;
+                    _paintingEndedAt ??= now;
+                    if (now - _paintingEndedAt >= 1) _contour.StopContourLine();
+                }
                 if (moved > Math.Min(contourWidth, 1.0))
                 {
                     _contour.Record(painting, pivot, config.Tool.Offset);

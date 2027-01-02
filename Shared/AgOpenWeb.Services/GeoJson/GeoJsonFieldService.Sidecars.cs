@@ -81,7 +81,7 @@ public partial class GeoJsonFieldService
     {
         if (File.Exists(path))
         {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.ReadWrite);
+            using var fs = AtomicJsonFile.OpenToWrite(path);
             if (FindFeaturesEnd(fs) is var (close, empty))
             {
                 var sb = new System.Text.StringBuilder();
