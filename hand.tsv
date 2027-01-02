@@ -1,0 +1,56 @@
+case	from	to	why
+#1307 rounded|Curve rounded corners|3m-r6|soft|normal	pass 4	pass 5	told: No U-turn: The next pass has only 19 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|normal	pass 5	pass -36	told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|alt1	pass 4	pass 5	told: No U-turn: The next pass has only 19 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|alt1	pass 5	pass -36	told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|skip1	pass -3	pass -4	told: End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|soft|skip1	pass 4	pass 3	told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|skip1	pass -1	pass 5	told: No U-turn: The next pass has only 19 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|skip1	pass 5	pass -36	told: End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|soft|snake	pass -34	pass -36	told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|snake	pass -36	pass 5	AutoSteer went off: AutoSteer disengaged - past end of curve
+#1307 rounded|Curve rounded corners|3m-r6|hard|normal	pass 4	pass 5	told: No U-turn: The next pass has only 19 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|normal	pass 5	pass -36	told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|alt1	pass 4	pass 5	told: No U-turn: The next pass has only 19 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|alt1	pass 5	pass -36	told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|skip1	pass -3	pass -4	told: End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|hard|skip1	pass 4	pass 3	told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|skip1	pass -1	pass 5	told: No U-turn: The next pass has only 19 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|skip1	pass 5	pass -36	told: End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|hard|snake	pass -34	pass -36	told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|snake	pass -36	pass 5	AutoSteer went off: AutoSteer disengaged - past end of curve
+#1307 rounded|Curve rounded corners|6m-r6|soft|alt1	pass 0	pass 2	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|soft|skip1	pass -2	pass -3	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|soft|skip1	pass -17	pass 0	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|soft|skip1	pass 0	pass 2	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|soft|snake	pass 0	pass 2	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|normal	pass -2	pass -1	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|normal	pass 0	pass 1	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|normal	pass 1	pass 2	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|skip1	pass -2	pass -3	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|skip1	pass -17	pass 0	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|skip1	pass 0	pass 2	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|alt1	pass -2	pass 0	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|alt1	pass 0	pass 1	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|alt1	pass 1	pass 2	told: End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|snake	pass -17	pass 2	told: End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|soft|normal	pass -1	pass 0	told: End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|soft|skip1	pass -1	pass -2	told: End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|soft|alt1	pass -2	pass 0	told: End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|hard|skip1	pass -1	pass 0	told: End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|soft|skip1	pass -1	pass -2	told: End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|hard|normal	pass -1	pass -1 stretch 2	told: End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|hard|skip1	pass -1	pass -1 stretch 2	told: End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|hard|skip1	pass -1 stretch 2	pass -2	told: End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|hard|alt1	pass -1	pass -1 stretch 2	told: End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|hard|snake	pass -4	pass -1 stretch 2	told: End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|soft|skip1	pass -1	pass -2	told: The U-turn left pass 3L early: 18 m at its end is not worked.
+#1307 rounded|Curve rounded corners|36m-r10|hard|normal	pass -2	pass -1	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|36m-r10|hard|normal	pass -1	pass -1 stretch 2	told: End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|hard|skip1	pass -3	pass -2	told: End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|hard|skip1	pass -2	pass -1	told: End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|hard|skip1	pass -1	pass -1 stretch 2	told: End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|hard|alt1	pass -2	pass -1	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|36m-r10|hard|alt1	pass -1	pass -1 stretch 2	told: End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|hard|snake	pass -2	pass -1	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|36m-r10|hard|snake	pass -1	pass -1 stretch 2	told: End of field reached
