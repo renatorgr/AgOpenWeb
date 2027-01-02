@@ -1,0 +1,49 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G31 tip|Curve bow|36m-r10|hard	-2	0	with	-1	0	1	1	Fence	Fence	NoTurnFits									54		
+G31 tip|Curve bow|36m-r10|hard	-2	0	with	0	0	2	1	Fence	Fence	NoTurnFits									54		
+G31 tip|Curve bow|36m-r10|hard	-2	0	with	1	0	3	1	Fence	Fence	NoTurnFits									54		
+G31 tip|Curve bow|36m-r10|hard	-2	0	against	-1	0	1	1	Fence	Fence	NoTurnFits									54		
+G31 tip|Curve bow|36m-r10|hard	-2	0	against	0	0	2	1	Fence	Fence	NoTurnFits									54		
+G31 tip|Curve bow|36m-r10|hard	-2	0	against	1	0	3	1	Fence	Fence	NoTurnFits									54		
+G31 tip|Curve bow|36m-r10|hard	-1	0	with	-2	0	1	1	Fence	Fence	NoRoomToLand									0		
+G31 tip|Curve bow|36m-r10|hard	-1	0	with	0	0	1	1	Fence	Fence	turn	28.5	28.5	47.8	47.4	0.00	0.01	3.01	0.0	0	0	7ffdc53b7d06c1b2
+G31 tip|Curve bow|36m-r10|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	28.5	28.0	84.3	83.4	2.05	0.00	2.89	0.0	0	0	ea7fab98d3c3c6ef
+G31 tip|Curve bow|36m-r10|hard	-1	0	with	2	0	3	1	Fence	Fence	turn	28.5	28.5	131.0	119.4	14.00	0.00	2.89	0.0	0	0	f98512af075db0f3
+G31 tip|Curve bow|36m-r10|hard	-1	0	against	-2	0	1	1	Fence	Fence	NoRoomToLand									0		
+G31 tip|Curve bow|36m-r10|hard	-1	0	against	0	0	1	1	Fence	Fence	turn	29.0	28.0	47.8	47.4	0.00	0.00	3.19	0.0	0	0	5d67aba63af85a49
+G31 tip|Curve bow|36m-r10|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	29.0	28.0	83.8	83.4	0.00	0.00	3.19	0.0	0	0	3570cc218b3e6ac8
+G31 tip|Curve bow|36m-r10|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	29.0	26.5	120.7	119.4	4.64	0.00	3.19	0.0	0	0	04d3d03f5c0246be
+G31 tip|Curve bow|36m-r10|hard	0	0	with	-1	0	1	1	Fence	Fence	turn	28.5	28.5	47.8	47.4	0.00	0.01	3.01	0.0	0	0	fa0a045bafc26dc2
+G31 tip|Curve bow|36m-r10|hard	0	0	with	-2	0	2	1	Fence	Fence	NoRoomToLand									0		
+G31 tip|Curve bow|36m-r10|hard	0	0	with	1	0	1	1	Fence	Fence	turn	28.5	28.0	48.3	47.4	1.94	0.00	3.01	0.0	0	0	6825c3cf24e5232d
+G31 tip|Curve bow|36m-r10|hard	0	0	with	2	0	2	1	Fence	Fence	turn	28.5	28.5	95.0	83.4	12.19	0.00	3.01	0.0	0	0	a32d5c53c24e8421
+G31 tip|Curve bow|36m-r10|hard	0	0	with	3	0	3	1	Fence	Fence	NoRoomToLand									0		
+G31 tip|Curve bow|36m-r10|hard	0	0	against	-1	0	1	1	Fence	Fence	turn	28.0	29.0	47.8	47.4	0.00	0.00	3.19	0.0	0	0	5990047d5dcbbe51
+G31 tip|Curve bow|36m-r10|hard	0	0	against	-2	0	2	1	Fence	Fence	NoRoomToLand									0		
+G31 tip|Curve bow|36m-r10|hard	0	0	against	1	0	1	1	Fence	Fence	turn	30.5	28.0	49.6	47.4	0.00	0.00	2.99	0.0	0	0	936382b3c8dc99d5
+G31 tip|Curve bow|36m-r10|hard	0	0	against	2	0	2	1	Fence	Fence	turn	30.5	26.5	86.5	83.4	4.16	0.00	2.99	0.0	0	0	97e546452e6e920f
+G31 tip|Curve bow|36m-r10|hard	0	0	against	3	0	3	1	Fence	Fence	NoTurnFits									300		
+G31 tip|Curve bow|36m-r10|hard	1	0	with	0	0	1	1	Fence	Fence	turn	28.0	28.5	48.3	47.4	1.94	0.00	3.01	0.0	0	0	57d90dc917032149
+G31 tip|Curve bow|36m-r10|hard	1	0	with	-1	0	2	1	Fence	Fence	turn	28.0	28.5	84.3	83.4	2.05	0.00	2.89	0.0	0	0	fe76d069121bf6af
+G31 tip|Curve bow|36m-r10|hard	1	0	with	-2	0	3	1	Fence	Fence	NoRoomToLand									0		
+G31 tip|Curve bow|36m-r10|hard	1	0	with	2	0	1	1	Fence	Fence	turn	44.4	28.5	52.7	47.4	0.00	0.00	5.60	0.0	0	0	1d0da8e222f5b53b
+G31 tip|Curve bow|36m-r10|hard	1	0	with	3	0	2	1	Fence	Fence	NoRoomToLand									0		
+G31 tip|Curve bow|36m-r10|hard	1	0	against	0	0	1	1	Fence	Fence	turn	28.0	30.5	49.6	47.4	0.00	0.00	2.99	0.0	0	0	c090ee1140d6df45
+G31 tip|Curve bow|36m-r10|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	28.0	29.0	83.8	83.4	0.00	0.00	3.19	0.0	0	0	ff360b1fc5461d40
+G31 tip|Curve bow|36m-r10|hard	1	0	against	-2	0	3	1	Fence	Fence	NoRoomToLand									0		
+G31 tip|Curve bow|36m-r10|hard	1	0	against	2	0	1	1	Fence	Fence	turn	29.0	26.5	48.6	47.4	2.79	0.00	3.11	0.0	0	0	7a70b5e3a3ba499e
+G31 tip|Curve bow|36m-r10|hard	1	0	against	3	0	2	1	Fence	Fence	NoTurnFits									300		
+G31 tip|Curve bow|36m-r10|hard	2	0	with	1	0	1	1	Fence	Fence	turn	28.5	45.5	53.8	47.4	0.00	0.00	5.60	0.0	0	0	a557eafa4acfb4bc
+G31 tip|Curve bow|36m-r10|hard	2	0	with	0	0	2	1	Fence	Fence	turn	28.5	28.5	95.0	83.4	12.19	0.00	3.01	0.0	0	0	6efbe34b3bfe17a9
+G31 tip|Curve bow|36m-r10|hard	2	0	with	-1	0	3	1	Fence	Fence	turn	28.5	28.5	131.0	119.4	14.00	0.00	2.89	0.0	0	0	c4e2fee3adf5df4f
+G31 tip|Curve bow|36m-r10|hard	2	0	with	3	0	1	1	Fence	Fence	NoRoomToLand									0		
+G31 tip|Curve bow|36m-r10|hard	2	0	against	1	0	1	1	Fence	Fence	turn	26.5	29.0	48.6	47.4	2.79	0.00	3.11	0.0	0	0	7a238a1057756d02
+G31 tip|Curve bow|36m-r10|hard	2	0	against	0	0	2	1	Fence	Fence	turn	26.5	30.5	86.5	83.4	4.16	0.00	2.99	0.0	0	0	4521f0420abd9677
+G31 tip|Curve bow|36m-r10|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	26.5	29.0	120.7	119.4	4.64	0.00	3.19	0.0	0	0	f39de24d3a722c76
+G31 tip|Curve bow|36m-r10|hard	2	0	against	3	0	1	1	Fence	Fence	NoTurnFits									300		
+G31 tip|Curve bow|36m-r10|hard	3	0	with	2	0	1	1	Fence	Fence	NoTurnFits									473		
+G31 tip|Curve bow|36m-r10|hard	3	0	with	1	0	2	1	Fence	Fence	NoTurnFits									473		
+G31 tip|Curve bow|36m-r10|hard	3	0	with	0	0	3	1	Fence	Fence	NoTurnFits									473		
+G31 tip|Curve bow|36m-r10|hard	3	0	against	2	0	1	1	Fence	Fence	NoTurnFits									173		
+G31 tip|Curve bow|36m-r10|hard	3	0	against	1	0	2	1	Fence	Fence	NoTurnFits									173		
+G31 tip|Curve bow|36m-r10|hard	3	0	against	0	0	3	1	Fence	Fence	NoTurnFits									173		

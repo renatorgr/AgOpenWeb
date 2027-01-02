@@ -1,0 +1,565 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G28 sidebay|AB 73 deg|6m-r6|soft	-23	0	with	-22	0	1	0	Fence	Fence	turn	6.0	20.0	33.3	36.2					1588	1588	f15717eb253bfe4a
+G28 sidebay|AB 73 deg|6m-r6|soft	-23	0	with	-21	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					29	5	b9d107c3ba4b08bd
+G28 sidebay|AB 73 deg|6m-r6|soft	-23	0	with	-20	0	3	1	Fence	Fence	turn	6.0	8.5	26.8	24.8	0.00	0.00	2.07	0.0	0	0	5fa76dd00986c854
+G28 sidebay|AB 73 deg|6m-r6|soft	-23	0	against	-22	0	1	0	Fence	Fence	turn	0.0	8.0	50.4	36.2					1153	152	e655d06ec09910af
+G28 sidebay|AB 73 deg|6m-r6|soft	-23	0	against	-21	0	2	0	Fence	Fence	turn	3.0	20.0	73.9	18.8					1077	76	18ab37445f2bba06
+G28 sidebay|AB 73 deg|6m-r6|soft	-23	0	against	-20	0	3	1	Fence	Fence	turn	0.0	25.0	99.3	24.8	0.00	0.00	12.00	69.8	1013	12	8a48c95b95f59fc5
+G28 sidebay|AB 73 deg|6m-r6|soft	-22	0	with	-23	0	1	0	Fence	Fence	NoRoomToLand									0		
+G28 sidebay|AB 73 deg|6m-r6|soft	-22	0	with	-21	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					710	12	2a657346495703dc
+G28 sidebay|AB 73 deg|6m-r6|soft	-22	0	with	-20	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					42	5	a295693e31f70dba
+G28 sidebay|AB 73 deg|6m-r6|soft	-22	0	with	-19	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.09	0.0	0	0	a4dfac43e554878e
+G28 sidebay|AB 73 deg|6m-r6|soft	-22	0	against	-23	0	1	0	Fence	Fence	NoRoomToLand									0		
+G28 sidebay|AB 73 deg|6m-r6|soft	-22	0	against	-21	0	1	0	Fence	Fence	turn	0.0	12.0	47.5	36.2					1753	752	0836609ef1fe4615
+G28 sidebay|AB 73 deg|6m-r6|soft	-22	0	against	-20	0	2	0	Fence	Fence	turn	4.5	25.0	70.9	18.8					1049	48	e98909c719fb0dc1
+G28 sidebay|AB 73 deg|6m-r6|soft	-22	0	against	-19	0	3	1	Fence	Fence	turn	0.0	25.0	99.3	24.8	0.00	0.01	12.00	69.8	1021	20	f1400e439fa7d3ef
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	with	-22	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					704	12	e572fb699498d9de
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	with	-23	0	2	0	Fence	Fence	NoRoomToLand									0		
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	with	-20	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					851	12	29a8f7bf5e34107c
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	with	-19	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	1612a5585964c2d7
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	with	-18	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.16	0.0	0	0	d87c22c30f477af1
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	against	-22	0	1	0	Fence	Fence	turn	0.0	0.0	56.9	36.2					81	1	33b8d79bcb6f594a
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	against	-23	0	2	0	Fence	Fence	NoRoomToLand									0		
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	against	-20	0	1	0	Fence	Fence	turn	0.0	12.0	47.5	36.2					1425	424	a1de8a40cda09423
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	against	-19	0	2	0	Fence	Fence	turn	4.5	25.0	70.9	18.8					1045	44	3c9b834a8255d4de
+G28 sidebay|AB 73 deg|6m-r6|soft	-21	0	against	-18	0	3	1	Fence	Fence	turn	1.9	59.0	53.6	24.8	1.60	0.00	5.45	0.0	1025	0	65e7543e01d1a4d2
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	with	-21	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					824	12	911a21b7cda9bd0b
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	with	-22	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	5c3b27e95cacf7f3
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	with	-23	0	3	1	Fence	Fence	NoRoomToLand									0		
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	with	-19	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	a676fea556e493d6
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	with	-18	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	083fba6adc8b737d
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	with	-17	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.23	0.0	0	0	e677a6ba8c0da3f6
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	against	-21	0	1	0	Fence	Fence	turn	0.0	0.0	56.9	36.2					83	1	1d328f44f3942af9
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	against	-22	0	2	0	Fence	Fence	turn	0.0	0.0	89.5	18.8					1397	396	e968cba2b85f268c
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	against	-23	0	3	1	Fence	Fence	NoRoomToLand									0		
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	against	-19	0	1	0	Fence	Fence	turn	0.0	10.0	48.9	36.2					2097	1096	cee7cbeab561b34f
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	against	-18	0	2	0	Fence	Fence	turn	0.0	60.0	21.7	18.8					1009	8	76e183c395d4095c
+G28 sidebay|AB 73 deg|6m-r6|soft	-20	0	against	-17	0	3	1	Fence	Fence	turn	1.3	24.5	52.3	24.8	6.70	0.00	5.31	0.0	1129	0	668befaa2dd81c75
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	with	-20	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					864	12	0b05264afa2082c9
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	with	-21	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					41	6	0cea7ad49aa2c042
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	with	-22	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.09	0.0	0	0	aa34f27eddc341c6
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	with	-18	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	462081b03601900b
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	with	-17	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					48	5	9853ab5ad18cf897
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	with	-16	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.22	0.0	0	0	e04f746ed8d81225
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	against	-20	0	1	0	Fence	Fence	turn	0.0	0.0	56.9	36.2					85	1	566b8f878ada3036
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	against	-21	0	2	0	Fence	Fence	turn	66.4	0.0	18.8	18.8					325	46	870745d3483c78e5
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	against	-22	0	3	1	Fence	Fence	turn	68.0	2.0	53.0	24.8	0.00	0.01	5.41	0.0	285	0	41d5c2083e401768
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	against	-18	0	1	0	Fence	Fence	turn	7.5	40.0	34.9	36.2					1041	40	7acb44b0ca546ec9
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	against	-17	0	2	0	Fence	Fence	turn	0.0	25.0	21.0	18.8					335	12	761f7f944c2479e7
+G28 sidebay|AB 73 deg|6m-r6|soft	-19	0	against	-16	0	3	1	Fence	Fence	turn	1.5	5.5	40.7	24.8	8.59	0.00	1.30	0.0	769	0	c5fd27e3f80c3f55
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	with	-19	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					890	12	0f4e8d16613800bc
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	with	-20	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	cf1cbbdac3d58fea
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	with	-21	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.16	0.0	0	0	4df2bc6fbf03db5d
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	with	-17	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	e917b3327944aac5
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	with	-16	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					42	5	270fc2295f092b8b
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	with	-15	0	3	1	Fence	Fence	turn	5.5	8.5	26.4	24.8	0.01	0.00	2.00	0.0	0	0	bdad3f1fe6416097
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	against	-19	0	1	0	Fence	Fence	turn	7.5	2.0	47.0	36.2					480	276	cd73e8c5f99df39e
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	against	-20	0	2	0	Fence	Fence	turn	57.2	0.0	18.8	18.8					402	40	dd3008398a3a8cf1
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	against	-21	0	3	1	Fence	Fence	turn	58.6	3.0	54.2	24.8	1.60	0.00	5.45	0.0	277	0	1b6cebd06fbd86e3
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	against	-17	0	1	0	Fence	Fence	turn	10.5	16.0	34.3	36.2					723	8	68e51d1c285fc311
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	against	-16	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	b2a31fc8240e73bc
+G28 sidebay|AB 73 deg|6m-r6|soft	-18	0	against	-15	0	3	1	Fence	Fence	turn	7.4	5.5	25.3	24.8	0.00	0.00	1.76	0.0	0	0	538c02da8a3470a8
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	with	-18	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					872	12	24eeb342762fbb00
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	with	-19	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	f3170d5a10f966c4
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	with	-20	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.23	0.0	0	0	fd86c6fe1878a302
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	with	-16	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	4a3bac5110caa4fb
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	with	-15	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	88c9d4bc99d2202b
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	with	-14	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.14	0.0	0	0	c63e5b151951b461
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	against	-18	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					734	12	931a9f72e42a04f5
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	against	-19	0	2	0	Fence	Fence	turn	22.9	0.0	18.8	18.8					163	17	058036a0b8e86278
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	against	-20	0	3	1	Fence	Fence	turn	24.5	1.5	52.5	24.8	6.70	0.00	5.31	0.0	150	0	889a6c9420a33590
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	against	-16	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					636	12	f0bcd94141e8808c
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	against	-15	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	27e6e05bcdd97196
+G28 sidebay|AB 73 deg|6m-r6|soft	-17	0	against	-14	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.11	0.0	0	0	a19840559c960568
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	with	-17	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					827	12	db7c20aaec613492
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	with	-18	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					41	6	596a63fae93962fa
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	with	-19	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.22	0.0	0	0	c03ec40f08114155
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	with	-15	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	814e47bf980ff2fe
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	with	-14	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					47	5	060edc6a0256e58f
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	with	-13	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.10	0.0	0	0	2444c95a4d89cdc5
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	against	-17	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					989	12	87fbf906ebf0cfbb
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	against	-18	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	9e127f250ee8e611
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	against	-19	0	3	1	Fence	Fence	turn	5.0	1.5	40.2	24.8	8.59	0.00	1.30	0.0	23	0	86685f1a600f4bb5
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	against	-15	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					873	12	d616fb2f0d1dd981
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	against	-14	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	685d337a5ab2b603
+G28 sidebay|AB 73 deg|6m-r6|soft	-16	0	against	-13	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.20	0.0	0	0	e90b8365c845f0d7
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	with	-16	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					860	12	00c1bd37c440f9d8
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	with	-17	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	005520f4af31398f
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	with	-18	0	3	1	Fence	Fence	turn	7.6	5.5	25.5	24.8	0.01	0.00	2.00	0.0	0	0	21f39d9848cba741
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	with	-14	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	c10364fc31bb45e4
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	with	-13	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	2c11f811afb7f2c4
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	with	-12	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.01	2.16	0.0	0	0	97cbc419a84627bc
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	against	-16	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	88fb5bc04acd7484
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	against	-17	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	5c5a44eb216220b6
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	against	-18	0	3	1	Fence	Fence	turn	5.5	8.0	25.9	24.8	0.00	0.00	1.76	0.0	0	0	0dbce3b5744c6ebe
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	against	-14	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					835	12	ce190eedb8b77b64
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	against	-13	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	c2853e33fd2c517c
+G28 sidebay|AB 73 deg|6m-r6|soft	-15	0	against	-12	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.18	0.0	0	0	8f9a79a157e88fbb
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	with	-15	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					898	12	50e652283824a823
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	with	-16	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	316fdf411f014fb0
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	with	-17	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.14	0.0	0	0	46053261c332ca39
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	with	-13	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	abfe11ea4c64bf8c
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	with	-12	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					42	5	f89dc41f86701cb1
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	with	-11	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.14	0.0	0	0	ba08c14661f3af82
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	against	-15	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	b22c2501f629a8ca
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	against	-16	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	e38d784c3680d96d
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	against	-17	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.11	0.0	0	0	2318f7b7acbfb5c0
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	against	-13	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					866	12	b6aa264958e6897e
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	against	-12	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	cc840e19af4ade7d
+G28 sidebay|AB 73 deg|6m-r6|soft	-14	0	against	-11	0	3	1	Fence	Fence	turn	7.5	6.0	25.9	24.8	0.00	0.00	2.18	0.0	0	0	72909a53dc9a0741
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	with	-14	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					871	12	968eefb1ed3c6820
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	with	-15	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	16c4892d0d9a3493
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	with	-16	0	3	1	Fence	Fence	turn	7.5	6.5	26.4	24.8	0.00	0.00	2.10	0.0	0	0	6a103ecc530a5d9c
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	with	-12	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	ee2a93abe3b9d43f
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	with	-11	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	f09e589d05345786
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	with	-10	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.20	0.0	0	0	f8397bab971bf0d6
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	against	-14	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	775ac40a0fbffc58
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	against	-15	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	1e62fe9914281895
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	against	-16	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.20	0.0	0	0	2743014e102f8c7b
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	against	-12	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					807	12	d781177f689d2578
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	against	-11	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	2ce1893e5c7e182b
+G28 sidebay|AB 73 deg|6m-r6|soft	-13	0	against	-10	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.01	2.11	0.0	0	0	e97570bc459b7e7a
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	with	-13	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					834	12	16dcbc232cfd2d58
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	with	-14	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	c7d1249625e82a4f
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	with	-15	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.01	2.16	0.0	0	0	bac23289a7e9a418
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	with	-11	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	f600784790cb1c99
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	with	-10	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					48	5	228df4870569c5ed
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	with	-9	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.01	2.12	0.0	0	0	478e5d83e3813996
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	against	-13	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	aa64eea299a18fc5
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	against	-14	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					41	5	807a00cb4c8d5a7f
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	against	-15	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.18	0.0	0	0	72d501c5d2c4d457
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	against	-11	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					875	12	b3a813672db1aa3b
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	against	-10	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	0bf1641861213462
+G28 sidebay|AB 73 deg|6m-r6|soft	-12	0	against	-9	0	3	1	Fence	Fence	turn	9.0	5.5	26.9	24.8	0.00	0.00	1.93	0.0	0	0	dcf48245fb38f3e5
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	with	-12	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					894	12	0cc1b47ded74b21c
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	with	-13	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	44068b65621c4ae4
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	with	-14	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.14	0.0	0	0	f29105f31e33d446
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	with	-10	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	d4c2411b02ef3f31
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	with	-9	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	000f9a33064bd2d5
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	with	-8	0	3	1	Fence	Fence	turn	5.4	7.5	25.2	24.8	0.00	0.00	2.05	0.0	0	0	5b49298b8f43b995
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	against	-12	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	42fb3a9e761d4de4
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	against	-13	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	748ce989cb5ddfe1
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	against	-14	0	3	1	Fence	Fence	turn	5.2	7.5	25.1	24.8	0.00	0.00	2.18	0.0	0	0	e1845c3974038ee6
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	against	-10	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					856	12	7b90193446552d9d
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	against	-9	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	96992c7a9fdebdba
+G28 sidebay|AB 73 deg|6m-r6|soft	-11	0	against	-8	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.01	2.18	0.0	0	0	c28f536406b19b2f
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	with	-11	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					863	12	b7aefad00e20a1b5
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	with	-12	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	86752eabf866e000
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	with	-13	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.20	0.0	0	0	e2f14eff0fb21c9e
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	with	-9	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	4830d928b5fd073e
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	with	-8	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	cf49ec51366a9704
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	with	-7	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.16	0.0	0	0	c65831b0719853ff
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	against	-11	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	af5637b2a3003429
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	against	-12	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					48	5	1cc26b75d0c258c4
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	against	-13	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.01	2.11	0.0	0	0	e2663fdaad57a89e
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	against	-9	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					834	12	1f866597aa00a35f
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	against	-8	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					41	6	d8a5d7ef64cf35d7
+G28 sidebay|AB 73 deg|6m-r6|soft	-10	0	against	-7	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.01	0.00	2.18	0.0	0	0	faea43d1ff64bc88
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	with	-10	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					853	12	f5290f47afb710b1
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	with	-11	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	356482cc94cb9c75
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	with	-12	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.01	2.12	0.0	0	0	9fb8900b673dc42a
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	with	-8	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	9e51115fe5b2ba4d
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	with	-7	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	58acefdc8108ac55
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	with	-6	0	3	1	Fence	Fence	turn	5.5	1.5	28.5	24.8	6.12	0.00	1.43	0.0	0	0	4a57c72ee285c7e8
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	against	-10	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	4cb731be605a5147
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	against	-11	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	1f9c5fc7c34614b1
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	against	-12	0	3	1	Fence	Fence	turn	5.5	9.0	26.9	24.8	0.00	0.00	1.93	0.0	0	0	84f1c7bc92532175
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	against	-8	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					816	12	8bdac270921536d2
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	against	-7	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	863e084c19dc0625
+G28 sidebay|AB 73 deg|6m-r6|soft	-9	0	against	-6	0	3	1	Fence	Fence	turn	7.5	6.0	25.9	24.8	0.00	0.00	2.21	0.0	0	0	d6a45d449977d276
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	with	-9	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					691	12	6dce73a1043c4233
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	with	-10	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	91d857ad61780a9d
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	with	-11	0	3	1	Fence	Fence	turn	7.5	6.5	26.4	24.8	0.00	0.00	2.05	0.0	0	0	ed4e5cb6654b17ed
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	with	-7	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					777	12	3a4ea5cce2648000
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	with	-6	0	2	0	Fence	Fence	turn	9.0	2.0	20.1	18.8					41	7	017fd2ee1fc53fe9
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	with	-5	0	3	1	Fence	Fence	turn	9.7	1.5	44.3	24.8	7.39	0.00	4.27	0.0	867	0	0471101fa8e0c2d5
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	against	-9	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	d9924cd25120b033
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	against	-10	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					41	5	a048cc563bb1ccdb
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	against	-11	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.01	2.18	0.0	0	0	ecfa217faba6491f
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	against	-7	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					898	12	6cde015020f4cf9e
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	against	-6	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					36	6	38065703905c9bd0
+G28 sidebay|AB 73 deg|6m-r6|soft	-8	0	against	-5	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.01	2.00	0.0	0	0	6df6c1d4547b9231
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	with	-8	0	1	0	Fence	Fence	turn	10.5	16.0	34.3	36.2					1007	8	00e32e828f1051c3
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	with	-9	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	50dbe2a8f66a1980
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	with	-10	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.16	0.0	0	0	762a5c31da68984f
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	with	-6	0	1	0	Fence	Fence	turn	21.0	2.0	32.1	36.2					495	15	3bb1fb169e8ce55a
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	with	-5	0	2	0	Fence	Fence	turn	34.5	2.0	20.1	18.8					301	24	65d959bb47e727c9
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	with	-4	0	3	1	Fence	Fence	turn	39.0	4.0	38.2	24.8	3.26	0.96	5.55	5.9	1028	27	dbe46a448a433353
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	against	-8	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	da920b20c3f54980
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	against	-9	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	3e8d9808136950ab
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	against	-10	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.01	0.00	2.18	0.0	0	0	66b5d88096da7600
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	against	-6	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					858	12	c11ee97f1611a7b8
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	against	-5	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	0463e0e5cb5975a2
+G28 sidebay|AB 73 deg|6m-r6|soft	-7	0	against	-4	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.01	0.00	2.18	0.0	0	0	6d540cccfe1e4c61
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	with	-7	0	1	0	Fence	Fence	turn	0.2	20.0	31.4	36.2					1053	52	9ddae859280cf45d
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	with	-8	0	2	0	Fence	Fence	turn	1.5	10.0	19.1	18.8					24	2	a54c990b79b7db3b
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	with	-9	0	3	1	Fence	Fence	turn	1.5	5.5	28.5	24.8	6.12	0.00	1.43	0.0	0	0	429d2d6404cfa05c
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	with	-5	0	1	0	Fence	Fence	turn	1.5	2.0	50.1	36.2					886	2	75043f2aeb63bbef
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	with	-4	0	2	0	Fence	Fence	turn	48.0	4.0	18.9	18.8					622	33	d2ad1a1e849cb348
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	with	-3	0	3	1	Fence	Fence	turn	48.0	8.0	25.6	24.8	0.00	6.11	4.93	2.9	1242	241	796ee00debea0bac
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	against	-7	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	aa107d639eeb12ca
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	against	-8	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	16e9176bed398a9d
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	against	-9	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.00	0.00	2.21	0.0	0	0	7728c05d20972261
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	against	-5	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					815	12	ca6983b54c9ca495
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	against	-4	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					43	6	7ccfee75518f4779
+G28 sidebay|AB 73 deg|6m-r6|soft	-6	0	against	-3	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.12	0.0	0	0	1433f8a3bf5099bb
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	with	-6	0	1	0	Fence	Fence	turn	4.5	40.0	31.9	36.2					1041	40	ce960474277b5ab5
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	with	-7	0	2	0	Fence	Fence	turn	6.0	40.0	19.1	18.8					1013	12	07dcf608fc61f06b
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	with	-8	0	3	1	Fence	Fence	turn	1.5	10.5	45.1	24.8	7.39	0.00	4.27	0.0	1003	0	dbb8ec3a8e3804c6
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	with	-4	0	1	0	Fence	Fence	turn	1.5	4.0	48.2	36.2					795	2	ad4851a8276fa4fb
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	with	-3	0	2	0	Fence	Fence	turn	26.7	8.0	18.8	18.8					425	47	7ae36e7032817be1
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	27.0	8.0	25.0	24.8	0.00	7.88	2.92	5.1	988	108	374cf6c12fee3131
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	against	-6	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	7bfcb76a8981d8ed
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	against	-7	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					47	5	fecc20c24c56aa4d
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	against	-8	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.01	2.00	0.0	0	0	0079bcfd43872185
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	against	-4	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					815	12	f4e54bd1096a8126
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	against	-3	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	3799d77ef7cf04ee
+G28 sidebay|AB 73 deg|6m-r6|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.01	0.00	2.06	0.0	0	0	1e03a767555f9001
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	with	-5	0	1	0	Fence	Fence	turn	3.0	2.0	47.2	36.2					3837	2836	742e024d226ae69b
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	with	-6	0	2	0	Fence	Fence	turn	3.0	50.0	21.8	18.8					1013	12	4d57a89a0dbd748c
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	with	-7	0	3	1	Fence	Fence	turn	3.0	50.0	27.6	24.8	3.26	0.96	6.92	7.3	1021	20	161548be6ee8f3b7
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	with	-3	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	78a3955af808d5d8
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	with	-2	0	2	0	Fence	Fence	turn	6.0	8.0	18.8	18.8					43	5	58883999235737e9
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	with	-1	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.14	2.16	0.0	0	0	e0b635338a4d2dcd
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	against	-5	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	9f98d8c6d8612e00
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	against	-6	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	171055069cf43c00
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	against	-7	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.01	0.00	2.18	0.0	0	0	5804a95b29ef1a0d
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	against	-3	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					874	12	d1fec310a84c2f09
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	against	-2	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	a09cecf79bff829b
+G28 sidebay|AB 73 deg|6m-r6|soft	-4	0	against	-1	0	3	1	Fence	Fence	turn	7.5	6.5	26.4	24.8	0.00	0.00	2.21	0.0	0	0	2b51ab7e84c98e9a
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	with	-4	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					849	12	6a48b8cf622f2e09
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	with	-5	0	2	0	Fence	Fence	turn	10.5	30.0	19.6	18.8					1025	24	26f104ecfe0443a0
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	with	-6	0	3	1	Fence	Fence	turn	7.5	50.0	24.9	24.8	0.00	6.11	5.16	4.1	1025	24	d44165e434c02058
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	with	-2	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	5d39df114b7d13fe
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	with	-1	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	93cc632df7a8b0a8
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	6.5	7.5	26.4	24.8	0.00	0.00	2.19	0.0	0	0	ea2cbd0f067aace9
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	against	-4	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	0245f902c5b79191
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	against	-5	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	be7b6d874256b172
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	against	-6	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.12	0.0	0	0	7a22e5579e7b29f3
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	against	-2	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					867	12	da709021ff9ef94b
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	against	-1	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	85baa096d54aedef
+G28 sidebay|AB 73 deg|6m-r6|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.07	0.0	0	0	e95b349ab0499d05
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	with	-3	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					860	12	2cc9d60a5a828853
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	with	-4	0	2	0	Fence	Fence	turn	7.5	6.0	19.4	18.8					40	6	4c8ad9a252feba6f
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	with	-5	0	3	1	Fence	Fence	turn	7.5	30.0	26.6	24.8	0.00	7.88	4.10	6.7	1033	32	a6cf0d4528266775
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	with	-1	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	715caad17faf149b
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	with	0	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					48	5	4e4dc81debef9c42
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	with	1	0	3	1	Fence	Fence	BudgetSpent									5000		
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	against	-3	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	289c9e10b88e1194
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	against	-4	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					47	5	37c6d77e25b18ea2
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	against	-5	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.01	0.00	2.06	0.0	0	0	c9f9fd132c34f43d
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	against	-1	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					840	12	46f92ccf4be77ba9
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	against	0	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	926650da2f1c180a
+G28 sidebay|AB 73 deg|6m-r6|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	8.5	5.5	26.4	24.8	0.01	0.00	1.96	0.0	0	0	6eed751748393e55
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	with	-2	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					985	12	49190f41727c77ba
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	with	-3	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	94bf755ed0a6f156
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	with	-4	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.14	2.16	0.0	0	0	66c6226dd9d7d855
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	with	0	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	8e2b0d843539190d
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	with	1	0	2	0	Fence	Fence	turn	16.5	30.0	70.5	18.8					1545	544	6e6b6f4672cd58c4
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	with	2	0	3	1	Fence	Fence	turn	7.5	60.0	55.0	24.8	4.73	7.59	4.29	10.8	2409	1408	cb93612ff3e1c4be
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	against	-2	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	efab87a6b1b6f738
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	against	-3	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	65e4d5bdc5905f7a
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	5.4	7.5	25.3	24.8	0.00	0.00	2.21	0.0	0	0	ca3bfc543a872bec
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	against	0	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					852	12	06fd508ea82625bc
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	against	1	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	a7af595c7db3c2d1
+G28 sidebay|AB 73 deg|6m-r6|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.20	0.0	0	0	591d3b496061f3c2
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	with	-1	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					1013	12	e78a8e1a3a7aaa11
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	with	-2	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					36	6	dc6aaf6446182d1c
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	7.5	6.5	26.4	24.8	0.00	0.00	2.19	0.0	0	0	82410ee09a9b535d
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	with	1	0	1	0	Fence	Fence	turn	4.5	25.0	60.8	36.2					1837	836	ef5b7372bddc8450
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	with	2	0	2	0	Fence	Fence	turn	12.0	25.0	70.9	18.8					1141	140	142bf221c4238a3b
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	with	3	0	3	1	Fence	Fence	turn	4.5	60.0	26.4	24.8	9.40	2.92	6.79	3.7	1017	16	76d47acf9f4e53cd
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	against	-1	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	a7caf45ac759a864
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	against	-2	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	09eccd825d49bf8a
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.07	0.0	0	0	5169dd5b1d2e9c9d
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	against	1	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					835	12	ae1541b47fa092b1
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	against	2	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	6da002ee378156ca
+G28 sidebay|AB 73 deg|6m-r6|soft	0	0	against	3	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.22	0.0	0	0	c7896e44cdebfd9c
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	with	0	0	1	0	Fence	Fence	turn	73.5	6.0	32.1	36.2					1106	105	dc2fa9190c7718da
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	with	-1	0	2	0	Fence	Fence	turn	64.5	6.0	19.3	18.8					1045	44	197eb4b59391217e
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	64.5	5.5	25.3	24.8	0.05	12.23	2.24	0.0	0	0	10f38d419c36113e
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	with	2	0	1	0	Fence	Fence	turn	8.2	20.0	31.4	36.2					1105	104	0b35c7255069ab78
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	with	3	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					35	5	9265fc724090fa55
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	with	4	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.03	0.00	2.20	0.0	0	0	2d05de0bab1007e4
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	against	0	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	bf5b082f4aa1f21c
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	against	-1	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	1e062b80676babf6
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	5.5	8.5	26.4	24.8	0.01	0.00	1.96	0.0	0	0	de6947e1207d5139
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	against	2	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					875	12	86cd506cad6eb221
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	against	3	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	4aba824860db1b27
+G28 sidebay|AB 73 deg|6m-r6|soft	1	0	against	4	0	3	1	Fence	Fence	turn	7.5	6.5	26.4	24.8	0.00	0.00	2.22	0.0	0	0	704cc26b65daf620
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	with	1	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					706	12	de6fdf6f44975368
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	with	0	0	2	0	Fence	Fence	turn	64.5	6.0	19.3	18.8					1045	44	32c66e178c60db1e
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	with	-1	0	3	1	Fence	Fence	turn	64.5	6.0	25.0	24.8	4.73	7.59	4.06	5.2	1515	514	3667d933f1e53e07
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	with	3	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					703	12	cbe40302cb297631
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	with	4	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					48	5	adcdd15c0f5aa663
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	with	5	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.21	0.0	0	0	b345d2733241b787
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	against	1	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	3b8131550ce9fa67
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	against	0	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	1a551233e3ccee2a
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.20	0.0	0	0	c572e4b712d660d2
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	against	3	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					837	12	75b600ca3c7ab206
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	against	4	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	ed6512dade62ce3c
+G28 sidebay|AB 73 deg|6m-r6|soft	2	0	against	5	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.16	0.0	0	0	b3603670612d066d
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	with	2	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					772	12	67a861b1f726ca0b
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	with	1	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	1b011c3cc6a5bd81
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	with	0	0	3	1	Fence	Fence	turn	57.0	6.0	29.7	24.8	9.40	2.92	6.67	6.4	1040	39	8dab4510241c1b0d
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	with	4	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					846	12	e9af497cd91b2ff8
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	with	5	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					49	5	6eb426978b10aff4
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	with	6	0	3	1	Fence	Fence	turn	5.5	9.0	26.9	24.8	0.00	0.00	1.93	0.0	0	0	c10b8b3452f00b77
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	against	2	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	d69b3d21aa113833
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	against	1	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	fd5f10ef369d8282
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	against	0	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.22	0.0	0	0	8e1ba9a451b1da5c
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	against	4	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					817	12	7b0abe141da9067c
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	against	5	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	f5a5a84fbb8495b3
+G28 sidebay|AB 73 deg|6m-r6|soft	3	0	against	6	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.04	0.0	0	0	844f4da23e05f331
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	with	3	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					894	12	7db09828ea66f453
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	with	2	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	5fa600b0b3728208
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	with	1	0	3	1	Fence	Fence	turn	7.5	5.5	25.3	24.8	0.03	0.00	2.20	0.0	0	0	670208e9a34824d0
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	with	5	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	5a6b6bdfe52c803e
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	with	6	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					41	5	7066f81245fab335
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	with	7	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.11	0.0	0	0	804b9f64dc3be0d1
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	against	3	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	7b5211b70e4795e8
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	against	2	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	4bdb24fe9f06904a
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	against	1	0	3	1	Fence	Fence	turn	6.5	7.5	26.4	24.8	0.00	0.00	2.22	0.0	0	0	19eca038de5e354c
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	against	5	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					853	12	8d7bbc75e92a0d4f
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	against	6	0	2	0	Fence	Fence	turn	8.2	6.0	18.8	18.8					58	7	59fbcf9be667fec7
+G28 sidebay|AB 73 deg|6m-r6|soft	4	0	against	7	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.20	0.0	0	0	4a2ac14f8a18396c
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	with	4	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					865	12	342b39370deee66e
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	with	3	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	f2b463f7b0920d75
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	with	2	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.21	0.0	0	0	477ca32ae76fe3f7
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	with	6	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	5d4ef920d5cea994
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	with	7	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	fbd59cf68363c7da
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	with	8	0	3	1	Fence	Fence	turn	5.2	7.5	25.1	24.8	0.00	0.00	2.18	0.0	0	0	b8333cd18f34ebc7
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	against	4	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	22639f88711f6cad
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	against	3	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	1ce3584d88a8b671
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	against	2	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.16	0.0	0	0	b7b1584b08be9d9d
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	against	6	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					819	12	fa32ad12ce468659
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	against	7	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	0a0839384a0d2ecb
+G28 sidebay|AB 73 deg|6m-r6|soft	5	0	against	8	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.07	0.0	0	0	e740557a86e7b57c
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	with	5	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					827	12	b46b6ff99ab74e5f
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	with	4	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	03cdc10add3b4949
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	with	3	0	3	1	Fence	Fence	turn	9.0	5.5	26.9	24.8	0.00	0.00	1.93	0.0	0	0	277bb2795bd2237b
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	with	7	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	13c571c60cf58b53
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	with	8	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	dc367b19b7bb2846
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	with	9	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.15	0.0	0	0	7ba688a9e06a8573
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	against	5	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	e32b8e018e123a93
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	against	4	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					42	5	8c450d5cdbc55d8e
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	against	3	0	3	1	Fence	Fence	turn	5.5	8.5	26.4	24.8	0.00	0.00	2.04	0.0	0	0	2ff0d8d9d6ab1a6b
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	against	7	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					895	12	423b539b80a35958
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	against	8	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	6ebb3fea6fb8e725
+G28 sidebay|AB 73 deg|6m-r6|soft	6	0	against	9	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.12	0.0	0	0	126c47ebce8686e4
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	with	6	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					872	12	92e357c329fdf46f
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	with	5	0	2	0	Fence	Fence	turn	8.2	6.0	18.8	18.8					55	7	6d7cc6d7eb322380
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	with	4	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.11	0.0	0	0	ceb5c75905d65ed1
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	with	8	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	b7b32fe66cab90c5
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	with	9	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	6bf079649cccbc1a
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	with	10	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.01	0.00	2.17	0.0	0	0	bfe566de44c2aaf9
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	against	6	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	b76dbc6acc290861
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	against	5	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	966d585e361ea303
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	against	4	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.20	0.0	0	0	a3b090e67548a174
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	against	8	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					821	12	589e52c0c2ca2531
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	against	9	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					36	6	00ba8e36103a0a11
+G28 sidebay|AB 73 deg|6m-r6|soft	7	0	against	10	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.14	0.0	0	0	4217e6c4d52e35ac
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	with	7	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					873	12	abaeee2ab0c55599
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	with	6	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	f52d45db21611e93
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	with	5	0	3	1	Fence	Fence	turn	7.5	6.0	25.9	24.8	0.00	0.00	2.18	0.0	0	0	755d7710cf504b91
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	with	9	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	8df51836151bd5bc
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	with	10	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	9988b6894a40d95d
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	with	11	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.10	0.0	0	0	6edb9957a9538142
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	against	7	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	4cb66c8e13e4d12d
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	against	6	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	58a23512e3bc4b15
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	against	5	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.07	0.0	0	0	a7aa6c8bab875e0c
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	against	9	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					887	12	f69e3d02e0fe5b3a
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	against	10	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					41	6	8676634a5f95355e
+G28 sidebay|AB 73 deg|6m-r6|soft	8	0	against	11	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.07	0.0	0	0	07ce8cbcbcba0ceb
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	with	8	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					872	12	b9d6ec00bf7cb20e
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	with	7	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	6c46bf9c2ace6ae0
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	with	6	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.15	0.0	0	0	249895316f0f3f77
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	with	10	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	8cd650d83f6a3014
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	with	11	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					41	5	d36f8f290c79aa0e
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	with	12	0	3	1	Fence	Fence	turn	5.5	8.0	25.9	24.8	0.00	0.00	2.11	0.0	0	0	9fe0faa7e882ba7f
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	against	8	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	c601de34daf77fba
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	against	7	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	37f86bf9f4638dc4
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	against	6	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.12	0.0	0	0	58c60366f0dc8f38
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	against	10	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					821	12	744994dd73cad826
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	against	11	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	e9ed23feda1dd9a2
+G28 sidebay|AB 73 deg|6m-r6|soft	9	0	against	12	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.14	0.0	0	0	ddd6c54819d5d2fa
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	with	9	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					827	12	4dd9613b90e262c2
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	with	8	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	4e98ff899700805d
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	with	7	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.01	0.00	2.17	0.0	0	0	e5033c41d9011359
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	with	11	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	2abe43d9b2f8a51c
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	with	12	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					50	5	054f4393d3cb9475
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	with	13	0	3	1	Fence	Fence	turn	5.0	7.5	24.9	24.8	0.00	0.00	2.15	0.0	0	0	dab7ee652a2c5a47
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	against	9	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	0932e91dc98fb5d2
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	against	8	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					42	5	0d839f62efcbfc15
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	against	7	0	3	1	Fence	Fence	turn	4.9	7.5	24.7	24.8	0.00	0.00	2.14	0.0	0	0	bdcc3628b47ca723
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	against	11	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					878	12	862edcc6ae20fc36
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	against	12	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	ac1b1fd51d768300
+G28 sidebay|AB 73 deg|6m-r6|soft	10	0	against	13	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.19	0.0	0	0	1dafba00d5db8f82
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	with	10	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					905	12	82fb5e8b540d52e5
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	with	9	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	dcb1bc2dc60ef560
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	with	8	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.10	0.0	0	0	7a4a3578bd2e48ce
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	with	12	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	ce0873cd08e7aef8
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	with	13	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	18ca3dd3cce31210
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	with	14	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.08	0.0	0	0	16f3eaa6431bbf3e
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	against	10	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	5a68abc85c8f5b20
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	against	9	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	70f5151395d0b550
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	against	8	0	3	1	Fence	Fence	turn	5.5	8.0	25.9	24.8	0.00	0.00	2.07	0.0	0	0	5b30e1843c121b4a
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	against	12	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					857	12	5d4095d31ffed29f
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	against	13	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	00bd69e4cb07d74a
+G28 sidebay|AB 73 deg|6m-r6|soft	11	0	against	14	0	3	1	Fence	Fence	turn	7.5	7.0	26.9	24.8	0.00	0.00	2.22	0.0	0	0	ba2293d8cad9c2d6
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	with	11	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					875	12	3c715c34be2c1a4a
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	with	10	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					36	6	79d9e6f2c84ba9f3
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	with	9	0	3	1	Fence	Fence	turn	7.4	5.5	25.3	24.8	0.00	0.00	2.11	0.0	0	0	9afb51032179ad8a
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	with	13	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	bff2407b7ff8586e
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	with	14	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	69706df94b69a1f2
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	with	15	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.09	0.0	0	0	0fcb5e0f3d151409
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	against	11	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	5262e829b3569960
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	against	10	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	da5169c389e918fe
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	against	9	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.14	0.0	0	0	c7f8ff4a509cb5fa
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	against	13	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					845	12	ec2f69d3aea1d680
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	against	14	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					42	6	03ddee63c3446290
+G28 sidebay|AB 73 deg|6m-r6|soft	12	0	against	15	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.07	0.0	0	0	048e495a5dad6efa
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	with	12	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					879	12	11b0541a4e52159b
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	with	11	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					41	6	f2bffedb2ad64f24
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	with	10	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.15	0.0	0	0	260080de6fb51b7c
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	with	14	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	17b536b390af642b
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	with	15	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	3999d8add3cea7f6
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	with	16	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.19	0.0	0	0	40ce24a8405de952
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	against	12	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	8acef425cee4f0a7
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	against	11	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	402d4a2e446a1d37
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	against	10	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.19	0.0	0	0	b3c4805c48c9ba52
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	against	14	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					845	12	893a20a1002718f8
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	against	15	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					36	6	77d1b1eacfe49a55
+G28 sidebay|AB 73 deg|6m-r6|soft	13	0	against	16	0	3	1	Fence	Fence	turn	7.2	5.5	25.1	24.8	0.00	0.00	2.01	0.0	0	0	15b47caf373255cf
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	with	13	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					809	12	dca6135e2aaf958d
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	with	12	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	0c9e806e45c12286
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	with	11	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.08	0.0	0	0	ea1269852480dc9a
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	with	15	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	dcda5fc40b2b025b
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	with	16	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					47	5	5c61162d75638c6e
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	with	17	0	3	1	Fence	Fence	turn	5.5	8.5	26.4	24.8	0.00	0.00	2.07	0.0	0	0	f58b95a0ea348c14
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	against	13	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	3acbedceaaeac76b
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	against	12	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					42	5	957a81c1a7b1f5b1
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	against	11	0	3	1	Fence	Fence	turn	7.0	7.5	26.9	24.8	0.00	0.00	2.22	0.0	0	0	1b308003c8c243fe
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	against	15	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					873	12	58d60c4a3f060c75
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	against	16	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					36	6	34812885d1b17497
+G28 sidebay|AB 73 deg|6m-r6|soft	14	0	against	17	0	3	1	Fence	Fence	turn	9.0	5.5	26.9	24.8	0.00	0.00	1.95	0.0	0	0	212cd7e8bd3e0ced
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	with	14	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					873	12	424eeaeb0e7a85d8
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	with	13	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	38a22afc45ece260
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	with	12	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.09	0.0	0	0	4a30135e25dd1825
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	with	16	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	66704c9347af9ef2
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	with	17	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	1fc28ae5f3daa832
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	with	18	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.06	0.0	0	0	f7c97adfc14d2e5e
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	against	14	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	d539cc8ce10adbe6
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	against	13	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	062c5d72870c48dd
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	against	12	0	3	1	Fence	Fence	turn	5.2	7.5	25.1	24.8	0.00	0.00	2.07	0.0	0	0	76c468f698b91789
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	against	16	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					872	12	3514517c812c7a88
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	against	17	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					42	6	cee99cfa9f577bad
+G28 sidebay|AB 73 deg|6m-r6|soft	15	0	against	18	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.19	0.0	0	0	43f40da5fcc418b7
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	with	15	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					835	12	64e26ac7c86553a6
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	with	14	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	ef3de780032f993e
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	with	13	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.19	0.0	0	0	3a4a7070ab3b8caa
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	with	17	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	9d985cc5211c0887
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	with	18	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	2e67f23cf971d96d
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	with	19	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.16	0.0	0	0	4ab43845d836c8a4
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	against	15	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	421831ccfa505a50
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	against	14	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					47	5	796068df7f918ad8
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	against	13	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.01	0.0	0	0	46d0692020e3797b
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	against	17	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					838	12	bf8e632ff55e7a7c
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	against	18	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	f235e59ec5d01e88
+G28 sidebay|AB 73 deg|6m-r6|soft	16	0	against	19	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.01	2.15	0.0	0	0	d92782dc23522758
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	with	16	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					821	12	40ee4ad7fce08e01
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	with	15	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	cb13bc3bad2d7258
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	with	14	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.07	0.0	0	0	080b6a94f4c814e6
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	with	18	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	d9d63a5afc84efbf
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	with	19	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	eac4e130d4818a7e
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	with	20	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.01	2.18	0.0	0	0	cf66f105b150dc00
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	against	16	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	c7a225ba0bcacbb5
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	against	15	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	58e561998ad3dcf6
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	against	14	0	3	1	Fence	Fence	turn	5.5	9.0	26.9	24.8	0.00	0.00	1.95	0.0	0	0	6bff6a4bdefb5d31
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	against	18	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					818	12	9c42b704ef781325
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	against	19	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	967cada79a8a6ab7
+G28 sidebay|AB 73 deg|6m-r6|soft	17	0	against	20	0	3	1	Fence	Fence	turn	7.5	6.0	25.9	24.8	0.00	0.00	2.10	0.0	0	0	3cde4882e65cf741
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	with	17	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					874	12	f5e06e65764b01ad
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	with	16	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	a9f569f4660cb2cf
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	with	15	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.06	0.0	0	0	f2cc2736f0ed954a
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	with	19	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	6cfd437433499b0c
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	with	20	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	0998689e708f5fdd
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	with	21	0	3	1	Fence	Fence	turn	5.5	3.5	26.9	24.8	4.13	0.00	1.39	0.0	0	0	a46756c1c581e3c7
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	against	17	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	040a9ebeb18b86f7
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	against	16	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					45	5	25fc4651d9ddec46
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	against	15	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.19	0.0	0	0	3e87f5438a5fa583
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	against	19	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					854	12	921840a0697937ee
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	against	20	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	823d4a429fa1f2d7
+G28 sidebay|AB 73 deg|6m-r6|soft	18	0	against	21	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.09	0.0	0	0	e3b8a94dcc444d87
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	with	18	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					732	12	05b0da5a22c6faeb
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	with	17	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					37	6	8c050a08944a6b1f
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	with	16	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.16	0.0	0	0	8fdfd2dff05947b4
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	with	20	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					738	12	b41cc0ac86732f8f
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	with	21	0	2	0	Fence	Fence	turn	5.5	2.0	18.8	18.8					14	5	5dff4d8cb37ade12
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	with	22	0	3	1	Fence	Fence	turn	7.0	3.0	55.7	24.8	8.54	0.00	1.25	0.0	33	0	ef498fbccabaeb33
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	against	18	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	e355e67861699c83
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	against	17	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					41	5	7d131df3f2d7112b
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	against	16	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.01	2.15	0.0	0	0	b636516c7170d4ac
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	against	20	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					858	12	7b20ef19c156ccf9
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	against	21	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	b56fb395c3ba54fc
+G28 sidebay|AB 73 deg|6m-r6|soft	19	0	against	22	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.01	2.20	0.0	0	0	6be32be97d9fec66
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	with	19	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					500	12	85a8271ea6a6d4a2
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	with	18	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	33cf8db6f75299f3
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	with	17	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.01	2.18	0.0	0	0	52fab80e4ba8cd38
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	with	21	0	1	0	Fence	Fence	turn	16.5	2.0	31.9	36.2					240	12	4515fc6897cf8f41
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	with	22	0	2	0	Fence	Fence	turn	37.8	0.0	18.8	18.8					259	27	5b8960280ca6604c
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	with	23	0	3	1	Fence	Fence	turn	39.3	2.5	54.1	24.8	4.70	0.00	5.35	0.0	241	0	8f0b03ba3b797f25
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	against	19	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	3e1a27c0acfd9d6d
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	against	18	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					47	5	a080707891f72def
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	against	17	0	3	1	Fence	Fence	turn	5.4	7.5	25.2	24.8	0.00	0.00	2.10	0.0	0	0	ff12fc0144c8c32f
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	against	21	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					811	12	90d05ab710a7bfc6
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	against	22	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	ef727ba40b03bf95
+G28 sidebay|AB 73 deg|6m-r6|soft	20	0	against	23	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.09	0.0	0	0	113c8281146f874b
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	with	20	0	1	0	Fence	Fence	turn	10.5	20.0	35.2	36.2					1065	64	205b6f7a40d6b337
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	with	19	0	2	0	Fence	Fence	turn	1.5	6.0	19.8	18.8					13	2	afc6bd0aa2caed40
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	with	18	0	3	1	Fence	Fence	turn	3.5	5.5	26.9	24.8	4.13	0.00	1.39	0.0	0	0	52b73fac8b76cf2b
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	with	22	0	1	0	Fence	Fence	turn	1.5	0.0	55.6	36.2					93	2	ae2e57502c12fdf1
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	with	23	0	2	0	Fence	Fence	turn	66.4	0.0	18.8	18.8					327	46	ceb8957553c4861a
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	with	24	0	3	1	Fence	Fence	turn	69.0	1.5	54.7	24.8	0.01	0.00	5.38	0.0	285	0	6d6dd6c2eec1c3fb
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	against	20	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	49f88b80cfa85192
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	against	19	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	b8c028784ef957e5
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	against	18	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.09	0.0	0	0	4466c248d84ce34b
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	against	22	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					855	12	de9df85caefbb800
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	against	23	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					40	6	b1cd382051c1d9fe
+G28 sidebay|AB 73 deg|6m-r6|soft	21	0	against	24	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.01	2.15	0.0	0	0	4473aea54434e8a1
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	with	21	0	1	0	Fence	Fence	turn	0.0	4.0	53.5	36.2					3457	2456	29f3ae6d448b792b
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	with	20	0	2	0	Fence	Fence	turn	1.5	40.0	19.5	18.8					1009	8	3e7475170a00290a
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	with	19	0	3	1	Fence	Fence	turn	3.0	7.0	55.7	24.8	8.54	0.00	1.25	0.0	1002	0	01d694c7be3fa5b7
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	with	23	0	1	0	Fence	Fence	turn	0.0	0.0	56.8	36.2					87	1	8f1f4abfb4e23c39
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	with	24	0	2	0	Fence	Fence	turn	66.4	0.0	18.8	18.8					1267	266	d3eeafc7e942a82c
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	with	25	0	3	1	Fence	Fence	turn	67.8	2.5	54.0	24.8	0.01	0.00	5.36	0.0	1047	0	de041417f587c1b8
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	against	21	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	124c562ef987bbad
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	against	20	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	696eb3b53848b872
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	against	19	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.01	2.20	0.0	0	0	772c2882679ec3a6
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	against	23	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					862	12	17dae9726209234a
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	against	24	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	289450c2b1c11788
+G28 sidebay|AB 73 deg|6m-r6|soft	22	0	against	25	0	3	1	Fence	Fence	NoTurnFits									300		
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	with	22	0	1	0	Fence	Fence	turn	0.0	4.0	53.5	36.2					2977	1976	1b5bfd450b2e0c56
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	with	21	0	2	0	Fence	Fence	turn	6.0	25.0	72.2	18.8					1069	68	ccdbf3424505f79a
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	with	20	0	3	1	Fence	Fence	turn	1.6	40.0	54.0	24.8	4.70	0.00	5.35	0.0	1105	0	3eee06e39962c491
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	with	24	0	1	0	Fence	Fence	turn	0.0	0.0	56.9	36.2					84	1	4ae3eda14132e13d
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	with	25	0	2	0	Fence	Fence	turn	0.0	0.0	89.5	18.8					1002	1	4f0a7948008908de
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	against	22	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					847	12	a68b55d2fa8f1bfc
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	against	21	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	a859cdb391379f8d
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	against	20	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.09	0.0	0	0	c9355f2297da1517
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	against	24	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					756	12	da5c5206cfe099f3
+G28 sidebay|AB 73 deg|6m-r6|soft	23	0	against	25	0	2	0	Fence	Fence	NoTurnFits									300		
+G28 sidebay|AB 73 deg|6m-r6|soft	24	0	with	23	0	1	0	Fence	Fence	turn	0.0	12.0	47.5	36.2					1409	408	2ae8a6cb195a7c04
+G28 sidebay|AB 73 deg|6m-r6|soft	24	0	with	22	0	2	0	Fence	Fence	turn	4.5	25.0	70.9	18.8					1057	56	e98a134ae87317ab
+G28 sidebay|AB 73 deg|6m-r6|soft	24	0	with	21	0	3	1	Fence	Fence	turn	0.0	25.0	99.3	24.8	0.01	0.00	12.00	69.8	1025	24	9982e974a69e5061
+G28 sidebay|AB 73 deg|6m-r6|soft	24	0	with	25	0	1	0	Fence	Fence	turn	0.0	0.0	56.9	36.2					76	1	5ebc381c448608ce
+G28 sidebay|AB 73 deg|6m-r6|soft	24	0	against	23	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					823	12	42a0041583dd9470
+G28 sidebay|AB 73 deg|6m-r6|soft	24	0	against	22	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	70fcd4e439d383de
+G28 sidebay|AB 73 deg|6m-r6|soft	24	0	against	21	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.01	2.15	0.0	0	0	6fa73c4f3479ea2d
+G28 sidebay|AB 73 deg|6m-r6|soft	24	0	against	25	0	1	0	Fence	Fence	NoTurnFits									300		
+G28 sidebay|AB 73 deg|6m-r6|soft	25	0	with	24	0	1	0	Fence	Fence	turn	0.0	12.0	47.5	36.2					1021	20	c41088941eed7ba1
+G28 sidebay|AB 73 deg|6m-r6|soft	25	0	with	23	0	2	0	Fence	Fence	turn	4.5	25.0	70.9	18.8					1109	108	365b1316f2c7b86b
+G28 sidebay|AB 73 deg|6m-r6|soft	25	0	with	22	0	3	1	Fence	Fence	turn	0.0	25.0	99.3	24.8	0.01	0.00	12.00	69.8	1017	16	497c8b69245d3413
+G28 sidebay|AB 73 deg|6m-r6|soft	25	0	against	24	0	1	0	Fence	Fence	turn	10.5	16.0	35.4	36.2					1009	8	daef4d13b87ed287
+G28 sidebay|AB 73 deg|6m-r6|soft	25	0	against	23	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					39	5	bb1963974db12b24
+G28 sidebay|AB 73 deg|6m-r6|soft	25	0	against	22	0	3	1	Fence	Fence	turn	5.4	7.5	25.2	24.8	0.01	0.00	2.13	0.0	0	0	6d6c884270a3f873

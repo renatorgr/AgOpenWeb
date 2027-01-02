@@ -1,0 +1,1237 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G20 endbay|Curve bow|3m-r6|hard	-48	0	with	-47	0	1	0	Fence	Fence	NoTurnFits									5		
+G20 endbay|Curve bow|3m-r6|hard	-48	0	with	-46	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-48	0	with	-45	0	3	0	Fence	Fence	NoTurnFits									5		
+G20 endbay|Curve bow|3m-r6|hard	-48	0	against	-47	0	1	0	Fence	Fence	NoTurnFits									5		
+G20 endbay|Curve bow|3m-r6|hard	-48	0	against	-46	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-48	0	against	-45	0	3	0	Fence	Fence	NoTurnFits									5		
+G20 endbay|Curve bow|3m-r6|hard	-47	0	with	-48	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-47	0	with	-46	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-47	0	with	-45	0	2	0	Fence	Fence	turn	6.0	8.0	77.1	36.2					5000	4676	ae6bed493c71cf3f
+G20 endbay|Curve bow|3m-r6|hard	-47	0	with	-44	0	3	0	Fence	Fence	turn	9.0	6.0	50.5	31.0					2465	1464	968e6ba8ef04633e
+G20 endbay|Curve bow|3m-r6|hard	-47	0	against	-48	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-47	0	against	-46	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-47	0	against	-45	0	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-47	0	against	-44	0	3	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-46	0	with	-47	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-46	0	with	-48	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-46	0	with	-45	0	1	0	Fence	Fence	turn	18.0	6.0	43.4	40.3					1014	13	83d1fb4c056b6e16
+G20 endbay|Curve bow|3m-r6|hard	-46	0	with	-44	0	2	0	Fence	Fence	turn	13.5	6.0	47.0	36.2					1011	10	2eb3599d0fc0cd7c
+G20 endbay|Curve bow|3m-r6|hard	-46	0	with	-43	0	3	0	Fence	Fence	turn	9.0	6.0	50.5	31.0					1008	7	2ec7d374b6448e61
+G20 endbay|Curve bow|3m-r6|hard	-46	0	against	-47	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-46	0	against	-48	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-46	0	against	-45	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-46	0	against	-44	0	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-46	0	against	-43	0	3	0	Fence	Fence	turn	6.0	20.0	29.1	31.0					698	5	103fc02ad3f49c7f
+G20 endbay|Curve bow|3m-r6|hard	-45	0	with	-46	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-45	0	with	-47	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-45	0	with	-48	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-45	0	with	-44	0	1	0	Fence	Fence	turn	18.0	6.0	43.4	40.3					1014	13	70f4153db16f4786
+G20 endbay|Curve bow|3m-r6|hard	-45	0	with	-43	0	2	0	Fence	Fence	turn	13.5	6.0	47.0	36.2					1011	10	819dd87b486a8154
+G20 endbay|Curve bow|3m-r6|hard	-45	0	with	-42	0	3	0	Fence	Fence	turn	9.0	6.0	50.6	31.0					1008	7	5332c511f7d9ac05
+G20 endbay|Curve bow|3m-r6|hard	-45	0	against	-46	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-45	0	against	-47	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-45	0	against	-48	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-45	0	against	-44	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-45	0	against	-43	0	2	0	Fence	Fence	turn	6.0	20.0	31.9	36.2					1006	5	590cd3c045d6da5e
+G20 endbay|Curve bow|3m-r6|hard	-45	0	against	-42	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					453	11	d17b96547bb03cfc
+G20 endbay|Curve bow|3m-r6|hard	-44	0	with	-45	0	1	0	Fence	Fence	turn	9.0	8.0	54.8	40.3					1149	148	0effd1a38aec2f3e
+G20 endbay|Curve bow|3m-r6|hard	-44	0	with	-46	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-44	0	with	-47	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-44	0	with	-43	0	1	0	Fence	Fence	turn	18.0	6.0	43.5	40.3					1014	13	f12586e202861dfe
+G20 endbay|Curve bow|3m-r6|hard	-44	0	with	-42	0	2	0	Fence	Fence	turn	13.5	6.0	47.1	36.2					1011	10	2df841281543ea21
+G20 endbay|Curve bow|3m-r6|hard	-44	0	with	-41	0	3	0	Fence	Fence	turn	9.0	6.0	50.7	31.0					1008	7	d10011f151f3dbfe
+G20 endbay|Curve bow|3m-r6|hard	-44	0	against	-45	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	faf88dbe36290e5b
+G20 endbay|Curve bow|3m-r6|hard	-44	0	against	-46	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-44	0	against	-47	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-44	0	against	-43	0	1	0	Fence	Fence	turn	6.0	20.0	35.1	40.3					1006	5	7e68fb7998bbd0db
+G20 endbay|Curve bow|3m-r6|hard	-44	0	against	-42	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	bdc3a29d64bba642
+G20 endbay|Curve bow|3m-r6|hard	-44	0	against	-41	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					538	11	6214a9ab5c52aeae
+G20 endbay|Curve bow|3m-r6|hard	-43	0	with	-44	0	1	0	Fence	Fence	turn	24.0	6.0	34.8	40.3					1018	17	e8251d345d254ccb
+G20 endbay|Curve bow|3m-r6|hard	-43	0	with	-45	0	2	0	Fence	Fence	turn	28.5	6.0	32.2	36.2					1058	57	917b62ef554ebd5b
+G20 endbay|Curve bow|3m-r6|hard	-43	0	with	-46	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-43	0	with	-42	0	1	0	Fence	Fence	turn	6.0	25.0	35.0	40.3					1006	5	0689b7d1dcef38c6
+G20 endbay|Curve bow|3m-r6|hard	-43	0	with	-41	0	2	0	Fence	Fence	turn	13.5	6.0	47.1	36.2					1011	10	1effdb5997346349
+G20 endbay|Curve bow|3m-r6|hard	-43	0	with	-40	0	3	0	Fence	Fence	turn	9.0	6.0	50.8	31.0					1008	7	1634a153150eea01
+G20 endbay|Curve bow|3m-r6|hard	-43	0	against	-44	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	5e025dc7c52567b3
+G20 endbay|Curve bow|3m-r6|hard	-43	0	against	-45	0	2	0	Fence	Fence	turn	19.5	6.0	31.5	36.2					1445	444	b5d8cb6d465e41d1
+G20 endbay|Curve bow|3m-r6|hard	-43	0	against	-46	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-43	0	against	-42	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	c88ee535854c0bca
+G20 endbay|Curve bow|3m-r6|hard	-43	0	against	-41	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	0835de1a0c749e97
+G20 endbay|Curve bow|3m-r6|hard	-43	0	against	-40	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					665	11	960a3f1056e56e66
+G20 endbay|Curve bow|3m-r6|hard	-42	0	with	-43	0	1	0	Fence	Fence	turn	24.0	6.0	34.8	40.3					1018	17	37e2799f4203275d
+G20 endbay|Curve bow|3m-r6|hard	-42	0	with	-44	0	2	0	Fence	Fence	turn	28.5	6.0	32.3	36.2					1026	25	a47f14f05aa3198a
+G20 endbay|Curve bow|3m-r6|hard	-42	0	with	-45	0	3	0	Fence	Fence	turn	6.0	8.0	50.1	31.0					2489	1488	8153cbdc7df1883a
+G20 endbay|Curve bow|3m-r6|hard	-42	0	with	-41	0	1	0	Fence	Fence	turn	6.0	25.0	35.0	40.3					1006	5	d33175a5db0997bf
+G20 endbay|Curve bow|3m-r6|hard	-42	0	with	-40	0	2	0	Fence	Fence	turn	13.5	6.0	47.2	36.2					1011	10	c57817f999bf1422
+G20 endbay|Curve bow|3m-r6|hard	-42	0	with	-39	0	3	0	Fence	Fence	turn	9.0	6.0	50.9	31.0					1008	7	da7e9a84e4e90cbc
+G20 endbay|Curve bow|3m-r6|hard	-42	0	against	-43	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	df08a6ad080d53e8
+G20 endbay|Curve bow|3m-r6|hard	-42	0	against	-44	0	2	0	Fence	Fence	turn	19.5	6.0	31.5	36.2					1015	14	e0a8931b73a0b36c
+G20 endbay|Curve bow|3m-r6|hard	-42	0	against	-45	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1003	13	35a8cfbf1e987962
+G20 endbay|Curve bow|3m-r6|hard	-42	0	against	-41	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	9c3045c37a370a68
+G20 endbay|Curve bow|3m-r6|hard	-42	0	against	-40	0	2	0	Fence	Fence	turn	22.5	12.0	33.7	36.2					1017	16	97201f3cdcad4d26
+G20 endbay|Curve bow|3m-r6|hard	-42	0	against	-39	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					540	11	182039941cb694e0
+G20 endbay|Curve bow|3m-r6|hard	-41	0	with	-42	0	1	0	Fence	Fence	turn	24.0	6.0	34.9	40.3					1018	17	5433547339edc4a6
+G20 endbay|Curve bow|3m-r6|hard	-41	0	with	-43	0	2	0	Fence	Fence	turn	28.5	6.0	32.3	36.2					1021	20	be5df26f735069dc
+G20 endbay|Curve bow|3m-r6|hard	-41	0	with	-44	0	3	0	Fence	Fence	turn	6.0	10.0	51.3	31.0					1006	5	bb4bc089e5da743d
+G20 endbay|Curve bow|3m-r6|hard	-41	0	with	-40	0	1	0	Fence	Fence	turn	6.0	25.0	35.0	40.3					1006	5	82f27f6eaf3d62e8
+G20 endbay|Curve bow|3m-r6|hard	-41	0	with	-39	0	2	0	Fence	Fence	turn	13.5	6.0	47.2	36.2					1011	10	66bb94c0f6421859
+G20 endbay|Curve bow|3m-r6|hard	-41	0	with	-38	0	3	0	Fence	Fence	turn	9.0	6.0	50.9	31.0					1008	7	6a650c03a9587622
+G20 endbay|Curve bow|3m-r6|hard	-41	0	against	-42	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	907f108f037f0077
+G20 endbay|Curve bow|3m-r6|hard	-41	0	against	-43	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	ce95611dfe4254db
+G20 endbay|Curve bow|3m-r6|hard	-41	0	against	-44	0	3	0	Fence	Fence	turn	12.0	16.0	27.8	31.0					695	9	62e8cbb2358812a9
+G20 endbay|Curve bow|3m-r6|hard	-41	0	against	-40	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	b6aa6d5c500bfb58
+G20 endbay|Curve bow|3m-r6|hard	-41	0	against	-39	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	9103c8ddd1924e30
+G20 endbay|Curve bow|3m-r6|hard	-41	0	against	-38	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					500	11	b830bac0202ea12e
+G20 endbay|Curve bow|3m-r6|hard	-40	0	with	-41	0	1	0	Fence	Fence	turn	24.0	6.0	34.9	40.3					1018	17	37d3d512836dab73
+G20 endbay|Curve bow|3m-r6|hard	-40	0	with	-42	0	2	0	Fence	Fence	turn	28.5	6.0	32.4	36.2					1021	20	208b2f67a74c6dac
+G20 endbay|Curve bow|3m-r6|hard	-40	0	with	-43	0	3	0	Fence	Fence	turn	33.0	6.0	28.1	31.0					1024	23	91c61212eb805b00
+G20 endbay|Curve bow|3m-r6|hard	-40	0	with	-39	0	1	0	Fence	Fence	turn	6.0	25.0	35.0	40.3					1006	5	3517b47198d3ec85
+G20 endbay|Curve bow|3m-r6|hard	-40	0	with	-38	0	2	0	Fence	Fence	turn	13.5	6.0	47.3	36.2					1011	10	9412beb5aef4aaa0
+G20 endbay|Curve bow|3m-r6|hard	-40	0	with	-37	0	3	0	Fence	Fence	turn	9.0	6.0	51.0	31.0					1008	7	6939f65bb80f03c8
+G20 endbay|Curve bow|3m-r6|hard	-40	0	against	-41	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	a3b3aaba26d22b29
+G20 endbay|Curve bow|3m-r6|hard	-40	0	against	-42	0	2	0	Fence	Fence	turn	19.5	6.0	31.5	36.2					1015	14	906c2a34303c7a56
+G20 endbay|Curve bow|3m-r6|hard	-40	0	against	-43	0	3	0	Fence	Fence	turn	12.0	16.0	27.8	31.0					705	9	80f4ce60c8429933
+G20 endbay|Curve bow|3m-r6|hard	-40	0	against	-39	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	26ad246d8df5372b
+G20 endbay|Curve bow|3m-r6|hard	-40	0	against	-38	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	11624ecc65f07c83
+G20 endbay|Curve bow|3m-r6|hard	-40	0	against	-37	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					492	11	4094be3301f0e73b
+G20 endbay|Curve bow|3m-r6|hard	-39	0	with	-40	0	1	0	Fence	Fence	turn	24.0	6.0	34.9	40.3					1018	17	b9a9c89a9fe00914
+G20 endbay|Curve bow|3m-r6|hard	-39	0	with	-41	0	2	0	Fence	Fence	turn	30.0	6.0	31.6	36.2					1022	21	b7349a058e542fed
+G20 endbay|Curve bow|3m-r6|hard	-39	0	with	-42	0	3	0	Fence	Fence	turn	33.0	6.0	28.2	31.0					1024	23	878f34149bd21df8
+G20 endbay|Curve bow|3m-r6|hard	-39	0	with	-38	0	1	0	Fence	Fence	turn	6.0	25.0	35.0	40.3					1006	5	09e05f7d0c94c88a
+G20 endbay|Curve bow|3m-r6|hard	-39	0	with	-37	0	2	0	Fence	Fence	turn	13.5	6.0	47.3	36.2					1011	10	469468c75f6a0714
+G20 endbay|Curve bow|3m-r6|hard	-39	0	with	-36	0	3	0	Fence	Fence	turn	7.5	6.0	50.2	31.0					1007	6	a63c9335b0ed1a27
+G20 endbay|Curve bow|3m-r6|hard	-39	0	against	-40	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	6acdfe54d54c2ac3
+G20 endbay|Curve bow|3m-r6|hard	-39	0	against	-41	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	e21e01f8dc731870
+G20 endbay|Curve bow|3m-r6|hard	-39	0	against	-42	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1004	13	1cb9bdafe1e92c19
+G20 endbay|Curve bow|3m-r6|hard	-39	0	against	-38	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	be31fd9b36211761
+G20 endbay|Curve bow|3m-r6|hard	-39	0	against	-37	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	445a64eea01de6a6
+G20 endbay|Curve bow|3m-r6|hard	-39	0	against	-36	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					503	11	590f6536d4ea3346
+G20 endbay|Curve bow|3m-r6|hard	-38	0	with	-39	0	1	0	Fence	Fence	turn	24.0	6.0	35.0	40.3					1018	17	5e5917bb2dfb7a6e
+G20 endbay|Curve bow|3m-r6|hard	-38	0	with	-40	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1637	636	0e0c191665fc8a53
+G20 endbay|Curve bow|3m-r6|hard	-38	0	with	-41	0	3	0	Fence	Fence	turn	33.0	6.0	28.3	31.0					1024	23	25a470ed0f47b547
+G20 endbay|Curve bow|3m-r6|hard	-38	0	with	-37	0	1	0	Fence	Fence	turn	16.5	6.0	42.7	40.3					1013	12	ee0cec68da677528
+G20 endbay|Curve bow|3m-r6|hard	-38	0	with	-36	0	2	0	Fence	Fence	turn	12.0	6.0	46.5	36.2					1010	9	bf047ce046f8ddb2
+G20 endbay|Curve bow|3m-r6|hard	-38	0	with	-35	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	de73ca75e3263029
+G20 endbay|Curve bow|3m-r6|hard	-38	0	against	-39	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	4939d4651062e632
+G20 endbay|Curve bow|3m-r6|hard	-38	0	against	-40	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	4be6aee5c9f75d57
+G20 endbay|Curve bow|3m-r6|hard	-38	0	against	-41	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	c5c4bd4bd994b00a
+G20 endbay|Curve bow|3m-r6|hard	-38	0	against	-37	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	ff3d76d70eab36cf
+G20 endbay|Curve bow|3m-r6|hard	-38	0	against	-36	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	3f9b47429392322e
+G20 endbay|Curve bow|3m-r6|hard	-38	0	against	-35	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					482	11	977a9088622bae89
+G20 endbay|Curve bow|3m-r6|hard	-37	0	with	-38	0	1	0	Fence	Fence	turn	24.0	6.0	35.0	40.3					1018	17	3a4a2f9bab788874
+G20 endbay|Curve bow|3m-r6|hard	-37	0	with	-39	0	2	0	Fence	Fence	turn	6.0	12.0	46.4	36.2					1877	876	e974012ab976e3f1
+G20 endbay|Curve bow|3m-r6|hard	-37	0	with	-40	0	3	0	Fence	Fence	turn	33.0	6.0	28.4	31.0					1024	23	7cf2d750602473ce
+G20 endbay|Curve bow|3m-r6|hard	-37	0	with	-36	0	1	0	Fence	Fence	turn	16.5	6.0	42.7	40.3					1013	12	208555bb8e3addf2
+G20 endbay|Curve bow|3m-r6|hard	-37	0	with	-35	0	2	0	Fence	Fence	turn	12.0	6.0	46.5	36.2					1010	9	0f973f5c8115ba9d
+G20 endbay|Curve bow|3m-r6|hard	-37	0	with	-34	0	3	0	Fence	Fence	turn	7.5	6.0	50.4	31.0					1007	6	05fbb1b168c1042d
+G20 endbay|Curve bow|3m-r6|hard	-37	0	against	-38	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	50c8cbce2088b48a
+G20 endbay|Curve bow|3m-r6|hard	-37	0	against	-39	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	e6ce0fde722b5fa2
+G20 endbay|Curve bow|3m-r6|hard	-37	0	against	-40	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	4f0c8cdf13f8e09b
+G20 endbay|Curve bow|3m-r6|hard	-37	0	against	-36	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	ea1f82a218ac1c0d
+G20 endbay|Curve bow|3m-r6|hard	-37	0	against	-35	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	66b32588547fc656
+G20 endbay|Curve bow|3m-r6|hard	-37	0	against	-34	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					472	11	14e83f89d21bb2e8
+G20 endbay|Curve bow|3m-r6|hard	-36	0	with	-37	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	cddaaef2a97a11c5
+G20 endbay|Curve bow|3m-r6|hard	-36	0	with	-38	0	2	0	Fence	Fence	turn	6.0	12.0	46.5	36.2					1281	280	3d61336c64ec950f
+G20 endbay|Curve bow|3m-r6|hard	-36	0	with	-39	0	3	0	Fence	Fence	turn	6.0	8.0	50.5	31.0					1229	228	ea8c0746121ecd6b
+G20 endbay|Curve bow|3m-r6|hard	-36	0	with	-35	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	de212943549101c8
+G20 endbay|Curve bow|3m-r6|hard	-36	0	with	-34	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	56a7547a4ff4a13d
+G20 endbay|Curve bow|3m-r6|hard	-36	0	with	-33	0	3	0	Fence	Fence	turn	7.5	6.0	50.5	31.0					1007	6	cd3b78b6ab2b9330
+G20 endbay|Curve bow|3m-r6|hard	-36	0	against	-37	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	6d29b49aef124d3f
+G20 endbay|Curve bow|3m-r6|hard	-36	0	against	-38	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	e17b68b99de4349d
+G20 endbay|Curve bow|3m-r6|hard	-36	0	against	-39	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	19a2d5609162c91b
+G20 endbay|Curve bow|3m-r6|hard	-36	0	against	-35	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	cbbc3248536fbc9b
+G20 endbay|Curve bow|3m-r6|hard	-36	0	against	-34	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	8ba72330ac0a6e2d
+G20 endbay|Curve bow|3m-r6|hard	-36	0	against	-33	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					539	11	fc764b0020ebaa9e
+G20 endbay|Curve bow|3m-r6|hard	-35	0	with	-36	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	8b230e4a7d01cdf2
+G20 endbay|Curve bow|3m-r6|hard	-35	0	with	-37	0	2	0	Fence	Fence	turn	6.0	12.0	46.5	36.2					1265	264	fe3ad42bfca5c8ca
+G20 endbay|Curve bow|3m-r6|hard	-35	0	with	-38	0	3	0	Fence	Fence	turn	6.0	8.0	50.6	31.0					1233	232	c49a390e3902204f
+G20 endbay|Curve bow|3m-r6|hard	-35	0	with	-34	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	ed6fc4955b634fd8
+G20 endbay|Curve bow|3m-r6|hard	-35	0	with	-33	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	d3b3a6aa003e458e
+G20 endbay|Curve bow|3m-r6|hard	-35	0	with	-32	0	3	0	Fence	Fence	turn	7.5	6.0	50.5	31.0					1007	6	8465bfa3b12d607e
+G20 endbay|Curve bow|3m-r6|hard	-35	0	against	-36	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	4e817bd019262e16
+G20 endbay|Curve bow|3m-r6|hard	-35	0	against	-37	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	31b80f05b1d52fd8
+G20 endbay|Curve bow|3m-r6|hard	-35	0	against	-38	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	9d0e27baabbda502
+G20 endbay|Curve bow|3m-r6|hard	-35	0	against	-34	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	931afde37e19ef89
+G20 endbay|Curve bow|3m-r6|hard	-35	0	against	-33	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	004ee1edd34b3e8f
+G20 endbay|Curve bow|3m-r6|hard	-35	0	against	-32	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					523	11	c90f07163bc617f6
+G20 endbay|Curve bow|3m-r6|hard	-34	0	with	-35	0	1	0	Fence	Fence	turn	24.0	6.0	35.2	40.3					1018	17	232ddfaf43de89fc
+G20 endbay|Curve bow|3m-r6|hard	-34	0	with	-36	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1633	632	b0165e62ae245f16
+G20 endbay|Curve bow|3m-r6|hard	-34	0	with	-37	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					2161	1160	c52596071db3a629
+G20 endbay|Curve bow|3m-r6|hard	-34	0	with	-33	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	10714be295f8765c
+G20 endbay|Curve bow|3m-r6|hard	-34	0	with	-32	0	2	0	Fence	Fence	turn	12.0	6.0	46.7	36.2					1010	9	bd23976e09d09469
+G20 endbay|Curve bow|3m-r6|hard	-34	0	with	-31	0	3	0	Fence	Fence	turn	7.5	6.0	50.6	31.0					1007	6	b75b8607749efe0d
+G20 endbay|Curve bow|3m-r6|hard	-34	0	against	-35	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	2796de53726e8be8
+G20 endbay|Curve bow|3m-r6|hard	-34	0	against	-36	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	eecc2f089e7766d8
+G20 endbay|Curve bow|3m-r6|hard	-34	0	against	-37	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	c786e739f266338b
+G20 endbay|Curve bow|3m-r6|hard	-34	0	against	-33	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	65b03771bab594be
+G20 endbay|Curve bow|3m-r6|hard	-34	0	against	-32	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	15bbc9a6f332b400
+G20 endbay|Curve bow|3m-r6|hard	-34	0	against	-31	0	3	0	Fence	Fence	turn	15.0	12.0	28.1	31.0					505	11	8023b8329754466c
+G20 endbay|Curve bow|3m-r6|hard	-33	0	with	-34	0	1	0	Fence	Fence	turn	24.0	6.0	35.2	40.3					1018	17	c255e408e9a15181
+G20 endbay|Curve bow|3m-r6|hard	-33	0	with	-35	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1685	684	a3001f9ac20fcee2
+G20 endbay|Curve bow|3m-r6|hard	-33	0	with	-36	0	3	0	Fence	Fence	turn	6.0	8.0	53.5	31.0					1421	420	73ab72376423ced4
+G20 endbay|Curve bow|3m-r6|hard	-33	0	with	-32	0	1	0	Fence	Fence	turn	10.5	25.0	38.0	40.3					1009	8	849eef850dd76cd9
+G20 endbay|Curve bow|3m-r6|hard	-33	0	with	-31	0	2	0	Fence	Fence	turn	12.0	6.0	46.8	36.2					1010	9	cd43e25a0fc6cb80
+G20 endbay|Curve bow|3m-r6|hard	-33	0	with	-30	0	3	0	Fence	Fence	turn	7.5	6.0	50.8	31.0					1007	6	cc87af5a04f2782a
+G20 endbay|Curve bow|3m-r6|hard	-33	0	against	-34	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	d677e576f401eb3e
+G20 endbay|Curve bow|3m-r6|hard	-33	0	against	-35	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	6fa205a790fd715a
+G20 endbay|Curve bow|3m-r6|hard	-33	0	against	-36	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	d3a9fc3857b91d19
+G20 endbay|Curve bow|3m-r6|hard	-33	0	against	-32	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	eb093c57eb3bf66d
+G20 endbay|Curve bow|3m-r6|hard	-33	0	against	-31	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	3617193f1a781739
+G20 endbay|Curve bow|3m-r6|hard	-33	0	against	-30	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					487	11	72d532d44d27a940
+G20 endbay|Curve bow|3m-r6|hard	-32	0	with	-33	0	1	0	Fence	Fence	turn	24.0	6.0	35.3	40.3					1018	17	903228818119582e
+G20 endbay|Curve bow|3m-r6|hard	-32	0	with	-34	0	2	0	Fence	Fence	turn	6.0	12.0	46.7	36.2					1741	740	ecba22013bd042ec
+G20 endbay|Curve bow|3m-r6|hard	-32	0	with	-35	0	3	0	Fence	Fence	turn	6.0	8.0	50.9	31.0					1225	224	35275731e78c324e
+G20 endbay|Curve bow|3m-r6|hard	-32	0	with	-31	0	1	0	Fence	Fence	turn	6.0	25.0	34.8	40.3					1006	5	8f9afcfb4dd85bec
+G20 endbay|Curve bow|3m-r6|hard	-32	0	with	-30	0	2	0	Fence	Fence	turn	12.0	6.0	46.8	36.2					1010	9	79454e3337b00fe3
+G20 endbay|Curve bow|3m-r6|hard	-32	0	with	-29	0	3	0	Fence	Fence	turn	7.5	6.0	50.8	31.0					1007	6	6a396661fe2d6ace
+G20 endbay|Curve bow|3m-r6|hard	-32	0	against	-33	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	e71f8605fcb2d010
+G20 endbay|Curve bow|3m-r6|hard	-32	0	against	-34	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	54cfb2c2aa563212
+G20 endbay|Curve bow|3m-r6|hard	-32	0	against	-35	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	5f7e6450f4d533bb
+G20 endbay|Curve bow|3m-r6|hard	-32	0	against	-31	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	69029775a6bd902a
+G20 endbay|Curve bow|3m-r6|hard	-32	0	against	-30	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	91d3eb54c76c44a5
+G20 endbay|Curve bow|3m-r6|hard	-32	0	against	-29	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					461	11	003985947667ccf9
+G20 endbay|Curve bow|3m-r6|hard	-31	0	with	-32	0	1	0	Fence	Fence	turn	24.0	6.0	35.3	40.3					1018	17	9aab1b5a6a5a7873
+G20 endbay|Curve bow|3m-r6|hard	-31	0	with	-33	0	2	0	Fence	Fence	turn	6.0	12.0	49.5	36.2					1189	188	f56b367bed21cba0
+G20 endbay|Curve bow|3m-r6|hard	-31	0	with	-34	0	3	0	Fence	Fence	turn	6.0	8.0	53.7	31.0					1429	428	f7e9894b6f0755e2
+G20 endbay|Curve bow|3m-r6|hard	-31	0	with	-30	0	1	0	Fence	Fence	turn	16.5	6.0	42.9	40.3					1013	12	444d428e39dc33a2
+G20 endbay|Curve bow|3m-r6|hard	-31	0	with	-29	0	2	0	Fence	Fence	turn	12.0	6.0	46.9	36.2					1010	9	d12281f9f013f528
+G20 endbay|Curve bow|3m-r6|hard	-31	0	with	-28	0	3	0	Fence	Fence	turn	7.5	6.0	51.0	31.0					1007	6	edc0e31a597bce8d
+G20 endbay|Curve bow|3m-r6|hard	-31	0	against	-32	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	d9bb6c88ebe5d8ba
+G20 endbay|Curve bow|3m-r6|hard	-31	0	against	-33	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	e5629019af338af4
+G20 endbay|Curve bow|3m-r6|hard	-31	0	against	-34	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	430eb645576aade4
+G20 endbay|Curve bow|3m-r6|hard	-31	0	against	-30	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	1e9f82f4cc9337a2
+G20 endbay|Curve bow|3m-r6|hard	-31	0	against	-29	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	1169fd2824cec354
+G20 endbay|Curve bow|3m-r6|hard	-31	0	against	-28	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					475	11	aaed060e48ca7e82
+G20 endbay|Curve bow|3m-r6|hard	-30	0	with	-31	0	1	0	Fence	Fence	turn	24.0	6.0	35.4	40.3					1018	17	91e86ca224414715
+G20 endbay|Curve bow|3m-r6|hard	-30	0	with	-32	0	2	0	Fence	Fence	turn	6.0	12.0	46.8	36.2					1505	504	1a3e0d1ab5845dbf
+G20 endbay|Curve bow|3m-r6|hard	-30	0	with	-33	0	3	0	Fence	Fence	turn	6.0	8.0	51.1	31.0					1006	5	7d057181d0b73638
+G20 endbay|Curve bow|3m-r6|hard	-30	0	with	-29	0	1	0	Fence	Fence	turn	16.5	6.0	42.9	40.3					1013	12	c8078849e5ded1e8
+G20 endbay|Curve bow|3m-r6|hard	-30	0	with	-28	0	2	0	Fence	Fence	turn	12.0	6.0	47.0	36.2					1010	9	6b3dae42fe84b2e4
+G20 endbay|Curve bow|3m-r6|hard	-30	0	with	-27	0	3	0	Fence	Fence	turn	7.5	6.0	51.1	31.0					1007	6	ba5f2f8b67f54086
+G20 endbay|Curve bow|3m-r6|hard	-30	0	against	-31	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	39a02c11cc441e27
+G20 endbay|Curve bow|3m-r6|hard	-30	0	against	-32	0	2	0	Fence	Fence	turn	12.0	20.0	31.7	36.2					1010	9	c87dab30548c4bd1
+G20 endbay|Curve bow|3m-r6|hard	-30	0	against	-33	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	f012e5e580941930
+G20 endbay|Curve bow|3m-r6|hard	-30	0	against	-29	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	6a7f4f44ac717bab
+G20 endbay|Curve bow|3m-r6|hard	-30	0	against	-28	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	2e8af7a8d5d55b25
+G20 endbay|Curve bow|3m-r6|hard	-30	0	against	-27	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					471	11	3f6706975e20cd56
+G20 endbay|Curve bow|3m-r6|hard	-29	0	with	-30	0	1	0	Fence	Fence	turn	24.0	6.0	35.4	40.3					1018	17	e03ac111cb0dcc38
+G20 endbay|Curve bow|3m-r6|hard	-29	0	with	-31	0	2	0	Fence	Fence	turn	30.0	6.0	32.0	36.2					1022	21	9e081a14b9694831
+G20 endbay|Curve bow|3m-r6|hard	-29	0	with	-32	0	3	0	Fence	Fence	turn	34.5	6.0	28.2	31.0					1025	24	f559feca1ee40181
+G20 endbay|Curve bow|3m-r6|hard	-29	0	with	-28	0	1	0	Fence	Fence	turn	16.5	6.0	43.0	40.3					1013	12	8f21888845f64a86
+G20 endbay|Curve bow|3m-r6|hard	-29	0	with	-27	0	2	0	Fence	Fence	turn	12.0	6.0	47.1	36.2					1010	9	c97b0f213def528c
+G20 endbay|Curve bow|3m-r6|hard	-29	0	with	-26	0	3	0	Fence	Fence	turn	6.0	6.0	50.2	31.0					1006	5	b32c7d70434c18e4
+G20 endbay|Curve bow|3m-r6|hard	-29	0	against	-30	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	3866312795f7727d
+G20 endbay|Curve bow|3m-r6|hard	-29	0	against	-31	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	c4a9467d17d26a0d
+G20 endbay|Curve bow|3m-r6|hard	-29	0	against	-32	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	f75b2381d941b596
+G20 endbay|Curve bow|3m-r6|hard	-29	0	against	-28	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	1b2251a10faefb6b
+G20 endbay|Curve bow|3m-r6|hard	-29	0	against	-27	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	71d15a41692a536a
+G20 endbay|Curve bow|3m-r6|hard	-29	0	against	-26	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					509	11	1fd4d283cb5232a2
+G20 endbay|Curve bow|3m-r6|hard	-28	0	with	-29	0	1	0	Fence	Fence	turn	24.0	6.0	35.5	40.3					1018	17	132c7a2b1810159b
+G20 endbay|Curve bow|3m-r6|hard	-28	0	with	-30	0	2	0	Fence	Fence	turn	30.0	6.0	32.1	36.2					1022	21	3bf125a0ce150f97
+G20 endbay|Curve bow|3m-r6|hard	-28	0	with	-31	0	3	0	Fence	Fence	turn	34.5	6.0	28.3	31.0					1025	24	9d25d2fe51dac159
+G20 endbay|Curve bow|3m-r6|hard	-28	0	with	-27	0	1	0	Fence	Fence	turn	16.5	6.0	43.0	40.3					1013	12	23150c82cce41da5
+G20 endbay|Curve bow|3m-r6|hard	-28	0	with	-26	0	2	0	Fence	Fence	turn	12.0	6.0	47.1	36.2					1010	9	03da96d0a83fe77c
+G20 endbay|Curve bow|3m-r6|hard	-28	0	with	-25	0	3	0	Fence	Fence	turn	6.0	6.0	50.3	31.0					1006	5	d71f89b6af52182e
+G20 endbay|Curve bow|3m-r6|hard	-28	0	against	-29	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	34f5a61382758bff
+G20 endbay|Curve bow|3m-r6|hard	-28	0	against	-30	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	dd89ef52c85e5251
+G20 endbay|Curve bow|3m-r6|hard	-28	0	against	-31	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	aa15ea89dfa4171d
+G20 endbay|Curve bow|3m-r6|hard	-28	0	against	-27	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	1110fd50f9a379d5
+G20 endbay|Curve bow|3m-r6|hard	-28	0	against	-26	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	82c5240bc20182b2
+G20 endbay|Curve bow|3m-r6|hard	-28	0	against	-25	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					505	11	34e59c2a2f1b277d
+G20 endbay|Curve bow|3m-r6|hard	-27	0	with	-28	0	1	0	Fence	Fence	turn	6.0	16.0	42.7	40.3					1453	452	00a9f93c970048b7
+G20 endbay|Curve bow|3m-r6|hard	-27	0	with	-29	0	2	0	Fence	Fence	turn	30.0	6.0	32.2	36.2					1022	21	74ed3d9d2937fb40
+G20 endbay|Curve bow|3m-r6|hard	-27	0	with	-30	0	3	0	Fence	Fence	turn	6.0	8.0	54.1	31.0					1913	912	532ef644379a199f
+G20 endbay|Curve bow|3m-r6|hard	-27	0	with	-26	0	1	0	Fence	Fence	turn	16.5	6.0	43.1	40.3					1013	12	8f39598891789131
+G20 endbay|Curve bow|3m-r6|hard	-27	0	with	-25	0	2	0	Fence	Fence	turn	12.0	6.0	47.2	36.2					1010	9	0105d03e490711fe
+G20 endbay|Curve bow|3m-r6|hard	-27	0	with	-24	0	3	0	Fence	Fence	turn	6.0	6.0	50.5	31.0					1006	5	f64c9d26959080a4
+G20 endbay|Curve bow|3m-r6|hard	-27	0	against	-28	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	be8a0ea7941f5d6c
+G20 endbay|Curve bow|3m-r6|hard	-27	0	against	-29	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	9f70f53f8de5b326
+G20 endbay|Curve bow|3m-r6|hard	-27	0	against	-30	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					1010	9	fca83fbd2601fd51
+G20 endbay|Curve bow|3m-r6|hard	-27	0	against	-26	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	b9fdedf789f0e2dd
+G20 endbay|Curve bow|3m-r6|hard	-27	0	against	-25	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	9bf87eb90fd40f1f
+G20 endbay|Curve bow|3m-r6|hard	-27	0	against	-24	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					484	11	f8f00e31483d388a
+G20 endbay|Curve bow|3m-r6|hard	-26	0	with	-27	0	1	0	Fence	Fence	turn	6.0	16.0	42.7	40.3					1033	32	38878f18a733aa79
+G20 endbay|Curve bow|3m-r6|hard	-26	0	with	-28	0	2	0	Fence	Fence	turn	6.0	12.0	47.1	36.2					1101	100	5d00190bc1b656de
+G20 endbay|Curve bow|3m-r6|hard	-26	0	with	-29	0	3	0	Fence	Fence	turn	6.0	6.0	50.2	31.0					1233	232	d5e087649f6dda26
+G20 endbay|Curve bow|3m-r6|hard	-26	0	with	-25	0	1	0	Fence	Fence	turn	9.0	25.0	37.2	40.3					1008	7	a77dc0e9764ce3b7
+G20 endbay|Curve bow|3m-r6|hard	-26	0	with	-24	0	2	0	Fence	Fence	turn	12.0	6.0	47.3	36.2					1010	9	dd643d7cd3d40aec
+G20 endbay|Curve bow|3m-r6|hard	-26	0	with	-23	0	3	0	Fence	Fence	turn	6.0	6.0	50.6	31.0					1006	5	65da474067601a48
+G20 endbay|Curve bow|3m-r6|hard	-26	0	against	-27	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	1a7f7f06f5fa0a1b
+G20 endbay|Curve bow|3m-r6|hard	-26	0	against	-28	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	d0db9f49d8ea31a4
+G20 endbay|Curve bow|3m-r6|hard	-26	0	against	-29	0	3	0	Fence	Fence	turn	18.0	6.0	27.8	31.0					1014	13	c3dfbf9dbc39864a
+G20 endbay|Curve bow|3m-r6|hard	-26	0	against	-25	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	22101cf5cc8211d0
+G20 endbay|Curve bow|3m-r6|hard	-26	0	against	-24	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	10295069057e03df
+G20 endbay|Curve bow|3m-r6|hard	-26	0	against	-23	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					486	11	877ea15e929f9217
+G20 endbay|Curve bow|3m-r6|hard	-25	0	with	-26	0	1	0	Fence	Fence	turn	6.0	16.0	42.8	40.3					1257	256	641387e3a89870d5
+G20 endbay|Curve bow|3m-r6|hard	-25	0	with	-27	0	2	0	Fence	Fence	turn	6.0	12.0	47.2	36.2					1109	108	615e0c73b739a02f
+G20 endbay|Curve bow|3m-r6|hard	-25	0	with	-28	0	3	0	Fence	Fence	turn	6.0	6.0	50.3	31.0					1233	232	53efb52fa6f5d959
+G20 endbay|Curve bow|3m-r6|hard	-25	0	with	-24	0	1	0	Fence	Fence	turn	16.5	6.0	43.1	40.3					1013	12	6f17fbbc7e656327
+G20 endbay|Curve bow|3m-r6|hard	-25	0	with	-23	0	2	0	Fence	Fence	turn	12.0	6.0	47.4	36.2					1010	9	a6ad2007134b4488
+G20 endbay|Curve bow|3m-r6|hard	-25	0	with	-22	0	3	0	Fence	Fence	turn	6.0	6.0	50.7	31.0					1006	5	5bd7f279ac66ee72
+G20 endbay|Curve bow|3m-r6|hard	-25	0	against	-26	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	9262233f9400598e
+G20 endbay|Curve bow|3m-r6|hard	-25	0	against	-27	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	edfad109990fcf16
+G20 endbay|Curve bow|3m-r6|hard	-25	0	against	-28	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					1010	9	de71dbdedbbf9469
+G20 endbay|Curve bow|3m-r6|hard	-25	0	against	-24	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	00746e1878bb4663
+G20 endbay|Curve bow|3m-r6|hard	-25	0	against	-23	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	0a8fcfc8ba27b29d
+G20 endbay|Curve bow|3m-r6|hard	-25	0	against	-22	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					485	11	fe3b14db58e85319
+G20 endbay|Curve bow|3m-r6|hard	-24	0	with	-25	0	1	0	Fence	Fence	turn	6.0	16.0	42.8	40.3					1669	668	b533c3b69e156a63
+G20 endbay|Curve bow|3m-r6|hard	-24	0	with	-26	0	2	0	Fence	Fence	turn	6.0	12.0	50.0	36.2					1193	192	f2189cb893138d98
+G20 endbay|Curve bow|3m-r6|hard	-24	0	with	-27	0	3	0	Fence	Fence	turn	6.0	6.0	50.5	31.0					1241	240	3edf3054bcd51320
+G20 endbay|Curve bow|3m-r6|hard	-24	0	with	-23	0	1	0	Fence	Fence	turn	16.5	6.0	43.2	40.3					1013	12	9df8451a2a4d9440
+G20 endbay|Curve bow|3m-r6|hard	-24	0	with	-22	0	2	0	Fence	Fence	turn	10.5	6.0	46.5	36.2					1009	8	f5819743a0b7ded7
+G20 endbay|Curve bow|3m-r6|hard	-24	0	with	-21	0	3	0	Fence	Fence	turn	6.0	6.0	50.8	31.0					1006	5	035c2068b6e011b5
+G20 endbay|Curve bow|3m-r6|hard	-24	0	against	-25	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	9c68b5c7724f74da
+G20 endbay|Curve bow|3m-r6|hard	-24	0	against	-26	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	7be19080cfa33090
+G20 endbay|Curve bow|3m-r6|hard	-24	0	against	-27	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					1004	9	d70caf201975f7fa
+G20 endbay|Curve bow|3m-r6|hard	-24	0	against	-23	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	4a8c31f739a1fb3a
+G20 endbay|Curve bow|3m-r6|hard	-24	0	against	-22	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	1e3c218277b39f5d
+G20 endbay|Curve bow|3m-r6|hard	-24	0	against	-21	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					479	11	c96ef36e3c5e686b
+G20 endbay|Curve bow|3m-r6|hard	-23	0	with	-24	0	1	0	Fence	Fence	turn	6.0	16.0	45.6	40.3					1777	776	3cb0086158fd9626
+G20 endbay|Curve bow|3m-r6|hard	-23	0	with	-25	0	2	0	Fence	Fence	turn	6.0	10.0	49.4	36.2					1709	708	380a8ac8c0fa4aa0
+G20 endbay|Curve bow|3m-r6|hard	-23	0	with	-26	0	3	0	Fence	Fence	turn	6.0	6.0	50.6	31.0					1233	232	513c12ac343ebec0
+G20 endbay|Curve bow|3m-r6|hard	-23	0	with	-22	0	1	0	Fence	Fence	turn	6.0	25.0	34.9	40.3					1006	5	35f29b08f22ca8f2
+G20 endbay|Curve bow|3m-r6|hard	-23	0	with	-21	0	2	0	Fence	Fence	turn	10.5	6.0	46.6	36.2					1009	8	ff893171b35fc99d
+G20 endbay|Curve bow|3m-r6|hard	-23	0	with	-20	0	3	0	Fence	Fence	turn	6.0	6.0	50.9	31.0					1006	5	be52a75e0c8d2166
+G20 endbay|Curve bow|3m-r6|hard	-23	0	against	-24	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	399b0ff616add502
+G20 endbay|Curve bow|3m-r6|hard	-23	0	against	-25	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	168e2f859e452076
+G20 endbay|Curve bow|3m-r6|hard	-23	0	against	-26	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					1010	9	3cbe284d9ddc52d8
+G20 endbay|Curve bow|3m-r6|hard	-23	0	against	-22	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	9ebf16b2a9ba31b6
+G20 endbay|Curve bow|3m-r6|hard	-23	0	against	-21	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	3a8839ac23fc1c65
+G20 endbay|Curve bow|3m-r6|hard	-23	0	against	-20	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					525	11	2fd70be1b3eb2c02
+G20 endbay|Curve bow|3m-r6|hard	-22	0	with	-23	0	1	0	Fence	Fence	turn	6.0	16.0	42.9	40.3					2137	1136	f299fd6e5d3cb7cb
+G20 endbay|Curve bow|3m-r6|hard	-22	0	with	-24	0	2	0	Fence	Fence	turn	6.0	10.0	46.3	36.2					1617	616	18043e4a6e5972a9
+G20 endbay|Curve bow|3m-r6|hard	-22	0	with	-25	0	3	0	Fence	Fence	turn	6.0	6.0	50.7	31.0					1949	948	9a3c067cf76f9e5a
+G20 endbay|Curve bow|3m-r6|hard	-22	0	with	-21	0	1	0	Fence	Fence	turn	6.0	25.0	35.0	40.3					1006	5	b371101cbda4153e
+G20 endbay|Curve bow|3m-r6|hard	-22	0	with	-20	0	2	0	Fence	Fence	turn	10.5	6.0	46.7	36.2					1009	8	ba54121169a7d750
+G20 endbay|Curve bow|3m-r6|hard	-22	0	with	-19	0	3	0	Fence	Fence	turn	6.0	6.0	51.1	31.0					1006	5	9ceecb5866faa420
+G20 endbay|Curve bow|3m-r6|hard	-22	0	against	-23	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	85466f6710a3f47c
+G20 endbay|Curve bow|3m-r6|hard	-22	0	against	-24	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	9d84f016f161f932
+G20 endbay|Curve bow|3m-r6|hard	-22	0	against	-25	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					1010	9	6b5cec45630c75a9
+G20 endbay|Curve bow|3m-r6|hard	-22	0	against	-21	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	8fbc781dd63e9876
+G20 endbay|Curve bow|3m-r6|hard	-22	0	against	-20	0	2	0	Fence	Fence	turn	19.5	12.0	31.4	36.2					1015	14	d44cdc5ae08424b1
+G20 endbay|Curve bow|3m-r6|hard	-22	0	against	-19	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					499	11	911168559cae8fa7
+G20 endbay|Curve bow|3m-r6|hard	-21	0	with	-22	0	1	0	Fence	Fence	turn	6.0	16.0	42.9	40.3					2941	1940	f51f0d29cb9518ee
+G20 endbay|Curve bow|3m-r6|hard	-21	0	with	-23	0	2	0	Fence	Fence	turn	6.0	10.0	46.4	36.2					1565	564	d6d7e30313099f98
+G20 endbay|Curve bow|3m-r6|hard	-21	0	with	-24	0	3	0	Fence	Fence	turn	6.0	6.0	50.8	31.0					1217	216	bf71e397102982d8
+G20 endbay|Curve bow|3m-r6|hard	-21	0	with	-20	0	1	0	Fence	Fence	turn	7.5	25.0	36.3	40.3					1007	6	9b01a4c0282e62bc
+G20 endbay|Curve bow|3m-r6|hard	-21	0	with	-19	0	2	0	Fence	Fence	turn	10.5	6.0	46.8	36.2					1009	8	4dc113649e8547b4
+G20 endbay|Curve bow|3m-r6|hard	-21	0	with	-18	0	3	0	Fence	Fence	turn	6.0	6.0	51.2	31.0					1006	5	a734f777d05d8ea9
+G20 endbay|Curve bow|3m-r6|hard	-21	0	against	-22	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	a227b1a7a947dfc2
+G20 endbay|Curve bow|3m-r6|hard	-21	0	against	-23	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	4d02ae2d143d1c81
+G20 endbay|Curve bow|3m-r6|hard	-21	0	against	-24	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					990	9	a11028f09392edf7
+G20 endbay|Curve bow|3m-r6|hard	-21	0	against	-20	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	6d7d82af0cf1f496
+G20 endbay|Curve bow|3m-r6|hard	-21	0	against	-19	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	aaa3abd6b00883c2
+G20 endbay|Curve bow|3m-r6|hard	-21	0	against	-18	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					490	11	7d623e894c46d2d3
+G20 endbay|Curve bow|3m-r6|hard	-20	0	with	-21	0	1	0	Fence	Fence	turn	6.0	16.0	45.7	40.3					1157	156	c23f618ba89dc8d5
+G20 endbay|Curve bow|3m-r6|hard	-20	0	with	-22	0	2	0	Fence	Fence	turn	6.0	10.0	49.3	36.2					1617	616	9f5cb388c85b0afa
+G20 endbay|Curve bow|3m-r6|hard	-20	0	with	-23	0	3	0	Fence	Fence	turn	6.0	6.0	53.7	31.0					1401	400	4c0bfd37ba42852a
+G20 endbay|Curve bow|3m-r6|hard	-20	0	with	-19	0	1	0	Fence	Fence	turn	7.5	25.0	36.4	40.3					1007	6	39fb99d1df2f8171
+G20 endbay|Curve bow|3m-r6|hard	-20	0	with	-18	0	2	0	Fence	Fence	turn	10.5	6.0	46.8	36.2					1009	8	95933ea447ad7d9c
+G20 endbay|Curve bow|3m-r6|hard	-20	0	with	-17	0	3	0	Fence	Fence	turn	6.0	6.0	51.3	31.0					1006	5	1199a3cc3b2acd27
+G20 endbay|Curve bow|3m-r6|hard	-20	0	against	-21	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	feeb599ad2e70376
+G20 endbay|Curve bow|3m-r6|hard	-20	0	against	-22	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	8fbd3036d1d40320
+G20 endbay|Curve bow|3m-r6|hard	-20	0	against	-23	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					1010	9	39f6bd62f396f313
+G20 endbay|Curve bow|3m-r6|hard	-20	0	against	-19	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	63981b3bce309925
+G20 endbay|Curve bow|3m-r6|hard	-20	0	against	-18	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	c938f434d6690d33
+G20 endbay|Curve bow|3m-r6|hard	-20	0	against	-17	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					448	11	312f4651c0ca937a
+G20 endbay|Curve bow|3m-r6|hard	-19	0	with	-20	0	1	0	Fence	Fence	turn	6.0	16.0	45.7	40.3					2337	1336	6fe561204a8ac979
+G20 endbay|Curve bow|3m-r6|hard	-19	0	with	-21	0	2	0	Fence	Fence	turn	6.0	10.0	49.5	36.2					1541	540	b2660473b0addfa4
+G20 endbay|Curve bow|3m-r6|hard	-19	0	with	-22	0	3	0	Fence	Fence	turn	6.0	6.0	53.8	31.0					1853	852	68ae169ad9e80a4a
+G20 endbay|Curve bow|3m-r6|hard	-19	0	with	-18	0	1	0	Fence	Fence	turn	6.0	25.0	35.1	40.3					1006	5	fbfb271617c96143
+G20 endbay|Curve bow|3m-r6|hard	-19	0	with	-17	0	2	0	Fence	Fence	turn	10.5	6.0	46.9	36.2					1009	8	c54ee9d4a2cc0e85
+G20 endbay|Curve bow|3m-r6|hard	-19	0	with	-16	0	3	0	Fence	Fence	turn	6.0	6.0	51.5	31.0					1006	5	3e28c5117adf1206
+G20 endbay|Curve bow|3m-r6|hard	-19	0	against	-20	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	b163e6efed8037b6
+G20 endbay|Curve bow|3m-r6|hard	-19	0	against	-21	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	4bfaa35030fb4048
+G20 endbay|Curve bow|3m-r6|hard	-19	0	against	-22	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					1010	9	ca47d24cec41908e
+G20 endbay|Curve bow|3m-r6|hard	-19	0	against	-18	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	2f3fc30968a66c50
+G20 endbay|Curve bow|3m-r6|hard	-19	0	against	-17	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	6d55edd8274d4103
+G20 endbay|Curve bow|3m-r6|hard	-19	0	against	-16	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					454	11	88fe7c8e700c0e7a
+G20 endbay|Curve bow|3m-r6|hard	-18	0	with	-19	0	1	0	Fence	Fence	turn	6.0	16.0	45.8	40.3					1257	256	17d1624e03b3704c
+G20 endbay|Curve bow|3m-r6|hard	-18	0	with	-20	0	2	0	Fence	Fence	turn	6.0	10.0	49.3	36.2					1481	480	ec5bf0eba6f3854c
+G20 endbay|Curve bow|3m-r6|hard	-18	0	with	-21	0	3	0	Fence	Fence	turn	6.0	6.0	53.9	31.0					1785	784	8f2f4b257e949e10
+G20 endbay|Curve bow|3m-r6|hard	-18	0	with	-17	0	1	0	Fence	Fence	turn	6.0	25.0	35.2	40.3					1006	5	776f25c0dd6f9116
+G20 endbay|Curve bow|3m-r6|hard	-18	0	with	-16	0	2	0	Fence	Fence	turn	10.5	6.0	47.0	36.2					1009	8	579937f47f5caabf
+G20 endbay|Curve bow|3m-r6|hard	-18	0	with	-15	0	3	0	Fence	Fence	turn	6.0	6.0	51.6	31.0					1006	5	90017e76a149d381
+G20 endbay|Curve bow|3m-r6|hard	-18	0	against	-19	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	05ab81054efb744a
+G20 endbay|Curve bow|3m-r6|hard	-18	0	against	-20	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	baa9a2339c141872
+G20 endbay|Curve bow|3m-r6|hard	-18	0	against	-21	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					1005	9	c65b1d8cbbefa86f
+G20 endbay|Curve bow|3m-r6|hard	-18	0	against	-17	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	f22780036d6675ad
+G20 endbay|Curve bow|3m-r6|hard	-18	0	against	-16	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	809189150fa94249
+G20 endbay|Curve bow|3m-r6|hard	-18	0	against	-15	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					492	11	a73e06e11fa3fa04
+G20 endbay|Curve bow|3m-r6|hard	-17	0	with	-18	0	1	0	Fence	Fence	turn	6.0	16.0	43.1	40.3					1329	328	e2e60d9bf3cde1bd
+G20 endbay|Curve bow|3m-r6|hard	-17	0	with	-19	0	2	0	Fence	Fence	turn	6.0	10.0	49.4	36.2					1433	432	63b4e9c760b86102
+G20 endbay|Curve bow|3m-r6|hard	-17	0	with	-20	0	3	0	Fence	Fence	turn	6.0	6.0	54.1	31.0					1785	784	1dcc714d757c01b2
+G20 endbay|Curve bow|3m-r6|hard	-17	0	with	-16	0	1	0	Fence	Fence	turn	6.0	25.0	35.3	40.3					1006	5	77fbcb27148b9250
+G20 endbay|Curve bow|3m-r6|hard	-17	0	with	-15	0	2	0	Fence	Fence	turn	10.5	6.0	47.1	36.2					1009	8	962bf1d700e016c5
+G20 endbay|Curve bow|3m-r6|hard	-17	0	with	-14	0	3	0	Fence	Fence	turn	6.0	6.0	51.8	31.0					1006	5	190d847ba1541587
+G20 endbay|Curve bow|3m-r6|hard	-17	0	against	-18	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	f6ee5c088536be4d
+G20 endbay|Curve bow|3m-r6|hard	-17	0	against	-19	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	bf404535ef90c0c5
+G20 endbay|Curve bow|3m-r6|hard	-17	0	against	-20	0	3	0	Fence	Fence	turn	12.0	16.0	27.9	31.0					1010	9	c77d4fe3ee42f2c4
+G20 endbay|Curve bow|3m-r6|hard	-17	0	against	-16	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	fa4c6a3de739a4d6
+G20 endbay|Curve bow|3m-r6|hard	-17	0	against	-15	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	957adb955afb95ea
+G20 endbay|Curve bow|3m-r6|hard	-17	0	against	-14	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					476	11	6faca3fe54426e9b
+G20 endbay|Curve bow|3m-r6|hard	-16	0	with	-17	0	1	0	Fence	Fence	turn	6.0	16.0	45.9	40.3					1573	572	998b3fba90604453
+G20 endbay|Curve bow|3m-r6|hard	-16	0	with	-18	0	2	0	Fence	Fence	turn	6.0	10.0	49.4	36.2					1173	172	c1df0a418656b5f8
+G20 endbay|Curve bow|3m-r6|hard	-16	0	with	-19	0	3	0	Fence	Fence	turn	6.0	6.0	54.2	31.0					1349	348	879fef32ad124efc
+G20 endbay|Curve bow|3m-r6|hard	-16	0	with	-15	0	1	0	Fence	Fence	turn	16.5	6.0	43.5	40.3					1013	12	a5a5dc1eadba3f2b
+G20 endbay|Curve bow|3m-r6|hard	-16	0	with	-14	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	30d8823643fe6a02
+G20 endbay|Curve bow|3m-r6|hard	-16	0	with	-13	0	3	0	Fence	Fence	turn	6.0	6.0	51.8	31.0					1006	5	c7b3fc5408f6fbca
+G20 endbay|Curve bow|3m-r6|hard	-16	0	against	-17	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	efc1d2a9108fa2dc
+G20 endbay|Curve bow|3m-r6|hard	-16	0	against	-18	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	e822ed864d200ba6
+G20 endbay|Curve bow|3m-r6|hard	-16	0	against	-19	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1010	9	159f1121c730f6e4
+G20 endbay|Curve bow|3m-r6|hard	-16	0	against	-15	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	a584cfe7f94644a3
+G20 endbay|Curve bow|3m-r6|hard	-16	0	against	-14	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	080adb5e2b7b29c3
+G20 endbay|Curve bow|3m-r6|hard	-16	0	against	-13	0	3	0	Fence	Fence	turn	15.0	12.0	28.0	31.0					513	11	81a56a668d4d7f71
+G20 endbay|Curve bow|3m-r6|hard	-15	0	with	-16	0	1	0	Fence	Fence	turn	6.0	16.0	46.0	40.3					2141	1140	734a19032cf650cc
+G20 endbay|Curve bow|3m-r6|hard	-15	0	with	-17	0	2	0	Fence	Fence	turn	6.0	10.0	49.5	36.2					1165	164	b1693c475e3065be
+G20 endbay|Curve bow|3m-r6|hard	-15	0	with	-18	0	3	0	Fence	Fence	turn	6.0	6.0	54.4	31.0					1369	368	aa089848f72930cf
+G20 endbay|Curve bow|3m-r6|hard	-15	0	with	-14	0	1	0	Fence	Fence	turn	16.5	6.0	43.6	40.3					1013	12	bd39f27ba7e5994a
+G20 endbay|Curve bow|3m-r6|hard	-15	0	with	-13	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	1ac8fb088bf2bcaa
+G20 endbay|Curve bow|3m-r6|hard	-15	0	with	-12	0	3	0	Fence	Fence	turn	6.0	6.0	51.9	31.0					1006	5	dd25a4086502bd93
+G20 endbay|Curve bow|3m-r6|hard	-15	0	against	-16	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	0f302d60f91e3a67
+G20 endbay|Curve bow|3m-r6|hard	-15	0	against	-17	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	c4b05a6134dd49e9
+G20 endbay|Curve bow|3m-r6|hard	-15	0	against	-18	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1010	9	890aa4eb01a0cc12
+G20 endbay|Curve bow|3m-r6|hard	-15	0	against	-14	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	eb3eee401e8aa9ac
+G20 endbay|Curve bow|3m-r6|hard	-15	0	against	-13	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	e2ac1ed5667ac1fe
+G20 endbay|Curve bow|3m-r6|hard	-15	0	against	-12	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					484	11	8b15ab4075cef4ff
+G20 endbay|Curve bow|3m-r6|hard	-14	0	with	-15	0	1	0	Fence	Fence	turn	25.5	6.0	34.9	40.3					1019	18	c866eea82ceffdac
+G20 endbay|Curve bow|3m-r6|hard	-14	0	with	-16	0	2	0	Fence	Fence	turn	6.0	10.0	49.6	36.2					1093	92	5b158355fc716849
+G20 endbay|Curve bow|3m-r6|hard	-14	0	with	-17	0	3	0	Fence	Fence	turn	6.0	6.0	54.5	31.0					1389	388	eff5d7ff3acde072
+G20 endbay|Curve bow|3m-r6|hard	-14	0	with	-13	0	1	0	Fence	Fence	turn	16.5	6.0	43.6	40.3					1013	12	1a9e7a550c792650
+G20 endbay|Curve bow|3m-r6|hard	-14	0	with	-12	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	d82a5b576fc218e6
+G20 endbay|Curve bow|3m-r6|hard	-14	0	with	-11	0	3	0	Fence	Fence	turn	22.5	40.0	29.3	31.0					1281	280	dfce3c5e3ff4efc2
+G20 endbay|Curve bow|3m-r6|hard	-14	0	against	-15	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	1f3e6eeae1d89ce0
+G20 endbay|Curve bow|3m-r6|hard	-14	0	against	-16	0	2	0	Fence	Fence	turn	19.5	6.0	31.5	36.2					1015	14	bf3e613d01bdecb9
+G20 endbay|Curve bow|3m-r6|hard	-14	0	against	-17	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1010	9	8098fbf32c4ac51a
+G20 endbay|Curve bow|3m-r6|hard	-14	0	against	-13	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	1d7dd9272ddfd10d
+G20 endbay|Curve bow|3m-r6|hard	-14	0	against	-12	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	a08e0dd6bfd372b2
+G20 endbay|Curve bow|3m-r6|hard	-14	0	against	-11	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					463	11	0f7096e78589722e
+G20 endbay|Curve bow|3m-r6|hard	-13	0	with	-14	0	1	0	Fence	Fence	turn	6.0	16.0	43.2	40.3					1006	5	8c60de9637df5a79
+G20 endbay|Curve bow|3m-r6|hard	-13	0	with	-15	0	2	0	Fence	Fence	turn	6.0	10.0	46.9	36.2					1006	5	72ecd0a0c96d35e3
+G20 endbay|Curve bow|3m-r6|hard	-13	0	with	-16	0	3	0	Fence	Fence	turn	6.0	6.0	51.8	31.0					1006	5	0a684a4690e4d782
+G20 endbay|Curve bow|3m-r6|hard	-13	0	with	-12	0	1	0	Fence	Fence	turn	16.5	6.0	43.6	40.3					1013	12	1b5a78fd080be849
+G20 endbay|Curve bow|3m-r6|hard	-13	0	with	-11	0	2	0	Fence	Fence	turn	9.0	30.0	39.5	36.2					1145	144	789aabec510fd9ab
+G20 endbay|Curve bow|3m-r6|hard	-13	0	with	-10	0	3	0	Fence	Fence	turn	6.0	40.0	29.0	31.0					1197	196	12378e4c36f7ed75
+G20 endbay|Curve bow|3m-r6|hard	-13	0	against	-14	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	146c724bf427e6d7
+G20 endbay|Curve bow|3m-r6|hard	-13	0	against	-15	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	533e60a47bbffd8f
+G20 endbay|Curve bow|3m-r6|hard	-13	0	against	-16	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1010	9	bd3847ed4ed94b94
+G20 endbay|Curve bow|3m-r6|hard	-13	0	against	-12	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	42bfd2afac292ef5
+G20 endbay|Curve bow|3m-r6|hard	-13	0	against	-11	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	dd3bf9422c0316b6
+G20 endbay|Curve bow|3m-r6|hard	-13	0	against	-10	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					465	11	8fbbc16fde368009
+G20 endbay|Curve bow|3m-r6|hard	-12	0	with	-13	0	1	0	Fence	Fence	turn	6.0	16.0	43.3	40.3					1006	5	86ca63d05df73833
+G20 endbay|Curve bow|3m-r6|hard	-12	0	with	-14	0	2	0	Fence	Fence	turn	6.0	10.0	46.9	36.2					1006	5	37f76ca48f0531b9
+G20 endbay|Curve bow|3m-r6|hard	-12	0	with	-15	0	3	0	Fence	Fence	turn	6.0	6.0	51.9	31.0					1006	5	247797b84121681f
+G20 endbay|Curve bow|3m-r6|hard	-12	0	with	-11	0	1	0	Fence	Fence	turn	6.0	30.0	37.5	40.3					1006	5	8515e401aeb61f08
+G20 endbay|Curve bow|3m-r6|hard	-12	0	with	-10	0	2	0	Fence	Fence	turn	12.0	40.0	32.4	36.2					1109	108	60ee16be1b35b244
+G20 endbay|Curve bow|3m-r6|hard	-12	0	with	-9	0	3	0	Fence	Fence	turn	6.0	40.0	32.0	31.0					1053	52	b70c76dba7b107e0
+G20 endbay|Curve bow|3m-r6|hard	-12	0	against	-13	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	88ccf10f0d52905f
+G20 endbay|Curve bow|3m-r6|hard	-12	0	against	-14	0	2	0	Fence	Fence	turn	19.5	6.0	31.5	36.2					1015	14	2d0e83b981f0c931
+G20 endbay|Curve bow|3m-r6|hard	-12	0	against	-15	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1010	9	4290c258aa1813c8
+G20 endbay|Curve bow|3m-r6|hard	-12	0	against	-11	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	bafe3a6ee383d532
+G20 endbay|Curve bow|3m-r6|hard	-12	0	against	-10	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	5542818d85422625
+G20 endbay|Curve bow|3m-r6|hard	-12	0	against	-9	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					494	11	555887351dd219bd
+G20 endbay|Curve bow|3m-r6|hard	-11	0	with	-12	0	1	0	Fence	Fence	turn	25.5	6.0	34.9	40.3					1019	18	32e49c2026d1ae43
+G20 endbay|Curve bow|3m-r6|hard	-11	0	with	-13	0	2	0	Fence	Fence	turn	33.0	6.0	31.6	36.2					1024	23	01539d1cfbe950a3
+G20 endbay|Curve bow|3m-r6|hard	-11	0	with	-14	0	3	0	Fence	Fence	turn	39.0	6.0	28.1	31.0					1028	27	6a0c9ce2e48fd225
+G20 endbay|Curve bow|3m-r6|hard	-11	0	with	-10	0	1	0	Fence	Fence	turn	24.0	40.0	45.0	40.3					4117	3116	6a672cfe09dc9da4
+G20 endbay|Curve bow|3m-r6|hard	-11	0	with	-9	0	2	0	Fence	Fence	turn	24.0	40.0	36.2	36.2					2393	1392	bc5e8ca0f1fd14b7
+G20 endbay|Curve bow|3m-r6|hard	-11	0	with	-8	0	3	0	Fence	Fence	turn	18.0	40.0	30.7	31.0					1133	132	d959c8a4b44b5020
+G20 endbay|Curve bow|3m-r6|hard	-11	0	against	-12	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	09b85b39d8a397ed
+G20 endbay|Curve bow|3m-r6|hard	-11	0	against	-13	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	08a9268a1ace815e
+G20 endbay|Curve bow|3m-r6|hard	-11	0	against	-14	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1010	9	a19c7f028058f569
+G20 endbay|Curve bow|3m-r6|hard	-11	0	against	-10	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	3976c7a741b3c5a7
+G20 endbay|Curve bow|3m-r6|hard	-11	0	against	-9	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	b651b2e4bd1fb6ca
+G20 endbay|Curve bow|3m-r6|hard	-11	0	against	-8	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					500	11	f35941d06c036781
+G20 endbay|Curve bow|3m-r6|hard	-10	0	with	-11	0	1	0	Fence	Fence	turn	54.0	30.0	37.5	40.3					1525	524	75a9b951f3ef542f
+G20 endbay|Curve bow|3m-r6|hard	-10	0	with	-12	0	2	0	Fence	Fence	turn	33.0	6.0	31.6	36.2					1024	23	88035e5114673008
+G20 endbay|Curve bow|3m-r6|hard	-10	0	with	-13	0	3	0	Fence	Fence	turn	39.0	6.0	28.1	31.0					1028	27	8f42ae3879317553
+G20 endbay|Curve bow|3m-r6|hard	-10	0	with	-9	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-10	0	with	-8	0	2	0	Fence	Fence	turn	28.5	40.0	35.2	36.2					3257	2256	bca16e8b7a628637
+G20 endbay|Curve bow|3m-r6|hard	-10	0	with	-7	1	3	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-10	0	against	-11	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	60b058e4173b41f9
+G20 endbay|Curve bow|3m-r6|hard	-10	0	against	-12	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	26d9faf7cb8937e2
+G20 endbay|Curve bow|3m-r6|hard	-10	0	against	-13	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1010	9	7d09f10f6eb4df88
+G20 endbay|Curve bow|3m-r6|hard	-10	0	against	-9	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	5a585e0ce5b22b4f
+G20 endbay|Curve bow|3m-r6|hard	-10	0	against	-8	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	2cafade566baf53c
+G20 endbay|Curve bow|3m-r6|hard	-10	0	against	-7	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					509	11	0b8ef1c2f3407e78
+G20 endbay|Curve bow|3m-r6|hard	-9	0	with	-10	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-9	0	with	-11	0	2	0	Fence	Fence	turn	37.5	20.0	36.1	36.2					1038	37	8e847615b9370234
+G20 endbay|Curve bow|3m-r6|hard	-9	0	with	-12	0	3	0	Fence	Fence	turn	39.0	6.0	28.1	31.0					1028	27	90408403f31a4cfc
+G20 endbay|Curve bow|3m-r6|hard	-9	0	with	-8	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-9	0	with	-7	1	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-9	0	with	-6	1	3	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-9	0	against	-10	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	c9db6348b8e38d05
+G20 endbay|Curve bow|3m-r6|hard	-9	0	against	-11	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	de95ac0158999344
+G20 endbay|Curve bow|3m-r6|hard	-9	0	against	-12	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1003	9	74810d884a07bc46
+G20 endbay|Curve bow|3m-r6|hard	-9	0	against	-8	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	22e47d0a29129bab
+G20 endbay|Curve bow|3m-r6|hard	-9	0	against	-7	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	7d51b626fc1b318c
+G20 endbay|Curve bow|3m-r6|hard	-9	0	against	-6	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					487	11	b7606552fe3c0d87
+G20 endbay|Curve bow|3m-r6|hard	-8	0	with	-9	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-8	0	with	-10	0	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-8	0	with	-11	0	3	0	Fence	Fence	turn	39.0	25.0	29.7	31.0					1028	27	53bbb542c4b1f73d
+G20 endbay|Curve bow|3m-r6|hard	-8	0	with	-7	1	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-8	0	with	-6	1	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-8	0	with	-5	1	3	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-8	0	against	-9	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	bf899d37c77641b7
+G20 endbay|Curve bow|3m-r6|hard	-8	0	against	-10	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	8d1aa6348e52a007
+G20 endbay|Curve bow|3m-r6|hard	-8	0	against	-11	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1010	9	6892fc515495543d
+G20 endbay|Curve bow|3m-r6|hard	-8	0	against	-7	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	dd69c719fc092013
+G20 endbay|Curve bow|3m-r6|hard	-8	0	against	-6	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	e97f1173d0ef0723
+G20 endbay|Curve bow|3m-r6|hard	-8	0	against	-5	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					482	11	97ad1d58ddd43dca
+G20 endbay|Curve bow|3m-r6|hard	-7	0	with	-8	0	1	0	Fence	Fence	turn	6.0	60.0	42.0	40.3					1513	512	169834d295ae1ca2
+G20 endbay|Curve bow|3m-r6|hard	-7	0	with	-9	0	2	0	Fence	Fence	turn	7.5	50.0	42.8	36.2					2029	1028	049a12e95d666e55
+G20 endbay|Curve bow|3m-r6|hard	-7	0	with	-10	0	3	0	Fence	Fence	turn	6.0	40.0	37.5	31.0					1569	568	d85284b44b65b0e6
+G20 endbay|Curve bow|3m-r6|hard	-7	0	with	-6	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	c01e66a5d368d26d
+G20 endbay|Curve bow|3m-r6|hard	-7	0	with	-5	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	3ad29d0e0fc409a6
+G20 endbay|Curve bow|3m-r6|hard	-7	0	with	-4	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					1009	8	a25670f9127ff7c0
+G20 endbay|Curve bow|3m-r6|hard	-7	0	against	-8	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	3de78f49cf49a52c
+G20 endbay|Curve bow|3m-r6|hard	-7	0	against	-9	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	47bd930881678ada
+G20 endbay|Curve bow|3m-r6|hard	-7	0	against	-10	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					991	9	d8d499f5ab79bf1f
+G20 endbay|Curve bow|3m-r6|hard	-7	0	against	-6	0	1	0	Fence	Fence	turn	22.5	12.0	34.8	40.3					1017	16	865c6e793f0bfd8f
+G20 endbay|Curve bow|3m-r6|hard	-7	0	against	-5	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	dde7e3fd32c702b0
+G20 endbay|Curve bow|3m-r6|hard	-7	0	against	-4	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					450	11	1dff359f1bde8a0a
+G20 endbay|Curve bow|3m-r6|hard	-7	1	with	-8	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-7	1	with	-9	0	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-7	1	with	-10	0	3	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-7	1	with	-6	1	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-7	1	with	-5	1	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-7	1	with	-4	1	3	0	Fence	Fence	NoTurnFits									300		
+G20 endbay|Curve bow|3m-r6|hard	-7	1	against	-8	0	1	0	Fence	Fence	turn	7.5	60.0	282.2	40.3					1301	300	69d46c8ad7ef586a
+G20 endbay|Curve bow|3m-r6|hard	-7	1	against	-9	0	2	0	Fence	Fence	turn	7.5	30.0	309.7	36.2					1337	336	27f4ec2e6c86f95b
+G20 endbay|Curve bow|3m-r6|hard	-7	1	against	-10	0	3	0	Fence	Fence	turn	7.5	25.0	313.3	31.0					1261	260	fd847d49d31ded46
+G20 endbay|Curve bow|3m-r6|hard	-7	1	against	-6	1	1	0	Fence	Fence	turn	7.5	16.0	70.7	40.3					1765	764	f304a97c0efc1f49
+G20 endbay|Curve bow|3m-r6|hard	-7	1	against	-5	1	2	0	Fence	Fence	turn	7.5	8.0	76.5	36.2					2661	1660	9757cd65da02d5fa
+G20 endbay|Curve bow|3m-r6|hard	-7	1	against	-4	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-6	0	with	-7	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	1a1daed8a4fa92f6
+G20 endbay|Curve bow|3m-r6|hard	-6	0	with	-8	0	2	0	Fence	Fence	turn	16.5	60.0	36.0	36.2					1545	544	b2669cbf62e209db
+G20 endbay|Curve bow|3m-r6|hard	-6	0	with	-9	0	3	0	Fence	Fence	turn	15.0	50.0	30.9	31.0					1361	360	9acfff83188f3288
+G20 endbay|Curve bow|3m-r6|hard	-6	0	with	-5	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	df25a9f2765d0496
+G20 endbay|Curve bow|3m-r6|hard	-6	0	with	-4	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	024ecea64f8115f4
+G20 endbay|Curve bow|3m-r6|hard	-6	0	with	-3	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					1009	8	214fe36481d5ab8d
+G20 endbay|Curve bow|3m-r6|hard	-6	0	against	-7	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	dca93fa5a1299c52
+G20 endbay|Curve bow|3m-r6|hard	-6	0	against	-8	0	2	0	Fence	Fence	turn	12.0	20.0	31.8	36.2					1010	9	dec52bd71509817a
+G20 endbay|Curve bow|3m-r6|hard	-6	0	against	-9	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					1010	9	d210453f38b7f4f6
+G20 endbay|Curve bow|3m-r6|hard	-6	0	against	-5	0	1	0	Fence	Fence	turn	6.0	20.0	35.1	40.3					1006	5	f471866c91089748
+G20 endbay|Curve bow|3m-r6|hard	-6	0	against	-4	0	2	0	Fence	Fence	turn	6.0	20.0	31.8	36.2					1006	5	e12fb1f78375f689
+G20 endbay|Curve bow|3m-r6|hard	-6	0	against	-3	0	3	0	Fence	Fence	turn	15.0	12.0	27.9	31.0					484	11	b120e3abf826cb7f
+G20 endbay|Curve bow|3m-r6|hard	-6	1	with	-7	1	1	0	Fence	Fence	NoTurnFits									4248		
+G20 endbay|Curve bow|3m-r6|hard	-6	1	with	-8	0	2	0	Fence	Fence	NoTurnFits									4202		
+G20 endbay|Curve bow|3m-r6|hard	-6	1	with	-9	0	3	0	Fence	Fence	NoTurnFits									4121		
+G20 endbay|Curve bow|3m-r6|hard	-6	1	with	-5	1	1	0	Fence	Fence	NoTurnFits									4285		
+G20 endbay|Curve bow|3m-r6|hard	-6	1	with	-4	1	2	0	Fence	Fence	NoTurnFits									300		
+G20 endbay|Curve bow|3m-r6|hard	-6	1	with	-3	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-6	1	against	-7	1	1	0	Fence	Fence	turn	7.5	20.0	74.5	40.3					4809	3808	a65c0fb369b63704
+G20 endbay|Curve bow|3m-r6|hard	-6	1	against	-8	0	2	0	Fence	Fence	turn	7.5	40.0	371.3	36.2					2309	1308	133bfd14a509bbaf
+G20 endbay|Curve bow|3m-r6|hard	-6	1	against	-9	0	3	0	Fence	Fence	turn	7.5	40.0	343.8	31.0					1393	392	0d88488e9d669313
+G20 endbay|Curve bow|3m-r6|hard	-6	1	against	-5	1	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-6	1	against	-4	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-6	1	against	-3	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-5	0	with	-6	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	69df1887da9c4474
+G20 endbay|Curve bow|3m-r6|hard	-5	0	with	-7	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	c9d828249488835e
+G20 endbay|Curve bow|3m-r6|hard	-5	0	with	-8	0	3	0	Fence	Fence	turn	10.5	60.0	30.6	31.0					1065	64	8b428e9b2e6d2b67
+G20 endbay|Curve bow|3m-r6|hard	-5	0	with	-4	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	d04765b650ae932f
+G20 endbay|Curve bow|3m-r6|hard	-5	0	with	-3	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	abe4b325ed8d2773
+G20 endbay|Curve bow|3m-r6|hard	-5	0	with	-2	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					993	8	747c47477b868898
+G20 endbay|Curve bow|3m-r6|hard	-5	0	against	-6	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	f84981c64d052d49
+G20 endbay|Curve bow|3m-r6|hard	-5	0	against	-7	0	2	0	Fence	Fence	turn	19.5	6.0	31.4	36.2					1015	14	1a63ed44690d25fd
+G20 endbay|Curve bow|3m-r6|hard	-5	0	against	-8	0	3	0	Fence	Fence	turn	12.0	16.0	28.0	31.0					940	9	f71ee1cb97385c3b
+G20 endbay|Curve bow|3m-r6|hard	-5	0	against	-4	0	1	0	Fence	Fence	turn	6.0	20.0	35.1	40.3					1006	5	e21883b0826f17c5
+G20 endbay|Curve bow|3m-r6|hard	-5	0	against	-3	0	2	0	Fence	Fence	turn	6.0	20.0	31.8	36.2					849	5	41bef43b6c4935d5
+G20 endbay|Curve bow|3m-r6|hard	-5	0	against	-2	0	3	0	Fence	Fence	turn	6.0	20.0	28.8	31.0					467	5	0040733049ebbfbf
+G20 endbay|Curve bow|3m-r6|hard	-5	1	with	-6	1	1	0	Fence	Fence	NoTurnFits									2548		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	with	-7	1	2	0	Fence	Fence	NoTurnFits									2491		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	with	-8	0	3	0	Fence	Fence	NoTurnFits									2500		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	with	-4	1	1	0	Fence	Fence	NoTurnFits									300		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	with	-3	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	with	-2	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	against	-6	1	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	against	-7	1	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	against	-8	0	3	0	Fence	Fence	turn	7.5	50.0	372.5	31.0					2201	1200	5cea8a7d947e90d7
+G20 endbay|Curve bow|3m-r6|hard	-5	1	against	-4	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	against	-3	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-5	1	against	-2	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-4	0	with	-5	0	1	0	Fence	Fence	turn	6.0	20.0	35.3	40.3					1006	5	18d1056a46af51bb
+G20 endbay|Curve bow|3m-r6|hard	-4	0	with	-6	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	f90ffbc8237d2915
+G20 endbay|Curve bow|3m-r6|hard	-4	0	with	-7	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					595	11	08370e7a5d219dcf
+G20 endbay|Curve bow|3m-r6|hard	-4	0	with	-3	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	242716e38133d2d7
+G20 endbay|Curve bow|3m-r6|hard	-4	0	with	-2	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	7fa8606156f0cdd4
+G20 endbay|Curve bow|3m-r6|hard	-4	0	with	-1	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					978	8	ff47b34d29049590
+G20 endbay|Curve bow|3m-r6|hard	-4	0	against	-5	0	1	0	Fence	Fence	turn	19.5	6.0	34.8	40.3					1015	14	dc92c2c24686277f
+G20 endbay|Curve bow|3m-r6|hard	-4	0	against	-6	0	2	0	Fence	Fence	turn	19.5	6.0	31.4	36.2					1015	14	b2cbec5e49bcdb90
+G20 endbay|Curve bow|3m-r6|hard	-4	0	against	-7	0	3	0	Fence	Fence	turn	18.0	6.0	28.6	31.0					978	804	977145f856a2dd01
+G20 endbay|Curve bow|3m-r6|hard	-4	0	against	-3	0	1	0	Fence	Fence	turn	13.5	20.0	39.3	40.3					1217	216	6ef79deae78eb062
+G20 endbay|Curve bow|3m-r6|hard	-4	0	against	-2	0	2	0	Fence	Fence	turn	19.5	12.0	31.5	36.2					1015	14	ed7a41e3dd030a1d
+G20 endbay|Curve bow|3m-r6|hard	-4	0	against	-1	0	3	0	Fence	Fence	turn	15.0	8.0	28.4	31.0					358	11	5d4722aa4041d65c
+G20 endbay|Curve bow|3m-r6|hard	-4	1	with	-5	1	1	0	Fence	Fence	NoTurnFits									1297		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	with	-6	1	2	0	Fence	Fence	NoTurnFits									1215		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	with	-7	1	3	0	Fence	Fence	NoTurnFits									1227		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	with	-3	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	with	-2	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	with	-1	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	against	-5	1	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	against	-6	1	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	against	-7	1	3	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	against	-3	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	against	-2	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-4	1	against	-1	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-3	0	with	-4	0	1	0	Fence	Fence	turn	6.0	20.0	35.3	40.3					1006	5	27c8aaf1bf045bb3
+G20 endbay|Curve bow|3m-r6|hard	-3	0	with	-5	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	0f6f59e0748be200
+G20 endbay|Curve bow|3m-r6|hard	-3	0	with	-6	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					597	11	cfc1d80fe79926bd
+G20 endbay|Curve bow|3m-r6|hard	-3	0	with	-2	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	454af7ae8f69d257
+G20 endbay|Curve bow|3m-r6|hard	-3	0	with	-1	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	ac2e8d67f268e8bb
+G20 endbay|Curve bow|3m-r6|hard	-3	0	with	0	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					924	8	164b26aa23fb8574
+G20 endbay|Curve bow|3m-r6|hard	-3	0	against	-4	0	1	0	Fence	Fence	turn	19.5	16.0	40.2	40.3					1681	680	6a09e2942f90486e
+G20 endbay|Curve bow|3m-r6|hard	-3	0	against	-5	0	2	0	Fence	Fence	turn	19.5	6.0	31.4	36.2					607	14	503fabe04869df75
+G20 endbay|Curve bow|3m-r6|hard	-3	0	against	-6	0	3	0	Fence	Fence	turn	18.0	6.0	28.0	31.0					467	13	c145e59bb0b04349
+G20 endbay|Curve bow|3m-r6|hard	-3	0	against	-2	0	1	0	Fence	Fence	turn	19.5	20.0	40.3	40.3					1721	720	e1c971ca80270b10
+G20 endbay|Curve bow|3m-r6|hard	-3	0	against	-1	0	2	0	Fence	Fence	turn	19.5	8.0	31.8	36.2					802	14	ec7b30b86e350958
+G20 endbay|Curve bow|3m-r6|hard	-3	0	against	0	0	3	0	Fence	Fence	turn	19.5	6.0	32.9	31.0					862	388	48045b48961d9ea8
+G20 endbay|Curve bow|3m-r6|hard	-3	1	with	-4	1	1	0	Fence	Fence	NoTurnFits									300		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	with	-5	1	2	0	Fence	Fence	NoTurnFits									450		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	with	-6	1	3	0	Fence	Fence	NoTurnFits									451		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	with	-2	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	with	-1	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	with	0	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	against	-4	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	against	-5	1	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	against	-6	1	3	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	against	-2	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	against	-1	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-3	1	against	0	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-2	0	with	-3	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	667c2f3100bb21f0
+G20 endbay|Curve bow|3m-r6|hard	-2	0	with	-4	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	fe7361ae4d90c7f4
+G20 endbay|Curve bow|3m-r6|hard	-2	0	with	-5	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					602	11	56378953e04b837f
+G20 endbay|Curve bow|3m-r6|hard	-2	0	with	-1	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	cac937f543c2e925
+G20 endbay|Curve bow|3m-r6|hard	-2	0	with	0	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	6973c71bc6199303
+G20 endbay|Curve bow|3m-r6|hard	-2	0	with	1	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					1009	8	2c8f436a3142695d
+G20 endbay|Curve bow|3m-r6|hard	-2	0	against	-3	0	1	0	Fence	Fence	turn	18.0	20.0	39.8	40.3					1309	308	c90bc6169f51174f
+G20 endbay|Curve bow|3m-r6|hard	-2	0	against	-4	0	2	0	Fence	Fence	turn	24.0	12.0	32.7	36.2					1018	17	d6a252dce0470017
+G20 endbay|Curve bow|3m-r6|hard	-2	0	against	-5	0	3	0	Fence	Fence	turn	18.0	6.0	28.0	31.0					320	13	6bb5a12fa3582b8a
+G20 endbay|Curve bow|3m-r6|hard	-2	0	against	-1	0	1	0	Fence	Fence	turn	22.5	8.0	34.8	40.3					1017	16	d3203f3e178c488c
+G20 endbay|Curve bow|3m-r6|hard	-2	0	against	0	0	2	0	Fence	Fence	turn	25.5	6.0	33.4	36.2					1585	1024	db734cbdb2c30251
+G20 endbay|Curve bow|3m-r6|hard	-2	0	against	1	0	3	0	Fence	Fence	turn	27.0	20.0	27.6	31.0					1020	19	b38c6073ca92297d
+G20 endbay|Curve bow|3m-r6|hard	-2	1	with	-3	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	with	-4	1	2	0	Fence	Fence	NoTurnFits									140		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	with	-5	1	3	0	Fence	Fence	NoTurnFits									141		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	with	-1	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	with	0	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	with	1	0	3	0	Fence	Fence	NoTurnFits									144		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	against	-3	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	against	-4	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	against	-5	1	3	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	against	-1	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	against	0	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-2	1	against	1	0	3	0	Fence	Fence	turn	7.5	60.0	389.9	31.0					1469	468	200b8f932388ee17
+G20 endbay|Curve bow|3m-r6|hard	-1	0	with	-2	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	c087a6bb7462026f
+G20 endbay|Curve bow|3m-r6|hard	-1	0	with	-3	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	0e33447c434d0859
+G20 endbay|Curve bow|3m-r6|hard	-1	0	with	-4	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					602	11	8308baa30434394a
+G20 endbay|Curve bow|3m-r6|hard	-1	0	with	0	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	6448664744eaca02
+G20 endbay|Curve bow|3m-r6|hard	-1	0	with	1	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	97cad23827388e03
+G20 endbay|Curve bow|3m-r6|hard	-1	0	with	2	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					1001	8	9c43eb7ca319df92
+G20 endbay|Curve bow|3m-r6|hard	-1	0	against	-2	0	1	0	Fence	Fence	turn	19.5	25.0	40.4	40.3					1629	628	491be2fa7642f57d
+G20 endbay|Curve bow|3m-r6|hard	-1	0	against	-3	0	2	0	Fence	Fence	turn	7.5	20.0	31.8	36.2					735	6	fa827076ffbdb4c0
+G20 endbay|Curve bow|3m-r6|hard	-1	0	against	-4	0	3	0	Fence	Fence	turn	7.5	16.0	28.0	31.0					310	6	413bc4a523e56f0b
+G20 endbay|Curve bow|3m-r6|hard	-1	0	against	0	0	1	0	Fence	Fence	turn	22.5	6.0	35.6	40.3					1017	16	b4685142eabd4857
+G20 endbay|Curve bow|3m-r6|hard	-1	0	against	1	0	2	0	Fence	Fence	turn	28.5	6.0	31.5	36.2					1021	20	b5a93037f2ef9caa
+G20 endbay|Curve bow|3m-r6|hard	-1	0	against	2	0	3	0	Fence	Fence	turn	7.5	12.0	50.6	31.0					1077	76	06b1a22ba6ff5828
+G20 endbay|Curve bow|3m-r6|hard	-1	1	with	-2	1	1	0	Fence	Fence	NoTurnFits									25		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	with	-3	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	with	-4	1	3	0	Fence	Fence	NoTurnFits									25		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	with	0	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	with	1	0	2	0	Fence	Fence	NoTurnFits									25		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	with	2	0	3	0	Fence	Fence	NoTurnFits									25		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	against	-2	1	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	against	-3	1	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	against	-4	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	against	0	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	-1	1	against	1	0	2	0	Fence	Fence	turn	7.5	60.0	396.6	36.2					1549	548	009f0cc64c663fad
+G20 endbay|Curve bow|3m-r6|hard	-1	1	against	2	0	3	0	Fence	Fence	turn	7.5	60.0	391.2	31.0					1481	480	15d26ffb170d9aef
+G20 endbay|Curve bow|3m-r6|hard	0	0	with	-1	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	2643aeabf7bc84ea
+G20 endbay|Curve bow|3m-r6|hard	0	0	with	-2	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	354fe5e59c8b61b5
+G20 endbay|Curve bow|3m-r6|hard	0	0	with	-3	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					590	11	ff751c0f50879fa6
+G20 endbay|Curve bow|3m-r6|hard	0	0	with	1	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	800994cf1caca37c
+G20 endbay|Curve bow|3m-r6|hard	0	0	with	2	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	4feede70d3dea342
+G20 endbay|Curve bow|3m-r6|hard	0	0	with	3	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					1009	8	08274fccd6c3504b
+G20 endbay|Curve bow|3m-r6|hard	0	0	against	-1	0	1	0	Fence	Fence	turn	19.5	8.0	42.9	40.3					1015	14	221447e7f330fd46
+G20 endbay|Curve bow|3m-r6|hard	0	0	against	-2	0	2	0	Fence	Fence	turn	9.0	25.0	34.1	36.2					1041	40	bbe1457a9665d3d9
+G20 endbay|Curve bow|3m-r6|hard	0	0	against	-3	0	3	0	Fence	Fence	turn	19.5	20.0	28.4	31.0					1015	14	3c9ed8d7a98bcf9c
+G20 endbay|Curve bow|3m-r6|hard	0	0	against	1	0	1	0	Fence	Fence	turn	22.5	6.0	35.7	40.3					1017	16	e4a708a366539b1a
+G20 endbay|Curve bow|3m-r6|hard	0	0	against	2	0	2	0	Fence	Fence	turn	28.5	6.0	31.5	36.2					1021	20	4267b551efadc3b0
+G20 endbay|Curve bow|3m-r6|hard	0	0	against	3	0	3	0	Fence	Fence	turn	6.0	10.0	50.4	31.0					1361	360	24816ff0c28a0521
+G20 endbay|Curve bow|3m-r6|hard	0	1	with	-1	1	1	0	Fence	Fence	NoTurnFits									3		
+G20 endbay|Curve bow|3m-r6|hard	0	1	with	-2	1	2	0	Fence	Fence	NoTurnFits									3		
+G20 endbay|Curve bow|3m-r6|hard	0	1	with	-3	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	0	1	with	1	0	1	0	Fence	Fence	NoTurnFits									3		
+G20 endbay|Curve bow|3m-r6|hard	0	1	with	2	0	2	0	Fence	Fence	NoTurnFits									3		
+G20 endbay|Curve bow|3m-r6|hard	0	1	with	3	0	3	0	Fence	Fence	NoTurnFits									3		
+G20 endbay|Curve bow|3m-r6|hard	0	1	against	-1	1	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	0	1	against	-2	1	2	0	Fence	Fence	NoTurnFits									3		
+G20 endbay|Curve bow|3m-r6|hard	0	1	against	-3	1	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	0	1	against	1	0	1	0	Fence	Fence	NoTurnFits									3		
+G20 endbay|Curve bow|3m-r6|hard	0	1	against	2	0	2	0	Fence	Fence	NoTurnFits									3		
+G20 endbay|Curve bow|3m-r6|hard	0	1	against	3	0	3	0	Fence	Fence	NoTurnFits									3		
+G20 endbay|Curve bow|3m-r6|hard	1	0	with	0	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	3ae931341ba021b6
+G20 endbay|Curve bow|3m-r6|hard	1	0	with	-1	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	b3a067e3bc7d641a
+G20 endbay|Curve bow|3m-r6|hard	1	0	with	-2	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					568	11	d1cba34b55b7be31
+G20 endbay|Curve bow|3m-r6|hard	1	0	with	2	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	412a24c59eebdf2f
+G20 endbay|Curve bow|3m-r6|hard	1	0	with	3	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	67d87fbd1ead17e2
+G20 endbay|Curve bow|3m-r6|hard	1	0	with	4	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					965	8	fe658653be843044
+G20 endbay|Curve bow|3m-r6|hard	1	0	against	0	0	1	0	Fence	Fence	turn	18.0	6.0	43.2	40.3					1014	13	ac1c7487da4880a0
+G20 endbay|Curve bow|3m-r6|hard	1	0	against	-1	0	2	0	Fence	Fence	turn	13.5	30.0	36.3	36.2					1089	88	62940dd99128e058
+G20 endbay|Curve bow|3m-r6|hard	1	0	against	-2	0	3	0	Fence	Fence	turn	22.5	30.0	28.5	31.0					1313	312	748e4879cf510f64
+G20 endbay|Curve bow|3m-r6|hard	1	0	against	2	0	1	0	Fence	Fence	turn	22.5	6.0	35.7	40.3					1017	16	cc32bff77b135bfd
+G20 endbay|Curve bow|3m-r6|hard	1	0	against	3	0	2	0	Fence	Fence	turn	28.5	6.0	31.5	36.2					1021	20	98eb9b0656a1cb83
+G20 endbay|Curve bow|3m-r6|hard	1	0	against	4	0	3	0	Fence	Fence	turn	31.5	6.0	28.0	31.0					1023	22	2464ec395ff1fdb3
+G20 endbay|Curve bow|3m-r6|hard	2	0	with	1	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	6ebcef1d035c6af2
+G20 endbay|Curve bow|3m-r6|hard	2	0	with	0	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	888284a63fe9ff37
+G20 endbay|Curve bow|3m-r6|hard	2	0	with	-1	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					550	11	0a5c02f6081b5116
+G20 endbay|Curve bow|3m-r6|hard	2	0	with	3	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	40850543c29ff99a
+G20 endbay|Curve bow|3m-r6|hard	2	0	with	4	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	5f3d0cba27004ae9
+G20 endbay|Curve bow|3m-r6|hard	2	0	with	5	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					963	8	31ba58260a4c70b2
+G20 endbay|Curve bow|3m-r6|hard	2	0	against	1	0	1	0	Fence	Fence	turn	6.0	25.0	35.4	40.3					1006	5	75d9d77cae7c35c3
+G20 endbay|Curve bow|3m-r6|hard	2	0	against	0	0	2	0	Fence	Fence	turn	15.0	6.0	47.4	36.2					1012	11	d8b5e72383d8c8e2
+G20 endbay|Curve bow|3m-r6|hard	2	0	against	-1	0	3	0	Fence	Fence	turn	6.0	30.0	30.9	31.0					1057	56	1ff8b564128fcda8
+G20 endbay|Curve bow|3m-r6|hard	2	0	against	3	0	1	0	Fence	Fence	turn	22.5	6.0	35.7	40.3					1017	16	4527e22227d7175c
+G20 endbay|Curve bow|3m-r6|hard	2	0	against	4	0	2	0	Fence	Fence	turn	28.5	6.0	31.4	36.2					1021	20	25c23588b2588a10
+G20 endbay|Curve bow|3m-r6|hard	2	0	against	5	0	3	0	Fence	Fence	turn	31.5	6.0	28.1	31.0					1023	22	ad2ea76b80d3f247
+G20 endbay|Curve bow|3m-r6|hard	3	0	with	2	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	9f7caef558640bbf
+G20 endbay|Curve bow|3m-r6|hard	3	0	with	1	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	5470df70316167e0
+G20 endbay|Curve bow|3m-r6|hard	3	0	with	0	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					572	11	1b438f900b8308e8
+G20 endbay|Curve bow|3m-r6|hard	3	0	with	4	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	64ac72ce6780bcfa
+G20 endbay|Curve bow|3m-r6|hard	3	0	with	5	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	4b519488a7b7af3c
+G20 endbay|Curve bow|3m-r6|hard	3	0	with	6	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					949	8	348f282a56bd5f87
+G20 endbay|Curve bow|3m-r6|hard	3	0	against	2	0	1	0	Fence	Fence	turn	6.0	25.0	35.4	40.3					1006	5	cd530e0d28906197
+G20 endbay|Curve bow|3m-r6|hard	3	0	against	1	0	2	0	Fence	Fence	turn	13.5	6.0	46.5	36.2					1011	10	ef6eea3633b344d0
+G20 endbay|Curve bow|3m-r6|hard	3	0	against	0	0	3	0	Fence	Fence	turn	19.5	30.0	27.9	31.0					1201	200	0700911d7c053bb4
+G20 endbay|Curve bow|3m-r6|hard	3	0	against	4	0	1	0	Fence	Fence	turn	22.5	6.0	35.7	40.3					1017	16	45e48a4a008a1507
+G20 endbay|Curve bow|3m-r6|hard	3	0	against	5	0	2	0	Fence	Fence	turn	28.5	6.0	31.4	36.2					1021	20	370779609a277ce8
+G20 endbay|Curve bow|3m-r6|hard	3	0	against	6	0	3	0	Fence	Fence	turn	31.5	6.0	28.2	31.0					1023	22	4b8d32bee2d766bc
+G20 endbay|Curve bow|3m-r6|hard	4	0	with	3	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	7dea3d27bc3cf019
+G20 endbay|Curve bow|3m-r6|hard	4	0	with	2	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	4fe005cf095bcf9b
+G20 endbay|Curve bow|3m-r6|hard	4	0	with	1	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					574	11	767837b33d7235d2
+G20 endbay|Curve bow|3m-r6|hard	4	0	with	5	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	e1e05adc522ee777
+G20 endbay|Curve bow|3m-r6|hard	4	0	with	6	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	6113e3f24a12bd3c
+G20 endbay|Curve bow|3m-r6|hard	4	0	with	7	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					949	8	1d7e5ec6ed163196
+G20 endbay|Curve bow|3m-r6|hard	4	0	against	3	0	1	0	Fence	Fence	turn	6.0	25.0	35.4	40.3					1006	5	806de8e360c3b009
+G20 endbay|Curve bow|3m-r6|hard	4	0	against	2	0	2	0	Fence	Fence	turn	13.5	6.0	46.6	36.2					1011	10	996d4fc9b1238e6c
+G20 endbay|Curve bow|3m-r6|hard	4	0	against	1	0	3	0	Fence	Fence	turn	19.5	30.0	27.8	31.0					1205	204	78af673782e3e305
+G20 endbay|Curve bow|3m-r6|hard	4	0	against	5	0	1	0	Fence	Fence	turn	24.0	6.0	34.8	40.3					1018	17	4e59266bf941255f
+G20 endbay|Curve bow|3m-r6|hard	4	0	against	6	0	2	0	Fence	Fence	turn	28.5	6.0	31.5	36.2					1021	20	1f32f7a55d7323eb
+G20 endbay|Curve bow|3m-r6|hard	4	0	against	7	0	3	0	Fence	Fence	turn	31.5	6.0	28.3	31.0					1023	22	15c86d59f098077e
+G20 endbay|Curve bow|3m-r6|hard	5	0	with	4	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	a2e0b51f88383f53
+G20 endbay|Curve bow|3m-r6|hard	5	0	with	3	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	02823a72098d63b5
+G20 endbay|Curve bow|3m-r6|hard	5	0	with	2	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					614	11	5ceb60141b73d48b
+G20 endbay|Curve bow|3m-r6|hard	5	0	with	6	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	d98e22771aec4303
+G20 endbay|Curve bow|3m-r6|hard	5	0	with	7	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	7f5d213185bb23ae
+G20 endbay|Curve bow|3m-r6|hard	5	0	with	8	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					910	8	4ed236fa49f78f11
+G20 endbay|Curve bow|3m-r6|hard	5	0	against	4	0	1	0	Fence	Fence	turn	6.0	25.0	35.3	40.3					1006	5	dfb57c483c0f959d
+G20 endbay|Curve bow|3m-r6|hard	5	0	against	3	0	2	0	Fence	Fence	turn	13.5	6.0	46.6	36.2					1011	10	13dc989207e194b3
+G20 endbay|Curve bow|3m-r6|hard	5	0	against	2	0	3	0	Fence	Fence	turn	19.5	30.0	27.7	31.0					1197	196	c043aa94f91f838b
+G20 endbay|Curve bow|3m-r6|hard	5	0	against	6	0	1	0	Fence	Fence	turn	6.0	6.0	53.7	40.3					2265	1264	5debfe6a5298a077
+G20 endbay|Curve bow|3m-r6|hard	5	0	against	7	0	2	0	Fence	Fence	turn	28.5	6.0	31.6	36.2					1021	20	67a9721d40e01386
+G20 endbay|Curve bow|3m-r6|hard	5	0	against	8	0	3	0	Fence	Fence	turn	31.5	6.0	28.4	31.0					1023	22	082a70ad0c2a2c6a
+G20 endbay|Curve bow|3m-r6|hard	6	0	with	5	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	36e71c216b79a022
+G20 endbay|Curve bow|3m-r6|hard	6	0	with	4	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	2c5787e6585441fc
+G20 endbay|Curve bow|3m-r6|hard	6	0	with	3	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					602	11	819d7259c9dfb453
+G20 endbay|Curve bow|3m-r6|hard	6	0	with	7	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	514eca941e2d98c5
+G20 endbay|Curve bow|3m-r6|hard	6	0	with	8	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	958067f028d6812b
+G20 endbay|Curve bow|3m-r6|hard	6	0	with	9	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					944	8	d246f815f2146866
+G20 endbay|Curve bow|3m-r6|hard	6	0	against	5	0	1	0	Fence	Fence	turn	6.0	25.0	35.3	40.3					1006	5	534305059f7a7369
+G20 endbay|Curve bow|3m-r6|hard	6	0	against	4	0	2	0	Fence	Fence	turn	13.5	6.0	46.6	36.2					1011	10	3440f8c3445fc427
+G20 endbay|Curve bow|3m-r6|hard	6	0	against	3	0	3	0	Fence	Fence	turn	21.0	30.0	28.7	31.0					1289	288	cf498497e2bc8a8a
+G20 endbay|Curve bow|3m-r6|hard	6	0	against	7	0	1	0	Fence	Fence	turn	24.0	6.0	34.7	40.3					1018	17	4ce83196e90ae879
+G20 endbay|Curve bow|3m-r6|hard	6	0	against	8	0	2	0	Fence	Fence	turn	28.5	6.0	31.7	36.2					1021	20	440ca482ba66e6d0
+G20 endbay|Curve bow|3m-r6|hard	6	0	against	9	0	3	0	Fence	Fence	turn	31.5	6.0	28.5	31.0					1023	22	03a8fcf67250519d
+G20 endbay|Curve bow|3m-r6|hard	7	0	with	6	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	a79472405d3c6c68
+G20 endbay|Curve bow|3m-r6|hard	7	0	with	5	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	4edb6b85f75ba9e2
+G20 endbay|Curve bow|3m-r6|hard	7	0	with	4	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					633	11	31bdd9eb832f1f87
+G20 endbay|Curve bow|3m-r6|hard	7	0	with	8	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	51974de6780e52ce
+G20 endbay|Curve bow|3m-r6|hard	7	0	with	9	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	f4cd925ee7470eca
+G20 endbay|Curve bow|3m-r6|hard	7	0	with	10	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					991	8	14c6f1e86a5b2ee4
+G20 endbay|Curve bow|3m-r6|hard	7	0	against	6	0	1	0	Fence	Fence	turn	6.0	25.0	35.3	40.3					1006	5	22d8bc5c7487a2fd
+G20 endbay|Curve bow|3m-r6|hard	7	0	against	5	0	2	0	Fence	Fence	turn	13.5	6.0	46.7	36.2					1011	10	8e03f0ec9df3c660
+G20 endbay|Curve bow|3m-r6|hard	7	0	against	4	0	3	0	Fence	Fence	turn	21.0	30.0	28.8	31.0					1405	404	561afc97d9588050
+G20 endbay|Curve bow|3m-r6|hard	7	0	against	8	0	1	0	Fence	Fence	turn	24.0	6.0	34.7	40.3					1018	17	563c121c1b0daf5f
+G20 endbay|Curve bow|3m-r6|hard	7	0	against	9	0	2	0	Fence	Fence	turn	28.5	6.0	31.8	36.2					1021	20	40d7f19d108b1f5e
+G20 endbay|Curve bow|3m-r6|hard	7	0	against	10	0	3	0	Fence	Fence	turn	6.0	10.0	50.9	31.0					1273	272	c39eabe51591a676
+G20 endbay|Curve bow|3m-r6|hard	8	0	with	7	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	b44c2213b490d75a
+G20 endbay|Curve bow|3m-r6|hard	8	0	with	6	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	900f3bbdebc3c139
+G20 endbay|Curve bow|3m-r6|hard	8	0	with	5	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					595	11	582fe7c2c62a33f3
+G20 endbay|Curve bow|3m-r6|hard	8	0	with	9	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	b11da59ed882f137
+G20 endbay|Curve bow|3m-r6|hard	8	0	with	10	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	5f992f6fbd0625b7
+G20 endbay|Curve bow|3m-r6|hard	8	0	with	11	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					989	8	9acf9bf8d3a51b63
+G20 endbay|Curve bow|3m-r6|hard	8	0	against	7	0	1	0	Fence	Fence	turn	6.0	25.0	35.2	40.3					1006	5	599d1f18201e6513
+G20 endbay|Curve bow|3m-r6|hard	8	0	against	6	0	2	0	Fence	Fence	turn	13.5	6.0	46.7	36.2					1011	10	d0ff39108beb19da
+G20 endbay|Curve bow|3m-r6|hard	8	0	against	5	0	3	0	Fence	Fence	turn	21.0	30.0	29.0	31.0					1289	288	b9db3108a89c7586
+G20 endbay|Curve bow|3m-r6|hard	8	0	against	9	0	1	0	Fence	Fence	turn	24.0	6.0	34.7	40.3					1018	17	4faef90f5219f66c
+G20 endbay|Curve bow|3m-r6|hard	8	0	against	10	0	2	0	Fence	Fence	turn	28.5	6.0	31.8	36.2					1021	20	ca1c0c7e44d4f9a6
+G20 endbay|Curve bow|3m-r6|hard	8	0	against	11	0	3	0	Fence	Fence	turn	6.0	10.0	50.9	31.0					1525	524	7b7f135558684d0e
+G20 endbay|Curve bow|3m-r6|hard	9	0	with	8	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	94b77fe128f6b868
+G20 endbay|Curve bow|3m-r6|hard	9	0	with	7	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	f350f616fa45f424
+G20 endbay|Curve bow|3m-r6|hard	9	0	with	6	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					622	11	b667d6a0717caaa6
+G20 endbay|Curve bow|3m-r6|hard	9	0	with	10	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	1915be425906021b
+G20 endbay|Curve bow|3m-r6|hard	9	0	with	11	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	a68b2f6b550aa30e
+G20 endbay|Curve bow|3m-r6|hard	9	0	with	12	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					1009	8	095bd37d9fb82f94
+G20 endbay|Curve bow|3m-r6|hard	9	0	against	8	0	1	0	Fence	Fence	turn	6.0	25.0	35.2	40.3					1006	5	7057d1eca2c4a949
+G20 endbay|Curve bow|3m-r6|hard	9	0	against	7	0	2	0	Fence	Fence	turn	13.5	6.0	46.8	36.2					1011	10	42c9d298b8149dff
+G20 endbay|Curve bow|3m-r6|hard	9	0	against	6	0	3	0	Fence	Fence	turn	19.5	30.0	27.7	31.0					1213	212	48ee73666349098c
+G20 endbay|Curve bow|3m-r6|hard	9	0	against	10	0	1	0	Fence	Fence	turn	24.0	6.0	34.7	40.3					1018	17	f8f46058f160609f
+G20 endbay|Curve bow|3m-r6|hard	9	0	against	11	0	2	0	Fence	Fence	turn	28.5	6.0	31.9	36.2					1021	20	8c16d7f7f5327f0c
+G20 endbay|Curve bow|3m-r6|hard	9	0	against	12	0	3	0	Fence	Fence	turn	28.5	6.0	38.0	31.0					3001	2000	98096235af8a3e5a
+G20 endbay|Curve bow|3m-r6|hard	10	0	with	9	0	1	0	Fence	Fence	turn	21.0	12.0	36.0	40.3					1016	15	eaf4875ac9b21cef
+G20 endbay|Curve bow|3m-r6|hard	10	0	with	8	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	cb1fb0430b6faca8
+G20 endbay|Curve bow|3m-r6|hard	10	0	with	7	0	3	0	Fence	Fence	turn	15.0	12.0	28.8	31.0					613	11	7b789b4b3226c5a8
+G20 endbay|Curve bow|3m-r6|hard	10	0	with	11	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	7cc9df959b244848
+G20 endbay|Curve bow|3m-r6|hard	10	0	with	12	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	c805481db258e71a
+G20 endbay|Curve bow|3m-r6|hard	10	0	with	13	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					1009	8	66ff9e1b8acaccd5
+G20 endbay|Curve bow|3m-r6|hard	10	0	against	9	0	1	0	Fence	Fence	turn	6.0	25.0	35.2	40.3					1006	5	a0f4f43f5d86d84d
+G20 endbay|Curve bow|3m-r6|hard	10	0	against	8	0	2	0	Fence	Fence	turn	13.5	6.0	46.8	36.2					1011	10	3b4c4cbfedcebe2d
+G20 endbay|Curve bow|3m-r6|hard	10	0	against	7	0	3	0	Fence	Fence	turn	19.5	30.0	27.8	31.0					1253	252	3d3da55b3f3f92ca
+G20 endbay|Curve bow|3m-r6|hard	10	0	against	11	0	1	0	Fence	Fence	turn	24.0	6.0	34.7	40.3					1018	17	52b0fd72e4beb16a
+G20 endbay|Curve bow|3m-r6|hard	10	0	against	12	0	2	0	Fence	Fence	turn	28.5	6.0	32.0	36.2					1021	20	831646337698afcd
+G20 endbay|Curve bow|3m-r6|hard	10	0	against	13	0	3	0	Fence	Fence	turn	6.0	10.0	51.1	31.0					1233	232	ed436139decf7cb9
+G20 endbay|Curve bow|3m-r6|hard	11	0	with	10	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	aa07f1c6212fe1a2
+G20 endbay|Curve bow|3m-r6|hard	11	0	with	9	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	172a536a2078e868
+G20 endbay|Curve bow|3m-r6|hard	11	0	with	8	0	3	0	Fence	Fence	turn	15.0	12.0	28.8	31.0					593	11	658ac58f2359bfdf
+G20 endbay|Curve bow|3m-r6|hard	11	0	with	12	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	7ec48ba518772170
+G20 endbay|Curve bow|3m-r6|hard	11	0	with	13	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	a4ed668c98702c07
+G20 endbay|Curve bow|3m-r6|hard	11	0	with	14	0	3	0	Fence	Fence	turn	10.5	16.0	27.9	31.0					1009	8	3f742e10f10d2505
+G20 endbay|Curve bow|3m-r6|hard	11	0	against	10	0	1	0	Fence	Fence	turn	6.0	25.0	35.2	40.3					1006	5	ea9a27f4032df8ef
+G20 endbay|Curve bow|3m-r6|hard	11	0	against	9	0	2	0	Fence	Fence	turn	13.5	6.0	46.9	36.2					1011	10	d6ccdfdc7f555fe1
+G20 endbay|Curve bow|3m-r6|hard	11	0	against	8	0	3	0	Fence	Fence	turn	7.5	30.0	35.5	31.0					1125	124	2cfdbb5d46be2d79
+G20 endbay|Curve bow|3m-r6|hard	11	0	against	12	0	1	0	Fence	Fence	turn	24.0	6.0	34.7	40.3					1018	17	4f77cf568d92aab9
+G20 endbay|Curve bow|3m-r6|hard	11	0	against	13	0	2	0	Fence	Fence	turn	28.5	6.0	32.1	36.2					1021	20	bc6876026ecbe093
+G20 endbay|Curve bow|3m-r6|hard	11	0	against	14	0	3	0	Fence	Fence	turn	6.0	8.0	50.0	31.0					2589	1588	c3f06bd8c7398e81
+G20 endbay|Curve bow|3m-r6|hard	12	0	with	11	0	1	0	Fence	Fence	turn	6.0	20.0	35.3	40.3					1006	5	ddb8019df4c25e1a
+G20 endbay|Curve bow|3m-r6|hard	12	0	with	10	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	90d0effc9846b92f
+G20 endbay|Curve bow|3m-r6|hard	12	0	with	9	0	3	0	Fence	Fence	turn	15.0	12.0	28.8	31.0					620	11	93d78faeab73ddde
+G20 endbay|Curve bow|3m-r6|hard	12	0	with	13	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	f25a1638e81366eb
+G20 endbay|Curve bow|3m-r6|hard	12	0	with	14	0	2	0	Fence	Fence	turn	18.0	12.0	35.4	36.2					1014	13	e34a409f2e2e76ca
+G20 endbay|Curve bow|3m-r6|hard	12	0	with	15	0	3	0	Fence	Fence	turn	10.5	20.0	27.9	31.0					1009	8	4cdf4362c4e1c907
+G20 endbay|Curve bow|3m-r6|hard	12	0	against	11	0	1	0	Fence	Fence	turn	6.0	25.0	35.2	40.3					1006	5	7bc335428d7fce5a
+G20 endbay|Curve bow|3m-r6|hard	12	0	against	10	0	2	0	Fence	Fence	turn	13.5	6.0	46.9	36.2					1011	10	810ff14960fad75a
+G20 endbay|Curve bow|3m-r6|hard	12	0	against	9	0	3	0	Fence	Fence	turn	28.5	40.0	28.4	31.0					2101	1100	50e7242c15a28dff
+G20 endbay|Curve bow|3m-r6|hard	12	0	against	13	0	1	0	Fence	Fence	turn	24.0	6.0	34.7	40.3					1018	17	5d8d96b66b19d329
+G20 endbay|Curve bow|3m-r6|hard	12	0	against	14	0	2	0	Fence	Fence	turn	28.5	6.0	32.1	36.2					1021	20	e8abb730fdcce5f5
+G20 endbay|Curve bow|3m-r6|hard	12	0	against	15	0	3	0	Fence	Fence	turn	6.0	10.0	54.0	31.0					1397	396	3c89e17e3a1fa732
+G20 endbay|Curve bow|3m-r6|hard	13	0	with	12	0	1	0	Fence	Fence	turn	6.0	20.0	35.3	40.3					1006	5	972f376f8aea9018
+G20 endbay|Curve bow|3m-r6|hard	13	0	with	11	0	2	0	Fence	Fence	turn	6.0	20.0	32.4	36.2					1006	5	b8f0a9f45a268e36
+G20 endbay|Curve bow|3m-r6|hard	13	0	with	10	0	3	0	Fence	Fence	turn	15.0	12.0	28.8	31.0					962	11	9ec860a7782dd9c7
+G20 endbay|Curve bow|3m-r6|hard	13	0	with	14	0	1	0	Fence	Fence	turn	19.5	8.0	35.4	40.3					1015	14	5675d1a35f644a02
+G20 endbay|Curve bow|3m-r6|hard	13	0	with	15	0	2	0	Fence	Fence	turn	18.0	16.0	35.1	36.2					1014	13	9b990b4e57b90ce1
+G20 endbay|Curve bow|3m-r6|hard	13	0	with	16	0	3	0	Fence	Fence	turn	16.5	20.0	28.8	31.0					1013	12	9e2113999b58015f
+G20 endbay|Curve bow|3m-r6|hard	13	0	against	12	0	1	0	Fence	Fence	turn	6.0	25.0	35.1	40.3					1006	5	75c019d8b49f8e71
+G20 endbay|Curve bow|3m-r6|hard	13	0	against	11	0	2	0	Fence	Fence	turn	13.5	6.0	47.0	36.2					1011	10	09cffbf7e7215b82
+G20 endbay|Curve bow|3m-r6|hard	13	0	against	10	0	3	0	Fence	Fence	turn	6.0	30.0	35.5	31.0					1145	144	ab69bd578e56f4a1
+G20 endbay|Curve bow|3m-r6|hard	13	0	against	14	0	1	0	Fence	Fence	turn	24.0	6.0	34.7	40.3					1018	17	c51e2219ad065224
+G20 endbay|Curve bow|3m-r6|hard	13	0	against	15	0	2	0	Fence	Fence	turn	28.5	6.0	32.2	36.2					1021	20	d0f3cd2e839e2937
+G20 endbay|Curve bow|3m-r6|hard	13	0	against	16	0	3	0	Fence	Fence	turn	33.0	6.0	28.0	31.0					1024	23	fe32065dc136231c
+G20 endbay|Curve bow|3m-r6|hard	14	0	with	13	0	1	0	Fence	Fence	turn	19.5	8.0	34.9	40.3					1015	14	0602d156bc69a89f
+G20 endbay|Curve bow|3m-r6|hard	14	0	with	12	0	2	0	Fence	Fence	turn	18.0	10.0	32.0	36.2					1014	13	d85a42fcf1aff970
+G20 endbay|Curve bow|3m-r6|hard	14	0	with	11	0	3	0	Fence	Fence	turn	15.0	12.0	29.1	31.0					1012	11	bcaeb518d191f925
+G20 endbay|Curve bow|3m-r6|hard	14	0	with	15	0	1	0	Fence	Fence	turn	19.5	12.0	35.0	40.3					1015	14	aa4b587e793429d4
+G20 endbay|Curve bow|3m-r6|hard	14	0	with	16	0	2	0	Fence	Fence	turn	15.0	6.0	46.5	36.2					1012	11	e17e4e032e3cc5e7
+G20 endbay|Curve bow|3m-r6|hard	14	0	with	17	0	3	0	Fence	Fence	turn	15.0	25.0	28.0	31.0					1012	11	27e1dadd09e4ed89
+G20 endbay|Curve bow|3m-r6|hard	14	0	against	13	0	1	0	Fence	Fence	turn	6.0	25.0	35.1	40.3					1006	5	cf2acd24ae4dbbaf
+G20 endbay|Curve bow|3m-r6|hard	14	0	against	12	0	2	0	Fence	Fence	turn	13.5	6.0	47.0	36.2					1011	10	d4c97cad663c49d1
+G20 endbay|Curve bow|3m-r6|hard	14	0	against	11	0	3	0	Fence	Fence	turn	28.5	40.0	27.6	31.0					2077	1076	2592d22a9bc419de
+G20 endbay|Curve bow|3m-r6|hard	14	0	against	15	0	1	0	Fence	Fence	turn	10.5	10.0	51.8	40.3					1613	612	a518a854e06bcff0
+G20 endbay|Curve bow|3m-r6|hard	14	0	against	16	0	2	0	Fence	Fence	turn	28.5	6.0	32.3	36.2					1021	20	e5115cce68de4528
+G20 endbay|Curve bow|3m-r6|hard	14	0	against	17	0	3	0	Fence	Fence	turn	33.0	6.0	28.1	31.0					1024	23	59fe2c50bf7815b0
+G20 endbay|Curve bow|3m-r6|hard	15	0	with	14	0	1	0	Fence	Fence	turn	21.0	6.0	35.1	40.3					1016	15	485f02f7d4b07f9f
+G20 endbay|Curve bow|3m-r6|hard	15	0	with	13	0	2	0	Fence	Fence	turn	21.0	12.0	34.7	36.2					1016	15	d6bc8a82d4e517de
+G20 endbay|Curve bow|3m-r6|hard	15	0	with	12	0	3	0	Fence	Fence	turn	19.5	10.0	27.9	31.0					1015	14	a4574e762705242a
+G20 endbay|Curve bow|3m-r6|hard	15	0	with	16	0	1	0	Fence	Fence	turn	16.5	6.0	42.7	40.3					1013	12	24086070e61aee4a
+G20 endbay|Curve bow|3m-r6|hard	15	0	with	17	0	2	0	Fence	Fence	turn	12.0	6.0	46.5	36.2					1010	9	27671f4d51257946
+G20 endbay|Curve bow|3m-r6|hard	15	0	with	18	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	19d03c2487dadb7f
+G20 endbay|Curve bow|3m-r6|hard	15	0	against	14	0	1	0	Fence	Fence	turn	6.0	25.0	35.1	40.3					1006	5	696e5f8ca21650be
+G20 endbay|Curve bow|3m-r6|hard	15	0	against	13	0	2	0	Fence	Fence	turn	13.5	6.0	47.1	36.2					1011	10	d5f379e87c597614
+G20 endbay|Curve bow|3m-r6|hard	15	0	against	12	0	3	0	Fence	Fence	turn	27.0	40.0	29.5	31.0					1477	476	e6683f849200853e
+G20 endbay|Curve bow|3m-r6|hard	15	0	against	16	0	1	0	Fence	Fence	turn	24.0	6.0	34.8	40.3					1018	17	aa957caaa07e80c5
+G20 endbay|Curve bow|3m-r6|hard	15	0	against	17	0	2	0	Fence	Fence	turn	28.5	6.0	32.4	36.2					1021	20	7c16c706d9db1e7a
+G20 endbay|Curve bow|3m-r6|hard	15	0	against	18	0	3	0	Fence	Fence	turn	33.0	6.0	28.2	31.0					1024	23	1fcd179a99065189
+G20 endbay|Curve bow|3m-r6|hard	16	0	with	15	0	1	0	Fence	Fence	turn	9.0	8.0	49.8	40.3					1221	220	f33a3cc2d96bf798
+G20 endbay|Curve bow|3m-r6|hard	16	0	with	14	0	2	0	Fence	Fence	turn	27.0	6.0	31.4	36.2					1020	19	045b59f732ee6d40
+G20 endbay|Curve bow|3m-r6|hard	16	0	with	13	0	3	0	Fence	Fence	turn	25.5	8.0	27.9	31.0					1020	19	a608fe00cd9b8d1a
+G20 endbay|Curve bow|3m-r6|hard	16	0	with	17	0	1	0	Fence	Fence	turn	16.5	6.0	42.7	40.3					1013	12	c535b8773d453654
+G20 endbay|Curve bow|3m-r6|hard	16	0	with	18	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	3a5a149f4dc63ad4
+G20 endbay|Curve bow|3m-r6|hard	16	0	with	19	0	3	0	Fence	Fence	turn	7.5	6.0	50.4	31.0					1007	6	37a28611911e135e
+G20 endbay|Curve bow|3m-r6|hard	16	0	against	15	0	1	0	Fence	Fence	turn	6.0	25.0	35.1	40.3					1006	5	461a45c43c5743e1
+G20 endbay|Curve bow|3m-r6|hard	16	0	against	14	0	2	0	Fence	Fence	turn	13.5	6.0	47.2	36.2					1011	10	f763e1406646e9dc
+G20 endbay|Curve bow|3m-r6|hard	16	0	against	13	0	3	0	Fence	Fence	turn	28.5	40.0	27.7	31.0					2145	1144	947d4f3df501fa47
+G20 endbay|Curve bow|3m-r6|hard	16	0	against	17	0	1	0	Fence	Fence	turn	9.0	8.0	49.7	40.3					1265	264	b0344b965624ee26
+G20 endbay|Curve bow|3m-r6|hard	16	0	against	18	0	2	0	Fence	Fence	turn	30.0	6.0	31.6	36.2					1022	21	1d5181c875e0db6f
+G20 endbay|Curve bow|3m-r6|hard	16	0	against	19	0	3	0	Fence	Fence	turn	33.0	6.0	28.3	31.0					1024	23	3379188032a1afed
+G20 endbay|Curve bow|3m-r6|hard	17	0	with	16	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	f6c23b88359358b3
+G20 endbay|Curve bow|3m-r6|hard	17	0	with	15	0	2	0	Fence	Fence	turn	6.0	12.0	46.5	36.2					1125	124	f556b5c063292f86
+G20 endbay|Curve bow|3m-r6|hard	17	0	with	14	0	3	0	Fence	Fence	turn	25.5	16.0	27.6	31.0					1019	18	2a78ed6a73a2fc0d
+G20 endbay|Curve bow|3m-r6|hard	17	0	with	18	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	816a5eb42aebd42f
+G20 endbay|Curve bow|3m-r6|hard	17	0	with	19	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	266d864629a384ae
+G20 endbay|Curve bow|3m-r6|hard	17	0	with	20	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	a4de60d3f69eda37
+G20 endbay|Curve bow|3m-r6|hard	17	0	against	16	0	1	0	Fence	Fence	turn	6.0	25.0	35.0	40.3					1006	5	b4aae36b0c36c7ed
+G20 endbay|Curve bow|3m-r6|hard	17	0	against	15	0	2	0	Fence	Fence	turn	13.5	6.0	47.2	36.2					1011	10	023ac21beb65e4ee
+G20 endbay|Curve bow|3m-r6|hard	17	0	against	14	0	3	0	Fence	Fence	turn	6.0	30.0	36.2	31.0					1141	140	7d46303670bbfb70
+G20 endbay|Curve bow|3m-r6|hard	17	0	against	18	0	1	0	Fence	Fence	turn	24.0	6.0	34.9	40.3					1018	17	343dc912f0a858de
+G20 endbay|Curve bow|3m-r6|hard	17	0	against	19	0	2	0	Fence	Fence	turn	30.0	6.0	31.6	36.2					1022	21	10a4045e71c25f7e
+G20 endbay|Curve bow|3m-r6|hard	17	0	against	20	0	3	0	Fence	Fence	turn	33.0	6.0	28.5	31.0					1024	23	7e1d02f377014411
+G20 endbay|Curve bow|3m-r6|hard	18	0	with	17	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	d9e8a73fae159b45
+G20 endbay|Curve bow|3m-r6|hard	18	0	with	16	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1101	100	0212aaec7e878d94
+G20 endbay|Curve bow|3m-r6|hard	18	0	with	15	0	3	0	Fence	Fence	turn	6.0	8.0	50.6	31.0					1929	928	a76495d973f5bd93
+G20 endbay|Curve bow|3m-r6|hard	18	0	with	19	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	f6d2fa0f95812989
+G20 endbay|Curve bow|3m-r6|hard	18	0	with	20	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	5040809201720959
+G20 endbay|Curve bow|3m-r6|hard	18	0	with	21	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	b60f8c78724d7cee
+G20 endbay|Curve bow|3m-r6|hard	18	0	against	17	0	1	0	Fence	Fence	turn	6.0	25.0	35.0	40.3					1006	5	0b485731f570a75b
+G20 endbay|Curve bow|3m-r6|hard	18	0	against	16	0	2	0	Fence	Fence	turn	13.5	6.0	47.3	36.2					1011	10	8d11396fd13d7aa7
+G20 endbay|Curve bow|3m-r6|hard	18	0	against	15	0	3	0	Fence	Fence	turn	9.0	6.0	50.9	31.0					1008	7	e7799376734e9ee2
+G20 endbay|Curve bow|3m-r6|hard	18	0	against	19	0	1	0	Fence	Fence	turn	24.0	6.0	34.9	40.3					1018	17	da08b20a4da21380
+G20 endbay|Curve bow|3m-r6|hard	18	0	against	20	0	2	0	Fence	Fence	turn	30.0	6.0	31.5	36.2					1022	21	fa5212f1662909f7
+G20 endbay|Curve bow|3m-r6|hard	18	0	against	21	0	3	0	Fence	Fence	turn	6.0	8.0	50.5	31.0					1233	232	eda5007fce104546
+G20 endbay|Curve bow|3m-r6|hard	19	0	with	18	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	6e89fc21d4d5d96f
+G20 endbay|Curve bow|3m-r6|hard	19	0	with	17	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1117	116	6a3e045047acbaa0
+G20 endbay|Curve bow|3m-r6|hard	19	0	with	16	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1917	916	2fc1432249aafd90
+G20 endbay|Curve bow|3m-r6|hard	19	0	with	20	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	67d96c19a02ded72
+G20 endbay|Curve bow|3m-r6|hard	19	0	with	21	0	2	0	Fence	Fence	turn	12.0	6.0	46.5	36.2					1010	9	0a6d237267f2156b
+G20 endbay|Curve bow|3m-r6|hard	19	0	with	22	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	b280f5b13f70776b
+G20 endbay|Curve bow|3m-r6|hard	19	0	against	18	0	1	0	Fence	Fence	turn	6.0	25.0	35.0	40.3					1006	5	e5adb4bed14734ff
+G20 endbay|Curve bow|3m-r6|hard	19	0	against	17	0	2	0	Fence	Fence	turn	13.5	6.0	47.3	36.2					1011	10	d60fc315265d860b
+G20 endbay|Curve bow|3m-r6|hard	19	0	against	16	0	3	0	Fence	Fence	turn	9.0	6.0	51.0	31.0					1008	7	a4bd3991b780698f
+G20 endbay|Curve bow|3m-r6|hard	19	0	against	20	0	1	0	Fence	Fence	turn	24.0	6.0	35.0	40.3					1018	17	ed38fff61a32cb2b
+G20 endbay|Curve bow|3m-r6|hard	19	0	against	21	0	2	0	Fence	Fence	turn	6.0	12.0	46.5	36.2					1125	124	e80cbebd4402785b
+G20 endbay|Curve bow|3m-r6|hard	19	0	against	22	0	3	0	Fence	Fence	turn	33.0	6.0	29.5	31.0					2421	1420	6ad327c7046df3d0
+G20 endbay|Curve bow|3m-r6|hard	20	0	with	19	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	b3441bdd6df272c1
+G20 endbay|Curve bow|3m-r6|hard	20	0	with	18	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1509	508	22af88ff19417e43
+G20 endbay|Curve bow|3m-r6|hard	20	0	with	17	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1469	468	7e4167b2e8787c9c
+G20 endbay|Curve bow|3m-r6|hard	20	0	with	21	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	9641693ff97d56f3
+G20 endbay|Curve bow|3m-r6|hard	20	0	with	22	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	0518df522f729e11
+G20 endbay|Curve bow|3m-r6|hard	20	0	with	23	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	59689dd514e65fa7
+G20 endbay|Curve bow|3m-r6|hard	20	0	against	19	0	1	0	Fence	Fence	turn	16.5	6.0	42.7	40.3					1013	12	64846cd481fa3941
+G20 endbay|Curve bow|3m-r6|hard	20	0	against	18	0	2	0	Fence	Fence	turn	13.5	6.0	47.4	36.2					1011	10	169025035e3e8ace
+G20 endbay|Curve bow|3m-r6|hard	20	0	against	17	0	3	0	Fence	Fence	turn	9.0	6.0	51.1	31.0					1008	7	9d1a2a36e1a40b50
+G20 endbay|Curve bow|3m-r6|hard	20	0	against	21	0	1	0	Fence	Fence	turn	24.0	6.0	35.0	40.3					1018	17	026128671ef42c8d
+G20 endbay|Curve bow|3m-r6|hard	20	0	against	22	0	2	0	Fence	Fence	turn	6.0	12.0	49.4	36.2					1865	864	69dfe76589a6343d
+G20 endbay|Curve bow|3m-r6|hard	20	0	against	23	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1517	516	cedb7ecd3f70889f
+G20 endbay|Curve bow|3m-r6|hard	21	0	with	20	0	1	0	Fence	Fence	turn	7.5	6.0	55.0	40.3					1181	180	77ed79f1160f8ef6
+G20 endbay|Curve bow|3m-r6|hard	21	0	with	19	0	2	0	Fence	Fence	turn	6.0	12.0	46.5	36.2					1101	100	5720e747ca93d585
+G20 endbay|Curve bow|3m-r6|hard	21	0	with	18	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1473	472	a3ae82238bb8933d
+G20 endbay|Curve bow|3m-r6|hard	21	0	with	22	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	8e6b627ba385bf58
+G20 endbay|Curve bow|3m-r6|hard	21	0	with	23	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	4e8466b6f01ca11d
+G20 endbay|Curve bow|3m-r6|hard	21	0	with	24	0	3	0	Fence	Fence	turn	7.5	6.0	50.4	31.0					1007	6	e96b00a6a1ace66f
+G20 endbay|Curve bow|3m-r6|hard	21	0	against	20	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	571e64471e426cb0
+G20 endbay|Curve bow|3m-r6|hard	21	0	against	19	0	2	0	Fence	Fence	turn	12.0	6.0	46.5	36.2					1010	9	6424da8d98275cea
+G20 endbay|Curve bow|3m-r6|hard	21	0	against	18	0	3	0	Fence	Fence	turn	9.0	6.0	51.2	31.0					1008	7	92bd50ab8141262a
+G20 endbay|Curve bow|3m-r6|hard	21	0	against	22	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	f0b19567f5658577
+G20 endbay|Curve bow|3m-r6|hard	21	0	against	23	0	2	0	Fence	Fence	turn	6.0	12.0	49.4	36.2					1917	916	81e546308cabdbd2
+G20 endbay|Curve bow|3m-r6|hard	21	0	against	24	0	3	0	Fence	Fence	turn	6.0	8.0	50.8	31.0					1529	528	3a8503179dd055bc
+G20 endbay|Curve bow|3m-r6|hard	22	0	with	21	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	736d055a5bc949ce
+G20 endbay|Curve bow|3m-r6|hard	22	0	with	20	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1097	96	c6c40bfc6371048e
+G20 endbay|Curve bow|3m-r6|hard	22	0	with	19	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1237	236	b799b0c56b256c8f
+G20 endbay|Curve bow|3m-r6|hard	22	0	with	23	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	04e22cd0614c12a3
+G20 endbay|Curve bow|3m-r6|hard	22	0	with	24	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	ef4e07c5f746bf0e
+G20 endbay|Curve bow|3m-r6|hard	22	0	with	25	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	ab70d3a80c6f5ea9
+G20 endbay|Curve bow|3m-r6|hard	22	0	against	21	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	1d7324f30ea6e1c7
+G20 endbay|Curve bow|3m-r6|hard	22	0	against	20	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	3509b5f994efe604
+G20 endbay|Curve bow|3m-r6|hard	22	0	against	19	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	bc09afe1e7af1bfa
+G20 endbay|Curve bow|3m-r6|hard	22	0	against	23	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	008c612b3dc382d2
+G20 endbay|Curve bow|3m-r6|hard	22	0	against	24	0	2	0	Fence	Fence	turn	6.0	12.0	46.7	36.2					1101	100	4255a35a9ee9806b
+G20 endbay|Curve bow|3m-r6|hard	22	0	against	25	0	3	0	Fence	Fence	turn	6.0	8.0	50.9	31.0					1237	236	0ddfaf2046048073
+G20 endbay|Curve bow|3m-r6|hard	23	0	with	22	0	1	0	Fence	Fence	turn	9.0	8.0	49.8	40.3					1081	80	bfade696415e8c1b
+G20 endbay|Curve bow|3m-r6|hard	23	0	with	21	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1101	100	fa1dcd8758843c0d
+G20 endbay|Curve bow|3m-r6|hard	23	0	with	20	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1245	244	e5e703b74d283c57
+G20 endbay|Curve bow|3m-r6|hard	23	0	with	24	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	b9976b7747f62e08
+G20 endbay|Curve bow|3m-r6|hard	23	0	with	25	0	2	0	Fence	Fence	turn	12.0	6.0	46.5	36.2					1010	9	dde72f60481296bf
+G20 endbay|Curve bow|3m-r6|hard	23	0	with	26	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	9beda38dc25cff9d
+G20 endbay|Curve bow|3m-r6|hard	23	0	against	22	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	6258f83a7880966d
+G20 endbay|Curve bow|3m-r6|hard	23	0	against	21	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	f5f88c924eb2f15b
+G20 endbay|Curve bow|3m-r6|hard	23	0	against	20	0	3	0	Fence	Fence	turn	7.5	6.0	50.4	31.0					1007	6	769397648265ef9a
+G20 endbay|Curve bow|3m-r6|hard	23	0	against	24	0	1	0	Fence	Fence	turn	24.0	6.0	35.2	40.3					1018	17	ed6749e9ad1d182c
+G20 endbay|Curve bow|3m-r6|hard	23	0	against	25	0	2	0	Fence	Fence	turn	6.0	12.0	46.8	36.2					1609	608	bac1845dff6fb835
+G20 endbay|Curve bow|3m-r6|hard	23	0	against	26	0	3	0	Fence	Fence	turn	34.5	6.0	28.0	31.0					1025	24	2dcae7e9bbd67bef
+G20 endbay|Curve bow|3m-r6|hard	24	0	with	23	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	01b9e339cd682b37
+G20 endbay|Curve bow|3m-r6|hard	24	0	with	22	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1101	100	f542baa4a71ffbb1
+G20 endbay|Curve bow|3m-r6|hard	24	0	with	21	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1477	476	c52725fd8084ea1f
+G20 endbay|Curve bow|3m-r6|hard	24	0	with	25	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	d8afcc4f7536a2ea
+G20 endbay|Curve bow|3m-r6|hard	24	0	with	26	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	6b10220d2ed14939
+G20 endbay|Curve bow|3m-r6|hard	24	0	with	27	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	dd091684bfb58e93
+G20 endbay|Curve bow|3m-r6|hard	24	0	against	23	0	1	0	Fence	Fence	turn	16.5	6.0	42.9	40.3					1013	12	232b5ffb335c9fd1
+G20 endbay|Curve bow|3m-r6|hard	24	0	against	22	0	2	0	Fence	Fence	turn	12.0	6.0	46.7	36.2					1010	9	66b253df9b10fed5
+G20 endbay|Curve bow|3m-r6|hard	24	0	against	21	0	3	0	Fence	Fence	turn	7.5	6.0	50.5	31.0					1007	6	bfabcf1dde6de9b5
+G20 endbay|Curve bow|3m-r6|hard	24	0	against	25	0	1	0	Fence	Fence	turn	24.0	6.0	35.3	40.3					1018	17	21df4042e307ce38
+G20 endbay|Curve bow|3m-r6|hard	24	0	against	26	0	2	0	Fence	Fence	turn	6.0	12.0	46.9	36.2					1701	700	97ee523a773a6496
+G20 endbay|Curve bow|3m-r6|hard	24	0	against	27	0	3	0	Fence	Fence	turn	34.5	6.0	28.1	31.0					1025	24	e2e3f9f57b2fdd9e
+G20 endbay|Curve bow|3m-r6|hard	25	0	with	24	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	19874acb1f617cf8
+G20 endbay|Curve bow|3m-r6|hard	25	0	with	23	0	2	0	Fence	Fence	turn	6.0	12.0	46.5	36.2					1101	100	85922436ef14c7e7
+G20 endbay|Curve bow|3m-r6|hard	25	0	with	22	0	3	0	Fence	Fence	turn	6.0	8.0	50.6	31.0					1241	240	0a3cddd78c2549eb
+G20 endbay|Curve bow|3m-r6|hard	25	0	with	26	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	dea8f6b463b489f8
+G20 endbay|Curve bow|3m-r6|hard	25	0	with	27	0	2	0	Fence	Fence	turn	12.0	6.0	46.6	36.2					1010	9	205e31f808326a62
+G20 endbay|Curve bow|3m-r6|hard	25	0	with	28	0	3	0	Fence	Fence	turn	7.5	6.0	50.3	31.0					1007	6	8c258db4ca0afb7c
+G20 endbay|Curve bow|3m-r6|hard	25	0	against	24	0	1	0	Fence	Fence	turn	10.5	25.0	38.0	40.3					1009	8	eb7d7f284e1cd077
+G20 endbay|Curve bow|3m-r6|hard	25	0	against	23	0	2	0	Fence	Fence	turn	12.0	6.0	46.8	36.2					1010	9	65b0a08a827c15fe
+G20 endbay|Curve bow|3m-r6|hard	25	0	against	22	0	3	0	Fence	Fence	turn	7.5	6.0	50.6	31.0					1007	6	dbfcffca0fbf883e
+G20 endbay|Curve bow|3m-r6|hard	25	0	against	26	0	1	0	Fence	Fence	turn	24.0	6.0	35.3	40.3					1018	17	ca5a419ea8a7f71d
+G20 endbay|Curve bow|3m-r6|hard	25	0	against	27	0	2	0	Fence	Fence	turn	6.0	12.0	46.9	36.2					1697	696	50fb9900ae016c74
+G20 endbay|Curve bow|3m-r6|hard	25	0	against	28	0	3	0	Fence	Fence	turn	34.5	6.0	28.3	31.0					1025	24	6d4973253e47d0e0
+G20 endbay|Curve bow|3m-r6|hard	26	0	with	25	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	efa7f684592e682d
+G20 endbay|Curve bow|3m-r6|hard	26	0	with	24	0	2	0	Fence	Fence	turn	6.0	12.0	46.6	36.2					1269	268	2069ef2f285ff103
+G20 endbay|Curve bow|3m-r6|hard	26	0	with	23	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1849	848	ac8b30d61ce68739
+G20 endbay|Curve bow|3m-r6|hard	26	0	with	27	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	fa24f648a75e2a1f
+G20 endbay|Curve bow|3m-r6|hard	26	0	with	28	0	2	0	Fence	Fence	turn	12.0	6.0	46.5	36.2					1010	9	8eedcd1ca71e1c52
+G20 endbay|Curve bow|3m-r6|hard	26	0	with	29	0	3	0	Fence	Fence	turn	6.0	30.0	29.6	31.0					1041	40	80a38449d5180d80
+G20 endbay|Curve bow|3m-r6|hard	26	0	against	25	0	1	0	Fence	Fence	turn	6.0	25.0	34.8	40.3					1006	5	fe42700f3573ca5f
+G20 endbay|Curve bow|3m-r6|hard	26	0	against	24	0	2	0	Fence	Fence	turn	12.0	6.0	46.8	36.2					1010	9	f0d510d85b3ace66
+G20 endbay|Curve bow|3m-r6|hard	26	0	against	23	0	3	0	Fence	Fence	turn	7.5	6.0	50.7	31.0					1007	6	853a1d49cbd987cf
+G20 endbay|Curve bow|3m-r6|hard	26	0	against	27	0	1	0	Fence	Fence	turn	24.0	6.0	35.4	40.3					1018	17	3efd27063fca8b41
+G20 endbay|Curve bow|3m-r6|hard	26	0	against	28	0	2	0	Fence	Fence	turn	30.0	6.0	32.1	36.2					1022	21	5223696fd397f69f
+G20 endbay|Curve bow|3m-r6|hard	26	0	against	29	0	3	0	Fence	Fence	turn	6.0	6.0	50.2	31.0					2229	1228	167e7455277bcbb1
+G20 endbay|Curve bow|3m-r6|hard	27	0	with	26	0	1	0	Fence	Fence	turn	9.0	8.0	52.8	40.3					1097	96	7771611cae1f3376
+G20 endbay|Curve bow|3m-r6|hard	27	0	with	25	0	2	0	Fence	Fence	turn	6.0	12.0	49.5	36.2					1589	588	1d17e573f16dc5c4
+G20 endbay|Curve bow|3m-r6|hard	27	0	with	24	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1221	220	deda52cffcf0f040
+G20 endbay|Curve bow|3m-r6|hard	27	0	with	28	0	1	0	Fence	Fence	turn	16.5	6.0	42.8	40.3					1013	12	7323838503e26a26
+G20 endbay|Curve bow|3m-r6|hard	27	0	with	29	0	2	0	Fence	Fence	turn	15.0	30.0	36.2	36.2					1133	132	b81f347fee4f76a6
+G20 endbay|Curve bow|3m-r6|hard	27	0	with	30	0	3	0	Fence	Fence	turn	22.5	25.0	28.4	31.0					1297	296	b724033cc52ae101
+G20 endbay|Curve bow|3m-r6|hard	27	0	against	26	0	1	0	Fence	Fence	turn	16.5	6.0	43.0	40.3					1013	12	0d2a5538632f3cf8
+G20 endbay|Curve bow|3m-r6|hard	27	0	against	25	0	2	0	Fence	Fence	turn	12.0	6.0	46.9	36.2					1010	9	3c69b12e53266a66
+G20 endbay|Curve bow|3m-r6|hard	27	0	against	24	0	3	0	Fence	Fence	turn	7.5	6.0	50.8	31.0					1007	6	03dc0e9ffedafa0f
+G20 endbay|Curve bow|3m-r6|hard	27	0	against	28	0	1	0	Fence	Fence	turn	24.0	6.0	35.4	40.3					1018	17	34f0abe390f2fa36
+G20 endbay|Curve bow|3m-r6|hard	27	0	against	29	0	2	0	Fence	Fence	turn	30.0	6.0	32.2	36.2					1022	21	8d806979e905c428
+G20 endbay|Curve bow|3m-r6|hard	27	0	against	30	0	3	0	Fence	Fence	turn	6.0	8.0	51.5	31.0					1006	5	6ddb6d89d658877c
+G20 endbay|Curve bow|3m-r6|hard	28	0	with	27	0	1	0	Fence	Fence	turn	24.0	6.0	35.1	40.3					1018	17	e0dd3fa8b11e09fa
+G20 endbay|Curve bow|3m-r6|hard	28	0	with	26	0	2	0	Fence	Fence	turn	6.0	12.0	46.5	36.2					1006	5	49bcacc6fffbf712
+G20 endbay|Curve bow|3m-r6|hard	28	0	with	25	0	3	0	Fence	Fence	turn	6.0	8.0	50.7	31.0					1006	5	e89a9055bbda33a1
+G20 endbay|Curve bow|3m-r6|hard	28	0	with	29	0	1	0	Fence	Fence	turn	16.5	25.0	39.4	40.3					1417	416	21202d7900657297
+G20 endbay|Curve bow|3m-r6|hard	28	0	with	30	0	2	0	Fence	Fence	turn	6.0	20.0	32.1	36.2					542	5	f3dd3352903d9bac
+G20 endbay|Curve bow|3m-r6|hard	28	0	with	31	0	3	0	Fence	Fence	turn	6.0	16.0	28.0	31.0					322	5	24a8756622c68932
+G20 endbay|Curve bow|3m-r6|hard	28	0	against	27	0	1	0	Fence	Fence	turn	16.5	6.0	43.0	40.3					1013	12	36ca0a289bd66672
+G20 endbay|Curve bow|3m-r6|hard	28	0	against	26	0	2	0	Fence	Fence	turn	12.0	6.0	47.0	36.2					1010	9	a25b6c65fe292004
+G20 endbay|Curve bow|3m-r6|hard	28	0	against	25	0	3	0	Fence	Fence	turn	7.5	6.0	50.9	31.0					1007	6	a858f8d2c766de73
+G20 endbay|Curve bow|3m-r6|hard	28	0	against	29	0	1	0	Fence	Fence	turn	24.0	6.0	35.5	40.3					1018	17	095d0cff09586097
+G20 endbay|Curve bow|3m-r6|hard	28	0	against	30	0	2	0	Fence	Fence	turn	6.0	12.0	47.2	36.2					1641	640	ea36bb2cc26c7599
+G20 endbay|Curve bow|3m-r6|hard	28	0	against	31	0	3	0	Fence	Fence	turn	6.0	6.0	50.3	31.0					1237	236	8a60a1f982e71d24
+G20 endbay|Curve bow|3m-r6|hard	29	0	with	28	0	1	0	Fence	Fence	turn	21.0	6.0	35.0	40.3					942	15	e885bedef928a9dd
+G20 endbay|Curve bow|3m-r6|hard	29	0	with	27	0	2	0	Fence	Fence	turn	27.0	6.0	31.4	36.2					1020	19	8fad2e069cc86be6
+G20 endbay|Curve bow|3m-r6|hard	29	0	with	26	0	3	0	Fence	Fence	turn	30.0	6.0	29.4	31.0					1710	924	d6fd2fc5177b8ef6
+G20 endbay|Curve bow|3m-r6|hard	29	0	with	30	0	1	0	Fence	Fence	turn	19.5	20.0	40.2	40.3					1417	416	c7c2cf98180f89b7
+G20 endbay|Curve bow|3m-r6|hard	29	0	with	31	0	2	0	Fence	Fence	turn	16.5	16.0	36.1	36.2					1013	12	c18891766517a48e
+G20 endbay|Curve bow|3m-r6|hard	29	0	with	32	0	3	0	Fence	Fence	turn	18.0	6.0	28.1	31.0					293	13	ccf6976434059d8e
+G20 endbay|Curve bow|3m-r6|hard	29	0	against	28	0	1	0	Fence	Fence	turn	6.0	25.0	34.7	40.3					1006	5	fdb87f3bca5c83fa
+G20 endbay|Curve bow|3m-r6|hard	29	0	against	27	0	2	0	Fence	Fence	turn	12.0	6.0	47.1	36.2					1010	9	fc1f63b5b0683f48
+G20 endbay|Curve bow|3m-r6|hard	29	0	against	26	0	3	0	Fence	Fence	turn	7.5	6.0	51.1	31.0					1007	6	f382300076332239
+G20 endbay|Curve bow|3m-r6|hard	29	0	against	30	0	1	0	Fence	Fence	turn	6.0	16.0	42.8	40.3					1677	676	664b5b172bfda57c
+G20 endbay|Curve bow|3m-r6|hard	29	0	against	31	0	2	0	Fence	Fence	turn	6.0	12.0	47.2	36.2					1261	260	75e237b96f27b218
+G20 endbay|Curve bow|3m-r6|hard	29	0	against	32	0	3	0	Fence	Fence	turn	6.0	6.0	50.5	31.0					1245	244	10459d14e6c1ae99
+G20 endbay|Curve bow|3m-r6|hard	30	0	with	29	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	a71408fd22479de0
+G20 endbay|Curve bow|3m-r6|hard	30	0	with	28	0	2	0	Fence	Fence	turn	19.5	6.0	31.7	36.2					666	14	00ce80f9c94201ce
+G20 endbay|Curve bow|3m-r6|hard	30	0	with	27	0	3	0	Fence	Fence	turn	22.5	6.0	28.3	31.0					1017	16	0fd6ace1c5d2fea5
+G20 endbay|Curve bow|3m-r6|hard	30	0	with	31	0	1	0	Fence	Fence	turn	19.5	16.0	40.1	40.3					1705	704	ef259aecd8e09907
+G20 endbay|Curve bow|3m-r6|hard	30	0	with	32	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					651	14	b2a5c1ac56db47c0
+G20 endbay|Curve bow|3m-r6|hard	30	0	with	33	0	3	0	Fence	Fence	turn	18.0	6.0	28.1	31.0					495	13	a6357cb90b721dec
+G20 endbay|Curve bow|3m-r6|hard	30	0	against	29	0	1	0	Fence	Fence	turn	16.5	6.0	43.1	40.3					1013	12	7834723b087877f4
+G20 endbay|Curve bow|3m-r6|hard	30	0	against	28	0	2	0	Fence	Fence	turn	12.0	6.0	47.2	36.2					1010	9	cb64b3b41f2fbe2c
+G20 endbay|Curve bow|3m-r6|hard	30	0	against	27	0	3	0	Fence	Fence	turn	7.5	6.0	51.2	31.0					1007	6	12bef65e930751aa
+G20 endbay|Curve bow|3m-r6|hard	30	0	against	31	0	1	0	Fence	Fence	turn	6.0	16.0	42.8	40.3					1081	80	0edf9b77a3b40ab3
+G20 endbay|Curve bow|3m-r6|hard	30	0	against	32	0	2	0	Fence	Fence	turn	6.0	12.0	47.3	36.2					1093	92	ed1580fc95e11e24
+G20 endbay|Curve bow|3m-r6|hard	30	0	against	33	0	3	0	Fence	Fence	turn	6.0	6.0	50.6	31.0					1241	240	ac6e84619e7a7e6b
+G20 endbay|Curve bow|3m-r6|hard	31	0	with	30	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	196857a9b875c3a3
+G20 endbay|Curve bow|3m-r6|hard	31	0	with	29	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	47d5250569d6b138
+G20 endbay|Curve bow|3m-r6|hard	31	0	with	28	0	3	0	Fence	Fence	turn	15.0	6.0	28.0	31.0					235	11	96c1609cd570132e
+G20 endbay|Curve bow|3m-r6|hard	31	0	with	32	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	c92f4f1b83842c44
+G20 endbay|Curve bow|3m-r6|hard	31	0	with	33	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	6d58705377a53979
+G20 endbay|Curve bow|3m-r6|hard	31	0	with	34	0	3	0	Fence	Fence	turn	18.0	6.0	28.1	31.0					747	13	667f30f741b8954b
+G20 endbay|Curve bow|3m-r6|hard	31	0	against	30	0	1	0	Fence	Fence	turn	16.5	6.0	43.1	40.3					1013	12	71ea149dc4736a67
+G20 endbay|Curve bow|3m-r6|hard	31	0	against	29	0	2	0	Fence	Fence	turn	12.0	6.0	47.2	36.2					1010	9	a91259e958cc0130
+G20 endbay|Curve bow|3m-r6|hard	31	0	against	28	0	3	0	Fence	Fence	turn	6.0	6.0	50.3	31.0					1006	5	e3ce7e5b211cd919
+G20 endbay|Curve bow|3m-r6|hard	31	0	against	32	0	1	0	Fence	Fence	turn	6.0	16.0	42.9	40.3					1633	632	ca30303928992bfa
+G20 endbay|Curve bow|3m-r6|hard	31	0	against	33	0	2	0	Fence	Fence	turn	6.0	12.0	47.4	36.2					1497	496	ff3ce65c5e873d70
+G20 endbay|Curve bow|3m-r6|hard	31	0	against	34	0	3	0	Fence	Fence	turn	6.0	6.0	50.7	31.0					1245	244	2c23e221d5b09dc1
+G20 endbay|Curve bow|3m-r6|hard	32	0	with	31	0	1	0	Fence	Fence	turn	6.0	20.0	35.3	40.3					1006	5	ecfc2af205995726
+G20 endbay|Curve bow|3m-r6|hard	32	0	with	30	0	2	0	Fence	Fence	turn	6.0	20.0	32.4	36.2					760	5	b9d4dc54f58bc860
+G20 endbay|Curve bow|3m-r6|hard	32	0	with	29	0	3	0	Fence	Fence	turn	6.0	20.0	30.0	31.0					568	5	a276d1e783ae0276
+G20 endbay|Curve bow|3m-r6|hard	32	0	with	33	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	bfc357a34d8e37b9
+G20 endbay|Curve bow|3m-r6|hard	32	0	with	34	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	73119888c6136766
+G20 endbay|Curve bow|3m-r6|hard	32	0	with	35	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					956	8	8f3525f2aefdf94d
+G20 endbay|Curve bow|3m-r6|hard	32	0	against	31	0	1	0	Fence	Fence	turn	9.0	25.0	37.2	40.3					1008	7	74990a1fb9406489
+G20 endbay|Curve bow|3m-r6|hard	32	0	against	30	0	2	0	Fence	Fence	turn	12.0	6.0	47.3	36.2					1010	9	ecdb77edbd4aece5
+G20 endbay|Curve bow|3m-r6|hard	32	0	against	29	0	3	0	Fence	Fence	turn	6.0	6.0	50.5	31.0					1006	5	de2870ab44c8d9f0
+G20 endbay|Curve bow|3m-r6|hard	32	0	against	33	0	1	0	Fence	Fence	turn	6.0	16.0	42.9	40.3					1006	5	847ed8fbcafefde1
+G20 endbay|Curve bow|3m-r6|hard	32	0	against	34	0	2	0	Fence	Fence	turn	6.0	10.0	46.4	36.2					1749	748	7f5ae59d71cac1ad
+G20 endbay|Curve bow|3m-r6|hard	32	0	against	35	0	3	0	Fence	Fence	turn	6.0	6.0	50.8	31.0					1553	552	a4a3980cd0c69c28
+G20 endbay|Curve bow|3m-r6|hard	33	0	with	32	0	1	0	Fence	Fence	turn	6.0	20.0	35.3	40.3					1006	5	96e2b5eb78cb5f94
+G20 endbay|Curve bow|3m-r6|hard	33	0	with	31	0	2	0	Fence	Fence	turn	6.0	20.0	32.4	36.2					1006	5	e5adefe0aef7a76b
+G20 endbay|Curve bow|3m-r6|hard	33	0	with	30	0	3	0	Fence	Fence	turn	6.0	20.0	30.0	31.0					563	5	8ae609c2e25be24c
+G20 endbay|Curve bow|3m-r6|hard	33	0	with	34	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	087f1d5a6a1fbedb
+G20 endbay|Curve bow|3m-r6|hard	33	0	with	35	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	905125fe12da891c
+G20 endbay|Curve bow|3m-r6|hard	33	0	with	36	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					1009	8	37ed6ad6c2545d48
+G20 endbay|Curve bow|3m-r6|hard	33	0	against	32	0	1	0	Fence	Fence	turn	6.0	25.0	34.8	40.3					1006	5	99f3392b773e8a59
+G20 endbay|Curve bow|3m-r6|hard	33	0	against	31	0	2	0	Fence	Fence	turn	12.0	6.0	47.4	36.2					1010	9	4a5cc8668b935f68
+G20 endbay|Curve bow|3m-r6|hard	33	0	against	30	0	3	0	Fence	Fence	turn	6.0	6.0	50.6	31.0					1006	5	cb0f0ea90eef009c
+G20 endbay|Curve bow|3m-r6|hard	33	0	against	34	0	1	0	Fence	Fence	turn	6.0	16.0	45.7	40.3					1269	268	25b54fad2ddeb60d
+G20 endbay|Curve bow|3m-r6|hard	33	0	against	35	0	2	0	Fence	Fence	turn	6.0	10.0	46.4	36.2					1837	836	1ce097d18ea7cb48
+G20 endbay|Curve bow|3m-r6|hard	33	0	against	36	0	3	0	Fence	Fence	turn	6.0	6.0	53.7	31.0					1413	412	93c34caebedde7cf
+G20 endbay|Curve bow|3m-r6|hard	34	0	with	33	0	1	0	Fence	Fence	turn	6.0	20.0	35.3	40.3					1006	5	b1bd93821b641992
+G20 endbay|Curve bow|3m-r6|hard	34	0	with	32	0	2	0	Fence	Fence	turn	6.0	20.0	32.4	36.2					1006	5	deea061f9ed234a4
+G20 endbay|Curve bow|3m-r6|hard	34	0	with	31	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					578	11	bcd406e5358ca237
+G20 endbay|Curve bow|3m-r6|hard	34	0	with	35	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	f5ac9fedbb6c43ef
+G20 endbay|Curve bow|3m-r6|hard	34	0	with	36	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	f77bc1540a9822ef
+G20 endbay|Curve bow|3m-r6|hard	34	0	with	37	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					957	8	0bd575322e5366fa
+G20 endbay|Curve bow|3m-r6|hard	34	0	against	33	0	1	0	Fence	Fence	turn	6.0	25.0	34.8	40.3					1006	5	d80c03ad6afed26e
+G20 endbay|Curve bow|3m-r6|hard	34	0	against	32	0	2	0	Fence	Fence	turn	10.5	6.0	46.5	36.2					1009	8	5029f1cee4db2d9c
+G20 endbay|Curve bow|3m-r6|hard	34	0	against	31	0	3	0	Fence	Fence	turn	6.0	6.0	50.7	31.0					1006	5	9bcbdc290cd51e28
+G20 endbay|Curve bow|3m-r6|hard	34	0	against	35	0	1	0	Fence	Fence	turn	6.0	16.0	43.0	40.3					2097	1096	99924f7d9c7590b0
+G20 endbay|Curve bow|3m-r6|hard	34	0	against	36	0	2	0	Fence	Fence	turn	6.0	10.0	46.5	36.2					1633	632	68d3b815fade4294
+G20 endbay|Curve bow|3m-r6|hard	34	0	against	37	0	3	0	Fence	Fence	turn	6.0	6.0	53.8	31.0					1413	412	b47bb236e3bfbe08
+G20 endbay|Curve bow|3m-r6|hard	35	0	with	34	0	1	0	Fence	Fence	turn	21.0	12.0	36.0	40.3					1016	15	6e37c32e8cf03141
+G20 endbay|Curve bow|3m-r6|hard	35	0	with	33	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	bb4bd3505c98df20
+G20 endbay|Curve bow|3m-r6|hard	35	0	with	32	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					563	11	289de4b377cc8301
+G20 endbay|Curve bow|3m-r6|hard	35	0	with	36	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	0a8f9ada7c1d113b
+G20 endbay|Curve bow|3m-r6|hard	35	0	with	37	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	9fb44322b76a60aa
+G20 endbay|Curve bow|3m-r6|hard	35	0	with	38	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					921	8	1ba3bfa9be89fb15
+G20 endbay|Curve bow|3m-r6|hard	35	0	against	34	0	1	0	Fence	Fence	turn	6.0	25.0	34.9	40.3					1006	5	91911a9dd9465eab
+G20 endbay|Curve bow|3m-r6|hard	35	0	against	33	0	2	0	Fence	Fence	turn	10.5	6.0	46.6	36.2					1009	8	0fd17d3aca766eea
+G20 endbay|Curve bow|3m-r6|hard	35	0	against	32	0	3	0	Fence	Fence	turn	6.0	6.0	50.8	31.0					1006	5	49d60130ad477802
+G20 endbay|Curve bow|3m-r6|hard	35	0	against	36	0	1	0	Fence	Fence	turn	6.0	16.0	45.8	40.3					2377	1376	c5822c9af6d7bccc
+G20 endbay|Curve bow|3m-r6|hard	35	0	against	37	0	2	0	Fence	Fence	turn	6.0	10.0	49.3	36.2					1577	576	8bccf656409d41de
+G20 endbay|Curve bow|3m-r6|hard	35	0	against	38	0	3	0	Fence	Fence	turn	6.0	6.0	54.0	31.0					1621	620	07d127ddec7ee8b9
+G20 endbay|Curve bow|3m-r6|hard	36	0	with	35	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	df904c17c0349212
+G20 endbay|Curve bow|3m-r6|hard	36	0	with	34	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	f79f1038fd7ff3d7
+G20 endbay|Curve bow|3m-r6|hard	36	0	with	33	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					576	11	4b7499a97d28a86c
+G20 endbay|Curve bow|3m-r6|hard	36	0	with	37	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	31308a25407aa4f4
+G20 endbay|Curve bow|3m-r6|hard	36	0	with	38	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	db16eb6572d68a9f
+G20 endbay|Curve bow|3m-r6|hard	36	0	with	39	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					945	8	f5dd78ec8f6948e8
+G20 endbay|Curve bow|3m-r6|hard	36	0	against	35	0	1	0	Fence	Fence	turn	7.5	25.0	36.3	40.3					1007	6	4027cd5eaaf49ecb
+G20 endbay|Curve bow|3m-r6|hard	36	0	against	34	0	2	0	Fence	Fence	turn	10.5	6.0	46.7	36.2					1009	8	9f22aa597e7b33d8
+G20 endbay|Curve bow|3m-r6|hard	36	0	against	33	0	3	0	Fence	Fence	turn	6.0	6.0	51.0	31.0					1006	5	27fcedc37256b8fe
+G20 endbay|Curve bow|3m-r6|hard	36	0	against	37	0	1	0	Fence	Fence	turn	6.0	16.0	45.8	40.3					1649	648	1e25778a1a9ba0fe
+G20 endbay|Curve bow|3m-r6|hard	36	0	against	38	0	2	0	Fence	Fence	turn	6.0	10.0	49.4	36.2					1573	572	d587b79373a60b9f
+G20 endbay|Curve bow|3m-r6|hard	36	0	against	39	0	3	0	Fence	Fence	turn	6.0	6.0	54.1	31.0					1341	340	645a7d592e20159d
+G20 endbay|Curve bow|3m-r6|hard	37	0	with	36	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	9e53f59b64762911
+G20 endbay|Curve bow|3m-r6|hard	37	0	with	35	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	394c630301b385ae
+G20 endbay|Curve bow|3m-r6|hard	37	0	with	34	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					585	11	927de3abf71ea066
+G20 endbay|Curve bow|3m-r6|hard	37	0	with	38	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	daab471ad3613674
+G20 endbay|Curve bow|3m-r6|hard	37	0	with	39	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	a7123c738f5adfad
+G20 endbay|Curve bow|3m-r6|hard	37	0	with	40	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					943	8	5f2dbf5dad0216d9
+G20 endbay|Curve bow|3m-r6|hard	37	0	against	36	0	1	0	Fence	Fence	turn	7.5	25.0	36.4	40.3					1007	6	85f3978f118e2d78
+G20 endbay|Curve bow|3m-r6|hard	37	0	against	35	0	2	0	Fence	Fence	turn	10.5	6.0	46.8	36.2					1009	8	fa1416f7a712dfdf
+G20 endbay|Curve bow|3m-r6|hard	37	0	against	34	0	3	0	Fence	Fence	turn	6.0	6.0	51.1	31.0					1006	5	0068468cf8e4c1d8
+G20 endbay|Curve bow|3m-r6|hard	37	0	against	38	0	1	0	Fence	Fence	turn	6.0	16.0	45.8	40.3					1073	72	dc8e4700ae7d0fde
+G20 endbay|Curve bow|3m-r6|hard	37	0	against	39	0	2	0	Fence	Fence	turn	6.0	10.0	49.5	36.2					1573	572	59e86e9b03b009f0
+G20 endbay|Curve bow|3m-r6|hard	37	0	against	40	0	3	0	Fence	Fence	turn	6.0	6.0	54.3	31.0					1253	252	8b0caee484b92b88
+G20 endbay|Curve bow|3m-r6|hard	38	0	with	37	0	1	0	Fence	Fence	turn	21.0	12.0	36.0	40.3					1016	15	cae574177154cd1c
+G20 endbay|Curve bow|3m-r6|hard	38	0	with	36	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	77dcf3aae4f28f3e
+G20 endbay|Curve bow|3m-r6|hard	38	0	with	35	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					600	11	50fb453a8721e227
+G20 endbay|Curve bow|3m-r6|hard	38	0	with	39	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	7f4775a6020f26ab
+G20 endbay|Curve bow|3m-r6|hard	38	0	with	40	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	969681b7d89de906
+G20 endbay|Curve bow|3m-r6|hard	38	0	with	41	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					913	8	9c635e9b0fb3626a
+G20 endbay|Curve bow|3m-r6|hard	38	0	against	37	0	1	0	Fence	Fence	turn	6.0	25.0	35.1	40.3					1006	5	39f4bb725f483e78
+G20 endbay|Curve bow|3m-r6|hard	38	0	against	36	0	2	0	Fence	Fence	turn	10.5	6.0	46.9	36.2					1009	8	20d5934fe5ad2cf9
+G20 endbay|Curve bow|3m-r6|hard	38	0	against	35	0	3	0	Fence	Fence	turn	6.0	6.0	51.3	31.0					1006	5	24782fd52e1cc276
+G20 endbay|Curve bow|3m-r6|hard	38	0	against	39	0	1	0	Fence	Fence	turn	6.0	16.0	45.9	40.3					1353	352	e19485f34d117f6d
+G20 endbay|Curve bow|3m-r6|hard	38	0	against	40	0	2	0	Fence	Fence	turn	6.0	10.0	49.5	36.2					1445	444	242a5ca418d9e6d9
+G20 endbay|Curve bow|3m-r6|hard	38	0	against	41	0	3	0	Fence	Fence	turn	6.0	6.0	51.7	31.0					1233	232	8a3e68546b566768
+G20 endbay|Curve bow|3m-r6|hard	39	0	with	38	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	77e112bd24894140
+G20 endbay|Curve bow|3m-r6|hard	39	0	with	37	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	15ef2896bf92dfc9
+G20 endbay|Curve bow|3m-r6|hard	39	0	with	36	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					589	11	0c828c65bf2b9057
+G20 endbay|Curve bow|3m-r6|hard	39	0	with	40	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	316f9a4eb5898922
+G20 endbay|Curve bow|3m-r6|hard	39	0	with	41	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	c4b59533cc666477
+G20 endbay|Curve bow|3m-r6|hard	39	0	with	42	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					944	8	73e0707695895e26
+G20 endbay|Curve bow|3m-r6|hard	39	0	against	38	0	1	0	Fence	Fence	turn	6.0	25.0	35.2	40.3					1006	5	6fd10b33b4293f12
+G20 endbay|Curve bow|3m-r6|hard	39	0	against	37	0	2	0	Fence	Fence	turn	10.5	6.0	47.0	36.2					1009	8	442321313390eff6
+G20 endbay|Curve bow|3m-r6|hard	39	0	against	36	0	3	0	Fence	Fence	turn	6.0	6.0	51.4	31.0					1006	5	a2ac16035aa223c4
+G20 endbay|Curve bow|3m-r6|hard	39	0	against	40	0	1	0	Fence	Fence	turn	6.0	16.0	43.2	40.3					1197	196	39be12c883f30c42
+G20 endbay|Curve bow|3m-r6|hard	39	0	against	41	0	2	0	Fence	Fence	turn	6.0	10.0	49.6	36.2					1169	168	3931c955c145ecf1
+G20 endbay|Curve bow|3m-r6|hard	39	0	against	42	0	3	0	Fence	Fence	turn	6.0	6.0	51.8	31.0					1237	236	cf1e9ca38ebdcafc
+G20 endbay|Curve bow|3m-r6|hard	40	0	with	39	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	e9bf51c7ad18a3de
+G20 endbay|Curve bow|3m-r6|hard	40	0	with	38	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	0bb7b3e37aafd1a1
+G20 endbay|Curve bow|3m-r6|hard	40	0	with	37	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					620	11	7be4ee5bd72253e6
+G20 endbay|Curve bow|3m-r6|hard	40	0	with	41	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	e6e6a9f26b4d7a45
+G20 endbay|Curve bow|3m-r6|hard	40	0	with	42	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	cff6f99f3783bf02
+G20 endbay|Curve bow|3m-r6|hard	40	0	with	43	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					653	8	de72580bcf8fac66
+G20 endbay|Curve bow|3m-r6|hard	40	0	against	39	0	1	0	Fence	Fence	turn	6.0	25.0	35.3	40.3					1006	5	9230b9b14287d6f3
+G20 endbay|Curve bow|3m-r6|hard	40	0	against	38	0	2	0	Fence	Fence	turn	10.5	6.0	47.1	36.2					1009	8	f05ee9fec69c1f0c
+G20 endbay|Curve bow|3m-r6|hard	40	0	against	37	0	3	0	Fence	Fence	turn	6.0	6.0	51.6	31.0					1006	5	939478a39d21c9df
+G20 endbay|Curve bow|3m-r6|hard	40	0	against	41	0	1	0	Fence	Fence	turn	6.0	16.0	46.0	40.3					1197	196	24ac0f27c5e3e885
+G20 endbay|Curve bow|3m-r6|hard	40	0	against	42	0	2	0	Fence	Fence	turn	6.0	10.0	49.6	36.2					1165	164	e29ef312684246ad
+G20 endbay|Curve bow|3m-r6|hard	40	0	against	43	0	3	0	Fence	Fence	turn	6.0	6.0	54.6	31.0					1237	236	7ee722ad559884a6
+G20 endbay|Curve bow|3m-r6|hard	41	0	with	40	0	1	0	Fence	Fence	turn	21.0	12.0	36.0	40.3					1016	15	239d66af55d13e0d
+G20 endbay|Curve bow|3m-r6|hard	41	0	with	39	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	34cae556b72e79ab
+G20 endbay|Curve bow|3m-r6|hard	41	0	with	38	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					589	11	b4c759abcb857770
+G20 endbay|Curve bow|3m-r6|hard	41	0	with	42	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	622e41383ffb9d26
+G20 endbay|Curve bow|3m-r6|hard	41	0	with	43	0	2	0	Fence	Fence	turn	10.5	20.0	32.3	36.2					1009	8	da15636a116d695d
+G20 endbay|Curve bow|3m-r6|hard	41	0	with	44	0	3	0	Fence	Fence	turn	10.5	16.0	28.3	31.0					584	8	a4028bbdd47af24d
+G20 endbay|Curve bow|3m-r6|hard	41	0	against	40	0	1	0	Fence	Fence	turn	16.5	6.0	43.6	40.3					1013	12	0f885bc434b74ac6
+G20 endbay|Curve bow|3m-r6|hard	41	0	against	39	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	d3fe46183a389b7d
+G20 endbay|Curve bow|3m-r6|hard	41	0	against	38	0	3	0	Fence	Fence	turn	6.0	6.0	51.7	31.0					1006	5	047cd1559fb9a6cf
+G20 endbay|Curve bow|3m-r6|hard	41	0	against	42	0	1	0	Fence	Fence	turn	6.0	16.0	46.0	40.3					1033	32	1d99365e819ce094
+G20 endbay|Curve bow|3m-r6|hard	41	0	against	43	0	2	0	Fence	Fence	turn	6.0	10.0	49.6	36.2					1165	164	551c212a6c873d0e
+G20 endbay|Curve bow|3m-r6|hard	41	0	against	44	0	3	0	Fence	Fence	turn	6.0	6.0	54.6	31.0					1365	364	ec7de552e371cff9
+G20 endbay|Curve bow|3m-r6|hard	42	0	with	41	0	1	0	Fence	Fence	turn	25.5	12.0	36.5	40.3					1019	18	d04997ecf15d093a
+G20 endbay|Curve bow|3m-r6|hard	42	0	with	40	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	ceb094c7ff2247dc
+G20 endbay|Curve bow|3m-r6|hard	42	0	with	39	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					575	11	760a6f4d89def5fd
+G20 endbay|Curve bow|3m-r6|hard	42	0	with	43	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	a8b14cb22950d42f
+G20 endbay|Curve bow|3m-r6|hard	42	0	with	44	0	2	0	Fence	Fence	turn	10.5	20.0	32.3	36.2					1009	8	dcfba47a5ec407ff
+G20 endbay|Curve bow|3m-r6|hard	42	0	with	45	0	3	0	Fence	Fence	turn	16.5	10.0	30.5	31.0					1013	12	c05ec87626fcd292
+G20 endbay|Curve bow|3m-r6|hard	42	0	against	41	0	1	0	Fence	Fence	turn	16.5	6.0	43.6	40.3					1013	12	0ed02beda9d2525e
+G20 endbay|Curve bow|3m-r6|hard	42	0	against	40	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	eaa62e92a707b0de
+G20 endbay|Curve bow|3m-r6|hard	42	0	against	39	0	3	0	Fence	Fence	turn	6.0	6.0	51.8	31.0					1006	5	f5364b132a276fc4
+G20 endbay|Curve bow|3m-r6|hard	42	0	against	43	0	1	0	Fence	Fence	turn	6.0	16.0	46.0	40.3					1541	540	ef88e8f02d9e6e57
+G20 endbay|Curve bow|3m-r6|hard	42	0	against	44	0	2	0	Fence	Fence	turn	6.0	10.0	49.6	36.2					1165	164	b9776e84ad93cb5c
+G20 endbay|Curve bow|3m-r6|hard	42	0	against	45	0	3	0	Fence	Fence	turn	6.0	6.0	51.8	31.0					1237	236	74ba9e2e2ecf8d60
+G20 endbay|Curve bow|3m-r6|hard	43	0	with	42	0	1	0	Fence	Fence	turn	21.0	12.0	36.1	40.3					1016	15	b6c5b4e2ba9fabed
+G20 endbay|Curve bow|3m-r6|hard	43	0	with	41	0	2	0	Fence	Fence	turn	19.5	12.0	32.1	36.2					1015	14	808d11b8ff1db10f
+G20 endbay|Curve bow|3m-r6|hard	43	0	with	40	0	3	0	Fence	Fence	turn	16.5	12.0	27.6	31.0					742	12	1cc05f45fdee89ab
+G20 endbay|Curve bow|3m-r6|hard	43	0	with	44	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	e5bdb32452fbb80e
+G20 endbay|Curve bow|3m-r6|hard	43	0	with	45	0	2	0	Fence	Fence	turn	19.5	6.0	32.0	36.2					1015	14	d4ccf72436fb5d04
+G20 endbay|Curve bow|3m-r6|hard	43	0	with	46	0	3	0	Fence	Fence	turn	18.0	6.0	28.1	31.0					967	13	6c43225a35cd35c5
+G20 endbay|Curve bow|3m-r6|hard	43	0	against	42	0	1	0	Fence	Fence	turn	16.5	6.0	43.6	40.3					1013	12	82c48b323933f18c
+G20 endbay|Curve bow|3m-r6|hard	43	0	against	41	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	cc4a9cd47ceb7856
+G20 endbay|Curve bow|3m-r6|hard	43	0	against	40	0	3	0	Fence	Fence	turn	6.0	6.0	51.9	31.0					1006	5	3f6d05620d9e72cc
+G20 endbay|Curve bow|3m-r6|hard	43	0	against	44	0	1	0	Fence	Fence	turn	6.0	16.0	46.0	40.3					1141	140	26ce260db2bf35de
+G20 endbay|Curve bow|3m-r6|hard	43	0	against	45	0	2	0	Fence	Fence	turn	6.0	10.0	49.6	36.2					1157	156	009debdaace1d68c
+G20 endbay|Curve bow|3m-r6|hard	43	0	against	46	0	3	0	Fence	Fence	turn	6.0	6.0	51.9	31.0					1006	5	4809b0b777ba91c2
+G20 endbay|Curve bow|3m-r6|hard	44	0	with	43	0	1	0	Fence	Fence	turn	21.0	12.0	36.0	40.3					1016	15	0c1522e436131bde
+G20 endbay|Curve bow|3m-r6|hard	44	0	with	42	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	0bada4e519ce6282
+G20 endbay|Curve bow|3m-r6|hard	44	0	with	41	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					738	11	41044d2794b65dc7
+G20 endbay|Curve bow|3m-r6|hard	44	0	with	45	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	3dff7e097370d504
+G20 endbay|Curve bow|3m-r6|hard	44	0	with	46	0	2	0	Fence	Fence	turn	19.5	6.0	32.1	36.2					1285	388	a0b901c3ddc8d691
+G20 endbay|Curve bow|3m-r6|hard	44	0	with	47	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	44	0	against	43	0	1	0	Fence	Fence	turn	16.5	6.0	43.6	40.3					1013	12	08ca0691b74e34b6
+G20 endbay|Curve bow|3m-r6|hard	44	0	against	42	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	2d126c2cbfd43fda
+G20 endbay|Curve bow|3m-r6|hard	44	0	against	41	0	3	0	Fence	Fence	turn	6.0	6.0	51.9	31.0					1006	5	7daa54d6dc5dbbae
+G20 endbay|Curve bow|3m-r6|hard	44	0	against	45	0	1	0	Fence	Fence	turn	25.5	6.0	34.9	40.3					1019	18	cb9fbc056a058c2a
+G20 endbay|Curve bow|3m-r6|hard	44	0	against	46	0	2	0	Fence	Fence	turn	33.0	6.0	31.7	36.2					1881	880	1157ee19f47b2306
+G20 endbay|Curve bow|3m-r6|hard	44	0	against	47	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	45	0	with	44	0	1	0	Fence	Fence	turn	6.0	20.0	35.3	40.3					1006	5	d95907004be0a637
+G20 endbay|Curve bow|3m-r6|hard	45	0	with	43	0	2	0	Fence	Fence	turn	19.5	12.0	32.0	36.2					1015	14	6d44fb44546a4e2f
+G20 endbay|Curve bow|3m-r6|hard	45	0	with	42	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					601	11	b58cefb9a750cd03
+G20 endbay|Curve bow|3m-r6|hard	45	0	with	46	0	1	0	Fence	Fence	turn	19.5	6.0	35.0	40.3					1015	14	2c70fee09a5a4181
+G20 endbay|Curve bow|3m-r6|hard	45	0	with	47	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	45	0	with	48	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	45	0	against	44	0	1	0	Fence	Fence	turn	16.5	6.0	43.6	40.3					1013	12	3f2dfc37d7a0fbb7
+G20 endbay|Curve bow|3m-r6|hard	45	0	against	43	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	fa5fdf83a1153e2b
+G20 endbay|Curve bow|3m-r6|hard	45	0	against	42	0	3	0	Fence	Fence	turn	6.0	6.0	51.8	31.0					1006	5	5c419dd09af1c5ee
+G20 endbay|Curve bow|3m-r6|hard	45	0	against	46	0	1	0	Fence	Fence	turn	25.5	6.0	34.9	40.3					1022	21	591197e44e092db7
+G20 endbay|Curve bow|3m-r6|hard	45	0	against	47	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	45	0	against	48	0	3	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	46	0	with	45	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	46	0	with	44	0	2	0	Fence	Fence	turn	6.0	20.0	32.4	36.2					1006	5	e5bd97a91e09b58a
+G20 endbay|Curve bow|3m-r6|hard	46	0	with	43	0	3	0	Fence	Fence	turn	15.0	12.0	28.9	31.0					971	11	8d701f176a36dbc5
+G20 endbay|Curve bow|3m-r6|hard	46	0	with	47	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	46	0	with	48	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	46	0	against	45	0	1	0	Fence	Fence	turn	16.5	6.0	43.6	40.3					1013	12	a7b0de0769773512
+G20 endbay|Curve bow|3m-r6|hard	46	0	against	44	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	8c7bf8fe560d0e3c
+G20 endbay|Curve bow|3m-r6|hard	46	0	against	43	0	3	0	Fence	Fence	turn	6.0	6.0	51.9	31.0					1006	5	215725c70f0aafc6
+G20 endbay|Curve bow|3m-r6|hard	46	0	against	47	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	46	0	against	48	0	2	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	47	0	with	46	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	47	0	with	45	0	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	47	0	with	44	0	3	0	Fence	Fence	turn	6.0	20.0	30.0	31.0					201	5	68747685a7f3c043
+G20 endbay|Curve bow|3m-r6|hard	47	0	with	48	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	47	0	against	46	0	1	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	47	0	against	45	0	2	0	Fence	Fence	turn	10.5	6.0	47.2	36.2					1009	8	1bc9aa0cf012f8ff
+G20 endbay|Curve bow|3m-r6|hard	47	0	against	44	0	3	0	Fence	Fence	turn	6.0	6.0	51.9	31.0					1006	5	c377fbec4bb1104b
+G20 endbay|Curve bow|3m-r6|hard	47	0	against	48	0	1	0	Fence	Fence	NoRoomToLand									0		
+G20 endbay|Curve bow|3m-r6|hard	48	0	with	47	0	1	0	Fence	Fence	NoTurnFits									11		
+G20 endbay|Curve bow|3m-r6|hard	48	0	with	46	0	2	0	Fence	Fence	NoTurnFits									11		
+G20 endbay|Curve bow|3m-r6|hard	48	0	with	45	0	3	0	Fence	Fence	NoTurnFits									11		
+G20 endbay|Curve bow|3m-r6|hard	48	0	against	47	0	1	0	Fence	Fence	turn	6.0	8.0	63.9	40.3					4401	3400	48a305ad54abe6d3
+G20 endbay|Curve bow|3m-r6|hard	48	0	against	46	0	2	0	Fence	Fence	BudgetSpent									5000		
+G20 endbay|Curve bow|3m-r6|hard	48	0	against	45	0	3	0	Fence	Fence	turn	6.0	6.0	51.9	31.0					1061	60	a7c69a171ffccc38

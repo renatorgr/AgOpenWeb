@@ -1,0 +1,361 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G03 neck|Curve bow|12m-r8|soft	-15	0	with	-14	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					690	13	77bd4d7a0431d7e0
+G03 neck|Curve bow|12m-r8|soft	-15	0	with	-13	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.01	3.00	0.0	0	0	e8d171ca0ccc1b8f
+G03 neck|Curve bow|12m-r8|soft	-15	0	with	-12	0	3	1	Fence	Fence	turn	7.0	10.0	45.8	45.1	0.00	0.01	2.71	0.0	0	0	86ca41f024f053c5
+G03 neck|Curve bow|12m-r8|soft	-15	0	against	-14	0	1	0	Fence	Fence	turn	0.0	25.0	101.7	41.3					1065	64	f05d3fbee9850940
+G03 neck|Curve bow|12m-r8|soft	-15	0	against	-13	0	2	1	Fence	Fence	turn	0.0	25.0	180.4	33.1	4.98	0.00	16.00	146.0	1069	68	8bb5ad454bba5432
+G03 neck|Curve bow|12m-r8|soft	-15	0	against	-12	0	3	1	Fence	Fence	turn	2.0	8.0	197.3	45.1	15.62	0.00	2.15	0.0	1149	0	40c6f7698049ab32
+G03 neck|Curve bow|12m-r8|soft	-14	0	with	-15	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					860	14	74952490a7d8c5d5
+G03 neck|Curve bow|12m-r8|soft	-14	0	with	-13	0	1	0	Fence	Fence	turn	18.0	10.0	37.2	41.3					726	13	2e8518956efe8168
+G03 neck|Curve bow|12m-r8|soft	-14	0	with	-12	0	2	1	Fence	Fence	turn	7.0	10.0	33.7	33.1	0.00	0.01	2.71	0.0	0	0	42fb4076c46c6dcc
+G03 neck|Curve bow|12m-r8|soft	-14	0	with	-11	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.01	2.80	0.0	0	0	a792f1c939143801
+G03 neck|Curve bow|12m-r8|soft	-14	0	against	-15	0	1	0	Fence	Fence	turn	0.0	0.0	125.2	41.3					474	1	298eb309205a9705
+G03 neck|Curve bow|12m-r8|soft	-14	0	against	-13	0	1	0	Fence	Fence	turn	0.0	25.0	86.3	41.3					1341	340	2a1ae11a9ab8f1f3
+G03 neck|Curve bow|12m-r8|soft	-14	0	against	-12	0	2	1	Fence	Fence	turn	0.0	40.0	64.2	33.1	14.04	0.00	9.66	32.4	1002	1	6e7ffcecdc4c9be7
+G03 neck|Curve bow|12m-r8|soft	-14	0	against	-11	0	3	1	Fence	Fence	turn	2.0	8.0	112.2	45.1	21.29	0.00	2.25	0.0	1002	0	4014a2577f3b3792
+G03 neck|Curve bow|12m-r8|soft	-13	0	with	-14	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					855	14	85f6260a5fc70fed
+G03 neck|Curve bow|12m-r8|soft	-13	0	with	-15	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.01	3.00	0.0	0	0	6f1f777b560bca8b
+G03 neck|Curve bow|12m-r8|soft	-13	0	with	-12	0	1	0	Fence	Fence	turn	18.0	10.0	37.2	41.3					728	13	3125fd7b6dcfec6e
+G03 neck|Curve bow|12m-r8|soft	-13	0	with	-11	0	2	1	Fence	Fence	turn	8.5	10.0	35.1	33.1	0.00	0.01	2.80	0.0	0	0	4174b8ab2bb94263
+G03 neck|Curve bow|12m-r8|soft	-13	0	with	-10	0	3	1	Fence	Fence	turn	8.5	10.0	47.2	45.1	0.00	0.01	2.95	0.0	0	0	7bc1f8f07b2d6403
+G03 neck|Curve bow|12m-r8|soft	-13	0	against	-14	0	1	0	Fence	Fence	turn	9.0	0.0	100.8	41.3					849	7	ea13e46881d21f0e
+G03 neck|Curve bow|12m-r8|soft	-13	0	against	-15	0	2	1	Fence	Fence	turn	9.0	0.0	196.0	33.1	4.98	0.00	14.70	156.5	1008	7	1fb81a1dde9866d4
+G03 neck|Curve bow|12m-r8|soft	-13	0	against	-12	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					580	14	bf83ea396670ea75
+G03 neck|Curve bow|12m-r8|soft	-13	0	against	-11	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.57	0.0	0	0	d115a1715605caf8
+G03 neck|Curve bow|12m-r8|soft	-13	0	against	-10	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.57	0.0	0	0	0581f95a7f74a6e3
+G03 neck|Curve bow|12m-r8|soft	-12	0	with	-13	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					826	14	ef899e012e28ce29
+G03 neck|Curve bow|12m-r8|soft	-12	0	with	-14	0	2	1	Fence	Fence	turn	9.3	7.0	32.9	33.1	0.00	0.01	2.71	0.0	0	0	0cdc58e1be655c08
+G03 neck|Curve bow|12m-r8|soft	-12	0	with	-15	0	3	1	Fence	Fence	turn	9.3	7.0	45.1	45.1	0.00	0.01	2.71	0.0	0	0	2903f0d9eef0b231
+G03 neck|Curve bow|12m-r8|soft	-12	0	with	-11	0	1	0	Fence	Fence	turn	18.0	10.0	37.2	41.3					714	13	1f20c4166dcf5b37
+G03 neck|Curve bow|12m-r8|soft	-12	0	with	-10	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.01	2.95	0.0	0	0	85db5166e4f9a08c
+G03 neck|Curve bow|12m-r8|soft	-12	0	with	-9	0	3	1	Fence	Fence	turn	7.0	10.5	46.3	45.1	0.00	0.01	2.79	0.0	0	0	f81dc80a46dbff15
+G03 neck|Curve bow|12m-r8|soft	-12	0	against	-13	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					853	14	10e938de3e690df9
+G03 neck|Curve bow|12m-r8|soft	-12	0	against	-14	0	2	1	Fence	Fence	turn	43.5	0.0	60.7	33.1	14.04	0.00	9.85	29.5	1031	30	321d39aa81db32b2
+G03 neck|Curve bow|12m-r8|soft	-12	0	against	-15	0	3	1	Fence	Fence	turn	8.0	2.0	197.3	45.1	15.62	0.00	2.15	0.0	1041	0	46f2c7fd5cb18fbe
+G03 neck|Curve bow|12m-r8|soft	-12	0	against	-11	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					687	14	33706bbcee186dd3
+G03 neck|Curve bow|12m-r8|soft	-12	0	against	-10	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.63	0.0	0	0	301d13be0b8eb6ee
+G03 neck|Curve bow|12m-r8|soft	-12	0	against	-9	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.63	0.0	0	0	b90759d85a1f1d51
+G03 neck|Curve bow|12m-r8|soft	-11	0	with	-12	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					825	14	0eb894d89a51d708
+G03 neck|Curve bow|12m-r8|soft	-11	0	with	-13	0	2	1	Fence	Fence	turn	10.0	8.5	35.1	33.1	0.00	0.01	2.80	0.0	0	0	db0b729fe46e4df7
+G03 neck|Curve bow|12m-r8|soft	-11	0	with	-14	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.01	2.80	0.0	0	0	2cb5a17148926245
+G03 neck|Curve bow|12m-r8|soft	-11	0	with	-10	0	1	0	Fence	Fence	turn	18.0	10.0	37.2	41.3					705	13	e23aa9ea5d531dce
+G03 neck|Curve bow|12m-r8|soft	-11	0	with	-9	0	2	1	Fence	Fence	turn	7.0	10.5	34.2	33.1	0.00	0.01	2.79	0.0	0	0	8f13b8b96b83c007
+G03 neck|Curve bow|12m-r8|soft	-11	0	with	-8	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.01	2.79	0.0	0	0	ce8e1522ee7d6d93
+G03 neck|Curve bow|12m-r8|soft	-11	0	against	-12	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					799	14	b5094df89c84298b
+G03 neck|Curve bow|12m-r8|soft	-11	0	against	-13	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.57	0.0	0	0	87dcc999d3c1d8e4
+G03 neck|Curve bow|12m-r8|soft	-11	0	against	-14	0	3	1	Fence	Fence	turn	8.0	2.0	112.2	45.1	21.29	0.00	2.25	0.0	1007	0	48edfff45c7ff8d2
+G03 neck|Curve bow|12m-r8|soft	-11	0	against	-10	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					709	14	f5686a16940e12ae
+G03 neck|Curve bow|12m-r8|soft	-11	0	against	-9	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.64	0.0	0	0	57844e2ed0b8e681
+G03 neck|Curve bow|12m-r8|soft	-11	0	against	-8	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.64	0.0	0	0	567bd26f378a1766
+G03 neck|Curve bow|12m-r8|soft	-10	0	with	-11	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					818	14	27617723ea9e9100
+G03 neck|Curve bow|12m-r8|soft	-10	0	with	-12	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.01	2.95	0.0	0	0	d59fa1a4fa41eb9c
+G03 neck|Curve bow|12m-r8|soft	-10	0	with	-13	0	3	1	Fence	Fence	turn	10.0	8.5	47.2	45.1	0.00	0.01	2.95	0.0	0	0	6afaaab40ac6ebdf
+G03 neck|Curve bow|12m-r8|soft	-10	0	with	-9	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					706	13	a136600c29c903d5
+G03 neck|Curve bow|12m-r8|soft	-10	0	with	-8	0	2	1	Fence	Fence	turn	7.2	10.0	33.8	33.1	0.00	0.01	2.79	0.0	0	0	b56dcab54349a1ff
+G03 neck|Curve bow|12m-r8|soft	-10	0	with	-7	0	3	1	Fence	Fence	turn	7.2	10.0	45.9	45.1	0.00	0.01	2.79	0.0	0	0	f832a7fda46b9632
+G03 neck|Curve bow|12m-r8|soft	-10	0	against	-11	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					814	14	6a4d1c02cfc374a9
+G03 neck|Curve bow|12m-r8|soft	-10	0	against	-12	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.63	0.0	0	0	24a7e1da07329762
+G03 neck|Curve bow|12m-r8|soft	-10	0	against	-13	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.57	0.0	0	0	e72904c84b811c13
+G03 neck|Curve bow|12m-r8|soft	-10	0	against	-9	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					684	14	d192fd2f8cd4ce09
+G03 neck|Curve bow|12m-r8|soft	-10	0	against	-8	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.63	0.0	0	0	1965b63c7a12ab34
+G03 neck|Curve bow|12m-r8|soft	-10	0	against	-7	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.63	0.0	0	0	74d3985c405cac94
+G03 neck|Curve bow|12m-r8|soft	-9	0	with	-10	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					862	14	1f813720068a5f49
+G03 neck|Curve bow|12m-r8|soft	-9	0	with	-11	0	2	1	Fence	Fence	turn	9.7	7.0	33.3	33.1	0.00	0.01	2.79	0.0	0	0	08fad2abdadd92cd
+G03 neck|Curve bow|12m-r8|soft	-9	0	with	-12	0	3	1	Fence	Fence	turn	9.7	7.0	45.5	45.1	0.00	0.01	2.79	0.0	0	0	e4294105fe7de69f
+G03 neck|Curve bow|12m-r8|soft	-9	0	with	-8	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					702	13	cb9985f4a3c35a35
+G03 neck|Curve bow|12m-r8|soft	-9	0	with	-7	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.01	2.79	0.0	0	0	05c83dd2f5ab0864
+G03 neck|Curve bow|12m-r8|soft	-9	0	with	-6	0	3	1	Fence	Fence	turn	7.0	10.0	45.5	45.1	0.00	0.01	2.89	0.0	0	0	4d627b63c60b0ad3
+G03 neck|Curve bow|12m-r8|soft	-9	0	against	-10	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					848	14	a759e6e373386698
+G03 neck|Curve bow|12m-r8|soft	-9	0	against	-11	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.64	0.0	0	0	2e1cb77ecd552601
+G03 neck|Curve bow|12m-r8|soft	-9	0	against	-12	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.63	0.0	0	0	5de7c377a3999d59
+G03 neck|Curve bow|12m-r8|soft	-9	0	against	-8	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					669	14	9fe22cc5ebee091d
+G03 neck|Curve bow|12m-r8|soft	-9	0	against	-7	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.58	0.0	0	0	cdb12df629759525
+G03 neck|Curve bow|12m-r8|soft	-9	0	against	-6	0	3	1	Fence	Fence	turn	9.0	9.5	47.3	45.1	0.00	0.01	2.58	0.0	0	0	60a99107ea51fd81
+G03 neck|Curve bow|12m-r8|soft	-8	0	with	-9	0	1	0	Fence	Fence	turn	19.5	8.0	37.6	41.3					829	14	d35bfadf6250faeb
+G03 neck|Curve bow|12m-r8|soft	-8	0	with	-10	0	2	1	Fence	Fence	turn	10.0	8.5	35.1	33.1	0.00	0.01	2.79	0.0	0	0	ccf9a8b4acd2d4f4
+G03 neck|Curve bow|12m-r8|soft	-8	0	with	-11	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.01	2.79	0.0	0	0	4b6434d5e7295e2f
+G03 neck|Curve bow|12m-r8|soft	-8	0	with	-7	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					714	13	7542c791a7f0d5e2
+G03 neck|Curve bow|12m-r8|soft	-8	0	with	-6	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.89	0.0	0	0	d97efaa5b8d00446
+G03 neck|Curve bow|12m-r8|soft	-8	0	with	-5	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.01	2.86	0.0	0	0	dec32d9e291685dd
+G03 neck|Curve bow|12m-r8|soft	-8	0	against	-9	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					798	14	c03ddd3719ed3ef1
+G03 neck|Curve bow|12m-r8|soft	-8	0	against	-10	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.63	0.0	0	0	71aa100483925590
+G03 neck|Curve bow|12m-r8|soft	-8	0	against	-11	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.64	0.0	0	0	d04aa02cc9335286
+G03 neck|Curve bow|12m-r8|soft	-8	0	against	-7	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					668	14	3d061f5efc9415bc
+G03 neck|Curve bow|12m-r8|soft	-8	0	against	-6	0	2	1	Fence	Fence	turn	9.0	9.5	35.3	33.1	0.00	0.01	2.51	0.0	0	0	7b51caf05c19c381
+G03 neck|Curve bow|12m-r8|soft	-8	0	against	-5	0	3	1	Fence	Fence	turn	9.0	9.0	46.8	45.1	0.00	0.01	2.51	0.0	0	0	13faad98d2cb30c7
+G03 neck|Curve bow|12m-r8|soft	-7	0	with	-8	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					832	14	128b16b43bdabac5
+G03 neck|Curve bow|12m-r8|soft	-7	0	with	-9	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.01	2.79	0.0	0	0	c2dbb2b9a76513e4
+G03 neck|Curve bow|12m-r8|soft	-7	0	with	-10	0	3	1	Fence	Fence	turn	10.0	8.5	47.2	45.1	0.00	0.01	2.79	0.0	0	0	e31ad5594acfec11
+G03 neck|Curve bow|12m-r8|soft	-7	0	with	-6	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					716	13	f145e50e52384f0d
+G03 neck|Curve bow|12m-r8|soft	-7	0	with	-5	0	2	1	Fence	Fence	turn	7.1	10.0	33.7	33.1	0.00	0.01	2.86	0.0	0	0	3637067309455b0b
+G03 neck|Curve bow|12m-r8|soft	-7	0	with	-4	0	3	1	Fence	Fence	turn	7.1	10.0	45.8	45.1	0.00	0.00	2.84	0.0	0	0	c8166ab5a60bcf85
+G03 neck|Curve bow|12m-r8|soft	-7	0	against	-8	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					823	14	84b29763cdb9d223
+G03 neck|Curve bow|12m-r8|soft	-7	0	against	-9	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.58	0.0	0	0	d2bdfae1e0b33251
+G03 neck|Curve bow|12m-r8|soft	-7	0	against	-10	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.63	0.0	0	0	afda341be4c5b890
+G03 neck|Curve bow|12m-r8|soft	-7	0	against	-6	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					715	14	b34b21476d73d5b1
+G03 neck|Curve bow|12m-r8|soft	-7	0	against	-5	0	2	1	Fence	Fence	turn	9.0	9.0	34.8	33.1	0.00	0.01	2.57	0.0	0	0	2ac566741cb23d5a
+G03 neck|Curve bow|12m-r8|soft	-7	0	against	-4	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.57	0.0	0	0	46d75d947e34ca15
+G03 neck|Curve bow|12m-r8|soft	-6	0	with	-7	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					880	14	524e079d5d4104cb
+G03 neck|Curve bow|12m-r8|soft	-6	0	with	-8	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.89	0.0	0	0	ce921796b6645306
+G03 neck|Curve bow|12m-r8|soft	-6	0	with	-9	0	3	1	Fence	Fence	turn	10.0	7.0	45.5	45.1	0.00	0.01	2.89	0.0	0	0	ae5344a7c8ba4d33
+G03 neck|Curve bow|12m-r8|soft	-6	0	with	-5	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					711	13	5a36bc78888db46e
+G03 neck|Curve bow|12m-r8|soft	-6	0	with	-4	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.84	0.0	0	0	c9181b0532d7fb2b
+G03 neck|Curve bow|12m-r8|soft	-6	0	with	-3	0	3	1	Fence	Fence	turn	7.0	11.0	46.9	45.1	0.00	0.00	2.78	0.0	0	0	dc055a7df19c736c
+G03 neck|Curve bow|12m-r8|soft	-6	0	against	-7	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					862	14	a7120dc8354e823b
+G03 neck|Curve bow|12m-r8|soft	-6	0	against	-8	0	2	1	Fence	Fence	turn	9.5	9.0	35.3	33.1	0.00	0.01	2.51	0.0	0	0	72de667b82881401
+G03 neck|Curve bow|12m-r8|soft	-6	0	against	-9	0	3	1	Fence	Fence	turn	9.5	9.0	47.3	45.1	0.00	0.01	2.58	0.0	0	0	09b11d68bc27310d
+G03 neck|Curve bow|12m-r8|soft	-6	0	against	-5	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					673	14	61546e9c211debc5
+G03 neck|Curve bow|12m-r8|soft	-6	0	against	-4	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.43	0.0	0	0	b680f936acb874e2
+G03 neck|Curve bow|12m-r8|soft	-6	0	against	-3	0	3	1	Fence	Fence	turn	9.0	8.0	45.8	45.1	0.00	0.01	2.43	0.0	0	0	e8f912f71bde7df6
+G03 neck|Curve bow|12m-r8|soft	-5	0	with	-6	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					821	14	2388db113881522a
+G03 neck|Curve bow|12m-r8|soft	-5	0	with	-7	0	2	1	Fence	Fence	turn	10.0	8.0	34.6	33.1	0.00	0.01	2.86	0.0	0	0	1017a0e7a08d1165
+G03 neck|Curve bow|12m-r8|soft	-5	0	with	-8	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.01	2.86	0.0	0	0	e3b627710378c295
+G03 neck|Curve bow|12m-r8|soft	-5	0	with	-4	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					695	13	40bb046242e3f497
+G03 neck|Curve bow|12m-r8|soft	-5	0	with	-3	0	2	1	Fence	Fence	turn	7.0	11.0	34.7	33.1	0.00	0.00	2.78	0.0	0	0	5690c3b7391e0573
+G03 neck|Curve bow|12m-r8|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.00	0.01	2.85	0.0	0	0	6addaa55c39e7931
+G03 neck|Curve bow|12m-r8|soft	-5	0	against	-6	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					807	14	48ed242327a2fe7a
+G03 neck|Curve bow|12m-r8|soft	-5	0	against	-7	0	2	1	Fence	Fence	turn	9.0	9.0	34.8	33.1	0.00	0.01	2.57	0.0	0	0	6939f45d0610c512
+G03 neck|Curve bow|12m-r8|soft	-5	0	against	-8	0	3	1	Fence	Fence	turn	9.0	9.0	46.8	45.1	0.00	0.01	2.51	0.0	0	0	71349ed1e5fdd447
+G03 neck|Curve bow|12m-r8|soft	-5	0	against	-4	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					690	14	39861fa702436a57
+G03 neck|Curve bow|12m-r8|soft	-5	0	against	-3	0	2	1	Fence	Fence	turn	9.0	8.0	33.8	33.1	0.00	0.01	2.48	0.0	0	0	0a6aac5364a0958b
+G03 neck|Curve bow|12m-r8|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	9.0	8.0	45.8	45.1	0.00	0.01	2.48	0.0	0	0	a24c540964ef540c
+G03 neck|Curve bow|12m-r8|soft	-4	0	with	-5	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					825	14	4eb3ba2d9c692c7f
+G03 neck|Curve bow|12m-r8|soft	-4	0	with	-6	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.84	0.0	0	0	483163e90d66155f
+G03 neck|Curve bow|12m-r8|soft	-4	0	with	-7	0	3	1	Fence	Fence	turn	10.0	8.0	46.7	45.1	0.00	0.00	2.84	0.0	0	0	c67567fb1de50a5b
+G03 neck|Curve bow|12m-r8|soft	-4	0	with	-3	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					699	13	b6bb8ee6d8bd7ceb
+G03 neck|Curve bow|12m-r8|soft	-4	0	with	-2	0	2	1	Fence	Fence	turn	7.0	10.0	33.6	33.1	0.00	0.00	2.85	0.0	0	0	30bc04ea5f21cf0d
+G03 neck|Curve bow|12m-r8|soft	-4	0	with	-1	0	3	1	Fence	Fence	turn	7.0	2.0	50.9	45.1	10.17	0.00	1.80	0.0	0	0	a1e5903bd29d5f7a
+G03 neck|Curve bow|12m-r8|soft	-4	0	against	-5	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					796	14	404a5c83bf678f94
+G03 neck|Curve bow|12m-r8|soft	-4	0	against	-6	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.43	0.0	0	0	87c9105adf7acfd2
+G03 neck|Curve bow|12m-r8|soft	-4	0	against	-7	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.57	0.0	0	0	952c909254c507c5
+G03 neck|Curve bow|12m-r8|soft	-4	0	against	-3	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					724	14	f66c52a969c27e83
+G03 neck|Curve bow|12m-r8|soft	-4	0	against	-2	0	2	1	Fence	Fence	turn	9.0	8.0	33.7	33.1	0.00	0.01	2.46	0.0	0	0	21ce5adddaccfc41
+G03 neck|Curve bow|12m-r8|soft	-4	0	against	-1	0	3	1	Fence	Fence	turn	9.0	8.0	45.7	45.1	0.00	0.01	2.46	0.0	0	0	37e6799ebdae17d6
+G03 neck|Curve bow|12m-r8|soft	-3	0	with	-4	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					835	14	ba5460002facaebe
+G03 neck|Curve bow|12m-r8|soft	-3	0	with	-5	0	2	1	Fence	Fence	turn	11.0	7.0	34.7	33.1	0.00	0.00	2.78	0.0	0	0	fb8770e0538e359f
+G03 neck|Curve bow|12m-r8|soft	-3	0	with	-6	0	3	1	Fence	Fence	turn	11.0	7.0	46.9	45.1	0.00	0.00	2.78	0.0	0	0	56b0aed9c15aebd4
+G03 neck|Curve bow|12m-r8|soft	-3	0	with	-2	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					716	13	69aadf2a2e31b9de
+G03 neck|Curve bow|12m-r8|soft	-3	0	with	-1	0	2	1	Fence	Fence	turn	7.0	2.0	38.7	33.1	8.46	0.00	1.88	0.0	0	0	a33366ce8eb2e86f
+G03 neck|Curve bow|12m-r8|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	7.0	3.0	77.8	45.1	13.90	0.00	1.88	0.0	1007	0	99123a89d1de1220
+G03 neck|Curve bow|12m-r8|soft	-3	0	against	-4	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					850	14	97c2abac879ae4e1
+G03 neck|Curve bow|12m-r8|soft	-3	0	against	-5	0	2	1	Fence	Fence	turn	7.5	9.0	33.3	33.1	0.00	0.01	2.48	0.0	0	0	0e28f702ba044e0e
+G03 neck|Curve bow|12m-r8|soft	-3	0	against	-6	0	3	1	Fence	Fence	turn	7.5	9.0	45.3	45.1	0.00	0.01	2.43	0.0	0	0	6ac57bcc5e4dd8e3
+G03 neck|Curve bow|12m-r8|soft	-3	0	against	-2	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					669	14	fdb6ea043398d5e4
+G03 neck|Curve bow|12m-r8|soft	-3	0	against	-1	0	2	1	Fence	Fence	turn	10.0	8.0	34.8	33.1	0.00	0.01	2.38	0.0	0	0	dcd673269fda2021
+G03 neck|Curve bow|12m-r8|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	10.0	8.0	46.8	45.1	0.00	0.01	2.38	0.0	0	0	ed7ee0dba05b30de
+G03 neck|Curve bow|12m-r8|soft	-2	0	with	-3	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					854	14	1a7a166187286c72
+G03 neck|Curve bow|12m-r8|soft	-2	0	with	-4	0	2	1	Fence	Fence	turn	10.0	7.0	33.6	33.1	0.00	0.00	2.85	0.0	0	0	1b48ce9e5dbf016d
+G03 neck|Curve bow|12m-r8|soft	-2	0	with	-5	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.00	0.01	2.85	0.0	0	0	cf7c7ff8440506b5
+G03 neck|Curve bow|12m-r8|soft	-2	0	with	-1	0	1	0	Fence	Fence	turn	25.5	2.0	37.4	41.3					620	18	a61e1eae6c4d2f4d
+G03 neck|Curve bow|12m-r8|soft	-2	0	with	0	0	2	1	Fence	Fence	turn	27.5	3.0	51.8	33.1	6.17	0.00	6.69	0.0	1020	0	ce666e9ae901655d
+G03 neck|Curve bow|12m-r8|soft	-2	0	with	1	0	3	1	Fence	Fence	turn	27.5	3.0	91.7	45.1	6.50	0.00	6.69	0.0	1020	0	242a77fd12f9e85b
+G03 neck|Curve bow|12m-r8|soft	-2	0	against	-3	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					841	14	38f8b4452daad539
+G03 neck|Curve bow|12m-r8|soft	-2	0	against	-4	0	2	1	Fence	Fence	turn	8.0	9.5	34.3	33.1	0.00	0.01	2.46	0.0	0	0	bc5a45a5b94cc636
+G03 neck|Curve bow|12m-r8|soft	-2	0	against	-5	0	3	1	Fence	Fence	turn	8.0	9.0	45.8	45.1	0.00	0.01	2.48	0.0	0	0	11db0ee451f1fb30
+G03 neck|Curve bow|12m-r8|soft	-2	0	against	-1	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					695	14	d09e47cb30f8d00a
+G03 neck|Curve bow|12m-r8|soft	-2	0	against	0	0	2	1	Fence	Fence	turn	10.5	8.0	35.3	33.1	0.00	0.01	2.39	0.0	0	0	a2ce8a14b0e38a73
+G03 neck|Curve bow|12m-r8|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	10.5	7.5	47.4	45.1	0.53	0.00	2.39	0.0	0	0	3cd4db8560c8f1a5
+G03 neck|Curve bow|12m-r8|soft	-1	0	with	-2	0	1	0	Fence	Fence	turn	9.0	30.0	39.3	41.3					1049	48	1fd37af9f3b2ae58
+G03 neck|Curve bow|12m-r8|soft	-1	0	with	-3	0	2	1	Fence	Fence	turn	2.0	7.0	38.7	33.1	8.46	0.00	1.88	0.0	0	0	2c8b202d654284cf
+G03 neck|Curve bow|12m-r8|soft	-1	0	with	-4	0	3	1	Fence	Fence	turn	2.0	7.0	50.9	45.1	10.17	0.00	1.80	0.0	0	0	61f082f5cf6f43fe
+G03 neck|Curve bow|12m-r8|soft	-1	0	with	0	0	1	0	Fence	Fence	turn	1.5	2.0	72.1	41.3					1003	2	c1e83ccb4c0fee9c
+G03 neck|Curve bow|12m-r8|soft	-1	0	with	1	0	2	1	Fence	Fence	turn	50.5	3.0	53.3	33.1	0.00	0.00	6.66	0.0	1036	0	edbdbe6fb8affea3
+G03 neck|Curve bow|12m-r8|soft	-1	0	with	2	0	3	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	-1	0	against	-2	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					795	14	7e36f034329f53df
+G03 neck|Curve bow|12m-r8|soft	-1	0	against	-3	0	2	1	Fence	Fence	turn	8.0	10.0	34.8	33.1	0.00	0.01	2.38	0.0	0	0	fe4c83a2cfaea419
+G03 neck|Curve bow|12m-r8|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	8.0	9.5	46.3	45.1	0.00	0.01	2.46	0.0	0	0	e8e880002fc4b131
+G03 neck|Curve bow|12m-r8|soft	-1	0	against	0	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					720	14	0e6030c4c75d97b3
+G03 neck|Curve bow|12m-r8|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	9.0	7.5	33.6	33.1	0.52	0.00	2.60	0.0	0	0	c8298767035a826a
+G03 neck|Curve bow|12m-r8|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	9.0	2.0	66.6	45.1	13.22	0.00	2.60	0.0	0	0	5722e3df0adf5b46
+G03 neck|Curve bow|12m-r8|soft	0	0	with	-1	0	1	0	Fence	Fence	turn	1.5	50.0	38.2	41.3					1057	56	bc04f0c702ad6df1
+G03 neck|Curve bow|12m-r8|soft	0	0	with	-2	0	2	1	Fence	Fence	turn	2.1	27.5	50.9	33.1	6.17	0.00	6.69	0.0	1093	0	79cf8e5fa9b93aa8
+G03 neck|Curve bow|12m-r8|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	2.1	7.0	76.9	45.1	13.90	0.00	1.88	0.0	1003	0	19ac96d627408495
+G03 neck|Curve bow|12m-r8|soft	0	0	with	1	0	1	0	Fence	Fence	turn	1.5	2.0	73.7	41.3					1003	2	8fee6c7d89d5e79a
+G03 neck|Curve bow|12m-r8|soft	0	0	with	2	0	2	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	0	0	with	3	0	3	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	0	0	against	-1	0	1	0	Fence	Fence	turn	19.5	10.0	36.9	41.3					866	14	c657313398e67d3c
+G03 neck|Curve bow|12m-r8|soft	0	0	against	-2	0	2	1	Fence	Fence	turn	8.0	10.5	35.3	33.1	0.00	0.01	2.39	0.0	0	0	ba1dda024cff0ed3
+G03 neck|Curve bow|12m-r8|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	8.0	10.0	46.8	45.1	0.00	0.01	2.38	0.0	0	0	7023f352e1b471ea
+G03 neck|Curve bow|12m-r8|soft	0	0	against	1	0	1	0	Fence	Fence	turn	19.5	8.0	37.2	41.3					735	14	a5d877f37d88ff92
+G03 neck|Curve bow|12m-r8|soft	0	0	against	2	0	2	1	Fence	Fence	turn	15.0	2.0	50.1	33.1	8.14	0.00	6.24	0.0	1012	0	70d5fa111f22b743
+G03 neck|Curve bow|12m-r8|soft	0	0	against	3	0	3	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	1	0	with	0	0	1	0	Fence	Fence	turn	1.5	50.0	39.4	41.3					1033	32	5449ba71d17a74da
+G03 neck|Curve bow|12m-r8|soft	1	0	with	-1	0	2	1	Fence	Fence	turn	2.0	50.5	52.2	33.1	0.00	0.00	6.66	0.0	1017	0	44d77996e2806baa
+G03 neck|Curve bow|12m-r8|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	2.0	27.5	90.7	45.1	6.50	0.00	6.69	0.0	1193	0	065a14b71258330a
+G03 neck|Curve bow|12m-r8|soft	1	0	with	2	0	1	0	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	1	0	with	3	0	2	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	1	0	with	4	0	3	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	1	0	against	0	0	1	0	Fence	Fence	turn	15.0	20.0	41.0	41.3					1113	112	d0d9128adf204417
+G03 neck|Curve bow|12m-r8|soft	1	0	against	-1	0	2	1	Fence	Fence	turn	7.5	9.0	33.6	33.1	0.52	0.00	2.60	0.0	0	0	a82b73f8f0d42332
+G03 neck|Curve bow|12m-r8|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	7.5	10.5	47.4	45.1	0.53	0.00	2.39	0.0	0	0	8b7906232c46d8f5
+G03 neck|Curve bow|12m-r8|soft	1	0	against	2	0	1	0	Fence	Fence	turn	7.5	2.0	67.4	41.3					1007	6	b9db17e4511f728f
+G03 neck|Curve bow|12m-r8|soft	1	0	against	3	0	2	1	Fence	Fence	turn	48.0	20.0	34.5	33.1	0.00	8.90	6.43	6.4	2989	1988	54e6470de376581e
+G03 neck|Curve bow|12m-r8|soft	1	0	against	4	0	3	1	Fence	Fence	turn	51.0	40.0	45.1	45.1	0.00	16.35	8.06	14.6	5000	4664	cca491e2cf17b847
+G03 neck|Curve bow|12m-r8|soft	2	0	with	1	0	1	0	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	2	0	with	0	0	2	1	Fence	Fence	turn	45.0	60.0	35.1	33.1	0.00	9.68	7.68	4.5	3265	2264	d0aa5d498dd2f515
+G03 neck|Curve bow|12m-r8|soft	2	0	with	-1	0	3	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	2	0	with	3	0	1	0	Fence	Fence	turn	0.0	25.0	86.8	41.3					2021	1020	dee9f81937fdc0d8
+G03 neck|Curve bow|12m-r8|soft	2	0	with	4	0	2	1	Fence	Fence	turn	0.0	10.0	97.2	33.1	18.13	0.05	7.63	65.5	1002	1	cb02ee3f22635ea5
+G03 neck|Curve bow|12m-r8|soft	2	0	with	5	0	3	1	Fence	Fence	turn	0.0	10.0	101.4	45.1	24.34	0.05	16.70	74.1	1002	1	01d1ca7375313675
+G03 neck|Curve bow|12m-r8|soft	2	0	against	1	0	1	0	Fence	Fence	turn	1.5	50.0	39.1	41.3					1025	24	d30dbf761032e880
+G03 neck|Curve bow|12m-r8|soft	2	0	against	0	0	2	1	Fence	Fence	turn	2.0	15.0	50.1	33.1	8.14	0.00	6.24	0.0	1003	0	094d4bfba1be699b
+G03 neck|Curve bow|12m-r8|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	2.0	9.0	66.6	45.1	13.22	0.00	2.60	0.0	0	0	aac27d8554bce832
+G03 neck|Curve bow|12m-r8|soft	2	0	against	3	0	1	0	Fence	Fence	turn	21.0	30.0	39.6	41.3					2637	1636	9690b0c1dc8ac408
+G03 neck|Curve bow|12m-r8|soft	2	0	against	4	0	2	1	Fence	Fence	turn	16.5	40.0	33.2	33.1	0.00	6.97	7.90	7.0	1125	124	80f7f53a128b0907
+G03 neck|Curve bow|12m-r8|soft	2	0	against	5	0	3	1	Fence	Fence	turn	16.5	30.0	51.9	45.1	4.90	6.60	9.37	21.3	1141	140	0f3c8e9833ab7182
+G03 neck|Curve bow|12m-r8|soft	3	0	with	2	0	1	0	Fence	Fence	turn	7.5	0.0	102.6	41.3					1007	6	10a899920a6b0b0b
+G03 neck|Curve bow|12m-r8|soft	3	0	with	1	0	2	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	3	0	with	0	0	3	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	3	0	with	4	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					718	13	6bfff66fdaf48edd
+G03 neck|Curve bow|12m-r8|soft	3	0	with	5	0	2	1	Fence	Fence	turn	7.2	10.0	33.9	33.1	0.01	0.00	2.87	0.0	0	0	72bef9bf35f352ae
+G03 neck|Curve bow|12m-r8|soft	3	0	with	6	0	3	1	Fence	Fence	turn	7.2	10.0	45.9	45.1	0.01	0.00	2.79	0.0	0	0	17b6a02f63873086
+G03 neck|Curve bow|12m-r8|soft	3	0	against	2	0	1	0	Fence	Fence	turn	28.5	16.0	37.1	41.3					1021	20	1616c2edfd545a3a
+G03 neck|Curve bow|12m-r8|soft	3	0	against	1	0	2	1	Fence	Fence	turn	18.0	50.0	33.2	33.1	0.00	8.90	6.74	4.7	1165	164	3059fe6eb45b2c3f
+G03 neck|Curve bow|12m-r8|soft	3	0	against	0	0	3	1	Fence	Fence	turn	21.0	40.0	50.4	45.1	6.15	7.98	10.88	21.4	1661	660	307dc0054317a122
+G03 neck|Curve bow|12m-r8|soft	3	0	against	4	0	1	0	Fence	Fence	turn	9.0	40.0	38.2	41.3					1093	92	8795676a573a497a
+G03 neck|Curve bow|12m-r8|soft	3	0	against	5	0	2	1	Fence	Fence	turn	4.5	17.5	45.0	33.1	5.79	0.00	5.87	0.0	0	0	2b79102291bb7e0e
+G03 neck|Curve bow|12m-r8|soft	3	0	against	6	0	3	1	Fence	Fence	turn	4.5	8.5	62.4	45.1	11.43	0.00	2.07	0.0	0	0	9cd6b738ad1db4ae
+G03 neck|Curve bow|12m-r8|soft	4	0	with	3	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					821	14	0e8a203721bf6a6d
+G03 neck|Curve bow|12m-r8|soft	4	0	with	2	0	2	1	Fence	Fence	turn	10.5	0.0	96.7	33.1	18.13	0.05	7.69	64.5	570	8	661da9bd314195af
+G03 neck|Curve bow|12m-r8|soft	4	0	with	1	0	3	1	Fence	Fence	BudgetSpent									5000		
+G03 neck|Curve bow|12m-r8|soft	4	0	with	5	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					720	13	24d9ba4f680f8e10
+G03 neck|Curve bow|12m-r8|soft	4	0	with	6	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.01	0.00	2.79	0.0	0	0	e596b497c100a3b2
+G03 neck|Curve bow|12m-r8|soft	4	0	with	7	0	3	1	Fence	Fence	turn	7.0	10.0	45.5	45.1	0.01	0.00	2.90	0.0	0	0	3b823c4aadc5b6dd
+G03 neck|Curve bow|12m-r8|soft	4	0	against	3	0	1	0	Fence	Fence	turn	36.0	2.0	37.7	41.3					1031	30	9ed5964ead4c5677
+G03 neck|Curve bow|12m-r8|soft	4	0	against	2	0	2	1	Fence	Fence	turn	34.5	16.0	35.1	33.1	0.00	6.97	6.60	5.0	1257	256	7f30a584ae13a45a
+G03 neck|Curve bow|12m-r8|soft	4	0	against	1	0	3	1	Fence	Fence	turn	34.5	60.0	49.9	45.1	0.00	16.35	8.89	19.3	3041	2040	fd73a4f9777db3e1
+G03 neck|Curve bow|12m-r8|soft	4	0	against	5	0	1	0	Fence	Fence	turn	16.5	20.0	40.9	41.3					1169	168	a4e20643b1b66463
+G03 neck|Curve bow|12m-r8|soft	4	0	against	6	0	2	1	Fence	Fence	turn	2.5	8.5	35.1	33.1	5.35	0.00	2.07	0.0	0	0	21fbc0ed1dcf442a
+G03 neck|Curve bow|12m-r8|soft	4	0	against	7	0	3	1	Fence	Fence	turn	2.5	8.0	46.6	45.1	6.11	0.00	2.07	0.0	0	0	5f82bfa851ea5fe1
+G03 neck|Curve bow|12m-r8|soft	5	0	with	4	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					858	14	28fe9493446ccaf4
+G03 neck|Curve bow|12m-r8|soft	5	0	with	3	0	2	1	Fence	Fence	turn	10.0	8.5	35.1	33.1	0.01	0.00	2.87	0.0	0	0	f262a374483783b1
+G03 neck|Curve bow|12m-r8|soft	5	0	with	2	0	3	1	Fence	Fence	turn	10.5	0.0	100.9	45.1	24.34	0.05	16.81	73.1	1009	8	e45275b4cc64b89f
+G03 neck|Curve bow|12m-r8|soft	5	0	with	6	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					698	13	eff443081085e4e5
+G03 neck|Curve bow|12m-r8|soft	5	0	with	7	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.00	0.00	2.90	0.0	0	0	d5c2ace09b7a5cf9
+G03 neck|Curve bow|12m-r8|soft	5	0	with	8	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.01	0.00	2.85	0.0	0	0	0f1f6ef4c4507d75
+G03 neck|Curve bow|12m-r8|soft	5	0	against	4	0	1	0	Fence	Fence	turn	19.5	2.0	36.7	41.3					284	14	3fb8bcc4b28b83e3
+G03 neck|Curve bow|12m-r8|soft	5	0	against	3	0	2	1	Fence	Fence	turn	17.0	4.5	44.5	33.1	5.79	0.00	5.87	0.0	0	0	8599fe8b8bfe3075
+G03 neck|Curve bow|12m-r8|soft	5	0	against	2	0	3	1	Fence	Fence	turn	31.5	16.0	50.6	45.1	4.90	6.60	9.71	20.0	1248	247	ef43796a9f79b3f3
+G03 neck|Curve bow|12m-r8|soft	5	0	against	6	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					700	14	52d55233dcfbc677
+G03 neck|Curve bow|12m-r8|soft	5	0	against	7	0	2	1	Fence	Fence	turn	9.0	8.0	33.8	33.1	0.00	0.01	2.43	0.0	0	0	b8307eb73d5a07e6
+G03 neck|Curve bow|12m-r8|soft	5	0	against	8	0	3	1	Fence	Fence	turn	9.0	8.0	45.8	45.1	0.00	0.01	2.43	0.0	0	0	5d2eea6e310a0ad3
+G03 neck|Curve bow|12m-r8|soft	6	0	with	5	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					833	14	f49412cddeb72546
+G03 neck|Curve bow|12m-r8|soft	6	0	with	4	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.01	0.00	2.79	0.0	0	0	e2bb45777e1f0c0a
+G03 neck|Curve bow|12m-r8|soft	6	0	with	3	0	3	1	Fence	Fence	turn	10.0	8.5	47.2	45.1	0.01	0.00	2.79	0.0	0	0	021c453951eaef95
+G03 neck|Curve bow|12m-r8|soft	6	0	with	7	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					727	13	4d2463022e01fb27
+G03 neck|Curve bow|12m-r8|soft	6	0	with	8	0	2	1	Fence	Fence	turn	7.2	10.0	33.8	33.1	0.01	0.00	2.85	0.0	0	0	fdd8d50836b89074
+G03 neck|Curve bow|12m-r8|soft	6	0	with	9	0	3	1	Fence	Fence	turn	7.2	10.0	45.8	45.1	0.01	0.00	2.85	0.0	0	0	4371f73d039c4885
+G03 neck|Curve bow|12m-r8|soft	6	0	against	5	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					808	14	1c99cc6045569baf
+G03 neck|Curve bow|12m-r8|soft	6	0	against	4	0	2	1	Fence	Fence	turn	7.9	2.5	34.4	33.1	5.35	0.00	2.07	0.0	0	0	7f0734ebd87cea8a
+G03 neck|Curve bow|12m-r8|soft	6	0	against	3	0	3	1	Fence	Fence	turn	7.9	4.5	61.7	45.1	11.43	0.00	2.07	0.0	0	0	76ba6e04812a189a
+G03 neck|Curve bow|12m-r8|soft	6	0	against	7	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					711	14	c2a21dfbcb1989ba
+G03 neck|Curve bow|12m-r8|soft	6	0	against	8	0	2	1	Fence	Fence	turn	9.0	8.0	33.8	33.1	0.00	0.01	2.46	0.0	0	0	073b19c41d9a7f71
+G03 neck|Curve bow|12m-r8|soft	6	0	against	9	0	3	1	Fence	Fence	turn	9.0	8.0	45.8	45.1	0.00	0.01	2.46	0.0	0	0	b40aae2af04cc3c8
+G03 neck|Curve bow|12m-r8|soft	7	0	with	6	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					816	14	bc370efb8510f7b7
+G03 neck|Curve bow|12m-r8|soft	7	0	with	5	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.00	0.00	2.90	0.0	0	0	1ab32392ad1280f9
+G03 neck|Curve bow|12m-r8|soft	7	0	with	4	0	3	1	Fence	Fence	turn	10.0	7.0	45.5	45.1	0.01	0.00	2.90	0.0	0	0	017467feada25121
+G03 neck|Curve bow|12m-r8|soft	7	0	with	8	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					721	13	5a7d44577518f519
+G03 neck|Curve bow|12m-r8|soft	7	0	with	9	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.01	0.00	2.85	0.0	0	0	461347fc54cdd7b0
+G03 neck|Curve bow|12m-r8|soft	7	0	with	10	0	3	1	Fence	Fence	turn	7.0	11.0	46.9	45.1	0.01	0.00	2.80	0.0	0	0	5446b3d09c757452
+G03 neck|Curve bow|12m-r8|soft	7	0	against	6	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					834	14	74ec55f34f800838
+G03 neck|Curve bow|12m-r8|soft	7	0	against	5	0	2	1	Fence	Fence	turn	7.4	9.0	33.2	33.1	0.00	0.01	2.43	0.0	0	0	c3a2688d1994f372
+G03 neck|Curve bow|12m-r8|soft	7	0	against	4	0	3	1	Fence	Fence	turn	7.4	2.5	45.9	45.1	6.11	0.00	2.07	0.0	0	0	4949705c7a178829
+G03 neck|Curve bow|12m-r8|soft	7	0	against	8	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					742	14	e50a41c11aa9db5f
+G03 neck|Curve bow|12m-r8|soft	7	0	against	9	0	2	1	Fence	Fence	turn	9.0	8.0	33.6	33.1	0.00	0.01	2.50	0.0	0	0	dab2d1ab48d12306
+G03 neck|Curve bow|12m-r8|soft	7	0	against	10	0	3	1	Fence	Fence	turn	9.0	8.0	45.6	45.1	0.00	0.01	2.50	0.0	0	0	ecc7f9797daf6e15
+G03 neck|Curve bow|12m-r8|soft	8	0	with	7	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					836	14	52eae79a0f1c24c7
+G03 neck|Curve bow|12m-r8|soft	8	0	with	6	0	2	1	Fence	Fence	turn	10.0	8.0	34.6	33.1	0.01	0.00	2.85	0.0	0	0	600c639c3d28793f
+G03 neck|Curve bow|12m-r8|soft	8	0	with	5	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.01	0.00	2.85	0.0	0	0	474909b1d6c1ed8d
+G03 neck|Curve bow|12m-r8|soft	8	0	with	9	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					713	13	ae16c9f9fca81c85
+G03 neck|Curve bow|12m-r8|soft	8	0	with	10	0	2	1	Fence	Fence	turn	7.0	11.0	34.7	33.1	0.01	0.00	2.80	0.0	0	0	0fb21380938c81bd
+G03 neck|Curve bow|12m-r8|soft	8	0	with	11	0	3	1	Fence	Fence	turn	7.0	10.0	45.7	45.1	0.01	0.00	2.83	0.0	0	0	f6f0da730fc37d88
+G03 neck|Curve bow|12m-r8|soft	8	0	against	7	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					782	14	e32466d2e75f7deb
+G03 neck|Curve bow|12m-r8|soft	8	0	against	6	0	2	1	Fence	Fence	turn	8.0	10.0	34.8	33.1	0.00	0.01	2.46	0.0	0	0	66f5faf9c28df9d9
+G03 neck|Curve bow|12m-r8|soft	8	0	against	5	0	3	1	Fence	Fence	turn	8.0	9.0	45.8	45.1	0.00	0.01	2.43	0.0	0	0	5351b3fdf9da5e57
+G03 neck|Curve bow|12m-r8|soft	8	0	against	9	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					709	14	43279c3f0814090c
+G03 neck|Curve bow|12m-r8|soft	8	0	against	10	0	2	1	Fence	Fence	turn	9.0	8.0	33.6	33.1	0.00	0.01	2.55	0.0	0	0	827d85ea5a599538
+G03 neck|Curve bow|12m-r8|soft	8	0	against	11	0	3	1	Fence	Fence	turn	9.0	8.0	45.6	45.1	0.00	0.01	2.55	0.0	0	0	6acad9ab35c71bc1
+G03 neck|Curve bow|12m-r8|soft	9	0	with	8	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					809	14	656c83876e047a2d
+G03 neck|Curve bow|12m-r8|soft	9	0	with	7	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.01	0.00	2.85	0.0	0	0	25f8d1f8bc5eba08
+G03 neck|Curve bow|12m-r8|soft	9	0	with	6	0	3	1	Fence	Fence	turn	10.0	8.0	46.7	45.1	0.01	0.00	2.85	0.0	0	0	6ea11c268e282156
+G03 neck|Curve bow|12m-r8|soft	9	0	with	10	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					714	13	0e5007d2fdfc7b2b
+G03 neck|Curve bow|12m-r8|soft	9	0	with	11	0	2	1	Fence	Fence	turn	6.7	10.0	33.3	33.1	0.00	0.00	2.83	0.0	0	0	b36b5e0e998d52b3
+G03 neck|Curve bow|12m-r8|soft	9	0	with	12	0	3	1	Fence	Fence	turn	6.7	10.0	45.4	45.1	0.01	0.00	2.89	0.0	0	0	dbd65fe4f2e97403
+G03 neck|Curve bow|12m-r8|soft	9	0	against	8	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					806	14	a9c54a98923a4177
+G03 neck|Curve bow|12m-r8|soft	9	0	against	7	0	2	1	Fence	Fence	turn	8.0	9.0	33.6	33.1	0.00	0.01	2.50	0.0	0	0	6a9654f22979917e
+G03 neck|Curve bow|12m-r8|soft	9	0	against	6	0	3	1	Fence	Fence	turn	8.0	10.0	46.8	45.1	0.00	0.01	2.46	0.0	0	0	4131619f2d74eae4
+G03 neck|Curve bow|12m-r8|soft	9	0	against	10	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					698	14	c99b7904c85b39ef
+G03 neck|Curve bow|12m-r8|soft	9	0	against	11	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.62	0.0	0	0	67a15a10a7412fec
+G03 neck|Curve bow|12m-r8|soft	9	0	against	12	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.62	0.0	0	0	0e14ea89f723ef3f
+G03 neck|Curve bow|12m-r8|soft	10	0	with	9	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					823	14	6a5e72e0c53d6ee1
+G03 neck|Curve bow|12m-r8|soft	10	0	with	8	0	2	1	Fence	Fence	turn	11.0	7.0	34.7	33.1	0.01	0.00	2.80	0.0	0	0	bfc3af7c05fda281
+G03 neck|Curve bow|12m-r8|soft	10	0	with	7	0	3	1	Fence	Fence	turn	11.0	7.0	46.9	45.1	0.01	0.00	2.80	0.0	0	0	5fd6bff3a169af6a
+G03 neck|Curve bow|12m-r8|soft	10	0	with	11	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					705	13	f82a594919550080
+G03 neck|Curve bow|12m-r8|soft	10	0	with	12	0	2	1	Fence	Fence	turn	7.0	10.0	33.5	33.1	0.01	0.00	2.89	0.0	0	0	a0b7550bca80789a
+G03 neck|Curve bow|12m-r8|soft	10	0	with	13	0	3	1	Fence	Fence	turn	7.0	10.0	45.5	45.1	0.01	0.00	2.98	0.0	0	0	f34d0222ab149065
+G03 neck|Curve bow|12m-r8|soft	10	0	against	9	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					799	14	7b0b1eedbcebe9da
+G03 neck|Curve bow|12m-r8|soft	10	0	against	8	0	2	1	Fence	Fence	turn	8.0	9.0	33.6	33.1	0.00	0.01	2.55	0.0	0	0	679ae9be520c687c
+G03 neck|Curve bow|12m-r8|soft	10	0	against	7	0	3	1	Fence	Fence	turn	8.0	9.0	45.6	45.1	0.00	0.01	2.50	0.0	0	0	c83909ec6b0e1925
+G03 neck|Curve bow|12m-r8|soft	10	0	against	11	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					740	14	be4970482ad5ebb7
+G03 neck|Curve bow|12m-r8|soft	10	0	against	12	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.54	0.0	0	0	4afe1caa6eefc269
+G03 neck|Curve bow|12m-r8|soft	10	0	against	13	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.54	0.0	0	0	6758207f2b20f230
+G03 neck|Curve bow|12m-r8|soft	11	0	with	10	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					794	14	3de1776e1b8cb645
+G03 neck|Curve bow|12m-r8|soft	11	0	with	9	0	2	1	Fence	Fence	turn	10.0	7.0	33.6	33.1	0.00	0.00	2.83	0.0	0	0	b0b5c6e75d063a13
+G03 neck|Curve bow|12m-r8|soft	11	0	with	8	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.01	0.00	2.83	0.0	0	0	d54441afeb461730
+G03 neck|Curve bow|12m-r8|soft	11	0	with	12	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					708	13	41b328db0a3ed7ce
+G03 neck|Curve bow|12m-r8|soft	11	0	with	13	0	2	1	Fence	Fence	turn	7.0	10.0	33.4	33.1	0.01	0.00	2.98	0.0	0	0	0553662505eed9f3
+G03 neck|Curve bow|12m-r8|soft	11	0	with	14	0	3	1	Fence	Fence	turn	7.0	2.5	52.6	45.1	10.64	0.00	1.93	0.0	0	0	d7fb76be74007268
+G03 neck|Curve bow|12m-r8|soft	11	0	against	10	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					810	14	7b8eca130395412e
+G03 neck|Curve bow|12m-r8|soft	11	0	against	9	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.62	0.0	0	0	7424c34f4a46a634
+G03 neck|Curve bow|12m-r8|soft	11	0	against	8	0	3	1	Fence	Fence	turn	8.0	9.0	45.6	45.1	0.00	0.01	2.55	0.0	0	0	891e02eb4fb39465
+G03 neck|Curve bow|12m-r8|soft	11	0	against	12	0	1	0	Fence	Fence	turn	19.5	8.0	36.7	41.3					699	14	29fb4abc417ddd6b
+G03 neck|Curve bow|12m-r8|soft	11	0	against	13	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.00	2.50	0.0	0	0	66808026ec511aaf
+G03 neck|Curve bow|12m-r8|soft	11	0	against	14	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.50	0.0	0	0	728f07cf99bbeadf
+G03 neck|Curve bow|12m-r8|soft	12	0	with	11	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					848	14	60d368856c0f0710
+G03 neck|Curve bow|12m-r8|soft	12	0	with	10	0	2	1	Fence	Fence	turn	10.0	7.0	33.5	33.1	0.01	0.00	2.89	0.0	0	0	529d1f940552859a
+G03 neck|Curve bow|12m-r8|soft	12	0	with	9	0	3	1	Fence	Fence	turn	10.0	7.0	45.7	45.1	0.01	0.00	2.89	0.0	0	0	87986afc36956b6f
+G03 neck|Curve bow|12m-r8|soft	12	0	with	13	0	1	0	Fence	Fence	turn	18.0	10.0	37.3	41.3					713	13	6f2157153fa7ec14
+G03 neck|Curve bow|12m-r8|soft	12	0	with	14	0	2	1	Fence	Fence	turn	7.0	2.5	40.5	33.1	8.83	0.00	1.83	0.0	0	0	9db48f5799839570
+G03 neck|Curve bow|12m-r8|soft	12	0	with	15	0	3	1	Fence	Fence	turn	7.0	3.0	115.8	45.1	17.36	0.00	1.83	0.0	63	0	4cd5642cd7ae0037
+G03 neck|Curve bow|12m-r8|soft	12	0	against	11	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					791	14	ebc7cba8b7410eae
+G03 neck|Curve bow|12m-r8|soft	12	0	against	10	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.54	0.0	0	0	c4e9e941a9cef20d
+G03 neck|Curve bow|12m-r8|soft	12	0	against	9	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.62	0.0	0	0	28f36df38dfeff6b
+G03 neck|Curve bow|12m-r8|soft	12	0	against	13	0	1	0	Fence	Fence	turn	19.5	8.0	36.8	41.3					711	14	4ce0222eca17c36b
+G03 neck|Curve bow|12m-r8|soft	12	0	against	14	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.64	0.0	0	0	6281e82a3ea067e4
+G03 neck|Curve bow|12m-r8|soft	12	0	against	15	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.64	0.0	0	0	902beb61ed8ee962
+G03 neck|Curve bow|12m-r8|soft	13	0	with	12	0	1	0	Fence	Fence	turn	19.5	8.0	37.7	41.3					850	14	1ffc978483c83c42
+G03 neck|Curve bow|12m-r8|soft	13	0	with	11	0	2	1	Fence	Fence	turn	10.0	7.0	33.4	33.1	0.01	0.00	2.98	0.0	0	0	0cc54b60c812d863
+G03 neck|Curve bow|12m-r8|soft	13	0	with	10	0	3	1	Fence	Fence	turn	10.0	7.0	45.5	45.1	0.01	0.00	2.98	0.0	0	0	15ae36cf7efad11d
+G03 neck|Curve bow|12m-r8|soft	13	0	with	14	0	1	0	Fence	Fence	turn	25.5	2.0	37.6	41.3					705	18	8d253e362b1f6b19
+G03 neck|Curve bow|12m-r8|soft	13	0	with	15	0	2	1	Fence	Fence	turn	39.8	3.0	77.0	33.1	8.60	0.00	7.25	0.0	300	0	5748e43a2af4792e
+G03 neck|Curve bow|12m-r8|soft	13	0	with	16	0	3	1	Fence	Fence	turn	39.8	2.0	171.8	45.1	9.08	0.00	7.25	0.0	300	0	f92533a7623e18c9
+G03 neck|Curve bow|12m-r8|soft	13	0	against	12	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					748	14	62b6a30c0e6974c3
+G03 neck|Curve bow|12m-r8|soft	13	0	against	11	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.00	2.50	0.0	0	0	305cd4762242dc83
+G03 neck|Curve bow|12m-r8|soft	13	0	against	10	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.54	0.0	0	0	057b9c0fa73323b4
+G03 neck|Curve bow|12m-r8|soft	13	0	against	14	0	1	0	Fence	Fence	turn	19.5	8.0	36.8	41.3					744	14	aa18b64d8c3a99dc
+G03 neck|Curve bow|12m-r8|soft	13	0	against	15	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.00	2.49	0.0	0	0	6c66f47e1bd02fc4
+G03 neck|Curve bow|12m-r8|soft	13	0	against	16	0	3	1	Fence	Fence	turn	9.0	8.0	45.5	45.1	0.00	0.01	2.49	0.0	0	0	f0d5a4618b243f10
+G03 neck|Curve bow|12m-r8|soft	14	0	with	13	0	1	0	Fence	Fence	turn	9.0	30.0	39.3	41.3					1085	84	991b292b30dc0937
+G03 neck|Curve bow|12m-r8|soft	14	0	with	12	0	2	1	Fence	Fence	turn	1.7	7.0	39.7	33.1	8.83	0.00	1.83	0.0	0	0	0e2a9e36d9bcc5d7
+G03 neck|Curve bow|12m-r8|soft	14	0	with	11	0	3	1	Fence	Fence	turn	1.7	7.0	51.9	45.1	10.64	0.00	1.93	0.0	0	0	258bf1a165b3898f
+G03 neck|Curve bow|12m-r8|soft	14	0	with	15	0	1	0	Fence	Fence	turn	1.5	0.0	102.9	41.3					477	2	25f1a6842610ac09
+G03 neck|Curve bow|12m-r8|soft	14	0	with	16	0	2	1	Fence	Fence	turn	1.5	0.0	197.7	33.1	0.01	0.00	15.85	157.4	1003	2	47519b4dba188322
+G03 neck|Curve bow|12m-r8|soft	14	0	against	13	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					803	14	cc5081e30faa2a5b
+G03 neck|Curve bow|12m-r8|soft	14	0	against	12	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.64	0.0	0	0	0e9bcc6227d2ff50
+G03 neck|Curve bow|12m-r8|soft	14	0	against	11	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.50	0.0	0	0	3cc6c1801dac7edb
+G03 neck|Curve bow|12m-r8|soft	14	0	against	15	0	1	0	Fence	Fence	turn	19.5	8.0	36.8	41.3					697	14	f21e74aa9b75c775
+G03 neck|Curve bow|12m-r8|soft	14	0	against	16	0	2	1	Fence	Fence	turn	9.0	8.0	33.5	33.1	0.00	0.01	2.52	0.0	0	0	8651680edccaa06b
+G03 neck|Curve bow|12m-r8|soft	15	0	with	14	0	1	0	Fence	Fence	turn	0.0	25.0	81.9	41.3					1021	20	8091e73b610a4e28
+G03 neck|Curve bow|12m-r8|soft	15	0	with	13	0	2	1	Fence	Fence	turn	1.9	40.5	76.5	33.1	8.60	0.00	7.25	0.0	1025	0	8c6e3cc2c8418fb2
+G03 neck|Curve bow|12m-r8|soft	15	0	with	12	0	3	1	Fence	Fence	turn	1.9	7.0	114.7	45.1	17.36	0.00	1.83	0.0	1002	0	64f47d81a33dfe24
+G03 neck|Curve bow|12m-r8|soft	15	0	with	16	0	1	0	Fence	Fence	turn	0.0	0.0	124.7	41.3					493	1	f8a38b4377f0f5ba
+G03 neck|Curve bow|12m-r8|soft	15	0	against	14	0	1	0	Fence	Fence	turn	19.5	10.0	36.8	41.3					845	14	36f75d86c2760014
+G03 neck|Curve bow|12m-r8|soft	15	0	against	13	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.00	2.49	0.0	0	0	dc33d1570662bd4c
+G03 neck|Curve bow|12m-r8|soft	15	0	against	12	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.64	0.0	0	0	4bfa5f8c51163a76
+G03 neck|Curve bow|12m-r8|soft	15	0	against	16	0	1	0	Fence	Fence	turn	19.5	8.0	36.8	41.3					693	14	f0ada3616e81c83d
+G03 neck|Curve bow|12m-r8|soft	16	0	with	15	0	1	0	Fence	Fence	turn	0.0	25.0	101.1	41.3					1057	56	46fc85104610544a
+G03 neck|Curve bow|12m-r8|soft	16	0	with	14	0	2	1	Fence	Fence	turn	0.0	25.0	175.1	33.1	0.01	0.00	16.00	140.7	1029	28	3280ea7838a39ff8
+G03 neck|Curve bow|12m-r8|soft	16	0	with	13	0	3	1	Fence	Fence	turn	2.0	40.5	172.4	45.1	9.08	0.00	7.25	0.0	1029	0	64274adbd91a86e2
+G03 neck|Curve bow|12m-r8|soft	16	0	against	15	0	1	0	Fence	Fence	turn	16.5	16.0	41.2	41.3					691	12	a33a1408ba84846c
+G03 neck|Curve bow|12m-r8|soft	16	0	against	14	0	2	1	Fence	Fence	turn	8.0	9.0	33.5	33.1	0.00	0.01	2.52	0.0	0	0	a96b632cbc88193f
+G03 neck|Curve bow|12m-r8|soft	16	0	against	13	0	3	1	Fence	Fence	turn	8.0	9.0	45.5	45.1	0.00	0.01	2.49	0.0	0	0	800919739057c694

@@ -1,0 +1,241 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G08 endbay|AB 92 deg|12m-r8|soft	-8	0	with	-7	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					720	13	20dced3612e32aca
+G08 endbay|AB 92 deg|12m-r8|soft	-8	0	with	-6	0	2	1	Fence	Fence	turn	11.5	2.0	54.8	33.1	9.69	0.00	4.63	0.0	1009	0	45991f753e434f50
+G08 endbay|AB 92 deg|12m-r8|soft	-8	0	with	-5	0	3	1	Fence	Fence	turn	24.0	8.0	83.8	45.1	10.47	1.97	8.55	45.7	1018	17	af276678a60c3941
+G08 endbay|AB 92 deg|12m-r8|soft	-8	0	against	-7	0	1	0	Fence	Fence	turn	0.0	25.0	88.8	41.3					1021	20	dcb36ec7bd143152
+G08 endbay|AB 92 deg|12m-r8|soft	-8	0	against	-6	0	2	1	Fence	Fence	turn	0.0	25.0	169.6	33.1	0.00	0.00	16.00	134.9	1109	108	09d1f1f9e5382d56
+G08 endbay|AB 92 deg|12m-r8|soft	-8	0	against	-5	0	3	1	Fence	Fence	turn	0.0	25.0	251.8	45.1	0.01	0.00	16.00	214.5	1057	56	e240ab15cfd56ab1
+G08 endbay|AB 92 deg|12m-r8|soft	-7	0	with	-8	0	1	0	Fence	Fence	turn	22.5	12.0	38.3	41.3					888	16	5b6da385faf3b0a4
+G08 endbay|AB 92 deg|12m-r8|soft	-7	0	with	-6	0	1	0	Fence	Fence	turn	10.5	2.0	68.3	41.3					1009	8	1c150007a5653f10
+G08 endbay|AB 92 deg|12m-r8|soft	-7	0	with	-5	0	2	1	Fence	Fence	turn	64.5	6.0	41.6	33.1	0.79	2.40	8.10	10.5	1045	44	745a7803220a996e
+G08 endbay|AB 92 deg|12m-r8|soft	-7	0	with	-4	0	3	1	Fence	Fence	BudgetSpent									5000		
+G08 endbay|AB 92 deg|12m-r8|soft	-7	0	against	-8	0	1	0	Fence	Fence	turn	0.0	0.0	111.8	41.3					449	1	52d723e6231553f6
+G08 endbay|AB 92 deg|12m-r8|soft	-7	0	against	-6	0	1	0	Fence	Fence	turn	0.0	25.0	88.8	41.3					1045	44	e9b85492a32694e2
+G08 endbay|AB 92 deg|12m-r8|soft	-7	0	against	-5	0	2	1	Fence	Fence	turn	0.0	25.0	169.6	33.1	0.00	0.00	16.00	134.4	1077	76	b6ee1d1bcb1937d8
+G08 endbay|AB 92 deg|12m-r8|soft	-7	0	against	-4	0	3	1	Fence	Fence	turn	3.0	54.0	166.2	45.1	8.00	0.00	7.38	0.0	1057	0	551ac2adb808bc15
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	with	-7	0	1	0	Fence	Fence	turn	1.5	50.0	39.9	41.3					1057	56	ba316be5062483c2
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	with	-8	0	2	1	Fence	Fence	turn	2.0	11.5	54.8	33.1	9.69	0.00	4.63	0.0	1003	0	d859e2577f0c0114
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	with	-5	0	1	0	Fence	Fence	turn	1.5	6.0	73.0	41.3					1253	252	692720fc4ba06147
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	with	-4	0	2	1	Fence	Fence	turn	42.0	10.0	33.1	33.1	0.00	10.15	4.72	3.7	1303	302	5c2eea16f52ab708
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	with	-3	0	3	1	Fence	Fence	turn	42.0	10.0	45.3	45.1	0.00	14.75	4.77	5.9	1484	483	a0d655793ec4f993
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	against	-7	0	1	0	Fence	Fence	turn	0.0	0.0	111.8	41.3					514	1	4eeef639f687f9c8
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	against	-8	0	2	1	Fence	Fence	turn	0.0	0.0	193.7	33.1	0.00	0.00	15.76	152.2	1002	1	993a2e36022ef2e5
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	against	-5	0	1	0	Fence	Fence	turn	0.0	25.0	88.8	41.3					1041	40	2d29467575e5557c
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	against	-4	0	2	1	Fence	Fence	turn	1.6	54.0	82.0	33.1	7.78	0.00	7.38	0.0	1037	0	e5099f277f4602d2
+G08 endbay|AB 92 deg|12m-r8|soft	-6	0	against	-3	0	3	1	Fence	Fence	turn	1.6	7.5	131.2	45.1	17.16	0.00	2.12	0.0	1002	0	6761897b1b70bab5
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	with	-6	0	1	0	Fence	Fence	turn	6.0	50.0	36.8	41.3					1069	68	10ec1a540b7e0c79
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	with	-7	0	2	1	Fence	Fence	turn	7.5	60.0	47.0	33.1	0.79	2.40	7.31	11.4	1225	224	4e23f58cb6286b15
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	with	-8	0	3	1	Fence	Fence	turn	10.5	12.0	97.6	45.1	10.47	1.97	5.02	7.0	1009	8	0537bcd4e80ddd3d
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	with	-4	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					1014	13	a4b71d958570bc4b
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	with	-3	0	2	1	Fence	Fence	turn	7.5	9.5	33.7	33.1	0.00	0.01	2.78	0.0	0	0	d3e20ac08613721d
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	7.5	9.5	45.7	45.1	0.00	0.01	2.72	0.0	0	0	a8a7a1390f1af51a
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	against	-6	0	1	0	Fence	Fence	turn	0.0	0.0	111.7	41.3					546	1	6dc56db36d46d657
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	against	-7	0	2	1	Fence	Fence	turn	0.0	0.0	193.7	33.1	0.00	0.00	15.76	152.2	1002	1	2fce3d8aa6667369
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	against	-8	0	3	1	Fence	Fence	turn	0.0	0.0	276.2	45.1	0.01	0.00	15.77	231.2	1002	1	42aa0655800e3878
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	against	-4	0	1	0	Fence	Fence	turn	6.0	40.0	41.7	41.3					1033	32	b1be4e4677f29267
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	against	-3	0	2	1	Fence	Fence	turn	2.1	7.5	48.9	33.1	11.19	0.00	2.12	0.0	0	0	1cb72e92b5d60ff1
+G08 endbay|AB 92 deg|12m-r8|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	2.1	8.0	61.8	45.1	13.99	0.00	1.79	0.0	0	0	ba1d3874b2c940b6
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	with	-5	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					738	14	29b212ef383f0708
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	with	-6	0	2	1	Fence	Fence	turn	10.5	50.0	36.4	33.1	0.00	10.15	7.05	10.3	1053	52	4da7a186ba5c6a62
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	with	-7	0	3	1	Fence	Fence	turn	13.5	60.0	58.8	45.1	0.63	12.04	7.30	12.8	1625	624	9db347136f411d30
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	with	-3	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					715	13	383c815e4e9eefdf
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	with	-2	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.72	0.0	0	0	1cff489815b52386
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	with	-1	0	3	1	Fence	Fence	turn	7.5	40.0	45.1	45.1	0.00	12.36	5.92	19.0	1029	28	447234370834f3d4
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	against	-5	0	1	0	Fence	Fence	turn	34.5	0.0	36.8	41.3					1025	24	949ec425a9a1def8
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	against	-6	0	2	1	Fence	Fence	turn	54.0	2.0	82.5	33.1	7.78	0.00	7.38	0.0	389	0	166f7fa2cce0d3a4
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	against	-7	0	3	1	Fence	Fence	turn	54.0	3.0	166.2	45.1	8.00	0.00	7.38	0.0	389	0	c803d60dbd044d01
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	against	-3	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					740	14	debedce4aedb821f
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	against	-2	0	2	1	Fence	Fence	turn	9.5	8.0	34.2	33.1	0.00	0.01	2.76	0.0	0	0	f9cc721c014e1eb4
+G08 endbay|AB 92 deg|12m-r8|soft	-4	0	against	-1	0	3	1	Fence	Fence	turn	9.5	7.5	45.7	45.1	0.00	0.00	2.76	0.0	0	0	ab60d20eabfde06a
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	with	-4	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					770	14	10004e5a3de8973a
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	with	-5	0	2	1	Fence	Fence	turn	9.5	7.5	33.7	33.1	0.00	0.01	2.78	0.0	0	0	77c80dfdb4715155
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	with	-6	0	3	1	Fence	Fence	turn	10.5	50.0	47.4	45.1	0.00	14.75	8.05	21.2	1061	60	0cc65db0f0bf87fb
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	with	-2	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					734	13	e2c4c7e009d94e06
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	with	-1	0	2	1	Fence	Fence	turn	7.5	40.0	33.4	33.1	0.00	8.41	5.84	7.3	1025	24	ae2274f47a64ece7
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	15.0	60.0	53.3	45.1	0.00	10.27	8.69	24.2	2197	1196	3143f64c7ef382e5
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	against	-4	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					695	13	d7eb74f03292ebaf
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	against	-5	0	2	1	Fence	Fence	turn	7.5	3.0	49.9	33.1	11.19	0.00	2.12	0.0	28	0	6d9c0329506fa4c8
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	against	-6	0	3	1	Fence	Fence	turn	7.5	2.0	131.6	45.1	17.16	0.00	2.12	0.0	65	0	440034808a57ba27
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	against	-2	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					714	14	7f7d36a9a210db4a
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	against	-1	0	2	1	Fence	Fence	turn	9.5	7.5	33.7	33.1	0.01	0.00	2.71	0.0	0	0	4c9345737cb37a5a
+G08 endbay|AB 92 deg|12m-r8|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	9.5	7.5	45.8	45.1	0.01	0.00	2.71	0.0	0	0	00ee822cb5886a6f
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	with	-3	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					1015	14	c04adca43bbabfe7
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	with	-4	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.00	2.72	0.0	0	0	91ba0653595013ea
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	with	-5	0	3	1	Fence	Fence	turn	9.5	7.5	45.7	45.1	0.00	0.01	2.72	0.0	0	0	34ff2b3a07066912
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	with	-1	0	1	0	Fence	Fence	turn	18.0	40.0	39.6	41.3					1265	264	285f85f46c8cbc91
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	with	0	0	2	1	Fence	Fence	turn	4.5	60.0	36.1	33.1	0.00	1.79	8.67	9.1	1021	20	11f435c78c92249e
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	with	1	0	3	1	Fence	Fence	turn	4.5	60.0	58.1	45.1	4.72	1.64	11.43	28.9	1029	28	6d104644fb4146bd
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	against	-3	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					709	13	8236bfdc32cfcb53
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	against	-4	0	2	1	Fence	Fence	turn	7.5	9.5	33.7	33.1	0.00	0.01	2.76	0.0	0	0	5463298fd1cc65c0
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	against	-5	0	3	1	Fence	Fence	turn	7.5	3.0	62.2	45.1	13.99	0.00	1.79	0.0	0	0	a30f298804a818eb
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	against	-1	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					732	14	1bfb660f766d35e0
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	against	0	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.00	2.76	0.0	0	0	8aabec3b97f2c6a7
+G08 endbay|AB 92 deg|12m-r8|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	9.5	7.5	45.6	45.1	0.00	0.00	2.76	0.0	0	0	9a33dc6478b0dfbe
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	with	-2	0	1	0	Fence	Fence	turn	1.5	6.0	69.7	41.3					1329	328	ed0db41191e69ea8
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	with	-3	0	2	1	Fence	Fence	turn	36.0	8.0	33.5	33.1	0.00	8.41	4.59	2.9	1100	99	34b4bcc48fa0abb7
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	with	-4	0	3	1	Fence	Fence	turn	36.0	8.0	45.6	45.1	0.00	12.36	4.73	6.5	1181	180	d04db5739ddee16f
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	with	0	0	1	0	Fence	Fence	turn	4.5	50.0	37.1	41.3					1437	436	1e6acfae884cb77c
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	with	1	0	2	1	Fence	Fence	turn	2.0	32.0	49.6	33.1	4.66	0.00	6.56	0.0	0	0	c9554f1cd9088a03
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	with	2	0	3	1	Fence	Fence	turn	2.0	9.5	78.4	45.1	11.84	0.00	2.79	0.0	1003	0	d12edff540be2dba
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	against	-2	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					751	13	406c603c59b31282
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	against	-3	0	2	1	Fence	Fence	turn	7.5	10.5	34.7	33.1	0.01	0.00	2.71	0.0	0	0	4ea2d746c77747a8
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	7.5	9.5	45.7	45.1	0.00	0.00	2.76	0.0	0	0	9a61a9a889a6da76
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	against	0	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					790	14	58b847a696aa00d4
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.00	2.71	0.0	0	0	fb497572554b421a
+G08 endbay|AB 92 deg|12m-r8|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	9.5	8.5	46.8	45.1	0.00	0.00	2.71	0.0	0	0	70e9924c9ec66805
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	with	-1	0	1	0	Fence	Fence	turn	1.5	2.0	70.8	41.3					1003	2	d535744a2db33b88
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	with	-2	0	2	1	Fence	Fence	turn	49.5	6.0	46.3	33.1	0.00	1.79	6.76	4.9	1035	34	42af9eb960c83a97
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	64.5	10.0	47.6	45.1	0.00	10.27	9.33	18.6	1866	865	2aa8a2a1ccb37faa
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	with	1	0	1	0	Fence	Fence	turn	4.5	30.0	41.0	41.3					1041	40	3d872efd832ec762
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	with	2	0	2	1	Fence	Fence	turn	2.0	9.5	42.0	33.1	7.97	0.00	2.79	0.0	0	0	12d1cf09d6fd4789
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	with	3	0	3	1	Fence	Fence	turn	2.0	9.5	54.1	45.1	10.08	0.00	2.78	0.0	0	0	3f675639a9358d6a
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	against	-1	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					736	13	886c4f8056897509
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	against	-2	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.76	0.0	0	0	d8403dcb4e3cb6cf
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	7.5	10.5	46.7	45.1	0.01	0.00	2.71	0.0	0	0	69c9de8936a7b475
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	against	1	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					799	14	a829d6b0dbc87571
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	against	2	0	2	1	Fence	Fence	turn	9.5	8.5	34.7	33.1	0.00	0.01	2.78	0.0	0	0	6867bc65d00b02f4
+G08 endbay|AB 92 deg|12m-r8|soft	0	0	against	3	0	3	1	Fence	Fence	turn	9.5	7.5	45.7	45.1	0.00	0.00	2.78	0.0	0	0	03a012de548bcb92
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	with	0	0	1	0	Fence	Fence	turn	31.5	2.0	36.9	41.3					1023	22	14df2e9b7ae25c84
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	with	-1	0	2	1	Fence	Fence	turn	32.0	2.0	49.6	33.1	4.66	0.00	6.56	0.0	0	0	c72ede552bded97f
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	37.5	6.0	79.1	45.1	4.72	1.64	7.49	33.7	1027	26	2ecccd42a6fb43d1
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	with	2	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					655	13	874784c6eda69cbe
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	with	3	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.78	0.0	0	0	a2f0167f9e71726a
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	with	4	0	3	1	Fence	Fence	turn	7.5	9.5	45.6	45.1	0.00	0.00	2.67	0.0	0	0	53b06807e27dbbac
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	against	0	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					697	13	c548c233e0a1977d
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	against	-1	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.71	0.0	0	0	3e870654478ebeb6
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	7.5	9.5	45.6	45.1	0.00	0.00	2.76	0.0	0	0	849f6ab1be5c9ffe
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	against	2	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					764	14	554025ec6abc4c0e
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	against	3	0	2	1	Fence	Fence	turn	9.5	7.5	33.7	33.1	0.00	0.00	2.71	0.0	0	0	bf817b401cfab91d
+G08 endbay|AB 92 deg|12m-r8|soft	1	0	against	4	0	3	1	Fence	Fence	turn	9.5	7.5	45.8	45.1	0.00	0.00	2.71	0.0	0	0	ca0b91e79664f491
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	with	1	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					768	14	63bda354471d9647
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	with	0	0	2	1	Fence	Fence	turn	9.5	2.0	42.0	33.1	7.97	0.00	2.79	0.0	0	0	0cfb34c762640c11
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	with	-1	0	3	1	Fence	Fence	turn	9.5	2.0	78.4	45.1	11.84	0.00	2.79	0.0	1009	0	f4617b1524669e0e
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	with	3	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					700	13	ff4847801d4ff248
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	with	4	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.67	0.0	0	0	a2a4580656d32ce5
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	with	5	0	3	1	Fence	Fence	turn	7.5	9.5	45.6	45.1	0.00	0.01	2.73	0.0	0	0	76d6ac9d1828d42e
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	against	1	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					694	13	b802812167392692
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	against	0	0	2	1	Fence	Fence	turn	7.3	9.5	33.5	33.1	0.00	0.01	2.78	0.0	0	0	24ad81a209cbc0a6
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	7.3	9.5	45.6	45.1	0.00	0.00	2.71	0.0	0	0	0506d850abcef443
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	against	3	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					771	14	e1cec3f06effa6ad
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	against	4	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.00	2.79	0.0	0	0	5ae423b6e6c3a9fd
+G08 endbay|AB 92 deg|12m-r8|soft	2	0	against	5	0	3	1	Fence	Fence	turn	9.5	7.5	45.6	45.1	0.00	0.00	2.79	0.0	0	0	e4a7d3be4cbef396
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	with	2	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					767	14	2212f2a7ea69079d
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	with	1	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.00	2.78	0.0	0	0	43a5d40f0942fdee
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	with	0	0	3	1	Fence	Fence	turn	9.5	2.0	54.1	45.1	10.08	0.00	2.78	0.0	0	0	b27e13e32a37dbae
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	with	4	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					730	13	af159d5099a30def
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	with	5	0	2	1	Fence	Fence	turn	7.5	9.5	33.6	33.1	0.00	0.00	2.73	0.0	0	0	d0348f44cb7cb750
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	with	6	0	3	1	Fence	Fence	turn	7.5	9.5	45.7	45.1	0.00	0.00	2.80	0.0	0	0	86e6acb6fdd4d280
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	against	2	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					671	13	f3e9b857b2731c13
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	against	1	0	2	1	Fence	Fence	turn	7.5	10.0	34.2	33.1	0.00	0.00	2.71	0.0	0	0	4e754fbae2906a9f
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	against	0	0	3	1	Fence	Fence	turn	7.5	9.5	45.7	45.1	0.00	0.00	2.78	0.0	0	0	e55b055aaf334366
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	against	4	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					727	14	22dbc163791aa023
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	against	5	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.00	2.77	0.0	0	0	49792fb0a59dd023
+G08 endbay|AB 92 deg|12m-r8|soft	3	0	against	6	0	3	1	Fence	Fence	turn	9.5	8.5	46.8	45.1	0.00	0.00	2.77	0.0	0	0	c6669c0ff3380c08
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	with	3	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					805	14	e901075eb8fe5595
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	with	2	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.00	2.67	0.0	0	0	658ba44b2b7d5ced
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	with	1	0	3	1	Fence	Fence	turn	9.5	7.5	45.6	45.1	0.00	0.00	2.67	0.0	0	0	2593979c85ddbb40
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	with	5	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					782	13	428edcd4bcb0a680
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	with	6	0	2	1	Fence	Fence	turn	7.1	9.5	33.2	33.1	0.00	0.00	2.80	0.0	0	0	fac5a76a948c69da
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	with	7	0	3	1	Fence	Fence	turn	7.1	9.5	45.3	45.1	0.00	0.00	2.79	0.0	0	0	0bfb50ad4e806122
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	against	3	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					746	13	6bd58c5f2421420b
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	against	2	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.79	0.0	0	0	895633eea56e9155
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	against	1	0	3	1	Fence	Fence	turn	7.5	10.0	46.2	45.1	0.00	0.00	2.71	0.0	0	0	0c04df08c496a903
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	against	5	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					764	14	f6c3f99e9dd00cfe
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	against	6	0	2	1	Fence	Fence	turn	9.5	8.5	34.7	33.1	0.00	0.00	2.78	0.0	0	0	79a0c040064c6ebc
+G08 endbay|AB 92 deg|12m-r8|soft	4	0	against	7	0	3	1	Fence	Fence	turn	9.5	7.5	45.7	45.1	0.00	0.00	2.78	0.0	0	0	c36a95284f2886ec
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	with	4	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					822	14	51ca6f5edabbd517
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	with	3	0	2	1	Fence	Fence	turn	9.5	7.5	33.6	33.1	0.00	0.00	2.73	0.0	0	0	a48d8320e9738b8c
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	with	2	0	3	1	Fence	Fence	turn	9.5	7.5	45.6	45.1	0.00	0.01	2.73	0.0	0	0	631e7abace2ecef6
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	with	6	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					745	13	2e7965b34941e83e
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	with	7	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.79	0.0	0	0	5fc1ef623dea54d1
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	with	8	0	3	1	Fence	Fence	turn	7.5	9.5	45.6	45.1	0.00	0.00	2.65	0.0	0	0	6840431f008c654c
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	against	4	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					768	13	b05e164a14701ff6
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	against	3	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.77	0.0	0	0	15db99d18878b96b
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	against	2	0	3	1	Fence	Fence	turn	7.5	9.5	45.6	45.1	0.00	0.00	2.79	0.0	0	0	4975bc1a7f12393a
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	against	6	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					782	14	f73c9f247445ea62
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	against	7	0	2	1	Fence	Fence	turn	9.4	7.5	33.6	33.1	0.00	0.00	2.76	0.0	0	0	f89bbee4123dcf59
+G08 endbay|AB 92 deg|12m-r8|soft	5	0	against	8	0	3	1	Fence	Fence	turn	9.4	7.5	45.7	45.1	0.01	0.00	2.76	0.0	0	0	8deb26739ef30012
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	with	5	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					707	14	901f412eda800cd2
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	with	4	0	2	1	Fence	Fence	turn	9.5	7.5	33.7	33.1	0.00	0.00	2.80	0.0	0	0	9b5aed561879d286
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	with	3	0	3	1	Fence	Fence	turn	9.5	7.5	45.7	45.1	0.00	0.00	2.80	0.0	0	0	0dd98a3b093eec3c
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	with	7	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					736	13	d1cf7642fd7009e5
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	with	8	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.01	0.00	2.65	0.0	0	0	f2ea86ae99e01e7f
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	with	9	0	3	1	Fence	Fence	turn	7.5	9.5	45.6	45.1	0.00	0.00	2.73	0.0	0	0	ca5eb5fcdb3f6bcf
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	against	5	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					756	13	b159a0c34689accf
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	against	4	0	2	1	Fence	Fence	turn	7.4	9.5	33.5	33.1	0.00	0.00	2.78	0.0	0	0	c5bd6ea451e31b06
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	against	3	0	3	1	Fence	Fence	turn	7.4	9.5	45.7	45.1	0.00	0.00	2.77	0.0	0	0	b2f846567527e6d2
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	against	7	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					751	14	049f747afd02026f
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	against	8	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.01	2.81	0.0	0	0	46215e39ccf0eb22
+G08 endbay|AB 92 deg|12m-r8|soft	6	0	against	9	0	3	1	Fence	Fence	turn	9.5	7.5	45.6	45.1	0.00	0.01	2.81	0.0	0	0	8fc9658f8468fc98
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	with	6	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					740	14	b9fa3431e7c864ef
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	with	5	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.00	2.79	0.0	0	0	8b7aaf3008275401
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	with	4	0	3	1	Fence	Fence	turn	9.5	7.5	45.8	45.1	0.00	0.00	2.79	0.0	0	0	ea6d1641b0c5cf8a
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	with	8	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					719	13	4ee45b1679949d04
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	with	9	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.01	2.73	0.0	0	0	ccc7841ac22a6259
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	with	10	0	3	1	Fence	Fence	turn	7.5	2.0	80.1	45.1	18.02	0.00	2.02	0.0	36	0	1d4fcfaddf9d1f76
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	against	6	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					711	13	0656fcf5347f0fdc
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	against	5	0	2	1	Fence	Fence	turn	7.5	10.0	34.2	33.1	0.00	0.00	2.76	0.0	0	0	1b76393a3704eaa0
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	against	4	0	3	1	Fence	Fence	turn	7.5	9.5	45.7	45.1	0.00	0.00	2.78	0.0	0	0	193dfcdf10985b94
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	against	8	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					785	14	c895a9a8336c7900
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	against	9	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.00	2.79	0.0	0	0	9f0a98d81783e079
+G08 endbay|AB 92 deg|12m-r8|soft	7	0	against	10	0	3	1	Fence	Fence	turn	9.5	8.5	46.8	45.1	0.00	0.01	2.79	0.0	0	0	625bc2a5a606a124
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	with	7	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					756	14	b96b666b0f93b01a
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	with	6	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.01	0.00	2.65	0.0	0	0	322b7f9b271226eb
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	with	5	0	3	1	Fence	Fence	turn	9.5	7.5	45.6	45.1	0.00	0.00	2.65	0.0	0	0	9c493c67d0c1ce88
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	with	9	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					761	13	8224afbdbd861133
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	with	10	0	2	1	Fence	Fence	turn	6.9	2.0	67.5	33.1	12.52	0.00	1.84	0.0	43	0	554a2eea7b9abbee
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	with	11	0	3	1	Fence	Fence	turn	6.9	3.0	151.2	45.1	15.16	0.00	1.84	0.0	65	0	db7610699c535902
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	against	7	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					739	13	417c26cf908a3239
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	against	6	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.01	2.81	0.0	0	0	9052a917a9aa1f82
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	against	5	0	3	1	Fence	Fence	turn	7.5	10.0	46.2	45.1	0.01	0.00	2.76	0.0	0	0	0a9fa2694db46bcf
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	against	9	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					755	14	de65d4f3185bcb47
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	against	10	0	2	1	Fence	Fence	turn	9.5	8.5	34.7	33.1	0.00	0.01	2.76	0.0	0	0	bf6b6a3050be66fa
+G08 endbay|AB 92 deg|12m-r8|soft	8	0	against	11	0	3	1	Fence	Fence	turn	9.5	7.5	45.7	45.1	0.00	0.00	2.76	0.0	0	0	8dbffaaa7c78dacd
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	with	8	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					659	14	170533a7a9af137d
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	with	7	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.01	2.73	0.0	0	0	e7321e9ff104377d
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	with	6	0	3	1	Fence	Fence	turn	9.5	7.5	45.6	45.1	0.00	0.00	2.73	0.0	0	0	7f1965b4960d6a5f
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	with	10	0	1	0	Fence	Fence	turn	10.5	0.0	71.7	41.3					838	8	79de40acfdc33dfb
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	with	11	0	2	1	Fence	Fence	turn	75.5	3.0	82.2	33.1	4.89	0.00	7.30	0.0	494	0	8f7c215f4caa9537
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	with	12	0	3	1	Fence	Fence	turn	75.5	2.0	163.9	45.1	4.98	0.00	7.30	0.0	494	0	5a358a5c5cb7adc4
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	against	8	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					739	13	d8dcdae4f6cbf777
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	against	7	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.79	0.0	0	0	282ebce42d329299
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	against	6	0	3	1	Fence	Fence	turn	7.5	9.5	45.6	45.1	0.00	0.01	2.81	0.0	0	0	abb0e255b8176e30
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	against	10	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					770	14	7549a2d8409c0c0c
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	against	11	0	2	1	Fence	Fence	turn	9.5	7.5	33.7	33.1	0.00	0.00	2.75	0.0	0	0	2ab6564c40c3bc52
+G08 endbay|AB 92 deg|12m-r8|soft	9	0	against	12	0	3	1	Fence	Fence	turn	9.5	7.5	45.7	45.1	0.00	0.00	2.75	0.0	0	0	9c6a086128df6bee
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	with	9	0	1	0	Fence	Fence	turn	0.0	50.0	47.8	41.3					1097	96	7ba2ec6598dc0bd8
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	with	8	0	2	1	Fence	Fence	turn	1.1	7.5	67.2	33.1	12.52	0.00	1.84	0.0	1002	0	1224eaeb670f2934
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	with	7	0	3	1	Fence	Fence	turn	1.1	7.5	79.2	45.1	18.02	0.00	2.02	0.0	1002	0	8b5b8560e1b7cf5e
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	with	11	0	1	0	Fence	Fence	turn	0.0	0.0	111.8	41.3					506	1	f447148aedb6effe
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	with	12	0	2	1	Fence	Fence	turn	0.0	0.0	193.7	33.1	0.00	0.00	15.76	152.8	1002	1	c2ba95b22b547784
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	with	13	0	3	1	Fence	Fence	turn	0.0	0.0	276.2	45.1	0.00	0.01	15.76	231.7	1002	1	4f6173eb88cbc03d
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	against	9	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					757	13	33f04841771dc7f9
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	against	8	0	2	1	Fence	Fence	turn	7.4	9.5	33.6	33.1	0.00	0.01	2.76	0.0	0	0	e8ed54d8ab7f3840
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	against	7	0	3	1	Fence	Fence	turn	7.4	9.5	45.7	45.1	0.00	0.01	2.79	0.0	0	0	352fb24474198b3a
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	against	11	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					800	14	d407555f8b00effd
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	against	12	0	2	1	Fence	Fence	turn	9.5	7.5	33.5	33.1	0.00	0.01	2.79	0.0	0	0	d777264182884716
+G08 endbay|AB 92 deg|12m-r8|soft	10	0	against	13	0	3	1	Fence	Fence	NoTurnFits									300		
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	with	10	0	1	0	Fence	Fence	turn	0.0	25.0	88.8	41.3					1257	256	bc6eaa3b37f32836
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	with	9	0	2	1	Fence	Fence	turn	0.0	25.0	136.1	33.1	4.89	0.00	16.00	101.9	1049	48	cba3bd6a0848a2bf
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	with	8	0	3	1	Fence	Fence	turn	1.9	7.5	150.7	45.1	15.16	0.00	1.84	0.0	1002	0	94e4c9a26cd8eced
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	with	12	0	1	0	Fence	Fence	turn	0.0	0.0	111.8	41.3					561	1	1c49b442902779d0
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	with	13	0	2	1	Fence	Fence	turn	0.0	0.0	193.7	33.1	0.00	0.01	15.76	152.2	1002	1	e23183b6d2ed206b
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	against	10	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					749	13	d848f37b1f2d8688
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	against	9	0	2	1	Fence	Fence	turn	7.5	9.5	33.7	33.1	0.00	0.00	2.75	0.0	0	0	99c2a4f24788d8ca
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	against	8	0	3	1	Fence	Fence	turn	7.5	9.5	45.7	45.1	0.00	0.00	2.76	0.0	0	0	c96d82b200bc10dd
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	against	12	0	1	0	Fence	Fence	turn	19.5	8.0	37.5	41.3					826	14	cf0c9548a685c590
+G08 endbay|AB 92 deg|12m-r8|soft	11	0	against	13	0	2	1	Fence	Fence	NoTurnFits									300		
+G08 endbay|AB 92 deg|12m-r8|soft	12	0	with	11	0	1	0	Fence	Fence	turn	0.0	25.0	88.8	41.3					1041	40	4f8301a6645b89b9
+G08 endbay|AB 92 deg|12m-r8|soft	12	0	with	10	0	2	1	Fence	Fence	turn	0.0	25.0	169.6	33.1	0.00	0.00	16.00	134.4	1053	52	c4cf647331aded55
+G08 endbay|AB 92 deg|12m-r8|soft	12	0	with	9	0	3	1	Fence	Fence	turn	0.0	25.0	217.7	45.1	4.98	0.00	16.46	181.4	1093	92	fb8cd6139f47f3e6
+G08 endbay|AB 92 deg|12m-r8|soft	12	0	with	13	0	1	0	Fence	Fence	turn	0.0	0.0	111.7	41.3					328	1	74aa585b7607820b
+G08 endbay|AB 92 deg|12m-r8|soft	12	0	against	11	0	1	0	Fence	Fence	turn	18.0	10.0	37.5	41.3					741	13	cef07ee7ccb6543b
+G08 endbay|AB 92 deg|12m-r8|soft	12	0	against	10	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.01	2.79	0.0	0	0	b8c4682bab870236
+G08 endbay|AB 92 deg|12m-r8|soft	12	0	against	9	0	3	1	Fence	Fence	turn	7.5	9.5	45.7	45.1	0.00	0.00	2.75	0.0	0	0	4b37ce0d59fb2e8e
+G08 endbay|AB 92 deg|12m-r8|soft	12	0	against	13	0	1	0	Fence	Fence	NoTurnFits									300		
+G08 endbay|AB 92 deg|12m-r8|soft	13	0	with	12	0	1	0	Fence	Fence	turn	0.0	25.0	88.8	41.3					1021	20	f9673863e28c4e5c
+G08 endbay|AB 92 deg|12m-r8|soft	13	0	with	11	0	2	1	Fence	Fence	turn	0.0	25.0	169.6	33.1	0.00	0.01	16.00	134.4	1021	20	03b32332c4ff6cec
+G08 endbay|AB 92 deg|12m-r8|soft	13	0	with	10	0	3	1	Fence	Fence	turn	0.0	25.0	251.8	45.1	0.00	0.01	16.00	213.5	1021	20	4dad1aacc81991b8
+G08 endbay|AB 92 deg|12m-r8|soft	13	0	against	12	0	1	0	Fence	Fence	turn	15.0	20.0	40.9	41.3					1213	212	984a626e3c39bf7f
+G08 endbay|AB 92 deg|12m-r8|soft	13	0	against	11	0	2	1	Fence	Fence	turn	7.5	9.5	33.5	33.1	0.00	0.00	2.78	0.0	0	0	b2e304805d142ebe
+G08 endbay|AB 92 deg|12m-r8|soft	13	0	against	10	0	3	1	Fence	Fence	turn	7.5	9.5	45.6	45.1	0.00	0.01	2.79	0.0	0	0	968a48bddaa8dc9a

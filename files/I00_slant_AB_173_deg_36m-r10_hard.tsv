@@ -1,0 +1,59 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+I00 slant|AB 173 deg|36m-r10|hard	-3	0	with	-2	0	1	1	Fence	Fence	NoTurnFits									52		
+I00 slant|AB 173 deg|36m-r10|hard	-3	0	with	-1	0	2	1	Fence	Fence	NoTurnFits									52		
+I00 slant|AB 173 deg|36m-r10|hard	-3	0	with	0	1	3	1	Fence	Fence	NoTurnFits									52		
+I00 slant|AB 173 deg|36m-r10|hard	-3	0	against	-2	0	1	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	-3	0	against	-1	0	2	1	Fence	Fence	NoTurnFits									52		
+I00 slant|AB 173 deg|36m-r10|hard	-3	0	against	0	1	3	1	Fence	Obstacle	NoTurnFits									52		
+I00 slant|AB 173 deg|36m-r10|hard	-2	0	with	-3	0	1	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	-2	0	with	-1	0	1	1	Fence	Fence	turn	26.9	32.5	49.4	47.4	0.00	0.00	3.70	0.0	0	0	0b8c5b409258f029
+I00 slant|AB 173 deg|36m-r10|hard	-2	0	with	0	1	2	1	Fence	Fence	turn	26.9	32.5	86.5	83.4	0.01	0.00	3.74	0.0	0	0	f83918934431eef7
+I00 slant|AB 173 deg|36m-r10|hard	-2	0	with	1	0	3	1	Fence	Fence	turn	26.9	51.5	155.2	119.4	14.00	0.00	2.02	0.0	0	0	a44d5a249c487099
+I00 slant|AB 173 deg|36m-r10|hard	-2	0	against	-3	0	1	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	-2	0	against	-1	0	1	1	Fence	Fence	NoTurnFits									451		
+I00 slant|AB 173 deg|36m-r10|hard	-2	0	against	0	0	2	1	Fence	Fence	NoTurnFits									451		
+I00 slant|AB 173 deg|36m-r10|hard	-2	0	against	1	0	3	1	Fence	Fence	NoTurnFits									453		
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	with	-2	0	1	1	Fence	Fence	turn	31.5	28.0	49.6	47.4	0.00	0.00	3.70	0.0	0	0	11d9cf2265fe66da
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	with	-3	0	2	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	with	0	1	1	1	Fence	Fence	turn	26.8	32.5	49.4	47.4	0.01	0.00	3.74	0.0	0	0	09d88b91ee42b041
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	26.8	51.5	118.1	83.4	14.00	0.00	2.05	0.0	0	0	3e98037f04e5a23f
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	with	2	0	3	1	Fence	Fence	turn	26.8	52.5	216.6	119.4	14.00	0.00	2.05	0.0	300	0	6d919f6bd2d0194b
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	against	-2	0	1	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	against	-3	0	2	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	against	0	0	1	1	Fence	Fence	turn	38.5	28.5	51.9	47.4	0.00	0.01	4.90	0.0	0	0	e14cc11c7ee9c439
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	38.5	27.0	91.8	83.4	0.00	0.01	4.90	0.0	0	0	a8fda6f17a3b02b4
+I00 slant|AB 173 deg|36m-r10|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	38.5	28.5	134.9	119.4	0.00	0.01	4.90	0.0	0	0	6e92da5431b041b7
+I00 slant|AB 173 deg|36m-r10|hard	0	0	with	-1	0	1	1	Obstacle	Fence	turn	62.0	28.0	308.8	47.4	14.00	0.00	2.05	0.0	5000	0	c84e3b2a12a034f8
+I00 slant|AB 173 deg|36m-r10|hard	0	0	with	-2	0	2	1	Obstacle	Fence	BudgetSpent									5000		
+I00 slant|AB 173 deg|36m-r10|hard	0	0	with	-3	0	3	1	Obstacle	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	0	0	with	1	0	1	1	Obstacle	Fence	BudgetSpent									5000		
+I00 slant|AB 173 deg|36m-r10|hard	0	0	with	2	0	2	1	Obstacle	Fence	NoTurnFits									300		
+I00 slant|AB 173 deg|36m-r10|hard	0	0	against	-1	0	1	1	Fence	Fence	turn	28.5	38.5	51.9	47.4	0.00	0.01	4.90	0.0	0	0	59d8b62dc8b55a79
+I00 slant|AB 173 deg|36m-r10|hard	0	0	against	-2	0	2	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	0	0	against	-3	0	3	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	0	0	against	1	0	1	1	Fence	Fence	turn	37.9	27.0	49.7	47.4	0.00	0.00	4.85	0.0	0	0	2795f48a91d2f4c9
+I00 slant|AB 173 deg|36m-r10|hard	0	0	against	2	0	2	1	Fence	Fence	turn	37.9	28.5	92.8	83.4	0.00	0.01	4.85	0.0	0	0	1560645e072f466e
+I00 slant|AB 173 deg|36m-r10|hard	0	1	with	-1	0	1	1	Fence	Fence	turn	31.6	28.0	49.7	47.4	0.01	0.00	3.74	0.0	0	0	1f938524d7283535
+I00 slant|AB 173 deg|36m-r10|hard	0	1	with	-2	0	2	1	Fence	Fence	turn	31.6	28.0	86.7	83.4	0.01	0.00	3.74	0.0	0	0	a4c8184d86fd4410
+I00 slant|AB 173 deg|36m-r10|hard	0	1	with	-3	0	3	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	0	1	with	1	0	1	1	Fence	Fence	turn	35.8	51.5	74.7	47.4	13.81	0.00	8.04	0.0	1026	0	94f7793101af19d7
+I00 slant|AB 173 deg|36m-r10|hard	0	1	with	2	0	2	1	Fence	Fence	turn	35.8	52.5	173.2	83.4	14.00	0.00	8.04	0.0	300	0	6d64c7b439200703
+I00 slant|AB 173 deg|36m-r10|hard	0	1	against	-1	0	1	1	Obstacle	Fence	BudgetSpent									5000		
+I00 slant|AB 173 deg|36m-r10|hard	0	1	against	-2	0	2	1	Obstacle	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	0	1	against	-3	0	3	1	Obstacle	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	0	1	against	1	0	1	1	Obstacle	Fence	BudgetSpent									5000		
+I00 slant|AB 173 deg|36m-r10|hard	0	1	against	2	0	2	1	Obstacle	Fence	BudgetSpent									5000		
+I00 slant|AB 173 deg|36m-r10|hard	1	0	with	0	1	1	1	Fence	Fence	turn	51.5	36.5	75.5	47.4	13.81	0.00	8.04	0.0	1077	0	21be41c17eb8b9ab
+I00 slant|AB 173 deg|36m-r10|hard	1	0	with	-1	0	2	1	Fence	Fence	turn	51.5	28.0	119.3	83.4	14.00	0.00	2.05	0.0	0	0	0fc5f0b628155693
+I00 slant|AB 173 deg|36m-r10|hard	1	0	with	-2	0	3	1	Fence	Fence	turn	51.5	28.0	156.3	119.4	14.00	0.00	2.02	0.0	0	0	4b00a4b3784c5f06
+I00 slant|AB 173 deg|36m-r10|hard	1	0	with	2	0	1	1	Fence	Fence	NoTurnFits									300		
+I00 slant|AB 173 deg|36m-r10|hard	1	0	against	0	0	1	1	Fence	Fence	turn	27.0	38.5	50.3	47.4	0.00	0.00	4.85	0.0	0	0	72d04ccfd0f7dce3
+I00 slant|AB 173 deg|36m-r10|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	27.0	38.5	91.8	83.4	0.00	0.01	4.90	0.0	0	0	d1fdc406cc77d1fc
+I00 slant|AB 173 deg|36m-r10|hard	1	0	against	-2	0	3	1	Fence	Fence	NoRoomToLand									0		
+I00 slant|AB 173 deg|36m-r10|hard	1	0	against	2	0	1	1	Fence	Fence	turn	38.4	28.5	51.9	47.4	0.00	0.00	4.87	0.0	0	0	984e02e6f8b3d7df
+I00 slant|AB 173 deg|36m-r10|hard	2	0	with	1	0	1	1	Fence	Fence	BudgetSpent									5000		
+I00 slant|AB 173 deg|36m-r10|hard	2	0	with	0	0	2	1	Fence	Obstacle	BudgetSpent									5000		
+I00 slant|AB 173 deg|36m-r10|hard	2	0	with	-1	0	3	1	Fence	Fence	turn	51.3	28.0	216.6	119.4	14.00	0.00	2.05	0.0	5000	0	a89cfada29b704ab
+I00 slant|AB 173 deg|36m-r10|hard	2	0	against	1	0	1	1	Fence	Fence	turn	27.3	39.5	51.7	47.4	0.00	0.00	4.87	0.0	0	0	09e66fb68428a1a3
+I00 slant|AB 173 deg|36m-r10|hard	2	0	against	0	0	2	1	Fence	Fence	turn	27.3	38.5	92.2	83.4	0.00	0.01	4.85	0.0	0	0	9350fd43209fb4aa
+I00 slant|AB 173 deg|36m-r10|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	27.3	38.5	133.7	119.4	0.00	0.01	4.90	0.0	0	0	42cd8ff22fb040a1

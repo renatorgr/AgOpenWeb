@@ -1,0 +1,109 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+I05 endbay|Curve bow|36m-r10|soft	-5	0	with	-4	0	1	1	Fence	Fence	turn	4.5	24.5	54.4	47.4	0.01	0.00	6.20	0.0	0	0	535c07226b4db694
+I05 endbay|Curve bow|36m-r10|soft	-5	0	with	-3	0	2	1	Fence	Fence	turn	4.5	24.0	104.8	83.4	0.00	0.00	6.03	0.0	0	0	90f4ff5d8b304de8
+I05 endbay|Curve bow|36m-r10|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	4.5	23.0	153.9	119.4	0.00	0.00	5.85	0.0	0	0	2207129545d9540a
+I05 endbay|Curve bow|36m-r10|soft	-5	0	against	-4	0	1	1	Fence	Obstacle	turn	4.5	40.0	49.0	47.4	2.37	0.00	13.76	16.6	1005	4	823ee2ef8e1d72fa
+I05 endbay|Curve bow|36m-r10|soft	-5	0	against	-3	0	2	1	Fence	Obstacle	turn	4.5	30.0	86.3	83.4	14.00	0.00	30.00	53.7	1005	4	12c95959c45102ea
+I05 endbay|Curve bow|36m-r10|soft	-5	0	against	-2	0	3	1	Fence	Obstacle	BudgetSpent									5000		
+I05 endbay|Curve bow|36m-r10|soft	-4	0	with	-5	0	1	1	Fence	Fence	turn	24.5	4.5	54.4	47.4	0.01	0.00	6.20	0.0	0	0	e4cf69b7fb2593c0
+I05 endbay|Curve bow|36m-r10|soft	-4	0	with	-3	0	1	1	Fence	Fence	turn	4.2	24.0	53.4	47.4	0.01	0.00	6.03	0.0	0	0	14e8b0c04ee80163
+I05 endbay|Curve bow|36m-r10|soft	-4	0	with	-2	0	2	1	Fence	Fence	turn	4.2	23.0	102.5	83.4	0.01	0.00	5.85	0.0	0	0	3f095ee319acc311
+I05 endbay|Curve bow|36m-r10|soft	-4	0	with	-1	1	3	1	Fence	Fence	turn	4.2	22.5	150.9	119.4	0.01	0.00	5.71	0.0	0	0	364a73500991f004
+I05 endbay|Curve bow|36m-r10|soft	-4	0	against	-5	0	1	1	Obstacle	Fence	turn	31.5	6.0	47.6	47.4	2.37	0.00	11.11	15.2	1023	22	740be7d1a4a513f4
+I05 endbay|Curve bow|36m-r10|soft	-4	0	against	-3	0	1	1	Obstacle	Obstacle	turn	43.5	30.0	48.7	47.4	14.00	0.00	17.86	16.2	1594	593	b19f1271b4a318de
+I05 endbay|Curve bow|36m-r10|soft	-4	0	against	-2	0	2	1	Obstacle	Obstacle	BudgetSpent									5000		
+I05 endbay|Curve bow|36m-r10|soft	-4	0	against	-1	1	3	1	Obstacle	Obstacle	turn	43.5	50.0	126.7	119.4	14.00	0.00	30.00	94.1	1520	519	587eeab22923d9fa
+I05 endbay|Curve bow|36m-r10|soft	-3	0	with	-4	0	1	1	Fence	Fence	turn	24.0	4.5	53.8	47.4	0.01	0.00	6.03	0.0	0	0	2a097ff591933612
+I05 endbay|Curve bow|36m-r10|soft	-3	0	with	-5	0	2	1	Fence	Fence	turn	24.0	4.5	104.8	83.4	0.00	0.00	6.03	0.0	0	0	2044f847b7690060
+I05 endbay|Curve bow|36m-r10|soft	-3	0	with	-2	0	1	1	Fence	Fence	turn	5.0	23.0	53.5	47.4	0.00	0.00	5.85	0.0	0	0	92eb389fba3f63e3
+I05 endbay|Curve bow|36m-r10|soft	-3	0	with	-1	1	2	1	Fence	Fence	turn	5.0	22.5	101.9	83.4	0.00	0.00	5.71	0.0	0	0	891c9047f35c373a
+I05 endbay|Curve bow|36m-r10|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	5.0	4.5	154.1	119.4	14.00	0.00	0.78	0.0	0	0	dce4eaaf7e8135c5
+I05 endbay|Curve bow|36m-r10|soft	-3	0	against	-4	0	1	1	Obstacle	Obstacle	turn	27.0	50.0	47.7	47.4	14.00	0.00	17.79	15.3	1064	63	51d713a5196f98b6
+I05 endbay|Curve bow|36m-r10|soft	-3	0	against	-5	0	2	1	Obstacle	Fence	turn	27.0	8.0	84.6	83.4	14.00	0.00	30.00	52.1	1068	67	f183f9fc18880aa2
+I05 endbay|Curve bow|36m-r10|soft	-3	0	against	-2	0	1	1	Obstacle	Obstacle	turn	42.0	30.0	48.1	47.4	14.00	0.00	17.98	15.7	4069	3068	6b31ca9307ce89ad
+I05 endbay|Curve bow|36m-r10|soft	-3	0	against	-1	1	2	1	Obstacle	Obstacle	turn	42.0	40.0	84.0	83.4	14.00	0.00	30.00	51.6	2064	1063	e777ceccb790cb74
+I05 endbay|Curve bow|36m-r10|soft	-3	0	against	0	0	3	1	Obstacle	Fence	BudgetSpent									5000		
+I05 endbay|Curve bow|36m-r10|soft	-2	0	with	-3	0	1	1	Fence	Fence	turn	23.0	5.0	53.5	47.4	0.00	0.00	5.85	0.0	0	0	2543e35499587ddb
+I05 endbay|Curve bow|36m-r10|soft	-2	0	with	-4	0	2	1	Fence	Fence	turn	23.0	4.5	102.9	83.4	0.01	0.00	5.85	0.0	0	0	0325db5a0cc0e6cc
+I05 endbay|Curve bow|36m-r10|soft	-2	0	with	-5	0	3	1	Fence	Fence	turn	23.0	4.5	153.9	119.4	0.00	0.00	5.85	0.0	0	0	b949e25d5a15fbfa
+I05 endbay|Curve bow|36m-r10|soft	-2	0	with	-1	1	1	1	Fence	Fence	turn	5.0	22.5	53.1	47.4	0.00	0.00	5.71	0.0	0	0	fc983aadcca057b3
+I05 endbay|Curve bow|36m-r10|soft	-2	0	with	0	0	2	1	Fence	Fence	turn	5.0	4.5	105.3	83.4	14.00	0.00	0.92	0.0	0	0	bd24a51e5310b3bc
+I05 endbay|Curve bow|36m-r10|soft	-2	0	with	1	0	3	1	Fence	Fence	turn	5.0	4.5	158.6	119.4	14.00	0.00	0.92	0.1	0	0	4939618e3f6805d3
+I05 endbay|Curve bow|36m-r10|soft	-2	0	against	-3	0	1	1	Obstacle	Obstacle	turn	27.0	40.0	47.9	47.4	14.00	0.00	17.87	15.4	1397	396	7e44262e8199f6e3
+I05 endbay|Curve bow|36m-r10|soft	-2	0	against	-4	0	2	1	Obstacle	Obstacle	turn	27.0	50.0	85.2	83.4	14.00	0.00	30.00	52.7	1072	71	cd902c40cef35217
+I05 endbay|Curve bow|36m-r10|soft	-2	0	against	-5	0	3	1	Obstacle	Fence	turn	27.0	6.0	124.4	119.4	14.00	0.00	30.00	91.7	1073	72	b7b2606eed0e7a96
+I05 endbay|Curve bow|36m-r10|soft	-2	0	against	-1	1	1	1	Obstacle	Obstacle	turn	31.5	40.0	47.5	47.4	14.00	0.00	17.79	15.1	1234	233	4f26eaba17d52c88
+I05 endbay|Curve bow|36m-r10|soft	-2	0	against	0	0	2	1	Obstacle	Fence	BudgetSpent									5000		
+I05 endbay|Curve bow|36m-r10|soft	-2	0	against	1	0	3	1	Obstacle	Fence	BudgetSpent									5000		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	with	-2	0	1	1	Obstacle	Fence	NoTurnFits									38		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	with	-3	0	2	1	Obstacle	Fence	NoTurnFits									38		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	with	-4	0	3	1	Obstacle	Fence	NoTurnFits									38		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	with	0	0	1	1	Obstacle	Fence	NoTurnFits									38		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	with	1	0	2	1	Obstacle	Fence	NoTurnFits									38		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	with	2	0	3	1	Obstacle	Fence	NoTurnFits									38		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	against	-2	0	1	1	Fence	Obstacle	NoTurnFits									26		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	against	-3	0	2	1	Fence	Obstacle	NoTurnFits									26		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	against	-4	0	3	1	Fence	Obstacle	NoTurnFits									26		
+I05 endbay|Curve bow|36m-r10|soft	-1	0	against	0	0	1	1	Fence	Fence	turn	5.0	14.0	104.8	47.4	14.00	5.44	4.82	0.0	26	0	6d28b75d75504c6b
+I05 endbay|Curve bow|36m-r10|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	5.0	4.0	163.1	83.4	14.00	0.00	1.00	0.0	26	0	553dbece977c2b72
+I05 endbay|Curve bow|36m-r10|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	5.0	4.0	221.2	119.4	14.00	0.00	1.00	0.0	26	0	9b21db373adc2cca
+I05 endbay|Curve bow|36m-r10|soft	-1	1	with	-2	0	1	1	Fence	Fence	turn	22.5	5.0	53.1	47.4	0.00	0.00	5.71	0.0	0	0	2dc0bd01d2597dfb
+I05 endbay|Curve bow|36m-r10|soft	-1	1	with	-3	0	2	1	Fence	Fence	turn	22.5	5.0	101.9	83.4	0.00	0.00	5.71	0.0	0	0	2ca471994268cf9a
+I05 endbay|Curve bow|36m-r10|soft	-1	1	with	-4	0	3	1	Fence	Fence	turn	22.5	4.5	151.3	119.4	0.01	0.00	5.71	0.0	0	0	acb8b77f98a76789
+I05 endbay|Curve bow|36m-r10|soft	-1	1	with	0	0	1	1	Fence	Fence	turn	19.0	4.5	56.3	47.4	4.76	0.00	6.33	0.0	0	0	ef7629f96dc7cb5b
+I05 endbay|Curve bow|36m-r10|soft	-1	1	with	1	0	2	1	Fence	Fence	turn	19.0	4.5	109.5	83.4	5.01	0.00	6.33	0.0	0	0	164db9a809193688
+I05 endbay|Curve bow|36m-r10|soft	-1	1	with	2	0	3	1	Fence	Fence	turn	19.0	4.5	161.5	119.4	5.12	0.00	6.33	0.0	0	0	88ecd16506deffe3
+I05 endbay|Curve bow|36m-r10|soft	-1	1	against	-2	0	1	1	Obstacle	Obstacle	turn	36.0	40.0	50.8	47.4	14.00	0.00	17.92	18.4	2937	1936	0404f178dd6634ca
+I05 endbay|Curve bow|36m-r10|soft	-1	1	against	-3	0	2	1	Obstacle	Obstacle	turn	36.0	50.0	83.6	83.4	14.00	0.00	30.00	51.2	3341	2340	bcd853582cfe55b0
+I05 endbay|Curve bow|36m-r10|soft	-1	1	against	-4	0	3	1	Obstacle	Obstacle	turn	42.0	50.0	122.2	119.4	14.00	0.00	30.00	89.6	2591	1590	494fe4ecfe32610f
+I05 endbay|Curve bow|36m-r10|soft	-1	1	against	0	0	1	1	Obstacle	Fence	BudgetSpent									5000		
+I05 endbay|Curve bow|36m-r10|soft	-1	1	against	1	0	2	1	Obstacle	Fence	turn	27.0	60.0	121.7	83.4	14.00	0.00	30.00	76.7	4021	3020	b31dc4ca953e21d1
+I05 endbay|Curve bow|36m-r10|soft	-1	1	against	2	0	3	1	Obstacle	Fence	turn	33.0	16.0	147.4	119.4	14.00	0.00	30.00	115.5	1078	77	7981438d0e58cd8b
+I05 endbay|Curve bow|36m-r10|soft	0	0	with	-1	1	1	1	Fence	Fence	turn	4.5	20.0	57.2	47.4	4.76	0.00	6.33	0.0	0	0	4867cb2d4f6675c0
+I05 endbay|Curve bow|36m-r10|soft	0	0	with	-2	0	2	1	Fence	Fence	turn	4.5	5.0	105.3	83.4	14.00	0.00	0.92	0.0	0	0	a4d5841972e171dc
+I05 endbay|Curve bow|36m-r10|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	4.5	5.0	154.1	119.4	14.00	0.00	0.78	0.0	0	0	8ff74672410db84d
+I05 endbay|Curve bow|36m-r10|soft	0	0	with	1	0	1	1	Fence	Fence	turn	26.5	4.5	55.4	47.4	0.00	0.00	6.22	0.0	0	0	5c17a2716e59ca53
+I05 endbay|Curve bow|36m-r10|soft	0	0	with	2	0	2	1	Fence	Fence	turn	26.5	4.5	107.4	83.4	0.00	0.00	6.22	0.0	0	0	11942d3c3b36c138
+I05 endbay|Curve bow|36m-r10|soft	0	0	with	3	0	3	1	Fence	Fence	turn	26.5	4.5	158.1	119.4	0.00	0.00	6.22	0.0	0	0	4bb60c746ec76816
+I05 endbay|Curve bow|36m-r10|soft	0	0	against	-1	0	1	1	Fence	Fence	NoRoomToLand									0		
+I05 endbay|Curve bow|36m-r10|soft	0	0	against	-2	0	2	1	Fence	Obstacle	BudgetSpent									5000		
+I05 endbay|Curve bow|36m-r10|soft	0	0	against	-3	0	3	1	Fence	Obstacle	BudgetSpent									5000		
+I05 endbay|Curve bow|36m-r10|soft	0	0	against	1	0	1	1	Fence	Fence	turn	33.0	4.0	61.0	47.4	0.00	0.00	6.72	0.0	0	0	516b65bdfc5c9afd
+I05 endbay|Curve bow|36m-r10|soft	0	0	against	2	0	2	1	Fence	Fence	turn	33.0	4.0	119.1	83.4	0.00	0.00	6.72	0.0	0	0	a74caf30b7f98145
+I05 endbay|Curve bow|36m-r10|soft	0	0	against	3	0	3	1	Fence	Fence	turn	33.0	4.5	175.7	119.4	0.00	0.00	6.72	0.0	0	0	af84e00e5724fcad
+I05 endbay|Curve bow|36m-r10|soft	1	0	with	0	0	1	1	Fence	Fence	turn	4.5	26.5	55.4	47.4	0.00	0.00	6.22	0.0	0	0	e3ec21b129713aa7
+I05 endbay|Curve bow|36m-r10|soft	1	0	with	-1	1	2	1	Fence	Fence	turn	4.5	20.0	110.5	83.4	5.01	0.00	6.33	0.0	0	0	09e05cbec12b961f
+I05 endbay|Curve bow|36m-r10|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	4.5	5.0	158.6	119.4	14.00	0.00	0.92	0.1	0	0	bfab629131dfe99f
+I05 endbay|Curve bow|36m-r10|soft	1	0	with	2	0	1	1	Fence	Fence	turn	25.5	4.5	54.5	47.4	0.00	0.00	6.19	0.0	0	0	d9b89235fb1153c9
+I05 endbay|Curve bow|36m-r10|soft	1	0	with	3	0	2	1	Fence	Fence	turn	25.5	4.5	105.3	83.4	0.00	0.00	6.19	0.0	0	0	613a1f522d9ffb5f
+I05 endbay|Curve bow|36m-r10|soft	1	0	with	4	0	3	1	Fence	Fence	turn	25.5	5.0	155.4	119.4	0.00	0.00	6.19	0.0	0	0	b5acee5b0212933f
+I05 endbay|Curve bow|36m-r10|soft	1	0	against	0	0	1	1	Fence	Fence	turn	4.0	33.0	61.0	47.4	0.00	0.00	6.72	0.0	0	0	8e17ed870cf40671
+I05 endbay|Curve bow|36m-r10|soft	1	0	against	-1	0	2	1	Fence	Fence	NoRoomToLand									0		
+I05 endbay|Curve bow|36m-r10|soft	1	0	against	-2	0	3	1	Fence	Obstacle	BudgetSpent									5000		
+I05 endbay|Curve bow|36m-r10|soft	1	0	against	2	0	1	1	Fence	Fence	turn	29.5	4.0	57.0	47.4	0.00	0.00	6.61	0.0	0	0	ce3a84b2c0d58d16
+I05 endbay|Curve bow|36m-r10|soft	1	0	against	3	0	2	1	Fence	Fence	turn	29.5	4.5	113.6	83.4	0.00	0.00	6.61	0.0	0	0	20ccf79c83edbd6e
+I05 endbay|Curve bow|36m-r10|soft	1	0	against	4	0	3	1	Fence	Fence	turn	29.5	4.5	168.0	119.4	0.00	0.00	6.61	0.0	0	0	2586a55af7f8b92a
+I05 endbay|Curve bow|36m-r10|soft	2	0	with	1	0	1	1	Fence	Fence	turn	4.5	25.5	54.5	47.4	0.00	0.00	6.19	0.0	0	0	7aa743e588dacd35
+I05 endbay|Curve bow|36m-r10|soft	2	0	with	0	0	2	1	Fence	Fence	turn	4.5	26.5	107.4	83.4	0.00	0.00	6.22	0.0	0	0	eef93bcea15284bc
+I05 endbay|Curve bow|36m-r10|soft	2	0	with	-1	1	3	1	Fence	Fence	turn	4.5	20.0	162.5	119.4	5.12	0.00	6.33	0.0	0	0	f3d4833cad5fb53c
+I05 endbay|Curve bow|36m-r10|soft	2	0	with	3	0	1	1	Fence	Fence	turn	24.5	4.5	53.9	47.4	0.00	0.00	6.16	0.0	0	0	d5511c7fad7d5388
+I05 endbay|Curve bow|36m-r10|soft	2	0	with	4	0	2	1	Fence	Fence	turn	24.5	5.0	104.0	83.4	0.00	0.00	6.16	0.0	0	0	3220b9feabbc537c
+I05 endbay|Curve bow|36m-r10|soft	2	0	against	1	0	1	1	Fence	Fence	turn	4.0	29.5	57.0	47.4	0.00	0.00	6.61	0.0	0	0	b8cc258d9cfbeed2
+I05 endbay|Curve bow|36m-r10|soft	2	0	against	0	0	2	1	Fence	Fence	turn	4.0	33.0	119.1	83.4	0.00	0.00	6.72	0.0	0	0	72a6d9c3528b25f9
+I05 endbay|Curve bow|36m-r10|soft	2	0	against	-1	0	3	1	Fence	Fence	NoRoomToLand									0		
+I05 endbay|Curve bow|36m-r10|soft	2	0	against	3	0	1	1	Fence	Fence	turn	28.0	4.5	56.7	47.4	0.00	0.00	6.60	0.0	0	0	34e17be8a41157ac
+I05 endbay|Curve bow|36m-r10|soft	2	0	against	4	0	2	1	Fence	Fence	turn	28.0	4.5	111.0	83.4	0.01	0.00	6.60	0.0	0	0	71cc153445280180
+I05 endbay|Curve bow|36m-r10|soft	3	0	with	2	0	1	1	Fence	Fence	turn	4.5	24.5	53.9	47.4	0.00	0.00	6.16	0.0	0	0	c409be60abe6b310
+I05 endbay|Curve bow|36m-r10|soft	3	0	with	1	0	2	1	Fence	Fence	turn	4.5	25.5	105.3	83.4	0.00	0.00	6.19	0.0	0	0	9e50eb468788d66f
+I05 endbay|Curve bow|36m-r10|soft	3	0	with	0	0	3	1	Fence	Fence	turn	4.5	26.5	158.1	119.4	0.00	0.00	6.22	0.0	0	0	0930b03afa71ee1a
+I05 endbay|Curve bow|36m-r10|soft	3	0	with	4	0	1	1	Fence	Fence	turn	24.0	5.0	54.0	47.4	0.00	0.00	5.91	0.0	0	0	e8a6b35e79048cfc
+I05 endbay|Curve bow|36m-r10|soft	3	0	against	2	0	1	1	Fence	Fence	turn	4.1	28.0	56.3	47.4	0.00	0.00	6.60	0.0	0	0	2948f520d3de1fa7
+I05 endbay|Curve bow|36m-r10|soft	3	0	against	1	0	2	1	Fence	Fence	turn	4.1	29.5	113.3	83.4	0.00	0.00	6.61	0.0	0	0	2f052fc16f27770d
+I05 endbay|Curve bow|36m-r10|soft	3	0	against	0	0	3	1	Fence	Fence	turn	4.1	33.0	175.3	119.4	0.00	0.00	6.72	0.0	0	0	7c433cea102672de
+I05 endbay|Curve bow|36m-r10|soft	3	0	against	4	0	1	1	Fence	Fence	turn	27.0	4.5	55.8	47.4	0.00	0.00	6.37	0.0	0	0	daf0d1db328ae53e
+I05 endbay|Curve bow|36m-r10|soft	4	0	with	3	0	1	1	Fence	Fence	turn	5.0	24.0	54.0	47.4	0.00	0.00	5.91	0.0	0	0	f31c49f4b2a1c654
+I05 endbay|Curve bow|36m-r10|soft	4	0	with	2	0	2	1	Fence	Fence	turn	5.0	24.5	104.0	83.4	0.00	0.00	6.16	0.0	0	0	8e37b4305cf02044
+I05 endbay|Curve bow|36m-r10|soft	4	0	with	1	0	3	1	Fence	Fence	turn	5.0	25.5	155.4	119.4	0.00	0.00	6.19	0.0	0	0	79dceb4d9e033a0b
+I05 endbay|Curve bow|36m-r10|soft	4	0	against	3	0	1	1	Fence	Fence	turn	4.5	27.0	55.8	47.4	0.00	0.00	6.37	0.0	0	0	48a1012a7f89d9b6
+I05 endbay|Curve bow|36m-r10|soft	4	0	against	2	0	2	1	Fence	Fence	turn	4.5	28.0	111.0	83.4	0.01	0.00	6.60	0.0	0	0	a7c3315a9a943ed4
+I05 endbay|Curve bow|36m-r10|soft	4	0	against	1	0	3	1	Fence	Fence	turn	4.5	29.5	168.0	119.4	0.00	0.00	6.61	0.0	0	0	0198c85d91ef743a

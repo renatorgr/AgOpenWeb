@@ -1,0 +1,277 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G11 blob|AB 87 deg|12m-r8|hard	-13	0	with	-12	0	1	0	Fence	Fence	NoTurnFits									23		
+G11 blob|AB 87 deg|12m-r8|hard	-13	0	with	-11	0	2	1	Fence	Fence	NoTurnFits									23		
+G11 blob|AB 87 deg|12m-r8|hard	-13	0	with	-10	0	3	1	Fence	Fence	NoTurnFits									23		
+G11 blob|AB 87 deg|12m-r8|hard	-13	0	against	-12	0	1	0	Fence	Fence	NoTurnFits									23		
+G11 blob|AB 87 deg|12m-r8|hard	-13	0	against	-11	0	2	1	Fence	Fence	NoTurnFits									23		
+G11 blob|AB 87 deg|12m-r8|hard	-13	0	against	-10	0	3	1	Fence	Fence	NoTurnFits									23		
+G11 blob|AB 87 deg|12m-r8|hard	-12	0	with	-13	0	1	0	Fence	Fence	NoRoomToLand									0		
+G11 blob|AB 87 deg|12m-r8|hard	-12	0	with	-11	0	1	0	Fence	Fence	turn	36.0	40.0	37.0	41.3					2573	1572	d850d948dcc139da
+G11 blob|AB 87 deg|12m-r8|hard	-12	0	with	-10	0	2	1	Fence	Fence	turn	9.0	25.0	38.4	33.1	4.17	0.00	5.33	0.0	0	0	037335ba43251363
+G11 blob|AB 87 deg|12m-r8|hard	-12	0	with	-9	0	3	1	Fence	Fence	turn	9.0	21.5	56.7	45.1	5.88	0.00	4.05	0.0	0	0	e9b31198868774a9
+G11 blob|AB 87 deg|12m-r8|hard	-12	0	against	-13	0	1	0	Fence	Fence	NoRoomToLand									0		
+G11 blob|AB 87 deg|12m-r8|hard	-12	0	against	-11	0	1	0	Fence	Fence	turn	24.0	30.0	38.3	41.3					1449	448	533e33cc84d2e85f
+G11 blob|AB 87 deg|12m-r8|hard	-12	0	against	-10	0	2	1	Fence	Fence	turn	8.5	19.5	38.4	33.1	5.15	0.00	3.81	0.0	0	0	72c4b194f273a0e1
+G11 blob|AB 87 deg|12m-r8|hard	-12	0	against	-9	0	3	1	Fence	Fence	turn	8.5	19.5	51.9	45.1	6.03	0.00	3.91	0.0	0	0	525126019f7d770c
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	with	-12	0	1	0	Fence	Fence	turn	34.5	10.0	37.7	41.3					1025	24	6c8b91c8d5dfe190
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	with	-13	0	2	1	Fence	Fence	NoRoomToLand									0		
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	with	-10	0	1	0	Fence	Fence	turn	24.0	25.0	37.2	41.3					1018	17	d28f383c6254c7a5
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	with	-9	0	2	1	Fence	Fence	turn	8.8	21.5	37.4	33.1	3.65	0.00	4.05	0.0	0	0	8421acf0730f4a27
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	with	-8	0	3	1	Fence	Fence	turn	8.8	22.0	50.4	45.1	3.66	0.00	3.97	0.0	0	0	6151ad1600c308d5
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	against	-12	0	1	0	Fence	Fence	turn	28.5	25.0	37.2	41.3					1021	20	a7d5452de6be3942
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	against	-13	0	2	1	Fence	Fence	NoRoomToLand									0		
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	against	-10	0	1	0	Fence	Fence	turn	24.0	20.0	36.8	41.3					1018	17	ecafea26911b392a
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	against	-9	0	2	1	Fence	Fence	turn	11.0	19.5	34.4	33.1	0.96	0.00	3.91	0.0	0	0	2177c35fee655647
+G11 blob|AB 87 deg|12m-r8|hard	-11	0	against	-8	0	3	1	Fence	Fence	turn	11.0	19.5	48.0	45.1	1.13	0.00	3.93	0.0	0	0	ec6bef6236f778b6
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	with	-11	0	1	0	Fence	Fence	turn	25.5	25.0	36.8	41.3					1019	18	93c6f9a18b17333e
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	with	-12	0	2	1	Fence	Fence	turn	25.0	9.0	38.4	33.1	4.17	0.00	5.33	0.0	0	0	2c7356dd046e24bf
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	with	-13	0	3	1	Fence	Fence	NoRoomToLand									0		
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	with	-9	0	1	0	Fence	Fence	turn	22.5	25.0	40.3	41.3					1017	16	a278d1449f870717
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	with	-8	0	2	1	Fence	Fence	turn	10.5	22.0	34.9	33.1	2.45	0.00	3.97	0.0	0	0	73ec90deb9796298
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	with	-7	0	3	1	Fence	Fence	turn	10.5	29.0	49.5	45.1	2.46	2.13	5.36	0.0	0	0	3480dde92d5bc277
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	against	-11	0	1	0	Fence	Fence	turn	19.5	25.0	37.9	41.3					1015	14	6292584c0ac6587b
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	against	-12	0	2	1	Fence	Fence	turn	19.1	9.0	38.6	33.1	5.15	0.00	3.81	0.0	0	0	8db42bbd3d261293
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	against	-13	0	3	1	Fence	Fence	NoRoomToLand									0		
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	against	-9	0	1	0	Fence	Fence	turn	24.0	20.0	36.8	41.3					1018	17	55835a032a5faa4f
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	against	-8	0	2	1	Fence	Fence	turn	11.0	19.5	34.4	33.1	1.13	0.00	3.93	0.0	0	0	74404d3712de5430
+G11 blob|AB 87 deg|12m-r8|hard	-10	0	against	-7	0	3	1	Fence	Fence	turn	11.0	20.0	48.1	45.1	1.00	0.00	3.94	0.0	0	0	228389ff275167e6
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	with	-10	0	1	0	Fence	Fence	turn	21.0	25.0	37.7	41.3					1016	15	25ad6c04a5f3d912
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	with	-11	0	2	1	Fence	Fence	turn	20.6	10.0	37.6	33.1	3.65	0.00	4.05	0.0	0	0	4614f260e81929d9
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	with	-12	0	3	1	Fence	Fence	turn	20.6	9.0	55.8	45.1	5.88	0.00	4.05	0.0	0	0	2f5ac3fd3e920462
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	with	-8	0	1	0	Fence	Fence	turn	22.5	25.0	39.6	41.3					1017	16	b97b2913c29b947d
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	with	-7	0	2	1	Fence	Fence	turn	10.5	29.0	35.2	33.1	2.46	0.41	5.36	0.0	0	0	83e50b25029eefd9
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	with	-6	0	3	1	Fence	Fence	turn	10.5	25.5	56.5	45.1	3.69	0.15	5.33	0.0	0	0	4769262ccf334434
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	against	-10	0	1	0	Fence	Fence	turn	19.5	25.0	37.9	41.3					1015	14	9ae8082175bc890f
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	against	-11	0	2	1	Fence	Fence	turn	19.5	11.0	34.4	33.1	0.96	0.00	3.91	0.0	0	0	6483a17070e5de3f
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	against	-12	0	3	1	Fence	Fence	turn	19.5	9.0	52.4	45.1	6.03	0.00	3.91	0.0	0	0	c536ec932ec314c3
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	against	-8	0	1	0	Fence	Fence	turn	24.0	20.0	36.8	41.3					1018	17	e4077685a9fae5c4
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	against	-7	0	2	1	Fence	Fence	turn	11.0	20.0	34.5	33.1	1.00	0.00	3.94	0.0	0	0	53927e9024ee1a22
+G11 blob|AB 87 deg|12m-r8|hard	-9	0	against	-6	0	3	1	Fence	Fence	turn	11.0	16.0	48.3	45.1	3.43	0.00	3.21	0.0	0	0	7f7108b0a8ace373
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	with	-9	0	1	0	Fence	Fence	turn	22.5	25.0	37.7	41.3					1017	16	22bcef0f675be78a
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	with	-10	0	2	1	Fence	Fence	turn	22.0	10.5	34.9	33.1	2.45	0.00	3.97	0.0	0	0	6711f8b889b52c7c
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	with	-11	0	3	1	Fence	Fence	turn	22.0	10.0	51.5	45.1	3.66	0.00	3.97	0.0	0	0	961d2d125566dd54
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	with	-7	0	1	0	Fence	Fence	turn	24.0	30.0	37.9	41.3					1018	17	9f6aa4d1dfc4eba4
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	with	-6	0	2	1	Fence	Fence	turn	9.0	25.5	40.2	33.1	4.33	0.00	5.33	0.0	0	0	85c926626eac3cea
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	with	-5	0	3	1	Fence	Fence	turn	9.0	21.5	54.9	45.1	5.53	0.00	4.34	0.0	0	0	54d21f9e18d26a63
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	against	-9	0	1	0	Fence	Fence	turn	19.5	25.0	37.9	41.3					1015	14	3ced64be77a27dcb
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	against	-10	0	2	1	Fence	Fence	turn	19.5	11.0	34.4	33.1	1.13	0.00	3.93	0.0	0	0	330d2f01123cedfc
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	against	-11	0	3	1	Fence	Fence	turn	19.5	11.0	48.0	45.1	1.13	0.00	3.93	0.0	0	0	304b90313a589cb6
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	against	-7	0	1	0	Fence	Fence	turn	24.0	20.0	37.0	41.3					1018	17	c5cc7cc47490dd3f
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	against	-6	0	2	1	Fence	Fence	turn	10.5	16.0	34.4	33.1	3.13	0.00	3.21	0.0	0	0	6c930fffcdb79172
+G11 blob|AB 87 deg|12m-r8|hard	-8	0	against	-5	0	3	1	Fence	Fence	turn	10.5	16.0	48.4	45.1	5.01	0.00	2.38	0.0	0	0	80653aecb5e9b449
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	with	-8	0	1	0	Fence	Fence	turn	30.0	25.0	37.0	41.3					1022	21	69dbb940d7a48152
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	with	-9	0	2	1	Fence	Fence	turn	29.0	10.5	35.2	33.1	2.46	0.41	5.36	0.0	0	0	6ec137e7983a7fc9
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	with	-10	0	3	1	Fence	Fence	turn	29.0	10.5	49.5	45.1	2.46	2.13	5.36	0.0	0	0	863df728ceb3ae4b
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	with	-6	0	1	0	Fence	Fence	turn	24.0	25.0	38.1	41.3					1018	17	0e719535c902a8fa
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	with	-5	0	2	1	Fence	Fence	turn	9.0	21.5	35.5	33.1	2.78	0.00	4.34	0.0	0	0	4d422a648bba6b3b
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	with	-4	0	3	1	Fence	Fence	turn	9.0	18.0	51.5	45.1	4.31	0.00	2.92	0.0	0	0	cc0cff09968d3e4e
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	against	-8	0	1	0	Fence	Fence	turn	21.0	25.0	37.0	41.3					1016	15	f7f233b5aea22760
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	against	-9	0	2	1	Fence	Fence	turn	20.0	11.0	34.5	33.1	1.00	0.00	3.94	0.0	0	0	6f8fcada075de2d6
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	against	-10	0	3	1	Fence	Fence	turn	20.0	11.0	48.1	45.1	1.00	0.00	3.94	0.0	0	0	3715424224cbc432
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	against	-6	0	1	0	Fence	Fence	turn	24.0	16.0	37.1	41.3					1018	17	67da5ed03b7e9c2d
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	against	-5	0	2	1	Fence	Fence	turn	11.5	16.0	34.9	33.1	2.19	0.00	2.38	0.0	0	0	5b42c49e85d4d97c
+G11 blob|AB 87 deg|12m-r8|hard	-7	0	against	-4	0	3	1	Fence	Fence	turn	11.5	14.0	45.4	45.1	2.39	0.00	2.32	0.0	0	0	1519e2186cd43553
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	with	-7	0	1	0	Fence	Fence	turn	24.0	25.0	37.0	41.3					1018	17	9099d191342e91a3
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	with	-8	0	2	1	Fence	Fence	turn	25.5	9.0	40.2	33.1	4.33	0.00	5.33	0.0	0	0	92386c426513960e
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	with	-9	0	3	1	Fence	Fence	turn	25.5	10.5	56.5	45.1	3.69	0.15	5.33	0.0	0	0	87056a94ccc8021c
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	with	-5	0	1	0	Fence	Fence	turn	22.5	25.0	39.9	41.3					1017	16	91cecf5475f80b92
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	with	-4	0	2	1	Fence	Fence	turn	10.0	18.0	36.4	33.1	3.17	0.00	2.92	0.0	0	0	f1be1852bbf1f961
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	with	-3	0	3	1	Fence	Fence	turn	10.0	17.0	47.6	45.1	4.07	0.00	3.15	0.0	0	0	70bd2c31a149c19b
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	against	-7	0	1	0	Fence	Fence	turn	16.5	25.0	37.5	41.3					1013	12	7396ce46c842af0b
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	against	-8	0	2	1	Fence	Fence	turn	16.0	10.5	34.4	33.1	3.13	0.00	3.21	0.0	0	0	0aa1ef1da2aee082
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	against	-9	0	3	1	Fence	Fence	turn	16.0	11.0	48.3	45.1	3.43	0.00	3.21	0.0	0	0	6071dedbbd8182ef
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	against	-5	0	1	0	Fence	Fence	turn	25.5	16.0	37.3	41.3					1019	18	0c49bce40e745bb5
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	against	-4	0	2	1	Fence	Fence	turn	14.0	14.0	33.3	33.1	0.46	0.00	2.32	0.0	0	0	c01cc92048c8298c
+G11 blob|AB 87 deg|12m-r8|hard	-6	0	against	-3	0	3	1	Fence	Fence	turn	14.0	13.5	45.3	45.1	1.23	0.00	2.11	0.0	0	0	72ed501240ab73c1
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	with	-6	0	1	0	Fence	Fence	turn	21.0	25.0	38.4	41.3					1016	15	d8a599cf9ce8a1ee
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	with	-7	0	2	1	Fence	Fence	turn	21.5	9.0	35.5	33.1	2.78	0.00	4.34	0.0	0	0	fd2aeaf81417d687
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	with	-8	0	3	1	Fence	Fence	turn	21.5	9.0	54.9	45.1	5.53	0.00	4.34	0.0	0	0	9489ba8a393f01c3
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	with	-4	0	1	0	Fence	Fence	turn	22.5	20.0	39.7	41.3					1017	16	4ef97f22c812d3e8
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	with	-3	0	2	1	Fence	Fence	turn	12.0	17.0	33.8	33.1	0.80	0.00	3.15	0.0	0	0	f1538f68462414a3
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	with	-2	0	3	1	Fence	Fence	turn	12.0	17.5	46.2	45.1	0.80	0.14	3.12	0.0	0	0	d7219a4c20938927
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	against	-6	0	1	0	Fence	Fence	turn	25.5	16.0	38.1	41.3					1019	18	9b15888192911ed0
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	against	-7	0	2	1	Fence	Fence	turn	14.7	11.5	33.7	33.1	2.19	0.00	2.38	0.0	0	0	e036f8e7ad5d6644
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	against	-8	0	3	1	Fence	Fence	turn	14.7	10.5	47.2	45.1	5.01	0.00	2.38	0.0	0	0	f8f61537e0e86c11
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	against	-4	0	1	0	Fence	Fence	turn	25.5	16.0	37.8	41.3					1019	18	091d0de8ab657339
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	against	-3	0	2	1	Fence	Fence	turn	14.0	13.5	33.2	33.1	0.72	0.00	2.17	0.0	0	0	a4be111546bd01e6
+G11 blob|AB 87 deg|12m-r8|hard	-5	0	against	-2	0	3	1	Fence	Fence	turn	14.0	14.5	45.5	45.1	0.68	0.60	2.17	0.0	0	0	3e4af8193f7537ef
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	with	-5	0	1	0	Fence	Fence	turn	16.5	25.0	38.3	41.3					1013	12	85ea52c3aab98a64
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	with	-6	0	2	1	Fence	Fence	turn	16.9	10.0	35.3	33.1	3.17	0.00	2.92	0.0	0	0	d17c832ec2d0dc75
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	with	-7	0	3	1	Fence	Fence	turn	16.9	9.0	50.4	45.1	4.31	0.00	2.92	0.0	0	0	d62ac7e24d9f3a82
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	with	-3	0	1	0	Fence	Fence	turn	24.0	20.0	39.4	41.3					1018	17	4d50ad57bc9e3532
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	with	-2	0	2	1	Fence	Fence	turn	13.0	17.5	33.9	33.1	0.00	0.30	3.12	0.0	0	0	d658c2fa1d85eeb8
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	with	-1	0	3	1	Fence	Fence	turn	13.0	17.5	46.3	45.1	0.03	0.41	3.29	0.0	0	0	5eb83af6b4ec695c
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	against	-5	0	1	0	Fence	Fence	turn	24.0	16.0	38.7	41.3					1018	17	af8f3b5ddfd37617
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	against	-6	0	2	1	Fence	Fence	turn	14.0	14.0	33.3	33.1	0.46	0.00	2.32	0.0	0	0	2c0fb35a9ba3867c
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	against	-7	0	3	1	Fence	Fence	turn	14.0	11.5	45.4	45.1	2.39	0.00	2.32	0.0	0	0	15118762eb86c8db
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	against	-3	0	1	0	Fence	Fence	turn	25.5	16.0	38.6	41.3					1019	18	5c535787425b35d9
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	against	-2	0	2	1	Fence	Fence	turn	15.5	14.5	33.6	33.1	0.00	0.66	2.67	0.0	0	0	44e8b2857d1317ff
+G11 blob|AB 87 deg|12m-r8|hard	-4	0	against	-1	0	3	1	Fence	Fence	turn	15.5	16.5	45.5	45.1	0.00	2.79	2.96	0.0	0	0	007b64a2b04aeb4d
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	with	-4	0	1	0	Fence	Fence	turn	16.5	25.0	37.5	41.3					1013	12	72379e783006572f
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	with	-5	0	2	1	Fence	Fence	turn	17.0	12.0	33.8	33.1	0.80	0.00	3.15	0.0	0	0	27446555a834ea87
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	with	-6	0	3	1	Fence	Fence	turn	17.0	10.0	47.6	45.1	4.07	0.00	3.15	0.0	0	0	de1aa67184f61f2b
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	with	-2	0	1	0	Fence	Fence	turn	24.0	20.0	39.0	41.3					1018	17	21a17100795de40e
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	with	-1	0	2	1	Fence	Fence	turn	12.5	17.5	33.6	33.1	0.03	0.06	3.29	0.0	0	0	12f428b96174befb
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	with	0	0	3	1	Fence	Fence	turn	12.5	14.5	46.3	45.1	2.37	0.00	2.60	0.0	0	0	e7989ad2275159f9
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	against	-4	0	1	0	Fence	Fence	turn	25.5	16.0	36.8	41.3					1019	18	91a1721d80fa37d6
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	against	-5	0	2	1	Fence	Fence	turn	13.5	14.0	33.2	33.1	0.72	0.00	2.17	0.0	0	0	44f545d8cd27b582
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	against	-6	0	3	1	Fence	Fence	turn	13.5	14.0	45.3	45.1	1.23	0.00	2.11	0.0	0	0	adf6a28cd6841c95
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	against	-2	0	1	0	Fence	Fence	turn	25.5	16.0	38.1	41.3					1019	18	52cacd96133f02e4
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	against	-1	0	2	1	Fence	Fence	turn	15.5	16.5	33.4	33.1	0.00	1.85	2.96	0.1	0	0	66d2f05a6d0596a0
+G11 blob|AB 87 deg|12m-r8|hard	-3	0	against	0	0	3	1	Fence	Fence	turn	15.5	17.5	46.4	45.1	0.00	2.37	2.92	0.0	0	0	8712569bd1e9bd97
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	with	-3	0	1	0	Fence	Fence	turn	18.0	25.0	36.7	41.3					1014	13	f48178220beccdd0
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	with	-4	0	2	1	Fence	Fence	turn	17.5	13.0	33.9	33.1	0.00	0.30	3.12	0.0	0	0	b758912eb31437dc
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	with	-5	0	3	1	Fence	Fence	turn	17.5	12.0	46.2	45.1	0.80	0.14	3.12	0.0	0	0	65c72150cbcc73bb
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	with	-1	0	1	0	Fence	Fence	turn	24.0	20.0	39.0	41.3					1589	588	b3e842d32674cfc7
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	with	0	0	2	1	Fence	Fence	turn	12.5	14.5	33.8	33.1	2.07	0.00	2.60	0.0	0	0	7e66662962bdc6f2
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	with	1	0	3	1	Fence	Fence	turn	12.5	13.5	45.9	45.1	3.72	0.00	2.04	0.0	0	0	9cb56b634c7a7d7f
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	against	-3	0	1	0	Fence	Fence	turn	25.5	16.0	37.3	41.3					1019	18	e5754aa190ec9c1c
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	against	-4	0	2	1	Fence	Fence	turn	14.5	15.5	33.6	33.1	0.00	0.66	2.67	0.0	0	0	df9a94c85be57d3b
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	against	-5	0	3	1	Fence	Fence	turn	14.5	14.0	45.5	45.1	0.68	0.60	2.17	0.0	0	0	f8c0f1d8bd6a208b
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	against	-1	0	1	0	Fence	Fence	turn	24.0	20.0	39.6	41.3					1018	17	1cae2c9b9ae81e2f
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	against	0	0	2	1	Fence	Fence	turn	13.0	17.5	34.3	33.1	0.00	0.31	2.92	0.0	0	0	a597006307975620
+G11 blob|AB 87 deg|12m-r8|hard	-2	0	against	1	0	3	1	Fence	Fence	turn	13.0	18.0	46.2	45.1	0.03	0.90	3.24	0.0	0	0	8112311f76be1316
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	with	-2	0	1	0	Fence	Fence	turn	18.0	25.0	36.8	41.3					1014	13	80d7fe7d97b76a13
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	with	-3	0	2	1	Fence	Fence	turn	17.5	12.5	33.6	33.1	0.03	0.06	3.29	0.0	0	0	eb61e73c7ffbf5d3
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	with	-4	0	3	1	Fence	Fence	turn	17.5	13.0	46.3	45.1	0.03	0.41	3.29	0.0	0	0	3b447e665ccc7c54
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	with	0	0	1	0	Fence	Fence	turn	24.0	16.0	38.4	41.3					1645	644	6f1badfa97fbaf76
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	13.5	13.5	33.4	33.1	1.59	0.00	2.13	0.0	0	0	b8ee03bd48bfc19a
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	with	2	0	3	1	Fence	Fence	turn	13.5	12.5	45.5	45.1	1.88	0.00	2.13	0.0	0	0	d5e05b2a6bcfd83d
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	against	-2	0	1	0	Fence	Fence	turn	25.5	16.0	39.5	41.3					1019	18	c2552b750d443c38
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	against	-3	0	2	1	Fence	Fence	turn	16.5	15.5	33.4	33.1	0.00	1.85	2.96	0.1	0	0	cafca7817ecec1f4
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	against	-4	0	3	1	Fence	Fence	turn	16.5	15.5	45.5	45.1	0.00	2.79	2.96	0.0	0	0	49df55b6b7a1da09
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	against	0	0	1	0	Fence	Fence	turn	24.0	20.0	39.7	41.3					1725	724	c2c244fcd04f7670
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	14.5	18.0	35.6	33.1	0.03	0.56	3.24	0.0	0	0	074566cb4e630805
+G11 blob|AB 87 deg|12m-r8|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	14.5	18.0	48.2	45.1	0.13	0.66	3.30	0.0	0	0	ba2dac1ebd7c16e9
+G11 blob|AB 87 deg|12m-r8|hard	0	0	with	-1	0	1	0	Fence	Fence	turn	15.0	25.0	36.7	41.3					1012	11	c8ba079821ce59f7
+G11 blob|AB 87 deg|12m-r8|hard	0	0	with	-2	0	2	1	Fence	Fence	turn	14.5	12.5	33.8	33.1	2.07	0.00	2.60	0.0	0	0	27deca49ce2b7e06
+G11 blob|AB 87 deg|12m-r8|hard	0	0	with	-3	0	3	1	Fence	Fence	turn	14.5	12.5	46.3	45.1	2.37	0.00	2.60	0.0	0	0	a811fcc36a77560d
+G11 blob|AB 87 deg|12m-r8|hard	0	0	with	1	0	1	0	Fence	Fence	turn	25.5	16.0	38.8	41.3					1019	18	78d6c0ae4f266807
+G11 blob|AB 87 deg|12m-r8|hard	0	0	with	2	0	2	1	Fence	Fence	turn	15.5	12.5	33.4	33.1	0.80	0.00	2.76	0.0	0	0	235bb979fda35ff7
+G11 blob|AB 87 deg|12m-r8|hard	0	0	with	3	0	3	1	Fence	Fence	turn	15.5	12.5	46.3	45.1	2.03	0.00	2.76	0.0	0	0	ad2335b648ccb378
+G11 blob|AB 87 deg|12m-r8|hard	0	0	against	-1	0	1	0	Fence	Fence	turn	16.5	25.0	37.6	41.3					1013	12	1726c10230520310
+G11 blob|AB 87 deg|12m-r8|hard	0	0	against	-2	0	2	1	Fence	Fence	turn	16.9	13.0	33.7	33.1	0.00	0.31	2.92	0.0	0	0	766b643a5da96d67
+G11 blob|AB 87 deg|12m-r8|hard	0	0	against	-3	0	3	1	Fence	Fence	turn	16.9	15.5	45.9	45.1	0.00	2.37	2.92	0.0	0	0	4d88d42ca756cdd4
+G11 blob|AB 87 deg|12m-r8|hard	0	0	against	1	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	6f6991c98a725ec7
+G11 blob|AB 87 deg|12m-r8|hard	0	0	against	2	0	2	1	Fence	Fence	turn	12.5	18.0	34.0	33.1	0.13	0.00	3.30	0.0	0	0	d9afe54734004789
+G11 blob|AB 87 deg|12m-r8|hard	0	0	against	3	0	3	1	Fence	Fence	turn	12.5	18.0	46.5	45.1	0.34	0.07	3.51	0.0	0	0	d41b63dc90411448
+G11 blob|AB 87 deg|12m-r8|hard	1	0	with	0	0	1	0	Fence	Fence	turn	25.5	16.0	37.1	41.3					1019	18	721d664b2da6ca7e
+G11 blob|AB 87 deg|12m-r8|hard	1	0	with	-1	0	2	1	Fence	Fence	turn	13.5	13.5	33.4	33.1	1.59	0.00	2.13	0.0	0	0	300d7667f7eff14a
+G11 blob|AB 87 deg|12m-r8|hard	1	0	with	-2	0	3	1	Fence	Fence	turn	13.5	12.5	45.9	45.1	3.72	0.00	2.04	0.0	0	0	9ec75180f1ab1bbf
+G11 blob|AB 87 deg|12m-r8|hard	1	0	with	2	0	1	0	Fence	Fence	turn	16.5	25.0	37.0	41.3					1013	12	5ba0cbcdfea9769f
+G11 blob|AB 87 deg|12m-r8|hard	1	0	with	3	0	2	1	Fence	Fence	turn	16.0	12.5	34.0	33.1	1.27	0.00	3.04	0.0	0	0	7d298bfbdf867a99
+G11 blob|AB 87 deg|12m-r8|hard	1	0	with	4	0	3	1	Fence	Fence	turn	16.0	9.5	46.7	45.1	2.84	0.00	3.04	0.0	0	0	b4b13822f7f3a29c
+G11 blob|AB 87 deg|12m-r8|hard	1	0	against	0	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	55731d20dfce459c
+G11 blob|AB 87 deg|12m-r8|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	18.0	14.5	35.6	33.1	0.03	0.56	3.24	0.0	0	0	d9b0d1cb8323a331
+G11 blob|AB 87 deg|12m-r8|hard	1	0	against	-2	0	3	1	Fence	Fence	turn	18.0	13.0	46.2	45.1	0.03	0.90	3.24	0.0	0	0	f99596a7d51ea0da
+G11 blob|AB 87 deg|12m-r8|hard	1	0	against	2	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	9109a2a49707dd97
+G11 blob|AB 87 deg|12m-r8|hard	1	0	against	3	0	2	1	Fence	Fence	turn	12.5	18.0	34.0	33.1	0.34	0.03	3.51	0.0	0	0	90b6e87c9fd784a1
+G11 blob|AB 87 deg|12m-r8|hard	1	0	against	4	0	3	1	Fence	Fence	turn	12.5	19.0	48.0	45.1	0.30	0.13	3.26	0.0	0	0	c628e1625183c196
+G11 blob|AB 87 deg|12m-r8|hard	2	0	with	1	0	1	0	Fence	Fence	turn	24.0	16.0	36.8	41.3					1018	17	a4d6442177b7474e
+G11 blob|AB 87 deg|12m-r8|hard	2	0	with	0	0	2	1	Fence	Fence	turn	12.5	15.5	33.4	33.1	0.80	0.00	2.76	0.0	0	0	0555c40e93657a4b
+G11 blob|AB 87 deg|12m-r8|hard	2	0	with	-1	0	3	1	Fence	Fence	turn	12.5	13.5	45.5	45.1	1.88	0.00	2.13	0.0	0	0	f8200644fb884b21
+G11 blob|AB 87 deg|12m-r8|hard	2	0	with	3	0	1	0	Fence	Fence	turn	18.0	25.0	37.2	41.3					1014	13	c48a734d795a7fea
+G11 blob|AB 87 deg|12m-r8|hard	2	0	with	4	0	2	1	Fence	Fence	turn	19.5	9.5	35.9	33.1	2.61	0.00	3.21	0.0	0	0	efe6a639adcb8d70
+G11 blob|AB 87 deg|12m-r8|hard	2	0	with	5	0	3	1	Fence	Fence	turn	19.5	9.5	52.2	45.1	5.23	0.00	3.21	0.0	0	0	f84e88c8f0e539d0
+G11 blob|AB 87 deg|12m-r8|hard	2	0	against	1	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	0afba3c3b06e8036
+G11 blob|AB 87 deg|12m-r8|hard	2	0	against	0	0	2	1	Fence	Fence	turn	18.0	12.5	34.0	33.1	0.13	0.00	3.30	0.0	0	0	e7e66c09e8a0cae9
+G11 blob|AB 87 deg|12m-r8|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	18.0	14.5	48.2	45.1	0.13	0.66	3.30	0.0	0	0	4b82df43ba2bbb39
+G11 blob|AB 87 deg|12m-r8|hard	2	0	against	3	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	4a9d4cf0a3dcb6b8
+G11 blob|AB 87 deg|12m-r8|hard	2	0	against	4	0	2	1	Fence	Fence	turn	12.0	19.0	35.0	33.1	0.30	0.00	3.26	0.0	0	0	68c2efc6341db3cd
+G11 blob|AB 87 deg|12m-r8|hard	2	0	against	5	0	3	1	Fence	Fence	turn	12.0	15.0	46.5	45.1	2.69	0.00	3.16	0.0	0	0	38742d3b035e54d7
+G11 blob|AB 87 deg|12m-r8|hard	3	0	with	2	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	4f32ca456b9d6cbc
+G11 blob|AB 87 deg|12m-r8|hard	3	0	with	1	0	2	1	Fence	Fence	turn	12.5	16.0	34.0	33.1	1.27	0.00	3.04	0.0	0	0	a3661f496d00a1c1
+G11 blob|AB 87 deg|12m-r8|hard	3	0	with	0	0	3	1	Fence	Fence	turn	12.5	15.5	46.3	45.1	2.03	0.00	2.76	0.0	0	0	79b27c354492deb4
+G11 blob|AB 87 deg|12m-r8|hard	3	0	with	4	0	1	0	Fence	Fence	turn	27.0	10.0	37.5	41.3					1020	19	6b3885b2a6106c28
+G11 blob|AB 87 deg|12m-r8|hard	3	0	with	5	0	2	1	Fence	Fence	turn	20.5	9.5	36.3	33.1	3.64	0.00	4.64	0.0	0	0	da171c183cc57e6a
+G11 blob|AB 87 deg|12m-r8|hard	3	0	with	6	0	3	1	Fence	Fence	turn	20.5	9.0	52.9	45.1	4.20	0.00	4.64	0.0	0	0	eb8e7c492d7d2e19
+G11 blob|AB 87 deg|12m-r8|hard	3	0	against	2	0	1	0	Fence	Fence	turn	18.0	25.0	37.2	41.3					1014	13	33344137b23f01dd
+G11 blob|AB 87 deg|12m-r8|hard	3	0	against	1	0	2	1	Fence	Fence	turn	18.0	12.5	34.0	33.1	0.34	0.03	3.51	0.0	0	0	67ba1bc48b831d09
+G11 blob|AB 87 deg|12m-r8|hard	3	0	against	0	0	3	1	Fence	Fence	turn	18.0	12.5	46.5	45.1	0.34	0.07	3.51	0.0	0	0	8e24f5847a52c6ac
+G11 blob|AB 87 deg|12m-r8|hard	3	0	against	4	0	1	0	Fence	Fence	turn	24.0	20.0	38.5	41.3					1018	17	106ed28e649527f9
+G11 blob|AB 87 deg|12m-r8|hard	3	0	against	5	0	2	1	Fence	Fence	turn	12.0	15.0	33.8	33.1	2.53	0.00	3.16	0.0	0	0	c82533cbcb84fd54
+G11 blob|AB 87 deg|12m-r8|hard	3	0	against	6	0	3	1	Fence	Fence	turn	12.0	12.0	46.8	45.1	6.48	0.00	1.46	0.0	0	0	e8c40734631808f7
+G11 blob|AB 87 deg|12m-r8|hard	4	0	with	3	0	1	0	Fence	Fence	turn	24.0	20.0	37.2	41.3					1018	17	d079ca00e34aeab9
+G11 blob|AB 87 deg|12m-r8|hard	4	0	with	2	0	2	1	Fence	Fence	turn	9.5	19.5	35.9	33.1	2.61	0.00	3.21	0.0	0	0	84dd812a63198f84
+G11 blob|AB 87 deg|12m-r8|hard	4	0	with	1	0	3	1	Fence	Fence	turn	9.5	16.0	46.7	45.1	2.84	0.00	3.04	0.0	0	0	ff51c8e7429259a4
+G11 blob|AB 87 deg|12m-r8|hard	4	0	with	5	0	1	0	Fence	Fence	turn	24.0	25.0	37.9	41.3					1018	17	58141eb6d5772073
+G11 blob|AB 87 deg|12m-r8|hard	4	0	with	6	0	2	1	Fence	Fence	turn	23.5	9.0	36.3	33.1	2.56	0.00	4.70	0.0	0	0	c7fe4eeb06df46db
+G11 blob|AB 87 deg|12m-r8|hard	4	0	with	7	0	3	1	Fence	Fence	turn	23.5	10.0	54.9	45.1	3.01	0.00	4.70	0.0	0	0	9a0ec15886f22444
+G11 blob|AB 87 deg|12m-r8|hard	4	0	against	3	0	1	0	Fence	Fence	turn	18.0	25.0	37.5	41.3					1014	13	ea2a41e6d87337ee
+G11 blob|AB 87 deg|12m-r8|hard	4	0	against	2	0	2	1	Fence	Fence	turn	18.1	12.0	34.0	33.1	0.30	0.00	3.26	0.0	0	0	32ed901b1419d0ad
+G11 blob|AB 87 deg|12m-r8|hard	4	0	against	1	0	3	1	Fence	Fence	turn	18.1	12.5	47.0	45.1	0.30	0.13	3.26	0.0	0	0	8dc388ccf93fcf7a
+G11 blob|AB 87 deg|12m-r8|hard	4	0	against	5	0	1	0	Fence	Fence	turn	12.0	25.0	37.5	41.3					1010	9	d0bd149a6385af44
+G11 blob|AB 87 deg|12m-r8|hard	4	0	against	6	0	2	1	Fence	Fence	turn	12.2	12.0	34.2	33.1	3.94	0.00	1.46	0.0	0	0	251d1fae380a2b70
+G11 blob|AB 87 deg|12m-r8|hard	4	0	against	7	0	3	1	Fence	Fence	turn	12.2	11.0	47.0	45.1	4.81	0.00	1.39	0.0	0	0	e873610bf8295aaf
+G11 blob|AB 87 deg|12m-r8|hard	5	0	with	4	0	1	0	Fence	Fence	turn	24.0	25.0	37.2	41.3					1018	17	71ee89b505946f38
+G11 blob|AB 87 deg|12m-r8|hard	5	0	with	3	0	2	1	Fence	Fence	turn	9.5	20.5	36.3	33.1	3.64	0.00	4.64	0.0	0	0	34e2d88d06a342ee
+G11 blob|AB 87 deg|12m-r8|hard	5	0	with	2	0	3	1	Fence	Fence	turn	9.5	19.5	52.2	45.1	5.23	0.00	3.21	0.0	0	0	482a0c85832a7b00
+G11 blob|AB 87 deg|12m-r8|hard	5	0	with	6	0	1	0	Fence	Fence	turn	25.5	25.0	37.5	41.3					1019	18	95c38767ab2766ac
+G11 blob|AB 87 deg|12m-r8|hard	5	0	with	7	0	2	1	Fence	Fence	turn	26.5	10.0	39.8	33.1	2.54	0.00	4.97	0.0	0	0	4256537a6a6b0861
+G11 blob|AB 87 deg|12m-r8|hard	5	0	with	8	0	3	1	Fence	Fence	turn	26.5	9.0	59.9	45.1	4.74	0.00	4.97	0.0	0	0	a1d8bd9d5a48432a
+G11 blob|AB 87 deg|12m-r8|hard	5	0	against	4	0	1	0	Fence	Fence	turn	24.0	12.0	36.8	41.3					1018	17	69c199615cc1d8c3
+G11 blob|AB 87 deg|12m-r8|hard	5	0	against	3	0	2	1	Fence	Fence	turn	15.0	12.0	33.8	33.1	2.53	0.00	3.16	0.0	0	0	c129760d8134b52c
+G11 blob|AB 87 deg|12m-r8|hard	5	0	against	2	0	3	1	Fence	Fence	turn	15.0	12.0	46.5	45.1	2.69	0.00	3.16	0.0	0	0	ac128899ce40ffe7
+G11 blob|AB 87 deg|12m-r8|hard	5	0	against	6	0	1	0	Fence	Fence	turn	27.0	12.0	37.0	41.3					1020	19	47fe003397c9c261
+G11 blob|AB 87 deg|12m-r8|hard	5	0	against	7	0	2	1	Fence	Fence	turn	18.5	11.0	33.9	33.1	1.10	0.00	3.49	0.0	0	0	587c44134d72842c
+G11 blob|AB 87 deg|12m-r8|hard	5	0	against	8	0	3	1	Fence	Fence	turn	18.5	10.5	47.6	45.1	2.22	0.00	3.49	0.0	0	0	d59a19eca84a49fc
+G11 blob|AB 87 deg|12m-r8|hard	6	0	with	5	0	1	0	Fence	Fence	turn	24.0	25.0	37.0	41.3					1018	17	f3e54214d09e6882
+G11 blob|AB 87 deg|12m-r8|hard	6	0	with	4	0	2	1	Fence	Fence	turn	9.0	24.0	36.8	33.1	2.56	0.00	4.70	0.0	0	0	5127581e3ab42a02
+G11 blob|AB 87 deg|12m-r8|hard	6	0	with	3	0	3	1	Fence	Fence	turn	9.0	20.5	52.9	45.1	4.20	0.00	4.64	0.0	0	0	26ffec9f1ab86409
+G11 blob|AB 87 deg|12m-r8|hard	6	0	with	7	0	1	0	Fence	Fence	turn	27.0	25.0	36.8	41.3					1020	19	f361b0fb6d44d45e
+G11 blob|AB 87 deg|12m-r8|hard	6	0	with	8	0	2	1	Fence	Fence	turn	27.4	9.0	40.0	33.1	4.05	0.00	5.49	0.0	0	0	a2f08a55ec458c18
+G11 blob|AB 87 deg|12m-r8|hard	6	0	with	9	0	3	1	Fence	Fence	turn	27.4	10.0	64.6	45.1	5.06	0.00	5.49	0.0	0	0	a6994dee2aa1049d
+G11 blob|AB 87 deg|12m-r8|hard	6	0	against	5	0	1	0	Fence	Fence	turn	24.0	20.0	38.3	41.3					1018	17	ed327c4eb5b852c8
+G11 blob|AB 87 deg|12m-r8|hard	6	0	against	4	0	2	1	Fence	Fence	turn	12.0	13.5	35.5	33.1	3.94	0.00	1.46	0.0	0	0	6e5c3046492da413
+G11 blob|AB 87 deg|12m-r8|hard	6	0	against	3	0	3	1	Fence	Fence	turn	12.0	12.0	46.8	45.1	6.48	0.00	1.46	0.0	0	0	214d829cfb25bec3
+G11 blob|AB 87 deg|12m-r8|hard	6	0	against	7	0	1	0	Fence	Fence	turn	18.0	25.0	38.4	41.3					1014	13	dbf1ebd347ec9327
+G11 blob|AB 87 deg|12m-r8|hard	6	0	against	8	0	2	1	Fence	Fence	turn	18.5	10.5	34.7	33.1	1.80	0.00	3.58	0.0	0	0	73d21996ee69f249
+G11 blob|AB 87 deg|12m-r8|hard	6	0	against	9	0	3	1	Fence	Fence	turn	18.5	10.5	48.8	45.1	2.10	0.00	3.58	0.0	0	0	9567fe825da324fd
+G11 blob|AB 87 deg|12m-r8|hard	7	0	with	6	0	1	0	Fence	Fence	turn	24.0	30.0	39.6	41.3					1393	392	220b602288fdfb6d
+G11 blob|AB 87 deg|12m-r8|hard	7	0	with	5	0	2	1	Fence	Fence	turn	8.9	26.5	38.7	33.1	2.54	0.00	4.97	0.0	0	0	cf131e459c4df76e
+G11 blob|AB 87 deg|12m-r8|hard	7	0	with	4	0	3	1	Fence	Fence	turn	8.9	24.0	54.3	45.1	3.01	0.00	4.70	0.0	0	0	4a690833d971f956
+G11 blob|AB 87 deg|12m-r8|hard	7	0	with	8	0	1	0	Fence	Fence	turn	33.0	25.0	37.7	41.3					1024	23	8d7e6451b75727ca
+G11 blob|AB 87 deg|12m-r8|hard	7	0	with	9	0	2	1	Fence	Fence	turn	32.5	10.0	42.5	33.1	3.65	0.00	5.67	0.0	0	0	8193881e773bb17a
+G11 blob|AB 87 deg|12m-r8|hard	7	0	with	10	0	3	1	Fence	Fence	turn	32.5	9.0	64.2	45.1	3.73	0.00	5.67	0.0	0	0	6b2ab36bf6cff021
+G11 blob|AB 87 deg|12m-r8|hard	7	0	against	6	0	1	0	Fence	Fence	turn	24.0	20.0	37.7	41.3					1018	17	70f67f4ef6ff28df
+G11 blob|AB 87 deg|12m-r8|hard	7	0	against	5	0	2	1	Fence	Fence	turn	11.0	18.5	33.9	33.1	1.10	0.00	3.49	0.0	0	0	bfeb8cc344258f74
+G11 blob|AB 87 deg|12m-r8|hard	7	0	against	4	0	3	1	Fence	Fence	turn	11.0	13.5	48.3	45.1	4.81	0.00	1.39	0.0	0	0	6d23ff0a38ca891c
+G11 blob|AB 87 deg|12m-r8|hard	7	0	against	8	0	1	0	Fence	Fence	turn	21.0	25.0	37.0	41.3					1016	15	1c7e1e286ec2739e
+G11 blob|AB 87 deg|12m-r8|hard	7	0	against	9	0	2	1	Fence	Fence	turn	20.0	10.5	34.7	33.1	1.23	0.00	4.05	0.0	0	0	4d20292cf9430a42
+G11 blob|AB 87 deg|12m-r8|hard	7	0	against	10	0	3	1	Fence	Fence	turn	20.0	10.5	54.1	45.1	5.63	0.00	4.05	0.0	0	0	e7f1ed3ab5fa9813
+G11 blob|AB 87 deg|12m-r8|hard	8	0	with	7	0	1	0	Fence	Fence	turn	10.5	40.0	37.9	41.3					1101	100	b39ca5a62ac30a8a
+G11 blob|AB 87 deg|12m-r8|hard	8	0	with	6	0	2	1	Fence	Fence	turn	9.0	28.0	40.6	33.1	4.05	0.00	5.49	0.0	0	0	882f04b10ccc4067
+G11 blob|AB 87 deg|12m-r8|hard	8	0	with	5	0	3	1	Fence	Fence	turn	9.0	26.5	59.9	45.1	4.74	0.00	4.97	0.0	0	0	ef1a2cdb80ac1216
+G11 blob|AB 87 deg|12m-r8|hard	8	0	with	9	0	1	0	Fence	Fence	turn	36.0	30.0	40.0	41.3					1026	25	c36dc545a5a3117a
+G11 blob|AB 87 deg|12m-r8|hard	8	0	with	10	0	2	1	Fence	Fence	turn	36.0	9.0	40.2	33.1	3.06	0.00	5.91	0.0	0	0	de90044fa20f1366
+G11 blob|AB 87 deg|12m-r8|hard	8	0	with	11	0	3	1	Fence	Fence	turn	39.5	23.0	71.6	45.1	2.96	0.00	5.75	0.0	1026	0	f6413dbb6f1635c6
+G11 blob|AB 87 deg|12m-r8|hard	8	0	against	7	0	1	0	Fence	Fence	turn	24.0	20.0	37.0	41.3					1018	17	758acbb75338de2f
+G11 blob|AB 87 deg|12m-r8|hard	8	0	against	6	0	2	1	Fence	Fence	turn	10.5	18.5	34.7	33.1	1.80	0.00	3.58	0.0	0	0	1bff0e2d30a5548d
+G11 blob|AB 87 deg|12m-r8|hard	8	0	against	5	0	3	1	Fence	Fence	turn	10.5	18.5	47.6	45.1	2.22	0.00	3.49	0.0	0	0	658c526dea3d1a04
+G11 blob|AB 87 deg|12m-r8|hard	8	0	against	9	0	1	0	Fence	Fence	turn	21.0	25.0	37.2	41.3					1016	15	fd1cd93040e33447
+G11 blob|AB 87 deg|12m-r8|hard	8	0	against	10	0	2	1	Fence	Fence	turn	20.0	10.5	40.1	33.1	4.90	0.00	3.92	0.0	0	0	3fb00af0983eb2a6
+G11 blob|AB 87 deg|12m-r8|hard	8	0	against	11	0	3	1	Fence	Fence	turn	23.0	17.0	68.8	45.1	6.81	0.00	3.84	0.0	1016	0	f4f6c791e407f246
+G11 blob|AB 87 deg|12m-r8|hard	9	0	with	8	0	1	0	Fence	Fence	turn	9.0	40.0	36.8	41.3					1161	160	a92475d4ac7f8a1e
+G11 blob|AB 87 deg|12m-r8|hard	9	0	with	7	0	2	1	Fence	Fence	turn	9.1	32.5	41.6	33.1	3.65	0.00	5.67	0.0	0	0	a6dc5fb12933e762
+G11 blob|AB 87 deg|12m-r8|hard	9	0	with	6	0	3	1	Fence	Fence	turn	9.1	28.0	64.2	45.1	5.06	0.00	5.49	0.0	0	0	75eac33bd50fadda
+G11 blob|AB 87 deg|12m-r8|hard	9	0	with	10	0	1	0	Fence	Fence	turn	34.5	25.0	37.5	41.3					1025	24	ee1c277498db1f31
+G11 blob|AB 87 deg|12m-r8|hard	9	0	with	11	0	2	1	Fence	Fence	turn	37.4	23.0	50.4	33.1	2.91	0.00	5.47	0.0	1025	0	0d068244e6db0412
+G11 blob|AB 87 deg|12m-r8|hard	9	0	against	8	0	1	0	Fence	Fence	turn	24.0	20.0	37.2	41.3					1018	17	de044664c1c8c564
+G11 blob|AB 87 deg|12m-r8|hard	9	0	against	7	0	2	1	Fence	Fence	turn	10.5	20.0	34.7	33.1	1.23	0.00	4.05	0.0	0	0	9222dc7f4cea7bae
+G11 blob|AB 87 deg|12m-r8|hard	9	0	against	6	0	3	1	Fence	Fence	turn	10.5	18.5	48.8	45.1	2.10	0.00	3.58	0.0	0	0	ec6cccad7b4eb221
+G11 blob|AB 87 deg|12m-r8|hard	9	0	against	10	0	1	0	Fence	Fence	turn	28.5	25.0	36.8	41.3					1021	20	1a8ec314fd563c2d
+G11 blob|AB 87 deg|12m-r8|hard	9	0	against	11	0	2	1	Fence	Fence	turn	29.5	17.0	46.6	33.1	3.81	0.00	5.30	0.0	0	0	433d0aa555f677fd
+G11 blob|AB 87 deg|12m-r8|hard	10	0	with	9	0	1	0	Fence	Fence	turn	12.0	40.0	40.6	41.3					1077	76	9ff5e1ed6dfb9576
+G11 blob|AB 87 deg|12m-r8|hard	10	0	with	8	0	2	1	Fence	Fence	turn	8.7	36.0	39.9	33.1	3.06	0.00	5.91	0.0	0	0	102f1b97e5bdbcb4
+G11 blob|AB 87 deg|12m-r8|hard	10	0	with	7	0	3	1	Fence	Fence	turn	8.7	32.5	63.9	45.1	3.73	0.00	5.67	0.0	0	0	58e9a7baf0921aef
+G11 blob|AB 87 deg|12m-r8|hard	10	0	with	11	0	1	0	Fence	Fence	turn	43.5	16.0	37.7	41.3					1031	30	290dee4d31711da5
+G11 blob|AB 87 deg|12m-r8|hard	10	0	against	9	0	1	0	Fence	Fence	turn	24.0	30.0	38.6	41.3					1481	480	0112bd8d32d3dba3
+G11 blob|AB 87 deg|12m-r8|hard	10	0	against	8	0	2	1	Fence	Fence	turn	10.5	20.0	40.1	33.1	4.90	0.00	3.92	0.0	0	0	94e3c2850482635e
+G11 blob|AB 87 deg|12m-r8|hard	10	0	against	7	0	3	1	Fence	Fence	turn	10.5	20.0	54.1	45.1	5.63	0.00	4.05	0.0	0	0	a8340c2d3f22900f
+G11 blob|AB 87 deg|12m-r8|hard	10	0	against	11	0	1	0	Fence	Fence	turn	42.0	16.0	38.6	41.3					1030	29	e524216b315d3ef8
+G11 blob|AB 87 deg|12m-r8|hard	11	0	with	10	0	1	0	Fence	Fence	turn	15.0	40.0	43.3	41.3					1149	148	8f40c371acaf35e4
+G11 blob|AB 87 deg|12m-r8|hard	11	0	with	9	0	2	1	Fence	Fence	turn	23.0	38.5	51.4	33.1	2.91	0.00	5.47	0.0	1021	0	f7580e5539279d92
+G11 blob|AB 87 deg|12m-r8|hard	11	0	with	8	0	3	1	Fence	Fence	turn	23.0	39.5	71.6	45.1	2.96	0.00	5.75	0.0	1025	0	df5dd2aa6e8452de
+G11 blob|AB 87 deg|12m-r8|hard	11	0	against	10	0	1	0	Fence	Fence	turn	15.0	40.0	42.4	41.3					1089	88	7da2414da7e74aa5
+G11 blob|AB 87 deg|12m-r8|hard	11	0	against	9	0	2	1	Fence	Fence	turn	17.0	29.5	46.6	33.1	3.81	0.00	5.30	0.0	0	0	d8421a17d12affd5
+G11 blob|AB 87 deg|12m-r8|hard	11	0	against	8	0	3	1	Fence	Fence	turn	17.0	23.0	68.8	45.1	6.81	0.00	3.84	0.0	1011	0	1e6f6fa3b39394f6

@@ -1,0 +1,829 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G32 endbay|Curve wave|6m-r6|soft	-22	0	with	-21	0	1	0	Fence	Fence	NoTurnFits									300		
+G32 endbay|Curve wave|6m-r6|soft	-22	0	with	-20	0	2	0	Fence	Fence	turn	4.5	10.0	19.6	18.8					41	4	cc1996904d3b0635
+G32 endbay|Curve wave|6m-r6|soft	-22	0	with	-19	0	3	1	Fence	Fence	turn	4.2	10.0	26.6	24.8	0.01	0.01	2.30	0.0	0	0	7f0f917ef2d130ed
+G32 endbay|Curve wave|6m-r6|soft	-22	0	against	-21	0	1	0	Fence	Fence	turn	12.0	2.0	47.3	36.2					1010	9	6314aa7111779290
+G32 endbay|Curve wave|6m-r6|soft	-22	0	against	-20	0	2	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-22	0	against	-19	0	3	1	Fence	Fence	turn	1.9	19.5	29.6	24.8	0.00	0.01	4.29	0.0	0	0	82e70e261b314bdd
+G32 endbay|Curve wave|6m-r6|soft	-21	0	with	-22	0	1	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-21	0	with	-20	0	1	0	Fence	Fence	turn	13.5	16.0	36.2	36.2					1233	232	a95ea559bba7b017
+G32 endbay|Curve wave|6m-r6|soft	-21	0	with	-19	0	2	0	Fence	Fence	turn	4.5	10.0	20.0	18.8					60	4	7efe0c3888522c47
+G32 endbay|Curve wave|6m-r6|soft	-21	0	with	-18	0	3	1	Fence	Fence	turn	4.5	8.5	25.1	24.8	0.00	0.01	2.41	0.0	0	0	988242f5fc8eb72b
+G32 endbay|Curve wave|6m-r6|soft	-21	0	against	-22	0	1	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-21	0	against	-20	0	1	0	Fence	Fence	turn	3.0	8.0	70.1	36.2					4125	3124	ce55cc54f8989b2c
+G32 endbay|Curve wave|6m-r6|soft	-21	0	against	-19	0	2	0	Fence	Fence	turn	2.8	20.0	18.8	18.8					167	3	b520dc21cefed0c2
+G32 endbay|Curve wave|6m-r6|soft	-21	0	against	-18	0	3	1	Fence	Fence	turn	2.5	19.0	29.5	24.8	0.01	0.00	4.01	0.0	0	0	5688f52d37453ddb
+G32 endbay|Curve wave|6m-r6|soft	-20	0	with	-21	0	1	0	Fence	Fence	NoTurnFits									300		
+G32 endbay|Curve wave|6m-r6|soft	-20	0	with	-22	0	2	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-20	0	with	-19	0	1	0	Fence	Fence	turn	18.0	10.0	31.9	36.2					1014	13	c77de50f87afc86c
+G32 endbay|Curve wave|6m-r6|soft	-20	0	with	-18	0	2	0	Fence	Fence	turn	4.5	10.0	20.4	18.8					62	4	4199cdc226f0a0f7
+G32 endbay|Curve wave|6m-r6|soft	-20	0	with	-17	0	3	1	Fence	Fence	turn	4.5	8.5	25.3	24.8	0.01	0.00	2.22	0.0	0	0	541161e602be9fe7
+G32 endbay|Curve wave|6m-r6|soft	-20	0	against	-21	0	1	0	Fence	Fence	turn	21.0	2.0	31.5	36.2					1016	15	2ef554cc86e1bbf2
+G32 endbay|Curve wave|6m-r6|soft	-20	0	against	-22	0	2	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-20	0	against	-19	0	1	0	Fence	Fence	turn	12.0	25.0	35.2	36.2					1077	76	347295e6c5a073b9
+G32 endbay|Curve wave|6m-r6|soft	-20	0	against	-18	0	2	0	Fence	Fence	turn	3.0	20.0	19.2	18.8					164	8	e8e58a0d0576420f
+G32 endbay|Curve wave|6m-r6|soft	-20	0	against	-17	0	3	1	Fence	Fence	turn	2.5	15.0	29.4	24.8	2.04	0.00	4.08	0.0	0	0	0a56798e26779da9
+G32 endbay|Curve wave|6m-r6|soft	-19	0	with	-20	0	1	0	Fence	Fence	turn	16.5	6.0	32.6	36.2					1013	12	671330e3865396d5
+G32 endbay|Curve wave|6m-r6|soft	-19	0	with	-21	0	2	0	Fence	Fence	NoTurnFits									300		
+G32 endbay|Curve wave|6m-r6|soft	-19	0	with	-22	0	3	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-19	0	with	-18	0	1	0	Fence	Fence	turn	7.5	16.0	34.0	36.2					1007	6	487ff1397bfb8c1b
+G32 endbay|Curve wave|6m-r6|soft	-19	0	with	-17	0	2	0	Fence	Fence	turn	4.4	8.0	18.8	18.8					52	5	5082edc9d894865a
+G32 endbay|Curve wave|6m-r6|soft	-19	0	with	-16	0	3	1	Fence	Fence	turn	6.0	8.5	26.6	24.8	0.01	0.00	2.38	0.0	0	0	27d049933c745b45
+G32 endbay|Curve wave|6m-r6|soft	-19	0	against	-20	0	1	0	Fence	Fence	turn	21.0	2.0	31.6	36.2					840	15	6611723093bd0f7c
+G32 endbay|Curve wave|6m-r6|soft	-19	0	against	-21	0	2	0	Fence	Fence	turn	19.1	2.0	18.8	18.8					74	14	62c248a38ce7add0
+G32 endbay|Curve wave|6m-r6|soft	-19	0	against	-22	0	3	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-19	0	against	-18	0	1	0	Fence	Fence	turn	13.5	25.0	35.7	36.2					1113	112	a2a0146f58f593c2
+G32 endbay|Curve wave|6m-r6|soft	-19	0	against	-17	0	2	0	Fence	Fence	turn	3.0	16.0	19.1	18.8					97	3	a59527607a960bf7
+G32 endbay|Curve wave|6m-r6|soft	-19	0	against	-16	0	3	1	Fence	Fence	turn	2.3	6.0	30.7	24.8	5.31	0.00	1.00	0.0	0	0	a14535c0c817a234
+G32 endbay|Curve wave|6m-r6|soft	-18	0	with	-19	0	1	0	Fence	Fence	turn	16.5	6.0	32.6	36.2					1013	12	047bcd714305e803
+G32 endbay|Curve wave|6m-r6|soft	-18	0	with	-20	0	2	0	Fence	Fence	turn	9.0	6.0	19.7	18.8					62	7	7ce9c25c6384b729
+G32 endbay|Curve wave|6m-r6|soft	-18	0	with	-21	0	3	1	Fence	Fence	turn	8.5	4.5	25.1	24.8	0.00	0.01	2.41	0.0	0	0	1fcd5839adab6df7
+G32 endbay|Curve wave|6m-r6|soft	-18	0	with	-17	0	1	0	Fence	Fence	turn	9.0	16.0	34.8	36.2					1008	7	511853210f0aca6c
+G32 endbay|Curve wave|6m-r6|soft	-18	0	with	-16	0	2	0	Fence	Fence	turn	4.5	8.0	19.1	18.8					36	4	471fb77cdd6d65b7
+G32 endbay|Curve wave|6m-r6|soft	-18	0	with	-15	0	3	1	Fence	Fence	turn	5.0	8.0	25.3	24.8	0.00	0.00	2.22	0.0	0	0	90599e48065aca69
+G32 endbay|Curve wave|6m-r6|soft	-18	0	against	-19	0	1	0	Fence	Fence	turn	21.0	2.0	31.6	36.2					698	15	8f150f7747b996f7
+G32 endbay|Curve wave|6m-r6|soft	-18	0	against	-20	0	2	0	Fence	Fence	turn	18.7	2.0	18.9	18.8					89	14	690cfc1b95c959b0
+G32 endbay|Curve wave|6m-r6|soft	-18	0	against	-21	0	3	1	Fence	Fence	turn	19.0	2.5	29.5	24.8	0.01	0.00	4.01	0.0	0	0	5b714b6fe36dc1d3
+G32 endbay|Curve wave|6m-r6|soft	-18	0	against	-17	0	1	0	Fence	Fence	turn	12.0	20.0	35.6	36.2					1081	80	f5f06b9c75ec9dc0
+G32 endbay|Curve wave|6m-r6|soft	-18	0	against	-16	0	2	0	Fence	Fence	turn	3.0	6.0	19.5	18.8					14	3	0e3e9afcca6136b3
+G32 endbay|Curve wave|6m-r6|soft	-18	0	against	-15	0	3	1	Fence	Fence	turn	3.5	4.5	26.6	24.8	4.25	0.00	1.08	0.0	0	0	76e1689636befc8b
+G32 endbay|Curve wave|6m-r6|soft	-17	0	with	-18	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					983	12	2ca60d1f3b34695c
+G32 endbay|Curve wave|6m-r6|soft	-17	0	with	-19	0	2	0	Fence	Fence	turn	9.0	6.0	19.4	18.8					56	7	c7358c200825921e
+G32 endbay|Curve wave|6m-r6|soft	-17	0	with	-20	0	3	1	Fence	Fence	turn	8.5	4.5	25.3	24.8	0.01	0.00	2.22	0.0	0	0	8a1a35b1c7ef6d1b
+G32 endbay|Curve wave|6m-r6|soft	-17	0	with	-16	0	1	0	Fence	Fence	turn	9.0	16.0	34.8	36.2					1008	7	005ac1fa2312adfc
+G32 endbay|Curve wave|6m-r6|soft	-17	0	with	-15	0	2	0	Fence	Fence	turn	4.8	8.0	18.8	18.8					52	5	db8ef5c8cf8e54e1
+G32 endbay|Curve wave|6m-r6|soft	-17	0	with	-14	0	3	1	Fence	Fence	turn	5.0	8.0	25.1	24.8	0.00	0.01	2.27	0.0	0	0	d22aef7d044fd475
+G32 endbay|Curve wave|6m-r6|soft	-17	0	against	-18	0	1	0	Fence	Fence	turn	18.0	2.0	32.2	36.2					303	13	562960e95052dce8
+G32 endbay|Curve wave|6m-r6|soft	-17	0	against	-19	0	2	0	Fence	Fence	turn	14.7	2.0	18.8	18.8					61	11	1c9c878bd927ec7e
+G32 endbay|Curve wave|6m-r6|soft	-17	0	against	-20	0	3	1	Fence	Fence	turn	14.8	2.5	29.2	24.8	2.04	0.00	4.08	0.0	0	0	09466a0ccd521f98
+G32 endbay|Curve wave|6m-r6|soft	-17	0	against	-16	0	1	0	Fence	Fence	turn	18.0	6.0	31.9	36.2					478	13	6ac679ba869e40f4
+G32 endbay|Curve wave|6m-r6|soft	-17	0	against	-15	0	2	0	Fence	Fence	turn	9.0	6.0	20.1	18.8					57	7	2f379aca67ed4e3c
+G32 endbay|Curve wave|6m-r6|soft	-17	0	against	-14	0	3	1	Fence	Fence	turn	9.0	4.5	25.4	24.8	0.00	0.00	2.54	0.0	0	0	b8cabe937decf8c4
+G32 endbay|Curve wave|6m-r6|soft	-16	0	with	-17	0	1	0	Fence	Fence	turn	16.5	6.0	32.5	36.2					1013	12	883f99092168d8fc
+G32 endbay|Curve wave|6m-r6|soft	-16	0	with	-18	0	2	0	Fence	Fence	turn	9.0	6.0	19.3	18.8					61	7	59ec72c4cf418a6e
+G32 endbay|Curve wave|6m-r6|soft	-16	0	with	-19	0	3	1	Fence	Fence	turn	8.5	6.0	26.6	24.8	0.01	0.00	2.38	0.0	0	0	a094265ec85c61f9
+G32 endbay|Curve wave|6m-r6|soft	-16	0	with	-15	0	1	0	Fence	Fence	turn	7.5	16.0	33.8	36.2					1007	6	13c47f32b9c5e3f6
+G32 endbay|Curve wave|6m-r6|soft	-16	0	with	-14	0	2	0	Fence	Fence	turn	5.0	8.0	18.8	18.8					63	5	643234595cb0aa6b
+G32 endbay|Curve wave|6m-r6|soft	-16	0	with	-13	1	3	1	Fence	Fence	turn	5.0	9.5	26.9	24.8	0.00	0.00	2.13	0.0	0	0	dc051a3fb38eda22
+G32 endbay|Curve wave|6m-r6|soft	-16	0	against	-17	0	1	0	Fence	Fence	turn	18.0	10.0	31.6	36.2					1518	672	4076048c9013227f
+G32 endbay|Curve wave|6m-r6|soft	-16	0	against	-18	0	2	0	Fence	Fence	turn	4.3	2.0	18.8	18.8					11	4	8006b749e5410b13
+G32 endbay|Curve wave|6m-r6|soft	-16	0	against	-19	0	3	1	Fence	Fence	turn	4.8	2.5	29.7	24.8	5.31	0.00	1.00	0.0	0	0	43258daa7c1cd3b9
+G32 endbay|Curve wave|6m-r6|soft	-16	0	against	-15	0	1	0	Fence	Fence	turn	18.0	6.0	32.0	36.2					1014	13	493177003a1b4843
+G32 endbay|Curve wave|6m-r6|soft	-16	0	against	-14	0	2	0	Fence	Fence	turn	9.0	6.0	20.2	18.8					54	7	6ea0f3a68a7fa600
+G32 endbay|Curve wave|6m-r6|soft	-16	0	against	-13	1	3	1	Fence	Fence	turn	9.0	4.5	25.4	24.8	0.00	0.00	2.69	0.0	0	0	94dc727d84cb3fcf
+G32 endbay|Curve wave|6m-r6|soft	-15	0	with	-16	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					1013	12	dd7eded729811083
+G32 endbay|Curve wave|6m-r6|soft	-15	0	with	-17	0	2	0	Fence	Fence	turn	9.0	6.0	19.1	18.8					52	7	fe013ac3c36d3588
+G32 endbay|Curve wave|6m-r6|soft	-15	0	with	-18	0	3	1	Fence	Fence	turn	8.0	5.0	25.3	24.8	0.00	0.00	2.22	0.0	0	0	8e1574a2d0ab8d25
+G32 endbay|Curve wave|6m-r6|soft	-15	0	with	-14	0	1	0	Fence	Fence	turn	9.0	16.0	34.7	36.2					1008	7	0f090320a3f69d3d
+G32 endbay|Curve wave|6m-r6|soft	-15	0	with	-13	1	2	0	Fence	Fence	turn	5.1	8.0	18.8	18.8					59	5	1c1cd1a1d34f656e
+G32 endbay|Curve wave|6m-r6|soft	-15	0	with	-12	1	3	1	Fence	Fence	turn	5.0	8.0	25.3	24.8	0.00	0.00	2.17	0.0	0	0	a3213d3fe069a746
+G32 endbay|Curve wave|6m-r6|soft	-15	0	against	-16	0	1	0	Fence	Fence	turn	18.0	10.0	31.6	36.2					1014	13	367db7108b2d1251
+G32 endbay|Curve wave|6m-r6|soft	-15	0	against	-17	0	2	0	Fence	Fence	turn	4.5	10.0	20.1	18.8					50	4	18d3262f8909319c
+G32 endbay|Curve wave|6m-r6|soft	-15	0	against	-18	0	3	1	Fence	Fence	turn	4.5	3.5	26.6	24.8	4.25	0.00	1.08	0.0	0	0	c584de4bffa59763
+G32 endbay|Curve wave|6m-r6|soft	-15	0	against	-14	0	1	0	Fence	Fence	turn	18.0	6.0	32.0	36.2					1014	13	cfbd32fb65ac036e
+G32 endbay|Curve wave|6m-r6|soft	-15	0	against	-13	1	2	0	Fence	Fence	turn	9.0	6.0	20.2	18.8					51	7	d81307ce4932c862
+G32 endbay|Curve wave|6m-r6|soft	-15	0	against	-12	1	3	1	Fence	Fence	turn	8.9	6.0	27.2	24.8	0.00	0.00	2.41	0.0	0	0	b20417e69d85a057
+G32 endbay|Curve wave|6m-r6|soft	-14	0	with	-15	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					1013	12	ff1d077191b01a91
+G32 endbay|Curve wave|6m-r6|soft	-14	0	with	-16	0	2	0	Fence	Fence	turn	9.0	6.0	19.0	18.8					56	7	b1e980c56397f804
+G32 endbay|Curve wave|6m-r6|soft	-14	0	with	-17	0	3	1	Fence	Fence	turn	8.0	5.0	25.1	24.8	0.00	0.01	2.27	0.0	0	0	448050a1de019fc9
+G32 endbay|Curve wave|6m-r6|soft	-14	0	with	-13	1	1	0	Fence	Fence	turn	9.0	16.0	34.7	36.2					1008	7	5178e1e12791fb41
+G32 endbay|Curve wave|6m-r6|soft	-14	0	with	-12	1	2	0	Fence	Fence	turn	5.2	8.0	18.8	18.8					53	5	14a85d05deb1342c
+G32 endbay|Curve wave|6m-r6|soft	-14	0	with	-11	1	3	1	Fence	Fence	turn	5.0	8.0	25.2	24.8	0.00	0.00	2.20	0.0	0	0	a681103f649464cb
+G32 endbay|Curve wave|6m-r6|soft	-14	0	against	-15	0	1	0	Fence	Fence	turn	18.0	10.0	31.6	36.2					1014	13	cf4e577d7c510519
+G32 endbay|Curve wave|6m-r6|soft	-14	0	against	-16	0	2	0	Fence	Fence	turn	4.5	10.0	20.0	18.8					53	4	befc88c4f432b64a
+G32 endbay|Curve wave|6m-r6|soft	-14	0	against	-17	0	3	1	Fence	Fence	turn	4.5	9.0	25.4	24.8	0.00	0.00	2.54	0.0	0	0	04b020fb9c557c2c
+G32 endbay|Curve wave|6m-r6|soft	-14	0	against	-13	1	1	0	Fence	Fence	turn	18.0	6.0	32.0	36.2					1014	13	992cdb45631fc2ae
+G32 endbay|Curve wave|6m-r6|soft	-14	0	against	-12	1	2	0	Fence	Fence	turn	9.0	6.0	20.2	18.8					71	7	353d85af49ff30df
+G32 endbay|Curve wave|6m-r6|soft	-14	0	against	-11	1	3	1	Fence	Fence	turn	9.0	4.5	25.5	24.8	0.00	0.00	2.47	0.0	0	0	180e71b99d413b7e
+G32 endbay|Curve wave|6m-r6|soft	-13	0	with	-14	0	1	0	Fence	Fence	turn	3.0	25.0	133.5	36.2					5000	4732	b59fff030f89805f
+G32 endbay|Curve wave|6m-r6|soft	-13	0	with	-15	0	2	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-13	0	with	-16	0	3	1	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-13	0	with	-12	0	1	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-13	0	with	-11	0	2	0	Fence	Fence	turn	3.0	20.0	21.9	18.8					42	8	113fded636de6304
+G32 endbay|Curve wave|6m-r6|soft	-13	0	with	-10	0	3	1	Fence	Fence	turn	3.0	17.5	28.5	24.8	0.00	0.00	4.00	0.0	0	0	d2bcb5e07d7dd9b2
+G32 endbay|Curve wave|6m-r6|soft	-13	0	against	-14	0	1	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-13	0	against	-15	0	2	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-13	0	against	-16	0	3	1	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-13	0	against	-12	0	1	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-13	0	against	-11	0	2	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-13	0	against	-10	0	3	1	Fence	Fence	turn	2.0	29.5	32.0	24.8	0.01	0.00	4.43	0.0	0	0	5eaf7a7e1950c089
+G32 endbay|Curve wave|6m-r6|soft	-13	1	with	-14	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					970	12	c0e6c0c7de55f3a3
+G32 endbay|Curve wave|6m-r6|soft	-13	1	with	-15	0	2	0	Fence	Fence	turn	9.0	6.0	18.9	18.8					52	7	3efbeb86050e06b7
+G32 endbay|Curve wave|6m-r6|soft	-13	1	with	-16	0	3	1	Fence	Fence	turn	9.5	5.0	26.9	24.8	0.00	0.00	2.13	0.0	0	0	fbb2151375b55b1a
+G32 endbay|Curve wave|6m-r6|soft	-13	1	with	-12	1	1	0	Fence	Fence	turn	9.0	16.0	34.7	36.2					1008	7	bb3160caa416357e
+G32 endbay|Curve wave|6m-r6|soft	-13	1	with	-11	1	2	0	Fence	Fence	turn	5.3	8.0	18.8	18.8					48	5	d73a5d09633c9531
+G32 endbay|Curve wave|6m-r6|soft	-13	1	with	-10	1	3	1	Fence	Fence	turn	5.0	8.0	25.1	24.8	0.00	0.01	2.23	0.0	0	0	b5528fa0d894d033
+G32 endbay|Curve wave|6m-r6|soft	-13	1	against	-14	0	1	0	Fence	Fence	turn	18.0	10.0	31.6	36.2					1014	13	3989335b3103c6ba
+G32 endbay|Curve wave|6m-r6|soft	-13	1	against	-15	0	2	0	Fence	Fence	turn	4.5	10.0	20.0	18.8					48	4	a961522efa63d80e
+G32 endbay|Curve wave|6m-r6|soft	-13	1	against	-16	0	3	1	Fence	Fence	turn	4.5	9.0	25.4	24.8	0.00	0.00	2.69	0.0	0	0	1f51ca448df59a7b
+G32 endbay|Curve wave|6m-r6|soft	-13	1	against	-12	1	1	0	Fence	Fence	turn	18.0	6.0	32.0	36.2					1014	13	f529224a80b4b721
+G32 endbay|Curve wave|6m-r6|soft	-13	1	against	-11	1	2	0	Fence	Fence	turn	9.0	6.0	20.2	18.8					63	7	24e24322dadd6544
+G32 endbay|Curve wave|6m-r6|soft	-13	1	against	-10	1	3	1	Fence	Fence	turn	9.0	4.5	25.4	24.8	0.00	0.00	2.59	0.0	0	0	284a6e30331b41cb
+G32 endbay|Curve wave|6m-r6|soft	-12	0	with	-13	0	1	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-12	0	with	-14	0	2	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-12	0	with	-15	0	3	1	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-12	0	with	-11	0	1	0	Fence	Fence	turn	10.5	20.0	41.4	36.2					1657	656	31ea8ec416caecb2
+G32 endbay|Curve wave|6m-r6|soft	-12	0	with	-10	0	2	0	Fence	Fence	turn	3.0	20.0	21.2	18.8					171	144	4640018b20d3d04c
+G32 endbay|Curve wave|6m-r6|soft	-12	0	with	-9	0	3	1	Fence	Fence	turn	2.5	18.0	28.5	24.8	0.00	0.00	3.84	0.0	0	0	91e9b200e115dff0
+G32 endbay|Curve wave|6m-r6|soft	-12	0	against	-13	0	1	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-12	0	against	-14	0	2	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-12	0	against	-15	0	3	1	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-12	0	against	-11	0	1	0	Fence	Fence	turn	15.0	8.0	46.3	36.2					4101	3100	abc9d72ae1e248b8
+G32 endbay|Curve wave|6m-r6|soft	-12	0	against	-10	0	2	0	Fence	Fence	turn	1.5	30.0	19.8	18.8					404	2	634b429d6076c452
+G32 endbay|Curve wave|6m-r6|soft	-12	0	against	-9	0	3	1	Fence	Fence	turn	2.0	36.0	33.6	24.8	0.00	0.00	4.66	0.0	0	0	bf771c55918d2a79
+G32 endbay|Curve wave|6m-r6|soft	-12	1	with	-13	1	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					985	12	3e5eb621ce591276
+G32 endbay|Curve wave|6m-r6|soft	-12	1	with	-14	0	2	0	Fence	Fence	turn	8.9	6.0	18.8	18.8					53	7	d1edb9dd310e910c
+G32 endbay|Curve wave|6m-r6|soft	-12	1	with	-15	0	3	1	Fence	Fence	turn	8.0	5.0	25.3	24.8	0.00	0.00	2.17	0.0	0	0	9304d0450016b27e
+G32 endbay|Curve wave|6m-r6|soft	-12	1	with	-11	1	1	0	Fence	Fence	turn	9.0	16.0	34.8	36.2					1008	7	d23cd107f902ce6d
+G32 endbay|Curve wave|6m-r6|soft	-12	1	with	-10	1	2	0	Fence	Fence	turn	5.4	8.0	18.8	18.8					43	5	d24560e39123e01d
+G32 endbay|Curve wave|6m-r6|soft	-12	1	with	-9	1	3	1	Fence	Fence	turn	5.0	8.0	25.4	24.8	0.01	0.00	2.17	0.0	0	0	d753ac1d5a2b5bec
+G32 endbay|Curve wave|6m-r6|soft	-12	1	against	-13	1	1	0	Fence	Fence	turn	16.5	10.0	32.9	36.2					1013	12	9dbdd6c5b801f107
+G32 endbay|Curve wave|6m-r6|soft	-12	1	against	-14	0	2	0	Fence	Fence	turn	4.5	10.0	20.0	18.8					47	4	2efa849df78ee4ad
+G32 endbay|Curve wave|6m-r6|soft	-12	1	against	-15	0	3	1	Fence	Fence	turn	6.0	10.0	28.3	24.8	0.00	0.00	2.41	0.0	0	0	b250c81e518f0c4f
+G32 endbay|Curve wave|6m-r6|soft	-12	1	against	-11	1	1	0	Fence	Fence	turn	18.0	6.0	32.0	36.2					1014	13	813d1c0f0be7fdb6
+G32 endbay|Curve wave|6m-r6|soft	-12	1	against	-10	1	2	0	Fence	Fence	turn	9.0	6.0	20.1	18.8					54	7	227be470aa4840fd
+G32 endbay|Curve wave|6m-r6|soft	-12	1	against	-9	1	3	1	Fence	Fence	turn	9.0	4.5	25.3	24.8	0.00	0.01	2.60	0.0	0	0	268ea77e886d4780
+G32 endbay|Curve wave|6m-r6|soft	-11	0	with	-12	0	1	0	Fence	Fence	turn	21.0	4.0	32.1	36.2					1016	15	104ddadbff5cffa3
+G32 endbay|Curve wave|6m-r6|soft	-11	0	with	-13	0	2	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-11	0	with	-14	0	3	1	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-11	0	with	-10	0	1	0	Fence	Fence	turn	12.0	25.0	37.2	36.2					1081	80	ed16d47cca73b79c
+G32 endbay|Curve wave|6m-r6|soft	-11	0	with	-9	0	2	0	Fence	Fence	turn	3.0	20.0	20.6	18.8					188	56	a6a805a0187b9331
+G32 endbay|Curve wave|6m-r6|soft	-11	0	with	-8	0	3	1	Fence	Fence	turn	2.5	18.5	28.6	24.8	0.00	0.00	4.06	0.0	0	0	2a875ef74695b593
+G32 endbay|Curve wave|6m-r6|soft	-11	0	against	-12	0	1	0	Fence	Fence	turn	25.5	2.0	31.5	36.2					1020	19	69af3df6220a7d63
+G32 endbay|Curve wave|6m-r6|soft	-11	0	against	-13	0	2	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-11	0	against	-14	0	3	1	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	-11	0	against	-10	0	1	0	Fence	Fence	turn	7.5	30.0	34.1	36.2					1033	32	4f75c1e53a3356da
+G32 endbay|Curve wave|6m-r6|soft	-11	0	against	-9	0	2	0	Fence	Fence	turn	1.5	40.0	23.3	18.8					1169	168	cc4f8fb3a50178ff
+G32 endbay|Curve wave|6m-r6|soft	-11	0	against	-8	0	3	1	Fence	Fence	turn	3.0	48.5	38.2	24.8	0.01	0.01	4.88	0.0	1003	0	fb4e32fb9a4f31a7
+G32 endbay|Curve wave|6m-r6|soft	-11	1	with	-12	1	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					903	12	26417377c568fe6b
+G32 endbay|Curve wave|6m-r6|soft	-11	1	with	-13	1	2	0	Fence	Fence	turn	7.5	6.0	20.0	18.8					53	6	00c2522758d56006
+G32 endbay|Curve wave|6m-r6|soft	-11	1	with	-14	0	3	1	Fence	Fence	turn	8.0	5.0	25.2	24.8	0.00	0.00	2.20	0.0	0	0	24ad43cee3d5fcc3
+G32 endbay|Curve wave|6m-r6|soft	-11	1	with	-10	1	1	0	Fence	Fence	turn	9.0	16.0	34.7	36.2					1008	7	3322016cc40bea3f
+G32 endbay|Curve wave|6m-r6|soft	-11	1	with	-9	1	2	0	Fence	Fence	turn	5.4	8.0	18.8	18.8					45	5	b1fba583835b9ba7
+G32 endbay|Curve wave|6m-r6|soft	-11	1	with	-8	1	3	1	Fence	Fence	turn	5.0	7.5	24.9	24.8	0.01	0.01	2.19	0.0	0	0	8a66fa671d2c0868
+G32 endbay|Curve wave|6m-r6|soft	-11	1	against	-12	1	1	0	Fence	Fence	turn	16.5	10.0	32.9	36.2					1013	12	07355c2fd0a5b8d7
+G32 endbay|Curve wave|6m-r6|soft	-11	1	against	-13	1	2	0	Fence	Fence	turn	4.5	10.0	20.0	18.8					47	4	169dd265261dd6e0
+G32 endbay|Curve wave|6m-r6|soft	-11	1	against	-14	0	3	1	Fence	Fence	turn	4.5	9.0	25.5	24.8	0.00	0.00	2.47	0.0	0	0	6b2bc9c0c703dc52
+G32 endbay|Curve wave|6m-r6|soft	-11	1	against	-10	1	1	0	Fence	Fence	turn	18.0	6.0	32.0	36.2					1014	13	5e718cc2e6b2df27
+G32 endbay|Curve wave|6m-r6|soft	-11	1	against	-9	1	2	0	Fence	Fence	turn	9.0	6.0	20.1	18.8					51	7	a61015d110ddff0b
+G32 endbay|Curve wave|6m-r6|soft	-11	1	against	-8	1	3	1	Fence	Fence	turn	9.0	5.5	25.6	24.8	0.00	0.81	2.40	0.0	0	0	778ed59d69bd211f
+G32 endbay|Curve wave|6m-r6|soft	-10	0	with	-11	0	1	0	Fence	Fence	turn	21.0	2.0	32.0	36.2					872	15	9b2d8b92074bb46c
+G32 endbay|Curve wave|6m-r6|soft	-10	0	with	-12	0	2	0	Fence	Fence	turn	18.0	4.0	19.4	18.8					106	13	9dfc420f2c8a9ad4
+G32 endbay|Curve wave|6m-r6|soft	-10	0	with	-13	0	3	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-10	0	with	-9	0	1	0	Fence	Fence	turn	10.5	25.0	34.3	36.2					1061	60	1e438f87ea007123
+G32 endbay|Curve wave|6m-r6|soft	-10	0	with	-8	0	2	0	Fence	Fence	turn	3.0	20.0	20.0	18.8					171	16	41603a84fd942ce7
+G32 endbay|Curve wave|6m-r6|soft	-10	0	with	-7	0	3	1	Fence	Fence	turn	3.0	25.0	116.3	24.8	30.00	8.77	12.45	82.9	1793	792	f2f2e8aa14c86511
+G32 endbay|Curve wave|6m-r6|soft	-10	0	against	-11	0	1	0	Fence	Fence	turn	1.5	6.0	46.4	36.2					854	64	848ebc5a9117bc2d
+G32 endbay|Curve wave|6m-r6|soft	-10	0	against	-12	0	2	0	Fence	Fence	turn	29.6	2.0	18.8	18.8					143	21	d8549c40c19b2d41
+G32 endbay|Curve wave|6m-r6|soft	-10	0	against	-13	0	3	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	-10	0	against	-9	0	1	0	Fence	Fence	turn	4.5	30.0	38.2	36.2					1089	88	8569445ddd38c021
+G32 endbay|Curve wave|6m-r6|soft	-10	0	against	-8	0	2	0	Fence	Fence	turn	3.0	50.0	20.0	18.8					1004	3	1f1fe07a3c2cafb3
+G32 endbay|Curve wave|6m-r6|soft	-10	0	against	-7	0	3	1	Fence	Fence	turn	2.0	50.5	41.0	24.8	2.05	0.00	5.04	0.0	1003	0	2517c4c67ca1a1d1
+G32 endbay|Curve wave|6m-r6|soft	-10	1	with	-11	1	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					877	12	6cf2d31953c78469
+G32 endbay|Curve wave|6m-r6|soft	-10	1	with	-12	1	2	0	Fence	Fence	turn	7.5	6.0	20.0	18.8					48	6	10c1cfef0255bd1f
+G32 endbay|Curve wave|6m-r6|soft	-10	1	with	-13	1	3	1	Fence	Fence	turn	8.0	5.0	25.1	24.8	0.00	0.01	2.23	0.0	0	0	b4d8726867c4a3ef
+G32 endbay|Curve wave|6m-r6|soft	-10	1	with	-9	1	1	0	Fence	Fence	turn	9.0	16.0	34.7	36.2					1008	7	2b69bf5cc0c3e311
+G32 endbay|Curve wave|6m-r6|soft	-10	1	with	-8	1	2	0	Fence	Fence	turn	5.5	8.0	18.8	18.8					47	5	9943761436ccc085
+G32 endbay|Curve wave|6m-r6|soft	-10	1	with	-7	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.01	2.09	0.0	0	0	0f2848d0e563d520
+G32 endbay|Curve wave|6m-r6|soft	-10	1	against	-11	1	1	0	Fence	Fence	turn	16.5	10.0	32.9	36.2					1013	12	4e96b54787abad2a
+G32 endbay|Curve wave|6m-r6|soft	-10	1	against	-12	1	2	0	Fence	Fence	turn	4.5	10.0	20.1	18.8					54	4	5674a94b0063b3ca
+G32 endbay|Curve wave|6m-r6|soft	-10	1	against	-13	1	3	1	Fence	Fence	turn	4.5	9.0	25.4	24.8	0.00	0.00	2.59	0.0	0	0	90ce6c892b6747ef
+G32 endbay|Curve wave|6m-r6|soft	-10	1	against	-9	1	1	0	Fence	Fence	turn	18.0	6.0	32.0	36.2					1014	13	001c476883ace53d
+G32 endbay|Curve wave|6m-r6|soft	-10	1	against	-8	1	2	0	Fence	Fence	turn	9.0	6.0	19.1	18.8					47	7	96eb01fbbe4464ba
+G32 endbay|Curve wave|6m-r6|soft	-10	1	against	-7	0	3	1	Fence	Fence	turn	12.0	60.0	135.3	24.8	29.93	7.89	28.52	95.5	2157	1156	80202274c2351129
+G32 endbay|Curve wave|6m-r6|soft	-9	0	with	-10	0	1	0	Fence	Fence	turn	21.0	2.0	31.8	36.2					867	15	abfe3d6ae984ede8
+G32 endbay|Curve wave|6m-r6|soft	-9	0	with	-11	0	2	0	Fence	Fence	turn	17.3	2.0	18.8	18.8					64	13	f1fd4878fa4002f9
+G32 endbay|Curve wave|6m-r6|soft	-9	0	with	-12	0	3	1	Fence	Fence	turn	18.0	2.5	28.5	24.8	0.00	0.00	3.84	0.0	0	0	a9d38becdc8139e8
+G32 endbay|Curve wave|6m-r6|soft	-9	0	with	-8	0	1	0	Fence	Fence	turn	10.5	25.0	34.5	36.2					1065	64	3fd0a68a14d10089
+G32 endbay|Curve wave|6m-r6|soft	-9	0	with	-7	0	2	0	Fence	Fence	turn	3.0	25.0	106.3	18.8					1157	156	f1b83d874b0f4e48
+G32 endbay|Curve wave|6m-r6|soft	-9	0	with	-6	0	3	1	Fence	Fence	turn	3.0	25.0	108.5	24.8	30.00	6.58	15.78	67.7	1285	284	5b39c5d91e22510d
+G32 endbay|Curve wave|6m-r6|soft	-9	0	against	-10	0	1	0	Fence	Fence	turn	1.5	2.0	46.5	36.2					342	2	65ec5a6c3effbc04
+G32 endbay|Curve wave|6m-r6|soft	-9	0	against	-11	0	2	0	Fence	Fence	turn	36.0	2.0	19.0	18.8					190	25	102f92863184a0ad
+G32 endbay|Curve wave|6m-r6|soft	-9	0	against	-12	0	3	1	Fence	Fence	turn	36.0	3.0	34.6	24.8	0.00	0.00	4.66	0.0	0	0	0beb2b7e5357e21b
+G32 endbay|Curve wave|6m-r6|soft	-9	0	against	-8	0	1	0	Fence	Fence	turn	3.0	40.0	32.1	36.2					1033	32	40a3c03b429c6cc7
+G32 endbay|Curve wave|6m-r6|soft	-9	0	against	-7	0	2	0	Fence	Fence	turn	1.5	50.0	19.2	18.8					1003	2	33363ad6fc355cd7
+G32 endbay|Curve wave|6m-r6|soft	-9	0	against	-6	0	3	1	Fence	Fence	turn	1.5	40.0	29.3	24.8	6.97	0.00	7.13	9.2	1003	2	c8f0b1fadef4fa40
+G32 endbay|Curve wave|6m-r6|soft	-9	1	with	-10	1	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					878	12	42a6409fba0543c2
+G32 endbay|Curve wave|6m-r6|soft	-9	1	with	-11	1	2	0	Fence	Fence	turn	7.5	6.0	19.9	18.8					49	6	008949c168012ba4
+G32 endbay|Curve wave|6m-r6|soft	-9	1	with	-12	1	3	1	Fence	Fence	turn	7.6	5.0	25.0	24.8	0.01	0.00	2.17	0.0	0	0	59f95068e67b3e08
+G32 endbay|Curve wave|6m-r6|soft	-9	1	with	-8	1	1	0	Fence	Fence	turn	16.5	10.0	33.8	36.2					1013	12	98a201d8c995a0a0
+G32 endbay|Curve wave|6m-r6|soft	-9	1	with	-7	0	2	0	Fence	Fence	turn	5.5	8.0	18.8	18.8					46	5	68261a0980c2ba3f
+G32 endbay|Curve wave|6m-r6|soft	-9	1	with	-6	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.01	0.00	2.15	0.0	0	0	d479ce0c5bdd3ae4
+G32 endbay|Curve wave|6m-r6|soft	-9	1	against	-10	1	1	0	Fence	Fence	turn	16.5	10.0	32.9	36.2					1013	12	00d8e6e7f494fb45
+G32 endbay|Curve wave|6m-r6|soft	-9	1	against	-11	1	2	0	Fence	Fence	turn	4.5	10.0	20.1	18.8					50	4	f5832654200b0dc1
+G32 endbay|Curve wave|6m-r6|soft	-9	1	against	-12	1	3	1	Fence	Fence	turn	4.5	9.0	25.3	24.8	0.00	0.01	2.60	0.0	0	0	d727761fc66d11f4
+G32 endbay|Curve wave|6m-r6|soft	-9	1	against	-8	1	1	0	Fence	Fence	turn	18.0	6.0	31.7	36.2					1014	13	3260b5ff337c162e
+G32 endbay|Curve wave|6m-r6|soft	-9	1	against	-7	0	2	0	Fence	Fence	turn	7.5	60.0	128.9	18.8					1189	188	bc0505e80ffc434b
+G32 endbay|Curve wave|6m-r6|soft	-9	1	against	-6	0	3	1	Fence	Fence	turn	7.5	25.0	160.7	24.8	30.00	5.87	30.00	121.1	1153	152	a250aa5e2af81ed9
+G32 endbay|Curve wave|6m-r6|soft	-8	0	with	-9	0	1	0	Fence	Fence	turn	21.0	2.0	31.7	36.2					1016	15	75b046ec06c7ba0c
+G32 endbay|Curve wave|6m-r6|soft	-8	0	with	-10	0	2	0	Fence	Fence	turn	17.9	2.0	18.9	18.8					64	13	64d0b9aedf387e68
+G32 endbay|Curve wave|6m-r6|soft	-8	0	with	-11	0	3	1	Fence	Fence	turn	18.5	2.5	28.6	24.8	0.00	0.00	4.06	0.0	0	0	509fe8fa64a01483
+G32 endbay|Curve wave|6m-r6|soft	-8	0	with	-7	0	1	0	Fence	Fence	turn	3.0	25.0	96.2	36.2					1149	148	6ce47bf602fca451
+G32 endbay|Curve wave|6m-r6|soft	-8	0	with	-6	0	2	0	Fence	Fence	turn	3.0	25.0	98.3	18.8					1057	56	648312bdb6a8f686
+G32 endbay|Curve wave|6m-r6|soft	-8	0	with	-5	0	3	1	Fence	Fence	turn	3.0	60.0	69.6	24.8	30.00	3.59	18.12	37.9	2073	1072	bcb92c0ba7599d0a
+G32 endbay|Curve wave|6m-r6|soft	-8	0	against	-9	0	1	0	Fence	Fence	turn	1.5	2.0	52.1	36.2					1003	2	1f0a4953a341126c
+G32 endbay|Curve wave|6m-r6|soft	-8	0	against	-10	0	2	0	Fence	Fence	turn	47.9	2.0	18.9	18.8					255	33	a1d1673736b89d37
+G32 endbay|Curve wave|6m-r6|soft	-8	0	against	-11	0	3	1	Fence	Fence	turn	48.5	3.0	38.2	24.8	0.01	0.01	4.88	0.0	994	0	ac6ed63c68b13887
+G32 endbay|Curve wave|6m-r6|soft	-8	0	against	-7	0	1	0	Fence	Fence	turn	1.5	30.0	36.2	36.2					1037	36	a3d6cc81410ff218
+G32 endbay|Curve wave|6m-r6|soft	-8	0	against	-6	0	2	0	Fence	Fence	turn	3.0	25.0	20.5	18.8					473	60	9851a6bc605ab7da
+G32 endbay|Curve wave|6m-r6|soft	-8	0	against	-5	0	3	1	Fence	Fence	turn	1.1	5.5	38.2	24.8	8.49	0.00	1.47	0.0	504	0	d726472a9e2b2d26
+G32 endbay|Curve wave|6m-r6|soft	-8	1	with	-9	1	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					845	12	604893c111d2cd44
+G32 endbay|Curve wave|6m-r6|soft	-8	1	with	-10	1	2	0	Fence	Fence	turn	7.5	6.0	19.8	18.8					45	6	fc1e246e138adfb3
+G32 endbay|Curve wave|6m-r6|soft	-8	1	with	-11	1	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.01	0.01	2.19	0.0	0	0	8935c48ee32fd06c
+G32 endbay|Curve wave|6m-r6|soft	-8	1	with	-7	0	1	0	Fence	Fence	turn	9.0	16.0	34.6	36.2					1008	7	c2b10b9e6226ca40
+G32 endbay|Curve wave|6m-r6|soft	-8	1	with	-6	0	2	0	Fence	Fence	turn	5.6	8.0	18.8	18.8					41	5	f34ce2b8336d3029
+G32 endbay|Curve wave|6m-r6|soft	-8	1	with	-5	0	3	1	Fence	Fence	turn	5.5	8.0	25.9	24.8	0.01	0.00	2.07	0.0	0	0	0ea5d2b317aae1df
+G32 endbay|Curve wave|6m-r6|soft	-8	1	against	-9	1	1	0	Fence	Fence	turn	16.5	8.0	32.0	36.2					1013	12	89ab7593e698677c
+G32 endbay|Curve wave|6m-r6|soft	-8	1	against	-10	1	2	0	Fence	Fence	turn	6.0	10.0	19.6	18.8					71	5	ea7684d22e1fb137
+G32 endbay|Curve wave|6m-r6|soft	-8	1	against	-11	1	3	1	Fence	Fence	turn	5.5	9.5	26.2	24.8	0.00	0.81	2.40	0.0	0	0	3535be060eb4c921
+G32 endbay|Curve wave|6m-r6|soft	-8	1	against	-7	0	1	0	Fence	Fence	turn	3.0	50.0	133.6	36.2					2381	1380	ae1ce6bc5ba986be
+G32 endbay|Curve wave|6m-r6|soft	-8	1	against	-6	0	2	0	Fence	Fence	turn	3.0	60.0	118.5	18.8					1197	196	302808c384811573
+G32 endbay|Curve wave|6m-r6|soft	-8	1	against	-5	0	3	1	Fence	Fence	turn	3.0	60.0	115.1	24.8	30.00	1.74	30.00	83.1	1057	56	13654303456601b7
+G32 endbay|Curve wave|6m-r6|soft	-7	0	with	-8	1	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					920	12	76f5c5e1c5d35ccd
+G32 endbay|Curve wave|6m-r6|soft	-7	0	with	-9	1	2	0	Fence	Fence	turn	7.5	6.0	19.8	18.8					47	6	4c75175955eb4383
+G32 endbay|Curve wave|6m-r6|soft	-7	0	with	-10	1	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.01	2.09	0.0	0	0	521bf6de14eece30
+G32 endbay|Curve wave|6m-r6|soft	-7	0	with	-6	0	1	0	Fence	Fence	turn	9.0	16.0	34.7	36.2					1008	7	63ccb82084bcd47d
+G32 endbay|Curve wave|6m-r6|soft	-7	0	with	-5	0	2	0	Fence	Fence	turn	5.6	8.0	18.8	18.8					45	5	a268413bcb2eea67
+G32 endbay|Curve wave|6m-r6|soft	-7	0	with	-4	0	3	1	Fence	Fence	turn	4.9	7.5	24.8	24.8	0.00	0.00	2.06	0.0	0	0	1274bbb6c214501a
+G32 endbay|Curve wave|6m-r6|soft	-7	0	against	-8	0	1	0	Fence	Fence	turn	7.5	6.0	46.8	36.2					912	172	e0259c67863e315b
+G32 endbay|Curve wave|6m-r6|soft	-7	0	against	-9	0	2	0	Fence	Fence	turn	49.5	2.0	19.5	18.8					402	34	50b19e9833b59384
+G32 endbay|Curve wave|6m-r6|soft	-7	0	against	-10	0	3	1	Fence	Fence	turn	49.6	2.0	40.1	24.8	2.05	0.00	5.04	0.0	1041	0	66371776f3897e36
+G32 endbay|Curve wave|6m-r6|soft	-7	0	against	-6	0	1	0	Fence	Fence	turn	10.5	16.0	34.4	36.2					851	8	6f1031666ee2ea9b
+G32 endbay|Curve wave|6m-r6|soft	-7	0	against	-5	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					36	6	c7740416d67df6eb
+G32 endbay|Curve wave|6m-r6|soft	-7	0	against	-4	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.01	0.00	2.00	0.0	0	0	c2fe24578539d8a7
+G32 endbay|Curve wave|6m-r6|soft	-6	0	with	-7	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					879	12	87530f75143309cc
+G32 endbay|Curve wave|6m-r6|soft	-6	0	with	-8	1	2	0	Fence	Fence	turn	7.5	6.0	19.7	18.8					50	6	e695765dd8399c07
+G32 endbay|Curve wave|6m-r6|soft	-6	0	with	-9	1	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.01	0.00	2.15	0.0	0	0	3245180772b2ba80
+G32 endbay|Curve wave|6m-r6|soft	-6	0	with	-5	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	0970d97f8aa311d6
+G32 endbay|Curve wave|6m-r6|soft	-6	0	with	-4	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					43	5	2a1c2f63ad767766
+G32 endbay|Curve wave|6m-r6|soft	-6	0	with	-3	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.17	0.0	0	0	f10e2b6280982d44
+G32 endbay|Curve wave|6m-r6|soft	-6	0	against	-7	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					766	12	8d216b9ebb87ff71
+G32 endbay|Curve wave|6m-r6|soft	-6	0	against	-8	0	2	0	Fence	Fence	turn	21.0	2.0	20.2	18.8					224	15	c7f047a756781b64
+G32 endbay|Curve wave|6m-r6|soft	-6	0	against	-9	0	3	1	Fence	Fence	turn	21.8	1.5	47.1	24.8	6.97	0.00	5.45	0.0	1026	0	03a44a5c4fa06373
+G32 endbay|Curve wave|6m-r6|soft	-6	0	against	-5	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					681	12	2c5e63f7ccb181fb
+G32 endbay|Curve wave|6m-r6|soft	-6	0	against	-4	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	fddd2e49b310748c
+G32 endbay|Curve wave|6m-r6|soft	-6	0	against	-3	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.01	0.00	2.13	0.0	0	0	5d53f87798af7407
+G32 endbay|Curve wave|6m-r6|soft	-5	0	with	-6	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					984	12	aa4b0dedcb738526
+G32 endbay|Curve wave|6m-r6|soft	-5	0	with	-7	0	2	0	Fence	Fence	turn	7.5	6.0	19.7	18.8					41	6	df42802cb5ec59d0
+G32 endbay|Curve wave|6m-r6|soft	-5	0	with	-8	1	3	1	Fence	Fence	turn	7.6	5.5	25.5	24.8	0.01	0.00	2.07	0.0	0	0	546ff508218ac9dd
+G32 endbay|Curve wave|6m-r6|soft	-5	0	with	-4	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	f836e5f725b85fff
+G32 endbay|Curve wave|6m-r6|soft	-5	0	with	-3	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					46	5	2deb0a3d6b6d939d
+G32 endbay|Curve wave|6m-r6|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.01	0.00	2.17	0.0	0	0	bc34e8831ac5263d
+G32 endbay|Curve wave|6m-r6|soft	-5	0	against	-6	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	cd3239dfdedb4ceb
+G32 endbay|Curve wave|6m-r6|soft	-5	0	against	-7	0	2	0	Fence	Fence	turn	5.9	8.0	18.8	18.8					41	5	6ee085ed69554070
+G32 endbay|Curve wave|6m-r6|soft	-5	0	against	-8	0	3	1	Fence	Fence	turn	5.5	1.5	38.6	24.8	8.49	0.00	1.47	0.0	92	0	89ad4e7a444dfd35
+G32 endbay|Curve wave|6m-r6|soft	-5	0	against	-4	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					883	12	2720a20c76e844e9
+G32 endbay|Curve wave|6m-r6|soft	-5	0	against	-3	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					41	6	cc810fa25307ddb7
+G32 endbay|Curve wave|6m-r6|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.01	0.01	2.05	0.0	0	0	95895c0dd4daea6d
+G32 endbay|Curve wave|6m-r6|soft	-4	0	with	-5	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					886	12	7213f5431662c6e6
+G32 endbay|Curve wave|6m-r6|soft	-4	0	with	-6	0	2	0	Fence	Fence	turn	7.5	6.0	19.7	18.8					45	6	514871533eb0f0a1
+G32 endbay|Curve wave|6m-r6|soft	-4	0	with	-7	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.06	0.0	0	0	4d018b241654764e
+G32 endbay|Curve wave|6m-r6|soft	-4	0	with	-3	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	96ba770194d89b54
+G32 endbay|Curve wave|6m-r6|soft	-4	0	with	-2	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					47	5	8e06376873e1ede5
+G32 endbay|Curve wave|6m-r6|soft	-4	0	with	-1	0	3	1	Fence	Fence	turn	5.5	9.0	26.9	24.8	0.00	0.01	1.95	0.0	0	0	cb5bb27f2a9a7b74
+G32 endbay|Curve wave|6m-r6|soft	-4	0	against	-5	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	cb8c1959a9290938
+G32 endbay|Curve wave|6m-r6|soft	-4	0	against	-6	0	2	0	Fence	Fence	turn	5.9	8.0	18.8	18.8					44	5	b01226de29312474
+G32 endbay|Curve wave|6m-r6|soft	-4	0	against	-7	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.01	0.00	2.00	0.0	0	0	a9874ce238cc9b37
+G32 endbay|Curve wave|6m-r6|soft	-4	0	against	-3	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					847	12	d1a779ee32ae8cdd
+G32 endbay|Curve wave|6m-r6|soft	-4	0	against	-2	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	f7ba882fbec70a2e
+G32 endbay|Curve wave|6m-r6|soft	-4	0	against	-1	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.14	0.0	0	0	eabde108f928e1a1
+G32 endbay|Curve wave|6m-r6|soft	-3	0	with	-4	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					936	12	d82835ca9da63474
+G32 endbay|Curve wave|6m-r6|soft	-3	0	with	-5	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					46	6	15b70fd89ff92445
+G32 endbay|Curve wave|6m-r6|soft	-3	0	with	-6	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.17	0.0	0	0	b2dab85277116e44
+G32 endbay|Curve wave|6m-r6|soft	-3	0	with	-2	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	562ee2b624dfe6be
+G32 endbay|Curve wave|6m-r6|soft	-3	0	with	-1	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	8e22ac400a503e99
+G32 endbay|Curve wave|6m-r6|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.16	0.0	0	0	0409771676a104f0
+G32 endbay|Curve wave|6m-r6|soft	-3	0	against	-4	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	9d90e63f334aad52
+G32 endbay|Curve wave|6m-r6|soft	-3	0	against	-5	0	2	0	Fence	Fence	turn	5.9	8.0	18.8	18.8					48	5	457acfa87525e4ee
+G32 endbay|Curve wave|6m-r6|soft	-3	0	against	-6	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.01	0.00	2.13	0.0	0	0	36a672630bbf95df
+G32 endbay|Curve wave|6m-r6|soft	-3	0	against	-2	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					859	12	277e53ff727bc9cd
+G32 endbay|Curve wave|6m-r6|soft	-3	0	against	-1	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					49	6	48d5221ca28f6769
+G32 endbay|Curve wave|6m-r6|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.01	0.00	2.21	0.0	0	0	b89cc37acb0c1fc6
+G32 endbay|Curve wave|6m-r6|soft	-2	0	with	-3	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					959	12	48ac14426b2a5861
+G32 endbay|Curve wave|6m-r6|soft	-2	0	with	-4	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					47	6	484e6902e6536a9f
+G32 endbay|Curve wave|6m-r6|soft	-2	0	with	-5	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.01	0.00	2.17	0.0	0	0	d66e77621438f871
+G32 endbay|Curve wave|6m-r6|soft	-2	0	with	-1	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	a27c944523564849
+G32 endbay|Curve wave|6m-r6|soft	-2	0	with	0	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					47	5	9b26e0cf6bbf7877
+G32 endbay|Curve wave|6m-r6|soft	-2	0	with	1	0	3	1	Fence	Fence	turn	5.2	7.5	25.1	24.8	0.00	0.01	2.13	0.0	0	0	46d17c7184906c64
+G32 endbay|Curve wave|6m-r6|soft	-2	0	against	-3	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	3ff23f20a2bd7ed8
+G32 endbay|Curve wave|6m-r6|soft	-2	0	against	-4	0	2	0	Fence	Fence	turn	5.9	8.0	18.8	18.8					45	5	699cb5240a82812c
+G32 endbay|Curve wave|6m-r6|soft	-2	0	against	-5	0	3	1	Fence	Fence	turn	5.5	8.0	25.9	24.8	0.01	0.01	2.05	0.0	0	0	a923bad36e37d030
+G32 endbay|Curve wave|6m-r6|soft	-2	0	against	-1	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					850	12	ccab43f3f51ff978
+G32 endbay|Curve wave|6m-r6|soft	-2	0	against	0	0	2	0	Fence	Fence	turn	7.5	6.0	19.4	18.8					38	6	6af6105e8c597adf
+G32 endbay|Curve wave|6m-r6|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.01	0.00	2.21	0.0	0	0	4b3449cbd92a78c3
+G32 endbay|Curve wave|6m-r6|soft	-1	0	with	-2	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					923	12	eba4a0d4fa5820af
+G32 endbay|Curve wave|6m-r6|soft	-1	0	with	-3	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					38	6	b2052011934695b5
+G32 endbay|Curve wave|6m-r6|soft	-1	0	with	-4	0	3	1	Fence	Fence	turn	9.0	5.5	26.9	24.8	0.00	0.01	1.95	0.0	0	0	db59fb71d23b9b60
+G32 endbay|Curve wave|6m-r6|soft	-1	0	with	0	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	d86113e7fd0ff939
+G32 endbay|Curve wave|6m-r6|soft	-1	0	with	1	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	7f51edae914ac243
+G32 endbay|Curve wave|6m-r6|soft	-1	0	with	2	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.25	0.0	0	0	cbad819e98642b2a
+G32 endbay|Curve wave|6m-r6|soft	-1	0	against	-2	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	57d375ccaec1ae96
+G32 endbay|Curve wave|6m-r6|soft	-1	0	against	-3	0	2	0	Fence	Fence	turn	5.9	8.0	18.9	18.8					51	5	a575aed935c7abe9
+G32 endbay|Curve wave|6m-r6|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.14	0.0	0	0	b9eada18e50c4061
+G32 endbay|Curve wave|6m-r6|soft	-1	0	against	0	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					886	12	de57cd15411f42f7
+G32 endbay|Curve wave|6m-r6|soft	-1	0	against	1	0	2	0	Fence	Fence	turn	7.5	6.0	19.4	18.8					46	6	7bad54804b6132b7
+G32 endbay|Curve wave|6m-r6|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	7.5	6.5	26.4	24.8	0.00	0.00	2.19	0.0	0	0	185c2b62df2b68b2
+G32 endbay|Curve wave|6m-r6|soft	0	0	with	-1	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					949	12	a0ee2d769f9a16ad
+G32 endbay|Curve wave|6m-r6|soft	0	0	with	-2	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					41	6	70af157748cc7f6d
+G32 endbay|Curve wave|6m-r6|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.16	0.0	0	0	a82275477a706b84
+G32 endbay|Curve wave|6m-r6|soft	0	0	with	1	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	b67bf006de932aec
+G32 endbay|Curve wave|6m-r6|soft	0	0	with	2	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					42	5	528047b1c64a2cc0
+G32 endbay|Curve wave|6m-r6|soft	0	0	with	3	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.01	0.00	2.14	0.0	0	0	c484cb76e4f622d6
+G32 endbay|Curve wave|6m-r6|soft	0	0	against	-1	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	a1745b417745222e
+G32 endbay|Curve wave|6m-r6|soft	0	0	against	-2	0	2	0	Fence	Fence	turn	5.9	8.0	18.8	18.8					47	5	9fcce36eff7ca974
+G32 endbay|Curve wave|6m-r6|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.01	0.00	2.21	0.0	0	0	58b9959cd3091c72
+G32 endbay|Curve wave|6m-r6|soft	0	0	against	1	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					899	12	0a9c760f51f3333e
+G32 endbay|Curve wave|6m-r6|soft	0	0	against	2	0	2	0	Fence	Fence	turn	7.5	6.0	19.4	18.8					40	6	5f24f79291933038
+G32 endbay|Curve wave|6m-r6|soft	0	0	against	3	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.15	0.0	0	0	efb4f1d0defd31ae
+G32 endbay|Curve wave|6m-r6|soft	1	0	with	0	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					907	12	9fb2549431096c41
+G32 endbay|Curve wave|6m-r6|soft	1	0	with	-1	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					38	6	98650d1d2f7d6f02
+G32 endbay|Curve wave|6m-r6|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	7.5	6.0	25.8	24.8	0.00	0.01	2.13	0.0	0	0	a4000787568d5d0e
+G32 endbay|Curve wave|6m-r6|soft	1	0	with	2	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	63bc845ec3d99f9a
+G32 endbay|Curve wave|6m-r6|soft	1	0	with	3	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					47	5	87782dfc1634ba7d
+G32 endbay|Curve wave|6m-r6|soft	1	0	with	4	0	3	1	Fence	Fence	turn	5.5	9.0	26.9	24.8	0.00	0.00	1.96	0.0	0	0	4304d0886853fb06
+G32 endbay|Curve wave|6m-r6|soft	1	0	against	0	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	772c6b1128db5245
+G32 endbay|Curve wave|6m-r6|soft	1	0	against	-1	0	2	0	Fence	Fence	turn	5.9	8.0	18.8	18.8					45	5	06dc5ba4baa1c46b
+G32 endbay|Curve wave|6m-r6|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.01	0.00	2.21	0.0	0	0	d618a8a4e17aab7b
+G32 endbay|Curve wave|6m-r6|soft	1	0	against	2	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					867	12	0fa14ee3e8b92a8d
+G32 endbay|Curve wave|6m-r6|soft	1	0	against	3	0	2	0	Fence	Fence	turn	7.5	6.0	19.4	18.8					43	6	ef25928a0679fff1
+G32 endbay|Curve wave|6m-r6|soft	1	0	against	4	0	3	1	Fence	Fence	turn	8.5	5.5	26.4	24.8	0.01	0.00	1.94	0.0	0	0	0db7a6e62be3a5c6
+G32 endbay|Curve wave|6m-r6|soft	2	0	with	1	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					926	12	83b55f4da8264749
+G32 endbay|Curve wave|6m-r6|soft	2	0	with	0	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					33	6	dea07d3463840e20
+G32 endbay|Curve wave|6m-r6|soft	2	0	with	-1	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.25	0.0	0	0	0e58843af0b4e64e
+G32 endbay|Curve wave|6m-r6|soft	2	0	with	3	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	392956edb736d81d
+G32 endbay|Curve wave|6m-r6|soft	2	0	with	4	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					46	5	87606fb7831f52bf
+G32 endbay|Curve wave|6m-r6|soft	2	0	with	5	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.00	0.01	2.09	0.0	0	0	ceac5f7c0e9f2fef
+G32 endbay|Curve wave|6m-r6|soft	2	0	against	1	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	63edf075b33f4daf
+G32 endbay|Curve wave|6m-r6|soft	2	0	against	0	0	2	0	Fence	Fence	turn	5.9	8.0	18.8	18.8					44	5	517776d94f540b62
+G32 endbay|Curve wave|6m-r6|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	5.4	7.5	25.2	24.8	0.00	0.00	2.19	0.0	0	0	cd11599cdcf3df68
+G32 endbay|Curve wave|6m-r6|soft	2	0	against	3	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					874	12	82e416ec32724aab
+G32 endbay|Curve wave|6m-r6|soft	2	0	against	4	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					45	6	9b585ebc70755582
+G32 endbay|Curve wave|6m-r6|soft	2	0	against	5	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.00	2.18	0.0	0	0	6043071571d67fd6
+G32 endbay|Curve wave|6m-r6|soft	3	0	with	2	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					966	12	2be92fe320c221b1
+G32 endbay|Curve wave|6m-r6|soft	3	0	with	1	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					45	6	85f7372d4ec0b98e
+G32 endbay|Curve wave|6m-r6|soft	3	0	with	0	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.01	0.00	2.14	0.0	0	0	55558749d4113182
+G32 endbay|Curve wave|6m-r6|soft	3	0	with	4	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	9c1b4f321da6f686
+G32 endbay|Curve wave|6m-r6|soft	3	0	with	5	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					53	5	c8a7bfcbe3d64063
+G32 endbay|Curve wave|6m-r6|soft	3	0	with	6	0	3	1	Fence	Fence	turn	5.3	7.5	25.2	24.8	0.00	0.00	2.11	0.0	0	0	25abd923aeb46333
+G32 endbay|Curve wave|6m-r6|soft	3	0	against	2	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	e113e1bc229ead4b
+G32 endbay|Curve wave|6m-r6|soft	3	0	against	1	0	2	0	Fence	Fence	turn	5.9	8.0	18.8	18.8					43	5	742d2d6bb77eff98
+G32 endbay|Curve wave|6m-r6|soft	3	0	against	0	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.00	0.00	2.15	0.0	0	0	8315232d59c0227a
+G32 endbay|Curve wave|6m-r6|soft	3	0	against	4	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					930	12	ff07e7cabb0661de
+G32 endbay|Curve wave|6m-r6|soft	3	0	against	5	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					42	6	71a5c1b3153ac4ee
+G32 endbay|Curve wave|6m-r6|soft	3	0	against	6	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.00	0.01	2.17	0.0	0	0	b7f717ebcb0d6207
+G32 endbay|Curve wave|6m-r6|soft	4	0	with	3	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					895	12	9e72ea9a9ddc0ceb
+G32 endbay|Curve wave|6m-r6|soft	4	0	with	2	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					40	6	07735b776519dc17
+G32 endbay|Curve wave|6m-r6|soft	4	0	with	1	0	3	1	Fence	Fence	turn	9.0	5.5	26.9	24.8	0.00	0.00	1.96	0.0	0	0	b51a6e3d546c359e
+G32 endbay|Curve wave|6m-r6|soft	4	0	with	5	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	0ea72d5153fc465d
+G32 endbay|Curve wave|6m-r6|soft	4	0	with	6	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					46	5	d9fac462bf2f8cd9
+G32 endbay|Curve wave|6m-r6|soft	4	0	with	7	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.01	0.01	2.15	0.0	0	0	51b503bfc9a139a0
+G32 endbay|Curve wave|6m-r6|soft	4	0	against	3	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	d053f503f25033ba
+G32 endbay|Curve wave|6m-r6|soft	4	0	against	2	0	2	0	Fence	Fence	turn	5.9	8.0	18.8	18.8					46	5	6d32a7906f00d099
+G32 endbay|Curve wave|6m-r6|soft	4	0	against	1	0	3	1	Fence	Fence	turn	5.5	8.5	26.4	24.8	0.01	0.00	1.94	0.0	0	0	515f1a4615a28fca
+G32 endbay|Curve wave|6m-r6|soft	4	0	against	5	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					896	12	99c991741635e08a
+G32 endbay|Curve wave|6m-r6|soft	4	0	against	6	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					39	6	2ad8e4ce8f4bebe6
+G32 endbay|Curve wave|6m-r6|soft	4	0	against	7	0	3	1	Fence	Fence	turn	7.5	5.5	25.1	24.8	0.01	0.00	2.16	0.0	0	0	138875dad06e83d0
+G32 endbay|Curve wave|6m-r6|soft	5	0	with	4	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					975	12	d85f8c3b11c54946
+G32 endbay|Curve wave|6m-r6|soft	5	0	with	3	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					45	6	a51966d3229a7802
+G32 endbay|Curve wave|6m-r6|soft	5	0	with	2	0	3	1	Fence	Fence	turn	7.5	5.5	25.3	24.8	0.00	0.01	2.09	0.0	0	0	9a56492cf46e8c07
+G32 endbay|Curve wave|6m-r6|soft	5	0	with	6	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	b0a35bfba04072e2
+G32 endbay|Curve wave|6m-r6|soft	5	0	with	7	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					45	5	54469697b0961ba1
+G32 endbay|Curve wave|6m-r6|soft	5	0	with	8	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.21	0.0	0	0	bf3fb9ae8cc6a37e
+G32 endbay|Curve wave|6m-r6|soft	5	0	against	4	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	98199f2d9af1d353
+G32 endbay|Curve wave|6m-r6|soft	5	0	against	3	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					41	5	1d3a589b86398725
+G32 endbay|Curve wave|6m-r6|soft	5	0	against	2	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.00	2.18	0.0	0	0	3f6d3516613e131a
+G32 endbay|Curve wave|6m-r6|soft	5	0	against	6	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					934	12	61d408f26e39caa5
+G32 endbay|Curve wave|6m-r6|soft	5	0	against	7	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					35	6	3ab12ca70039a29a
+G32 endbay|Curve wave|6m-r6|soft	5	0	against	8	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.01	0.00	2.14	0.0	0	0	46805fadf0547c71
+G32 endbay|Curve wave|6m-r6|soft	6	0	with	5	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					890	12	5018af5c3a763331
+G32 endbay|Curve wave|6m-r6|soft	6	0	with	4	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					42	6	5b5474260e397d35
+G32 endbay|Curve wave|6m-r6|soft	6	0	with	3	0	3	1	Fence	Fence	turn	7.5	6.0	25.9	24.8	0.00	0.00	2.11	0.0	0	0	3b0fb8e324e1c0a3
+G32 endbay|Curve wave|6m-r6|soft	6	0	with	7	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	123c83b6e95dcce8
+G32 endbay|Curve wave|6m-r6|soft	6	0	with	8	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					45	5	7a60ed894ef04e47
+G32 endbay|Curve wave|6m-r6|soft	6	0	with	9	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.01	2.19	0.0	0	0	21d7e268cda39574
+G32 endbay|Curve wave|6m-r6|soft	6	0	against	5	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	58c880a735f06ec5
+G32 endbay|Curve wave|6m-r6|soft	6	0	against	4	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					44	5	59862c96a7bed38d
+G32 endbay|Curve wave|6m-r6|soft	6	0	against	3	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.00	0.01	2.17	0.0	0	0	56cdea353deae413
+G32 endbay|Curve wave|6m-r6|soft	6	0	against	7	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					887	12	912f96f70bbf036a
+G32 endbay|Curve wave|6m-r6|soft	6	0	against	8	0	2	0	Fence	Fence	turn	7.5	6.0	19.5	18.8					44	6	110e8e996aa07d07
+G32 endbay|Curve wave|6m-r6|soft	6	0	against	9	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.01	2.05	0.0	0	0	1e72aca7c9d2e387
+G32 endbay|Curve wave|6m-r6|soft	7	0	with	6	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					944	12	b98066fba30ca45f
+G32 endbay|Curve wave|6m-r6|soft	7	0	with	5	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					42	6	581a4dea4e3af7a5
+G32 endbay|Curve wave|6m-r6|soft	7	0	with	4	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.01	0.01	2.15	0.0	0	0	e088922398e9bf68
+G32 endbay|Curve wave|6m-r6|soft	7	0	with	8	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	7fee686d573159f5
+G32 endbay|Curve wave|6m-r6|soft	7	0	with	9	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					44	5	7b4cf7cba328553d
+G32 endbay|Curve wave|6m-r6|soft	7	0	with	10	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.00	0.00	2.18	0.0	0	0	ab6de9184175175f
+G32 endbay|Curve wave|6m-r6|soft	7	0	against	6	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	4b3b31f3d5031e27
+G32 endbay|Curve wave|6m-r6|soft	7	0	against	5	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					43	5	f3d3473a2afc8ed4
+G32 endbay|Curve wave|6m-r6|soft	7	0	against	4	0	3	1	Fence	Fence	turn	5.5	7.5	25.1	24.8	0.01	0.00	2.16	0.0	0	0	bfd788c279b43e24
+G32 endbay|Curve wave|6m-r6|soft	7	0	against	8	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					940	12	46396f5aa67dfa8b
+G32 endbay|Curve wave|6m-r6|soft	7	0	against	9	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					41	6	c1e5fb11137e9ac6
+G32 endbay|Curve wave|6m-r6|soft	7	0	against	10	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.14	0.0	0	0	9996435d3249a569
+G32 endbay|Curve wave|6m-r6|soft	8	0	with	7	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					907	12	dd02ad6face6f5d8
+G32 endbay|Curve wave|6m-r6|soft	8	0	with	6	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					41	6	0cde2f813c7e3e11
+G32 endbay|Curve wave|6m-r6|soft	8	0	with	5	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.21	0.0	0	0	8e80dfa874ec6dc2
+G32 endbay|Curve wave|6m-r6|soft	8	0	with	9	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	686d91d0de967915
+G32 endbay|Curve wave|6m-r6|soft	8	0	with	10	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					49	5	24fef8c3d7e7e06c
+G32 endbay|Curve wave|6m-r6|soft	8	0	with	11	0	3	1	Fence	Fence	turn	5.4	7.5	25.3	24.8	0.00	0.00	2.18	0.0	0	0	51da124b7627bdfc
+G32 endbay|Curve wave|6m-r6|soft	8	0	against	7	0	1	0	Fence	Fence	turn	16.5	8.0	32.2	36.2					1013	12	234adba14ab823a2
+G32 endbay|Curve wave|6m-r6|soft	8	0	against	6	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					46	5	b7635d90cc8b8435
+G32 endbay|Curve wave|6m-r6|soft	8	0	against	5	0	3	1	Fence	Fence	turn	5.5	7.5	25.4	24.8	0.01	0.00	2.14	0.0	0	0	c7aaa82fccdef849
+G32 endbay|Curve wave|6m-r6|soft	8	0	against	9	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					876	12	73b0140dfde47054
+G32 endbay|Curve wave|6m-r6|soft	8	0	against	10	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					44	6	a38003db4facbc29
+G32 endbay|Curve wave|6m-r6|soft	8	0	against	11	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.22	0.0	0	0	7f12fb63f83a598d
+G32 endbay|Curve wave|6m-r6|soft	9	0	with	8	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					885	12	ffaaa54935cea8f3
+G32 endbay|Curve wave|6m-r6|soft	9	0	with	7	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					41	6	f45e656b96476c78
+G32 endbay|Curve wave|6m-r6|soft	9	0	with	6	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.01	2.19	0.0	0	0	806823b03e7633fc
+G32 endbay|Curve wave|6m-r6|soft	9	0	with	10	0	1	0	Fence	Fence	turn	16.5	8.0	32.0	36.2					1013	12	8c6c6f934d1d00ad
+G32 endbay|Curve wave|6m-r6|soft	9	0	with	11	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					41	5	593b9ad1ae30e9a3
+G32 endbay|Curve wave|6m-r6|soft	9	0	with	12	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.20	0.0	0	0	cb22e846b54ea47e
+G32 endbay|Curve wave|6m-r6|soft	9	0	against	8	0	1	0	Fence	Fence	turn	16.5	8.0	32.3	36.2					1013	12	b9c3739a12695e91
+G32 endbay|Curve wave|6m-r6|soft	9	0	against	7	0	2	0	Fence	Fence	turn	5.8	8.0	18.8	18.8					47	5	c5c1a6675de3af0c
+G32 endbay|Curve wave|6m-r6|soft	9	0	against	6	0	3	1	Fence	Fence	turn	5.5	8.5	26.4	24.8	0.00	0.01	2.05	0.0	0	0	8f012c8a1e502cb6
+G32 endbay|Curve wave|6m-r6|soft	9	0	against	10	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					915	12	7ae1a257a572db40
+G32 endbay|Curve wave|6m-r6|soft	9	0	against	11	0	2	0	Fence	Fence	turn	7.5	6.0	19.7	18.8					49	6	8d5b5ddfbc6b6584
+G32 endbay|Curve wave|6m-r6|soft	9	0	against	12	0	3	1	Fence	Fence	turn	7.5	6.5	26.4	24.8	0.00	0.00	2.18	0.0	0	0	feb710c7e4bd250a
+G32 endbay|Curve wave|6m-r6|soft	10	0	with	9	0	1	0	Fence	Fence	turn	16.5	6.0	32.5	36.2					886	12	d641f02aa4c3fb30
+G32 endbay|Curve wave|6m-r6|soft	10	0	with	8	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					47	6	d4312c8ab480cf5a
+G32 endbay|Curve wave|6m-r6|soft	10	0	with	7	0	3	1	Fence	Fence	turn	7.5	5.5	25.3	24.8	0.00	0.00	2.18	0.0	0	0	b9f15e6d88978ae7
+G32 endbay|Curve wave|6m-r6|soft	10	0	with	11	0	1	0	Fence	Fence	turn	16.5	8.0	32.0	36.2					1013	12	75ac1e534bab5247
+G32 endbay|Curve wave|6m-r6|soft	10	0	with	12	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					47	5	adeed8c2b9035a0b
+G32 endbay|Curve wave|6m-r6|soft	10	0	with	13	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.01	2.18	0.0	0	0	266e47558ba6dd59
+G32 endbay|Curve wave|6m-r6|soft	10	0	against	9	0	1	0	Fence	Fence	turn	9.0	16.0	34.6	36.2					1008	7	29ce23dea2521f19
+G32 endbay|Curve wave|6m-r6|soft	10	0	against	8	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					44	5	a66d1375bdcd4021
+G32 endbay|Curve wave|6m-r6|soft	10	0	against	7	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.14	0.0	0	0	8156304868725cd9
+G32 endbay|Curve wave|6m-r6|soft	10	0	against	11	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					885	12	037fc1b94ad6bf4e
+G32 endbay|Curve wave|6m-r6|soft	10	0	against	12	0	2	0	Fence	Fence	turn	7.5	6.0	19.7	18.8					43	6	a35039783c61950e
+G32 endbay|Curve wave|6m-r6|soft	10	0	against	13	0	3	1	Fence	Fence	turn	7.5	5.5	25.3	24.8	0.00	0.01	2.13	0.0	0	0	1b0019fbb716a89a
+G32 endbay|Curve wave|6m-r6|soft	11	0	with	10	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					826	12	e6d299c1b42020cc
+G32 endbay|Curve wave|6m-r6|soft	11	0	with	9	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					37	6	810d0d10b7bbece2
+G32 endbay|Curve wave|6m-r6|soft	11	0	with	8	0	3	1	Fence	Fence	turn	7.5	6.5	26.4	24.8	0.00	0.00	2.18	0.0	0	0	d864b8771a345d9f
+G32 endbay|Curve wave|6m-r6|soft	11	0	with	12	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	7b045f8ec7ef9c95
+G32 endbay|Curve wave|6m-r6|soft	11	0	with	13	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					42	5	cf9e0d838d167d12
+G32 endbay|Curve wave|6m-r6|soft	11	0	with	14	0	3	1	Fence	Fence	turn	5.5	8.5	26.4	24.8	0.00	0.00	2.07	0.0	0	0	9c0281c9c50ef837
+G32 endbay|Curve wave|6m-r6|soft	11	0	against	10	0	1	0	Fence	Fence	turn	9.0	16.0	34.6	36.2					1008	7	470a9ea573751cf1
+G32 endbay|Curve wave|6m-r6|soft	11	0	against	9	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					42	5	2d9f450a19bd2520
+G32 endbay|Curve wave|6m-r6|soft	11	0	against	8	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.22	0.0	0	0	fb143313520a9f41
+G32 endbay|Curve wave|6m-r6|soft	11	0	against	12	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					886	12	3884b72f75f1e29d
+G32 endbay|Curve wave|6m-r6|soft	11	0	against	13	0	2	0	Fence	Fence	turn	7.5	6.0	19.7	18.8					45	6	e7478bbe7e3e36b5
+G32 endbay|Curve wave|6m-r6|soft	11	0	against	14	0	3	1	Fence	Fence	turn	7.5	5.5	25.3	24.8	0.00	0.00	2.16	0.0	0	0	0c1dd5ae9fb1938e
+G32 endbay|Curve wave|6m-r6|soft	12	0	with	11	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					877	12	55d9c5096a92ded0
+G32 endbay|Curve wave|6m-r6|soft	12	0	with	10	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					40	6	93283a77723f000f
+G32 endbay|Curve wave|6m-r6|soft	12	0	with	9	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.20	0.0	0	0	4b6a5e21e59705fe
+G32 endbay|Curve wave|6m-r6|soft	12	0	with	13	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	48410b04342c7af0
+G32 endbay|Curve wave|6m-r6|soft	12	0	with	14	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					46	5	4fc14d49746e1402
+G32 endbay|Curve wave|6m-r6|soft	12	0	with	15	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.01	0.00	2.11	0.0	0	0	723c49b63beec92f
+G32 endbay|Curve wave|6m-r6|soft	12	0	against	11	0	1	0	Fence	Fence	turn	9.0	16.0	34.6	36.2					1008	7	cd6e8b8228b4bfac
+G32 endbay|Curve wave|6m-r6|soft	12	0	against	10	0	2	0	Fence	Fence	turn	5.6	8.0	18.8	18.8					70	6	844f6d6f594d37e1
+G32 endbay|Curve wave|6m-r6|soft	12	0	against	9	0	3	1	Fence	Fence	turn	5.4	7.5	25.3	24.8	0.00	0.00	2.18	0.0	0	0	967f2ea2f46d7028
+G32 endbay|Curve wave|6m-r6|soft	12	0	against	13	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					920	12	9894440107babc24
+G32 endbay|Curve wave|6m-r6|soft	12	0	against	14	0	2	0	Fence	Fence	turn	7.5	6.0	19.8	18.8					52	6	e1055c950ddde63d
+G32 endbay|Curve wave|6m-r6|soft	12	0	against	15	0	3	1	Fence	Fence	turn	7.5	5.5	25.3	24.8	0.00	0.00	2.17	0.0	0	0	baa012d4d65d6e58
+G32 endbay|Curve wave|6m-r6|soft	13	0	with	12	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					835	12	b03cc53b6452a002
+G32 endbay|Curve wave|6m-r6|soft	13	0	with	11	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					42	6	bf05d43a063321b4
+G32 endbay|Curve wave|6m-r6|soft	13	0	with	10	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.01	2.18	0.0	0	0	09ad0e02f9ca2449
+G32 endbay|Curve wave|6m-r6|soft	13	0	with	14	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	0dcebfe2e9bc7c64
+G32 endbay|Curve wave|6m-r6|soft	13	0	with	15	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					47	5	ea3109e9685f1d2c
+G32 endbay|Curve wave|6m-r6|soft	13	0	with	16	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.01	2.23	0.0	0	0	6c97688a411d4d16
+G32 endbay|Curve wave|6m-r6|soft	13	0	against	12	0	1	0	Fence	Fence	turn	9.0	16.0	34.6	36.2					1008	7	00922d0caaa57a7a
+G32 endbay|Curve wave|6m-r6|soft	13	0	against	11	0	2	0	Fence	Fence	turn	5.6	8.0	18.8	18.8					43	5	256724794a48f7ec
+G32 endbay|Curve wave|6m-r6|soft	13	0	against	10	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.00	0.01	2.13	0.0	0	0	ba6dcf4a264e679a
+G32 endbay|Curve wave|6m-r6|soft	13	0	against	14	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					845	12	ca1e4818df74ddcb
+G32 endbay|Curve wave|6m-r6|soft	13	0	against	15	0	2	0	Fence	Fence	turn	7.5	6.0	19.9	18.8					40	6	64861db7fa48049f
+G32 endbay|Curve wave|6m-r6|soft	13	0	against	16	0	3	1	Fence	Fence	turn	8.0	6.5	26.8	24.8	0.01	0.00	2.18	0.0	0	0	07fdfc7a8be2d1dc
+G32 endbay|Curve wave|6m-r6|soft	14	0	with	13	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					890	12	a2055974cf074da6
+G32 endbay|Curve wave|6m-r6|soft	14	0	with	12	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					42	6	14fee1589bb3d34d
+G32 endbay|Curve wave|6m-r6|soft	14	0	with	11	0	3	1	Fence	Fence	turn	7.6	5.5	25.5	24.8	0.00	0.00	2.07	0.0	0	0	d59768a42abf6157
+G32 endbay|Curve wave|6m-r6|soft	14	0	with	15	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	76a1c007f148e966
+G32 endbay|Curve wave|6m-r6|soft	14	0	with	16	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					45	5	a00cce1bea5c4003
+G32 endbay|Curve wave|6m-r6|soft	14	0	with	17	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.01	2.15	0.0	0	0	66adb53f8bc74abc
+G32 endbay|Curve wave|6m-r6|soft	14	0	against	13	0	1	0	Fence	Fence	turn	9.0	16.0	34.7	36.2					1008	7	cff44b232f00306c
+G32 endbay|Curve wave|6m-r6|soft	14	0	against	12	0	2	0	Fence	Fence	turn	5.6	8.0	18.8	18.8					42	5	91cb9e96e3eaf3a8
+G32 endbay|Curve wave|6m-r6|soft	14	0	against	11	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.00	0.00	2.16	0.0	0	0	fa3e4f57ab9ffb96
+G32 endbay|Curve wave|6m-r6|soft	14	0	against	15	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					952	12	6549f973f0fea0ac
+G32 endbay|Curve wave|6m-r6|soft	14	0	against	16	0	2	0	Fence	Fence	turn	7.5	6.0	19.9	18.8					51	6	67da24b21add4996
+G32 endbay|Curve wave|6m-r6|soft	14	0	against	17	0	3	1	Fence	Fence	turn	8.0	5.0	25.3	24.8	0.00	0.00	2.22	0.0	0	0	e183015839f5ec7f
+G32 endbay|Curve wave|6m-r6|soft	15	0	with	14	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					835	12	be8a5576c8167551
+G32 endbay|Curve wave|6m-r6|soft	15	0	with	13	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					45	6	87aa194366406785
+G32 endbay|Curve wave|6m-r6|soft	15	0	with	12	0	3	1	Fence	Fence	turn	7.5	5.5	25.3	24.8	0.01	0.00	2.11	0.0	0	0	d8a507103fde1b83
+G32 endbay|Curve wave|6m-r6|soft	15	0	with	16	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	e79b698fb7664375
+G32 endbay|Curve wave|6m-r6|soft	15	0	with	17	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					47	5	37dcbcd24fcc2445
+G32 endbay|Curve wave|6m-r6|soft	15	0	with	18	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.01	0.00	2.12	0.0	0	0	f874a00f28623090
+G32 endbay|Curve wave|6m-r6|soft	15	0	against	14	0	1	0	Fence	Fence	turn	9.0	16.0	34.7	36.2					1008	7	e5e9acb735d1ff15
+G32 endbay|Curve wave|6m-r6|soft	15	0	against	13	0	2	0	Fence	Fence	turn	5.5	8.0	18.8	18.8					43	5	e3dd24ccef43d9b1
+G32 endbay|Curve wave|6m-r6|soft	15	0	against	12	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.00	0.00	2.17	0.0	0	0	eea366e3c0eae190
+G32 endbay|Curve wave|6m-r6|soft	15	0	against	16	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					931	12	9ad592977a6721fc
+G32 endbay|Curve wave|6m-r6|soft	15	0	against	17	0	2	0	Fence	Fence	turn	7.5	6.0	19.9	18.8					47	6	a03edd6034d45f9e
+G32 endbay|Curve wave|6m-r6|soft	15	0	against	18	0	3	1	Fence	Fence	turn	9.0	5.0	26.5	24.8	0.00	0.01	2.13	0.0	0	0	42d8b0967235ce65
+G32 endbay|Curve wave|6m-r6|soft	16	0	with	15	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					881	12	2da9a8b7ec1540c0
+G32 endbay|Curve wave|6m-r6|soft	16	0	with	14	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					40	6	f865d08250def0b5
+G32 endbay|Curve wave|6m-r6|soft	16	0	with	13	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.01	2.23	0.0	0	0	619aac095b8d5bca
+G32 endbay|Curve wave|6m-r6|soft	16	0	with	17	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	0720851dff03f409
+G32 endbay|Curve wave|6m-r6|soft	16	0	with	18	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					46	5	e8f27103c36a5553
+G32 endbay|Curve wave|6m-r6|soft	16	0	with	19	0	3	1	Fence	Fence	turn	5.5	8.0	25.9	24.8	0.00	0.00	2.16	0.0	0	0	15a4adb7058ed986
+G32 endbay|Curve wave|6m-r6|soft	16	0	against	15	0	1	0	Fence	Fence	turn	9.0	16.0	34.7	36.2					1008	7	49cdc1445f5f7769
+G32 endbay|Curve wave|6m-r6|soft	16	0	against	14	0	2	0	Fence	Fence	turn	5.4	8.0	18.8	18.8					51	5	1fef69622996703b
+G32 endbay|Curve wave|6m-r6|soft	16	0	against	13	0	3	1	Fence	Fence	turn	6.5	8.0	26.8	24.8	0.01	0.00	2.18	0.0	0	0	e9de1cb0aece31d8
+G32 endbay|Curve wave|6m-r6|soft	16	0	against	17	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					1013	12	b26e3d2c896d7122
+G32 endbay|Curve wave|6m-r6|soft	16	0	against	18	0	2	0	Fence	Fence	turn	7.5	6.0	20.1	18.8					56	6	3f13a50c8064e6f0
+G32 endbay|Curve wave|6m-r6|soft	16	0	against	19	0	3	1	Fence	Fence	turn	8.0	5.0	25.1	24.8	0.00	0.00	2.33	0.0	0	0	76583c0c603289fe
+G32 endbay|Curve wave|6m-r6|soft	17	0	with	16	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					874	12	83fb3393e23a3b24
+G32 endbay|Curve wave|6m-r6|soft	17	0	with	15	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					42	6	f22e906502767068
+G32 endbay|Curve wave|6m-r6|soft	17	0	with	14	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.01	2.15	0.0	0	0	f059af26fc3e3f2c
+G32 endbay|Curve wave|6m-r6|soft	17	0	with	18	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	cd2bd2c5344de068
+G32 endbay|Curve wave|6m-r6|soft	17	0	with	19	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					49	5	fc5361a19fd21a78
+G32 endbay|Curve wave|6m-r6|soft	17	0	with	20	0	3	1	Fence	Fence	turn	5.1	7.5	24.9	24.8	0.00	0.00	2.22	0.0	0	0	1fe7ba2d2f4478ae
+G32 endbay|Curve wave|6m-r6|soft	17	0	against	16	0	1	0	Fence	Fence	turn	9.0	16.0	34.6	36.2					1008	7	d2f2bc784b009dd8
+G32 endbay|Curve wave|6m-r6|soft	17	0	against	15	0	2	0	Fence	Fence	turn	5.3	8.0	18.8	18.8					44	5	3d20e38503bd07e5
+G32 endbay|Curve wave|6m-r6|soft	17	0	against	14	0	3	1	Fence	Fence	turn	5.0	8.0	25.3	24.8	0.00	0.00	2.22	0.0	0	0	535c5425afdbf477
+G32 endbay|Curve wave|6m-r6|soft	17	0	against	18	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					1005	12	ea560e367998a097
+G32 endbay|Curve wave|6m-r6|soft	17	0	against	19	0	2	0	Fence	Fence	turn	7.5	6.0	20.2	18.8					48	6	08aa32066be12beb
+G32 endbay|Curve wave|6m-r6|soft	17	0	against	20	0	3	1	Fence	Fence	turn	8.0	5.0	25.3	24.8	0.00	0.00	2.23	0.0	0	0	43b988d132c47418
+G32 endbay|Curve wave|6m-r6|soft	18	0	with	17	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					858	12	4202b2833315bc2f
+G32 endbay|Curve wave|6m-r6|soft	18	0	with	16	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					42	6	b3693ec55a9e4f37
+G32 endbay|Curve wave|6m-r6|soft	18	0	with	15	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.01	0.00	2.12	0.0	0	0	fc3a345b39c32660
+G32 endbay|Curve wave|6m-r6|soft	18	0	with	19	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	b52c5f64203e8ec9
+G32 endbay|Curve wave|6m-r6|soft	18	0	with	20	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					40	5	b5536f05b0639e66
+G32 endbay|Curve wave|6m-r6|soft	18	0	with	21	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.19	0.0	0	0	160a7718c57d5c86
+G32 endbay|Curve wave|6m-r6|soft	18	0	against	17	0	1	0	Fence	Fence	turn	9.0	16.0	34.6	36.2					1008	7	a16a381f8dd00fb0
+G32 endbay|Curve wave|6m-r6|soft	18	0	against	16	0	2	0	Fence	Fence	turn	5.2	8.0	18.8	18.8					55	5	f2fbd7512ced26ba
+G32 endbay|Curve wave|6m-r6|soft	18	0	against	15	0	3	1	Fence	Fence	turn	5.0	9.0	26.5	24.8	0.00	0.01	2.13	0.0	0	0	f2c19c9beb659ff1
+G32 endbay|Curve wave|6m-r6|soft	18	0	against	19	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					1013	12	9dbe31b00ce92aea
+G32 endbay|Curve wave|6m-r6|soft	18	0	against	20	0	2	0	Fence	Fence	turn	9.0	6.0	18.9	18.8					53	7	a8c7d61093fbc664
+G32 endbay|Curve wave|6m-r6|soft	18	0	against	21	0	3	1	Fence	Fence	turn	8.0	5.0	25.1	24.8	0.00	0.01	2.30	0.0	0	0	9609d8afc58b6216
+G32 endbay|Curve wave|6m-r6|soft	19	0	with	18	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					913	12	60dbc18360a85b10
+G32 endbay|Curve wave|6m-r6|soft	19	0	with	17	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					42	6	900881cfbb422ef1
+G32 endbay|Curve wave|6m-r6|soft	19	0	with	16	0	3	1	Fence	Fence	turn	7.4	5.5	25.3	24.8	0.00	0.00	2.16	0.0	0	0	22cd2c8d226ac827
+G32 endbay|Curve wave|6m-r6|soft	19	0	with	20	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	07bf22c1c777cd47
+G32 endbay|Curve wave|6m-r6|soft	19	0	with	21	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					44	5	c5b66f25107f75ee
+G32 endbay|Curve wave|6m-r6|soft	19	0	with	22	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.01	0.00	2.16	0.0	0	0	8832a07b8eb8d49a
+G32 endbay|Curve wave|6m-r6|soft	19	0	against	18	0	1	0	Fence	Fence	turn	6.0	16.0	32.6	36.2					873	5	32dde86eef60971c
+G32 endbay|Curve wave|6m-r6|soft	19	0	against	17	0	2	0	Fence	Fence	turn	5.1	8.0	18.8	18.8					50	5	2aac4ec1066e1a2a
+G32 endbay|Curve wave|6m-r6|soft	19	0	against	16	0	3	1	Fence	Fence	turn	5.0	8.0	25.1	24.8	0.00	0.00	2.33	0.0	0	0	3f6d41dd848188a2
+G32 endbay|Curve wave|6m-r6|soft	19	0	against	20	0	1	0	Fence	Fence	turn	16.5	6.0	32.3	36.2					1013	12	31abb09df2b8e005
+G32 endbay|Curve wave|6m-r6|soft	19	0	against	21	0	2	0	Fence	Fence	turn	9.0	6.0	19.2	18.8					58	7	0d6822ef4d2f5c72
+G32 endbay|Curve wave|6m-r6|soft	19	0	against	22	0	3	1	Fence	Fence	turn	8.0	5.0	25.3	24.8	0.01	0.01	2.20	0.0	0	0	bf61f651eb7d93ec
+G32 endbay|Curve wave|6m-r6|soft	20	0	with	19	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					840	12	6198c6fe5cbc305a
+G32 endbay|Curve wave|6m-r6|soft	20	0	with	18	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					38	6	8d2c0456b040eb53
+G32 endbay|Curve wave|6m-r6|soft	20	0	with	17	0	3	1	Fence	Fence	turn	7.5	5.5	25.4	24.8	0.00	0.00	2.22	0.0	0	0	6ec5d59d3427403b
+G32 endbay|Curve wave|6m-r6|soft	20	0	with	21	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	325229e1638442f7
+G32 endbay|Curve wave|6m-r6|soft	20	0	with	22	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					42	5	1379ec808479c5c6
+G32 endbay|Curve wave|6m-r6|soft	20	0	with	23	0	3	1	Fence	Fence	turn	5.5	9.0	26.9	24.8	0.00	0.00	1.95	0.0	0	0	5b2faefc41243dac
+G32 endbay|Curve wave|6m-r6|soft	20	0	against	19	0	1	0	Fence	Fence	turn	6.0	16.0	32.6	36.2					725	5	21209a69f138dd5e
+G32 endbay|Curve wave|6m-r6|soft	20	0	against	18	0	2	0	Fence	Fence	turn	5.0	8.0	18.8	18.8					57	5	724b986bd1468263
+G32 endbay|Curve wave|6m-r6|soft	20	0	against	17	0	3	1	Fence	Fence	turn	5.0	8.0	25.3	24.8	0.00	0.00	2.23	0.0	0	0	87ff5264409e4c84
+G32 endbay|Curve wave|6m-r6|soft	20	0	against	21	0	1	0	Fence	Fence	turn	16.5	6.0	32.2	36.2					1013	12	3540af01da1f2be6
+G32 endbay|Curve wave|6m-r6|soft	20	0	against	22	0	2	0	Fence	Fence	turn	9.0	6.0	19.4	18.8					60	7	f639d7095c231827
+G32 endbay|Curve wave|6m-r6|soft	20	0	against	23	0	3	1	Fence	Fence	turn	8.0	4.5	24.9	24.8	0.00	0.00	2.20	0.0	0	0	30c860da3cefb2c2
+G32 endbay|Curve wave|6m-r6|soft	21	0	with	20	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					929	12	43a3cade710ce850
+G32 endbay|Curve wave|6m-r6|soft	21	0	with	19	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					40	6	badc3cde595ca1cb
+G32 endbay|Curve wave|6m-r6|soft	21	0	with	18	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.19	0.0	0	0	a568b6018bd76fba
+G32 endbay|Curve wave|6m-r6|soft	21	0	with	22	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	7cf2a7a038011749
+G32 endbay|Curve wave|6m-r6|soft	21	0	with	23	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					47	5	b3ab10423d4b84c0
+G32 endbay|Curve wave|6m-r6|soft	21	0	with	24	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.00	0.00	2.18	0.0	0	0	f649d3bcef2afca4
+G32 endbay|Curve wave|6m-r6|soft	21	0	against	20	0	1	0	Fence	Fence	turn	4.5	16.0	31.4	36.2					417	4	b7e0d59d65ae092c
+G32 endbay|Curve wave|6m-r6|soft	21	0	against	19	0	2	0	Fence	Fence	turn	4.5	8.0	19.2	18.8					35	4	6e184a6940e8884a
+G32 endbay|Curve wave|6m-r6|soft	21	0	against	18	0	3	1	Fence	Fence	turn	5.0	8.0	25.1	24.8	0.00	0.01	2.30	0.0	0	0	70cdb9693eccd552
+G32 endbay|Curve wave|6m-r6|soft	21	0	against	22	0	1	0	Fence	Fence	turn	16.5	6.0	32.5	36.2					1013	12	093c3d895a0bd6da
+G32 endbay|Curve wave|6m-r6|soft	21	0	against	23	0	2	0	Fence	Fence	turn	9.0	6.0	19.7	18.8					76	7	92ffc31c26fbb563
+G32 endbay|Curve wave|6m-r6|soft	21	0	against	24	0	3	1	Fence	Fence	turn	8.5	4.5	25.2	24.8	0.00	0.00	2.44	0.0	0	0	fb2deb14deda8329
+G32 endbay|Curve wave|6m-r6|soft	22	0	with	21	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					825	12	ca41af436f78906c
+G32 endbay|Curve wave|6m-r6|soft	22	0	with	20	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					38	6	eb00d1e05f016e5d
+G32 endbay|Curve wave|6m-r6|soft	22	0	with	19	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.01	0.00	2.16	0.0	0	0	64448485f0b7478e
+G32 endbay|Curve wave|6m-r6|soft	22	0	with	23	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	a0265f48914ccfdc
+G32 endbay|Curve wave|6m-r6|soft	22	0	with	24	0	2	0	Fence	Fence	turn	5.7	8.0	18.9	18.8					46	5	ad0a81e08ee073be
+G32 endbay|Curve wave|6m-r6|soft	22	0	with	25	0	3	1	Fence	Fence	turn	5.3	7.5	25.2	24.8	0.00	0.01	2.21	0.0	0	0	29fefc46f1044cba
+G32 endbay|Curve wave|6m-r6|soft	22	0	against	21	0	1	0	Fence	Fence	turn	4.5	16.0	31.4	36.2					414	4	89b0909dee4e1157
+G32 endbay|Curve wave|6m-r6|soft	22	0	against	20	0	2	0	Fence	Fence	turn	4.5	8.0	19.0	18.8					41	4	b858f8d73109c6ae
+G32 endbay|Curve wave|6m-r6|soft	22	0	against	19	0	3	1	Fence	Fence	turn	4.7	8.0	25.0	24.8	0.01	0.01	2.20	0.0	0	0	54473eb5d25e80ca
+G32 endbay|Curve wave|6m-r6|soft	22	0	against	23	0	1	0	Fence	Fence	turn	16.5	6.0	32.8	36.2					1013	12	713698e25bec240f
+G32 endbay|Curve wave|6m-r6|soft	22	0	against	24	0	2	0	Fence	Fence	turn	8.7	4.0	18.8	18.8					41	7	c9858103bd99a451
+G32 endbay|Curve wave|6m-r6|soft	22	0	against	25	0	3	1	Fence	Fence	turn	9.0	4.0	25.1	24.8	0.01	0.00	2.49	0.0	0	0	b22ba75c1df0d209
+G32 endbay|Curve wave|6m-r6|soft	23	0	with	22	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					851	12	3ea67a74e3c3b7a3
+G32 endbay|Curve wave|6m-r6|soft	23	0	with	21	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					43	6	af387c824e17d1f7
+G32 endbay|Curve wave|6m-r6|soft	23	0	with	20	0	3	1	Fence	Fence	turn	9.0	5.5	26.9	24.8	0.00	0.00	1.95	0.0	0	0	a44c412e15907eb8
+G32 endbay|Curve wave|6m-r6|soft	23	0	with	24	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	d7e00761627aa965
+G32 endbay|Curve wave|6m-r6|soft	23	0	with	25	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					42	5	22ac2ae9b6957a24
+G32 endbay|Curve wave|6m-r6|soft	23	0	with	26	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.12	0.0	0	0	64b66fbbebca1caf
+G32 endbay|Curve wave|6m-r6|soft	23	0	against	22	0	1	0	Fence	Fence	turn	4.5	16.0	31.8	36.2					351	4	042b63ff3e56c102
+G32 endbay|Curve wave|6m-r6|soft	23	0	against	21	0	2	0	Fence	Fence	turn	5.6	10.0	18.7	18.8					72	5	fc6f6de5dc88ef1f
+G32 endbay|Curve wave|6m-r6|soft	23	0	against	20	0	3	1	Fence	Fence	turn	4.5	8.5	25.3	24.8	0.00	0.00	2.20	0.0	0	0	233a19d75b689e40
+G32 endbay|Curve wave|6m-r6|soft	23	0	against	24	0	1	0	Fence	Fence	turn	16.5	4.0	31.8	36.2					752	12	bd74aeb244011cb9
+G32 endbay|Curve wave|6m-r6|soft	23	0	against	25	0	2	0	Fence	Fence	turn	10.0	4.0	18.8	18.8					66	11	68589420c4212fa6
+G32 endbay|Curve wave|6m-r6|soft	23	0	against	26	0	3	1	Fence	Fence	turn	9.5	3.5	25.3	24.8	0.00	0.01	2.63	0.0	0	0	8eaaf0bdfdb69342
+G32 endbay|Curve wave|6m-r6|soft	24	0	with	23	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					904	12	d8490d74edc78b61
+G32 endbay|Curve wave|6m-r6|soft	24	0	with	22	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					44	6	c8a7cb008a3bcab0
+G32 endbay|Curve wave|6m-r6|soft	24	0	with	21	0	3	1	Fence	Fence	turn	7.5	5.5	25.3	24.8	0.00	0.00	2.18	0.0	0	0	718cadb05b6382e8
+G32 endbay|Curve wave|6m-r6|soft	24	0	with	25	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	c900f15cf1e90869
+G32 endbay|Curve wave|6m-r6|soft	24	0	with	26	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					49	5	47d7773d8f7b2344
+G32 endbay|Curve wave|6m-r6|soft	24	0	with	27	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.01	0.00	2.22	0.0	0	0	6180c038f935177f
+G32 endbay|Curve wave|6m-r6|soft	24	0	against	23	0	1	0	Fence	Fence	turn	18.0	10.0	31.3	36.2					1014	13	20629ee0741d36b2
+G32 endbay|Curve wave|6m-r6|soft	24	0	against	22	0	2	0	Fence	Fence	turn	4.5	10.0	19.6	18.8					70	4	97f60af582dd803f
+G32 endbay|Curve wave|6m-r6|soft	24	0	against	21	0	3	1	Fence	Fence	turn	4.5	8.5	25.2	24.8	0.00	0.00	2.44	0.0	0	0	e88b368417ec6451
+G32 endbay|Curve wave|6m-r6|soft	24	0	against	25	0	1	0	Fence	Fence	turn	16.5	4.0	32.1	36.2					718	12	e9893297dae6654b
+G32 endbay|Curve wave|6m-r6|soft	24	0	against	26	0	2	0	Fence	Fence	turn	10.5	4.0	19.1	18.8					58	8	2ea6924e4c8e0d21
+G32 endbay|Curve wave|6m-r6|soft	24	0	against	27	0	3	1	Fence	Fence	turn	12.0	3.5	27.9	24.8	0.00	0.01	2.67	0.0	0	0	640d6dca503a386b
+G32 endbay|Curve wave|6m-r6|soft	25	0	with	24	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					879	12	739ae2196bbea18e
+G32 endbay|Curve wave|6m-r6|soft	25	0	with	23	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					39	6	bc0df5a24961b844
+G32 endbay|Curve wave|6m-r6|soft	25	0	with	22	0	3	1	Fence	Fence	turn	7.5	6.0	25.9	24.8	0.00	0.01	2.21	0.0	0	0	e6a93631d4c7ebc9
+G32 endbay|Curve wave|6m-r6|soft	25	0	with	26	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	3e46a72aba9308aa
+G32 endbay|Curve wave|6m-r6|soft	25	0	with	27	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					45	5	63ab403b55d2de0f
+G32 endbay|Curve wave|6m-r6|soft	25	0	with	28	0	3	1	Fence	Fence	turn	5.5	7.5	25.2	24.8	0.00	0.00	2.19	0.0	0	0	460fa7e64243eaa4
+G32 endbay|Curve wave|6m-r6|soft	25	0	against	24	0	1	0	Fence	Fence	turn	18.0	10.0	31.9	36.2					1014	13	136bbe2172afcc16
+G32 endbay|Curve wave|6m-r6|soft	25	0	against	23	0	2	0	Fence	Fence	turn	4.0	10.0	18.7	18.8					50	4	03242581ebf4ca51
+G32 endbay|Curve wave|6m-r6|soft	25	0	against	22	0	3	1	Fence	Fence	turn	4.0	9.0	25.1	24.8	0.01	0.00	2.49	0.0	0	0	2aa9b4cc880917f9
+G32 endbay|Curve wave|6m-r6|soft	25	0	against	26	0	1	0	Fence	Fence	turn	18.0	4.0	31.7	36.2					960	13	26b5654c87d35e4e
+G32 endbay|Curve wave|6m-r6|soft	25	0	against	27	0	2	0	Fence	Fence	turn	10.5	4.0	19.6	18.8					55	8	7b45415011d85f2b
+G32 endbay|Curve wave|6m-r6|soft	25	0	against	28	0	3	1	Fence	Fence	turn	11.0	3.5	26.2	24.8	0.01	0.00	3.18	0.0	0	0	c4921c006d63f81d
+G32 endbay|Curve wave|6m-r6|soft	26	0	with	25	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					888	12	5b69e3bb7d979ae7
+G32 endbay|Curve wave|6m-r6|soft	26	0	with	24	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					42	6	777d8cb22b66c99a
+G32 endbay|Curve wave|6m-r6|soft	26	0	with	23	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.12	0.0	0	0	ee02b7a08daadda7
+G32 endbay|Curve wave|6m-r6|soft	26	0	with	27	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	4ff9e057689e7454
+G32 endbay|Curve wave|6m-r6|soft	26	0	with	28	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					46	5	4a378b4a3263b31d
+G32 endbay|Curve wave|6m-r6|soft	26	0	with	29	0	3	1	Fence	Fence	turn	5.5	7.5	25.3	24.8	0.00	0.01	2.13	0.0	0	0	1ce18c8c0089215c
+G32 endbay|Curve wave|6m-r6|soft	26	0	against	25	0	1	0	Fence	Fence	turn	18.0	12.0	32.2	36.2					1014	13	2386a98e7dcef7d2
+G32 endbay|Curve wave|6m-r6|soft	26	0	against	24	0	2	0	Fence	Fence	turn	3.2	10.0	18.8	18.8					51	4	747f86d52da17ae5
+G32 endbay|Curve wave|6m-r6|soft	26	0	against	23	0	3	1	Fence	Fence	turn	3.5	9.5	25.3	24.8	0.00	0.01	2.63	0.0	0	0	aee77b95b40e80c2
+G32 endbay|Curve wave|6m-r6|soft	26	0	against	27	0	1	0	Fence	Fence	turn	18.0	4.0	31.6	36.2					747	13	e0ea5a2683cce7bb
+G32 endbay|Curve wave|6m-r6|soft	26	0	against	28	0	2	0	Fence	Fence	turn	12.0	4.0	18.9	18.8					52	9	43cbdbd12dff49a8
+G32 endbay|Curve wave|6m-r6|soft	26	0	against	29	0	3	1	Fence	Fence	turn	11.3	3.5	26.3	24.8	0.00	0.01	3.02	0.0	0	0	5a35d69f4a43cd47
+G32 endbay|Curve wave|6m-r6|soft	27	0	with	26	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					843	12	f31e4539e93f3bba
+G32 endbay|Curve wave|6m-r6|soft	27	0	with	25	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					42	6	f7c812c8ed3913a8
+G32 endbay|Curve wave|6m-r6|soft	27	0	with	24	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.01	0.00	2.22	0.0	0	0	8ecd6b9a1641250b
+G32 endbay|Curve wave|6m-r6|soft	27	0	with	28	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	31a40c06a5cf529e
+G32 endbay|Curve wave|6m-r6|soft	27	0	with	29	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					43	5	9ee317a84f9759b3
+G32 endbay|Curve wave|6m-r6|soft	27	0	with	30	0	3	1	Fence	Fence	turn	5.4	7.5	25.3	24.8	0.01	0.00	2.20	0.0	0	0	2baacc0404fc584c
+G32 endbay|Curve wave|6m-r6|soft	27	0	against	26	0	1	0	Fence	Fence	turn	18.0	12.0	31.9	36.2					1014	13	2e018cf6b426ca0f
+G32 endbay|Curve wave|6m-r6|soft	27	0	against	25	0	2	0	Fence	Fence	turn	4.5	12.0	18.9	18.8					57	4	c874d9cb9f2a52a9
+G32 endbay|Curve wave|6m-r6|soft	27	0	against	24	0	3	1	Fence	Fence	turn	3.5	12.0	27.9	24.8	0.00	0.01	2.67	0.0	0	0	2677042be4f808ab
+G32 endbay|Curve wave|6m-r6|soft	27	0	against	28	0	1	0	Fence	Fence	turn	18.0	4.0	31.9	36.2					799	13	2cb4c36f40603e8a
+G32 endbay|Curve wave|6m-r6|soft	27	0	against	29	0	2	0	Fence	Fence	turn	12.0	4.0	19.2	18.8					54	9	5e12216fd3d90a5e
+G32 endbay|Curve wave|6m-r6|soft	27	0	against	30	0	3	1	Fence	Fence	turn	12.0	3.5	26.5	24.8	0.00	0.00	3.12	0.0	0	0	37ed1798cd2df0d0
+G32 endbay|Curve wave|6m-r6|soft	28	0	with	27	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					884	12	103b1ed1d224f35f
+G32 endbay|Curve wave|6m-r6|soft	28	0	with	26	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					41	6	a05ec6118870fdf5
+G32 endbay|Curve wave|6m-r6|soft	28	0	with	25	0	3	1	Fence	Fence	turn	7.5	5.5	25.2	24.8	0.00	0.00	2.19	0.0	0	0	29266ffdb5960bf4
+G32 endbay|Curve wave|6m-r6|soft	28	0	with	29	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					1013	12	ef6621e1fae92e5a
+G32 endbay|Curve wave|6m-r6|soft	28	0	with	30	0	2	0	Fence	Fence	turn	5.7	8.0	18.8	18.8					43	5	35db4cf8b4f53f50
+G32 endbay|Curve wave|6m-r6|soft	28	0	with	31	0	3	1	Fence	Fence	turn	5.5	2.5	32.4	24.8	7.11	0.00	1.54	0.0	0	0	88c90200b632c76e
+G32 endbay|Curve wave|6m-r6|soft	28	0	against	27	0	1	0	Fence	Fence	turn	18.0	12.0	31.6	36.2					1014	13	0cabb556949b45c8
+G32 endbay|Curve wave|6m-r6|soft	28	0	against	26	0	2	0	Fence	Fence	turn	4.0	12.0	18.8	18.8					62	4	093681a943af1d10
+G32 endbay|Curve wave|6m-r6|soft	28	0	against	25	0	3	1	Fence	Fence	turn	3.3	11.0	25.9	24.8	0.01	0.00	3.18	0.0	0	0	89842278711e7ccc
+G32 endbay|Curve wave|6m-r6|soft	28	0	against	29	0	1	0	Fence	Fence	turn	18.0	4.0	32.0	36.2					786	13	5ea4346b7b1ead7c
+G32 endbay|Curve wave|6m-r6|soft	28	0	against	30	0	2	0	Fence	Fence	turn	12.0	4.0	19.4	18.8					49	9	ee4fd60fcc321c2d
+G32 endbay|Curve wave|6m-r6|soft	28	0	against	31	0	3	1	Fence	Fence	turn	12.0	3.5	26.4	24.8	0.00	0.00	3.24	0.0	0	0	681057f4118b8969
+G32 endbay|Curve wave|6m-r6|soft	29	0	with	28	0	1	0	Fence	Fence	turn	16.5	6.0	32.4	36.2					772	12	2c96e3014492aa69
+G32 endbay|Curve wave|6m-r6|soft	29	0	with	27	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					39	6	fa2a7ff8c912a5d8
+G32 endbay|Curve wave|6m-r6|soft	29	0	with	26	0	3	1	Fence	Fence	turn	7.5	5.5	25.3	24.8	0.00	0.01	2.13	0.0	0	0	61ca068ea84357cc
+G32 endbay|Curve wave|6m-r6|soft	29	0	with	30	0	1	0	Fence	Fence	turn	16.5	8.0	32.1	36.2					745	12	7c6f9b3e015b7e00
+G32 endbay|Curve wave|6m-r6|soft	29	0	with	31	0	2	0	Fence	Fence	turn	12.0	2.0	20.5	18.8					77	9	301df0a3af97cb03
+G32 endbay|Curve wave|6m-r6|soft	29	0	with	32	0	3	1	Fence	Fence	turn	14.0	1.5	52.9	24.8	7.79	0.00	5.37	0.0	126	0	d59bde4af8f85a78
+G32 endbay|Curve wave|6m-r6|soft	29	0	against	28	0	1	0	Fence	Fence	turn	18.0	12.0	31.5	36.2					1014	13	24e99f1aa3527744
+G32 endbay|Curve wave|6m-r6|soft	29	0	against	27	0	2	0	Fence	Fence	turn	3.0	12.0	19.5	18.8					49	3	1564dac22a71b6b0
+G32 endbay|Curve wave|6m-r6|soft	29	0	against	26	0	3	1	Fence	Fence	turn	3.5	11.5	26.5	24.8	0.00	0.01	3.02	0.0	0	0	0abe588ee6166a43
+G32 endbay|Curve wave|6m-r6|soft	29	0	against	30	0	1	0	Fence	Fence	turn	18.0	4.0	32.1	36.2					817	13	53f206deeb533e67
+G32 endbay|Curve wave|6m-r6|soft	29	0	against	31	0	2	0	Fence	Fence	turn	12.0	4.0	19.5	18.8					51	9	e44302967380e3c8
+G32 endbay|Curve wave|6m-r6|soft	29	0	against	32	0	3	1	Fence	Fence	turn	12.0	3.5	26.5	24.8	0.00	0.00	3.12	0.0	0	0	8a9e7f3d51f963cd
+G32 endbay|Curve wave|6m-r6|soft	30	0	with	29	0	1	0	Fence	Fence	turn	10.5	16.0	34.3	36.2					1007	8	eb9834fbc5e8d811
+G32 endbay|Curve wave|6m-r6|soft	30	0	with	28	0	2	0	Fence	Fence	turn	7.5	6.0	19.6	18.8					37	6	9bf0c128022a21f1
+G32 endbay|Curve wave|6m-r6|soft	30	0	with	27	0	3	1	Fence	Fence	turn	7.5	6.5	26.4	24.8	0.01	0.00	2.20	0.0	0	0	225b3c59d48d0704
+G32 endbay|Curve wave|6m-r6|soft	30	0	with	31	0	1	0	Fence	Fence	turn	24.0	2.0	32.5	36.2					816	17	aea14aaa38639d95
+G32 endbay|Curve wave|6m-r6|soft	30	0	with	32	0	2	0	Fence	Fence	turn	45.0	2.0	20.3	18.8					431	31	6e51d50e88faba29
+G32 endbay|Curve wave|6m-r6|soft	30	0	with	33	0	3	1	Fence	Fence	turn	45.9	1.5	47.7	24.8	3.33	0.00	5.37	0.0	1042	0	0d186c5b89905409
+G32 endbay|Curve wave|6m-r6|soft	30	0	against	29	0	1	0	Fence	Fence	turn	18.0	12.0	31.4	36.2					1014	13	7b0e015d8e2fc6ba
+G32 endbay|Curve wave|6m-r6|soft	30	0	against	28	0	2	0	Fence	Fence	turn	3.0	12.0	19.3	18.8					44	3	9b53d07f29957131
+G32 endbay|Curve wave|6m-r6|soft	30	0	against	27	0	3	1	Fence	Fence	turn	3.5	12.0	26.5	24.8	0.00	0.00	3.12	0.0	0	0	51d963c4cbcd7c20
+G32 endbay|Curve wave|6m-r6|soft	30	0	against	31	0	1	0	Fence	Fence	turn	18.0	4.0	32.1	36.2					827	13	7f28693f7589252e
+G32 endbay|Curve wave|6m-r6|soft	30	0	against	32	0	2	0	Fence	Fence	turn	12.0	4.0	19.5	18.8					55	9	a36cf4eb0ce5ae15
+G32 endbay|Curve wave|6m-r6|soft	30	0	against	33	0	3	1	Fence	Fence	turn	12.2	4.5	27.9	24.8	0.00	0.00	3.18	0.0	0	0	f6bbfe060285c975
+G32 endbay|Curve wave|6m-r6|soft	31	0	with	30	0	1	0	Fence	Fence	turn	9.0	30.0	34.7	36.2					1049	48	f58a4d934c0b9b0c
+G32 endbay|Curve wave|6m-r6|soft	31	0	with	29	0	2	0	Fence	Fence	turn	0.4	12.0	18.8	18.8					45	2	71b96e5d4770d4d1
+G32 endbay|Curve wave|6m-r6|soft	31	0	with	28	0	3	1	Fence	Fence	turn	2.5	5.5	32.4	24.8	7.11	0.00	1.54	0.0	0	0	9af2126ff57aa17e
+G32 endbay|Curve wave|6m-r6|soft	31	0	with	32	0	1	0	Fence	Fence	turn	1.5	0.0	54.4	36.2					83	2	045cb9582f63590d
+G32 endbay|Curve wave|6m-r6|soft	31	0	with	33	0	2	0	Fence	Fence	turn	60.0	2.0	19.9	18.8					429	41	bd269ad546a4e820
+G32 endbay|Curve wave|6m-r6|soft	31	0	with	34	0	3	1	Fence	Fence	turn	60.5	1.5	42.1	24.8	0.00	0.01	5.12	0.0	1050	0	7c0d75137b0ea590
+G32 endbay|Curve wave|6m-r6|soft	31	0	against	30	0	1	0	Fence	Fence	turn	18.0	12.0	31.4	36.2					1014	13	bde6b76f39c5e53f
+G32 endbay|Curve wave|6m-r6|soft	31	0	against	29	0	2	0	Fence	Fence	turn	3.0	12.0	19.2	18.8					45	3	6f0970322275761c
+G32 endbay|Curve wave|6m-r6|soft	31	0	against	28	0	3	1	Fence	Fence	turn	3.5	12.0	26.4	24.8	0.00	0.00	3.24	0.0	0	0	7e7aaf83d995711d
+G32 endbay|Curve wave|6m-r6|soft	31	0	against	32	0	1	0	Fence	Fence	turn	18.0	4.0	32.1	36.2					805	13	d29e54e8a2c3c273
+G32 endbay|Curve wave|6m-r6|soft	31	0	against	33	0	2	0	Fence	Fence	turn	12.0	4.0	19.5	18.8					52	9	c6b39f645905e824
+G32 endbay|Curve wave|6m-r6|soft	31	0	against	34	0	3	1	Fence	Fence	turn	12.0	3.5	26.4	24.8	0.00	0.01	3.26	0.0	0	0	43d0cb015d8fd31c
+G32 endbay|Curve wave|6m-r6|soft	32	0	with	31	0	1	0	Fence	Fence	turn	1.5	8.0	50.5	36.2					1953	952	4c0133c76946486b
+G32 endbay|Curve wave|6m-r6|soft	32	0	with	30	0	2	0	Fence	Fence	turn	1.5	50.0	22.9	18.8					1169	168	63aa422d8db525bf
+G32 endbay|Curve wave|6m-r6|soft	32	0	with	29	0	3	1	Fence	Fence	turn	1.5	14.0	52.9	24.8	7.79	0.00	5.37	0.0	1003	0	da73b21d4e034af0
+G32 endbay|Curve wave|6m-r6|soft	32	0	with	33	0	1	0	Fence	Fence	turn	1.5	2.0	52.5	36.2					1003	2	62dc539401bcaeb0
+G32 endbay|Curve wave|6m-r6|soft	32	0	with	34	0	2	0	Fence	Fence	turn	51.0	2.0	18.9	18.8					318	35	1f8563c59314c940
+G32 endbay|Curve wave|6m-r6|soft	32	0	with	35	0	3	1	Fence	Fence	turn	50.5	1.5	38.4	24.8	0.00	0.01	4.96	0.0	1040	0	557d120e125bbe43
+G32 endbay|Curve wave|6m-r6|soft	32	0	against	31	0	1	0	Fence	Fence	turn	18.0	12.0	31.4	36.2					1014	13	12f8592706c0c556
+G32 endbay|Curve wave|6m-r6|soft	32	0	against	30	0	2	0	Fence	Fence	turn	3.0	12.0	19.1	18.8					45	3	778fec6261ee4213
+G32 endbay|Curve wave|6m-r6|soft	32	0	against	29	0	3	1	Fence	Fence	turn	3.5	12.0	26.5	24.8	0.00	0.00	3.12	0.0	0	0	e9b78a3e702c6705
+G32 endbay|Curve wave|6m-r6|soft	32	0	against	33	0	1	0	Fence	Fence	turn	18.0	4.0	32.1	36.2					816	13	441404c93a56b27a
+G32 endbay|Curve wave|6m-r6|soft	32	0	against	34	0	2	0	Fence	Fence	turn	12.0	4.0	19.5	18.8					55	9	45d448db394338c2
+G32 endbay|Curve wave|6m-r6|soft	32	0	against	35	0	3	1	Fence	Fence	turn	12.0	3.5	26.4	24.8	0.00	0.01	3.26	0.0	0	0	7ff2701d0850c7dd
+G32 endbay|Curve wave|6m-r6|soft	33	0	with	32	0	1	0	Fence	Fence	turn	3.0	40.0	32.4	36.2					1033	32	f40528cb72b6b49f
+G32 endbay|Curve wave|6m-r6|soft	33	0	with	31	0	2	0	Fence	Fence	turn	1.0	60.0	18.8	18.8					1003	2	3ee68504087a26f5
+G32 endbay|Curve wave|6m-r6|soft	33	0	with	30	0	3	1	Fence	Fence	turn	1.5	47.0	48.8	24.8	3.33	0.00	5.37	0.0	1003	0	d10a5ad459d72f95
+G32 endbay|Curve wave|6m-r6|soft	33	0	with	34	0	1	0	Fence	Fence	turn	1.5	2.0	48.1	36.2					544	2	572a0810863cd299
+G32 endbay|Curve wave|6m-r6|soft	33	0	with	35	0	2	0	Fence	Fence	turn	40.5	2.0	19.9	18.8					231	28	6716bdfd773df3bf
+G32 endbay|Curve wave|6m-r6|soft	33	0	with	36	0	3	1	Fence	Fence	turn	41.1	3.0	37.6	24.8	0.01	0.01	4.85	0.0	958	0	18243384ed2e027e
+G32 endbay|Curve wave|6m-r6|soft	33	0	against	32	0	1	0	Fence	Fence	turn	18.0	12.0	31.4	36.2					1014	13	70c1f31a465fabfd
+G32 endbay|Curve wave|6m-r6|soft	33	0	against	31	0	2	0	Fence	Fence	turn	3.0	12.0	19.2	18.8					50	3	110fab1556383c35
+G32 endbay|Curve wave|6m-r6|soft	33	0	against	30	0	3	1	Fence	Fence	turn	3.5	13.0	27.7	24.8	0.00	0.00	3.18	0.0	0	0	afbc2d201758f8ce
+G32 endbay|Curve wave|6m-r6|soft	33	0	against	34	0	1	0	Fence	Fence	turn	18.0	4.0	32.1	36.2					836	13	6bcf27da80b58689
+G32 endbay|Curve wave|6m-r6|soft	33	0	against	35	0	2	0	Fence	Fence	turn	12.0	4.0	19.4	18.8					62	9	b0bb2e90e4f05c9a
+G32 endbay|Curve wave|6m-r6|soft	33	0	against	36	0	3	1	Fence	Fence	turn	12.0	3.5	26.3	24.8	0.00	0.00	3.17	0.0	0	0	9ddc1caa600f01e7
+G32 endbay|Curve wave|6m-r6|soft	34	0	with	33	0	1	0	Fence	Fence	turn	7.5	40.0	31.7	36.2					1065	64	654f624030b067a2
+G32 endbay|Curve wave|6m-r6|soft	34	0	with	32	0	2	0	Fence	Fence	turn	1.0	50.0	18.8	18.8					1003	2	0ba945b4f9af94df
+G32 endbay|Curve wave|6m-r6|soft	34	0	with	31	0	3	1	Fence	Fence	turn	1.5	60.0	42.0	24.8	0.00	0.01	5.08	0.0	1003	2	7bf553c8153138e7
+G32 endbay|Curve wave|6m-r6|soft	34	0	with	35	0	1	0	Fence	Fence	turn	1.5	2.0	46.5	36.2					343	164	0c68d8c868fb0d4f
+G32 endbay|Curve wave|6m-r6|soft	34	0	with	36	0	2	0	Fence	Fence	turn	34.5	2.0	19.9	18.8					198	24	f057065b621dd203
+G32 endbay|Curve wave|6m-r6|soft	34	0	with	37	0	3	1	Fence	Fence	turn	35.5	2.0	34.8	24.8	0.00	0.01	4.78	0.0	0	0	b66e755c97bd3ecb
+G32 endbay|Curve wave|6m-r6|soft	34	0	against	33	0	1	0	Fence	Fence	turn	18.0	12.0	31.5	36.2					1014	13	136e83397bcfcfe7
+G32 endbay|Curve wave|6m-r6|soft	34	0	against	32	0	2	0	Fence	Fence	turn	3.0	12.0	19.2	18.8					46	3	7487d0a701a52f2d
+G32 endbay|Curve wave|6m-r6|soft	34	0	against	31	0	3	1	Fence	Fence	turn	3.5	12.0	26.4	24.8	0.00	0.01	3.26	0.0	0	0	4dec0c5c673e6d68
+G32 endbay|Curve wave|6m-r6|soft	34	0	against	35	0	1	0	Fence	Fence	turn	18.0	4.0	32.1	36.2					786	13	cfacbc18253962c6
+G32 endbay|Curve wave|6m-r6|soft	34	0	against	36	0	2	0	Fence	Fence	turn	12.0	4.0	19.3	18.8					55	9	18338fe0daaba135
+G32 endbay|Curve wave|6m-r6|soft	34	0	against	37	0	3	1	Fence	Fence	turn	11.9	3.5	26.5	24.8	0.00	0.00	3.10	0.0	0	0	0911dbd8c76169bb
+G32 endbay|Curve wave|6m-r6|soft	35	0	with	34	0	1	0	Fence	Fence	turn	4.5	30.0	35.1	36.2					1041	40	b9e46d1617e9feb3
+G32 endbay|Curve wave|6m-r6|soft	35	0	with	33	0	2	0	Fence	Fence	turn	4.5	50.0	24.9	18.8					1029	28	4597015cadc5128f
+G32 endbay|Curve wave|6m-r6|soft	35	0	with	32	0	3	1	Fence	Fence	turn	1.5	51.5	39.4	24.8	0.00	0.01	4.96	0.0	1003	0	280f11ffbe8bcc67
+G32 endbay|Curve wave|6m-r6|soft	35	0	with	36	0	1	0	Fence	Fence	turn	1.5	6.0	46.7	36.2					936	68	83ced64f353b4fde
+G32 endbay|Curve wave|6m-r6|soft	35	0	with	37	0	2	0	Fence	Fence	turn	31.5	2.0	18.9	18.8					172	22	6a0b44e21d93187b
+G32 endbay|Curve wave|6m-r6|soft	35	0	with	38	0	3	1	Fence	Fence	turn	31.4	2.0	33.8	24.8	0.00	0.00	4.62	0.0	0	0	e9f71297ed19148a
+G32 endbay|Curve wave|6m-r6|soft	35	0	against	34	0	1	0	Fence	Fence	turn	18.0	12.0	31.5	36.2					1014	13	f25f975e19294f93
+G32 endbay|Curve wave|6m-r6|soft	35	0	against	33	0	2	0	Fence	Fence	turn	3.0	12.0	19.3	18.8					45	3	e4a41dad761b7941
+G32 endbay|Curve wave|6m-r6|soft	35	0	against	32	0	3	1	Fence	Fence	turn	3.5	12.0	26.4	24.8	0.00	0.01	3.26	0.0	0	0	584180f0f934e2fd
+G32 endbay|Curve wave|6m-r6|soft	35	0	against	36	0	1	0	Fence	Fence	turn	18.0	4.0	32.1	36.2					754	13	4fefbae02a1438c7
+G32 endbay|Curve wave|6m-r6|soft	35	0	against	37	0	2	0	Fence	Fence	turn	12.0	4.0	19.2	18.8					51	9	0e72f405bc65fd24
+G32 endbay|Curve wave|6m-r6|soft	35	0	against	38	0	3	1	Fence	Fence	turn	12.0	3.5	26.4	24.8	0.00	0.00	3.19	0.0	0	0	2efedd16cffb42ed
+G32 endbay|Curve wave|6m-r6|soft	36	0	with	35	0	1	0	Fence	Fence	turn	7.5	30.0	34.3	36.2					1037	36	25344e12b25bc407
+G32 endbay|Curve wave|6m-r6|soft	36	0	with	34	0	2	0	Fence	Fence	turn	3.0	40.0	22.3	18.8					2013	1012	47a5263cd075e702
+G32 endbay|Curve wave|6m-r6|soft	36	0	with	33	0	3	1	Fence	Fence	turn	2.0	42.0	37.5	24.8	0.01	0.01	4.85	0.0	1003	0	b782f5d5934d9a39
+G32 endbay|Curve wave|6m-r6|soft	36	0	with	37	0	1	0	Fence	Fence	turn	1.5	8.0	47.0	36.2					1057	56	466d82c801079e82
+G32 endbay|Curve wave|6m-r6|soft	36	0	with	38	0	2	0	Fence	Fence	turn	28.5	2.0	19.0	18.8					145	20	f69425089cb68246
+G32 endbay|Curve wave|6m-r6|soft	36	0	with	39	0	3	1	Fence	Fence	turn	30.0	2.5	35.0	24.8	0.01	0.00	4.39	0.0	0	0	b011e0375e6245bb
+G32 endbay|Curve wave|6m-r6|soft	36	0	against	35	0	1	0	Fence	Fence	turn	18.0	12.0	31.6	36.2					1014	13	960f705792dba5d2
+G32 endbay|Curve wave|6m-r6|soft	36	0	against	34	0	2	0	Fence	Fence	turn	3.6	12.0	18.8	18.8					62	4	488c663e1c2a896a
+G32 endbay|Curve wave|6m-r6|soft	36	0	against	33	0	3	1	Fence	Fence	turn	3.5	12.0	26.3	24.8	0.00	0.00	3.17	0.0	0	0	78c01f2eec204317
+G32 endbay|Curve wave|6m-r6|soft	36	0	against	37	0	1	0	Fence	Fence	turn	18.0	4.0	32.0	36.2					758	13	808dc07a22ea9b93
+G32 endbay|Curve wave|6m-r6|soft	36	0	against	38	0	2	0	Fence	Fence	turn	12.0	4.0	19.0	18.8					49	9	a31840808a9df02e
+G32 endbay|Curve wave|6m-r6|soft	36	0	against	39	0	3	1	Fence	Fence	turn	12.0	3.5	26.2	24.8	0.00	0.00	3.17	0.0	0	0	f13c6a2cd00e3363
+G32 endbay|Curve wave|6m-r6|soft	37	0	with	36	0	1	0	Fence	Fence	turn	6.0	25.0	38.0	36.2					1081	80	37d3837c25dfe36b
+G32 endbay|Curve wave|6m-r6|soft	37	0	with	35	0	2	0	Fence	Fence	turn	10.5	40.0	19.1	18.8					1025	24	70525089cc591f7a
+G32 endbay|Curve wave|6m-r6|soft	37	0	with	34	0	3	1	Fence	Fence	turn	2.0	35.5	34.8	24.8	0.00	0.01	4.78	0.0	0	0	d236af23fc7ac597
+G32 endbay|Curve wave|6m-r6|soft	37	0	with	38	0	1	0	Fence	Fence	turn	1.5	8.0	47.8	36.2					1157	156	3fdb7b8b9c2bd2cb
+G32 endbay|Curve wave|6m-r6|soft	37	0	with	39	0	2	0	Fence	Fence	turn	26.5	2.0	18.8	18.8					130	19	8bac99710babc07b
+G32 endbay|Curve wave|6m-r6|soft	37	0	with	40	0	3	1	Fence	Fence	turn	26.2	2.0	31.6	24.8	0.00	0.00	4.50	0.0	0	0	63a7e5c723235dd0
+G32 endbay|Curve wave|6m-r6|soft	37	0	against	36	0	1	0	Fence	Fence	turn	18.0	12.0	31.6	36.2					1014	13	33d8f9ef1041deea
+G32 endbay|Curve wave|6m-r6|soft	37	0	against	35	0	2	0	Fence	Fence	turn	3.7	12.0	18.8	18.8					64	4	fb01d43a7d700d66
+G32 endbay|Curve wave|6m-r6|soft	37	0	against	34	0	3	1	Fence	Fence	turn	3.5	13.0	27.6	24.8	0.00	0.00	3.10	0.0	0	0	cfc82c6ff6a1247c
+G32 endbay|Curve wave|6m-r6|soft	37	0	against	38	0	1	0	Fence	Fence	turn	18.0	4.0	31.9	36.2					761	13	196eeb459667bd31
+G32 endbay|Curve wave|6m-r6|soft	37	0	against	39	0	2	0	Fence	Fence	turn	12.0	4.0	18.9	18.8					56	9	640ee6a1980d3c48
+G32 endbay|Curve wave|6m-r6|soft	37	0	against	40	0	3	1	Fence	Fence	turn	11.5	3.5	26.1	24.8	0.00	0.00	3.17	0.0	0	0	32058b33bf68560d
+G32 endbay|Curve wave|6m-r6|soft	38	0	with	37	0	1	0	Fence	Fence	turn	6.0	25.0	36.1	36.2					1057	56	5e16fdefbd0c7bc5
+G32 endbay|Curve wave|6m-r6|soft	38	0	with	36	0	2	0	Fence	Fence	turn	1.5	30.0	20.7	18.8					669	52	874b9b13929f45ed
+G32 endbay|Curve wave|6m-r6|soft	38	0	with	35	0	3	1	Fence	Fence	turn	2.0	32.5	34.9	24.8	0.00	0.00	4.62	0.0	0	0	d299c1b850ca5dc2
+G32 endbay|Curve wave|6m-r6|soft	38	0	with	39	0	1	0	Fence	Fence	turn	24.0	2.0	31.7	36.2					1018	17	d003debadf3e1886
+G32 endbay|Curve wave|6m-r6|soft	38	0	with	40	0	2	0	Fence	Fence	turn	24.7	2.0	18.8	18.8					120	18	593c6a70cdff613c
+G32 endbay|Curve wave|6m-r6|soft	38	0	with	41	0	3	1	Fence	Fence	turn	24.8	2.0	31.4	24.8	0.00	0.00	4.38	0.0	0	0	2000445db5fac50b
+G32 endbay|Curve wave|6m-r6|soft	38	0	against	37	0	1	0	Fence	Fence	turn	18.0	12.0	31.7	36.2					1014	13	a92b2e5742515630
+G32 endbay|Curve wave|6m-r6|soft	38	0	against	36	0	2	0	Fence	Fence	turn	3.8	12.0	18.8	18.8					60	4	d7d36bca9b05be55
+G32 endbay|Curve wave|6m-r6|soft	38	0	against	35	0	3	1	Fence	Fence	turn	3.5	12.0	26.4	24.8	0.00	0.00	3.19	0.0	0	0	44b003f705cf01c9
+G32 endbay|Curve wave|6m-r6|soft	38	0	against	39	0	1	0	Fence	Fence	turn	18.0	4.0	31.9	36.2					735	13	d21add3a19b78a36
+G32 endbay|Curve wave|6m-r6|soft	38	0	against	40	0	2	0	Fence	Fence	turn	12.0	4.0	18.9	18.8					58	9	085289d5332a3539
+G32 endbay|Curve wave|6m-r6|soft	38	0	against	41	0	3	1	Fence	Fence	turn	11.6	3.5	26.4	24.8	0.01	0.00	3.05	0.0	0	0	e9c8e1f9b90b02c4
+G32 endbay|Curve wave|6m-r6|soft	39	0	with	38	0	1	0	Fence	Fence	turn	7.5	25.0	34.8	36.2					1033	32	35890cfe4d9d530d
+G32 endbay|Curve wave|6m-r6|soft	39	0	with	37	0	2	0	Fence	Fence	turn	1.5	30.0	22.9	18.8					980	424	856e9b98f14b493f
+G32 endbay|Curve wave|6m-r6|soft	39	0	with	36	0	3	1	Fence	Fence	turn	1.9	30.0	34.4	24.8	0.01	0.00	4.39	0.0	0	0	b8eb717ec6157d24
+G32 endbay|Curve wave|6m-r6|soft	39	0	with	40	0	1	0	Fence	Fence	turn	24.0	2.0	31.7	36.2					1018	17	c7d786975782a912
+G32 endbay|Curve wave|6m-r6|soft	39	0	with	41	0	2	0	Fence	Fence	turn	23.4	2.0	18.8	18.8					111	17	fdb002f16ccf0b3b
+G32 endbay|Curve wave|6m-r6|soft	39	0	with	42	0	3	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	39	0	against	38	0	1	0	Fence	Fence	turn	18.0	12.0	31.7	36.2					1014	13	929c2c2265b9dae6
+G32 endbay|Curve wave|6m-r6|soft	39	0	against	37	0	2	0	Fence	Fence	turn	3.9	12.0	18.8	18.8					59	4	4fc4c5090c3fe613
+G32 endbay|Curve wave|6m-r6|soft	39	0	against	36	0	3	1	Fence	Fence	turn	3.5	12.0	26.2	24.8	0.00	0.00	3.17	0.0	0	0	fd507c94c9dde18f
+G32 endbay|Curve wave|6m-r6|soft	39	0	against	40	0	1	0	Fence	Fence	turn	18.0	4.0	31.8	36.2					715	13	ccbd9c6bdcee031d
+G32 endbay|Curve wave|6m-r6|soft	39	0	against	41	0	2	0	Fence	Fence	turn	11.8	4.0	18.8	18.8					55	9	a97c24d414221239
+G32 endbay|Curve wave|6m-r6|soft	39	0	against	42	0	3	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	40	0	with	39	0	1	0	Fence	Fence	turn	9.0	25.0	35.2	36.2					1041	40	8d6d2dd5b683a723
+G32 endbay|Curve wave|6m-r6|soft	40	0	with	38	0	2	0	Fence	Fence	turn	1.5	25.0	19.6	18.8					267	2	661e473e50084920
+G32 endbay|Curve wave|6m-r6|soft	40	0	with	37	0	3	1	Fence	Fence	turn	2.0	26.5	31.9	24.8	0.00	0.00	4.50	0.0	0	0	abd62dcde18117a2
+G32 endbay|Curve wave|6m-r6|soft	40	0	with	41	0	1	0	Fence	Fence	turn	22.5	2.0	31.8	36.2					1017	16	efc5b1960765f106
+G32 endbay|Curve wave|6m-r6|soft	40	0	with	42	0	2	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	40	0	against	39	0	1	0	Fence	Fence	turn	18.0	12.0	31.8	36.2					1014	13	30e021494134fdca
+G32 endbay|Curve wave|6m-r6|soft	40	0	against	38	0	2	0	Fence	Fence	turn	4.0	12.0	18.9	18.8					57	4	e54f5e70a4a126f3
+G32 endbay|Curve wave|6m-r6|soft	40	0	against	37	0	3	1	Fence	Fence	turn	3.5	11.5	26.1	24.8	0.00	0.00	3.17	0.0	0	0	c7f636fd42a7efad
+G32 endbay|Curve wave|6m-r6|soft	40	0	against	41	0	1	0	Fence	Fence	turn	18.0	4.0	31.8	36.2					755	13	8812db0346465c73
+G32 endbay|Curve wave|6m-r6|soft	40	0	against	42	0	2	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	41	0	with	40	0	1	0	Fence	Fence	turn	1.5	8.0	73.6	36.2					3113	2112	bfe76822bd9b0f56
+G32 endbay|Curve wave|6m-r6|soft	41	0	with	39	0	2	0	Fence	Fence	turn	3.0	25.0	19.5	18.8					252	3	6b6bc7c67f2323ec
+G32 endbay|Curve wave|6m-r6|soft	41	0	with	38	0	3	1	Fence	Fence	turn	2.0	25.5	32.1	24.8	0.00	0.00	4.38	0.0	0	0	eaa10669abb6fad8
+G32 endbay|Curve wave|6m-r6|soft	41	0	with	42	0	1	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	41	0	against	40	0	1	0	Fence	Fence	turn	18.0	12.0	31.8	36.2					1014	13	453fb852c61d719c
+G32 endbay|Curve wave|6m-r6|soft	41	0	against	39	0	2	0	Fence	Fence	turn	4.2	12.0	18.9	18.8					58	4	4e6e8c7d18771b60
+G32 endbay|Curve wave|6m-r6|soft	41	0	against	38	0	3	1	Fence	Fence	turn	3.5	12.5	27.3	24.8	0.01	0.00	3.05	0.0	0	0	f3b94f120867118f
+G32 endbay|Curve wave|6m-r6|soft	41	0	against	42	0	1	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve wave|6m-r6|soft	42	0	with	41	0	1	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	42	0	with	40	0	2	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	42	0	with	39	0	3	1	Fence	Fence	turn	2.5	24.5	32.4	24.8	0.00	0.00	4.28	0.0	0	0	e05d7b79606f2310
+G32 endbay|Curve wave|6m-r6|soft	42	0	against	41	0	1	0	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve wave|6m-r6|soft	42	0	against	40	0	2	0	Fence	Fence	turn	4.3	12.0	18.8	18.8					31	4	db976666e379cc67
+G32 endbay|Curve wave|6m-r6|soft	42	0	against	39	0	3	1	Fence	Fence	turn	3.5	11.5	26.0	24.8	0.00	0.01	3.09	0.0	0	0	840864029997e0df
