@@ -1,0 +1,235 @@
+case	times	notice
+I12 slant|AB 83 deg|3m-r6|hard|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I12 slant|AB 83 deg|3m-r6|hard|alt1	7	End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G30 slant|Curve bow|3m-r6|hard|normal	10	End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G13 tip|Curve wave|3m-r6|soft|alt1	12	End of field reached
+I03 slant|Curve wave|3m-r6|hard|skip1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I03 slant|Curve wave|3m-r6|hard|skip1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+I03 slant|Curve wave|3m-r6|hard|skip1	1	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+I03 slant|Curve wave|3m-r6|hard|skip1	6	End of field reached
+G08 endbay|Curve wave|3m-r6|hard|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G08 endbay|Curve wave|3m-r6|hard|alt1	2	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+G08 endbay|Curve wave|3m-r6|hard|alt1	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With no Settling distance a turn would fit here.The turn goes to a pass further on.
+G08 endbay|Curve wave|3m-r6|hard|alt1	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+G08 endbay|Curve wave|3m-r6|hard|alt1	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+G08 endbay|Curve wave|3m-r6|hard|alt1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+G08 endbay|Curve wave|3m-r6|hard|alt1	3	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+G08 endbay|Curve wave|3m-r6|hard|alt1	7	End of field reached
+G35 blob|Curve bow|3m-r6|soft|normal	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G35 blob|Curve bow|3m-r6|soft|normal	6	End of field reached
+G12 slant|AB 116 deg|6m-r6|soft|snake	1	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.The turn goes to a pass further on.
+G12 slant|AB 116 deg|6m-r6|soft|snake	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G12 slant|AB 116 deg|6m-r6|soft|snake	1	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.The turn goes to a pass further on.
+G12 slant|AB 116 deg|6m-r6|soft|snake	5	End of field reached
+I17 endbay|Curve wave|3m-r6|soft|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I17 endbay|Curve wave|3m-r6|soft|alt1	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+I17 endbay|Curve wave|3m-r6|soft|alt1	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+I17 endbay|Curve wave|3m-r6|soft|alt1	11	End of field reached
+G04 sidebay|Curve bow|3m-r6|soft|skip1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G04 sidebay|Curve bow|3m-r6|soft|skip1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+G04 sidebay|Curve bow|3m-r6|soft|skip1	1	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+G04 sidebay|Curve bow|3m-r6|soft|skip1	11	End of field reached
+I10 blob|Curve bow|6m-r6|hard|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+I10 blob|Curve bow|6m-r6|hard|snake	2	End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I08 endbay|Curve wave|3m-r6|soft|skip1	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+I08 endbay|Curve wave|3m-r6|soft|skip1	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+I08 endbay|Curve wave|3m-r6|soft|skip1	13	End of field reached
+G17 blob|AB 14 deg|3m-r6|hard|snake	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+G17 blob|AB 14 deg|3m-r6|hard|snake	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G17 blob|AB 14 deg|3m-r6|hard|snake	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+G17 blob|AB 14 deg|3m-r6|hard|snake	1	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+G17 blob|AB 14 deg|3m-r6|hard|snake	4	End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	13	End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+Quinta Torta|AB 0°|3m-r6|soft|normal	1	No U-turn onto the next pass:No turn was found in the time allowed.The turn goes to a pass further on.
+Quinta Torta|AB 0°|3m-r6|soft|normal	3	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.The turn goes to a pass further on.
+Quinta Torta|AB 0°|3m-r6|soft|normal	4	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	21	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	2	No U-turn:The tractor is too near the end of the pass to start the turn.Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	3	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.The turn goes to a pass further on.
+Quinta Torta|AB 0°|3m-r6|soft|normal	4	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	24	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#The turn goes to a pass further on.
+Quinta Torta|AB 0°|3m-r6|soft|normal	22	End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	1	No U-turn onto the next pass:No turn was found in the time allowed.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.The turn goes to a pass further on.
+Quinta Torta|AB 0°|3m-r6|soft|normal	2	No U-turn:The turn would be {needed} long; Max Turn Length is {have}.needed:m=#have:m=#Take over manually at the end of this pass.
+G03 neck|Curve wave|6m-r6|soft|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G03 neck|Curve wave|6m-r6|soft|alt1	4	End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	3	No U-turn at the end of the next pass:No turn was found in the time allowed.Take over manually at the end of the next pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	3	No U-turn:No turn was found in the time allowed.Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	3	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	33	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	6	No U-turn onto the next pass:The next pass cannot be reached from here.The turn goes to a pass further on.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	5	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.The turn goes to a pass further on.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	2	No U-turn at the end of the next pass:The next pass cannot be reached from here.Take over manually at the end of the next pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	12	No U-turn:The next pass cannot be reached from here.Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	19	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With no Settling distance a turn would fit here.The turn goes to a pass further on.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	2	No U-turn onto the next pass:No turn was found in the time allowed.The turn goes to a pass further on.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	2	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With no Settling distance a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#The turn goes to a pass further on.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	32	End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	1	No U-turn:The tractor is too near the end of the pass to start the turn.Take over manually at the end of this pass.
+I07 blob|AB 22 deg|6m-r6|soft|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I07 blob|AB 22 deg|6m-r6|soft|alt1	3	End of field reached
+G24 slant|Curve wave|12m-r8|soft|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G24 slant|Curve wave|12m-r8|soft|skip1	4	End of field reached
+G29 blob|Curve wave|6m-r6|hard|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G29 blob|Curve wave|6m-r6|hard|skip1	4	End of field reached
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	7	End of field reached
+G07 tip|AB 25 deg|6m-r6|hard|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G07 tip|AB 25 deg|6m-r6|hard|snake	2	End of field reached
+G20 endbay|Curve bow|6m-r6|hard|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G20 endbay|Curve bow|6m-r6|hard|normal	12	End of field reached
+I16 blob|AB 29 deg|6m-r6|soft|snake	3	End of field reached
+I05 endbay|Curve bow|12m-r8|soft|snake	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I05 endbay|Curve bow|12m-r8|soft|snake	2	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.The turn goes to a pass further on.
+I05 endbay|Curve bow|12m-r8|soft|snake	1	No U-turn onto the next pass:No turn fits between here and the next pass.The turn goes to a pass further on.
+I05 endbay|Curve bow|12m-r8|soft|snake	2	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	8	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	8	End of field reached
+I05 endbay|Curve bow|12m-r8|soft|snake	2	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	1	No U-turn:The tractor is too near the end of the pass to start the turn.Take over manually at the end of this pass.
+G25 tip|Curve bow|6m-r6|soft|normal	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G25 tip|Curve bow|6m-r6|soft|normal	5	End of field reached
+G33 neck|AB 83 deg|12m-r8|soft|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G33 neck|AB 83 deg|12m-r8|soft|alt1	1	No U-turn onto the next pass:No turn was found in the time allowed.The turn goes to a pass further on.
+G33 neck|AB 83 deg|12m-r8|soft|alt1	4	End of field reached
+G34 sidebay|Curve wave|6m-r6|soft|skip1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+G34 sidebay|Curve wave|6m-r6|soft|skip1	1	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+G34 sidebay|Curve wave|6m-r6|soft|skip1	4	End of field reached
+G10 sidebay|Curve bow|12m-r8|hard|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G10 sidebay|Curve bow|12m-r8|hard|normal	3	End of field reached
+G02 endbay|AB 4 deg|12m-r8|soft|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G02 endbay|AB 4 deg|12m-r8|soft|snake	2	End of field reached
+I04 blob|Curve wave|21m-r8|hard|normal	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I04 blob|Curve wave|21m-r8|hard|normal	1	No U-turn onto the next pass:No turn was found in the time allowed.With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+I04 blob|Curve wave|21m-r8|hard|normal	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+I04 blob|Curve wave|21m-r8|hard|normal	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+I04 blob|Curve wave|21m-r8|hard|normal	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+I04 blob|Curve wave|21m-r8|hard|normal	1	End of field reached
+I00 slant|Curve bow|12m-r8|hard|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+I00 slant|Curve bow|12m-r8|hard|snake	2	End of field reached
+I13 blob|AB 127 deg|21m-r8|hard|skip1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I13 blob|AB 127 deg|21m-r8|hard|skip1	3	End of field reached
+G15 neck|Curve bow|12m-r8|soft|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G15 neck|Curve bow|12m-r8|soft|normal	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+G15 neck|Curve bow|12m-r8|soft|normal	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+G15 neck|Curve bow|12m-r8|soft|normal	1	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.The turn goes to a pass further on.
+G15 neck|Curve bow|12m-r8|soft|normal	5	End of field reached
+I14 endbay|Curve wave|12m-r8|hard|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+I14 endbay|Curve wave|12m-r8|hard|normal	6	End of field reached
+G28 sidebay|AB 73 deg|12m-r8|hard|alt1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G28 sidebay|AB 73 deg|12m-r8|hard|alt1	2	End of field reached
+G14 endbay|Curve wave|21m-r8|soft|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G14 endbay|Curve wave|21m-r8|soft|skip1	3	End of field reached
+G05 blob|Curve bow|21m-r8|soft|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G05 blob|Curve bow|21m-r8|soft|normal	1	End of field reached
+G26 endbay|Curve bow|21m-r8|hard|snake	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+G26 endbay|Curve bow|21m-r8|hard|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G26 endbay|Curve bow|21m-r8|hard|snake	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#The turn goes to a pass further on.
+G26 endbay|Curve bow|21m-r8|hard|snake	2	End of field reached
+G26 endbay|Curve bow|21m-r8|hard|snake	1	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+G23 blob|AB 29 deg|21m-r8|soft|alt1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G23 blob|AB 29 deg|21m-r8|soft|alt1	3	End of field reached
+G00 slant|Curve bow|21m-r8|hard|normal	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G00 slant|Curve bow|21m-r8|hard|normal	2	End of field reached
+Quinta Torta|Curve|12m-r8|hard|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+Quinta Torta|Curve|12m-r8|hard|snake	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With no Settling distance a turn would fit here.The turn goes to a pass further on.
+Quinta Torta|Curve|12m-r8|hard|snake	1	No U-turn onto the next pass:No turn was found in the time allowed.The turn goes to a pass further on.
+Quinta Torta|Curve|12m-r8|hard|snake	1	No U-turn at the end of the next pass:No turn was found in the time allowed.Take over manually at the end of the next pass.
+Quinta Torta|Curve|12m-r8|hard|snake	1	No U-turn:No turn was found in the time allowed.Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	14	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	2	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+Quinta Torta|Curve|12m-r8|hard|snake	1	No U-turn:The turn would be {needed} long; Max Turn Length is {have}.needed:m=#have:m=#Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+Quinta Torta|Curve|12m-r8|hard|snake	2	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.The turn goes to a pass further on.
+Quinta Torta|Curve|12m-r8|hard|snake	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#The turn goes to a pass further on.
+Quinta Torta|Curve|12m-r8|hard|snake	25	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	17	End of field reached
+I09 slant|Curve wave|21m-r8|soft|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+I09 slant|Curve wave|21m-r8|soft|normal	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+I09 slant|Curve wave|21m-r8|soft|normal	1	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+I09 slant|Curve wave|21m-r8|soft|normal	1	End of field reached
+I10 blob|Curve wave|36m-r10|hard|snake	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+I10 blob|Curve wave|36m-r10|hard|snake	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+I10 blob|Curve wave|36m-r10|hard|snake	1	End of field reached
+Quinta Torta|Curve|36m-r10|soft|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+Quinta Torta|Curve|36m-r10|soft|skip1	3	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	20	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	19	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	2	No U-turn:No turn was found in the time allowed.Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	6	No U-turn:The next pass cannot be reached from here.Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	1	No U-turn at the end of the next pass:The next pass cannot be reached from here.Take over manually at the end of the next pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	5	End of field reached
+G19 tip|Curve wave|12m-r8|hard|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G19 tip|Curve wave|12m-r8|hard|skip1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+G19 tip|Curve wave|12m-r8|hard|skip1	1	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+G19 tip|Curve wave|12m-r8|hard|skip1	1	No U-turn onto the next pass:No turn was found in the time allowed.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+G19 tip|Curve wave|12m-r8|hard|skip1	2	End of field reached
+G09 neck|Curve wave|21m-r8|hard|skip1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G09 neck|Curve wave|21m-r8|hard|skip1	1	No U-turn at the end of the next pass:No turn was found in the time allowed.Take over manually at the end of the next pass.
+G09 neck|Curve wave|21m-r8|hard|skip1	1	No U-turn:No turn was found in the time allowed.Take over manually at the end of this pass.
+G09 neck|Curve wave|21m-r8|hard|skip1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+G09 neck|Curve wave|21m-r8|hard|skip1	3	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+G09 neck|Curve wave|21m-r8|hard|skip1	3	End of field reached
+G18 slant|AB 124 deg|21m-r8|hard|alt1	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+G18 slant|AB 124 deg|21m-r8|hard|alt1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G18 slant|AB 124 deg|21m-r8|hard|alt1	2	End of field reached
+I05 endbay|Curve bow|36m-r10|soft|normal	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+I05 endbay|Curve bow|36m-r10|soft|normal	2	End of field reached
+G21 neck|Curve bow|36m-r10|hard|normal	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+G21 neck|Curve bow|36m-r10|hard|normal	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+G21 neck|Curve bow|36m-r10|hard|normal	8	End of field reached
+G26 endbay|Curve bow|36m-r10|soft|snake	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G26 endbay|Curve bow|36m-r10|soft|snake	3	End of field reached
+G06 slant|Curve bow|36m-r10|hard|snake	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G06 slant|Curve bow|36m-r10|hard|snake	1	End of field reached
+G16 sidebay|Curve bow|36m-r10|hard|skip1	1	No U-turn onto the next pass:No turn was found in the time allowed.With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+G16 sidebay|Curve bow|36m-r10|hard|skip1	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+G16 sidebay|Curve bow|36m-r10|hard|skip1	3	End of field reached
+G31 tip|Curve bow|21m-r8|soft|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G31 tip|Curve bow|21m-r8|soft|snake	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+G31 tip|Curve bow|21m-r8|soft|snake	1	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+G31 tip|Curve bow|21m-r8|soft|snake	1	End of field reached
+G11 blob|Curve bow|36m-r10|hard|alt1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+G11 blob|Curve bow|36m-r10|hard|alt1	1	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+G11 blob|Curve bow|36m-r10|hard|alt1	1	End of field reached
+G02 endbay|AB 4 deg|36m-r10|soft|normal	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+G02 endbay|AB 4 deg|36m-r10|soft|normal	1	End of field reached
+G31 tip|Curve bow|36m-r10|soft|alt1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+G31 tip|Curve bow|36m-r10|soft|alt1	1	End of field reached
+I00 slant|Curve bow|36m-r10|soft|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+I00 slant|Curve bow|36m-r10|soft|skip1	2	End of field reached
+I15 slant|Curve bow|36m-r10|hard|alt1	2	No U-turn onto the next pass:No turn was found in the time allowed.With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+I15 slant|Curve bow|36m-r10|hard|alt1	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+I15 slant|Curve bow|36m-r10|hard|alt1	2	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+I15 slant|Curve bow|36m-r10|hard|alt1	2	End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	3	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	10	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With no Settling distance a turn would fit here.The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	5	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	12	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	120	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	196	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	4	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	2	No U-turn at the end of the next pass:No turn was found in the time allowed.Take over manually at the end of the next pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	20	No U-turn:No turn was found in the time allowed.Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	1	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	12	No U-turn onto the next pass:No turn fits between here and the next pass.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	9	No U-turn:The tractor is too near the end of the pass to start the turn.Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	3	No U-turn onto the next pass:No turn was found in the time allowed.The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	2	No U-turn onto the next pass:No turn fits between here and the next pass.The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	17	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	1	No U-turn onto the next pass:No turn fits between here and the next pass.With half the distance from boundary a turn would fit here.The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	4	No U-turn:The turn would be {needed} long; Max Turn Length is {have}.needed:m=#have:m=#Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	2	No U-turn onto the next pass:No turn was found in the time allowed.With no Settling distance a turn would fit here.With half the distance from boundary a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	26	End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	1	No U-turn onto the next pass:No turn was found in the time allowed.With no Settling distance a turn would fit here.The turn goes to a pass further on.

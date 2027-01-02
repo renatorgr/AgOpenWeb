@@ -1,0 +1,592 @@
+case	from	to	why
+I12 slant|AB 83 deg|3m-r6|hard|alt1	pass 54	pass 55	told: End of field reached
+I12 slant|AB 83 deg|3m-r6|hard|alt1	pass 55	pass 56	told: End of field reached
+I12 slant|AB 83 deg|3m-r6|hard|alt1	pass 56	pass 57	told: End of field reached
+I12 slant|AB 83 deg|3m-r6|hard|alt1	pass 57	pass 58	told: End of field reached
+I12 slant|AB 83 deg|3m-r6|hard|alt1	pass 58	pass 59	told: End of field reached
+I12 slant|AB 83 deg|3m-r6|hard|alt1	pass 59	pass -58	told: End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	pass 86	pass 87	told: End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	pass 87	pass 88	told: End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	pass 88	pass 89	told: End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	pass 89	pass 90	told: End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	pass 90	pass 91	told: End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	pass 91	pass 92	told: End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	pass 92	pass -76	told: End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	pass -76	pass -77	told: End of field reached
+G30 slant|Curve bow|3m-r6|hard|normal	pass -77	pass -78	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass 63	pass 65	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass 65	pass 66	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass 66	pass 67	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass 67	pass 68	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass 68	pass 69	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass 69	pass 70	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass 70	pass -68	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass -68	pass -69	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass -69	pass -70	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass -70	pass -71	told: End of field reached
+G13 tip|Curve wave|3m-r6|soft|alt1	pass -71	pass -72	told: End of field reached
+I03 slant|Curve wave|3m-r6|hard|skip1	pass 67	pass 66	told: No U-turn: The next pass has only 9 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+I03 slant|Curve wave|3m-r6|hard|skip1	pass -60	pass -62	told: End of field reached
+I03 slant|Curve wave|3m-r6|hard|skip1	pass -62	pass -64	told: End of field reached
+I03 slant|Curve wave|3m-r6|hard|skip1	pass -64	pass -65	told: End of field reached
+I03 slant|Curve wave|3m-r6|hard|skip1	pass -65	pass -66	told: End of field reached
+I03 slant|Curve wave|3m-r6|hard|skip1	pass -66	pass 68	told: End of field reached
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass -12 stretch 2	pass -9 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass -9 stretch 2	pass -7 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass -7 stretch 2	pass -6 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass -6 stretch 2	pass -35	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass -35	pass -45	told: End of field reached
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass -45	pass -46	told: End of field reached
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass -46	pass -47	told: End of field reached
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass -47	pass 47	told: End of field reached
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass 47	pass 48	told: End of field reached
+G08 endbay|Curve wave|3m-r6|hard|alt1	pass 48	pass 49	told: End of field reached
+G35 blob|Curve bow|3m-r6|soft|normal	pass 42	pass 43	told: End of field reached
+G35 blob|Curve bow|3m-r6|soft|normal	pass 43	pass 44	told: End of field reached
+G35 blob|Curve bow|3m-r6|soft|normal	pass 44	pass 45	told: End of field reached
+G35 blob|Curve bow|3m-r6|soft|normal	pass 45	pass 46	told: End of field reached
+G35 blob|Curve bow|3m-r6|soft|normal	pass 46	pass 47	told: End of field reached
+G12 slant|AB 116 deg|6m-r6|soft|snake	pass -38	pass -40	told: End of field reached
+G12 slant|AB 116 deg|6m-r6|soft|snake	pass -40	pass -42	told: End of field reached
+G12 slant|AB 116 deg|6m-r6|soft|snake	pass -42	pass 47	told: End of field reached
+G12 slant|AB 116 deg|6m-r6|soft|snake	pass 47	pass 48	told: End of field reached
+I17 endbay|Curve wave|3m-r6|soft|alt1	pass 35	pass 36	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I17 endbay|Curve wave|3m-r6|soft|alt1	pass 18	pass 19	told: End of field reached
+I17 endbay|Curve wave|3m-r6|soft|alt1	pass 19	pass 20	told: End of field reached
+I17 endbay|Curve wave|3m-r6|soft|alt1	pass 20	pass 21	told: End of field reached
+I17 endbay|Curve wave|3m-r6|soft|alt1	pass 21	pass 22	told: End of field reached
+I17 endbay|Curve wave|3m-r6|soft|alt1	pass 22	pass 23	told: End of field reached
+I17 endbay|Curve wave|3m-r6|soft|alt1	pass 23	pass -76	told: End of field reached
+I17 endbay|Curve wave|3m-r6|soft|alt1	pass -76	pass -77	told: End of field reached
+G04 sidebay|Curve bow|3m-r6|soft|skip1	pass 2 stretch 2	pass 1 stretch 2	told: No U-turn: The next pass has only 8 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G04 sidebay|Curve bow|3m-r6|soft|skip1	pass -53	pass -55	told: End of field reached
+G04 sidebay|Curve bow|3m-r6|soft|skip1	pass -55	pass -57	told: End of field reached
+G04 sidebay|Curve bow|3m-r6|soft|skip1	pass -57	pass -58	told: End of field reached
+G04 sidebay|Curve bow|3m-r6|soft|skip1	pass -58	pass 0 stretch 2	told: End of field reached
+G04 sidebay|Curve bow|3m-r6|soft|skip1	pass 0 stretch 2	pass -1 stretch 2	told: End of field reached
+G04 sidebay|Curve bow|3m-r6|soft|skip1	pass -1 stretch 2	pass 51	told: End of field reached
+G04 sidebay|Curve bow|3m-r6|soft|skip1	pass 51	pass 52	told: End of field reached
+G04 sidebay|Curve bow|3m-r6|soft|skip1	pass 52	pass 53	told: End of field reached
+I10 blob|Curve bow|6m-r6|hard|snake	pass -26	pass -28	told: End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass 23	pass 24	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass -42	pass -44	told: End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass -44	pass -8 stretch 2	told: End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass -8 stretch 2	pass -7 stretch 2	told: End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass -7 stretch 2	pass -6 stretch 2	told: End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass -6 stretch 2	pass -5 stretch 2	told: End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass -5 stretch 2	pass -4 stretch 2	told: End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass -4 stretch 2	pass -3 stretch 2	told: End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass -3 stretch 2	pass 25	told: End of field reached
+I08 endbay|Curve wave|3m-r6|soft|skip1	pass 25	pass 26	told: End of field reached
+G17 blob|AB 14 deg|3m-r6|hard|snake	pass -39	pass -38	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+G17 blob|AB 14 deg|3m-r6|hard|snake	pass -35	pass -37	told: End of field reached
+G17 blob|AB 14 deg|3m-r6|hard|snake	pass -37	pass 37	told: End of field reached
+G17 blob|AB 14 deg|3m-r6|hard|snake	pass 37	pass 38	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass -40	pass -42	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass -42	pass -44	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass -44	pass -45	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass -45	pass -46	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass -46	pass 0	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass 0	pass -1	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass -1	pass -2	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass -2	pass 49	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass 49	pass 50	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass 50	pass 51	told: End of field reached
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	pass 51	pass 52	told: End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -52 stretch 2	pass -31 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -31 stretch 3	pass -29 stretch 4	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -29 stretch 4	pass -21 stretch 3	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass 54 stretch 3	pass 55 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -55	pass -56	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass 13 stretch 2	pass -6 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -6 stretch 2	pass -7 stretch 2	told: No U-turn: The next pass has only 10 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -7 stretch 2	pass -6 stretch 3	told: End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass 40 stretch 2	pass 39 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -59	pass -54 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -54 stretch 3	pass -53 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -53 stretch 3	pass -27 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -27 stretch 2	pass -26 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -26 stretch 2	pass -5 stretch 5	told: No U-turn: The next pass has only 16 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -5 stretch 5	pass -18 stretch 3	told: End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -18 stretch 3	pass -19 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -19 stretch 3	pass -20 stretch 3	told: No U-turn: The next pass has only 11 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -20 stretch 3	pass 6 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass 6 stretch 3	pass 6 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass 6 stretch 4	pass 13 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass 13 stretch 5	pass 8 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass 8 stretch 3	pass 7 stretch 3	told: No U-turn: The next pass has only 4 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass 7 stretch 3	pass -4 stretch 6	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -10 stretch 3	pass -11 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -12 stretch 2	pass -13 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -13 stretch 2	pass -13 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -13 stretch 3	pass -12 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -12 stretch 3	pass -11 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -11 stretch 3	pass -10 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -10 stretch 4	pass -7 stretch 5	told: End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -7 stretch 5	pass -6 stretch 6	told: No U-turn: The turn would be 425 m long; Max Turn Length is 400 m. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -6 stretch 6	pass -5 stretch 7	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -5 stretch 7	pass -4 stretch 3	told: No U-turn: The turn would be 425 m long; Max Turn Length is 400 m. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -4 stretch 3	pass -5 stretch 3	told: No U-turn: The next pass has only 7 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -5 stretch 3	pass -3	told: End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -3	pass -4	told: End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -4	pass -5	told: End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -5	pass -6	told: End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -6	pass -7	told: End of field reached
+Quinta Torta|AB 0°|3m-r6|soft|normal	pass -7	pass -8	told: End of field reached
+G03 neck|Curve wave|6m-r6|soft|alt1	pass 26	pass 28	told: End of field reached
+G03 neck|Curve wave|6m-r6|soft|alt1	pass 28	pass 29	told: End of field reached
+G03 neck|Curve wave|6m-r6|soft|alt1	pass 29	pass -31	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -6	pass -7	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 3	pass 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 23	pass 22	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 22	pass 20	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 19	pass 18	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 18	pass 12 stretch 2	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 12 stretch 2	pass 12 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 12 stretch 3	pass 11 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 11 stretch 2	pass 10 stretch 2	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 10 stretch 2	pass 11 stretch 3	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 11 stretch 3	pass 12 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 13 stretch 3	pass 24	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 24	pass 25	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 25	pass 41	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 1 stretch 2	pass 0 stretch 2	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 0 stretch 2	pass -1 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -6 stretch 2	pass -7 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -7 stretch 2	pass -6 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -6 stretch 3	pass 1 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 1 stretch 4	pass 2 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 2 stretch 4	pass 3 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 3 stretch 4	pass 3 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 3 stretch 5	pass 3 stretch 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 21 stretch 6	pass 20 stretch 5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 20 stretch 5	pass 19 stretch 6	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 19 stretch 6	pass 18 stretch 6	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 18 stretch 6	pass 17 stretch 6	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 17 stretch 6	pass 16 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 15 stretch 4	pass 17 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 17 stretch 5	pass 18 stretch 5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 18 stretch 5	pass 17 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 17 stretch 4	pass 18 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 18 stretch 4	pass 19 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 19 stretch 4	pass 21 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 21 stretch 4	pass 21 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 21 stretch 3	pass 12 stretch 6	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 12 stretch 6	pass 11 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 11 stretch 5	pass 10 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 10 stretch 4	pass 6 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 6 stretch 4	pass 5 stretch 3	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 5 stretch 3	pass 3 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 3 stretch 3	pass 2 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 2 stretch 3	pass 36 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 36 stretch 2	pass 37 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 37 stretch 3	pass 38 stretch 2	told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 38 stretch 2	pass 51 stretch 2	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 51 stretch 2	pass 50 stretch 2	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 50 stretch 2	pass 62	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 62	pass 43	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 43	pass 42	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 42	pass 6	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass 6	pass -2 stretch 2	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -2 stretch 2	pass -3 stretch 2	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -3 stretch 2	pass -4 stretch 2	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -4 stretch 2	pass -5	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -5	pass -4	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -4	pass -3	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -3	pass -2	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -2	pass -2 stretch 3	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -2 stretch 3	pass -3 stretch 3	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -3 stretch 3	pass -4 stretch 3	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -4 stretch 3	pass -5 stretch 2	told: End of field reached
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	pass -5 stretch 2	pass -9	told: End of field reached
+I07 blob|AB 22 deg|6m-r6|soft|alt1	pass 19	pass 21	told: End of field reached
+I07 blob|AB 22 deg|6m-r6|soft|alt1	pass 21	pass -28	told: End of field reached
+G24 slant|Curve wave|12m-r8|soft|skip1	pass 16	pass 17	told: End of field reached
+G24 slant|Curve wave|12m-r8|soft|skip1	pass -17	pass -19	told: End of field reached
+G24 slant|Curve wave|12m-r8|soft|skip1	pass -19	pass 18	told: End of field reached
+G29 blob|Curve wave|6m-r6|hard|skip1	pass 20	pass 19	told: End of field reached
+G29 blob|Curve wave|6m-r6|hard|skip1	pass -21	pass -23	told: End of field reached
+G29 blob|Curve wave|6m-r6|hard|skip1	pass -23	pass 21	told: End of field reached
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	pass 28	pass 30	told: End of field reached
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	pass 30	pass 31	told: End of field reached
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	pass 31	pass 32	told: End of field reached
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	pass 32	pass 0 stretch 2	told: End of field reached
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	pass 0 stretch 2	pass -23	told: End of field reached
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	pass -23	pass -24	told: End of field reached
+G07 tip|AB 25 deg|6m-r6|hard|snake	pass -16	pass -18	told: End of field reached
+G20 endbay|Curve bow|6m-r6|hard|normal	pass 21	pass 22	told: End of field reached
+G20 endbay|Curve bow|6m-r6|hard|normal	pass 22	pass 23	told: End of field reached
+G20 endbay|Curve bow|6m-r6|hard|normal	pass 23	pass 24	told: End of field reached
+G20 endbay|Curve bow|6m-r6|hard|normal	pass 24	pass -1 stretch 2	told: End of field reached
+G20 endbay|Curve bow|6m-r6|hard|normal	pass -1 stretch 2	pass -2 stretch 2	told: End of field reached
+G20 endbay|Curve bow|6m-r6|hard|normal	pass -2 stretch 2	pass -3 stretch 2	told: End of field reached
+G20 endbay|Curve bow|6m-r6|hard|normal	pass -3 stretch 2	pass -4 stretch 2	told: End of field reached
+G20 endbay|Curve bow|6m-r6|hard|normal	pass -4 stretch 2	pass -24	told: End of field reached
+I16 blob|AB 29 deg|6m-r6|soft|snake	pass -19	pass -21	told: End of field reached
+I16 blob|AB 29 deg|6m-r6|soft|snake	pass -21	pass 18	told: End of field reached
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -6	pass -7	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -1	pass -3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -3	pass -3 stretch 2	told: End of field reached
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -3 stretch 2	pass -4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -4	pass -8	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -8	pass -9	told: No U-turn: The next pass has only 13 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -9	pass -10	told: No U-turn: The next pass has only 10 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -10	pass -6 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -6 stretch 2	pass -6 stretch 3	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -6 stretch 3	pass -18	told: End of field reached
+I05 endbay|Curve bow|12m-r8|soft|snake	pass -18	pass 15	told: End of field reached
+G25 tip|Curve bow|6m-r6|soft|normal	pass 27	pass 28	told: End of field reached
+G25 tip|Curve bow|6m-r6|soft|normal	pass 28	pass 29	told: End of field reached
+G25 tip|Curve bow|6m-r6|soft|normal	pass 29	pass 30	told: End of field reached
+G25 tip|Curve bow|6m-r6|soft|normal	pass 30	pass 31	told: End of field reached
+G33 neck|AB 83 deg|12m-r8|soft|alt1	pass 0	pass -9	told: End of field reached
+G33 neck|AB 83 deg|12m-r8|soft|alt1	pass -9	pass 16	told: End of field reached
+G34 sidebay|Curve wave|6m-r6|soft|skip1	pass 23	pass 24	told: No U-turn: The next pass has only 8 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G34 sidebay|Curve wave|6m-r6|soft|skip1	pass 6	pass 25	told: End of field reached
+G34 sidebay|Curve wave|6m-r6|soft|skip1	pass 25	pass 5 stretch 2	told: End of field reached
+G34 sidebay|Curve wave|6m-r6|soft|skip1	pass 5 stretch 2	pass -24	told: End of field reached
+G10 sidebay|Curve bow|12m-r8|hard|normal	pass 6	pass 7	told: End of field reached
+G10 sidebay|Curve bow|12m-r8|hard|normal	pass 7	pass -18	told: End of field reached
+G02 endbay|AB 4 deg|12m-r8|soft|snake	pass -10	pass 7	told: End of field reached
+I04 blob|Curve wave|21m-r8|hard|normal	pass 4	pass -5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I00 slant|Curve bow|12m-r8|hard|snake	pass -6	pass -8	told: End of field reached
+I13 blob|AB 127 deg|21m-r8|hard|skip1	pass 6	pass 5	told: End of field reached
+I13 blob|AB 127 deg|21m-r8|hard|skip1	pass -7	pass -9	told: End of field reached
+G15 neck|Curve bow|12m-r8|soft|normal	pass -1	pass 0	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+G15 neck|Curve bow|12m-r8|soft|normal	pass -5 stretch 2	pass -6 stretch 2	told: End of field reached
+G15 neck|Curve bow|12m-r8|soft|normal	pass -6 stretch 2	pass -17	told: End of field reached
+G15 neck|Curve bow|12m-r8|soft|normal	pass -17	pass 10	told: End of field reached
+I14 endbay|Curve wave|12m-r8|hard|normal	pass 12	pass 13	told: End of field reached
+I14 endbay|Curve wave|12m-r8|hard|normal	pass 13	pass -2 stretch 2	told: End of field reached
+I14 endbay|Curve wave|12m-r8|hard|normal	pass -2 stretch 2	pass -3 stretch 2	told: End of field reached
+I14 endbay|Curve wave|12m-r8|hard|normal	pass -3 stretch 2	pass 2 stretch 2	told: End of field reached
+G28 sidebay|AB 73 deg|12m-r8|hard|alt1	pass 11	pass 12	told: End of field reached
+G14 endbay|Curve wave|21m-r8|soft|skip1	pass 6	pass 5	told: End of field reached
+G14 endbay|Curve wave|21m-r8|soft|skip1	pass -5	pass 8	told: End of field reached
+G26 endbay|Curve bow|21m-r8|hard|snake	pass -10	pass -9	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+G26 endbay|Curve bow|21m-r8|hard|snake	pass -8	pass -2 stretch 2	told: End of field reached
+G26 endbay|Curve bow|21m-r8|hard|snake	pass -2 stretch 2	pass 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G23 blob|AB 29 deg|21m-r8|soft|alt1	pass 2	pass 4 stretch 2	told: End of field reached
+G23 blob|AB 29 deg|21m-r8|soft|alt1	pass 4 stretch 2	pass 4	told: End of field reached
+G00 slant|Curve bow|21m-r8|hard|normal	pass 5	pass 6	told: End of field reached
+Quinta Torta|Curve|12m-r8|hard|snake	pass 0	pass -1	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -1	pass -2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -2	pass -3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -12	pass -12 stretch 2	told: No U-turn: The turn would be 453 m long; Max Turn Length is 400 m. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -14 stretch 3	pass -14 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -14 stretch 2	pass -14	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -2 stretch 6	pass -3 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -3 stretch 3	pass -3 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -3 stretch 2	pass -2 stretch 5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -2 stretch 5	pass -4 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -4 stretch 3	pass -4 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -4 stretch 4	pass -4 stretch 5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -4 stretch 5	pass 0 stretch 6	told: End of field reached
+Quinta Torta|Curve|12m-r8|hard|snake	pass 0 stretch 6	pass 0 stretch 5	told: No U-turn: The next pass has only 4 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass 0 stretch 5	pass 1 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass 1 stretch 4	pass 1 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass 1 stretch 5	pass 2 stretch 3	told: No U-turn: The next pass has only 4 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass 2 stretch 3	pass 4 stretch 5	told: End of field reached
+Quinta Torta|Curve|12m-r8|hard|snake	pass 4 stretch 5	pass 5 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass 5 stretch 4	pass -2 stretch 3	told: No U-turn: The next pass has only 13 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -2 stretch 3	pass -6 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -6 stretch 3	pass -7 stretch 4	told: No U-turn: The next pass has only 12 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -7 stretch 4	pass -10 stretch 2	told: End of field reached
+Quinta Torta|Curve|12m-r8|hard|snake	pass -10 stretch 2	pass -13 stretch 2	told: End of field reached
+Quinta Torta|Curve|12m-r8|hard|snake	pass -13 stretch 2	pass -15	told: No U-turn: The next pass has only 4 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -15	pass 0 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass 0 stretch 2	pass -1 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass -1 stretch 2	pass 4 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass 4 stretch 2	pass 6 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass 6 stretch 3	pass 10 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|12m-r8|hard|snake	pass 10 stretch 2	pass 11 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+I09 slant|Curve wave|21m-r8|soft|normal	pass 6	pass 7	told: No U-turn: The next pass has only 10 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+I10 blob|Curve wave|36m-r10|hard|snake	pass -4	pass -3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -3 stretch 3	pass -3 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -3 stretch 2	pass -3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -3	pass -2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -2	pass -1	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -1	pass -2 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -2 stretch 2	pass -1 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -1 stretch 2	pass -1 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -1 stretch 3	pass -2 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -2 stretch 3	pass -4 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -4 stretch 2	pass -2 stretch 4	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -2 stretch 4	pass -2 stretch 5	told: No U-turn: The next pass has only 6 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -2 stretch 5	pass -2 stretch 6	told: No U-turn: The next pass has only 6 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass -2 stretch 6	pass 0 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 2 stretch 5	pass 2 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 2 stretch 4	pass 2 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 2 stretch 3	pass 1 stretch 3	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 1 stretch 3	pass 0 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 0 stretch 3	pass 0 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 0 stretch 4	pass 1 stretch 5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 1 stretch 5	pass 1 stretch 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 3 stretch 2	pass 4 stretch 2	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 4 stretch 2	pass 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 2	pass 2 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 2 stretch 2	pass 1 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 1 stretch 2	pass 0 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 0 stretch 2	pass 0	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 0	pass 1	told: No U-turn: The next pass cannot be reached from here. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 1	pass 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 3	pass 1 stretch 4	told: End of field reached
+Quinta Torta|Curve|36m-r10|soft|skip1	pass 1 stretch 4	pass -4	told: End of field reached
+G19 tip|Curve wave|12m-r8|hard|skip1	pass 12	pass 13	told: No U-turn: The next pass has only 10 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G19 tip|Curve wave|12m-r8|hard|skip1	pass 11	pass 14	told: End of field reached
+G09 neck|Curve wave|21m-r8|hard|skip1	pass 6	pass 7	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+G09 neck|Curve wave|21m-r8|hard|skip1	pass 1 stretch 2	pass 0 stretch 2	told: No U-turn: The next pass has only 12 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G09 neck|Curve wave|21m-r8|hard|skip1	pass 0 stretch 2	pass -2	told: No U-turn: The next pass has only 7 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G09 neck|Curve wave|21m-r8|hard|skip1	pass -2	pass -9	told: No U-turn: The next pass has only 4 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G09 neck|Curve wave|21m-r8|hard|skip1	pass -9	pass 8	told: End of field reached
+G18 slant|AB 124 deg|21m-r8|hard|alt1	pass -6	pass -5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+G18 slant|AB 124 deg|21m-r8|hard|alt1	pass 5	pass 6	told: End of field reached
+I05 endbay|Curve bow|36m-r10|soft|normal	pass 4	pass -1	told: End of field reached
+G21 neck|Curve bow|36m-r10|hard|normal	pass -1 stretch 2	pass 0 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+G21 neck|Curve bow|36m-r10|hard|normal	pass 0 stretch 2	pass 1	told: End of field reached
+G21 neck|Curve bow|36m-r10|hard|normal	pass 1	pass 0	told: End of field reached
+G21 neck|Curve bow|36m-r10|hard|normal	pass 0	pass -1	told: End of field reached
+G21 neck|Curve bow|36m-r10|hard|normal	pass -1	pass 2	told: End of field reached
+G21 neck|Curve bow|36m-r10|hard|normal	pass 2	pass 3	told: End of field reached
+G26 endbay|Curve bow|36m-r10|soft|snake	pass -4	pass -6	told: End of field reached
+G26 endbay|Curve bow|36m-r10|soft|snake	pass -6	pass 2	told: End of field reached
+G16 sidebay|Curve bow|36m-r10|hard|skip1	pass -4	pass -3	told: End of field reached
+G16 sidebay|Curve bow|36m-r10|hard|skip1	pass -5	pass 2	told: End of field reached
+G31 tip|Curve bow|21m-r8|soft|snake	pass -3	pass 7	told: No U-turn: The next pass has only 12 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+G11 blob|Curve bow|36m-r10|hard|alt1	pass 1	pass 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+I00 slant|Curve bow|36m-r10|soft|skip1	pass 2	pass 1 stretch 2	told: End of field reached
+I15 slant|Curve bow|36m-r10|hard|alt1	pass 1	pass 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I15 slant|Curve bow|36m-r10|hard|alt1	pass 2	pass -1	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+I15 slant|Curve bow|36m-r10|hard|alt1	pass -1	pass -5	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 99 stretch 2	pass 98 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -4 stretch 4	pass 9 stretch 2	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 9 stretch 2	pass 10 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 10 stretch 2	pass 11 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 11 stretch 2	pass 12 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 12 stretch 3	pass 13 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 13 stretch 3	pass 14 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 14 stretch 3	pass 15 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 15 stretch 4	pass 19 stretch 4	told: No U-turn: The next pass has only 3 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 19 stretch 4	pass 20 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 20 stretch 4	pass 21 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 21 stretch 4	pass 26 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 26 stretch 2	pass 40 stretch 6	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 40 stretch 6	pass 41 stretch 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 41 stretch 6	pass 42 stretch 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 42 stretch 6	pass 43 stretch 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 43 stretch 6	pass 44 stretch 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 44 stretch 6	pass 45 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 69 stretch 8	pass 70 stretch 6	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -12	pass -11	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -11	pass -7	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -7	pass -5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 71 stretch 5	pass 72 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 72 stretch 3	pass 67 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 67 stretch 4	pass 68 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 68 stretch 5	pass 69 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 69 stretch 5	pass 57 stretch 7	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 57 stretch 7	pass 56 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 56 stretch 5	pass 55 stretch 5	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 55 stretch 5	pass 54 stretch 4	told: No U-turn: The next pass has only 5 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 54 stretch 4	pass 55 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 55 stretch 4	pass 52 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 52 stretch 3	pass 51 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 51 stretch 4	pass 50 stretch 4	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 50 stretch 4	pass 41 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 39 stretch 4	pass 41 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 41 stretch 4	pass 42 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 42 stretch 3	pass 43 stretch 3	told: No U-turn: The next pass has only 2 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 43 stretch 3	pass 44 stretch 3	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 44 stretch 3	pass 40 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 40 stretch 4	pass 49 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 49 stretch 5	pass 50 stretch 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 96 stretch 4	pass 95 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 93 stretch 4	pass 96 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 96 stretch 3	pass 99 stretch 5	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 99 stretch 5	pass 114 stretch 4	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 76 stretch 2	pass 81 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 155 stretch 2	pass 154 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 154 stretch 2	pass 156 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 110 stretch 3	pass 111 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 113 stretch 5	pass 115 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 115 stretch 5	pass 116 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 56 stretch 3	pass 57 stretch 5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 57 stretch 5	pass 57 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 101 stretch 3	pass 100 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 100 stretch 3	pass 100 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 100 stretch 2	pass 101 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 101 stretch 2	pass 102 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 102 stretch 2	pass 103	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 103	pass 95 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 119	pass 118	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 118	pass 117	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 117	pass 116	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 116	pass 115	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 115	pass 114	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 114	pass 113	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 113	pass 112	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 82 stretch 2	pass 83 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 83 stretch 2	pass 93 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 155	pass 156	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 156	pass 154	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 154	pass 145 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 145 stretch 2	pass 144 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 144 stretch 2	pass 157	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 157	pass 158	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 158	pass 134 stretch 4	told: No U-turn: The next pass has only 4 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 134 stretch 4	pass 133 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 133 stretch 3	pass 132 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 40 stretch 2	pass 39 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 39 stretch 2	pass 30	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 30	pass 29	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 29	pass 32	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 32	pass 33	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 35	pass 34	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 34	pass 36	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 36	pass 48 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 48 stretch 2	pass 49 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 49 stretch 2	pass 50 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 50 stretch 2	pass 51 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 51 stretch 2	pass 57 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 61 stretch 2	pass 60 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 118 stretch 5	pass 119 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 119 stretch 4	pass 120 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 120 stretch 3	pass 121 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 121 stretch 3	pass 122 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 122 stretch 3	pass 125 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 115 stretch 6	pass 116 stretch 5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 116 stretch 5	pass 125 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 125 stretch 3	pass 126 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 126 stretch 2	pass 125 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 125 stretch 2	pass 124 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 124 stretch 3	pass 123 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 123 stretch 3	pass 123 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 123 stretch 2	pass 118 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 118 stretch 3	pass 112 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 112 stretch 3	pass 115 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 115 stretch 4	pass 131 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 131 stretch 2	pass 128 stretch 3	told: No U-turn: The turn would be 414 m long; Max Turn Length is 400 m. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 128 stretch 3	pass 127 stretch 3	told: No U-turn: The next pass has only 4 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 127 stretch 3	pass 126 stretch 3	told: No U-turn: The turn would be 421 m long; Max Turn Length is 400 m. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 126 stretch 3	pass 106 stretch 5	told: No U-turn: The turn would be 429 m long; Max Turn Length is 400 m. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 106 stretch 5	pass 105 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 105 stretch 5	pass 86 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 86 stretch 3	pass 85 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 85 stretch 4	pass 86 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 20 stretch 2	pass 21 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 21 stretch 2	pass 22 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 22 stretch 2	pass 19 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 19 stretch 2	pass 15 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 15 stretch 2	pass -4 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -4 stretch 3	pass -5 stretch 4	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -5 stretch 2	pass -3	told: No U-turn: The next pass has only 9 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -3	pass -4	told: No U-turn: The next pass has only 9 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -4	pass 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 6	pass -14	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 86 stretch 5	pass 87 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 87 stretch 5	pass 88 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 82 stretch 6	pass 83 stretch 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 83 stretch 6	pass 89 stretch 4	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 89 stretch 4	pass 90 stretch 4	told: No U-turn: The turn would be 425 m long; Max Turn Length is 400 m. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 90 stretch 4	pass 92 stretch 4	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 48 stretch 6	pass 47 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 47 stretch 4	pass 46 stretch 5	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 46 stretch 5	pass 49 stretch 7	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 49 stretch 7	pass 48 stretch 7	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 48 stretch 7	pass 47 stretch 5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 47 stretch 5	pass 46 stretch 6	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 46 stretch 6	pass 45 stretch 6	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 45 stretch 6	pass 44 stretch 7	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 44 stretch 7	pass 43 stretch 7	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 43 stretch 7	pass 42 stretch 7	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 42 stretch 7	pass 41 stretch 7	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 41 stretch 7	pass 40 stretch 7	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 40 stretch 7	pass 39 stretch 6	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 39 stretch 6	pass 38 stretch 5	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 38 stretch 5	pass 37 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 37 stretch 4	pass 36 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 36 stretch 4	pass 35 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 35 stretch 4	pass 34 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 34 stretch 4	pass 33 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 33 stretch 4	pass 32 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 32 stretch 4	pass 31 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 31 stretch 3	pass 30 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 30 stretch 3	pass 29 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 29 stretch 3	pass 28 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 28 stretch 2	pass 27 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 27 stretch 2	pass 26 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 26 stretch 3	pass 25 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 7 stretch 3	pass 6 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 12 stretch 4	pass 13 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 13 stretch 4	pass 14 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 14 stretch 4	pass 15 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 15 stretch 5	pass 16 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 4 stretch 2	pass 5 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 5 stretch 2	pass 3 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 3 stretch 2	pass 2 stretch 2	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 2 stretch 2	pass 17 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 17 stretch 3	pass 18 stretch 4	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 18 stretch 4	pass 19 stretch 6	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 19 stretch 6	pass 20 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 20 stretch 5	pass 19 stretch 5	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 19 stretch 5	pass 21 stretch 5	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 21 stretch 5	pass 22 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 22 stretch 4	pass 23 stretch 3	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 23 stretch 3	pass 24 stretch 3	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 24 stretch 3	pass 50 stretch 8	told: No U-turn: The next pass has only 12 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 50 stretch 8	pass 51 stretch 7	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 51 stretch 7	pass 67 stretch 6	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 67 stretch 6	pass 68 stretch 7	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 68 stretch 7	pass 69 stretch 7	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 69 stretch 7	pass 87 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 87 stretch 4	pass 91 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 91 stretch 4	pass 93 stretch 6	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 93 stretch 6	pass 84 stretch 3	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 84 stretch 3	pass 83 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 83 stretch 4	pass 82 stretch 4	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 82 stretch 4	pass 59 stretch 3	told: No U-turn: No turn was found in the time allowed. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 59 stretch 3	pass 58 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 58 stretch 3	pass 58 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 58 stretch 2	pass 59 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 59 stretch 2	pass 69 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 69 stretch 3	pass 70 stretch 3	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 70 stretch 3	pass 71 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 51	pass 52	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 52	pass 53	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 53	pass 54	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 54	pass 55	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 55	pass 56	told: No U-turn: The next pass has only 11 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 56	pass 57	told: No U-turn: The next pass has only 11 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 57	pass 68 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 68 stretch 2	pass 69 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 69 stretch 2	pass 70 stretch 2	told: No U-turn: The next pass has only 8 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 70 stretch 2	pass 50	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 50	pass 49	told: No U-turn: The next pass has only 11 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 49	pass 48	told: No U-turn: The next pass has only 8 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 48	pass 94 stretch 2	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 94 stretch 2	pass 107	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 107	pass 108	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 108	pass 109	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 109	pass 110	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 110	pass 111	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 111	pass 102	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 102	pass 101	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 101	pass 100	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 100	pass 99	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 99	pass 98	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 98	pass 97	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 97	pass 96	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 96	pass 95	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 95	pass 94	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 94	pass 93	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 93	pass 92	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 92	pass 91	told: No U-turn: The tractor is too near the end of the pass to start the turn. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 91	pass 90	told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 90	pass 89	told: No U-turn: The next pass has only 20 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 89	pass 88	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 88	pass 132	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 132	pass 133	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 133	pass 134	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass 134	pass -6 stretch 3	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -6 stretch 3	pass -7 stretch 3	told: End of field reached
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	pass -7 stretch 3	pass -6 stretch 4	told: End of field reached

@@ -1,0 +1,60 @@
+case	plain steps	pipeline steps	same steps	plain	pipeline	explained
+I12 slant|AB 83 deg|3m-r6|hard|alt1	126	126	120	turn pass 54 AgainstTrack -> pass 56 WithTrack	by hand pass 54 AgainstTrack -> pass 55 WithTrack: told: End of field reached	OPEN
+G30 slant|Curve bow|3m-r6|hard|normal	170	170	0	turn pass -75 WithTrack -> pass -73 AgainstTrack	turn pass -75 WithTrack -> pass -74 AgainstTrack	the plain walk was refused the app's turn onto pass -74 from where it asked: No turn was found in the time allowed.
+G13 tip|Curve wave|3m-r6|soft|alt1	142	142	131	turn pass 63 AgainstTrack -> pass 65 WithTrack	by hand pass 63 AgainstTrack -> pass 65 WithTrack: told: End of field reached	OPEN
+I03 slant|Curve wave|3m-r6|hard|skip1	155	155	150	turn pass -60 AgainstTrack -> pass -62 WithTrack	by hand pass -60 AgainstTrack -> pass -62 WithTrack: told: End of field reached	OPEN
+G08 endbay|Curve wave|3m-r6|hard|alt1	106	106	92	turn pass 45 WithTrack -> pass -12 stretch 2 AgainstTrack	turn pass 45 WithTrack -> pass -10 stretch 2 WithTrack	asked 23.0 m on (the plain walk's turn leaves 22.3 m on): No turn was found in the time allowed.
+G35 blob|Curve bow|3m-r6|soft|normal	113	113	108	turn pass 42 WithTrack -> pass 43 AgainstTrack	by hand pass 42 WithTrack -> pass 43 AgainstTrack: told: End of field reached	OPEN
+G12 slant|AB 116 deg|6m-r6|soft|snake	90	90	86	turn pass -38 WithTrack -> pass -40 AgainstTrack	by hand pass -38 WithTrack -> pass -40 AgainstTrack: told: End of field reached	OPEN
+I17 endbay|Curve wave|3m-r6|soft|alt1	143	143	130	by hand pass 36 AgainstTrack -> pass 13 AgainstTrack: no turn from pass 36: The next pass has only 15 m in the field at this end; 20 m is needed to turn onto it.	turn pass 36 AgainstTrack -> pass 13 AgainstTrack	the plain walk was refused the app's turn onto pass 13 from where it asked: No turn was found in the time allowed.
+G04 sidebay|Curve bow|3m-r6|soft|skip1	122	122	114	turn pass -53 WithTrack -> pass -55 AgainstTrack	by hand pass -53 WithTrack -> pass -55 AgainstTrack: told: End of field reached	OPEN
+I10 blob|Curve bow|6m-r6|hard|snake	66	66	65	turn pass -26 AgainstTrack -> pass -28 WithTrack	by hand pass -26 AgainstTrack -> pass -28 WithTrack: told: End of field reached	OPEN
+I08 endbay|Curve wave|3m-r6|soft|skip1	76	76	76			the same
+G17 blob|AB 14 deg|3m-r6|hard|snake	77	77	74	turn pass -35 WithTrack -> pass -37 AgainstTrack	by hand pass -35 WithTrack -> pass -37 AgainstTrack: told: End of field reached	OPEN
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	112	112	101	turn pass -40 WithTrack -> pass -42 AgainstTrack	by hand pass -40 WithTrack -> pass -42 AgainstTrack: told: End of field reached	OPEN
+Quinta Torta|AB 0°|3m-r6|soft|normal	335	335	281	by hand pass -5 stretch 2 WithTrack -> pass -6 stretch 2 AgainstTrack: no turn from pass -5 stretch 2: No turn was found in the time allowed.	turn pass -5 stretch 2 WithTrack -> pass -52 stretch 2 WithTrack	the plain walk was refused the app's turn onto pass -52 stretch 2 from where it asked: No turn was found in the time allowed.
+G03 neck|Curve wave|6m-r6|soft|alt1	62	62	59	turn pass 26 AgainstTrack -> pass 28 WithTrack	by hand pass 26 AgainstTrack -> pass 28 WithTrack: told: End of field reached	OPEN
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	199	199	26	turn pass 21 WithTrack -> pass 22 AgainstTrack	turn pass 21 WithTrack -> pass 23 WithTrack	OPEN
+I07 blob|AB 22 deg|6m-r6|soft|alt1	57	57	57			the same
+G24 slant|Curve wave|12m-r8|soft|skip1	37	37	37			the same
+G29 blob|Curve wave|6m-r6|hard|skip1	44	44	42	turn pass -21 WithTrack -> pass 21 AgainstTrack	by hand pass -21 WithTrack -> pass -23 AgainstTrack: told: End of field reached	OPEN
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	58	58	54	turn pass 31 AgainstTrack -> pass -23 WithTrack	by hand pass 31 AgainstTrack -> pass 32 WithTrack: told: End of field reached	OPEN
+G07 tip|AB 25 deg|6m-r6|hard|snake	34	34	34			the same
+G20 endbay|Curve bow|6m-r6|hard|normal	52	52	44	turn pass 21 WithTrack -> pass 22 AgainstTrack	by hand pass 21 WithTrack -> pass 22 AgainstTrack: told: End of field reached	OPEN
+I16 blob|AB 29 deg|6m-r6|soft|snake	49	49	47	turn pass -19 WithTrack -> pass -21 AgainstTrack	by hand pass -19 WithTrack -> pass -21 AgainstTrack: told: End of field reached	OPEN
+I05 endbay|Curve bow|12m-r8|soft|snake	46	46	46			the same
+G25 tip|Curve bow|6m-r6|soft|normal	46	46	42	turn pass 27 WithTrack -> pass 28 AgainstTrack	by hand pass 27 WithTrack -> pass 28 AgainstTrack: told: End of field reached	OPEN
+G33 neck|AB 83 deg|12m-r8|soft|alt1	47	47	22	turn pass -2 WithTrack -> pass -3 stretch 2 AgainstTrack	turn pass -2 WithTrack -> pass -3 stretch 2 WithTrack	the plain walk was refused the app's turn onto pass -3 stretch 2 from where it asked: No turn was found in the time allowed.
+G34 sidebay|Curve wave|6m-r6|soft|skip1	51	51	47	by hand pass -22 WithTrack -> pass -24 AgainstTrack: no turn from pass -22: The next pass has only 7 m in the field at this end; 20 m is needed to turn onto it.	turn pass -22 WithTrack -> pass 6 AgainstTrack	the plain walk was refused the app's turn onto pass 6 from where it asked: No turn was found in the time allowed.
+G10 sidebay|Curve bow|12m-r8|hard|normal	33	33	33			the same
+G02 endbay|AB 4 deg|12m-r8|soft|snake	18	18	18			the same
+I04 blob|Curve wave|21m-r8|hard|normal	16	16	16			the same
+I00 slant|Curve bow|12m-r8|hard|snake	20	20	20			the same
+I13 blob|AB 127 deg|21m-r8|hard|skip1	19	19	19			the same
+G15 neck|Curve bow|12m-r8|soft|normal	31	31	16	by hand pass 0 WithTrack -> pass 0 stretch 2 WithTrack: no turn from pass 0: No turn was found in the time allowed.	turn pass 0 WithTrack -> pass 1 WithTrack	the plain walk was refused the app's turn onto pass 1 from where it asked: No turn was found in the time allowed.
+I14 endbay|Curve wave|12m-r8|hard|normal	26	26	26			the same
+G28 sidebay|AB 73 deg|12m-r8|hard|alt1	23	23	23			the same
+G14 endbay|Curve wave|21m-r8|soft|skip1	14	14	14			the same
+G05 blob|Curve bow|21m-r8|soft|normal	12	12	12			the same
+G26 endbay|Curve bow|21m-r8|hard|snake	15	15	15			the same
+G23 blob|AB 29 deg|21m-r8|soft|alt1	11	11	11			the same
+G00 slant|Curve bow|21m-r8|hard|normal	11	11	1	turn pass -4 AgainstTrack -> pass -2 WithTrack	turn pass -4 AgainstTrack -> pass -3 WithTrack	the plain walk was refused the app's turn onto pass -3 from where it asked: No turn was found in the time allowed.
+Quinta Torta|Curve|12m-r8|hard|snake	107	107	21	turn pass 1 stretch 6 AgainstTrack -> pass 3 stretch 6 WithTrack	turn pass 1 stretch 6 AgainstTrack -> pass 1 stretch 3 AgainstTrack	the plain walk was refused the app's turn onto pass 1 stretch 3 from where it asked: No turn was found in the time allowed.
+I09 slant|Curve wave|21m-r8|soft|normal	18	18	18			the same
+I10 blob|Curve wave|36m-r10|hard|snake	12	12	12			the same
+Quinta Torta|Curve|36m-r10|soft|skip1	35	35	1	by hand pass -3 stretch 4 AgainstTrack -> pass -2 stretch 3 AgainstTrack: no turn from pass -3 stretch 4: No turn was found in the time allowed.	turn pass -3 stretch 4 AgainstTrack -> pass -3 stretch 3 AgainstTrack	the plain walk was refused the app's turn onto pass -3 stretch 3 from where it asked: No turn was found in the time allowed.
+G19 tip|Curve wave|12m-r8|hard|skip1	24	24	24			the same
+G09 neck|Curve wave|21m-r8|hard|skip1	20	20	20			the same
+G18 slant|AB 124 deg|21m-r8|hard|alt1	12	12	12			the same
+I05 endbay|Curve bow|36m-r10|soft|normal	10	10	10			the same
+G21 neck|Curve bow|36m-r10|hard|normal	10	10	6	turn pass 1 AgainstTrack -> pass 2 WithTrack	by hand pass 1 AgainstTrack -> pass 0 WithTrack: told: End of field reached	OPEN
+G26 endbay|Curve bow|36m-r10|soft|snake	8	8	4	turn pass 1 AgainstTrack -> pass -2 WithTrack	turn pass 1 AgainstTrack -> pass -2 AgainstTrack	asked 23.0 m on (the plain walk's turn leaves 24.9 m on): No turn fits between here and the next pass.
+G06 slant|Curve bow|36m-r10|hard|snake	6	6	6			the same
+G16 sidebay|Curve bow|36m-r10|hard|skip1	8	8	8			the same
+G31 tip|Curve bow|21m-r8|soft|snake	11	11	11			the same
+G11 blob|Curve bow|36m-r10|hard|alt1	6	6	6			the same
+G02 endbay|AB 4 deg|36m-r10|soft|normal	4	4	4			the same
+G31 tip|Curve bow|36m-r10|soft|alt1	5	5	5			the same
+I00 slant|Curve bow|36m-r10|soft|skip1	6	6	6			the same
+I15 slant|Curve bow|36m-r10|hard|alt1	9	9	0	turn pass -4 WithTrack -> pass -2 stretch 2 AgainstTrack	turn pass -4 WithTrack -> pass -2 stretch 2 WithTrack	the plain walk was refused the app's turn onto pass -2 stretch 2 from where it asked: No turn was found in the time allowed.
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	653	653	0	turn pass -13 WithTrack -> pass -11 AgainstTrack	turn pass -13 WithTrack -> pass -9 WithTrack	OPEN

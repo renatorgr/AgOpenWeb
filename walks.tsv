@@ -1,0 +1,60 @@
+case	turns	by hand	by hand with nothing said	ground m	driven m	driven before a hand move m	stretches never driven	turns abandoned	turns onto worked ground	redriven m	cycles	cycle mean ms	cycle most ms	cycles over 10 ms	cycles over 50 ms	ms	end
+I12 slant|AB 83 deg|3m-r6|hard|alt1	120	6	0	35151.6	32215.2	32050.5	0	0	0	0	146624	0.132	956.6	121	53	25706	the field is done
+G30 slant|Curve bow|3m-r6|hard|normal	161	9	0	43618.6	39213.0	39076.5	1	0	0	0	179786	0.119	184.9	162	27	33878	the field is done
+G13 tip|Curve wave|3m-r6|soft|alt1	131	11	0	22334.5	18710.2	18578.0	2	0	0	0	92536	0.092	65.0	131	2	12373	the field is done
+I03 slant|Curve wave|3m-r6|hard|skip1	149	6	0	31585.4	27168.2	13572.5	1	0	0	0	129423	0.184	846.3	147	45	30072	the field is done
+G08 endbay|Curve wave|3m-r6|hard|alt1	96	10	0	21903.4	18963.0	18644.5	1	0	1	0	90446	0.196	4173.5	97	22	21927	the field is done
+G35 blob|Curve bow|3m-r6|soft|normal	108	5	0	20380.3	17608.2	17314.0	0	0	0	0	86093	0.075	51.5	108	1	10036	the field is done
+G12 slant|AB 116 deg|6m-r6|soft|snake	86	4	0	20505.7	18949.0	18879.2	0	0	0	0	82674	0.044	39.1	58	0	9266	the field is done
+I17 endbay|Curve wave|3m-r6|soft|alt1	135	8	0	18504.6	15294.8	14904.0	0	0	0	0	80390	0.168	624.1	133	31	17731	the field is done
+G04 sidebay|Curve bow|3m-r6|soft|skip1	113	9	0	18503.5	15863.0	7819.0	0	0	0	0	80896	0.126	610.9	111	16	23144	the field is done
+I10 blob|Curve bow|6m-r6|hard|snake	65	1	0	17031.4	15307.5	15192.0	0	0	0	0	68637	0.212	1008.0	63	25	19947	the field is done
+I08 endbay|Curve wave|3m-r6|soft|skip1	66	10	0	15518.1	13921.0	6894.2	0	0	0	0	64969	0.056	99.4	61	5	6302	the field is done
+G17 blob|AB 14 deg|3m-r6|hard|snake	73	4	0	13073.3	10869.2	31.2	0	0	0	0	53445	0.071	84.1	75	9	5083	the field is done
+G22 sidebay|AB 171 deg|3m-r6|soft|snake	101	11	0	12856.0	9991.2	9859.2	2	0	0	0	54172	0.157	826.0	98	14	9845	the field is done
+Quinta Torta|AB 0°|3m-r6|soft|normal	295	40	0	46081.7	40306.9	39517.2	7	0	0	0	216599	0.704	7141.7	317	262	169873	the field is done
+G03 neck|Curve wave|6m-r6|soft|alt1	59	3	0	13090.2	11826.0	11499.8	0	0	0	0	53071	0.081	600.6	43	7	8385	the field is done
+Couto Ribeira|2 Norte AB 90 deg|6m-r6|hard|alt1	136	63	0	18740.0	15269.5	38.0	6	0	0	0	85225	1.243	13117.8	173	124	121898	the field is done
+I07 blob|AB 22 deg|6m-r6|soft|alt1	55	2	0	9948.6	8834.8	8782.5	0	0	0	0	41177	0.141	518.1	47	16	8089	the field is done
+G24 slant|Curve wave|12m-r8|soft|skip1	34	3	0	9875.1	8994.5	4490.0	0	0	0	0	41210	0.044	83.0	31	3	8873	the field is done
+G29 blob|Curve wave|6m-r6|hard|skip1	41	3	0	9270.1	8169.8	4061.2	0	0	0	0	35953	0.073	341.9	27	7	5372	the field is done
+I02 endbay|AB 8 deg|6m-r6|hard|alt1	52	6	0	8992.4	7533.5	7459.2	0	0	0	0	35331	0.075	321.9	51	5	4548	the field is done
+G07 tip|AB 25 deg|6m-r6|hard|snake	33	1	0	8802.0	7820.0	7802.8	0	0	0	0	34772	0.053	259.9	24	8	3950	the field is done
+G20 endbay|Curve bow|6m-r6|hard|normal	44	8	0	8667.0	7458.8	7287.2	0	0	0	0	36599	0.138	1363.0	44	10	7430	the field is done
+I16 blob|AB 29 deg|6m-r6|soft|snake	47	2	0	8033.3	7103.0	7038.5	0	0	0	0	33931	0.252	1078.2	37	20	10497	the field is done
+I05 endbay|Curve bow|12m-r8|soft|snake	35	11	0	6672.4	5696.8	5455.5	0	0	0	0	28721	0.238	804.3	38	14	10000	the field is done
+G25 tip|Curve bow|6m-r6|soft|normal	42	4	0	5668.4	4653.8	4596.2	0	0	0	0	24174	0.048	44.9	38	0	2358	the field is done
+G33 neck|AB 83 deg|12m-r8|soft|alt1	45	2	0	7855.9	6628.2	6612.0	0	0	0	0	37100	0.551	2315.0	47	29	23784	the field is done
+G34 sidebay|Curve wave|6m-r6|soft|skip1	47	4	0	5626.6	4670.5	2329.0	0	0	0	0	23320	0.119	250.5	30	14	4218	the field is done
+G10 sidebay|Curve bow|12m-r8|hard|normal	31	2	0	4277.0	2973.2	2948.2	0	0	0	0	17422	0.321	1111.5	29	8	7813	the field is done
+G02 endbay|AB 4 deg|12m-r8|soft|snake	17	1	0	4278.1	3733.2	3722.2	0	0	0	0	18426	0.095	325.1	14	8	3379	the field is done
+I04 blob|Curve wave|21m-r8|hard|normal	15	1	0	4268.1	3395.5	3137.8	1	0	0	0	16896	0.427	3091.9	15	10	12816	the field is done
+I00 slant|Curve bow|12m-r8|hard|snake	19	1	0	4046.8	3400.8	3384.5	0	0	0	0	17134	0.306	1402.7	18	9	7514	the field is done
+I13 blob|AB 127 deg|21m-r8|hard|skip1	17	2	0	3759.3	2967.0	1443.2	0	0	0	0	16371	0.159	583.0	12	7	7156	the field is done
+G15 neck|Curve bow|12m-r8|soft|normal	27	4	0	3909.8	3116.2	1813.8	0	0	0	0	18099	0.864	10343.3	29	14	19625	the field is done
+I14 endbay|Curve wave|12m-r8|hard|normal	22	4	0	3510.3	2448.0	2401.5	0	0	0	0	13960	0.237	903.4	21	11	4918	the field is done
+G28 sidebay|AB 73 deg|12m-r8|hard|alt1	22	1	0	3340.7	2524.8	2507.5	0	0	0	0	13595	0.117	372.3	21	6	2956	the field is done
+G14 endbay|Curve wave|21m-r8|soft|skip1	12	2	0	3094.1	2851.2	1430.0	0	0	0	0	14949	0.076	363.1	9	3	5165	the field is done
+G05 blob|Curve bow|21m-r8|soft|normal	12	0	0	3138.4	2880.5	2880.5	0	0	0	0	13093	0.032	36.9	8	0	4291	the field is done
+G26 endbay|Curve bow|21m-r8|hard|snake	12	3	0	2950.9	2153.0	27.0	0	0	0	0	12665	0.099	364.8	11	6	4703	the field is done
+G23 blob|AB 29 deg|21m-r8|soft|alt1	9	2	0	3047.8	2853.0	2713.8	0	0	0	0	13314	0.016	26.1	6	0	4388	the field is done
+G00 slant|Curve bow|21m-r8|hard|normal	10	1	0	2814.2	2239.2	2189.2	0	0	0	0	11149	0.113	422.9	11	4	3015	the field is done
+Quinta Torta|Curve|12m-r8|hard|snake	76	31	0	10919.7	8236.2	6141.8	1	0	0	0	53335	2.007	21268.4	93	85	118334	the field is done
+I09 slant|Curve wave|21m-r8|soft|normal	17	1	0	2650.1	2129.8	2120.2	0	0	0	0	11743	0.546	1104.4	14	10	9748	the field is done
+I10 blob|Curve wave|36m-r10|hard|snake	11	1	0	2200.6	1513.0	1470.0	0	0	0	0	10176	0.325	963.6	11	9	6660	the field is done
+Quinta Torta|Curve|36m-r10|soft|skip1	5	30	0	2234.2	2054.0	120.0	0	0	0	0	10584	4.534	17398.1	33	20	68178	the field is done
+G19 tip|Curve wave|12m-r8|hard|skip1	22	2	0	2666.1	1984.8	1022.8	0	0	0	0	12111	0.045	28.3	17	0	4376	the field is done
+G09 neck|Curve wave|21m-r8|hard|skip1	15	5	0	2563.9	1858.8	803.2	0	0	0	0	11852	0.984	4832.4	11	10	14223	the field is done
+G18 slant|AB 124 deg|21m-r8|hard|alt1	10	2	0	2149.6	1532.0	19.2	0	0	0	0	8798	0.081	270.3	8	2	3133	the field is done
+I05 endbay|Curve bow|36m-r10|soft|normal	9	1	0	1647.4	1284.5	1277.5	0	0	0	0	7103	0.207	672.7	6	2	4033	the field is done
+G21 neck|Curve bow|36m-r10|hard|normal	4	6	0	1195.0	901.8	388.8	0	0	0	0	4479	0.639	1238.3	3	3	5264	the field is done
+G26 endbay|Curve bow|36m-r10|soft|snake	6	2	0	1469.1	1251.0	1243.0	0	0	0	0	7869	0.301	1609.5	7	4	7196	the field is done
+G06 slant|Curve bow|36m-r10|hard|snake	6	0	0	1250.9	760.8	760.8	0	0	0	0	5808	0.042	41.7	7	0	2996	the field is done
+G16 sidebay|Curve bow|36m-r10|hard|skip1	6	2	0	1206.2	798.5	402.8	0	0	0	0	6820	0.129	352.7	5	3	7264	the field is done
+G31 tip|Curve bow|21m-r8|soft|snake	10	1	0	1178.8	1000.5	989.8	0	0	0	0	6139	0.033	14.8	6	0	1707	the field is done
+G11 blob|Curve bow|36m-r10|hard|alt1	5	1	0	1160.5	845.2	750.0	0	0	0	0	4880	0.031	23.7	3	0	3173	the field is done
+G02 endbay|AB 4 deg|36m-r10|soft|normal	4	0	0	1008.6	913.0	913.0	0	0	0	0	5271	0.041	161.3	2	1	1629	the field is done
+G31 tip|Curve bow|36m-r10|soft|alt1	5	0	0	604.3	491.2	491.2	0	0	0	0	3408	0.034	33.2	2	0	1876	the field is done
+I00 slant|Curve bow|36m-r10|soft|skip1	5	1	0	1032.4	848.0	530.2	0	0	0	0	5405	0.106	442.7	2	1	3687	the field is done
+I15 slant|Curve bow|36m-r10|hard|alt1	6	3	0	1030.5	643.0	473.0	0	0	0	0	4826	3.641	6973.1	11	9	21274	the field is done
+Tapada da Casa|3 Nordeste AB 66 deg|3m-r6|hard|skip1	421	232	0	39230.5	29953.2	13467.8	27	0	0	0	213150	1.574	14220.4	581	465	501916	the field is done
