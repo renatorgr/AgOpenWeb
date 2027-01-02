@@ -465,8 +465,9 @@ public static class PgnBuilder
     /// rate needs the wheelbase, a receiver's INS (UM981) the IMU-to-antenna lever arm. Sent
     /// with PGN 251/252 and again when the steer module comes back after a silence.
     ///
-    /// Lengths in cm, little-endian; positions from the pivot (rear axle centre): pivot =
-    /// ahead (+), offset = right (+), height = above the ground.
+    /// Lengths in cm, little-endian; positions from the pivot (rear axle centre; the middle between the
+    /// axles for a sprayer steering with all four wheels, as its wheelbase): pivot = ahead (+),
+    /// offset = right (+), height = above the ground.
     /// Byte 5:      layout version (1); a module reads the fields it knows and skips the rest
     /// Byte 6:      flags, bit 0: IMU position entered (else bytes 17-22 are 0, not a position)
     /// Bytes 7-8:   wheelbase, uint16: the one the vehicle turns on (VehicleConfig.TurningWheelbase),
@@ -497,9 +498,9 @@ public static class PgnBuilder
         PutCm(buf, 7, v.TurningWheelbase, unsigned: true);
         PutCm(buf, 9, v.TrackWidth, unsigned: true);
         PutCm(buf, 11, v.AntennaHeight, unsigned: true);
-        PutCm(buf, 13, v.AntennaPivot, unsigned: false);
+        PutCm(buf, 13, v.AntennaAheadOfPivot, unsigned: false);
         PutCm(buf, 15, v.AntennaOffset, unsigned: false);
-        PutCm(buf, 17, v.ImuPivot, unsigned: false);
+        PutCm(buf, 17, imu ? v.ImuPivot - v.PivotAheadOfRearAxle : 0, unsigned: false);
         PutCm(buf, 19, v.ImuHeight, unsigned: true);
         PutCm(buf, 21, v.ImuOffset, unsigned: false);
         buf[23] = (byte)Math.Clamp((int)Math.Round(v.MaxSteerAngle), 0, 255);

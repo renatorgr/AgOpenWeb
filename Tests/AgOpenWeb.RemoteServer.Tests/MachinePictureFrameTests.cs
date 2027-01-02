@@ -464,6 +464,29 @@ public class MachinePictureFrameTests
             Is.EqualTo("null null false"));
     }
 
+    // The picture's rear axle is 300 px down a picture of 50 px a metre. The map's pose is the pivot: the rear axle, or the
+    // middle of a 3 m wheelbase on a sprayer steering with all four wheels, 75 px further up the picture.
+    [TestCase("{ type: 0, wheelbase: 3, importedPicture: '00000000000000aa' }", 300)]
+    [TestCase("{ type: 3, wheelbase: 3, allWheelSteering: false, importedPicture: '00000000000000aa' }", 300)]
+    [TestCase("{ type: 3, wheelbase: 3, allWheelSteering: true, importedPicture: '00000000000000aa' }", 225)]
+    [TestCase("{ type: 0, wheelbase: 3, allWheelSteering: true, importedPicture: '00000000000000aa' }", 300)]
+    public void An_imported_picture_is_drawn_with_its_pivot_on_the_maps_pose(string vehicle, int pivotPx)
+    {
+        string map = File.ReadAllText(Path.Combine(WwwRoot(), "js", "map-draw.js"));
+        string Line(string name) => map.Split('\n').Single(l => l.StartsWith($"function {name}(", StringComparison.Ordinal));
+        string got = RunPage(Packs, vehicle, Drill3, Line("vehSteersAll") + Line("vehPivotAhead") + """
+            globalThis.CK = { LTRBRect: (...a) => a, FilterMode: {}, MipmapMode: {} };
+            globalThis.implSprite = () => ({ width: () => 200, height: () => 320 });
+            globalThis.beginVehicleFrame = globalThis.gpsAntennasSk = () => {};
+            let at = null;
+            const canvas = { getSaveCount: () => 1, save() {}, restore() {}, scale() {}, restoreToCount() {},
+              drawImageRectOptions: (sk, from, to) => { at = to; } };
+            const drawn = MachinePictures.drawVehicle(canvas, { e: 0, n: 0, heading: 0 });
+            out(drawn + ' ' + Math.round(-at[0] * 50) + ' ' + Math.round(-at[1] * 50));
+            """);
+        Assert.That(got, Is.EqualTo($"true 100 {pivotPx}"));
+    }
+
     [Test]
     public void Choosing_a_pack_sends_it_and_delete_asks_for_a_second_press()
     {

@@ -1873,16 +1873,21 @@ with it (`SteersAllWheels`: the sprayer and the setting) **the pivot is the midd
 U-turns, the implement's place (`RigGeometry.AttachX`), the way through the headland (`RigFootprint`'s rear axle behind the
 pivot) and the steer wizard's circles read; the measures typed stay as measured (from the rear axle), and every other
 machine, and a sprayer on its front wheels, has the same numbers as before. PGN 247 sends `TurningWheelbase`, which a steer
-module holding a wheel IMU turns the yaw rate into a wheel angle with. The wheel angle stays the front wheels', so the
+module holding a wheel IMU turns the yaw rate into a wheel angle with, and the antenna's and the IMU's places from the same
+pivot. The wheel angle stays the front wheels', so the
 **Counts Per Degree stays the real one**: halving it instead (a way round told for programs without this) reads 20° as 40°,
 right to 3 % at 10° and 15 % out at 20°, and with this choice it would correct twice. Crab steering (both axles the same way)
 is not modelled. Changed with AutoSteer on, it goes off (`SettingsUnderAutoSteer`). The page draws the rear wheels turning
-the other way and the machine half a wheelbase back from the pivot (`vehSteersAll`, `vehPivotAhead`). With one antenna the
+the other way and the machine half a wheelbase back from the pivot (`vehSteersAll`, `vehPivotAhead`), an imported picture
+too. A recorded path takes a machine to have a 2 m wheelbase at least, so half of that with all four wheels
+(`RecordedPathFollower.LeastWheelbase`: 2 m after the halving asked for a third more angle than a 3 m wheelbase takes), and
+another machine chosen puts the setting back to the front wheels (`OwnImplement.ChooseVehicle`). With one antenna the
 heading comes from its travel, as on a tractor, so an antenna away from the pivot (here the middle) reads the place a
 little wide in a tight turn (1.65 m from it at 20°: 5.2 m for a 4.5 m turn); a dual antenna does not. Not tried on a
 machine yet. Tests: `AllWheelSteeringTests` (Models), `AllWheelSteeringPipelineTests` (a two-axle machine of the test's own
 on the real GPS cycle), `GpsSimulationProfileTests`, `RigGeometryTests`, `VehicleGeometryPgnTests`, `CircleTestFeedbackTests`,
-`UTurnRadiusTighterThanSteeredTests`, `HeadlandWaySearchTests`, `VehicleColorProfileTests`, `AutoSteerOffWhenSettingsChangeTests`
+`UTurnRadiusTighterThanSteeredTests`, `HeadlandWaySearchTests`, `VehicleColorProfileTests`, `OwnImplementTests`,
+`GoAroundPassesTests`, `MachinePictureFrameTests` (RemoteServer), `AutoSteerOffWhenSettingsChangeTests`
 and `SprayerSetupConfigSetTests` (ViewModels), `SprayerSetupPageTests` (RemoteServer).
 **The implement a machine carries by definition** (`OwnImplement.ChooseVehicle`, Models/Configuration; the one door of the
 Vehicle page, the steer wizard's step and `ProfilePicker`): another type chosen gives a combine the grain header (front-fixed,

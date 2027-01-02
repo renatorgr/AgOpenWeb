@@ -1268,7 +1268,8 @@ restarted after the app). Modules that don't know it ignore it.
 | Vehicle geometry | 7F | F7 | 247 | 19 |
 
 Lengths are in cm, little-endian. Positions are measured from the pivot (the rear axle
-centre): pivot = ahead of it (+) or behind it (−), offset = right of the centerline (+) or
+centre; fork only: the middle between the axles for a self-propelled sprayer set to steer with all
+four wheels, the point its half wheelbase turns about): pivot = ahead of it (+) or behind it (−), offset = right of the centerline (+) or
 left of it (−), height = above the ground.
 
 | Byte | Content | Type |

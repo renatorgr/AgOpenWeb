@@ -616,7 +616,10 @@ internal sealed class GuidanceStep
             // A recorded route playing replaces the track, as contour does: AutoSteer steers
             // along it (AgOpenGPS steers the module along it; here the operator engages AutoSteer).
             var cfgRp = _configStore.Vehicle;
-            if (recordedPath.Follow(driftedEasting, driftedNorthing, headingRad, cfgRp.TurningWheelbase, cfgRp.MaxSteerAngle) is { } rp)
+            // A machine is taken as 2 m from axle to axle at least, as before, and one steering with all four wheels turns
+            // on half of that (fork only): held to 2 m after the halving, one under 4 m was asked for too much angle.
+            double wheelbaseRp = Math.Max(cfgRp.Wheelbase, 2 * PathPlanning.RecordedPathFollower.LeastWheelbase) * (cfgRp.SteersAllWheels ? 0.5 : 1);
+            if (recordedPath.Follow(driftedEasting, driftedNorthing, headingRad, wheelbaseRp, cfgRp.MaxSteerAngle) is { } rp)
             {
                 crossTrackError = rp.CrossTrackError;
                 goalE = rp.GoalE;

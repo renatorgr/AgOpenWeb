@@ -237,7 +237,9 @@ const MachinePictures = (() => {
     if (!sk) return false; // loading: the app's own picture meanwhile
     // The pivot on the drawing: a tractor's rear axle, a combine's front (drive) axle, an articulated tractor's middle.
     const ax = pack.kind === KIND.tractor ? pack.ax : pack.kind === KIND.combine ? pack.bx : (pack.ax + pack.bx) / 2;
-    const ay = pack.kind === KIND.tractor ? pack.ay : pack.kind === KIND.combine ? pack.by : (pack.ay + pack.by) / 2;
+    // A sprayer steering with all four wheels: its pivot is that much ahead of the rear axle (up the picture).
+    const ay = (pack.kind === KIND.tractor ? pack.ay : pack.kind === KIND.combine ? pack.by : (pack.ay + pack.by) / 2)
+      - vehPivotAhead(veh) * pack.ppm;
     const saves = canvas.getSaveCount();
     try {
       beginVehicleFrame(canvas, p);

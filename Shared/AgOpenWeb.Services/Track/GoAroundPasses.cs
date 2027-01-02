@@ -663,7 +663,8 @@ public sealed class GoAroundPasses
     /// <summary>
     /// How far the rig reaches behind the pivot, metres: a rear implement's working point, a
     /// trailed one's wheels or working centre (the further back) behind the drawbar pin, a TBT
-    /// tank's axle between them; nothing for a front implement.
+    /// tank's axle between them; nothing for a front implement, or the rear axle of a sprayer steering
+    /// with all four wheels, whose pivot is ahead of it.
     /// </summary>
     public double RigBehind
     {
@@ -671,7 +672,7 @@ public sealed class GoAroundPasses
         {
             var tool = _config.Tool;
             var mount = Models.Tool.RigGeometry.Mount(tool);
-            if (mount == Models.Tool.ToolMount.FrontFixed) return 0;
+            if (mount == Models.Tool.ToolMount.FrontFixed) return _config.Vehicle.PivotAheadOfRearAxle;
             double behind = Math.Max(0, -Models.Tool.RigGeometry.AttachX(_config.Vehicle, tool));
             if (mount is Models.Tool.ToolMount.Trailing or Models.Tool.ToolMount.TBT)
             {

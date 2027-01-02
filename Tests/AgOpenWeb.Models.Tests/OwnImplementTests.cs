@@ -86,6 +86,20 @@ public class OwnImplementTests
         Assert.That((store.Vehicle.HitchType, store.Tool.HitchType), Is.EqualTo((0, 0)), "the sprayer's coupling is not the tractor's");
     }
 
+    [Test]
+    public void Steering_with_all_four_wheels_is_forgotten_when_another_machine_is_chosen()
+    {
+        var store = Tractor("rear", ToolPicture.None);
+        OwnImplement.ChooseVehicle(store, VehicleType.Sprayer);
+        store.Vehicle.AllWheelSteering = true;
+        OwnImplement.ChooseVehicle(store, VehicleType.Sprayer);
+        Assert.That(store.Vehicle.SteersAllWheels, Is.True, "the same machine chosen again keeps it");
+
+        OwnImplement.ChooseVehicle(store, VehicleType.Tractor);
+        OwnImplement.ChooseVehicle(store, VehicleType.Sprayer);
+        Assert.That(store.Vehicle.SteersAllWheels, Is.False, "a sprayer starts with its front wheels steering");
+    }
+
     [TestCase(ToolPicture.GrainHeader)]
     [TestCase(ToolPicture.MaizeHeader)]
     public void A_sprayer_chosen_after_a_combine_has_its_boom_behind_not_the_header(ToolPicture header)

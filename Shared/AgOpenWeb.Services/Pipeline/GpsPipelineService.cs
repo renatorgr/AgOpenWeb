@@ -3239,8 +3239,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
         _autoSteerService.SendGpsData(data, toLoopback: _configStore.Connections.SendCorrectedPosition);
         if (_configStore.Connections.SendCorrectedPosition && headingPlane != null && data.FixQuality > 0)
         {
-            double fixE = driftedEasting + Math.Sin(headingRad) * _configStore.Vehicle.AntennaAheadOfPivot;
-            double fixN = driftedNorthing + Math.Cos(headingRad) * _configStore.Vehicle.AntennaAheadOfPivot;
+            double ahead = _configStore.Vehicle.AntennaAheadOfPivot;
+            double fixE = driftedEasting + Math.Sin(headingRad) * ahead;
+            double fixN = driftedNorthing + Math.Cos(headingRad) * ahead;
             var fix = headingPlane.ConvertGeoCoordToWgs84(new GeoCoord(fixN, fixE));
             _autoSteerService.SendCorrectedPosition(fix.Latitude, fix.Longitude, pos.Heading);
         }

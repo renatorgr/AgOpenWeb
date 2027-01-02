@@ -211,6 +211,28 @@ public class AllWheelSteeringPipelineTests
             $"front wheels {asked[0]:F2} deg, all four {asked[1]:F2} deg");
     }
 
+    [TestCase(3.3)]
+    [TestCase(1.6)] // under 2 m: steered along a route as one of 2 m, with either steering
+    public void Along_a_recorded_path_too_it_asks_for_half_the_angle_of_front_wheel_steering(double wheelbase)
+    {
+        // Half of a 3.3 m wheelbase is under the 2 m a route takes a machine to have at least: held to 2 m after the
+        // halving, it asked for 0.61 of the angle, not 0.5.
+        var asked = new double[2];
+        foreach (bool all in new[] { false, true })
+        {
+            if (all) TearDown();
+            Open(all);
+            ConfigurationStore.Instance.Vehicle.Wheelbase = wheelbase;
+            _pipeline.SetRecordedPathGuidance(null, Enumerable.Range(0, 60).Select(i => new Vec3(0, i, 0)).ToArray(), 0);
+            _pipeline.SetAutoSteerEngaged(true);
+            // Half a metre off: the route's goal is only 3 m ahead, and further off the front wheels ask for the lock.
+            asked[all ? 1 : 0] = Cycle(new Machine(0.5, 5 - (all ? wheelbase / 2 : 0), 0, all)).Guidance!.SteerAngle;
+        }
+        Assert.That(asked[0], Is.LessThan(-3), "to the left, back to the path");
+        Assert.That(Math.Tan(asked[1] * Math.PI / 180) / Math.Tan(asked[0] * Math.PI / 180), Is.EqualTo(0.5).Within(0.02),
+            $"front wheels {asked[0]:F2} deg, all four {asked[1]:F2} deg");
+    }
+
     [Test]
     public void It_keeps_its_middle_on_a_bend_at_the_angle_half_the_wheelbase_takes()
     {
