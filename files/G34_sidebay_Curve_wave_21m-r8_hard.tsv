@@ -1,0 +1,133 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G34 sidebay|Curve wave|21m-r8|hard	-6	0	with	-5	0	1	1	Fence	Fence	turn	17.5	25.0	31.3	30.1	0.00	0.00	3.89	0.0	0	0	bd4c9a8ab8d1aba2
+G34 sidebay|Curve wave|21m-r8|hard	-6	0	with	-4	0	2	1	Fence	Fence	turn	17.5	25.5	55.8	51.1	1.64	0.00	0.25	0.0	0	0	182206ef9b5a7a0e
+G34 sidebay|Curve wave|21m-r8|hard	-6	0	with	-3	0	3	1	Fence	Fence	turn	17.5	17.5	91.7	72.1	21.50	0.00	1.40	0.0	0	0	61d9a3ecd6dde9bd
+G34 sidebay|Curve wave|21m-r8|hard	-6	0	against	-5	0	1	1	Fence	Fence	turn	24.0	46.5	36.2	30.1	0.00	0.00	5.87	0.0	0	0	2c1cddd66efbdebc
+G34 sidebay|Curve wave|21m-r8|hard	-6	0	against	-4	0	2	1	Fence	Fence	turn	24.0	40.5	74.2	51.1	0.00	0.01	5.31	0.0	0	0	5b4c87057a6a9da3
+G34 sidebay|Curve wave|21m-r8|hard	-6	0	against	-3	0	3	1	Fence	Fence	turn	24.0	33.5	107.9	72.1	3.77	0.00	5.21	0.0	0	0	0899b98f67a511cf
+G34 sidebay|Curve wave|21m-r8|hard	-5	0	with	-6	0	1	1	Fence	Fence	turn	25.0	17.5	31.3	30.1	0.00	0.00	3.89	0.0	0	0	1af28b36c5790ce2
+G34 sidebay|Curve wave|21m-r8|hard	-5	0	with	-4	0	1	1	Fence	Fence	turn	17.0	25.5	32.0	30.1	1.56	0.00	1.30	0.0	0	0	0eb1893614c64f17
+G34 sidebay|Curve wave|21m-r8|hard	-5	0	with	-3	0	2	1	Fence	Fence	turn	17.0	17.5	67.9	51.1	14.37	0.02	1.40	0.0	0	0	469a0604c46089fc
+G34 sidebay|Curve wave|21m-r8|hard	-5	0	with	-2	0	3	1	Fence	Fence	turn	17.0	25.5	89.3	72.1	11.49	11.49	3.65	0.0	0	0	efc996c8dc60ade9
+G34 sidebay|Curve wave|21m-r8|hard	-5	0	against	-6	0	1	1	Fence	Fence	NoRoomToLand									0		
+G34 sidebay|Curve wave|21m-r8|hard	-5	0	against	-4	0	1	1	Fence	Fence	turn	20.5	40.5	33.7	30.1	0.00	0.00	5.31	0.0	0	0	69ea4829aed103a0
+G34 sidebay|Curve wave|21m-r8|hard	-5	0	against	-3	0	2	1	Fence	Fence	turn	20.5	33.5	67.4	51.1	3.65	0.00	5.21	0.0	0	0	8df62596995bdd68
+G34 sidebay|Curve wave|21m-r8|hard	-5	0	against	-2	0	3	1	Fence	Fence	turn	20.5	18.0	96.9	72.1	20.44	0.00	0.90	0.0	0	0	f44fe5844055bc42
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	with	-5	0	1	1	Fence	Fence	turn	25.5	17.0	32.0	30.1	1.56	0.00	1.30	0.0	0	0	a1da7834262c3d63
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	with	-6	0	2	1	Fence	Fence	turn	25.5	17.5	55.8	51.1	1.64	0.00	0.25	0.0	0	0	7a3fd2c89e6356f6
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	with	-3	0	1	1	Fence	Fence	turn	50.0	17.5	31.5	30.1	0.00	1.41	4.84	0.0	0	0	7603f1dd5156b511
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	with	-2	0	2	1	Fence	Fence	turn	50.0	25.5	52.9	51.1	0.00	15.05	4.84	0.0	0	0	d32d1e4eef429ba8
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	with	-1	0	3	1	Fence	Fence	turn	50.0	25.5	76.3	72.1	0.00	23.11	4.84	0.0	0	0	29336c2c94e54991
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	against	-5	0	1	1	Fence	Fence	turn	40.5	20.5	33.7	30.1	0.00	0.00	5.31	0.0	0	0	7ffc126eb004ae38
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	against	-6	0	2	1	Fence	Fence	NoRoomToLand									0		
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	against	-3	0	1	1	Fence	Fence	turn	20.0	33.5	33.4	30.1	3.40	0.00	5.21	0.0	0	0	770aaddf1fde34d3
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	against	-2	0	2	1	Fence	Fence	turn	20.0	18.0	62.8	51.1	14.51	0.00	0.90	0.0	0	0	c05b5337f0e749a1
+G34 sidebay|Curve wave|21m-r8|hard	-4	0	against	-1	0	3	1	Fence	Fence	turn	20.0	18.0	89.9	72.1	18.76	0.00	0.93	0.0	0	0	01a93fa858684556
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	with	-4	0	1	1	Fence	Fence	turn	17.5	50.0	31.5	30.1	0.00	1.41	4.84	0.0	0	0	b1cce5340509c455
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	with	-5	0	2	1	Fence	Fence	turn	17.5	17.0	67.9	51.1	14.37	0.02	1.40	0.0	0	0	a66b278a0d399fac
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	with	-6	0	3	1	Fence	Fence	turn	17.5	17.5	91.7	72.1	21.50	0.00	1.40	0.0	0	0	70c3fbad42264f29
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	with	-2	0	1	1	Fence	Fence	turn	19.5	25.5	30.5	30.1	0.00	2.92	3.65	0.0	0	0	3ed3fd76d29ef146
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	with	-1	0	2	1	Fence	Fence	turn	19.5	25.5	53.9	51.1	0.00	3.78	3.93	0.0	0	0	7a5c8e7d0477c4bf
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	with	0	0	3	1	Fence	Fence	turn	19.5	26.5	79.2	72.1	0.00	4.07	3.62	0.0	0	0	b8bbadd3aed729fd
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	against	-4	0	1	1	Fence	Fence	turn	33.5	20.0	33.4	30.1	3.40	0.00	5.21	0.0	0	0	78e34444ade0d933
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	against	-5	0	2	1	Fence	Fence	turn	33.5	20.5	67.4	51.1	3.65	0.00	5.21	0.0	0	0	9423aa4df0caea7c
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	against	-6	0	3	1	Fence	Fence	NoRoomToLand									0		
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	against	-2	0	1	1	Fence	Fence	turn	31.0	18.0	32.3	30.1	0.00	0.00	4.49	0.0	0	0	b19bb80f9f353440
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	against	-1	0	2	1	Fence	Fence	turn	31.0	18.0	59.4	51.1	0.00	0.00	4.49	0.0	0	0	a6becfebbabcc9cf
+G34 sidebay|Curve wave|21m-r8|hard	-3	0	against	0	0	3	1	Fence	Fence	turn	31.0	17.5	85.6	72.1	0.00	0.01	4.49	0.0	0	0	511d1f4eb1d1abf3
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	with	-3	0	1	1	Fence	Fence	turn	25.5	19.5	30.5	30.1	0.00	2.92	3.65	0.0	0	0	4c437988a6aad45a
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	with	-4	0	2	1	Fence	Fence	turn	25.5	50.0	52.9	51.1	0.00	15.05	4.84	0.0	0	0	dbf72d89ffe1ceb8
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	with	-5	0	3	1	Fence	Fence	turn	25.5	17.0	89.3	72.1	11.49	11.49	3.65	0.0	0	0	8fbbc8dccea317e9
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	with	-1	0	1	1	Fence	Fence	turn	17.0	25.5	31.1	30.1	0.00	0.00	3.93	0.0	0	0	9e9d31f3772f772f
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	with	0	0	2	1	Fence	Fence	turn	17.0	26.5	56.4	51.1	0.00	0.00	3.62	0.0	0	0	218db3c5f3cacb8d
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	with	1	0	3	1	Fence	Fence	turn	17.0	26.5	80.0	72.1	0.00	0.00	3.59	0.0	0	0	8403d046b6f77100
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	against	-3	0	1	1	Fence	Fence	turn	18.0	31.0	32.3	30.1	0.00	0.00	4.49	0.0	0	0	aa0440c417293c00
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	against	-4	0	2	1	Fence	Fence	turn	18.0	20.0	62.8	51.1	14.51	0.00	0.90	0.0	0	0	418da40a2459a91d
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	against	-5	0	3	1	Fence	Fence	turn	18.0	20.5	96.9	72.1	20.44	0.00	0.90	0.0	0	0	b4ceaca5e15bf146
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	against	-1	0	1	1	Fence	Fence	turn	30.5	18.0	31.9	30.1	0.00	0.00	4.34	0.0	0	0	69b1b6a0d2639f94
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	against	0	0	2	1	Fence	Fence	turn	30.5	17.5	58.1	51.1	0.00	0.00	4.34	0.0	0	0	70bce7a4b1ab92c0
+G34 sidebay|Curve wave|21m-r8|hard	-2	0	against	1	0	3	1	Fence	Fence	turn	30.5	17.5	83.9	72.1	0.01	0.00	4.34	0.0	0	0	331024278f8c0d45
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	with	-2	0	1	1	Fence	Fence	turn	25.5	17.0	31.1	30.1	0.00	0.00	3.93	0.0	0	0	e5db671e6e80310b
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	with	-3	0	2	1	Fence	Fence	turn	25.5	19.5	53.9	51.1	0.00	3.78	3.93	0.0	0	0	e3fd1e44ff44a3b7
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	with	-4	0	3	1	Fence	Fence	turn	25.5	50.0	76.3	72.1	0.00	23.11	4.84	0.0	0	0	e2782ed392d3bfe1
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	with	0	0	1	1	Fence	Fence	turn	17.0	26.5	32.7	30.1	0.00	0.00	3.62	0.0	0	0	3a13dea2c5f33432
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	17.0	26.5	56.4	51.1	0.00	0.00	3.59	0.0	0	0	3ab4235354e4ac83
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	with	2	0	3	1	Fence	Fence	NoTurnFits									300		
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	against	-2	0	1	1	Fence	Fence	turn	18.0	31.5	32.9	30.1	0.00	0.00	4.34	0.0	0	0	0adaf1c86495b6dc
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	against	-3	0	2	1	Fence	Fence	turn	18.0	31.0	59.4	51.1	0.00	0.00	4.49	0.0	0	0	3abcaf17636bdcef
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	against	-4	0	3	1	Fence	Fence	turn	18.0	20.0	89.9	72.1	18.76	0.00	0.93	0.0	0	0	a036632eb66acf32
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	against	0	0	1	1	Fence	Fence	turn	30.0	17.5	31.5	30.1	0.00	0.00	4.40	0.0	0	0	3853acda3f703401
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	30.0	17.5	57.3	51.1	0.00	0.00	4.40	0.0	0	0	1804f25a614eeac0
+G34 sidebay|Curve wave|21m-r8|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	30.0	17.5	82.5	72.1	0.00	0.00	4.40	0.0	0	0	27efc4c86ae40024
+G34 sidebay|Curve wave|21m-r8|hard	0	0	with	-1	0	1	1	Fence	Fence	turn	26.5	17.0	32.7	30.1	0.00	0.00	3.62	0.0	0	0	13748e8f56ff8bf6
+G34 sidebay|Curve wave|21m-r8|hard	0	0	with	-2	0	2	1	Fence	Fence	turn	26.5	17.0	56.4	51.1	0.00	0.00	3.62	0.0	0	0	649f1a54201d8425
+G34 sidebay|Curve wave|21m-r8|hard	0	0	with	-3	0	3	1	Fence	Fence	turn	26.5	19.5	79.2	72.1	0.00	4.07	3.62	0.0	0	0	9657a9dc937e6699
+G34 sidebay|Curve wave|21m-r8|hard	0	0	with	1	0	1	1	Fence	Fence	turn	17.0	26.5	32.9	30.1	0.00	0.00	3.59	0.0	0	0	302894215d895d13
+G34 sidebay|Curve wave|21m-r8|hard	0	0	with	2	0	2	1	Fence	Fence	NoTurnFits									300		
+G34 sidebay|Curve wave|21m-r8|hard	0	0	with	3	0	3	1	Fence	Fence	turn	17.0	24.5	131.6	72.1	13.00	16.59	3.67	0.0	5000	0	351330f2503247c9
+G34 sidebay|Curve wave|21m-r8|hard	0	0	against	-1	0	1	1	Fence	Fence	turn	17.5	30.0	31.5	30.1	0.00	0.00	4.40	0.0	0	0	b34c1d9358d2094d
+G34 sidebay|Curve wave|21m-r8|hard	0	0	against	-2	0	2	1	Fence	Fence	turn	17.5	31.5	59.1	51.1	0.00	0.00	4.34	0.0	0	0	fe36182dc1e2ec14
+G34 sidebay|Curve wave|21m-r8|hard	0	0	against	-3	0	3	1	Fence	Fence	turn	17.5	31.0	85.6	72.1	0.00	0.01	4.49	0.0	0	0	c2a93238facccec7
+G34 sidebay|Curve wave|21m-r8|hard	0	0	against	1	0	1	1	Fence	Fence	turn	28.5	17.5	31.3	30.1	0.00	0.00	4.14	0.0	0	0	dbd8f1bd5995f681
+G34 sidebay|Curve wave|21m-r8|hard	0	0	against	2	0	2	1	Fence	Fence	turn	28.5	17.5	56.5	51.1	0.00	0.01	4.14	0.0	0	0	57c931bbb9fc9d19
+G34 sidebay|Curve wave|21m-r8|hard	0	0	against	3	0	3	1	Fence	Fence	turn	28.5	17.5	81.0	72.1	0.00	0.01	4.14	0.0	0	0	7c6a356699813d4d
+G34 sidebay|Curve wave|21m-r8|hard	1	0	with	0	0	1	1	Fence	Fence	turn	26.5	17.0	32.9	30.1	0.00	0.00	3.59	0.0	0	0	ac23686af58f7993
+G34 sidebay|Curve wave|21m-r8|hard	1	0	with	-1	0	2	1	Fence	Fence	turn	26.5	17.0	56.4	51.1	0.00	0.00	3.59	0.0	0	0	4984ed512cce20d3
+G34 sidebay|Curve wave|21m-r8|hard	1	0	with	-2	0	3	1	Fence	Fence	turn	26.5	17.0	80.0	72.1	0.00	0.00	3.59	0.0	0	0	00f3011acd826158
+G34 sidebay|Curve wave|21m-r8|hard	1	0	with	2	0	1	1	Fence	Fence	NoTurnFits									300		
+G34 sidebay|Curve wave|21m-r8|hard	1	0	with	3	0	2	1	Fence	Fence	turn	17.0	24.5	108.3	51.1	15.91	9.59	3.67	0.0	4377	0	8ecbefbac29cf373
+G34 sidebay|Curve wave|21m-r8|hard	1	0	with	4	0	3	1	Fence	Fence	turn	18.0	60.0	77.6	72.1	21.50	5.42	16.71	32.5	1015	14	dcd733c1501d1de4
+G34 sidebay|Curve wave|21m-r8|hard	1	0	against	0	0	1	1	Fence	Fence	turn	17.5	28.5	31.3	30.1	0.00	0.00	4.14	0.0	0	0	b5c770eaa19feaf9
+G34 sidebay|Curve wave|21m-r8|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	17.5	30.0	57.3	51.1	0.00	0.00	4.40	0.0	0	0	94e694890f203868
+G34 sidebay|Curve wave|21m-r8|hard	1	0	against	-2	0	3	1	Fence	Fence	turn	17.5	31.5	84.9	72.1	0.01	0.00	4.34	0.0	0	0	5403bab898d1785d
+G34 sidebay|Curve wave|21m-r8|hard	1	0	against	2	0	1	1	Fence	Fence	turn	27.5	17.5	31.3	30.1	0.00	0.00	4.03	0.0	0	0	51d6e061a32fa053
+G34 sidebay|Curve wave|21m-r8|hard	1	0	against	3	0	2	1	Fence	Fence	turn	27.5	17.5	55.8	51.1	0.01	0.00	4.03	0.0	0	0	50121367c4c2993b
+G34 sidebay|Curve wave|21m-r8|hard	1	0	against	4	0	3	1	Fence	Fence	turn	27.5	17.5	80.0	72.1	0.01	0.00	4.03	0.0	0	0	7568d967c69ce87a
+G34 sidebay|Curve wave|21m-r8|hard	2	0	with	1	0	1	1	Fence	Fence	turn	79.0	17.0	31.0	30.1	6.92	12.32	3.72	0.0	0	0	132aa1a48b23c304
+G34 sidebay|Curve wave|21m-r8|hard	2	0	with	0	0	2	1	Fence	Fence	turn	79.0	17.0	54.3	51.1	5.34	20.27	3.72	0.0	0	0	b1ec2829aea7e2da
+G34 sidebay|Curve wave|21m-r8|hard	2	0	with	-1	0	3	1	Fence	Fence	turn	79.0	17.0	77.7	72.1	4.43	25.35	3.72	0.0	0	0	96eebd93fce6bb9e
+G34 sidebay|Curve wave|21m-r8|hard	2	0	with	3	0	1	1	Fence	Fence	turn	69.0	24.5	83.9	30.1	0.00	0.00	3.67	0.0	2109	0	c76beacf460db175
+G34 sidebay|Curve wave|21m-r8|hard	2	0	with	4	0	2	1	Fence	Fence	turn	69.0	40.0	65.0	51.1	11.54	0.00	17.64	33.9	1055	54	6686a78c63f08108
+G34 sidebay|Curve wave|21m-r8|hard	2	0	with	5	0	3	1	Fence	Fence	turn	69.0	30.0	72.3	72.1	21.50	0.00	22.23	46.1	1055	54	35ca9b9da4f9dfed
+G34 sidebay|Curve wave|21m-r8|hard	2	0	against	1	0	1	1	Fence	Fence	turn	17.5	27.5	31.3	30.1	0.00	0.00	4.03	0.0	0	0	ae2f988d8bd82153
+G34 sidebay|Curve wave|21m-r8|hard	2	0	against	0	0	2	1	Fence	Fence	turn	17.5	28.5	56.5	51.1	0.00	0.01	4.14	0.0	0	0	437b92b8f3ef121d
+G34 sidebay|Curve wave|21m-r8|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	17.5	30.0	82.5	72.1	0.00	0.00	4.40	0.0	0	0	d885cb7f23b4d1cc
+G34 sidebay|Curve wave|21m-r8|hard	2	0	against	3	0	1	1	Fence	Fence	turn	27.0	17.5	31.3	30.1	0.00	0.00	4.08	0.1	0	0	e5e082c25ff0f6e2
+G34 sidebay|Curve wave|21m-r8|hard	2	0	against	4	0	2	1	Fence	Fence	turn	27.0	17.5	55.5	51.1	0.00	0.00	4.08	0.1	0	0	fc0010d906eb0367
+G34 sidebay|Curve wave|21m-r8|hard	2	0	against	5	0	3	1	Fence	Fence	turn	27.0	18.5	80.5	72.1	0.00	0.00	4.08	0.0	0	0	eca1c869099dab75
+G34 sidebay|Curve wave|21m-r8|hard	3	0	with	2	0	1	1	Fence	Fence	NoTurnFits									300		
+G34 sidebay|Curve wave|21m-r8|hard	3	0	with	1	0	2	1	Fence	Fence	turn	73.5	25.0	61.6	51.1	15.91	9.59	6.82	24.2	4351	3350	0b68dee2900908b2
+G34 sidebay|Curve wave|21m-r8|hard	3	0	with	0	0	3	1	Fence	Fence	turn	24.5	17.0	131.6	72.1	13.00	16.59	3.67	0.0	5000	0	9c485603fac6cb19
+G34 sidebay|Curve wave|21m-r8|hard	3	0	with	4	0	1	1	Fence	Fence	turn	24.8	27.0	37.2	30.1	7.84	0.00	6.01	0.0	0	0	e2690815c1c978e4
+G34 sidebay|Curve wave|21m-r8|hard	3	0	with	5	0	2	1	Fence	Fence	turn	24.8	28.0	87.0	51.1	12.24	0.00	6.01	0.0	1019	0	a8dbbae0277443e8
+G34 sidebay|Curve wave|21m-r8|hard	3	0	with	6	0	3	1	Fence	Fence	NoRoomToLand									0		
+G34 sidebay|Curve wave|21m-r8|hard	3	0	against	2	0	1	1	Fence	Fence	turn	17.5	27.0	31.3	30.1	0.00	0.00	4.08	0.1	0	0	f77e93e6c626f53a
+G34 sidebay|Curve wave|21m-r8|hard	3	0	against	1	0	2	1	Fence	Fence	turn	17.5	27.5	55.8	51.1	0.01	0.00	4.03	0.0	0	0	012bc74ac5adde7f
+G34 sidebay|Curve wave|21m-r8|hard	3	0	against	0	0	3	1	Fence	Fence	turn	17.5	28.5	81.0	72.1	0.00	0.01	4.14	0.0	0	0	d257004b07a18271
+G34 sidebay|Curve wave|21m-r8|hard	3	0	against	4	0	1	1	Fence	Fence	turn	26.0	17.5	31.2	30.1	0.00	0.00	3.79	0.0	0	0	11a51a25b3d1f31a
+G34 sidebay|Curve wave|21m-r8|hard	3	0	against	5	0	2	1	Fence	Fence	turn	26.0	18.5	56.2	51.1	0.00	0.00	3.79	0.0	0	0	5cd4e66290022f8c
+G34 sidebay|Curve wave|21m-r8|hard	3	0	against	6	0	3	1	Fence	Fence	NoRoomToLand									0		
+G34 sidebay|Curve wave|21m-r8|hard	4	0	with	3	0	1	1	Fence	Fence	turn	27.0	25.5	37.9	30.1	7.84	0.00	6.01	0.0	0	0	61c9b810a663414c
+G34 sidebay|Curve wave|21m-r8|hard	4	0	with	2	0	2	1	Fence	Fence	NoTurnFits									300		
+G34 sidebay|Curve wave|21m-r8|hard	4	0	with	1	0	3	1	Fence	Fence	turn	52.5	20.0	82.5	72.1	21.50	5.42	17.04	46.9	1037	36	8a1f21446daaa145
+G34 sidebay|Curve wave|21m-r8|hard	4	0	with	5	0	1	1	Fence	Fence	turn	60.5	28.0	38.2	30.1	0.00	0.00	6.18	0.0	0	0	662698eec88fdf67
+G34 sidebay|Curve wave|21m-r8|hard	4	0	with	6	0	2	1	Fence	Fence	NoRoomToLand									0		
+G34 sidebay|Curve wave|21m-r8|hard	4	0	against	3	0	1	1	Fence	Fence	turn	17.5	26.0	31.2	30.1	0.00	0.00	3.79	0.0	0	0	d9515da79b0fc80a
+G34 sidebay|Curve wave|21m-r8|hard	4	0	against	2	0	2	1	Fence	Fence	turn	17.5	27.0	55.5	51.1	0.00	0.00	4.08	0.1	0	0	43e766435e6d9847
+G34 sidebay|Curve wave|21m-r8|hard	4	0	against	1	0	3	1	Fence	Fence	turn	17.5	27.5	80.0	72.1	0.01	0.00	4.03	0.0	0	0	e57b7f808cb3c5fe
+G34 sidebay|Curve wave|21m-r8|hard	4	0	against	5	0	1	1	Fence	Fence	turn	25.5	18.5	32.3	30.1	0.00	0.00	3.84	0.0	0	0	0e07e7017897ef21
+G34 sidebay|Curve wave|21m-r8|hard	4	0	against	6	0	2	1	Fence	Fence	NoRoomToLand									0		
+G34 sidebay|Curve wave|21m-r8|hard	5	0	with	4	0	1	1	Fence	Fence	turn	27.0	60.0	37.3	30.1	0.00	0.00	6.09	0.0	1020	19	93058222ac3e7221
+G34 sidebay|Curve wave|21m-r8|hard	5	0	with	3	0	2	1	Fence	Fence	turn	26.9	25.5	86.6	51.1	12.24	0.00	6.01	0.0	1020	0	bab90c664169c57a
+G34 sidebay|Curve wave|21m-r8|hard	5	0	with	2	0	3	1	Fence	Fence	NoTurnFits									300		
+G34 sidebay|Curve wave|21m-r8|hard	5	0	with	6	0	1	1	Fence	Fence	NoRoomToLand									0		
+G34 sidebay|Curve wave|21m-r8|hard	5	0	against	4	0	1	1	Fence	Fence	turn	17.3	25.5	31.1	30.1	0.00	0.00	3.84	0.0	0	0	d49495b3e7f1bb51
+G34 sidebay|Curve wave|21m-r8|hard	5	0	against	3	0	2	1	Fence	Fence	turn	17.3	26.0	55.0	51.1	0.00	0.00	3.79	0.0	0	0	daa9d784ed30d7a8
+G34 sidebay|Curve wave|21m-r8|hard	5	0	against	2	0	3	1	Fence	Fence	turn	17.3	27.0	79.2	72.1	0.00	0.00	4.08	0.0	0	0	eb0df5476d309295
+G34 sidebay|Curve wave|21m-r8|hard	5	0	against	6	0	1	1	Fence	Fence	NoRoomToLand									0		
+G34 sidebay|Curve wave|21m-r8|hard	6	0	with	5	0	1	1	Fence	Fence	NoTurnFits									14		
+G34 sidebay|Curve wave|21m-r8|hard	6	0	with	4	0	2	1	Fence	Fence	NoTurnFits									14		
+G34 sidebay|Curve wave|21m-r8|hard	6	0	with	3	0	3	1	Fence	Fence	NoTurnFits									14		
+G34 sidebay|Curve wave|21m-r8|hard	6	0	against	5	0	1	1	Fence	Fence	NoTurnFits									14		
+G34 sidebay|Curve wave|21m-r8|hard	6	0	against	4	0	2	1	Fence	Fence	NoTurnFits									14		
+G34 sidebay|Curve wave|21m-r8|hard	6	0	against	3	0	3	1	Fence	Fence	NoTurnFits									14		

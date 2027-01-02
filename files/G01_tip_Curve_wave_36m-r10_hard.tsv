@@ -1,0 +1,121 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G01 tip|Curve wave|36m-r10|hard	-5	0	with	-4	0	1	1	Fence	Fence	turn	28.0	29.5	47.9	47.4	0.00	0.00	3.24	0.0	0	0	da710435e320d496
+G01 tip|Curve wave|36m-r10|hard	-5	0	with	-3	0	2	1	Fence	Fence	turn	28.0	29.5	83.9	83.4	0.00	0.00	3.36	0.0	0	0	86b74245983a99a2
+G01 tip|Curve wave|36m-r10|hard	-5	0	with	-2	0	3	1	Fence	Fence	turn	28.0	31.0	121.7	119.4	0.00	0.01	3.33	0.0	0	0	d7421aa6caa7ffa0
+G01 tip|Curve wave|36m-r10|hard	-5	0	against	-4	0	1	1	Fence	Fence	NoTurnFits									54		
+G01 tip|Curve wave|36m-r10|hard	-5	0	against	-3	0	2	1	Fence	Fence	NoTurnFits									54		
+G01 tip|Curve wave|36m-r10|hard	-5	0	against	-2	0	3	1	Fence	Fence	NoTurnFits									54		
+G01 tip|Curve wave|36m-r10|hard	-4	0	with	-5	0	1	1	Fence	Fence	turn	29.5	28.0	47.9	47.4	0.00	0.00	3.24	0.0	0	0	c1b383dd9b87e056
+G01 tip|Curve wave|36m-r10|hard	-4	0	with	-3	0	1	1	Fence	Fence	turn	28.0	29.5	47.8	47.4	0.00	0.00	3.36	0.0	0	0	fdfdd4a649e9a38e
+G01 tip|Curve wave|36m-r10|hard	-4	0	with	-2	0	2	1	Fence	Fence	turn	28.0	31.0	85.5	83.4	0.00	0.00	3.33	0.0	0	0	27589092b695161c
+G01 tip|Curve wave|36m-r10|hard	-4	0	with	-1	0	3	1	Fence	Fence	turn	28.0	30.0	120.5	119.4	0.01	0.00	3.44	0.0	0	0	a78f702841713ff9
+G01 tip|Curve wave|36m-r10|hard	-4	0	against	-5	0	1	1	Fence	Fence	NoRoomToLand									0		
+G01 tip|Curve wave|36m-r10|hard	-4	0	against	-3	0	1	1	Fence	Fence	turn	30.5	27.0	47.9	47.4	0.00	0.00	3.66	0.2	0	0	204e991245d4a869
+G01 tip|Curve wave|36m-r10|hard	-4	0	against	-2	0	2	1	Fence	Fence	turn	30.5	26.5	84.2	83.4	0.00	0.00	3.66	0.0	0	0	6d3961f2ca4e267c
+G01 tip|Curve wave|36m-r10|hard	-4	0	against	-1	0	3	1	Fence	Fence	turn	30.5	26.5	121.0	119.4	0.00	0.00	3.66	0.0	0	0	8d7455f1528b06a8
+G01 tip|Curve wave|36m-r10|hard	-3	0	with	-4	0	1	1	Fence	Fence	turn	29.5	28.0	47.8	47.4	0.00	0.00	3.36	0.0	0	0	a0dfbf11511692ea
+G01 tip|Curve wave|36m-r10|hard	-3	0	with	-5	0	2	1	Fence	Fence	turn	29.5	28.0	83.9	83.4	0.00	0.00	3.36	0.0	0	0	7bc86c2fc16068ea
+G01 tip|Curve wave|36m-r10|hard	-3	0	with	-2	0	1	1	Fence	Fence	turn	27.5	31.0	49.0	47.4	0.01	0.00	3.33	0.0	0	0	d5bc491dd58169bf
+G01 tip|Curve wave|36m-r10|hard	-3	0	with	-1	0	2	1	Fence	Fence	turn	27.5	30.0	84.0	83.4	0.01	0.00	3.44	0.0	0	0	2b46e4d5535826e6
+G01 tip|Curve wave|36m-r10|hard	-3	0	with	0	0	3	1	Fence	Fence	turn	27.5	31.0	121.0	119.4	0.01	0.00	3.51	0.0	0	0	010755477a190693
+G01 tip|Curve wave|36m-r10|hard	-3	0	against	-4	0	1	1	Fence	Fence	turn	27.0	30.5	47.9	47.4	0.00	0.00	3.66	0.2	0	0	e78e67e8abfdbd4d
+G01 tip|Curve wave|36m-r10|hard	-3	0	against	-5	0	2	1	Fence	Fence	NoRoomToLand									0		
+G01 tip|Curve wave|36m-r10|hard	-3	0	against	-2	0	1	1	Fence	Fence	turn	31.0	26.5	48.0	47.4	0.00	0.00	3.64	0.0	0	0	651df30add666bb2
+G01 tip|Curve wave|36m-r10|hard	-3	0	against	-1	0	2	1	Fence	Fence	turn	31.0	26.5	84.9	83.4	0.00	0.00	3.64	0.0	0	0	a965b2831e1a4412
+G01 tip|Curve wave|36m-r10|hard	-3	0	against	0	0	3	1	Fence	Fence	turn	31.0	26.0	121.6	119.4	0.00	0.00	3.64	0.0	0	0	2ef9afe968de2d64
+G01 tip|Curve wave|36m-r10|hard	-2	0	with	-3	0	1	1	Fence	Fence	turn	31.0	27.5	49.0	47.4	0.01	0.00	3.33	0.0	0	0	5a5cb15f97895af7
+G01 tip|Curve wave|36m-r10|hard	-2	0	with	-4	0	2	1	Fence	Fence	turn	31.0	28.0	85.5	83.4	0.00	0.00	3.33	0.0	0	0	71c5df6d96716fb8
+G01 tip|Curve wave|36m-r10|hard	-2	0	with	-5	0	3	1	Fence	Fence	turn	31.0	28.0	121.7	119.4	0.00	0.01	3.33	0.0	0	0	8354691aa8e93de4
+G01 tip|Curve wave|36m-r10|hard	-2	0	with	-1	0	1	1	Fence	Fence	turn	27.5	30.0	47.6	47.4	0.00	0.00	3.44	0.0	0	0	8f3d3f293593d292
+G01 tip|Curve wave|36m-r10|hard	-2	0	with	0	0	2	1	Fence	Fence	turn	27.5	31.0	84.7	83.4	0.01	0.00	3.51	0.0	0	0	17aee0ad71ea3f17
+G01 tip|Curve wave|36m-r10|hard	-2	0	with	1	0	3	1	Fence	Fence	turn	27.5	31.5	121.4	119.4	0.00	0.00	3.76	0.0	0	0	1e6a877d0fd55c02
+G01 tip|Curve wave|36m-r10|hard	-2	0	against	-3	0	1	1	Fence	Fence	turn	26.5	31.0	48.0	47.4	0.00	0.00	3.64	0.0	0	0	4bf11311bc11a8f6
+G01 tip|Curve wave|36m-r10|hard	-2	0	against	-4	0	2	1	Fence	Fence	turn	26.5	30.5	84.2	83.4	0.00	0.00	3.66	0.0	0	0	88fdbc7842ad845c
+G01 tip|Curve wave|36m-r10|hard	-2	0	against	-5	0	3	1	Fence	Fence	NoRoomToLand									0		
+G01 tip|Curve wave|36m-r10|hard	-2	0	against	-1	0	1	1	Fence	Fence	turn	31.0	26.5	48.0	47.4	0.00	0.00	3.58	0.0	0	0	86cea890ca2ba4f3
+G01 tip|Curve wave|36m-r10|hard	-2	0	against	0	0	2	1	Fence	Fence	turn	31.0	26.0	84.7	83.4	0.00	0.01	3.58	0.0	0	0	c8a2dfe51107c6bd
+G01 tip|Curve wave|36m-r10|hard	-2	0	against	1	0	3	1	Fence	Fence	turn	31.0	29.0	124.4	119.4	0.00	0.01	3.58	0.0	0	0	d589ff127c6491bd
+G01 tip|Curve wave|36m-r10|hard	-1	0	with	-2	0	1	1	Fence	Fence	turn	30.0	27.5	47.6	47.4	0.00	0.00	3.44	0.0	0	0	e7ea38bb78c14d72
+G01 tip|Curve wave|36m-r10|hard	-1	0	with	-3	0	2	1	Fence	Fence	turn	30.0	27.5	84.0	83.4	0.01	0.00	3.44	0.0	0	0	3973232512b8b5f6
+G01 tip|Curve wave|36m-r10|hard	-1	0	with	-4	0	3	1	Fence	Fence	turn	30.0	28.0	120.5	119.4	0.01	0.00	3.44	0.0	0	0	df184b59b0e2abb1
+G01 tip|Curve wave|36m-r10|hard	-1	0	with	0	0	1	1	Fence	Fence	turn	27.5	31.0	48.2	47.4	0.01	0.00	3.51	0.0	0	0	b182c41567055ae4
+G01 tip|Curve wave|36m-r10|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	27.5	31.5	84.9	83.4	0.00	0.00	3.76	0.0	0	0	7e5fe97a9e541359
+G01 tip|Curve wave|36m-r10|hard	-1	0	with	2	0	3	1	Fence	Fence	turn	27.5	28.0	122.1	119.4	5.09	0.00	2.84	0.0	0	0	f605ca7fcf169983
+G01 tip|Curve wave|36m-r10|hard	-1	0	against	-2	0	1	1	Fence	Fence	turn	26.5	31.0	48.0	47.4	0.00	0.00	3.58	0.0	0	0	0f0b09aa7ee16237
+G01 tip|Curve wave|36m-r10|hard	-1	0	against	-3	0	2	1	Fence	Fence	turn	26.5	31.0	84.9	83.4	0.00	0.00	3.64	0.0	0	0	9a9d2be24a7c1956
+G01 tip|Curve wave|36m-r10|hard	-1	0	against	-4	0	3	1	Fence	Fence	turn	26.5	30.5	121.0	119.4	0.00	0.00	3.66	0.0	0	0	7938faf8fb65483c
+G01 tip|Curve wave|36m-r10|hard	-1	0	against	0	0	1	1	Fence	Fence	turn	32.0	26.0	48.3	47.4	0.00	0.00	3.85	0.0	0	0	0804472de92ca2c0
+G01 tip|Curve wave|36m-r10|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	32.0	29.0	88.0	83.4	0.00	0.00	3.85	0.0	0	0	13d8704c2eec146c
+G01 tip|Curve wave|36m-r10|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	32.0	40.5	162.8	119.4	14.00	0.00	3.85	0.0	0	0	6b884dfdcc503e89
+G01 tip|Curve wave|36m-r10|hard	0	0	with	-1	0	1	1	Fence	Fence	turn	31.0	27.5	48.2	47.4	0.01	0.00	3.51	0.0	0	0	d8c89652fda79e10
+G01 tip|Curve wave|36m-r10|hard	0	0	with	-2	0	2	1	Fence	Fence	turn	31.0	27.5	84.7	83.4	0.01	0.00	3.51	0.0	0	0	5d0efa28639cdeff
+G01 tip|Curve wave|36m-r10|hard	0	0	with	-3	0	3	1	Fence	Fence	turn	31.0	27.5	121.0	119.4	0.01	0.00	3.51	0.0	0	0	4028dd47d8884f87
+G01 tip|Curve wave|36m-r10|hard	0	0	with	1	0	1	1	Fence	Fence	turn	27.5	31.5	48.2	47.4	0.00	0.00	3.76	0.0	0	0	506ba716276793c9
+G01 tip|Curve wave|36m-r10|hard	0	0	with	2	0	2	1	Fence	Fence	turn	27.5	28.0	85.4	83.4	4.46	0.00	2.84	0.0	0	0	e8dc88c719b3c373
+G01 tip|Curve wave|36m-r10|hard	0	0	with	3	0	3	1	Fence	Fence	turn	27.5	27.0	121.1	119.4	7.92	0.00	2.56	0.0	0	0	017ff5a2e47605de
+G01 tip|Curve wave|36m-r10|hard	0	0	against	-1	0	1	1	Fence	Fence	turn	26.0	32.0	48.3	47.4	0.00	0.00	3.85	0.0	0	0	3291177a33bd73a8
+G01 tip|Curve wave|36m-r10|hard	0	0	against	-2	0	2	1	Fence	Fence	turn	26.0	31.0	84.7	83.4	0.00	0.01	3.58	0.0	0	0	7b7b23ef5a0054f9
+G01 tip|Curve wave|36m-r10|hard	0	0	against	-3	0	3	1	Fence	Fence	turn	26.0	31.0	121.6	119.4	0.00	0.00	3.64	0.0	0	0	13dd3fe388f27320
+G01 tip|Curve wave|36m-r10|hard	0	0	against	1	0	1	1	Fence	Fence	turn	32.7	29.0	50.9	47.4	0.00	0.00	3.96	0.0	0	0	2d3c78e433e6cf85
+G01 tip|Curve wave|36m-r10|hard	0	0	against	2	0	2	1	Fence	Fence	turn	32.7	40.5	125.7	83.4	14.00	0.00	3.96	0.0	1024	0	75e146301e628abc
+G01 tip|Curve wave|36m-r10|hard	0	0	against	3	0	3	1	Fence	Fence	turn	32.7	32.5	182.8	119.4	14.00	0.00	3.96	0.0	1024	0	1902cb7746d0ac1d
+G01 tip|Curve wave|36m-r10|hard	1	0	with	0	0	1	1	Fence	Fence	turn	31.5	27.5	48.2	47.4	0.00	0.00	3.76	0.0	0	0	60d12ff6454c2f4d
+G01 tip|Curve wave|36m-r10|hard	1	0	with	-1	0	2	1	Fence	Fence	turn	31.5	27.5	84.9	83.4	0.00	0.00	3.76	0.0	0	0	494985c6c0cefdad
+G01 tip|Curve wave|36m-r10|hard	1	0	with	-2	0	3	1	Fence	Fence	turn	31.5	27.5	121.4	119.4	0.00	0.00	3.76	0.0	0	0	c0de26e5fc38ae06
+G01 tip|Curve wave|36m-r10|hard	1	0	with	2	0	1	1	Fence	Fence	turn	26.5	28.0	47.5	47.4	2.52	0.00	2.84	0.0	0	0	83616433bff14fec
+G01 tip|Curve wave|36m-r10|hard	1	0	with	3	0	2	1	Fence	Fence	turn	26.5	27.0	83.2	83.4	3.37	0.00	2.56	0.0	0	0	7955ec57b98640c9
+G01 tip|Curve wave|36m-r10|hard	1	0	with	4	0	3	1	Fence	Fence	turn	26.5	27.0	119.9	119.4	3.66	0.00	2.43	0.0	0	0	296777617c0cb939
+G01 tip|Curve wave|36m-r10|hard	1	0	against	0	0	1	1	Fence	Fence	turn	29.0	34.0	52.2	47.4	0.00	0.00	3.96	0.0	0	0	28b76f55be76d619
+G01 tip|Curve wave|36m-r10|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	29.0	32.0	88.0	83.4	0.00	0.00	3.85	0.0	0	0	97f1b004f1890370
+G01 tip|Curve wave|36m-r10|hard	1	0	against	-2	0	3	1	Fence	Fence	turn	29.0	31.0	124.4	119.4	0.00	0.01	3.58	0.0	0	0	e846856caf9a9c51
+G01 tip|Curve wave|36m-r10|hard	1	0	against	2	0	1	1	Fence	Fence	turn	65.5	40.5	64.2	47.4	3.79	0.00	7.46	0.0	0	0	d1e9a730f2897569
+G01 tip|Curve wave|36m-r10|hard	1	0	against	3	0	2	1	Fence	Fence	turn	65.5	32.5	121.3	83.4	4.02	0.00	7.46	0.0	0	0	16d15407b7acbe54
+G01 tip|Curve wave|36m-r10|hard	1	0	against	4	0	3	1	Fence	Fence	turn	65.5	31.0	173.2	119.4	4.09	0.00	7.46	0.0	0	0	be40dae130f9942a
+G01 tip|Curve wave|36m-r10|hard	2	0	with	1	0	1	1	Fence	Fence	turn	28.0	27.5	48.5	47.4	2.52	0.00	2.84	0.0	0	0	399c0e3d3a0904e6
+G01 tip|Curve wave|36m-r10|hard	2	0	with	0	0	2	1	Fence	Fence	turn	28.0	27.5	85.4	83.4	4.46	0.00	2.84	0.0	0	0	15c58979d2ea5f2b
+G01 tip|Curve wave|36m-r10|hard	2	0	with	-1	0	3	1	Fence	Fence	turn	28.0	27.5	122.1	119.4	5.09	0.00	2.84	0.0	0	0	32cbd63a1b260b1f
+G01 tip|Curve wave|36m-r10|hard	2	0	with	3	0	1	1	Fence	Fence	turn	29.0	27.0	47.6	47.4	0.00	0.00	3.04	0.0	0	0	220d8b4d1cfb570c
+G01 tip|Curve wave|36m-r10|hard	2	0	with	4	0	2	1	Fence	Fence	turn	29.0	27.0	84.3	83.4	0.00	0.00	3.04	0.0	0	0	ee431a72deb26c64
+G01 tip|Curve wave|36m-r10|hard	2	0	with	5	0	3	1	Fence	Fence	turn	29.0	27.0	120.7	119.4	0.00	0.00	3.04	0.0	0	0	c73a781ba712c8eb
+G01 tip|Curve wave|36m-r10|hard	2	0	against	1	0	1	1	Fence	Fence	BudgetSpent									5000		
+G01 tip|Curve wave|36m-r10|hard	2	0	against	0	0	2	1	Fence	Fence	turn	39.2	34.0	125.7	83.4	14.00	0.00	3.96	0.0	1129	0	18ee4dfc6b66c395
+G01 tip|Curve wave|36m-r10|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	39.2	32.0	161.5	119.4	14.00	0.00	3.85	0.0	0	0	1215a26bbb3e2e4c
+G01 tip|Curve wave|36m-r10|hard	2	0	against	3	0	1	1	Fence	Fence	turn	64.9	32.5	56.3	47.4	0.01	0.00	6.54	0.0	0	0	bf39f01f1984e3e4
+G01 tip|Curve wave|36m-r10|hard	2	0	against	4	0	2	1	Fence	Fence	turn	64.9	31.0	108.3	83.4	0.01	0.00	6.54	0.0	0	0	365064f6646b8f7a
+G01 tip|Curve wave|36m-r10|hard	2	0	against	5	0	3	1	Fence	Fence	turn	64.9	28.5	154.3	119.4	0.01	0.00	6.54	0.0	0	0	f5cd899badbc8504
+G01 tip|Curve wave|36m-r10|hard	3	0	with	2	0	1	1	Fence	Fence	turn	27.0	29.0	47.6	47.4	0.00	0.00	3.04	0.0	0	0	d7cd5296b4e810c8
+G01 tip|Curve wave|36m-r10|hard	3	0	with	1	0	2	1	Fence	Fence	turn	27.0	27.5	84.2	83.4	3.37	0.00	2.56	0.0	0	0	a705c5ddf314d15b
+G01 tip|Curve wave|36m-r10|hard	3	0	with	0	0	3	1	Fence	Fence	turn	27.0	27.5	121.1	119.4	7.92	0.00	2.56	0.0	0	0	0d6c0f9573046fc6
+G01 tip|Curve wave|36m-r10|hard	3	0	with	4	0	1	1	Fence	Fence	turn	30.0	27.0	48.0	47.4	0.00	0.00	3.47	0.0	0	0	d5c7772dfd4fd697
+G01 tip|Curve wave|36m-r10|hard	3	0	with	5	0	2	1	Fence	Fence	turn	30.0	27.0	84.5	83.4	0.00	0.00	3.47	0.0	0	0	b6bed0e429cf8ca4
+G01 tip|Curve wave|36m-r10|hard	3	0	with	6	0	3	1	Fence	Fence	NoRoomToLand									0		
+G01 tip|Curve wave|36m-r10|hard	3	0	against	2	0	1	1	Fence	Fence	BudgetSpent									5000		
+G01 tip|Curve wave|36m-r10|hard	3	0	against	1	0	2	1	Fence	Fence	BudgetSpent									5000		
+G01 tip|Curve wave|36m-r10|hard	3	0	against	0	0	3	1	Fence	Fence	turn	32.5	34.0	184.1	119.4	14.00	0.00	3.96	0.0	1277	0	c197d6a152783e15
+G01 tip|Curve wave|36m-r10|hard	3	0	against	4	0	1	1	Fence	Fence	turn	52.5	31.0	54.8	47.4	0.01	0.00	6.15	0.0	0	0	f832871aecd97e3c
+G01 tip|Curve wave|36m-r10|hard	3	0	against	5	0	2	1	Fence	Fence	turn	52.5	28.5	100.9	83.4	0.01	0.00	6.15	0.0	0	0	4a7ad215eefd3076
+G01 tip|Curve wave|36m-r10|hard	3	0	against	6	0	3	1	Fence	Fence	NoRoomToLand									0		
+G01 tip|Curve wave|36m-r10|hard	4	0	with	3	0	1	1	Fence	Fence	turn	27.0	30.0	48.0	47.4	0.00	0.00	3.47	0.0	0	0	ef0b24ce0a7b335b
+G01 tip|Curve wave|36m-r10|hard	4	0	with	2	0	2	1	Fence	Fence	turn	27.0	29.0	84.3	83.4	0.00	0.00	3.04	0.0	0	0	b5ed445a049b0a64
+G01 tip|Curve wave|36m-r10|hard	4	0	with	1	0	3	1	Fence	Fence	turn	27.0	27.5	120.9	119.4	3.66	0.00	2.43	0.0	0	0	05c4e2e1416b414f
+G01 tip|Curve wave|36m-r10|hard	4	0	with	5	0	1	1	Fence	Fence	turn	30.0	27.0	47.9	47.4	0.00	0.00	3.52	0.0	0	0	80df84a8adc90dc2
+G01 tip|Curve wave|36m-r10|hard	4	0	with	6	0	2	1	Fence	Fence	NoRoomToLand									0		
+G01 tip|Curve wave|36m-r10|hard	4	0	against	3	0	1	1	Fence	Fence	turn	29.9	52.5	53.8	47.4	0.01	0.00	6.15	0.0	0	0	760f010129dfc84b
+G01 tip|Curve wave|36m-r10|hard	4	0	against	2	0	2	1	Fence	Fence	BudgetSpent									5000		
+G01 tip|Curve wave|36m-r10|hard	4	0	against	1	0	3	1	Fence	Fence	BudgetSpent									5000		
+G01 tip|Curve wave|36m-r10|hard	4	0	against	5	0	1	1	Fence	Fence	turn	47.0	28.5	52.3	47.4	0.01	0.00	5.75	0.0	0	0	13bde417bad36dd0
+G01 tip|Curve wave|36m-r10|hard	4	0	against	6	0	2	1	Fence	Fence	NoRoomToLand									0		
+G01 tip|Curve wave|36m-r10|hard	5	0	with	4	0	1	1	Fence	Fence	turn	27.0	30.0	47.9	47.4	0.00	0.00	3.52	0.0	0	0	0073b7a4cb0b48fa
+G01 tip|Curve wave|36m-r10|hard	5	0	with	3	0	2	1	Fence	Fence	turn	27.0	30.0	84.5	83.4	0.00	0.00	3.47	0.0	0	0	a4cdcf4211c9923c
+G01 tip|Curve wave|36m-r10|hard	5	0	with	2	0	3	1	Fence	Fence	turn	27.0	29.0	120.7	119.4	0.00	0.00	3.04	0.0	0	0	93ef3eeb03d182b7
+G01 tip|Curve wave|36m-r10|hard	5	0	with	6	0	1	1	Fence	Fence	NoRoomToLand									0		
+G01 tip|Curve wave|36m-r10|hard	5	0	against	4	0	1	1	Fence	Fence	turn	28.5	47.0	52.3	47.4	0.01	0.00	5.75	0.0	0	0	a74c631a981c84dc
+G01 tip|Curve wave|36m-r10|hard	5	0	against	3	0	2	1	Fence	Fence	turn	28.5	52.5	100.9	83.4	0.01	0.00	6.15	0.0	0	0	0371c6150f16e10e
+G01 tip|Curve wave|36m-r10|hard	5	0	against	2	0	3	1	Fence	Fence	BudgetSpent									5000		
+G01 tip|Curve wave|36m-r10|hard	5	0	against	6	0	1	1	Fence	Fence	NoRoomToLand									0		
+G01 tip|Curve wave|36m-r10|hard	6	0	with	5	0	1	1	Fence	Fence	NoTurnFits									15		
+G01 tip|Curve wave|36m-r10|hard	6	0	with	4	0	2	1	Fence	Fence	NoTurnFits									15		
+G01 tip|Curve wave|36m-r10|hard	6	0	with	3	0	3	1	Fence	Fence	NoTurnFits									15		
+G01 tip|Curve wave|36m-r10|hard	6	0	against	5	0	1	1	Fence	Fence	NoTurnFits									15		
+G01 tip|Curve wave|36m-r10|hard	6	0	against	4	0	2	1	Fence	Fence	NoTurnFits									15		
+G01 tip|Curve wave|36m-r10|hard	6	0	against	3	0	3	1	Fence	Fence	NoTurnFits									15		

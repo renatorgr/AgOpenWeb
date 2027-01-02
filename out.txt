@@ -1,0 +1,287 @@
+VSTest version 18.7.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+/home/runner/work/AgOpenWeb/AgOpenWeb/Tests/AgOpenWeb.Services.Tests/bin/Release/net10.0/AgOpenWeb.Services.Tests.dll
+NUnit Adapter 4.6.0.0: Test execution started
+Running selected tests in /home/runner/work/AgOpenWeb/AgOpenWeb/Tests/AgOpenWeb.Services.Tests/bin/Release/net10.0/AgOpenWeb.Services.Tests.dll
+   NUnit3TestExecutor discovered 1 of 1 NUnit test cases using Current Discovery mode, Explicit run
+1/134 G24 slant|Curve wave|36m-r10|soft
+2/134 G25 tip|Curve bow|21m-r8|hard
+3/134 G10 sidebay|AB 30 deg|36m-r10|hard
+4/134 I02 endbay|Curve bow|21m-r8|hard
+5/134 G11 blob|AB 87 deg|12m-r8|hard
+6/134 G11 blob|Curve wave|36m-r10|soft
+7/134 I17 endbay|Curve wave|21m-r8|soft
+8/134 G10 sidebay|Curve bow|6m-r6|soft
+9/134 I04 blob|AB 11 deg|21m-r8|soft
+10/134 I17 endbay|Curve bow|36m-r10|hard
+11/134 G25 tip|AB 24 deg|3m-r6|hard
+12/134 G13 tip|Curve bow|6m-r6|hard
+13/134 G25 tip|Curve wave|12m-r8|soft
+14/134 G26 endbay|Curve wave|3m-r6|soft
+15/134 I04 blob|Curve wave|36m-r10|hard
+16/134 G14 endbay|AB 10 deg|21m-r8|soft
+17/134 G14 endbay|Curve wave|36m-r10|hard
+18/134 G27 neck|AB 57 deg|21m-r8|soft
+19/134 G26 endbay|Curve bow|6m-r6|hard
+20/134 G28 sidebay|Curve bow|36m-r10|soft
+21/134 I03 slant|Curve wave|3m-r6|soft
+22/134 G12 slant|AB 116 deg|3m-r6|hard
+23/134 G15 neck|AB 173 deg|6m-r6|soft
+24/134 I05 endbay|AB 67 deg|6m-r6|soft
+25/134 G12 slant|Curve wave|12m-r8|soft
+26/134 G27 neck|Curve wave|36m-r10|hard
+27/134 G12 slant|Curve bow|21m-r8|hard
+28/134 G28 sidebay|AB 73 deg|6m-r6|soft
+29/134 I03 slant|Curve bow|6m-r6|hard
+30/134 G29 blob|Curve wave|3m-r6|hard
+31/134 G29 blob|Curve bow|12m-r8|soft
+32/134 G30 slant|AB 1 deg|21m-r8|hard
+33/134 Quinta Torta|AB 70°|21m-r8|soft
+34/134 G15 neck|Curve wave|12m-r8|hard
+35/134 I07 blob|AB 22 deg|21m-r8|hard
+36/134 G28 sidebay|Curve wave|12m-r8|hard
+37/134 I05 endbay|Curve wave|12m-r8|hard
+38/134 G15 neck|Curve bow|36m-r10|soft
+39/134 I05 endbay|Curve bow|36m-r10|soft
+40/134 Quinta Torta|Curve|36m-r10|hard
+41/134 G13 tip|Curve wave|3m-r6|soft
+42/134 G19 tip|Curve bow|12m-r8|hard
+43/134 G20 endbay|AB 69 deg|36m-r10|soft
+44/134 G30 slant|Curve bow|3m-r6|soft
+45/134 I07 blob|Curve bow|3m-r6|soft
+46/134 G16 sidebay|Curve wave|3m-r6|hard
+47/134 G31 tip|AB 73 deg|6m-r6|hard
+48/134 G31 tip|Curve wave|21m-r8|soft
+49/134 G31 tip|Curve bow|36m-r10|hard
+50/134 G34 sidebay|AB 79 deg|12m-r8|soft
+51/134 G34 sidebay|Curve wave|21m-r8|hard
+52/134 G16 sidebay|Curve bow|12m-r8|soft
+53/134 G17 blob|AB 14 deg|21m-r8|hard
+54/134 I06 slant|Curve wave|3m-r6|hard
+55/134 I08 endbay|AB 169 deg|6m-r6|hard
+56/134 G32 endbay|Curve wave|6m-r6|soft
+57/134 I08 endbay|Curve wave|21m-r8|soft
+58/134 I08 endbay|Curve bow|36m-r10|hard
+59/134 G20 endbay|Curve bow|3m-r6|hard
+60/134 I06 slant|Curve bow|12m-r8|soft
+61/134 G35 blob|AB 123 deg|3m-r6|soft
+62/134 G32 endbay|Curve bow|12m-r8|hard
+63/134 G17 blob|Curve bow|3m-r6|soft
+64/134 G35 blob|Curve wave|6m-r6|hard
+65/134 I09 slant|Curve wave|6m-r6|soft
+66/134 G35 blob|Curve bow|21m-r8|soft
+67/134 G21 neck|AB 60 deg|12m-r8|soft
+68/134 G18 slant|AB 124 deg|6m-r6|hard
+69/134 G18 slant|Curve wave|21m-r8|soft
+70/134 I00 slant|AB 173 deg|36m-r10|hard
+71/134 G18 slant|Curve bow|36m-r10|hard
+72/134 G33 neck|AB 83 deg|36m-r10|soft
+73/134 I12 slant|Curve wave|6m-r6|hard
+74/134 G21 neck|Curve wave|21m-r8|hard
+75/134 Baetas|2 Norte AB 63 deg|6m-r6|soft
+76/134 Quinta Torta|AB 25°|6m-r6|hard
+77/134 I00 slant|Curve bow|6m-r6|soft
+78/134 G19 tip|Curve wave|6m-r6|soft
+79/134 G23 blob|AB 29 deg|36m-r10|hard
+80/134 I09 slant|Curve bow|12m-r8|hard
+81/134 I12 slant|Curve bow|21m-r8|soft
+82/134 G23 blob|Curve bow|6m-r6|soft
+83/134 Quinta Torta|AB 0°|3m-r6|soft
+84/134 I13 blob|AB 127 deg|36m-r10|hard
+85/134 G24 slant|AB 36 deg|12m-r8|hard
+86/134 I10 blob|AB 19 deg|36m-r10|soft
+87/134 Couto Ribeira|2 Norte AB 90 deg|36m-r10|soft
+88/134 G22 sidebay|AB 171 deg|3m-r6|soft
+89/134 I01 blob|AB 40 deg|12m-r8|hard
+90/134 G00 slant|Curve bow|6m-r6|hard
+91/134 I13 blob|Curve bow|6m-r6|soft
+92/134 I16 blob|AB 29 deg|21m-r8|hard
+93/134 G01 tip|AB 156 deg|21m-r8|soft
+94/134 I01 blob|Curve wave|36m-r10|soft
+95/134 G22 sidebay|Curve wave|6m-r6|hard
+96/134 G22 sidebay|Curve bow|21m-r8|soft
+97/134 G01 tip|Curve wave|36m-r10|hard
+98/134 I14 endbay|AB 95 deg|12m-r8|hard
+99/134 G02 endbay|AB 4 deg|6m-r6|soft
+100/134 G33 neck|Curve bow|3m-r6|hard
+101/134 I14 endbay|Curve wave|36m-r10|soft
+102/134 G02 endbay|Curve wave|12m-r8|hard
+103/134 G02 endbay|Curve bow|36m-r10|soft
+104/134 I16 blob|Curve bow|3m-r6|soft
+105/134 G03 neck|Curve wave|3m-r6|hard
+106/134 I10 blob|Curve bow|3m-r6|hard
+107/134 I02 endbay|AB 8 deg|3m-r6|hard
+108/134 I02 endbay|Curve wave|12m-r8|soft
+109/134 G03 neck|Curve bow|12m-r8|soft
+110/134 Tapada da Casa|3 Nordeste AB 66 deg|21m-r8|hard
+111/134 G04 sidebay|AB 108 deg|21m-r8|hard
+112/134 I17 endbay|AB 175 deg|6m-r6|hard
+113/134 Couto Ribeira|1 Principal AB 119 deg|12m-r8|hard
+114/134 I15 slant|Curve wave|3m-r6|hard
+115/134 I11 endbay|AB 18 deg|12m-r8|soft
+116/134 G00 slant|Curve wave|3m-r6|soft
+117/134 I15 slant|Curve bow|12m-r8|soft
+118/134 I11 endbay|Curve wave|21m-r8|hard
+119/134 G04 sidebay|Curve bow|3m-r6|soft
+120/134 G05 blob|AB 69 deg|6m-r6|hard
+121/134 G05 blob|Curve wave|21m-r8|soft
+122/134 G05 blob|Curve bow|36m-r10|hard
+123/134 G06 slant|Curve wave|6m-r6|soft
+124/134 I12 slant|AB 83 deg|3m-r6|soft
+125/134 G06 slant|Curve bow|12m-r8|hard
+126/134 G07 tip|AB 25 deg|36m-r10|soft
+127/134 G07 tip|Curve bow|3m-r6|hard
+128/134 G08 endbay|AB 92 deg|12m-r8|soft
+129/134 G08 endbay|Curve wave|21m-r8|hard
+130/134 G09 neck|AB 25 deg|3m-r6|soft
+131/134 G09 neck|Curve wave|6m-r6|hard
+132/134 G09 neck|Curve bow|21m-r8|soft
+133/134 Tapada da Casa|1 Principal AB 162 deg|3m-r6|hard
+134/134 Tapada da Casa|2 Sudoeste AB 118 deg|12m-r8|soft
+
+NUnit Adapter 4.6.0.0: Test execution complete
+  Passed Every_turn_of_the_corpus [5 m 28 s]
+  Standard Output Messages:
+ 1/134 G24 slant|Curve wave|36m-r10|soft
+ 2/134 G25 tip|Curve bow|21m-r8|hard
+ 3/134 G10 sidebay|AB 30 deg|36m-r10|hard
+ 4/134 I02 endbay|Curve bow|21m-r8|hard
+ 5/134 G11 blob|AB 87 deg|12m-r8|hard
+ 6/134 G11 blob|Curve wave|36m-r10|soft
+ 7/134 I17 endbay|Curve wave|21m-r8|soft
+ 8/134 G10 sidebay|Curve bow|6m-r6|soft
+ 9/134 I04 blob|AB 11 deg|21m-r8|soft
+ 10/134 I17 endbay|Curve bow|36m-r10|hard
+ 11/134 G25 tip|AB 24 deg|3m-r6|hard
+ 12/134 G13 tip|Curve bow|6m-r6|hard
+ 13/134 G25 tip|Curve wave|12m-r8|soft
+ 14/134 G26 endbay|Curve wave|3m-r6|soft
+ 15/134 I04 blob|Curve wave|36m-r10|hard
+ 16/134 G14 endbay|AB 10 deg|21m-r8|soft
+ 17/134 G14 endbay|Curve wave|36m-r10|hard
+ 18/134 G27 neck|AB 57 deg|21m-r8|soft
+ 19/134 G26 endbay|Curve bow|6m-r6|hard
+ 20/134 G28 sidebay|Curve bow|36m-r10|soft
+ 21/134 I03 slant|Curve wave|3m-r6|soft
+ 22/134 G12 slant|AB 116 deg|3m-r6|hard
+ 23/134 G15 neck|AB 173 deg|6m-r6|soft
+ 24/134 I05 endbay|AB 67 deg|6m-r6|soft
+ 25/134 G12 slant|Curve wave|12m-r8|soft
+ 26/134 G27 neck|Curve wave|36m-r10|hard
+ 27/134 G12 slant|Curve bow|21m-r8|hard
+ 28/134 G28 sidebay|AB 73 deg|6m-r6|soft
+ 29/134 I03 slant|Curve bow|6m-r6|hard
+ 30/134 G29 blob|Curve wave|3m-r6|hard
+ 31/134 G29 blob|Curve bow|12m-r8|soft
+ 32/134 G30 slant|AB 1 deg|21m-r8|hard
+ 33/134 Quinta Torta|AB 70°|21m-r8|soft
+ 34/134 G15 neck|Curve wave|12m-r8|hard
+ 35/134 I07 blob|AB 22 deg|21m-r8|hard
+ 36/134 G28 sidebay|Curve wave|12m-r8|hard
+ 37/134 I05 endbay|Curve wave|12m-r8|hard
+ 38/134 G15 neck|Curve bow|36m-r10|soft
+ 39/134 I05 endbay|Curve bow|36m-r10|soft
+ 40/134 Quinta Torta|Curve|36m-r10|hard
+ 41/134 G13 tip|Curve wave|3m-r6|soft
+ 42/134 G19 tip|Curve bow|12m-r8|hard
+ 43/134 G20 endbay|AB 69 deg|36m-r10|soft
+ 44/134 G30 slant|Curve bow|3m-r6|soft
+ 45/134 I07 blob|Curve bow|3m-r6|soft
+ 46/134 G16 sidebay|Curve wave|3m-r6|hard
+ 47/134 G31 tip|AB 73 deg|6m-r6|hard
+ 48/134 G31 tip|Curve wave|21m-r8|soft
+ 49/134 G31 tip|Curve bow|36m-r10|hard
+ 50/134 G34 sidebay|AB 79 deg|12m-r8|soft
+ 51/134 G34 sidebay|Curve wave|21m-r8|hard
+ 52/134 G16 sidebay|Curve bow|12m-r8|soft
+ 53/134 G17 blob|AB 14 deg|21m-r8|hard
+ 54/134 I06 slant|Curve wave|3m-r6|hard
+ 55/134 I08 endbay|AB 169 deg|6m-r6|hard
+ 56/134 G32 endbay|Curve wave|6m-r6|soft
+ 57/134 I08 endbay|Curve wave|21m-r8|soft
+ 58/134 I08 endbay|Curve bow|36m-r10|hard
+ 59/134 G20 endbay|Curve bow|3m-r6|hard
+ 60/134 I06 slant|Curve bow|12m-r8|soft
+ 61/134 G35 blob|AB 123 deg|3m-r6|soft
+ 62/134 G32 endbay|Curve bow|12m-r8|hard
+ 63/134 G17 blob|Curve bow|3m-r6|soft
+ 64/134 G35 blob|Curve wave|6m-r6|hard
+ 65/134 I09 slant|Curve wave|6m-r6|soft
+ 66/134 G35 blob|Curve bow|21m-r8|soft
+ 67/134 G21 neck|AB 60 deg|12m-r8|soft
+ 68/134 G18 slant|AB 124 deg|6m-r6|hard
+ 69/134 G18 slant|Curve wave|21m-r8|soft
+ 70/134 I00 slant|AB 173 deg|36m-r10|hard
+ 71/134 G18 slant|Curve bow|36m-r10|hard
+ 72/134 G33 neck|AB 83 deg|36m-r10|soft
+ 73/134 I12 slant|Curve wave|6m-r6|hard
+ 74/134 G21 neck|Curve wave|21m-r8|hard
+ 75/134 Baetas|2 Norte AB 63 deg|6m-r6|soft
+ 76/134 Quinta Torta|AB 25°|6m-r6|hard
+ 77/134 I00 slant|Curve bow|6m-r6|soft
+ 78/134 G19 tip|Curve wave|6m-r6|soft
+ 79/134 G23 blob|AB 29 deg|36m-r10|hard
+ 80/134 I09 slant|Curve bow|12m-r8|hard
+ 81/134 I12 slant|Curve bow|21m-r8|soft
+ 82/134 G23 blob|Curve bow|6m-r6|soft
+ 83/134 Quinta Torta|AB 0°|3m-r6|soft
+ 84/134 I13 blob|AB 127 deg|36m-r10|hard
+ 85/134 G24 slant|AB 36 deg|12m-r8|hard
+ 86/134 I10 blob|AB 19 deg|36m-r10|soft
+ 87/134 Couto Ribeira|2 Norte AB 90 deg|36m-r10|soft
+ 88/134 G22 sidebay|AB 171 deg|3m-r6|soft
+ 89/134 I01 blob|AB 40 deg|12m-r8|hard
+ 90/134 G00 slant|Curve bow|6m-r6|hard
+ 91/134 I13 blob|Curve bow|6m-r6|soft
+ 92/134 I16 blob|AB 29 deg|21m-r8|hard
+ 93/134 G01 tip|AB 156 deg|21m-r8|soft
+ 94/134 I01 blob|Curve wave|36m-r10|soft
+ 95/134 G22 sidebay|Curve wave|6m-r6|hard
+ 96/134 G22 sidebay|Curve bow|21m-r8|soft
+ 97/134 G01 tip|Curve wave|36m-r10|hard
+ 98/134 I14 endbay|AB 95 deg|12m-r8|hard
+ 99/134 G02 endbay|AB 4 deg|6m-r6|soft
+ 100/134 G33 neck|Curve bow|3m-r6|hard
+ 101/134 I14 endbay|Curve wave|36m-r10|soft
+ 102/134 G02 endbay|Curve wave|12m-r8|hard
+ 103/134 G02 endbay|Curve bow|36m-r10|soft
+ 104/134 I16 blob|Curve bow|3m-r6|soft
+ 105/134 G03 neck|Curve wave|3m-r6|hard
+ 106/134 I10 blob|Curve bow|3m-r6|hard
+ 107/134 I02 endbay|AB 8 deg|3m-r6|hard
+ 108/134 I02 endbay|Curve wave|12m-r8|soft
+ 109/134 G03 neck|Curve bow|12m-r8|soft
+ 110/134 Tapada da Casa|3 Nordeste AB 66 deg|21m-r8|hard
+ 111/134 G04 sidebay|AB 108 deg|21m-r8|hard
+ 112/134 I17 endbay|AB 175 deg|6m-r6|hard
+ 113/134 Couto Ribeira|1 Principal AB 119 deg|12m-r8|hard
+ 114/134 I15 slant|Curve wave|3m-r6|hard
+ 115/134 I11 endbay|AB 18 deg|12m-r8|soft
+ 116/134 G00 slant|Curve wave|3m-r6|soft
+ 117/134 I15 slant|Curve bow|12m-r8|soft
+ 118/134 I11 endbay|Curve wave|21m-r8|hard
+ 119/134 G04 sidebay|Curve bow|3m-r6|soft
+ 120/134 G05 blob|AB 69 deg|6m-r6|hard
+ 121/134 G05 blob|Curve wave|21m-r8|soft
+ 122/134 G05 blob|Curve bow|36m-r10|hard
+ 123/134 G06 slant|Curve wave|6m-r6|soft
+ 124/134 I12 slant|AB 83 deg|3m-r6|soft
+ 125/134 G06 slant|Curve bow|12m-r8|hard
+ 126/134 G07 tip|AB 25 deg|36m-r10|soft
+ 127/134 G07 tip|Curve bow|3m-r6|hard
+ 128/134 G08 endbay|AB 92 deg|12m-r8|soft
+ 129/134 G08 endbay|Curve wave|21m-r8|hard
+ 130/134 G09 neck|AB 25 deg|3m-r6|soft
+ 131/134 G09 neck|Curve wave|6m-r6|hard
+ 132/134 G09 neck|Curve bow|21m-r8|soft
+ 133/134 Tapada da Casa|1 Principal AB 162 deg|3m-r6|hard
+ 134/134 Tapada da Casa|2 Sudoeste AB 118 deg|12m-r8|soft
+
+
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 5.4775 Minutes

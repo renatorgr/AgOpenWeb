@@ -1,0 +1,61 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+I14 endbay|Curve wave|36m-r10|soft	-3	0	with	-2	0	1	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-3	0	with	-1	0	2	1	Fence	Obstacle	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-3	0	with	0	0	3	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-3	0	against	-2	0	1	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-3	0	against	-1	0	2	1	Fence	Fence	turn	1.5	30.0	129.2	83.4	0.01	0.00	13.85	97.3	1757	756	f98722aabbd3e924
+I14 endbay|Curve wave|36m-r10|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	1.5	16.0	186.6	119.4	7.51	0.00	13.93	30.9	1003	2	21ae70ace37b6d3f
+I14 endbay|Curve wave|36m-r10|soft	-2	0	with	-3	0	1	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-2	0	with	-1	0	1	1	Fence	Obstacle	turn	34.5	40.0	49.1	47.4	14.00	0.00	17.82	16.4	5000	4232	53cb518bf92a3bf6
+I14 endbay|Curve wave|36m-r10|soft	-2	0	with	0	0	2	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-2	0	with	1	0	3	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-2	0	against	-3	0	1	1	Fence	Fence	turn	34.5	2.0	71.6	47.4	0.01	0.00	13.94	30.8	1025	24	aa34a46c23c0aae0
+I14 endbay|Curve wave|36m-r10|soft	-2	0	against	-1	0	1	1	Fence	Fence	turn	4.0	27.5	56.9	47.4	0.01	0.00	6.48	0.0	0	0	5297494d56aba2cb
+I14 endbay|Curve wave|36m-r10|soft	-2	0	against	0	0	2	1	Fence	Fence	turn	4.0	16.0	112.1	83.4	7.26	0.00	6.36	0.0	0	0	a0d2332a38cfff27
+I14 endbay|Curve wave|36m-r10|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	4.0	5.0	160.5	119.4	14.00	0.00	0.94	0.4	0	0	ecc7c32bffa0a4a5
+I14 endbay|Curve wave|36m-r10|soft	-1	0	with	-2	0	1	1	Obstacle	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-1	0	with	-3	0	2	1	Obstacle	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-1	0	with	0	0	1	1	Obstacle	Fence	turn	27.0	60.0	50.0	47.4	14.00	0.00	17.98	18.0	1701	700	c6d2cb40eede8b73
+I14 endbay|Curve wave|36m-r10|soft	-1	0	with	1	0	2	1	Obstacle	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	-1	0	with	2	0	3	1	Obstacle	Fence	turn	31.5	16.0	144.1	119.4	14.00	0.00	30.00	114.3	1575	574	177df92bbd8e92ae
+I14 endbay|Curve wave|36m-r10|soft	-1	0	against	-2	0	1	1	Fence	Fence	turn	27.5	4.0	56.9	47.4	0.01	0.00	6.48	0.0	0	0	86079c918042a02b
+I14 endbay|Curve wave|36m-r10|soft	-1	0	against	-3	0	2	1	Fence	Fence	turn	27.0	2.0	131.9	83.4	0.01	0.00	13.89	31.4	1020	19	9024b4b1fac7db36
+I14 endbay|Curve wave|36m-r10|soft	-1	0	against	0	0	1	1	Fence	Fence	turn	4.0	16.0	56.3	47.4	6.72	0.00	6.36	0.0	0	0	e25d210c1fb8654c
+I14 endbay|Curve wave|36m-r10|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	4.0	5.0	104.7	83.4	14.00	0.00	0.94	0.0	0	0	b654b0d7d8ccdcfa
+I14 endbay|Curve wave|36m-r10|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	4.0	5.0	152.1	119.4	14.00	0.00	0.90	0.0	0	0	eb7e1fab229bf4b2
+I14 endbay|Curve wave|36m-r10|soft	0	0	with	-1	0	1	1	Fence	Obstacle	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	0	0	with	-2	0	2	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	0	0	with	-3	0	3	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	0	0	with	1	0	1	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	0	0	with	2	0	2	1	Fence	Fence	turn	7.5	2.0	85.6	83.4	14.00	0.00	17.99	34.9	1007	6	9032214e78974612
+I14 endbay|Curve wave|36m-r10|soft	0	0	with	3	0	3	1	Fence	Fence	turn	7.5	4.0	142.6	119.4	14.00	0.00	30.00	108.1	1007	6	9e731c2be52a763d
+I14 endbay|Curve wave|36m-r10|soft	0	0	against	-1	0	1	1	Fence	Fence	turn	16.0	4.0	56.3	47.4	6.72	0.00	6.36	0.0	0	0	820ded841fad3c50
+I14 endbay|Curve wave|36m-r10|soft	0	0	against	-2	0	2	1	Fence	Fence	turn	16.0	4.0	112.1	83.4	7.26	0.00	6.36	0.0	0	0	56baaff4054ccbb7
+I14 endbay|Curve wave|36m-r10|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	16.5	2.0	186.6	119.4	7.51	0.00	13.97	30.9	1013	12	10917b75ee647b35
+I14 endbay|Curve wave|36m-r10|soft	0	0	against	1	0	1	1	Fence	Fence	turn	21.5	5.0	52.5	47.4	0.01	0.01	5.59	0.0	0	0	8f4cf68332a5003b
+I14 endbay|Curve wave|36m-r10|soft	0	0	against	2	0	2	1	Fence	Fence	turn	21.5	5.0	100.0	83.4	0.00	0.01	5.59	0.0	0	0	99e76f43304a950b
+I14 endbay|Curve wave|36m-r10|soft	0	0	against	3	0	3	1	Fence	Fence	turn	21.5	5.5	146.3	119.4	0.00	0.01	5.59	0.0	0	0	6dd9234c75eb9b6e
+I14 endbay|Curve wave|36m-r10|soft	1	0	with	0	0	1	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	1	0	with	-1	0	2	1	Fence	Obstacle	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	1	0	with	-2	0	3	1	Fence	Fence	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	1	0	with	2	0	1	1	Fence	Fence	turn	41.0	2.5	86.6	47.4	7.20	0.00	8.41	0.0	1029	0	ef19e72fa94d0cd5
+I14 endbay|Curve wave|36m-r10|soft	1	0	with	3	0	2	1	Fence	Fence	turn	41.0	3.0	182.4	83.4	7.51	0.00	8.41	0.0	1029	0	8aeed4133e5f460f
+I14 endbay|Curve wave|36m-r10|soft	1	0	against	0	0	1	1	Fence	Fence	turn	5.0	21.5	52.5	47.4	0.01	0.01	5.59	0.0	0	0	a5b3922ca52a86bb
+I14 endbay|Curve wave|36m-r10|soft	1	0	against	-1	0	2	1	Fence	Fence	turn	5.0	4.0	104.7	83.4	14.00	0.00	0.94	0.0	0	0	36ee6c98d12a5d62
+I14 endbay|Curve wave|36m-r10|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	5.0	4.0	160.5	119.4	14.00	0.00	0.94	0.0	0	0	79f9aadd5091aa4d
+I14 endbay|Curve wave|36m-r10|soft	1	0	against	2	0	1	1	Fence	Fence	turn	22.5	5.0	52.9	47.4	0.01	0.00	5.69	0.0	0	0	b0919ca9bce6a421
+I14 endbay|Curve wave|36m-r10|soft	1	0	against	3	0	2	1	Fence	Fence	turn	22.5	5.5	99.2	83.4	0.01	0.00	5.69	0.0	0	0	4a337c8c3c6bba9c
+I14 endbay|Curve wave|36m-r10|soft	2	0	with	1	0	1	1	Fence	Fence	turn	1.8	41.0	85.9	47.4	7.20	0.00	8.41	0.0	1025	0	1d918ac59359473e
+I14 endbay|Curve wave|36m-r10|soft	2	0	with	0	0	2	1	Fence	Fence	turn	1.5	8.0	85.9	83.4	14.00	0.00	17.90	41.8	1003	2	0d0848245dcd4f28
+I14 endbay|Curve wave|36m-r10|soft	2	0	with	-1	0	3	1	Fence	Obstacle	BudgetSpent									5000		
+I14 endbay|Curve wave|36m-r10|soft	2	0	with	3	0	1	1	Fence	Fence	turn	57.5	3.0	67.7	47.4	0.01	0.01	7.90	0.0	0	0	858b2a289a3985c6
+I14 endbay|Curve wave|36m-r10|soft	2	0	against	1	0	1	1	Fence	Fence	turn	5.0	22.5	52.9	47.4	0.01	0.00	5.69	0.0	0	0	3f641651fba27c6d
+I14 endbay|Curve wave|36m-r10|soft	2	0	against	0	0	2	1	Fence	Fence	turn	5.0	21.5	100.0	83.4	0.00	0.01	5.59	0.0	0	0	7c62ffd037623c9b
+I14 endbay|Curve wave|36m-r10|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	5.0	4.0	152.1	119.4	14.00	0.00	0.90	0.0	0	0	c8f533ca6d675882
+I14 endbay|Curve wave|36m-r10|soft	2	0	against	3	0	1	1	Fence	Fence	turn	21.0	5.5	51.8	47.4	0.00	0.00	5.54	0.0	0	0	60e94cc361940a75
+I14 endbay|Curve wave|36m-r10|soft	3	0	with	2	0	1	1	Fence	Fence	turn	3.0	57.5	67.7	47.4	0.01	0.01	7.90	0.0	0	0	ffd5db6efbc2d632
+I14 endbay|Curve wave|36m-r10|soft	3	0	with	1	0	2	1	Fence	Fence	turn	3.0	41.0	182.4	83.4	7.51	0.00	8.41	0.0	1037	0	5a7ff01628787667
+I14 endbay|Curve wave|36m-r10|soft	3	0	with	0	0	3	1	Fence	Fence	turn	3.0	8.0	141.7	119.4	14.00	0.00	30.00	107.3	1004	3	af086a4877cf9686
+I14 endbay|Curve wave|36m-r10|soft	3	0	against	2	0	1	1	Fence	Fence	turn	5.5	21.0	51.8	47.4	0.00	0.00	5.54	0.0	0	0	a97c352588c8074d
+I14 endbay|Curve wave|36m-r10|soft	3	0	against	1	0	2	1	Fence	Fence	turn	5.5	22.5	99.2	83.4	0.01	0.00	5.69	0.0	0	0	e870e035823694e8
+I14 endbay|Curve wave|36m-r10|soft	3	0	against	0	0	3	1	Fence	Fence	turn	5.5	21.5	146.3	119.4	0.00	0.01	5.59	0.0	0	0	d59bde134e956c1a

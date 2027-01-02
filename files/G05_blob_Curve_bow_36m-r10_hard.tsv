@@ -1,0 +1,73 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G05 blob|Curve bow|36m-r10|hard	-4	0	with	-3	0	1	1	Fence	Fence	NoTurnFits									32		
+G05 blob|Curve bow|36m-r10|hard	-4	0	with	-2	0	2	1	Fence	Fence	NoTurnFits									32		
+G05 blob|Curve bow|36m-r10|hard	-4	0	with	-1	0	3	1	Fence	Fence	NoTurnFits									32		
+G05 blob|Curve bow|36m-r10|hard	-4	0	against	-3	0	1	1	Fence	Fence	NoTurnFits									32		
+G05 blob|Curve bow|36m-r10|hard	-4	0	against	-2	0	2	1	Fence	Fence	NoTurnFits									32		
+G05 blob|Curve bow|36m-r10|hard	-4	0	against	-1	0	3	1	Fence	Fence	NoTurnFits									32		
+G05 blob|Curve bow|36m-r10|hard	-3	0	with	-4	0	1	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	-3	0	with	-2	0	1	1	Fence	Fence	turn	27.0	26.5	48.3	47.4	4.16	0.00	2.24	0.0	0	0	3d618dadf95af97e
+G05 blob|Curve bow|36m-r10|hard	-3	0	with	-1	0	2	1	Fence	Fence	turn	27.0	30.0	91.0	83.4	10.01	0.00	2.24	0.0	0	0	85db36c7406e1b6e
+G05 blob|Curve bow|36m-r10|hard	-3	0	with	0	0	3	1	Fence	Fence	turn	27.0	36.5	161.3	119.4	14.00	0.00	2.24	0.0	0	0	989a3ba96802abbf
+G05 blob|Curve bow|36m-r10|hard	-3	0	against	-4	0	1	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	-3	0	against	-2	0	1	1	Fence	Fence	turn	26.8	32.0	51.1	47.4	2.52	0.00	3.37	0.0	0	0	de879116aaaefbfe
+G05 blob|Curve bow|36m-r10|hard	-3	0	against	-1	0	2	1	Fence	Fence	turn	26.8	26.5	86.1	83.4	8.16	0.00	1.99	0.0	0	0	bbddc69cce5ef1ff
+G05 blob|Curve bow|36m-r10|hard	-3	0	against	0	0	3	1	Fence	Fence	turn	26.8	27.0	128.0	119.4	14.00	0.00	1.57	0.0	0	0	10ffdd4e0a70cbd5
+G05 blob|Curve bow|36m-r10|hard	-2	0	with	-3	0	1	1	Fence	Fence	turn	26.5	27.0	48.3	47.4	4.16	0.00	2.24	0.0	0	0	5ef7e5b05da0fbc6
+G05 blob|Curve bow|36m-r10|hard	-2	0	with	-4	0	2	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	-2	0	with	-1	0	1	1	Fence	Fence	turn	33.0	30.0	53.3	47.4	3.04	0.00	4.09	0.0	0	0	5c843f9b624b8dc4
+G05 blob|Curve bow|36m-r10|hard	-2	0	with	0	0	2	1	Fence	Fence	turn	33.0	36.5	123.6	83.4	14.00	0.00	4.09	0.0	0	0	46a73685c8a9ba2d
+G05 blob|Curve bow|36m-r10|hard	-2	0	with	1	0	3	1	Fence	Fence	turn	33.0	27.0	171.5	119.4	14.00	3.94	4.09	0.0	0	0	72e0aeb27c1990ee
+G05 blob|Curve bow|36m-r10|hard	-2	0	against	-3	0	1	1	Fence	Fence	turn	30.6	27.5	50.5	47.4	2.52	0.00	3.37	0.0	0	0	b309d1142cc08fa5
+G05 blob|Curve bow|36m-r10|hard	-2	0	against	-4	0	2	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	-2	0	against	-1	0	1	1	Fence	Fence	turn	27.0	26.5	48.1	47.4	3.67	0.00	2.32	0.0	0	0	4630f7d69d76c197
+G05 blob|Curve bow|36m-r10|hard	-2	0	against	0	0	2	1	Fence	Fence	turn	27.0	27.0	89.9	83.4	8.15	0.00	2.32	0.0	0	0	f0ed4aa0e101421d
+G05 blob|Curve bow|36m-r10|hard	-2	0	against	1	0	3	1	Fence	Fence	turn	27.0	27.0	127.9	119.4	7.83	1.73	2.32	0.0	0	0	a680d87294ec345e
+G05 blob|Curve bow|36m-r10|hard	-1	0	with	-2	0	1	1	Fence	Fence	turn	30.0	33.0	53.3	47.4	3.04	0.00	4.09	0.0	0	0	e2fd631ca62d7750
+G05 blob|Curve bow|36m-r10|hard	-1	0	with	-3	0	2	1	Fence	Fence	turn	30.0	27.0	91.0	83.4	10.01	0.00	2.24	0.0	0	0	659594e4235c26ce
+G05 blob|Curve bow|36m-r10|hard	-1	0	with	-4	0	3	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	-1	0	with	0	0	1	1	Fence	Fence	turn	64.1	36.5	61.8	47.4	7.52	0.00	7.73	0.0	0	0	97de6b401677abfb
+G05 blob|Curve bow|36m-r10|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	64.1	27.0	109.7	83.4	6.22	6.29	7.73	0.0	0	0	0fc425b2548c4188
+G05 blob|Curve bow|36m-r10|hard	-1	0	with	2	0	3	1	Fence	Fence	turn	64.1	27.5	157.2	119.4	4.91	11.74	7.73	0.0	0	0	9b49315265a6a958
+G05 blob|Curve bow|36m-r10|hard	-1	0	against	-2	0	1	1	Fence	Fence	turn	26.5	27.0	48.1	47.4	3.67	0.00	2.32	0.0	0	0	60bfc23cbdb4dfdf
+G05 blob|Curve bow|36m-r10|hard	-1	0	against	-3	0	2	1	Fence	Fence	turn	26.5	27.5	86.8	83.4	8.16	0.00	1.99	0.0	0	0	34d189561da82161
+G05 blob|Curve bow|36m-r10|hard	-1	0	against	-4	0	3	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	-1	0	against	0	0	1	1	Fence	Fence	turn	37.0	27.0	50.4	47.4	2.20	0.00	5.23	0.0	0	0	fb8e003d00a6942d
+G05 blob|Curve bow|36m-r10|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	37.0	27.0	88.4	83.4	1.19	4.77	5.23	0.0	0	0	21b32b543479190e
+G05 blob|Curve bow|36m-r10|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	37.0	27.0	130.0	119.4	3.60	2.74	5.23	0.0	0	0	80c444cc2afdee59
+G05 blob|Curve bow|36m-r10|hard	0	0	with	-1	0	1	1	Fence	Fence	BudgetSpent									5000		
+G05 blob|Curve bow|36m-r10|hard	0	0	with	-2	0	2	1	Fence	Fence	turn	36.5	33.0	123.6	83.4	14.00	0.00	4.09	0.0	0	0	5d8610704fe70c91
+G05 blob|Curve bow|36m-r10|hard	0	0	with	-3	0	3	1	Fence	Fence	turn	36.5	27.0	161.3	119.4	14.00	0.00	2.24	0.0	0	0	1e6a7b57537b16c7
+G05 blob|Curve bow|36m-r10|hard	0	0	with	1	0	1	1	Fence	Fence	turn	57.5	27.0	50.0	47.4	0.00	5.03	5.36	0.0	0	0	f6ff87bc8fe53627
+G05 blob|Curve bow|36m-r10|hard	0	0	with	2	0	2	1	Fence	Fence	turn	57.5	27.5	97.6	83.4	0.00	7.14	5.36	0.0	0	0	0e2f2c8664435067
+G05 blob|Curve bow|36m-r10|hard	0	0	with	3	0	3	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	0	0	against	-1	0	1	1	Fence	Fence	turn	27.0	37.0	50.4	47.4	2.20	0.00	5.23	0.0	0	0	f8d60bb02436c939
+G05 blob|Curve bow|36m-r10|hard	0	0	against	-2	0	2	1	Fence	Fence	turn	27.0	27.0	89.9	83.4	8.15	0.00	2.32	0.0	0	0	3b8f59800181aa5d
+G05 blob|Curve bow|36m-r10|hard	0	0	against	-3	0	3	1	Fence	Fence	turn	27.0	27.5	128.7	119.4	14.00	0.00	1.57	0.0	0	0	8045f334f21d1d53
+G05 blob|Curve bow|36m-r10|hard	0	0	against	1	0	1	1	Fence	Fence	turn	33.5	27.0	48.6	47.4	0.00	1.25	3.71	0.0	0	0	70623a956a1bbc4f
+G05 blob|Curve bow|36m-r10|hard	0	0	against	2	0	2	1	Fence	Fence	turn	33.5	27.0	90.2	83.4	4.81	0.51	3.71	0.0	0	0	058e4c598b227b8c
+G05 blob|Curve bow|36m-r10|hard	0	0	against	3	0	3	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	1	0	with	0	0	1	1	Fence	Fence	turn	27.0	57.5	50.0	47.4	0.00	5.03	5.36	0.0	0	0	83941f8b72cefa1b
+G05 blob|Curve bow|36m-r10|hard	1	0	with	-1	0	2	1	Fence	Fence	BudgetSpent									5000		
+G05 blob|Curve bow|36m-r10|hard	1	0	with	-2	0	3	1	Fence	Fence	turn	27.0	33.0	171.5	119.4	14.00	3.94	4.09	0.0	0	0	53c1cc52e0a13a42
+G05 blob|Curve bow|36m-r10|hard	1	0	with	2	0	1	1	Fence	Fence	turn	46.5	27.5	50.9	47.4	1.68	0.91	5.89	0.0	0	0	e303d751660db500
+G05 blob|Curve bow|36m-r10|hard	1	0	with	3	0	2	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	1	0	against	0	0	1	1	Fence	Fence	turn	26.2	33.5	47.7	47.4	0.00	1.25	3.71	0.0	0	0	c84191de2bd2f358
+G05 blob|Curve bow|36m-r10|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	26.2	37.0	87.5	83.4	1.19	4.77	5.23	0.0	0	0	ffd32845a93bace1
+G05 blob|Curve bow|36m-r10|hard	1	0	against	-2	0	3	1	Fence	Fence	turn	26.2	27.0	127.0	119.4	7.83	1.73	2.32	0.0	0	0	a9c2691d1dbae925
+G05 blob|Curve bow|36m-r10|hard	1	0	against	2	0	1	1	Fence	Fence	turn	39.0	27.0	50.1	47.4	0.30	0.45	5.00	0.0	0	0	aa24e2ad4acccf1c
+G05 blob|Curve bow|36m-r10|hard	1	0	against	3	0	2	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	2	0	with	1	0	1	1	Fence	Fence	turn	27.5	46.5	50.9	47.4	1.68	0.91	5.89	0.0	0	0	5c9091d8c481b714
+G05 blob|Curve bow|36m-r10|hard	2	0	with	0	0	2	1	Fence	Fence	turn	27.5	57.5	97.6	83.4	0.00	7.14	5.36	0.0	0	0	6d73906b0f0c9fdf
+G05 blob|Curve bow|36m-r10|hard	2	0	with	-1	0	3	1	Fence	Fence	BudgetSpent									5000		
+G05 blob|Curve bow|36m-r10|hard	2	0	with	3	0	1	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	2	0	against	1	0	1	1	Fence	Fence	turn	27.0	39.0	50.1	47.4	0.30	0.45	5.00	0.0	0	0	8aa1c241b535acb8
+G05 blob|Curve bow|36m-r10|hard	2	0	against	0	0	2	1	Fence	Fence	turn	27.0	33.5	90.2	83.4	4.81	0.51	3.71	0.0	0	0	c19c830baaf68768
+G05 blob|Curve bow|36m-r10|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	27.0	37.0	130.0	119.4	3.60	2.74	5.23	0.0	0	0	a202c8949e7fa151
+G05 blob|Curve bow|36m-r10|hard	2	0	against	3	0	1	1	Fence	Fence	NoRoomToLand									0		
+G05 blob|Curve bow|36m-r10|hard	3	0	with	2	0	1	1	Fence	Fence	NoTurnFits									45		
+G05 blob|Curve bow|36m-r10|hard	3	0	with	1	0	2	1	Fence	Fence	NoTurnFits									45		
+G05 blob|Curve bow|36m-r10|hard	3	0	with	0	0	3	1	Fence	Fence	NoTurnFits									45		
+G05 blob|Curve bow|36m-r10|hard	3	0	against	2	0	1	1	Fence	Fence	NoTurnFits									45		
+G05 blob|Curve bow|36m-r10|hard	3	0	against	1	0	2	1	Fence	Fence	NoTurnFits									45		
+G05 blob|Curve bow|36m-r10|hard	3	0	against	0	0	3	1	Fence	Fence	NoTurnFits									45		

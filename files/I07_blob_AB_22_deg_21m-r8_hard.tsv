@@ -1,0 +1,179 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+I07 blob|AB 22 deg|21m-r8|hard	-8	0	with	-7	0	1	1	Fence	Fence	NoTurnFits									5		
+I07 blob|AB 22 deg|21m-r8|hard	-8	0	with	-6	0	2	1	Fence	Fence	NoTurnFits									5		
+I07 blob|AB 22 deg|21m-r8|hard	-8	0	with	-5	0	3	1	Fence	Obstacle	NoTurnFits									5		
+I07 blob|AB 22 deg|21m-r8|hard	-8	0	against	-7	0	1	1	Fence	Fence	NoTurnFits									5		
+I07 blob|AB 22 deg|21m-r8|hard	-8	0	against	-6	0	2	1	Fence	Fence	NoTurnFits									5		
+I07 blob|AB 22 deg|21m-r8|hard	-8	0	against	-5	1	3	1	Fence	Obstacle	NoTurnFits									5		
+I07 blob|AB 22 deg|21m-r8|hard	-7	0	with	-8	0	1	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	-7	0	with	-6	0	1	1	Fence	Fence	turn	25.5	27.5	37.5	30.1	0.00	0.00	4.37	0.0	0	0	a0701210a1e87884
+I07 blob|AB 22 deg|21m-r8|hard	-7	0	with	-5	1	2	1	Fence	Fence	turn	25.5	26.0	62.2	51.1	0.46	0.00	3.98	0.0	0	0	bea1d9770d278cac
+I07 blob|AB 22 deg|21m-r8|hard	-7	0	with	-4	1	3	1	Fence	Fence	turn	25.5	24.0	86.2	72.1	1.55	0.00	3.83	0.0	0	0	30b290e3142d27d8
+I07 blob|AB 22 deg|21m-r8|hard	-7	0	against	-8	0	1	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	-7	0	against	-6	0	1	1	Fence	Fence	turn	20.5	39.0	33.6	30.1	0.08	0.00	5.38	0.0	0	0	9d12181ddadd5296
+I07 blob|AB 22 deg|21m-r8|hard	-7	0	against	-5	1	2	1	Fence	Obstacle	turn	21.0	20.0	63.3	51.1	21.50	0.00	20.99	37.1	1016	15	b1a9f5d233b61f73
+I07 blob|AB 22 deg|21m-r8|hard	-7	0	against	-4	1	3	1	Fence	Obstacle	turn	36.0	20.0	75.7	72.1	21.50	0.00	30.00	49.6	3591	2590	b6c28a91740eae97
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	with	-7	0	1	1	Fence	Fence	turn	27.5	25.5	37.5	30.1	0.00	0.00	4.37	0.0	0	0	ec56294077b70208
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	with	-8	0	2	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	with	-5	1	1	1	Fence	Fence	turn	17.0	26.0	31.0	30.1	0.28	0.00	3.98	0.0	0	0	006b0de334eac372
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	with	-4	1	2	1	Fence	Fence	turn	17.0	24.0	55.0	51.1	1.32	0.00	3.83	0.0	0	0	d10acb4fca4211ea
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	with	-3	0	3	1	Fence	Fence	turn	17.0	20.5	77.4	72.1	5.18	0.00	2.73	0.0	0	0	0192429fa8d9fe26
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	against	-7	0	1	1	Fence	Fence	turn	39.0	21.0	34.1	30.1	0.08	0.00	5.38	0.0	0	0	9e3086af9692dd09
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	against	-8	0	2	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	against	-5	0	1	1	Fence	Fence	NoTurnFits									300		
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	against	-4	0	2	1	Fence	Fence	turn	19.5	23.0	57.5	51.1	2.17	0.00	3.45	0.0	0	0	37b05e4526703bf2
+I07 blob|AB 22 deg|21m-r8|hard	-6	0	against	-3	0	3	1	Fence	Fence	turn	19.5	31.0	80.5	72.1	0.59	4.36	3.56	0.0	0	0	676beb2b3ccc779f
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	with	-6	0	1	1	Obstacle	Fence	turn	28.0	29.0	150.5	30.1	21.50	0.00	4.74	0.0	2805	0	6ba1ab1090dec3d7
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	with	-7	0	2	1	Obstacle	Fence	turn	16.5	40.0	100.6	51.1	21.50	0.00	20.49	61.1	1601	600	bf66d59c2355b1ac
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	with	-8	0	3	1	Obstacle	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	with	-4	0	1	1	Obstacle	Obstacle	turn	21.0	25.0	31.2	30.1	21.50	0.00	10.36	5.1	1155	154	28c4f63878da9bad
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	with	-3	0	2	1	Obstacle	Fence	turn	28.0	21.5	222.6	51.1	21.50	0.00	2.91	0.0	5000	0	7f6ec0bdfb76e76e
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	with	-2	0	3	1	Obstacle	Fence	turn	28.0	21.5	243.8	72.1	21.50	0.00	2.79	0.0	5000	0	74b832906f2f61bc
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	against	-6	0	1	1	Fence	Fence	turn	27.0	19.5	32.8	30.1	0.45	0.00	4.16	0.0	0	0	55e5547c6c3e4896
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	against	-7	0	2	1	Fence	Fence	turn	27.0	21.0	66.8	51.1	4.44	0.00	4.16	0.0	0	0	19ac46f20b83d2fb
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	against	-8	0	3	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	against	-4	0	1	1	Fence	Fence	turn	17.0	23.0	31.0	30.1	0.79	0.00	3.45	0.0	0	0	e45e6eb4e3c14421
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	against	-3	0	2	1	Fence	Fence	turn	17.0	31.0	53.9	51.1	0.07	4.53	3.56	0.0	0	0	311cfcc665ca03dc
+I07 blob|AB 22 deg|21m-r8|hard	-5	0	against	-2	0	3	1	Fence	Fence	turn	17.0	36.5	81.4	72.1	0.00	8.36	5.14	0.0	0	0	1e172d40bdf37de6
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	with	-6	0	1	1	Fence	Fence	turn	26.0	17.0	31.0	30.1	0.28	0.00	3.98	0.0	0	0	af2422bb99170b0a
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	with	-7	0	2	1	Fence	Fence	turn	26.0	25.5	62.2	51.1	0.46	0.00	3.98	0.0	0	0	e4caac6009e5ab94
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	with	-8	0	3	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	with	-4	1	1	1	Fence	Fence	turn	17.0	24.0	31.0	30.1	1.12	0.00	3.83	0.0	0	0	6e4d09cde60bbb56
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	with	-3	0	2	1	Fence	Fence	turn	17.0	20.5	53.5	51.1	3.33	0.00	2.73	0.0	0	0	c0918ddf1518507a
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	with	-2	0	3	1	Fence	Fence	turn	17.0	21.0	74.9	72.1	4.03	0.00	2.93	0.0	0	0	43704362bb703a59
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	against	-6	0	1	1	Obstacle	Fence	turn	76.7	40.5	143.1	30.1	21.50	0.00	5.32	0.0	5000	0	f5731e61350282cd
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	against	-7	0	2	1	Obstacle	Fence	turn	18.0	25.0	59.1	51.1	21.50	0.00	21.07	33.0	1016	15	b5cacb5b000f4821
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	against	-8	0	3	1	Obstacle	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	against	-4	1	1	1	Obstacle	Obstacle	turn	24.0	20.0	30.4	30.1	21.50	0.00	10.36	4.3	1107	106	8cced38d0471880f
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	against	-3	0	2	1	Obstacle	Fence	turn	76.7	31.5	222.8	51.1	21.50	0.00	3.42	0.0	5000	0	489081c22deca43b
+I07 blob|AB 22 deg|21m-r8|hard	-5	1	against	-2	0	3	1	Obstacle	Fence	turn	76.7	39.0	252.0	72.1	21.50	0.00	5.09	0.0	5000	0	7e2ee8a5b1ec1049
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	with	-5	0	1	1	Obstacle	Obstacle	NoTurnFits									300		
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	with	-6	0	2	1	Obstacle	Fence	turn	40.5	27.5	178.0	51.1	21.50	0.00	4.37	0.0	5000	0	01111880766b8272
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	with	-7	0	3	1	Obstacle	Fence	turn	21.0	40.0	122.5	72.1	21.50	0.00	20.25	74.6	3553	2552	30fd44548b75e2f6
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	with	-3	0	1	1	Obstacle	Fence	turn	18.0	25.0	159.4	30.1	21.50	0.00	30.00	111.2	3561	2560	471137a86a2fb707
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	with	-2	0	2	1	Obstacle	Fence	turn	18.0	60.0	125.6	51.1	21.50	0.00	30.00	83.2	2861	1860	4a7c6f157ceb6c86
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	with	-1	0	3	1	Obstacle	Fence	turn	18.0	60.0	133.0	72.1	21.50	0.00	30.00	96.1	2401	1400	429397efa0c598eb
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	against	-5	0	1	1	Fence	Fence	NoTurnFits									300		
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	against	-6	0	2	1	Fence	Fence	turn	23.0	19.5	57.5	51.1	2.17	0.00	3.45	0.0	0	0	cf6210774717d26a
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	against	-7	0	3	1	Fence	Fence	turn	23.0	21.0	91.5	72.1	7.63	0.00	3.45	0.0	0	0	bd33873b447b57b7
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	against	-3	0	1	1	Fence	Fence	turn	17.0	31.0	30.9	30.1	0.00	2.96	3.56	0.0	0	0	c515c4b2ed4a54c0
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	against	-2	0	2	1	Fence	Fence	turn	17.0	36.5	58.5	51.1	0.00	4.17	5.14	0.0	0	0	9c0ba7c5c345c332
+I07 blob|AB 22 deg|21m-r8|hard	-4	0	against	-1	0	3	1	Fence	Fence	turn	17.0	32.5	88.8	72.1	0.50	4.15	4.85	0.0	0	0	3917b50ea9bebd6a
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	with	-5	1	1	1	Fence	Fence	turn	24.0	17.0	31.0	30.1	1.12	0.00	3.83	0.0	0	0	846e9856a8be1f2e
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	with	-6	0	2	1	Fence	Fence	turn	24.0	17.0	55.0	51.1	1.32	0.00	3.83	0.0	0	0	a87a6d992bf818ae
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	with	-7	0	3	1	Fence	Fence	turn	24.0	25.5	86.2	72.1	1.55	0.00	3.83	0.0	0	0	c44bf9a4a29ed990
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	with	-3	0	1	1	Fence	Fence	turn	18.0	20.5	30.6	30.1	0.00	0.00	2.73	0.0	0	0	c3836c41ed6a5365
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	with	-2	0	2	1	Fence	Fence	turn	18.0	21.0	52.0	51.1	0.00	0.27	2.93	0.1	0	0	b99899158050ab2e
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	with	-1	0	3	1	Fence	Fence	turn	18.0	20.0	73.2	72.1	0.49	0.15	2.74	0.0	0	0	9e51c7c2a17fac0d
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	against	-5	1	1	1	Obstacle	Obstacle	turn	19.5	25.0	30.1	30.1	21.50	0.00	10.33	4.0	1053	52	0c33dc81ec89bdfa
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	against	-6	0	2	1	Obstacle	Fence	turn	79.0	45.5	156.2	51.1	21.50	0.00	5.41	0.0	5000	0	c0941daa610f6ca4
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	against	-7	0	3	1	Obstacle	Fence	turn	19.5	40.0	74.2	72.1	21.50	0.00	30.00	48.1	1057	56	9f552a846d24e2ab
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	against	-3	0	1	1	Obstacle	Fence	turn	79.0	35.0	237.1	30.1	21.50	0.00	3.56	0.0	5000	0	772cf93c2573fc29
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	against	-2	0	2	1	Obstacle	Fence	turn	18.0	60.0	114.2	51.1	21.50	0.00	30.00	69.7	2941	1940	749de6aec7731b1e
+I07 blob|AB 22 deg|21m-r8|hard	-4	1	against	-1	0	3	1	Obstacle	Fence	turn	18.0	60.0	136.4	72.1	21.50	0.00	30.00	97.4	2349	1348	7e8377d006574948
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	with	-4	1	1	1	Fence	Fence	turn	20.5	18.0	30.6	30.1	0.00	0.00	2.73	0.0	0	0	c3231d9fa165b759
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	with	-5	1	2	1	Fence	Fence	turn	20.5	17.0	53.5	51.1	3.33	0.00	2.73	0.0	0	0	79ae58dd06ad59aa
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	with	-6	0	3	1	Fence	Fence	turn	20.5	17.0	77.4	72.1	5.18	0.00	2.73	0.0	0	0	2cbc25dbcf3c27aa
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	with	-2	0	1	1	Fence	Fence	turn	18.0	21.0	30.7	30.1	0.00	0.11	2.93	0.0	0	0	11d609343f546801
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	with	-1	0	2	1	Fence	Fence	turn	18.0	20.0	52.0	51.1	0.51	0.04	2.74	0.0	0	0	9e4f7e03dccd856e
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	with	0	0	3	1	Fence	Fence	turn	18.0	21.0	74.7	72.1	1.39	0.00	2.46	0.0	0	0	eb3c838ee9aa1532
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	against	-4	0	1	1	Fence	Fence	turn	30.5	17.0	30.5	30.1	0.00	2.96	3.56	0.0	0	0	66774a98cd6435d6
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	against	-5	0	2	1	Fence	Fence	NoTurnFits									300		
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	against	-6	0	3	1	Fence	Fence	turn	30.5	19.5	80.0	72.1	0.59	4.36	3.56	0.0	0	0	7f925e7e6a080d3d
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	against	-2	0	1	1	Fence	Fence	turn	19.5	36.5	33.4	30.1	0.41	0.00	5.14	0.0	0	0	0f42754c08c5b31a
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	against	-1	0	2	1	Fence	Fence	turn	19.5	32.5	63.8	51.1	1.45	0.00	4.85	0.0	0	0	a1982414a940ad42
+I07 blob|AB 22 deg|21m-r8|hard	-3	0	against	0	0	3	1	Fence	Fence	turn	19.5	30.5	92.0	72.1	2.62	0.00	4.69	0.0	0	0	2219cd8ca48dfd85
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	with	-3	0	1	1	Fence	Fence	turn	21.0	18.0	30.7	30.1	0.00	0.11	2.93	0.0	0	0	46de5ffcbc7c5ded
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	with	-4	1	2	1	Fence	Fence	turn	21.0	18.0	52.0	51.1	0.00	0.27	2.93	0.1	0	0	4a52b3011e0758e2
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	with	-5	1	3	1	Fence	Fence	turn	21.0	17.0	74.9	72.1	4.03	0.00	2.93	0.0	0	0	e89e10b2ae93a6b5
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	with	-1	0	1	1	Fence	Fence	turn	17.1	20.0	30.0	30.1	0.42	0.00	2.74	0.0	0	0	c1acb21eac33fc06
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	with	0	0	2	1	Fence	Fence	turn	17.1	21.0	52.7	51.1	0.85	0.00	2.46	0.0	0	0	4b8d6cdf0ed586aa
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	with	1	0	3	1	Fence	Fence	turn	17.1	18.0	72.5	72.1	3.83	0.00	1.99	0.0	0	0	06c8852697cfe22e
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	against	-3	0	1	1	Fence	Fence	turn	35.8	19.5	32.7	30.1	0.41	0.00	5.14	0.0	0	0	f4aa2bbba67468a1
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	against	-4	0	2	1	Fence	Fence	turn	35.8	17.0	57.7	51.1	0.00	4.17	5.14	0.0	0	0	dbaefdfa64c75279
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	against	-5	0	3	1	Fence	Fence	NoTurnFits									300		
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	against	-1	0	1	1	Fence	Fence	turn	19.0	32.5	32.6	30.1	0.44	0.00	4.85	0.0	0	0	16d070f58ef3c640
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	against	0	0	2	1	Fence	Fence	turn	19.0	30.5	60.9	51.1	0.79	0.00	4.69	0.0	0	0	006e66956a8d7d53
+I07 blob|AB 22 deg|21m-r8|hard	-2	0	against	1	0	3	1	Fence	Fence	turn	19.0	26.0	88.0	72.1	3.22	0.00	4.50	0.0	0	0	8dba04fdbff5ea62
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	with	-2	0	1	1	Fence	Fence	turn	20.0	17.5	30.3	30.1	0.42	0.00	2.74	0.0	0	0	8aaa53a70328f0d2
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	with	-3	0	2	1	Fence	Fence	turn	20.0	18.0	52.0	51.1	0.51	0.04	2.74	0.0	0	0	abba34e8c65c656e
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	with	-4	1	3	1	Fence	Fence	turn	20.0	18.0	73.2	72.1	0.49	0.15	2.74	0.0	0	0	7ae184956103f365
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	with	0	0	1	1	Fence	Fence	turn	18.0	21.0	31.8	30.1	0.18	0.00	2.46	0.0	0	0	fb2771b2b4347637
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	18.0	18.0	51.6	51.1	2.50	0.00	1.99	0.0	0	0	fd8a1fd09db45c53
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	with	2	0	3	1	Fence	Fence	turn	18.0	17.5	72.9	72.1	3.75	0.00	1.94	0.0	0	0	ce52421ad3604afa
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	against	-2	0	1	1	Fence	Fence	turn	32.5	19.0	32.6	30.1	0.44	0.00	4.85	0.0	0	0	f58372bfcff697f4
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	against	-3	0	2	1	Fence	Fence	turn	32.5	19.5	63.8	51.1	1.45	0.00	4.85	0.0	0	0	75276fdc0b347cf2
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	against	-4	0	3	1	Fence	Fence	turn	32.5	17.0	88.8	72.1	0.50	4.15	4.85	0.0	0	0	edb0c08abf679db6
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	against	0	0	1	1	Fence	Fence	turn	18.0	30.5	31.9	30.1	0.32	0.00	4.69	0.0	0	0	03683f5540423083
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	18.0	26.0	59.1	51.1	3.00	0.00	4.50	0.0	0	0	516db60e6d4c64d2
+I07 blob|AB 22 deg|21m-r8|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	18.0	18.0	82.4	72.1	12.04	0.00	2.08	0.0	0	0	a876a4a1e4a449a0
+I07 blob|AB 22 deg|21m-r8|hard	0	0	with	-1	0	1	1	Fence	Fence	turn	19.9	18.0	30.7	30.1	0.18	0.00	2.46	0.0	0	0	2d81b2e1d9a2621e
+I07 blob|AB 22 deg|21m-r8|hard	0	0	with	-2	0	2	1	Fence	Fence	turn	19.9	17.5	51.9	51.1	0.85	0.00	2.46	0.0	0	0	e31504a1d546620f
+I07 blob|AB 22 deg|21m-r8|hard	0	0	with	-3	0	3	1	Fence	Fence	turn	19.9	18.0	73.6	72.1	1.39	0.00	2.46	0.0	0	0	b5098fc8b7cde8d3
+I07 blob|AB 22 deg|21m-r8|hard	0	0	with	1	0	1	1	Fence	Fence	turn	19.9	18.0	30.4	30.1	0.00	0.00	2.72	0.0	0	0	fa8b48ddfbd6887f
+I07 blob|AB 22 deg|21m-r8|hard	0	0	with	2	0	2	1	Fence	Fence	turn	19.9	17.5	51.7	51.1	0.89	0.00	2.72	0.0	0	0	9936058ecef9600e
+I07 blob|AB 22 deg|21m-r8|hard	0	0	with	3	1	3	1	Fence	Fence	turn	19.9	19.0	77.9	72.1	6.31	0.00	2.72	0.0	0	0	00508226bb5d5c2f
+I07 blob|AB 22 deg|21m-r8|hard	0	0	against	-1	0	1	1	Fence	Fence	turn	30.5	18.0	31.9	30.1	0.32	0.00	4.69	0.0	0	0	d63660ed8a5d3763
+I07 blob|AB 22 deg|21m-r8|hard	0	0	against	-2	0	2	1	Fence	Fence	turn	30.5	19.0	60.9	51.1	0.79	0.00	4.69	0.0	0	0	d33e8ce3395a2f53
+I07 blob|AB 22 deg|21m-r8|hard	0	0	against	-3	0	3	1	Fence	Fence	turn	30.5	19.5	92.0	72.1	2.62	0.00	4.69	0.0	0	0	31064e30de3423d9
+I07 blob|AB 22 deg|21m-r8|hard	0	0	against	1	0	1	1	Fence	Fence	turn	17.5	26.0	31.7	30.1	2.61	0.00	4.50	0.0	0	0	b80dac9db830563c
+I07 blob|AB 22 deg|21m-r8|hard	0	0	against	2	0	2	1	Fence	Fence	turn	17.5	18.0	55.1	51.1	8.18	0.00	2.08	0.0	0	0	b99d1122e6e721b2
+I07 blob|AB 22 deg|21m-r8|hard	0	0	against	3	0	3	1	Fence	Fence	turn	17.5	17.5	76.6	72.1	10.84	0.00	1.78	0.0	0	0	9fb09d9a895c7ba2
+I07 blob|AB 22 deg|21m-r8|hard	1	0	with	0	0	1	1	Fence	Fence	turn	18.0	20.5	31.0	30.1	0.00	0.00	2.72	0.0	0	0	121ba2aa8a763e78
+I07 blob|AB 22 deg|21m-r8|hard	1	0	with	-1	0	2	1	Fence	Fence	turn	18.0	18.0	51.6	51.1	2.50	0.00	1.99	0.0	0	0	e9cbdd0aed3656df
+I07 blob|AB 22 deg|21m-r8|hard	1	0	with	-2	0	3	1	Fence	Fence	turn	18.0	17.5	72.9	72.1	3.83	0.00	1.99	0.0	0	0	b6d65ed75b5fee5e
+I07 blob|AB 22 deg|21m-r8|hard	1	0	with	2	0	1	1	Fence	Fence	turn	20.4	17.5	30.4	30.1	0.41	0.00	2.82	0.0	0	0	3450e13fcc73bd7c
+I07 blob|AB 22 deg|21m-r8|hard	1	0	with	3	1	2	1	Fence	Fence	turn	20.4	19.0	56.6	51.1	5.35	0.00	2.82	0.0	0	0	d2e1e71cca919d6d
+I07 blob|AB 22 deg|21m-r8|hard	1	0	with	4	0	3	1	Fence	Fence	turn	20.4	21.0	90.3	72.1	11.50	0.00	2.82	0.0	0	0	7c1ea6e884e35a58
+I07 blob|AB 22 deg|21m-r8|hard	1	0	against	0	0	1	1	Fence	Fence	turn	26.0	17.5	31.7	30.1	2.61	0.00	4.50	0.0	0	0	18c61b69328ac6f4
+I07 blob|AB 22 deg|21m-r8|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	26.0	18.0	59.1	51.1	3.00	0.00	4.50	0.0	0	0	561d302342cd248e
+I07 blob|AB 22 deg|21m-r8|hard	1	0	against	-2	0	3	1	Fence	Fence	turn	26.0	19.0	88.0	72.1	3.22	0.00	4.50	0.0	0	0	711cb56da06301d6
+I07 blob|AB 22 deg|21m-r8|hard	1	0	against	2	0	1	1	Fence	Fence	turn	20.0	18.0	30.3	30.1	0.00	0.00	2.75	0.0	0	0	38fdee6d53f8e524
+I07 blob|AB 22 deg|21m-r8|hard	1	0	against	3	0	2	1	Fence	Fence	turn	20.0	17.5	51.8	51.1	1.11	0.00	2.75	0.0	0	0	71900d17be673934
+I07 blob|AB 22 deg|21m-r8|hard	1	0	against	4	0	3	1	Fence	Fence	turn	20.0	23.0	80.1	72.1	4.27	0.00	2.75	0.0	0	0	e4559bb287e99244
+I07 blob|AB 22 deg|21m-r8|hard	2	0	with	1	0	1	1	Fence	Fence	turn	17.5	21.0	31.0	30.1	0.41	0.00	2.82	0.0	0	0	f38b9f3b957c1824
+I07 blob|AB 22 deg|21m-r8|hard	2	0	with	0	0	2	1	Fence	Fence	turn	17.5	20.5	52.3	51.1	0.89	0.00	2.72	0.0	0	0	4fdbf32e5b2fe3fd
+I07 blob|AB 22 deg|21m-r8|hard	2	0	with	-1	0	3	1	Fence	Fence	turn	17.5	18.0	72.9	72.1	3.75	0.00	1.94	0.0	0	0	3c5c835db150dcde
+I07 blob|AB 22 deg|21m-r8|hard	2	0	with	3	1	1	1	Fence	Fence	turn	26.0	19.0	32.7	30.1	3.51	0.00	4.94	0.0	0	0	9ee9261b67e37fb0
+I07 blob|AB 22 deg|21m-r8|hard	2	0	with	4	0	2	1	Fence	Fence	turn	26.0	21.0	66.4	51.1	5.76	0.00	4.94	0.0	0	0	29e30881fad69125
+I07 blob|AB 22 deg|21m-r8|hard	2	0	with	5	0	3	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	2	0	against	1	0	1	1	Fence	Fence	turn	18.0	20.0	30.3	30.1	0.00	0.00	2.75	0.0	0	0	aeb8208cc2751710
+I07 blob|AB 22 deg|21m-r8|hard	2	0	against	0	0	2	1	Fence	Fence	turn	18.0	17.5	55.1	51.1	8.18	0.00	2.08	0.0	0	0	2a576346f6870e0a
+I07 blob|AB 22 deg|21m-r8|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	18.0	18.0	82.4	72.1	12.04	0.00	2.08	0.0	0	0	6361258ff58d904c
+I07 blob|AB 22 deg|21m-r8|hard	2	0	against	3	0	1	1	Fence	Fence	turn	22.5	17.5	32.4	30.1	0.47	0.00	3.04	0.0	0	0	8756ce6321645f23
+I07 blob|AB 22 deg|21m-r8|hard	2	0	against	4	0	2	1	Fence	Fence	turn	22.5	23.0	60.6	51.1	3.83	0.00	3.04	0.0	0	0	71536ff4e24fe63f
+I07 blob|AB 22 deg|21m-r8|hard	2	0	against	5	0	3	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	3	0	with	2	0	1	1	Obstacle	Fence	BudgetSpent									5000		
+I07 blob|AB 22 deg|21m-r8|hard	3	0	with	1	0	2	1	Obstacle	Fence	turn	19.5	25.0	154.5	51.1	21.50	0.00	30.00	106.4	5000	4756	a2a64c41279cb8e0
+I07 blob|AB 22 deg|21m-r8|hard	3	0	with	0	0	3	1	Obstacle	Fence	turn	19.5	60.0	124.8	72.1	21.50	0.00	30.00	83.0	2941	1940	c813afad2ee5a9a2
+I07 blob|AB 22 deg|21m-r8|hard	3	0	with	4	0	1	1	Obstacle	Fence	BudgetSpent									5000		
+I07 blob|AB 22 deg|21m-r8|hard	3	0	with	5	0	2	1	Obstacle	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	3	0	against	2	0	1	1	Fence	Fence	turn	17.5	22.5	32.4	30.1	0.47	0.00	3.04	0.0	0	0	d1203dc50e8913ef
+I07 blob|AB 22 deg|21m-r8|hard	3	0	against	1	0	2	1	Fence	Fence	turn	17.5	20.0	51.8	51.1	1.11	0.00	2.75	0.0	0	0	b0d2e11bef0d58d4
+I07 blob|AB 22 deg|21m-r8|hard	3	0	against	0	0	3	1	Fence	Fence	turn	17.5	17.5	76.6	72.1	10.84	0.00	1.78	0.0	0	0	18303f9631e0ba3e
+I07 blob|AB 22 deg|21m-r8|hard	3	0	against	4	0	1	1	Fence	Fence	turn	24.8	23.0	35.2	30.1	3.19	0.00	4.66	0.0	0	0	5ad6279535eef6b4
+I07 blob|AB 22 deg|21m-r8|hard	3	0	against	5	0	2	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	3	1	with	2	0	1	1	Fence	Fence	turn	19.0	26.0	32.7	30.1	3.51	0.00	4.94	0.0	0	0	5ce15865a49c164c
+I07 blob|AB 22 deg|21m-r8|hard	3	1	with	1	0	2	1	Fence	Fence	turn	19.0	21.0	57.3	51.1	5.35	0.00	2.82	0.0	0	0	171c2b02c92fbff5
+I07 blob|AB 22 deg|21m-r8|hard	3	1	with	0	0	3	1	Fence	Fence	turn	19.0	20.5	78.5	72.1	6.31	0.00	2.72	0.0	0	0	6f5ce1c5f8a10ac0
+I07 blob|AB 22 deg|21m-r8|hard	3	1	with	4	0	1	1	Fence	Fence	turn	39.5	21.0	36.5	30.1	0.30	0.00	5.12	0.0	0	0	c2402d57e3ab7840
+I07 blob|AB 22 deg|21m-r8|hard	3	1	with	5	0	2	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	3	1	against	2	0	1	1	Obstacle	Fence	turn	56.0	22.0	266.1	30.1	21.50	0.00	3.24	0.3	5000	0	efcb9eb2f8ec52a1
+I07 blob|AB 22 deg|21m-r8|hard	3	1	against	1	0	2	1	Obstacle	Fence	turn	56.0	21.0	287.4	51.1	21.50	0.00	2.74	0.0	4889	0	0e46db9dd081c816
+I07 blob|AB 22 deg|21m-r8|hard	3	1	against	0	0	3	1	Obstacle	Fence	turn	18.0	60.0	168.2	72.1	21.50	0.00	30.00	124.8	4569	3568	4c0f188bc0466e5f
+I07 blob|AB 22 deg|21m-r8|hard	3	1	against	4	0	1	1	Obstacle	Fence	turn	18.0	25.0	193.0	30.1	21.50	0.00	20.73	146.9	4729	3728	3025ce4f482e42b1
+I07 blob|AB 22 deg|21m-r8|hard	3	1	against	5	0	2	1	Obstacle	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	4	0	with	3	1	1	1	Fence	Fence	turn	21.0	39.5	36.5	30.1	0.30	0.00	5.12	0.0	0	0	37e3e1cde42c12e0
+I07 blob|AB 22 deg|21m-r8|hard	4	0	with	2	0	2	1	Fence	Fence	turn	21.0	26.0	66.4	51.1	5.76	0.00	4.94	0.0	0	0	d1a6b0d2961e8019
+I07 blob|AB 22 deg|21m-r8|hard	4	0	with	1	0	3	1	Fence	Fence	turn	21.0	21.0	90.9	72.1	11.50	0.00	2.82	0.0	0	0	4d4b41bf68e03ab4
+I07 blob|AB 22 deg|21m-r8|hard	4	0	with	5	0	1	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	4	0	against	3	0	1	1	Fence	Fence	turn	23.0	25.5	35.9	30.1	3.19	0.00	4.66	0.0	0	0	a404c8d00e9a8b09
+I07 blob|AB 22 deg|21m-r8|hard	4	0	against	2	0	2	1	Fence	Fence	turn	23.0	22.5	60.6	51.1	3.83	0.00	3.04	0.0	0	0	6d180c7fb4618217
+I07 blob|AB 22 deg|21m-r8|hard	4	0	against	1	0	3	1	Fence	Fence	turn	23.0	20.0	80.1	72.1	4.27	0.00	2.75	0.0	0	0	db7782e9804ad0ac
+I07 blob|AB 22 deg|21m-r8|hard	4	0	against	5	0	1	1	Fence	Fence	NoRoomToLand									0		
+I07 blob|AB 22 deg|21m-r8|hard	5	0	with	4	0	1	1	Fence	Fence	NoTurnFits									54		
+I07 blob|AB 22 deg|21m-r8|hard	5	0	with	3	0	2	1	Fence	Obstacle	NoTurnFits									54		
+I07 blob|AB 22 deg|21m-r8|hard	5	0	with	2	0	3	1	Fence	Fence	NoTurnFits									54		
+I07 blob|AB 22 deg|21m-r8|hard	5	0	against	4	0	1	1	Fence	Fence	NoTurnFits									54		
+I07 blob|AB 22 deg|21m-r8|hard	5	0	against	3	0	2	1	Fence	Fence	NoTurnFits									54		
+I07 blob|AB 22 deg|21m-r8|hard	5	0	against	2	0	3	1	Fence	Fence	NoTurnFits									54		

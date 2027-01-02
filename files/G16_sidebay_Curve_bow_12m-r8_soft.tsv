@@ -1,0 +1,373 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G16 sidebay|Curve bow|12m-r8|soft	-20	0	with	-19	0	1	0	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	-20	0	with	-18	0	2	1	Fence	Fence	turn	3.0	27.5	41.3	33.1	0.00	0.00	5.40	0.0	0	0	93f8036029bca418
+G16 sidebay|Curve bow|12m-r8|soft	-20	0	with	-17	0	3	1	Fence	Fence	turn	3.0	26.0	60.3	45.1	0.01	0.00	5.43	0.0	0	0	5bd0784aa13dbd1b
+G16 sidebay|Curve bow|12m-r8|soft	-20	0	against	-19	0	1	0	Fence	Fence	turn	10.5	25.0	39.8	41.3					1057	56	ec5e2b44582e0249
+G16 sidebay|Curve bow|12m-r8|soft	-20	0	against	-18	0	2	1	Fence	Fence	turn	4.5	16.5	36.2	33.1	0.00	0.01	4.10	0.0	0	0	7f435cd0913b3972
+G16 sidebay|Curve bow|12m-r8|soft	-20	0	against	-17	0	3	1	Fence	Fence	turn	4.5	16.5	50.7	45.1	0.00	0.01	4.03	0.0	0	0	401aec7225f45b9f
+G16 sidebay|Curve bow|12m-r8|soft	-19	0	with	-20	0	1	0	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	-19	0	with	-18	0	1	0	Fence	Fence	turn	15.0	30.0	41.1	41.3					1133	132	d6e18436271df86e
+G16 sidebay|Curve bow|12m-r8|soft	-19	0	with	-17	0	2	1	Fence	Fence	turn	3.0	26.0	39.3	33.1	0.01	0.00	5.43	0.0	0	0	6385527e0f95c673
+G16 sidebay|Curve bow|12m-r8|soft	-19	0	with	-16	0	3	1	Fence	Fence	turn	3.0	27.0	61.7	45.1	0.01	0.00	5.46	0.0	0	0	39c09e040d946752
+G16 sidebay|Curve bow|12m-r8|soft	-19	0	against	-20	0	1	0	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	-19	0	against	-18	0	1	0	Fence	Fence	turn	18.0	16.0	37.1	41.3					1014	13	901a815a18cb24c2
+G16 sidebay|Curve bow|12m-r8|soft	-19	0	against	-17	0	2	1	Fence	Fence	turn	4.5	16.5	36.2	33.1	0.01	0.00	4.03	0.0	0	0	2bf916d10dbf886c
+G16 sidebay|Curve bow|12m-r8|soft	-19	0	against	-16	0	3	1	Fence	Fence	turn	4.5	17.0	51.4	45.1	0.01	0.00	4.04	0.0	0	0	8ce93bf6e576bd69
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	with	-19	0	1	0	Fence	Fence	turn	31.5	4.0	37.1	41.3					1029	28	753ceb14e2a56257
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	with	-20	0	2	1	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	with	-17	0	1	0	Fence	Fence	turn	16.5	30.0	40.8	41.3					1153	152	bbbe75e779388c70
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	with	-16	0	2	1	Fence	Fence	turn	3.0	27.0	40.7	33.1	0.01	0.00	5.46	0.0	0	0	379914e9832de3d9
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	with	-15	0	3	1	Fence	Fence	turn	3.0	26.5	61.1	45.1	0.00	0.00	5.40	0.0	0	0	0b6ef44659b06532
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	against	-19	0	1	0	Fence	Fence	turn	24.0	6.0	37.3	41.3					1018	17	b6392472fb0c4e9e
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	against	-20	0	2	1	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	against	-17	0	1	0	Fence	Fence	turn	18.0	16.0	37.2	41.3					1014	13	62dbe60bffb8080f
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	against	-16	0	2	1	Fence	Fence	turn	4.5	17.0	36.9	33.1	0.00	0.00	4.04	0.0	0	0	9058692cf0c30b0d
+G16 sidebay|Curve bow|12m-r8|soft	-18	0	against	-15	0	3	1	Fence	Fence	turn	4.5	15.0	49.0	45.1	0.00	0.01	4.07	0.0	0	0	bfec98fb055cce1f
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	with	-18	0	1	0	Fence	Fence	turn	31.5	4.0	37.1	41.3					1029	28	bff20b702dac5f31
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	with	-19	0	2	1	Fence	Fence	turn	26.0	3.0	39.3	33.1	0.01	0.00	5.43	0.0	0	0	38b93ca45336e873
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	with	-20	0	3	1	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	with	-16	0	1	0	Fence	Fence	turn	15.0	30.0	41.1	41.3					1157	156	417f5718484a79c1
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	with	-15	0	2	1	Fence	Fence	turn	3.0	26.5	40.1	33.1	0.01	0.00	5.40	0.0	0	0	6389178c800c25f3
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	with	-14	0	3	1	Fence	Fence	turn	3.0	26.0	60.5	45.1	0.01	0.00	5.43	0.0	0	0	843e1a4e31232182
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	against	-18	0	1	0	Fence	Fence	turn	24.0	6.0	37.2	41.3					1018	17	2979b3e1feed8682
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	against	-19	0	2	1	Fence	Fence	turn	15.4	4.5	35.2	33.1	0.01	0.00	4.03	0.0	0	0	6e864f454f73a2b8
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	against	-20	0	3	1	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	against	-16	0	1	0	Fence	Fence	turn	18.0	16.0	37.3	41.3					1014	13	0600be27da20374d
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	against	-15	0	2	1	Fence	Fence	turn	4.5	15.0	34.6	33.1	0.00	0.01	4.07	0.0	0	0	352d65f2f4e86679
+G16 sidebay|Curve bow|12m-r8|soft	-17	0	against	-14	0	3	1	Fence	Fence	turn	4.5	15.0	49.1	45.1	0.00	0.00	4.05	0.0	0	0	3b8f9279cff9bd7a
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	with	-17	0	1	0	Fence	Fence	turn	31.5	4.0	37.1	41.3					1029	28	8fd76bc42bb48eca
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	with	-18	0	2	1	Fence	Fence	turn	26.0	3.0	39.7	33.1	0.01	0.00	5.46	0.0	0	0	ebac727319533a45
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	with	-19	0	3	1	Fence	Fence	turn	26.0	3.0	60.8	45.1	0.01	0.00	5.46	0.0	0	0	fcad0441aaa1ebf6
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	with	-15	0	1	0	Fence	Fence	turn	7.5	30.0	44.2	41.3					1153	152	3f1f809bd61fcb36
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	with	-14	0	2	1	Fence	Fence	turn	2.8	26.0	39.3	33.1	0.01	0.00	5.43	0.0	0	0	0f15e39038c789a3
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	with	-13	0	3	1	Fence	Fence	turn	2.8	26.0	60.3	45.1	0.01	0.00	5.45	0.0	0	0	28c868933ad3e190
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	against	-17	0	1	0	Fence	Fence	turn	24.0	6.0	37.1	41.3					1018	17	8379733159ef5313
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	against	-18	0	2	1	Fence	Fence	turn	17.0	4.5	36.9	33.1	0.00	0.00	4.04	0.0	0	0	e5cf27f75bbd1265
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	against	-19	0	3	1	Fence	Fence	turn	17.0	4.5	51.4	45.1	0.01	0.00	4.04	0.0	0	0	912eced97a74b461
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	against	-15	0	1	0	Fence	Fence	turn	18.0	16.0	37.4	41.3					1014	13	340afccf04fab1fd
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	against	-14	0	2	1	Fence	Fence	turn	4.7	15.0	35.0	33.1	0.00	0.00	4.05	0.0	0	0	b9aa21f55c6c4e7d
+G16 sidebay|Curve bow|12m-r8|soft	-16	0	against	-13	0	3	1	Fence	Fence	turn	4.7	15.0	49.1	45.1	0.00	0.00	4.10	0.0	0	0	748bd6e4bf997402
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	with	-16	0	1	0	Fence	Fence	turn	31.5	4.0	37.1	41.3					1029	28	bb18c81111a5bd7b
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	with	-17	0	2	1	Fence	Fence	turn	25.9	3.0	39.5	33.1	0.01	0.00	5.40	0.0	0	0	bf673a371017586e
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	with	-18	0	3	1	Fence	Fence	turn	25.9	3.0	60.5	45.1	0.00	0.00	5.40	0.0	0	0	0dfc8ee61cdafca3
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	with	-14	0	1	0	Fence	Fence	turn	15.0	30.0	41.1	41.3					1137	136	e7307adb243abbd9
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	with	-13	0	2	1	Fence	Fence	turn	3.1	26.0	39.5	33.1	0.00	0.00	5.45	0.0	0	0	21916456d9b1c452
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	with	-12	0	3	1	Fence	Fence	turn	3.1	26.0	60.5	45.1	0.01	0.00	5.50	0.0	0	0	88a449c65fee74d7
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	against	-16	0	1	0	Fence	Fence	turn	24.0	6.0	37.1	41.3					1018	17	3bbc9cfa3cff06f8
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	against	-17	0	2	1	Fence	Fence	turn	15.0	4.5	34.6	33.1	0.00	0.01	4.07	0.0	0	0	6bce2d25a14cd1e5
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	against	-18	0	3	1	Fence	Fence	turn	15.0	4.5	49.0	45.1	0.00	0.01	4.07	0.0	0	0	f47805b878634b2f
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	against	-14	0	1	0	Fence	Fence	turn	18.0	16.0	37.5	41.3					1014	13	0b769d37d086d7e5
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	against	-13	0	2	1	Fence	Fence	turn	5.0	15.0	35.0	33.1	0.00	0.01	4.10	0.0	0	0	d547078d199bae71
+G16 sidebay|Curve bow|12m-r8|soft	-15	0	against	-12	0	3	1	Fence	Fence	turn	5.0	15.5	50.0	45.1	0.00	0.01	3.96	0.0	0	0	d78b95efa4f65e4c
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	with	-15	0	1	0	Fence	Fence	turn	31.5	4.0	37.1	41.3					1029	28	0c457ab983a6abab
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	with	-16	0	2	1	Fence	Fence	turn	26.0	3.5	40.0	33.1	0.01	0.00	5.43	0.0	0	0	1235291493a650fb
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	with	-17	0	3	1	Fence	Fence	turn	26.0	3.0	60.5	45.1	0.01	0.00	5.43	0.0	0	0	085c9091b718bfb2
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	with	-13	0	1	0	Fence	Fence	turn	15.0	30.0	41.1	41.3					1129	128	f1bf2f02c0ec5002
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	with	-12	0	2	1	Fence	Fence	turn	3.2	26.0	39.6	33.1	0.01	0.00	5.50	0.0	0	0	2c5afdd38f073e85
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	with	-11	0	3	1	Fence	Fence	turn	3.2	16.5	60.8	45.1	4.97	0.00	5.44	0.0	0	0	b02d611127ed1c1c
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	against	-15	0	1	0	Fence	Fence	turn	22.5	6.0	38.2	41.3					1010	16	be96708bb7f0277c
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	against	-16	0	2	1	Fence	Fence	turn	15.0	5.0	35.3	33.1	0.00	0.00	4.05	0.0	0	0	9ed79bd9c374acc2
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	against	-17	0	3	1	Fence	Fence	turn	15.0	4.5	49.1	45.1	0.00	0.00	4.05	0.0	0	0	92d6982e0ac2ada2
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	against	-13	0	1	0	Fence	Fence	turn	18.0	16.0	37.6	41.3					1014	13	21a8d0288a34cea3
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	against	-12	0	2	1	Fence	Fence	turn	5.0	15.5	35.9	33.1	0.00	0.00	3.96	0.0	0	0	a88e92fcb84bff32
+G16 sidebay|Curve bow|12m-r8|soft	-14	0	against	-11	0	3	1	Fence	Fence	turn	5.0	15.0	49.4	45.1	0.00	0.00	4.00	0.0	0	0	452fff66d0f3d42e
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	with	-14	0	1	0	Fence	Fence	turn	31.5	4.0	37.1	41.3					1029	28	33896d64e3fe3916
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	with	-15	0	2	1	Fence	Fence	turn	26.0	4.0	40.4	33.1	0.00	0.00	5.45	0.0	0	0	444e31e2ca0236eb
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	with	-16	0	3	1	Fence	Fence	turn	26.0	3.5	61.0	45.1	0.01	0.00	5.45	0.0	0	0	9277a1b653c9ded4
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	with	-12	0	1	0	Fence	Fence	turn	15.0	30.0	41.1	41.3					1133	132	41560d85da49b1df
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	with	-11	0	2	1	Fence	Fence	turn	3.0	16.5	39.5	33.1	4.73	0.00	5.44	0.0	0	0	24aa66736c7d0d9e
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	with	-10	0	3	1	Fence	Fence	turn	3.0	4.5	56.9	45.1	12.52	0.00	0.88	0.0	0	0	eee2621b21b930db
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	against	-14	0	1	0	Fence	Fence	turn	22.5	6.0	38.1	41.3					949	16	de7de650337c3e8e
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	against	-15	0	2	1	Fence	Fence	turn	15.0	5.0	35.0	33.1	0.00	0.01	4.10	0.0	0	0	a43f8dd4db977d55
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	against	-16	0	3	1	Fence	Fence	turn	15.0	5.0	49.3	45.1	0.00	0.00	4.10	0.0	0	0	3ef3189dafe16bf9
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	against	-12	0	1	0	Fence	Fence	turn	18.0	16.0	37.7	41.3					1014	13	c644ec3038c7c4c1
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	against	-11	0	2	1	Fence	Fence	turn	5.0	15.0	35.1	33.1	0.00	0.01	4.00	0.0	0	0	37193abf26cef65a
+G16 sidebay|Curve bow|12m-r8|soft	-13	0	against	-10	0	3	1	Fence	Fence	turn	5.0	14.5	48.9	45.1	0.00	0.01	3.96	0.0	0	0	a874ef510d09ca5d
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	with	-13	0	1	0	Fence	Fence	turn	31.5	4.0	37.1	41.3					1029	28	f70dd1aaef15329c
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	with	-14	0	2	1	Fence	Fence	turn	26.0	4.5	40.9	33.1	0.01	0.00	5.50	0.0	0	0	eae7985b2ee49e05
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	with	-15	0	3	1	Fence	Fence	turn	26.0	4.0	61.4	45.1	0.01	0.00	5.50	0.0	0	0	2cda28c616aaa9fe
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	with	-11	0	1	0	Fence	Fence	turn	19.5	16.0	37.1	41.3					1015	14	bbe6455522ea09ed
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	with	-10	0	2	1	Fence	Fence	turn	3.0	4.5	35.8	33.1	7.77	0.00	0.88	0.0	0	0	b1c585d29ff27eca
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	with	-9	0	3	1	Fence	Fence	turn	3.0	4.5	50.4	45.1	9.26	0.00	0.94	0.0	0	0	82dabdde2b9bfe78
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	against	-13	0	1	0	Fence	Fence	turn	22.5	6.0	38.1	41.3					1012	16	ed45af54a44887b2
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	against	-14	0	2	1	Fence	Fence	turn	14.7	5.5	35.6	33.1	0.00	0.00	3.96	0.0	0	0	9324dc685e16839a
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	against	-15	0	3	1	Fence	Fence	turn	14.7	5.0	49.2	45.1	0.00	0.01	3.96	0.0	0	0	3b271a79cb4b963a
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	against	-11	0	1	0	Fence	Fence	turn	18.0	16.0	37.8	41.3					1014	13	ba89ce38e3ceaae3
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	against	-10	0	2	1	Fence	Fence	turn	5.0	14.5	34.8	33.1	0.00	0.00	3.96	0.0	0	0	4b47cb8a6ba7719f
+G16 sidebay|Curve bow|12m-r8|soft	-12	0	against	-9	0	3	1	Fence	Fence	turn	5.0	14.5	48.8	45.1	0.00	0.01	3.94	0.0	0	0	fcdda4ac74f659ae
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	with	-12	0	1	0	Fence	Fence	turn	21.0	4.0	37.7	41.3					419	15	0880eb30a03a7af3
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	with	-13	0	2	1	Fence	Fence	turn	16.5	3.0	39.5	33.1	4.73	0.00	5.44	0.0	0	0	25a69b8af8ecb36a
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	with	-14	0	3	1	Fence	Fence	turn	16.5	4.5	62.1	45.1	4.97	0.00	5.44	0.0	0	0	92a1bf1495857268
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	with	-10	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	b91b9dd119b664d9
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	with	-9	0	2	1	Fence	Fence	turn	15.5	4.5	35.0	33.1	0.00	0.01	4.17	0.0	0	0	380fa98137c9ad35
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	with	-8	0	3	1	Fence	Fence	turn	15.5	4.5	49.6	45.1	0.00	0.01	4.17	0.0	0	0	9a65f95ce854d35e
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	against	-12	0	1	0	Fence	Fence	turn	22.5	6.0	38.0	41.3					1005	16	53c210fe050ffcff
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	against	-13	0	2	1	Fence	Fence	turn	15.0	5.0	35.1	33.1	0.00	0.01	4.00	0.0	0	0	19a9aa88b79b1d3e
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	against	-14	0	3	1	Fence	Fence	turn	15.0	5.5	49.9	45.1	0.00	0.00	4.00	0.0	0	0	54f46e465da1e344
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	against	-10	0	1	0	Fence	Fence	turn	18.0	16.0	37.8	41.3					1014	13	f4abefcab52d8e10
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	against	-9	0	2	1	Fence	Fence	turn	5.0	14.5	34.7	33.1	0.00	0.00	3.94	0.0	0	0	2a340a9bf84fcf31
+G16 sidebay|Curve bow|12m-r8|soft	-11	0	against	-8	0	3	1	Fence	Fence	turn	5.0	14.5	48.7	45.1	0.01	0.00	4.08	0.0	0	0	81f2c2aef8a8b00d
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	with	-11	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	fe7ed0f3b8473c7c
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	with	-12	0	2	1	Fence	Fence	turn	4.5	3.0	35.8	33.1	7.77	0.00	0.88	0.0	0	0	21942defd8f5085a
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	with	-13	0	3	1	Fence	Fence	turn	4.5	3.0	56.9	45.1	12.52	0.00	0.88	0.0	0	0	09d020a06793952f
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	with	-9	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	124df85761ae7818
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	with	-8	0	2	1	Fence	Fence	turn	17.0	4.5	36.6	33.1	0.01	0.01	4.06	0.0	0	0	50b051de77618454
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	with	-7	0	3	1	Fence	Fence	turn	17.0	6.0	52.8	45.1	0.00	0.00	4.06	0.0	0	0	242cb509d5056db3
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	against	-11	0	1	0	Fence	Fence	turn	22.5	6.0	37.9	41.3					1002	16	4a2954de1ccd75ac
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	against	-12	0	2	1	Fence	Fence	turn	14.5	5.0	34.8	33.1	0.00	0.00	3.96	0.0	0	0	3507dd5d6d0cde67
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	against	-13	0	3	1	Fence	Fence	turn	14.5	5.0	48.9	45.1	0.00	0.01	3.96	0.0	0	0	9b9288451484a4ad
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	against	-9	0	1	0	Fence	Fence	turn	18.0	16.0	37.9	41.3					1014	13	fcffc8d97e276113
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	against	-8	0	2	1	Fence	Fence	turn	5.0	14.5	34.7	33.1	0.01	0.00	4.08	0.0	0	0	bffb1e9f33bbca54
+G16 sidebay|Curve bow|12m-r8|soft	-10	0	against	-7	0	3	1	Fence	Fence	turn	5.0	14.5	48.7	45.1	0.01	0.00	3.99	0.0	0	0	ee16792a1935bef2
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	with	-10	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	c393aeacd7b948ba
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	with	-11	0	2	1	Fence	Fence	turn	4.5	15.5	35.0	33.1	0.00	0.01	4.17	0.0	0	0	f063890f5a4cbc49
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	with	-12	0	3	1	Fence	Fence	turn	4.5	3.0	50.4	45.1	9.26	0.00	0.94	0.0	0	0	0749edb1d102cdc0
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	with	-8	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	a7b08548566c564e
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	with	-7	0	2	1	Fence	Fence	turn	15.5	6.0	36.5	33.1	0.00	0.00	4.19	0.0	0	0	4fc12219b094bf48
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	with	-6	0	3	1	Fence	Fence	turn	15.5	4.5	49.6	45.1	0.01	0.00	4.19	0.0	0	0	de1aa7e45bfe6118
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	against	-10	0	1	0	Fence	Fence	turn	22.5	6.0	37.9	41.3					931	16	eaf89ff742f2e00a
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	against	-11	0	2	1	Fence	Fence	turn	14.5	5.0	34.7	33.1	0.00	0.00	3.94	0.0	0	0	bb58446ff45ac76d
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	against	-12	0	3	1	Fence	Fence	turn	14.5	5.0	48.8	45.1	0.00	0.01	3.94	0.0	0	0	517ef3802625bfce
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	against	-8	0	1	0	Fence	Fence	turn	18.0	16.0	38.0	41.3					1014	13	9b6b068d645f8058
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	against	-7	0	2	1	Fence	Fence	turn	5.0	14.5	34.7	33.1	0.00	0.00	3.99	0.0	0	0	f0f4a238e1505a4b
+G16 sidebay|Curve bow|12m-r8|soft	-9	0	against	-6	0	3	1	Fence	Fence	turn	5.0	14.5	48.7	45.1	0.00	0.01	3.89	0.0	0	0	b8c50567318fc346
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	with	-9	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	4c15f2cc5bd93416
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	with	-10	0	2	1	Fence	Fence	turn	4.5	17.0	36.6	33.1	0.01	0.01	4.06	0.0	0	0	7f0a8b6617d543e8
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	with	-11	0	3	1	Fence	Fence	turn	4.5	15.5	49.6	45.1	0.00	0.01	4.17	0.0	0	0	5a0423662d4593c2
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	with	-7	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	1807f9d9c329fc63
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	with	-6	0	2	1	Fence	Fence	turn	15.5	4.5	35.0	33.1	0.00	0.01	4.09	0.0	0	0	7df743168858f616
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	with	-5	0	3	1	Fence	Fence	turn	15.5	4.5	49.6	45.1	0.00	0.01	4.09	0.0	0	0	7a2a131a53471041
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	against	-9	0	1	0	Fence	Fence	turn	22.5	6.0	37.8	41.3					964	16	817a0e8754076cdd
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	against	-10	0	2	1	Fence	Fence	turn	14.5	5.0	34.7	33.1	0.01	0.00	4.08	0.0	0	0	44690dd744823aa4
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	against	-11	0	3	1	Fence	Fence	turn	14.5	5.0	48.7	45.1	0.01	0.00	4.08	0.0	0	0	6f4861e143aaf62d
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	against	-7	0	1	0	Fence	Fence	turn	18.0	16.0	38.0	41.3					1014	13	4df027e73da0477d
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	against	-6	0	2	1	Fence	Fence	turn	5.0	14.5	34.8	33.1	0.00	0.01	3.89	0.0	0	0	4e3c89b1b925ccb5
+G16 sidebay|Curve bow|12m-r8|soft	-8	0	against	-5	0	3	1	Fence	Fence	turn	5.0	14.5	48.9	45.1	0.01	0.00	4.01	0.0	0	0	ab52c04cc2e4a0d4
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	with	-8	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	487546d07f5e04d9
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	with	-9	0	2	1	Fence	Fence	turn	6.0	15.5	36.5	33.1	0.00	0.00	4.19	0.0	0	0	5f36c658b73f1594
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	with	-10	0	3	1	Fence	Fence	turn	6.0	17.0	52.8	45.1	0.00	0.00	4.06	0.0	0	0	8d3f98b02e91291b
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	with	-6	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	99499f8119a03bb1
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	with	-5	0	2	1	Fence	Fence	turn	15.5	4.5	34.9	33.1	0.00	0.01	4.11	0.0	0	0	5732b01487a7d9ce
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	with	-4	0	3	1	Fence	Fence	turn	15.5	4.5	49.5	45.1	0.00	0.00	4.11	0.0	0	0	047507a88ee505c9
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	against	-8	0	1	0	Fence	Fence	turn	22.5	6.0	37.7	41.3					980	16	6998a1440bb48235
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	against	-9	0	2	1	Fence	Fence	turn	14.5	5.0	34.7	33.1	0.00	0.00	3.99	0.0	0	0	2fbee5a01033ff2b
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	against	-10	0	3	1	Fence	Fence	turn	14.5	5.0	48.7	45.1	0.01	0.00	3.99	0.0	0	0	35b413663663a0ca
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	against	-6	0	1	0	Fence	Fence	turn	18.0	16.0	38.1	41.3					1014	13	21ea3277c51d0c35
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	against	-5	0	2	1	Fence	Fence	turn	5.0	14.5	34.9	33.1	0.00	0.00	4.01	0.0	0	0	a70566e711ce4733
+G16 sidebay|Curve bow|12m-r8|soft	-7	0	against	-4	0	3	1	Fence	Fence	turn	5.0	14.0	48.3	45.1	0.00	0.00	3.98	0.0	0	0	4da0509256677d6b
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	with	-7	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	644ae0f4edbde22c
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	with	-8	0	2	1	Fence	Fence	turn	4.5	15.5	35.0	33.1	0.00	0.01	4.09	0.0	0	0	54e34b38994e0dca
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	with	-9	0	3	1	Fence	Fence	turn	4.5	15.5	49.6	45.1	0.01	0.00	4.19	0.0	0	0	45d53db83d9dd924
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	with	-5	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	1dab7831c400c9c0
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	with	-4	0	2	1	Fence	Fence	turn	15.5	4.5	35.0	33.1	0.01	0.00	4.13	0.0	0	0	58f4bf48ec78d414
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	with	-3	1	3	1	Fence	Fence	turn	15.5	4.5	49.6	45.1	0.01	0.00	4.13	0.0	0	0	7a4664115fcb187f
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	against	-7	0	1	0	Fence	Fence	turn	22.5	6.0	37.7	41.3					980	16	c1b82b23894d8d27
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	against	-8	0	2	1	Fence	Fence	turn	14.5	5.0	34.8	33.1	0.00	0.01	3.89	0.0	0	0	725047b7bdc5d709
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	against	-9	0	3	1	Fence	Fence	turn	14.5	5.0	48.7	45.1	0.00	0.01	3.89	0.0	0	0	2d5106b67f86325e
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	against	-5	0	1	0	Fence	Fence	turn	18.0	16.0	38.2	41.3					1014	13	8e8a4d2ae80a9561
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	against	-4	0	2	1	Fence	Fence	turn	5.0	14.0	34.4	33.1	0.00	0.01	3.98	0.0	0	0	2db47cf44a16a240
+G16 sidebay|Curve bow|12m-r8|soft	-6	0	against	-3	0	3	1	Fence	Fence	turn	5.0	14.0	48.2	45.1	0.00	0.01	4.00	0.0	0	0	54c4e597b97a07fe
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	with	-6	0	1	0	Fence	Fence	turn	18.0	16.0	37.0	41.3					1014	13	290262bce521166d
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	with	-7	0	2	1	Fence	Fence	turn	4.5	15.5	34.9	33.1	0.00	0.01	4.11	0.0	0	0	dc9d0b6ddc8e02be
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	with	-8	0	3	1	Fence	Fence	turn	4.5	15.5	49.6	45.1	0.00	0.01	4.09	0.0	0	0	86dc8001828fdba5
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	with	-4	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	f29a3f9b8ee47554
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	with	-3	1	2	1	Fence	Fence	turn	15.8	4.5	35.4	33.1	0.00	0.01	4.05	0.0	0	0	dcb171899c0a35af
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	with	-2	1	3	1	Fence	Fence	turn	15.8	4.5	50.0	45.1	0.00	0.01	4.05	0.0	0	0	0a1716780bd7de75
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	against	-6	0	1	0	Fence	Fence	turn	22.5	6.0	37.6	41.3					890	16	e608ed91a39980e0
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	against	-7	0	2	1	Fence	Fence	turn	14.5	5.0	34.9	33.1	0.00	0.00	4.01	0.0	0	0	aafbcf8f74f26c1f
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	against	-8	0	3	1	Fence	Fence	turn	14.5	5.0	48.9	45.1	0.01	0.00	4.01	0.0	0	0	5ed21fd1ce9df3c8
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	against	-4	0	1	0	Fence	Fence	turn	18.0	16.0	38.2	41.3					1014	13	477e23a615c7a6e5
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	against	-3	0	2	1	Fence	Fence	turn	4.9	14.0	34.4	33.1	0.00	0.00	4.00	0.0	0	0	ba1fe24c87cfb49a
+G16 sidebay|Curve bow|12m-r8|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	4.9	15.0	49.4	45.1	0.01	0.00	3.84	0.0	0	0	fd9d1c0399116b6b
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	with	-5	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	0fcac86cb3972375
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	with	-6	0	2	1	Fence	Fence	turn	4.5	15.5	35.0	33.1	0.01	0.00	4.13	0.0	0	0	f4ca6f9a97dfcd94
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	with	-7	0	3	1	Fence	Fence	turn	4.5	15.5	49.5	45.1	0.00	0.00	4.11	0.0	0	0	65f1bbc955784281
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	with	-3	1	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	5b53427e37ce751f
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	with	-2	1	2	1	Fence	Fence	turn	15.5	4.5	34.9	33.1	0.00	0.01	4.17	0.0	0	0	311ca8abf50b5e68
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	with	-1	1	3	1	Fence	Fence	NoRoomToLand									0		
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	against	-5	0	1	0	Fence	Fence	turn	22.5	6.0	37.5	41.3					951	16	3207a9690bf6badf
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	against	-6	0	2	1	Fence	Fence	turn	14.0	5.0	34.4	33.1	0.00	0.01	3.98	0.0	0	0	15124995947c8bb4
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	against	-7	0	3	1	Fence	Fence	turn	14.0	5.0	48.3	45.1	0.00	0.00	3.98	0.0	0	0	3f7fed3afee3476f
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	against	-3	0	1	0	Fence	Fence	turn	18.0	16.0	38.3	41.3					1014	13	3413bb3e9ae1b2de
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	against	-2	0	2	1	Fence	Fence	turn	5.0	15.0	35.6	33.1	0.01	0.00	3.84	0.0	0	0	a2f4e0ca56409ed8
+G16 sidebay|Curve bow|12m-r8|soft	-4	0	against	-1	0	3	1	Fence	Fence	turn	5.0	14.0	48.1	45.1	0.00	0.00	4.01	0.0	0	0	165b83fa0e889aa1
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	with	-4	0	1	0	Fence	Fence	turn	4.5	25.0	97.2	41.3					1065	64	fcee465267d7a9a0
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	with	-5	0	2	1	Fence	Fence	turn	4.5	25.0	105.0	33.1	29.00	2.62	17.97	67.7	1673	672	4404d8c103a66ae2
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	with	-6	0	3	1	Fence	Fence	turn	18.0	16.0	136.5	45.1	29.00	2.34	24.83	105.3	1014	13	18ff37f3a1503395
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	with	-2	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	7fd372d75ffd073a
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	with	-1	0	2	1	Fence	Fence	turn	16.5	16.0	35.0	33.1	0.00	5.87	4.67	8.8	1022	21	3ec175398d942dda
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	19.5	25.0	45.1	45.1	0.00	11.47	6.97	15.1	1449	448	f8a0e0f625b940d9
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	against	-4	0	1	0	Fence	Fence	turn	22.5	6.0	37.5	41.3					983	16	e51136e27dda218a
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	against	-5	0	2	1	Fence	Fence	turn	14.0	5.5	35.0	33.1	0.00	0.00	4.00	0.0	0	0	59eae90ec3edc552
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	against	-6	0	3	1	Fence	Fence	turn	14.0	5.0	48.2	45.1	0.00	0.01	4.00	0.0	0	0	a7e42969f456b496
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	against	-2	0	1	0	Fence	Fence	turn	18.0	16.0	38.3	41.3					1014	13	c83b5ef0fddb727e
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	against	-1	0	2	1	Fence	Fence	turn	5.0	14.0	34.4	33.1	0.00	0.00	4.01	0.0	0	0	4da714c8ed89c6fa
+G16 sidebay|Curve bow|12m-r8|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	5.0	15.5	50.0	45.1	0.00	0.00	3.82	0.0	0	0	5ad990588309dfc7
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	with	-4	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	bbb73248a30e9218
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	with	-5	0	2	1	Fence	Fence	turn	4.5	17.0	36.6	33.1	0.00	0.01	4.05	0.0	0	0	35b8888d6b05c650
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	with	-6	0	3	1	Fence	Fence	turn	4.5	15.5	49.6	45.1	0.01	0.00	4.13	0.0	0	0	6ed87e408b92b7ab
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	with	-2	1	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	3f2926ffc458426c
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	with	-1	1	2	1	Fence	Fence	NoRoomToLand									0		
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	with	0	0	3	1	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	against	-4	0	1	0	Fence	Fence	turn	3.0	60.0	128.6	41.3					1161	160	bcf278658d7aba6d
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	against	-5	0	2	1	Fence	Fence	turn	3.0	60.0	120.6	33.1	29.00	2.15	30.00	81.6	1061	60	52bf7ea415647f72
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	against	-6	0	3	1	Fence	Fence	turn	10.5	60.0	121.6	45.1	29.00	1.54	30.00	90.1	1009	8	0095d6e9a1cd6682
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	against	-2	1	1	0	Fence	Fence	turn	34.5	2.0	36.8	41.3					1025	24	a46cbba388aebbd0
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	against	-1	1	2	1	Fence	Fence	NoRoomToLand									0		
+G16 sidebay|Curve bow|12m-r8|soft	-3	1	against	0	0	3	1	Fence	Fence	turn	3.0	25.0	193.1	45.1	29.00	4.18	30.00	154.2	1065	64	1523f8a3c2e898f2
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	with	-3	0	1	0	Fence	Fence	turn	18.0	16.0	37.0	41.3					1014	13	a6e36a668e0220b2
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	with	-4	0	2	1	Fence	Fence	turn	4.5	25.0	112.0	33.1	23.94	9.87	15.37	58.9	1297	296	f03e5c0025861dd6
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	with	-5	0	3	1	Fence	Fence	turn	4.5	25.0	119.8	45.1	28.11	8.89	18.01	69.8	1201	200	8cb905211ef39ade
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	with	-1	0	1	0	Fence	Fence	turn	22.5	16.0	38.4	41.3					1017	16	afe147cf0b3b0607
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	with	0	0	2	1	Fence	Fence	turn	12.0	20.0	35.1	33.1	0.00	5.27	5.01	2.5	1073	72	3556a6c5ffe98e67
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	with	1	0	3	1	Fence	Fence	turn	12.0	25.0	48.8	45.1	0.00	5.94	6.97	19.3	1097	96	e92ea4cf334f5480
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	against	-3	0	1	0	Fence	Fence	turn	22.5	6.0	37.4	41.3					949	16	42b7bdfd6912b2e8
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	against	-4	0	2	1	Fence	Fence	turn	13.9	5.0	34.6	33.1	0.01	0.00	3.84	0.0	0	0	04455e51fa58d0b0
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	against	-5	0	3	1	Fence	Fence	turn	13.9	5.5	48.9	45.1	0.01	0.00	3.84	0.0	0	0	380c4b26a844703b
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	against	-1	0	1	0	Fence	Fence	turn	18.0	16.0	38.4	41.3					1014	13	79cf2539d1d8b9f0
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	against	0	0	2	1	Fence	Fence	turn	5.0	15.5	36.3	33.1	0.00	0.00	3.82	0.0	0	0	3713541681a77947
+G16 sidebay|Curve bow|12m-r8|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	5.0	14.0	48.2	45.1	0.01	0.00	3.90	0.0	0	0	36a6c9fd3849a9cb
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	with	-3	1	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					815	13	d6313f7e0e6a0b71
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	with	-4	0	2	1	Fence	Fence	turn	4.5	15.5	34.9	33.1	0.00	0.01	4.17	0.0	0	0	54649ab444bc84e8
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	with	-5	0	3	1	Fence	Fence	turn	4.5	17.0	51.2	45.1	0.00	0.01	4.05	0.0	0	0	aec3cd1309b0f792
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	with	-1	1	1	0	Fence	Fence	NoRoomToLand									0		
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	with	0	0	2	1	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	with	1	0	3	1	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	against	-3	1	1	0	Fence	Fence	turn	9.0	40.0	37.9	41.3					1249	248	430413cbdc62d8ec
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	against	-4	0	2	1	Fence	Fence	turn	3.0	60.0	153.6	33.1	29.00	8.99	30.00	86.9	1953	952	b8fe1ee8463cb29b
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	against	-5	0	3	1	Fence	Fence	turn	3.0	60.0	145.5	45.1	29.00	7.36	30.00	82.0	2173	1172	bd51c14ca1ef991f
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	against	-1	1	1	0	Fence	Fence	NoRoomToLand									0		
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	against	0	0	2	1	Fence	Fence	turn	3.0	25.0	228.7	33.1	29.00	13.96	30.00	160.9	1385	384	3b9ca62408ae3bc5
+G16 sidebay|Curve bow|12m-r8|soft	-2	1	against	1	0	3	1	Fence	Fence	turn	3.0	30.0	234.2	45.1	29.00	14.85	30.00	185.0	1185	184	cec17857975e2893
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	with	-2	0	1	0	Fence	Fence	turn	24.0	12.0	37.3	41.3					1018	17	e15c2d0e6585a74f
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	with	-3	0	2	1	Fence	Fence	turn	15.0	16.0	34.7	33.1	0.00	5.87	4.43	5.7	1017	16	2ef13c54e35e9ccf
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	with	-4	0	3	1	Fence	Fence	turn	13.5	25.0	126.3	45.1	20.80	16.06	15.40	71.9	4693	3692	45d0ccd325eded72
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	with	0	0	1	0	Fence	Fence	turn	18.0	20.0	37.4	41.3					1229	228	11bfe2e3984f98db
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	with	1	0	2	1	Fence	Fence	turn	4.0	20.5	38.0	33.1	0.01	0.00	4.82	0.0	0	0	92f5b7d7992035c8
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	with	2	0	3	1	Fence	Fence	turn	4.0	19.5	53.5	45.1	0.01	0.00	4.76	0.0	0	0	d884e811a96fcd7d
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	against	-2	0	1	0	Fence	Fence	turn	22.5	6.0	37.3	41.3					967	16	a928582546f433de
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	against	-3	0	2	1	Fence	Fence	turn	14.0	5.0	34.4	33.1	0.00	0.00	4.01	0.0	0	0	06dfb6817dbfeeb2
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	14.0	5.0	48.1	45.1	0.00	0.00	4.01	0.0	0	0	4280f7781cf1c58d
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	against	0	0	1	0	Fence	Fence	turn	18.0	16.0	38.4	41.3					1014	13	378e5491adcb6f4c
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	5.0	14.0	34.6	33.1	0.00	0.00	3.90	0.0	0	0	d57185d12f17298d
+G16 sidebay|Curve bow|12m-r8|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	5.0	2.5	52.5	45.1	11.78	0.00	1.12	0.0	0	0	c1e82d2c1227a740
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	with	-2	1	1	0	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	with	-3	1	2	1	Fence	Fence	turn	4.3	15.5	34.8	33.1	0.01	0.00	4.13	0.0	0	0	8519ad6ce3b2bacd
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	with	-4	0	3	1	Fence	Fence	turn	4.3	15.5	49.4	45.1	0.00	0.01	4.17	0.0	0	0	128b7500cb1187a4
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	with	0	0	1	0	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	with	1	0	2	1	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	with	2	0	3	1	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	against	-2	1	1	0	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	against	-3	1	2	1	Fence	Fence	turn	2.5	31.5	41.7	33.1	0.00	0.00	5.92	0.0	0	0	7023430f7517f2ea
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	against	-4	0	3	1	Fence	Fence	turn	3.0	25.0	214.1	45.1	29.00	14.01	30.00	158.6	1461	460	9fee8205f8125e30
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	against	0	0	1	0	Fence	Fence	turn	3.0	25.0	243.1	41.3					2169	1168	36d9c900e680de0c
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	against	1	0	2	1	Fence	Fence	turn	3.0	30.0	259.2	33.1	29.00	18.02	30.00	206.2	1329	328	90adaa6022b80a63
+G16 sidebay|Curve bow|12m-r8|soft	-1	1	against	2	0	3	1	Fence	Fence	turn	3.0	40.0	242.6	45.1	29.00	18.44	30.00	181.3	2345	1344	db1c9a90702da65e
+G16 sidebay|Curve bow|12m-r8|soft	0	0	with	-1	0	1	0	Fence	Fence	turn	27.0	4.0	37.2	41.3					1021	20	f892753187b53490
+G16 sidebay|Curve bow|12m-r8|soft	0	0	with	-2	0	2	1	Fence	Fence	turn	21.0	12.0	34.5	33.1	0.00	5.27	5.45	5.4	1040	39	6337706f124567ae
+G16 sidebay|Curve bow|12m-r8|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	25.5	20.0	45.1	45.1	0.00	11.47	7.11	17.5	1861	860	8419cb8dcca3c1a7
+G16 sidebay|Curve bow|12m-r8|soft	0	0	with	1	0	1	0	Fence	Fence	turn	18.0	20.0	37.9	41.3					1257	256	707991e0f7338415
+G16 sidebay|Curve bow|12m-r8|soft	0	0	with	2	0	2	1	Fence	Fence	turn	5.0	19.5	37.8	33.1	0.00	0.00	4.76	0.0	0	0	51878b82bdbe9d19
+G16 sidebay|Curve bow|12m-r8|soft	0	0	with	3	0	3	1	Fence	Fence	turn	5.0	11.0	54.7	45.1	5.17	0.00	4.42	0.0	0	0	014f266dbcfaddbc
+G16 sidebay|Curve bow|12m-r8|soft	0	0	against	-1	0	1	0	Fence	Fence	turn	22.5	6.0	37.3	41.3					825	16	16b1ff4354646876
+G16 sidebay|Curve bow|12m-r8|soft	0	0	against	-2	0	2	1	Fence	Fence	turn	15.5	5.0	36.3	33.1	0.00	0.00	3.82	0.0	0	0	283e38c5ad47204f
+G16 sidebay|Curve bow|12m-r8|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	15.5	5.0	50.0	45.1	0.00	0.00	3.82	0.0	0	0	8ff91dca50a31123
+G16 sidebay|Curve bow|12m-r8|soft	0	0	against	1	0	1	0	Fence	Fence	turn	18.0	16.0	38.5	41.3					1014	13	7c563c67ee23e3c5
+G16 sidebay|Curve bow|12m-r8|soft	0	0	against	2	0	2	1	Fence	Fence	turn	5.0	2.5	38.8	33.1	8.86	0.00	1.12	0.0	0	0	73f26688228564d7
+G16 sidebay|Curve bow|12m-r8|soft	0	0	against	3	0	3	1	Fence	Fence	turn	5.0	4.5	65.5	45.1	12.02	0.00	1.12	0.0	0	0	19b1da66a50cbba8
+G16 sidebay|Curve bow|12m-r8|soft	1	0	with	0	0	1	0	Fence	Fence	turn	27.0	4.0	37.2	41.3					1021	20	6afb1738e428bdd6
+G16 sidebay|Curve bow|12m-r8|soft	1	0	with	-1	0	2	1	Fence	Fence	turn	19.6	4.0	37.1	33.1	0.01	0.00	4.82	0.0	0	0	595df9584140dcf7
+G16 sidebay|Curve bow|12m-r8|soft	1	0	with	-2	0	3	1	Fence	Fence	turn	22.5	12.0	50.2	45.1	0.00	5.94	5.89	16.3	1019	18	cf9547efb8750a22
+G16 sidebay|Curve bow|12m-r8|soft	1	0	with	2	0	1	0	Fence	Fence	turn	18.0	20.0	37.4	41.3					1237	236	1ad2a5f808a99692
+G16 sidebay|Curve bow|12m-r8|soft	1	0	with	3	0	2	1	Fence	Fence	turn	4.0	11.0	36.8	33.1	4.71	0.00	4.42	0.0	0	0	d0273d0fd23dbe93
+G16 sidebay|Curve bow|12m-r8|soft	1	0	with	4	0	3	1	Fence	Fence	turn	4.0	5.5	53.2	45.1	11.30	0.00	0.87	0.0	0	0	a9335e04d3ec3a48
+G16 sidebay|Curve bow|12m-r8|soft	1	0	against	0	0	1	0	Fence	Fence	turn	22.5	6.0	37.3	41.3					679	16	2f4f7e824641ba04
+G16 sidebay|Curve bow|12m-r8|soft	1	0	against	-1	0	2	1	Fence	Fence	turn	14.0	5.0	34.6	33.1	0.00	0.00	3.90	0.0	0	0	90593e829bd1a359
+G16 sidebay|Curve bow|12m-r8|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	14.0	5.0	48.2	45.1	0.01	0.00	3.90	0.0	0	0	cc5fbcdc37364bcf
+G16 sidebay|Curve bow|12m-r8|soft	1	0	against	2	0	1	0	Fence	Fence	turn	28.5	2.0	36.8	41.3					818	20	f11b861fe2531e7a
+G16 sidebay|Curve bow|12m-r8|soft	1	0	against	3	0	2	1	Fence	Fence	turn	26.0	4.5	43.9	33.1	2.63	0.00	5.80	0.0	0	0	d9fd2e37238bd011
+G16 sidebay|Curve bow|12m-r8|soft	1	0	against	4	0	3	1	Fence	Fence	turn	26.0	4.0	67.6	45.1	2.66	0.00	5.80	0.0	0	0	dc175bebbd1f6b7f
+G16 sidebay|Curve bow|12m-r8|soft	2	0	with	1	0	1	0	Fence	Fence	turn	27.0	4.0	37.2	41.3					1021	20	3943f7f71ad43179
+G16 sidebay|Curve bow|12m-r8|soft	2	0	with	0	0	2	1	Fence	Fence	turn	19.5	5.0	37.8	33.1	0.00	0.00	4.76	0.0	0	0	fa24c4ac29b052a5
+G16 sidebay|Curve bow|12m-r8|soft	2	0	with	-1	0	3	1	Fence	Fence	turn	19.5	4.0	53.5	45.1	0.01	0.00	4.76	0.0	0	0	b323329a851f3ee9
+G16 sidebay|Curve bow|12m-r8|soft	2	0	with	3	0	1	0	Fence	Fence	turn	18.0	12.0	37.7	41.3					703	13	0f32d7ae79a4df4f
+G16 sidebay|Curve bow|12m-r8|soft	2	0	with	4	0	2	1	Fence	Fence	turn	5.5	5.5	37.8	33.1	6.38	0.00	0.87	0.0	0	0	ae7259467d32ef0d
+G16 sidebay|Curve bow|12m-r8|soft	2	0	with	5	0	3	1	Fence	Fence	turn	5.5	4.5	51.4	45.1	7.47	0.00	0.91	0.0	0	0	5b50f6a10a4902de
+G16 sidebay|Curve bow|12m-r8|soft	2	0	against	1	0	1	0	Fence	Fence	turn	7.5	30.0	39.7	41.3					1073	72	ff0478e88ff79da5
+G16 sidebay|Curve bow|12m-r8|soft	2	0	against	0	0	2	1	Fence	Fence	turn	2.5	5.0	38.8	33.1	8.86	0.00	1.12	0.0	0	0	045c1653f2462bb3
+G16 sidebay|Curve bow|12m-r8|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	2.5	5.0	52.5	45.1	11.78	0.00	1.12	0.0	0	0	054f0b4994eb995c
+G16 sidebay|Curve bow|12m-r8|soft	2	0	against	3	0	1	0	Fence	Fence	turn	34.5	2.0	37.0	41.3					1025	24	6f33fe92be24ea8e
+G16 sidebay|Curve bow|12m-r8|soft	2	0	against	4	0	2	1	Fence	Fence	turn	31.0	4.0	42.7	33.1	0.00	0.00	5.92	0.0	0	0	4770178a81903290
+G16 sidebay|Curve bow|12m-r8|soft	2	0	against	5	0	3	1	Fence	Fence	turn	31.0	4.0	66.3	45.1	0.01	0.01	5.92	0.0	0	0	f5e653a4ccd31dcc
+G16 sidebay|Curve bow|12m-r8|soft	3	0	with	2	0	1	0	Fence	Fence	turn	18.0	4.0	36.8	41.3					235	13	5421a0ecde11078a
+G16 sidebay|Curve bow|12m-r8|soft	3	0	with	1	0	2	1	Fence	Fence	turn	11.0	4.0	36.8	33.1	4.71	0.00	4.42	0.0	0	0	084d9a9f8b81f177
+G16 sidebay|Curve bow|12m-r8|soft	3	0	with	0	0	3	1	Fence	Fence	turn	11.0	5.0	54.7	45.1	5.17	0.00	4.42	0.0	0	0	ea2dffdbbec7c084
+G16 sidebay|Curve bow|12m-r8|soft	3	0	with	4	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	11d86dbe5d2ebddc
+G16 sidebay|Curve bow|12m-r8|soft	3	0	with	5	0	2	1	Fence	Fence	turn	15.5	4.5	35.0	33.1	0.00	0.00	4.12	0.0	0	0	9223d53b289dfc5d
+G16 sidebay|Curve bow|12m-r8|soft	3	0	with	6	0	3	1	Fence	Fence	turn	15.5	4.5	49.6	45.1	0.01	0.00	4.12	0.0	0	0	f111a6ef9a06a825
+G16 sidebay|Curve bow|12m-r8|soft	3	0	against	2	0	1	0	Fence	Fence	turn	7.5	40.0	42.6	41.3					1037	36	8787547204109d34
+G16 sidebay|Curve bow|12m-r8|soft	3	0	against	1	0	2	1	Fence	Fence	turn	4.5	26.0	43.9	33.1	2.63	0.00	5.80	0.0	0	0	24e9f8086c0f1ad9
+G16 sidebay|Curve bow|12m-r8|soft	3	0	against	0	0	3	1	Fence	Fence	turn	4.5	5.0	65.5	45.1	12.02	0.00	1.12	0.0	0	0	ac5fcc33d070f138
+G16 sidebay|Curve bow|12m-r8|soft	3	0	against	4	0	1	0	Fence	Fence	turn	34.5	2.0	37.6	41.3					1025	24	4c0647e10d46ecf5
+G16 sidebay|Curve bow|12m-r8|soft	3	0	against	5	0	2	1	Fence	Fence	turn	30.5	4.0	42.4	33.1	0.00	0.01	5.79	0.0	0	0	d845b90ee30c0c31
+G16 sidebay|Curve bow|12m-r8|soft	3	0	against	6	0	3	1	Fence	Fence	turn	30.5	3.5	64.9	45.1	0.00	0.00	5.79	0.0	0	0	7f7f78d7c9d97fb1
+G16 sidebay|Curve bow|12m-r8|soft	4	0	with	3	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	ebbda7b8e315bc92
+G16 sidebay|Curve bow|12m-r8|soft	4	0	with	2	0	2	1	Fence	Fence	turn	4.5	5.5	36.8	33.1	6.38	0.00	0.87	0.0	0	0	9d292ab0c381d262
+G16 sidebay|Curve bow|12m-r8|soft	4	0	with	1	0	3	1	Fence	Fence	turn	4.5	4.0	52.2	45.1	11.30	0.00	0.87	0.0	0	0	ad38b249f2477697
+G16 sidebay|Curve bow|12m-r8|soft	4	0	with	5	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	39ba6ac7d62f1d03
+G16 sidebay|Curve bow|12m-r8|soft	4	0	with	6	0	2	1	Fence	Fence	turn	15.5	4.5	35.0	33.1	0.00	0.00	4.22	0.0	0	0	c21f7066bce21752
+G16 sidebay|Curve bow|12m-r8|soft	4	0	with	7	0	3	1	Fence	Fence	turn	15.5	4.5	49.5	45.1	0.00	0.01	4.22	0.0	0	0	0c14c8a39e70ef26
+G16 sidebay|Curve bow|12m-r8|soft	4	0	against	3	0	1	0	Fence	Fence	turn	19.5	30.0	36.9	41.3					1289	288	dcaa6a93089ca411
+G16 sidebay|Curve bow|12m-r8|soft	4	0	against	2	0	2	1	Fence	Fence	turn	3.0	31.0	41.7	33.1	0.00	0.00	5.92	0.0	0	0	1572fba0a16331cc
+G16 sidebay|Curve bow|12m-r8|soft	4	0	against	1	0	3	1	Fence	Fence	turn	3.0	26.0	66.5	45.1	2.66	0.00	5.80	0.0	0	0	c3487fd6a141679f
+G16 sidebay|Curve bow|12m-r8|soft	4	0	against	5	0	1	0	Fence	Fence	turn	33.0	4.0	38.3	41.3					1024	23	11ff995829a2414e
+G16 sidebay|Curve bow|12m-r8|soft	4	0	against	6	0	2	1	Fence	Fence	turn	31.0	3.5	43.4	33.1	0.00	0.01	5.77	0.0	0	0	d87d6401bae616d5
+G16 sidebay|Curve bow|12m-r8|soft	4	0	against	7	0	3	1	Fence	Fence	turn	31.0	3.0	65.5	45.1	0.00	0.01	5.77	0.0	0	0	8afc11d405af2ea9
+G16 sidebay|Curve bow|12m-r8|soft	5	0	with	4	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	06ce13b3d30f8170
+G16 sidebay|Curve bow|12m-r8|soft	5	0	with	3	0	2	1	Fence	Fence	turn	4.5	15.5	35.0	33.1	0.00	0.00	4.12	0.0	0	0	dd82004d205b2e4d
+G16 sidebay|Curve bow|12m-r8|soft	5	0	with	2	0	3	1	Fence	Fence	turn	4.5	5.5	51.4	45.1	7.47	0.00	0.91	0.0	0	0	dc05c91d07435a36
+G16 sidebay|Curve bow|12m-r8|soft	5	0	with	6	0	1	0	Fence	Fence	turn	24.0	6.0	37.6	41.3					1018	17	903e3838c1c0dde2
+G16 sidebay|Curve bow|12m-r8|soft	5	0	with	7	0	2	1	Fence	Fence	turn	15.5	4.5	34.9	33.1	0.00	0.01	4.09	0.0	0	0	2043329ef868ecd9
+G16 sidebay|Curve bow|12m-r8|soft	5	0	with	8	0	3	1	Fence	Fence	turn	15.5	6.5	51.6	45.1	0.00	0.00	4.09	0.0	0	0	df2016b6fc2dc710
+G16 sidebay|Curve bow|12m-r8|soft	5	0	against	4	0	1	0	Fence	Fence	turn	19.5	30.0	37.5	41.3					1261	260	b68afc756560ae8e
+G16 sidebay|Curve bow|12m-r8|soft	5	0	against	3	0	2	1	Fence	Fence	turn	2.8	30.5	41.2	33.1	0.00	0.01	5.79	0.0	0	0	f227afcd7672a000
+G16 sidebay|Curve bow|12m-r8|soft	5	0	against	2	0	3	1	Fence	Fence	turn	2.8	31.0	65.1	45.1	0.01	0.01	5.92	0.0	0	0	345d566013cf2201
+G16 sidebay|Curve bow|12m-r8|soft	5	0	against	6	0	1	0	Fence	Fence	turn	33.0	4.0	37.8	41.3					1024	23	1c25be8122e4bea2
+G16 sidebay|Curve bow|12m-r8|soft	5	0	against	7	0	2	1	Fence	Fence	turn	28.8	3.0	40.8	33.1	0.00	0.01	5.71	0.0	0	0	ce907cacad43edb5
+G16 sidebay|Curve bow|12m-r8|soft	5	0	against	8	0	3	1	Fence	Fence	turn	28.8	3.0	63.0	45.1	0.00	0.01	5.71	0.0	0	0	fe3b6546089d0758
+G16 sidebay|Curve bow|12m-r8|soft	6	0	with	5	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	16ba7d9d0e89760e
+G16 sidebay|Curve bow|12m-r8|soft	6	0	with	4	0	2	1	Fence	Fence	turn	4.5	15.5	35.0	33.1	0.00	0.00	4.22	0.0	0	0	efb8cce350b6bcbe
+G16 sidebay|Curve bow|12m-r8|soft	6	0	with	3	0	3	1	Fence	Fence	turn	4.5	15.5	49.6	45.1	0.01	0.00	4.12	0.0	0	0	3913d90da5353479
+G16 sidebay|Curve bow|12m-r8|soft	6	0	with	7	0	1	0	Fence	Fence	turn	24.0	6.0	37.6	41.3					1018	17	bab81515d0f5f5d8
+G16 sidebay|Curve bow|12m-r8|soft	6	0	with	8	0	2	1	Fence	Fence	turn	15.5	6.5	37.0	33.1	0.01	0.00	4.26	0.0	0	0	3c954eb761f25eda
+G16 sidebay|Curve bow|12m-r8|soft	6	0	with	9	0	3	1	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	6	0	against	5	0	1	0	Fence	Fence	turn	19.5	30.0	38.4	41.3					1277	276	ccf4f726a3d8b75d
+G16 sidebay|Curve bow|12m-r8|soft	6	0	against	4	0	2	1	Fence	Fence	turn	2.9	31.0	42.8	33.1	0.00	0.01	5.77	0.0	0	0	095f660b83718625
+G16 sidebay|Curve bow|12m-r8|soft	6	0	against	3	0	3	1	Fence	Fence	turn	2.9	30.5	64.3	45.1	0.00	0.00	5.79	0.0	0	0	e837fd8725da2b7d
+G16 sidebay|Curve bow|12m-r8|soft	6	0	against	7	0	1	0	Fence	Fence	turn	33.0	4.0	37.3	41.3					1027	26	750001b308a7e6e1
+G16 sidebay|Curve bow|12m-r8|soft	6	0	against	8	0	2	1	Fence	Fence	turn	28.0	3.0	40.2	33.1	0.00	0.00	5.74	0.0	0	0	64e7bb24366d49b4
+G16 sidebay|Curve bow|12m-r8|soft	6	0	against	9	0	3	1	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	7	0	with	6	0	1	0	Fence	Fence	turn	18.0	16.0	36.9	41.3					1014	13	b6eb0a40e9c4a3dd
+G16 sidebay|Curve bow|12m-r8|soft	7	0	with	5	0	2	1	Fence	Fence	turn	4.5	15.5	34.9	33.1	0.00	0.01	4.09	0.0	0	0	d5250b9eb622acd9
+G16 sidebay|Curve bow|12m-r8|soft	7	0	with	4	0	3	1	Fence	Fence	turn	4.5	15.5	49.5	45.1	0.00	0.01	4.22	0.0	0	0	e4c37b27fc9c9f9e
+G16 sidebay|Curve bow|12m-r8|soft	7	0	with	8	0	1	0	Fence	Fence	turn	24.0	6.0	37.5	41.3					1018	17	e70da3fd533f17c7
+G16 sidebay|Curve bow|12m-r8|soft	7	0	with	9	0	2	1	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	7	0	against	6	0	1	0	Fence	Fence	turn	19.5	30.0	38.4	41.3					1253	252	9a46e30efb42b3f0
+G16 sidebay|Curve bow|12m-r8|soft	7	0	against	5	0	2	1	Fence	Fence	turn	2.3	29.5	40.8	33.1	0.00	0.01	5.71	0.0	0	0	5ed0c7ecebf5be97
+G16 sidebay|Curve bow|12m-r8|soft	7	0	against	4	0	3	1	Fence	Fence	turn	2.3	31.0	64.8	45.1	0.00	0.01	5.77	0.0	0	0	123fbed2960509ef
+G16 sidebay|Curve bow|12m-r8|soft	7	0	against	8	0	1	0	Fence	Fence	turn	31.5	4.0	38.2	41.3					1023	22	f15794760366646f
+G16 sidebay|Curve bow|12m-r8|soft	7	0	against	9	0	2	1	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	8	0	with	7	0	1	0	Fence	Fence	turn	18.0	16.0	37.0	41.3					999	13	43731e83790ca7ba
+G16 sidebay|Curve bow|12m-r8|soft	8	0	with	6	0	2	1	Fence	Fence	turn	6.5	15.5	37.0	33.1	0.01	0.00	4.26	0.0	0	0	9011ba0f082b5f0a
+G16 sidebay|Curve bow|12m-r8|soft	8	0	with	5	0	3	1	Fence	Fence	turn	6.5	15.5	51.6	45.1	0.00	0.00	4.09	0.0	0	0	0594229af2510694
+G16 sidebay|Curve bow|12m-r8|soft	8	0	with	9	0	1	0	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	8	0	against	7	0	1	0	Fence	Fence	turn	18.0	30.0	39.6	41.3					1185	184	f558cfdd94834f9c
+G16 sidebay|Curve bow|12m-r8|soft	8	0	against	6	0	2	1	Fence	Fence	turn	3.0	28.0	40.2	33.1	0.00	0.00	5.74	0.0	0	0	3bda34fd970e1fb0
+G16 sidebay|Curve bow|12m-r8|soft	8	0	against	5	0	3	1	Fence	Fence	turn	3.0	29.5	63.7	45.1	0.00	0.01	5.71	0.0	0	0	95a194266460660c
+G16 sidebay|Curve bow|12m-r8|soft	8	0	against	9	0	1	0	Fence	Fence	NoTurnFits									300		
+G16 sidebay|Curve bow|12m-r8|soft	9	0	with	8	0	1	0	Fence	Fence	turn	12.0	25.0	40.7	41.3					1125	124	61056d6657acce09
+G16 sidebay|Curve bow|12m-r8|soft	9	0	with	7	0	2	1	Fence	Fence	turn	6.0	15.5	36.4	33.1	0.01	0.00	4.11	0.0	0	0	9752f372f7c5d3d8
+G16 sidebay|Curve bow|12m-r8|soft	9	0	with	6	0	3	1	Fence	Fence	turn	6.0	15.5	51.1	45.1	0.01	0.00	4.26	0.0	0	0	30e71f3a4083d4e2
+G16 sidebay|Curve bow|12m-r8|soft	9	0	against	8	0	1	0	Fence	Fence	BudgetSpent									5000		
+G16 sidebay|Curve bow|12m-r8|soft	9	0	against	7	0	2	1	Fence	Fence	turn	4.0	27.5	41.1	33.1	0.00	0.00	5.64	0.0	0	0	7aabfb113faa8dad
+G16 sidebay|Curve bow|12m-r8|soft	9	0	against	6	0	3	1	Fence	Fence	turn	4.0	28.0	63.0	45.1	0.00	0.01	5.74	0.0	0	0	e562efa1e3f9a658

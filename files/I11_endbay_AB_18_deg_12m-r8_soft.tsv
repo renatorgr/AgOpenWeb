@@ -1,0 +1,457 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+I11 endbay|AB 18 deg|12m-r8|soft	-13	0	with	-12	0	1	0	Fence	Fence	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	-13	0	with	-11	0	2	1	Fence	Fence	turn	3.5	23.0	38.2	33.1	0.00	0.01	5.17	0.0	0	0	3169a79247713f39
+I11 endbay|AB 18 deg|12m-r8|soft	-13	0	with	-10	0	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.00	0.01	5.29	0.0	0	0	7ad7e784bc1c71a0
+I11 endbay|AB 18 deg|12m-r8|soft	-13	0	against	-12	0	1	0	Fence	Fence	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	-13	0	against	-11	0	2	1	Fence	Fence	turn	4.5	17.5	36.4	33.1	0.00	0.01	4.37	0.0	0	0	528766aacb20e34c
+I11 endbay|AB 18 deg|12m-r8|soft	-13	0	against	-10	0	3	1	Fence	Fence	turn	4.5	18.5	52.9	45.1	0.01	0.01	4.50	0.0	0	0	fcbdb8f87dc04661
+I11 endbay|AB 18 deg|12m-r8|soft	-12	0	with	-13	0	1	0	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	-12	0	with	-11	0	1	0	Fence	Fence	turn	10.5	30.0	40.5	41.3					1057	56	7d272b08a0fc58f5
+I11 endbay|AB 18 deg|12m-r8|soft	-12	0	with	-10	0	2	1	Fence	Fence	turn	3.0	23.0	37.7	33.1	0.01	0.00	5.29	0.0	0	0	5f4924b9260fda1e
+I11 endbay|AB 18 deg|12m-r8|soft	-12	0	with	-9	0	3	1	Fence	Fence	turn	3.0	23.0	56.8	45.1	0.01	0.00	5.32	0.0	0	0	742f5751b1793908
+I11 endbay|AB 18 deg|12m-r8|soft	-12	0	against	-13	0	1	0	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	-12	0	against	-11	0	1	0	Fence	Fence	turn	10.5	25.0	40.4	41.3					1065	64	24d9dd3fe150617f
+I11 endbay|AB 18 deg|12m-r8|soft	-12	0	against	-10	0	2	1	Fence	Fence	turn	4.5	18.5	37.5	33.1	0.01	0.01	4.50	0.0	0	0	38e4dfaeb6f37858
+I11 endbay|AB 18 deg|12m-r8|soft	-12	0	against	-9	0	3	1	Fence	Fence	turn	4.5	17.0	51.2	45.1	0.01	0.01	4.37	0.0	0	0	f37463d367b2dcb2
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	with	-12	0	1	0	Fence	Fence	turn	28.5	4.0	37.6	41.3					1021	20	29352b958fde5a1e
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	with	-13	0	2	1	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	with	-10	0	1	0	Fence	Fence	turn	7.5	30.0	39.0	41.3					1069	68	7b3ff5aeedc3665e
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	with	-9	0	2	1	Fence	Fence	turn	3.5	23.0	38.2	33.1	0.00	0.01	5.32	0.0	0	0	121cfdb4bffa883e
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	with	-8	0	3	1	Fence	Fence	turn	3.5	24.5	59.2	45.1	0.00	0.01	5.23	0.0	0	0	e4e8fe482bfe6225
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	against	-12	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					727	17	ba46c3b79cdc75fa
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	against	-13	0	2	1	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	against	-10	0	1	0	Fence	Fence	turn	18.0	20.0	39.3	41.3					1241	240	f4d016fd81d19256
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	against	-9	0	2	1	Fence	Fence	turn	5.5	17.0	36.9	33.1	0.01	0.01	4.37	0.0	0	0	b882994b169f623d
+I11 endbay|AB 18 deg|12m-r8|soft	-11	0	against	-8	0	3	1	Fence	Fence	turn	5.5	5.5	54.3	45.1	8.78	0.00	0.71	0.0	0	0	134bf9cf9cb76a59
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	with	-11	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	ffb332715384f134
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	with	-12	0	2	1	Fence	Fence	turn	23.0	3.5	38.2	33.1	0.01	0.00	5.29	0.0	0	0	bbeb4bfc6607a011
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	with	-13	0	3	1	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	with	-9	0	1	0	Fence	Fence	turn	7.5	30.0	39.0	41.3					1077	76	61eb838e68819e87
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	with	-8	0	2	1	Fence	Fence	turn	3.5	24.5	40.1	33.1	0.00	0.01	5.23	0.0	0	0	d2c2a9c68616e2cb
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	with	-7	0	3	1	Fence	Fence	turn	3.5	24.0	58.6	45.1	0.01	0.00	5.18	0.0	0	0	8c91baebadc6cecc
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	against	-11	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					756	17	32a0d28f4f0adc52
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	against	-12	0	2	1	Fence	Fence	turn	17.3	4.5	36.3	33.1	0.01	0.01	4.50	0.0	0	0	9ae68741d1db27d7
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	against	-13	0	3	1	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	against	-9	0	1	0	Fence	Fence	turn	18.0	20.0	39.3	41.3					1253	252	cd0b7ff23634feb2
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	against	-8	0	2	1	Fence	Fence	turn	4.0	5.5	37.4	33.1	7.11	0.00	0.73	0.0	0	0	c5327b943670cfb6
+I11 endbay|AB 18 deg|12m-r8|soft	-10	0	against	-7	0	3	1	Fence	Fence	turn	4.0	4.0	52.5	45.1	11.51	0.00	0.73	0.0	0	0	541fe6b85aafd6b0
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	with	-10	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	455646615a1c34d3
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	with	-11	0	2	1	Fence	Fence	turn	23.0	4.5	39.2	33.1	0.00	0.01	5.32	0.0	0	0	7971b2a17bdaff47
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	with	-12	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.01	0.00	5.32	0.0	0	0	368b987ab80759e3
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	with	-8	0	1	0	Fence	Fence	turn	18.0	25.0	39.3	41.3					1221	220	db79187cb4d2f713
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	with	-7	0	2	1	Fence	Fence	turn	3.5	24.0	39.5	33.1	0.01	0.00	5.18	0.0	0	0	9f882ed84b4c7d6b
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	with	-6	0	3	1	Fence	Fence	turn	3.5	23.0	57.4	45.1	0.01	0.01	5.24	0.0	0	0	af615aad44fa173b
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	against	-10	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					758	17	6a9417583b422eb8
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	against	-11	0	2	1	Fence	Fence	turn	17.0	5.5	36.9	33.1	0.01	0.01	4.37	0.0	0	0	eae2523db6cf5999
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	against	-12	0	3	1	Fence	Fence	turn	17.0	4.5	51.2	45.1	0.01	0.01	4.37	0.0	0	0	b52f3b80064a156a
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	against	-8	0	1	0	Fence	Fence	turn	19.5	4.0	37.3	41.3					331	14	b73d5c480204c391
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	against	-7	0	2	1	Fence	Fence	turn	13.0	4.0	36.7	33.1	3.70	0.00	4.80	0.0	0	0	d4ff2b6aac117134
+I11 endbay|AB 18 deg|12m-r8|soft	-9	0	against	-6	0	3	1	Fence	Fence	turn	13.5	16.0	52.3	45.1	3.04	6.56	4.91	5.9	1011	10	aabcf8fa1a4b648d
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	with	-9	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	c568a98a0413b3ac
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	with	-10	0	2	1	Fence	Fence	turn	24.5	3.5	40.1	33.1	0.00	0.01	5.23	0.0	0	0	ebd25523e63eaa3f
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	with	-11	0	3	1	Fence	Fence	turn	24.5	4.5	60.3	45.1	0.00	0.01	5.23	0.0	0	0	4531150e874f7ac0
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	with	-7	0	1	0	Fence	Fence	turn	10.5	30.0	40.5	41.3					1069	68	5d9d820a6d6dbf15
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	with	-6	0	2	1	Fence	Fence	turn	3.5	23.0	38.3	33.1	0.00	0.01	5.24	0.0	0	0	ba050eee1d3a4dfd
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	with	-5	0	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.00	0.00	5.26	0.0	0	0	be84bfb5d78e3391
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	against	-9	0	1	0	Fence	Fence	turn	9.0	20.0	40.2	41.3					876	52	0142ca44b854c0bd
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	against	-10	0	2	1	Fence	Fence	turn	5.5	4.5	37.8	33.1	7.11	0.00	0.73	0.0	0	0	8fab7c7042be0086
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	against	-11	0	3	1	Fence	Fence	turn	5.5	5.5	54.3	45.1	8.78	0.00	0.71	0.0	0	0	dbc26f4631b4a9ad
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	against	-7	0	1	0	Fence	Fence	turn	25.5	4.0	37.4	41.3					959	18	db016ac527f9675a
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	against	-6	0	2	1	Fence	Fence	turn	19.5	16.0	35.6	33.1	0.00	6.54	4.87	6.2	1035	34	0c4a38286ae080f2
+I11 endbay|AB 18 deg|12m-r8|soft	-8	0	against	-5	0	3	1	Fence	Fence	turn	27.0	20.0	46.1	45.1	0.00	11.80	7.66	17.5	2333	1332	a1623fa4b8a5710e
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	with	-8	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	4697730cb068b46b
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	with	-9	0	2	1	Fence	Fence	turn	23.1	3.5	38.6	33.1	0.01	0.00	5.18	0.0	0	0	0819a9f95a7de745
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	with	-10	0	3	1	Fence	Fence	turn	23.1	3.5	57.6	45.1	0.01	0.00	5.18	0.0	0	0	b8becc0980161796
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	with	-6	0	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1049	48	9382ac99dd70da4f
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	with	-5	0	2	1	Fence	Fence	turn	3.5	23.0	38.3	33.1	0.01	0.00	5.26	0.0	0	0	1a54174179b804b9
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	with	-4	0	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.01	0.00	5.17	0.0	0	0	e0b1bb5e818ffac6
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	against	-8	0	1	0	Fence	Fence	turn	18.0	20.0	38.0	41.3					1261	260	eb7ef05b8717b634
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	against	-9	0	2	1	Fence	Fence	turn	4.0	13.0	36.7	33.1	3.70	0.00	4.80	0.0	0	0	77e61f9083ff5524
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	against	-10	0	3	1	Fence	Fence	turn	4.0	4.5	53.0	45.1	11.51	0.00	0.73	0.0	0	0	9a5ec6239b3f01ec
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	against	-6	0	1	0	Fence	Fence	turn	22.5	16.0	38.9	41.3					1017	16	e309dd7fdb92b7c8
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	against	-5	0	2	1	Fence	Fence	turn	12.0	20.0	33.7	33.1	0.00	5.06	5.66	7.6	1101	100	f4ba836be06402e5
+I11 endbay|AB 18 deg|12m-r8|soft	-7	0	against	-4	0	3	1	Fence	Fence	turn	12.0	20.0	48.8	45.1	0.00	5.55	5.73	18.8	1073	72	b33790c3a3cf4e09
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	with	-7	0	1	0	Fence	Fence	turn	28.5	4.0	37.6	41.3					1021	20	f2182d48004e7bee
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	with	-8	0	2	1	Fence	Fence	turn	23.0	3.5	38.3	33.1	0.00	0.01	5.24	0.0	0	0	23a231e6315dafa9
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	with	-9	0	3	1	Fence	Fence	turn	23.0	3.5	57.4	45.1	0.01	0.01	5.24	0.0	0	0	e6e83d71f901a8c3
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	with	-5	0	1	0	Fence	Fence	turn	18.0	25.0	38.9	41.3					1217	216	9392c44d40306f07
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	with	-4	0	2	1	Fence	Fence	turn	2.7	23.0	37.4	33.1	0.00	0.01	5.17	0.0	0	0	88fa1029608d85df
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	with	-3	0	3	1	Fence	Fence	turn	2.7	23.0	56.5	45.1	0.00	0.01	5.38	0.0	0	0	fc91de2e1ffc7010
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	against	-7	0	1	0	Fence	Fence	turn	24.0	12.0	36.8	41.3					1018	17	369653ea4c7c71e8
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	against	-8	0	2	1	Fence	Fence	turn	15.0	20.0	34.7	33.1	0.00	6.54	5.05	5.7	1161	160	52177effec4f54a5
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	against	-9	0	3	1	Fence	Fence	turn	13.5	20.0	47.2	45.1	3.04	6.56	7.57	15.7	1109	108	224f4a7615d9a84b
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	against	-5	0	1	0	Fence	Fence	turn	18.0	20.0	39.0	41.3					1229	228	786bdd879e8b5108
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	against	-4	0	2	1	Fence	Fence	turn	4.5	17.0	35.8	33.1	0.01	0.00	4.50	0.0	0	0	c9bd1ef63208f591
+I11 endbay|AB 18 deg|12m-r8|soft	-6	0	against	-3	0	3	1	Fence	Fence	turn	4.5	18.0	52.4	45.1	0.01	0.00	4.44	0.0	0	0	ca05983e88d97f55
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	with	-6	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	282fcf08523ebbc6
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	with	-7	0	2	1	Fence	Fence	turn	23.0	3.5	38.3	33.1	0.01	0.00	5.26	0.0	0	0	471be23e6a90f5c9
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	with	-8	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.00	0.00	5.26	0.0	0	0	98097aed673092f1
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	with	-4	0	1	0	Fence	Fence	turn	7.5	30.0	39.6	41.3					1041	40	08fbc6060c93ba52
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	with	-3	0	2	1	Fence	Fence	turn	3.3	23.0	38.0	33.1	0.01	0.00	5.38	0.0	0	0	ef096bbfa73b2d5e
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	with	-2	0	3	1	Fence	Fence	turn	3.3	23.0	57.1	45.1	0.01	0.00	5.30	0.0	0	0	3ce16ef44dd73429
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	against	-6	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					737	17	7b8fc9f4752d6915
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	against	-7	0	2	1	Fence	Fence	turn	18.0	12.0	34.6	33.1	0.00	5.06	4.79	4.5	1025	24	0f3a206577bc6e52
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	against	-8	0	3	1	Fence	Fence	turn	22.5	25.0	45.2	45.1	0.00	11.80	7.02	19.1	1645	644	63f5bd324b495944
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	against	-4	0	1	0	Fence	Fence	turn	10.5	25.0	40.4	41.3					1073	72	8025408b5e9779fa
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	against	-3	0	2	1	Fence	Fence	turn	4.5	18.0	36.9	33.1	0.00	0.00	4.44	0.0	0	0	b4e9b4425408c33d
+I11 endbay|AB 18 deg|12m-r8|soft	-5	0	against	-2	0	3	1	Fence	Fence	turn	4.5	17.0	51.2	45.1	0.00	0.01	4.44	0.0	0	0	8ef5ee4400567172
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	with	-5	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	facfa797c6587832
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	with	-6	0	2	1	Fence	Fence	turn	23.0	3.5	38.2	33.1	0.00	0.01	5.17	0.0	0	0	db3539b5d4404c4e
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	with	-7	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.01	0.00	5.17	0.0	0	0	0cd3ff3ded7fdefa
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	with	-3	0	1	0	Fence	Fence	turn	10.5	30.0	41.0	41.3					1125	124	35d1858baa6c0824
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	with	-2	0	2	1	Fence	Fence	turn	5.0	23.0	39.7	33.1	0.01	0.00	5.30	0.0	0	0	82f4d98b0717a804
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	with	-1	0	3	1	Fence	Fence	turn	5.0	23.0	58.8	45.1	0.00	0.01	5.32	0.0	0	0	8a2422ad1dfdf15f
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	against	-5	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					757	17	24a86f5bff2dfa78
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	against	-6	0	2	1	Fence	Fence	turn	17.0	4.5	35.8	33.1	0.01	0.00	4.50	0.0	0	0	d07bc5cd8a3c8ac5
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	against	-7	0	3	1	Fence	Fence	turn	18.0	12.0	50.0	45.1	0.00	5.55	4.84	9.4	1014	13	10888c7f8dfe54b7
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	against	-3	0	1	0	Fence	Fence	turn	10.5	25.0	40.4	41.3					1073	72	fe9b82033195e3d4
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	against	-2	0	2	1	Fence	Fence	turn	6.0	17.0	37.4	33.1	0.00	0.00	4.44	0.0	0	0	717c5c2de0963f4b
+I11 endbay|AB 18 deg|12m-r8|soft	-4	0	against	-1	0	3	1	Fence	Fence	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	with	-4	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	a5245cc5d03bf470
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	with	-5	0	2	1	Fence	Fence	turn	23.0	4.5	39.2	33.1	0.01	0.00	5.38	0.0	0	0	4c850466f00cc531
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	with	-6	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.00	0.01	5.38	0.0	0	0	1f3c9508dc697979
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	with	-2	0	1	0	Fence	Fence	turn	10.5	30.0	40.5	41.3					1065	64	c74f79db7ffd408c
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	with	-1	0	2	1	Fence	Fence	turn	3.5	23.0	38.1	33.1	0.00	0.01	5.32	0.0	0	0	aa55d6f14b0f0d6a
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	with	0	0	3	1	Fence	Fence	turn	3.5	23.0	57.5	45.1	0.01	0.00	5.21	0.0	0	0	7be870274d83b058
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	against	-4	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					788	17	f0e22a764800ddf7
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	against	-5	0	2	1	Fence	Fence	turn	17.2	4.5	36.1	33.1	0.00	0.00	4.44	0.0	0	0	091b6e039dab0d3e
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	against	-6	0	3	1	Fence	Fence	turn	17.2	4.5	51.5	45.1	0.01	0.00	4.44	0.0	0	0	5df23ec90a8b488e
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	against	-2	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1053	52	64c46fa69e9571b6
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	against	-1	0	2	1	Fence	Fence	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	-3	0	against	0	0	3	1	Fence	Fence	turn	4.5	60.0	72.8	45.1	7.42	10.91	6.83	19.2	5000	4740	18d631cb46c613e1
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	with	-3	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	135b15a24556360a
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	with	-4	0	2	1	Fence	Fence	turn	23.0	5.0	39.7	33.1	0.01	0.00	5.30	0.0	0	0	f8ae0d96a8561368
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	with	-5	0	3	1	Fence	Fence	turn	23.0	4.5	58.3	45.1	0.01	0.00	5.30	0.0	0	0	2e903805e462d65a
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	with	-1	0	1	0	Fence	Fence	turn	18.0	25.0	38.9	41.3					1217	216	1a0f83aab46c9414
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	with	0	0	2	1	Fence	Fence	turn	3.5	23.0	38.4	33.1	0.01	0.00	5.21	0.0	0	0	1a50907820e043da
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	with	1	2	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.01	0.01	5.35	0.0	0	0	e6d8b43927cf5834
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	against	-3	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					765	17	28e614105758dcfd
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	against	-4	0	2	1	Fence	Fence	turn	17.0	6.0	37.4	33.1	0.00	0.00	4.44	0.0	0	0	d46f9cd528cabbb3
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	against	-5	0	3	1	Fence	Fence	turn	17.0	4.5	51.2	45.1	0.00	0.01	4.44	0.0	0	0	8e7b465cdd187afe
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	against	-1	0	1	0	Fence	Fence	turn	4.5	30.0	67.1	41.3					1089	88	ed6adfc99e28e96e
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	against	0	0	2	1	Fence	Fence	turn	6.0	60.0	58.3	33.1	8.92	6.08	6.73	9.1	2041	1040	25b03e5963f694dd
+I11 endbay|AB 18 deg|12m-r8|soft	-2	0	against	1	0	3	1	Fence	Fence	turn	6.0	50.0	54.1	45.1	15.67	4.46	12.71	23.9	1349	348	68e5edfa6c168edd
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	with	-2	0	1	0	Fence	Fence	turn	28.5	4.0	37.6	41.3					1021	20	f8a6bb3c48e50cf8
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	with	-3	0	2	1	Fence	Fence	turn	23.0	3.5	38.1	33.1	0.00	0.01	5.32	0.0	0	0	97a58dbb6460f7f2
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	with	-4	0	3	1	Fence	Fence	turn	23.0	5.0	58.8	45.1	0.00	0.01	5.32	0.0	0	0	ee3969fea8d60903
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	with	0	0	1	0	Fence	Fence	turn	9.0	30.0	40.9	41.3					1061	60	a866c93c9cc55235
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	with	1	2	2	1	Fence	Fence	turn	3.5	23.0	38.3	33.1	0.00	0.01	5.35	0.0	0	0	b16e1a38b36963a6
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	with	2	2	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.00	0.01	5.19	0.0	0	0	0661b88145ed9552
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	against	-2	0	1	0	Fence	Fence	turn	69.0	4.0	36.9	41.3					1154	153	96670a3b235d55ad
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	against	-3	0	2	1	Fence	Fence	turn	62.0	5.5	36.9	33.1	1.88	13.18	4.53	0.0	0	0	34549e400cf8fde5
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	against	-4	0	3	1	Fence	Fence	turn	62.0	6.0	52.8	45.1	1.55	16.84	4.53	0.0	0	0	bd05566527f3a825
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	against	0	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1109	108	671545d8996f815a
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	against	1	0	2	1	Fence	Fence	turn	4.4	8.0	35.7	33.1	5.44	0.00	2.91	0.0	0	0	a2f352964810a1f2
+I11 endbay|AB 18 deg|12m-r8|soft	-1	0	against	2	0	3	1	Fence	Fence	turn	4.4	3.5	54.4	45.1	12.64	0.00	0.76	0.0	0	0	88d5a79874a51aad
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	with	-1	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	d4119785fe3a672d
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	with	-2	0	2	1	Fence	Fence	turn	22.6	3.5	38.0	33.1	0.01	0.00	5.21	0.0	0	0	50dd5679b075659b
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	with	-3	0	3	1	Fence	Fence	turn	22.6	3.5	57.1	45.1	0.01	0.00	5.21	0.0	0	0	7988f32a1b2e9859
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	with	1	2	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1049	48	4ed2a0c1792be263
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	with	2	2	2	1	Fence	Fence	turn	3.5	23.0	38.2	33.1	0.01	0.00	5.19	0.0	0	0	919ced996e3e9170
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	with	3	2	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.01	0.00	5.37	0.0	0	0	969bc86b29f68304
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	against	-1	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					779	17	233e03222f09e1f1
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	against	-2	0	2	1	Fence	Fence	turn	63.0	4.0	34.8	33.1	8.92	6.08	6.48	2.9	1044	43	5d4854c7e39d2621
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	against	-3	0	3	1	Fence	Fence	turn	63.0	4.0	50.2	45.1	7.42	10.91	6.52	8.8	1044	43	9d55a5fcfc485e4e
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	against	1	0	1	0	Fence	Fence	turn	18.0	8.0	36.7	41.3					401	13	72249697c6d028b2
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	against	2	0	2	1	Fence	Fence	turn	7.5	3.5	38.2	33.1	6.90	0.00	2.71	0.0	0	0	29e9a19af7431d96
+I11 endbay|AB 18 deg|12m-r8|soft	0	0	against	3	0	3	1	Fence	Fence	turn	7.5	3.5	57.3	45.1	7.81	0.00	2.71	0.0	0	0	611924f9f76d6513
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	with	0	0	1	0	Obstacle	Fence	turn	40.5	40.0	254.6	41.3					1385	384	f5dbd865811e6436
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	with	-1	0	2	1	Obstacle	Fence	turn	36.0	25.0	249.4	33.1	29.00	0.00	30.00	218.2	1645	644	c410f87de48fd733
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	with	-2	0	3	1	Obstacle	Fence	turn	31.5	40.0	220.4	45.1	29.00	0.00	30.00	189.4	1229	228	7894f5059cf749d6
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	with	2	0	1	0	Obstacle	Obstacle	turn	31.5	16.0	37.2	41.3					1023	22	953f52f61e029078
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	with	3	0	2	1	Obstacle	Obstacle	turn	21.0	20.0	33.7	33.1	29.00	0.00	11.86	7.5	1022	21	ee8665cb376d0ce9
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	with	4	0	3	1	Obstacle	Fence	turn	45.0	25.0	370.2	45.1	29.00	0.00	30.00	308.7	1789	788	9ea082c66998c579
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	against	0	0	1	0	Fence	Fence	turn	19.5	8.0	37.0	41.3					484	14	02b62c065cd3951b
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	against	-1	0	2	1	Fence	Fence	turn	8.0	5.0	36.3	33.1	5.44	0.00	2.91	0.0	0	0	e680745ea786ea39
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	against	-2	0	3	1	Fence	Fence	turn	52.5	4.0	51.0	45.1	15.67	4.46	12.69	14.4	1037	36	f9adc32e92a77da8
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	against	2	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	50fb1dc7ad60062c
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	against	3	0	2	1	Fence	Fence	turn	23.0	3.5	38.3	33.1	0.01	0.00	5.30	0.0	0	0	102dc94665470627
+I11 endbay|AB 18 deg|12m-r8|soft	1	0	against	4	0	3	1	Fence	Fence	turn	23.0	3.5	57.4	45.1	0.00	0.01	5.30	0.0	0	0	6df8418d64d405af
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	with	0	0	1	0	Obstacle	Fence	turn	9.0	25.0	173.6	41.3					1133	132	51eed702634ae0b8
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	with	-1	0	2	1	Obstacle	Fence	turn	9.0	25.0	157.5	33.1	29.00	0.00	30.00	120.9	1161	160	12d56e51943cb235
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	with	-2	0	3	1	Obstacle	Fence	turn	9.0	60.0	108.8	45.1	29.00	0.00	30.00	73.7	1117	116	30386299c8a272fb
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	with	2	1	1	0	Obstacle	Obstacle	NoTurnFits									300		
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	with	3	1	2	1	Obstacle	Obstacle	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	with	4	0	3	1	Obstacle	Fence	turn	9.0	25.0	243.4	45.1	29.00	0.00	30.00	194.0	1129	128	f6fa8c257b81577e
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	against	0	0	1	0	Obstacle	Fence	turn	12.0	25.0	154.8	41.3					1265	264	a2b5e79b08b4ba15
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	against	-1	0	2	1	Obstacle	Fence	turn	12.0	25.0	143.1	33.1	29.00	0.00	30.00	102.9	1861	860	ba2027223ced1953
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	against	-2	0	3	1	Obstacle	Fence	turn	12.0	60.0	56.1	45.1	29.00	0.00	19.09	25.1	1689	688	7a72f36238c904eb
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	against	2	1	1	0	Obstacle	Obstacle	NoTurnFits									300		
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	against	3	1	2	1	Obstacle	Obstacle	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	1	1	against	4	0	3	1	Obstacle	Fence	turn	16.5	25.0	129.5	45.1	29.00	0.00	25.61	67.4	2421	1420	9df7e5d020337937
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	with	0	0	1	0	Fence	Fence	turn	28.5	4.0	37.6	41.3					1021	20	2098878a31d9a945
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	with	-1	0	2	1	Fence	Fence	turn	23.0	3.5	38.3	33.1	0.00	0.01	5.35	0.0	0	0	cabf11c2d83ffc0a
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	with	-2	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.01	0.01	5.35	0.0	0	0	db4285cc5ea30488
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	with	2	2	1	0	Fence	Fence	turn	18.0	25.0	38.9	41.3					1221	220	67fbb473b63ad419
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	with	3	2	2	1	Fence	Fence	turn	3.3	23.0	38.0	33.1	0.01	0.01	5.37	0.0	0	0	c2dbc098e35237cd
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	with	4	0	3	1	Fence	Fence	turn	3.3	23.0	57.0	45.1	0.00	0.01	5.33	0.0	0	0	a96c0fd2c19c2686
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	against	0	0	1	0	Obstacle	Fence	turn	10.5	25.0	207.6	41.3					1237	236	fe7fe9f53bed94b6
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	against	-1	0	2	1	Obstacle	Fence	turn	10.5	25.0	195.9	33.1	29.00	0.00	30.00	156.3	1213	212	e9bd7c2479222530
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	against	-2	0	3	1	Obstacle	Fence	turn	10.5	60.0	106.6	45.1	29.00	0.00	30.00	70.4	1273	272	2d7c1b9e2abea07e
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	against	2	2	1	0	Obstacle	Obstacle	turn	28.5	16.0	37.5	41.3					1021	20	a5010df4d6a18e11
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	against	3	2	2	1	Obstacle	Obstacle	turn	18.0	20.0	33.1	33.1	29.00	0.00	11.99	7.0	1017	16	2ad2363bdaa9fb83
+I11 endbay|AB 18 deg|12m-r8|soft	1	2	against	4	0	3	1	Obstacle	Fence	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	with	1	0	1	0	Obstacle	Obstacle	turn	13.5	30.0	37.0	41.3					1011	10	23c9cea7c97bffe7
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	with	0	0	2	1	Obstacle	Fence	turn	33.0	25.0	304.0	33.1	29.00	0.00	30.00	242.2	2145	1144	8bcb636b9468d6ad
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	with	-1	0	3	1	Obstacle	Fence	turn	33.0	25.0	256.7	45.1	29.00	0.00	30.00	221.3	1409	408	97cbc8017e58f2c6
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	with	3	0	1	0	Obstacle	Obstacle	turn	28.5	20.0	37.2	41.3					1021	20	38ba8c83aa31e412
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	with	4	0	2	1	Obstacle	Fence	turn	33.0	30.0	375.1	33.1	29.00	0.00	30.00	310.6	3289	2288	c570c1245107826f
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	with	5	0	3	1	Obstacle	Fence	turn	33.0	60.0	387.5	45.1	29.00	0.00	30.00	320.8	4101	3100	6cc081c72f1144d1
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	against	1	0	1	0	Fence	Fence	turn	10.5	30.0	40.5	41.3					1065	64	0ba404b573a89ad4
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	against	0	0	2	1	Fence	Fence	turn	3.5	7.5	38.2	33.1	6.90	0.00	2.71	0.0	0	0	67af93339b4506fa
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	against	-1	0	3	1	Fence	Fence	turn	3.5	5.0	55.0	45.1	12.64	0.00	0.76	0.0	0	0	520665abf9bb985e
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	against	3	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	140b5588751a8b65
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	against	4	0	2	1	Fence	Fence	turn	23.0	3.5	38.4	33.1	0.00	0.01	5.23	0.0	0	0	8a6b67b1f7c4ccb0
+I11 endbay|AB 18 deg|12m-r8|soft	2	0	against	5	0	3	1	Fence	Fence	turn	23.0	3.5	57.5	45.1	0.01	0.00	5.23	0.0	0	0	9f08789bb068c08c
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	with	1	1	1	0	Obstacle	Obstacle	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	with	0	0	2	1	Obstacle	Fence	turn	12.0	25.0	189.7	33.1	29.00	0.00	30.00	147.9	1509	508	54398367ef9f2aa9
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	with	-1	0	3	1	Obstacle	Fence	turn	12.0	25.0	174.6	45.1	29.00	0.00	30.00	130.0	1489	488	58378e458ac812b0
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	with	3	1	1	0	Obstacle	Obstacle	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	with	4	0	2	1	Obstacle	Fence	turn	12.0	25.0	260.8	33.1	29.00	0.00	30.00	202.4	1261	260	8be5d4fc773d9882
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	with	5	0	3	1	Obstacle	Fence	turn	12.0	25.0	281.3	45.1	29.00	0.00	30.00	222.2	1233	232	c06a7301709b9e6e
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	against	1	1	1	0	Obstacle	Obstacle	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	against	0	0	2	1	Obstacle	Fence	turn	16.5	25.0	169.4	33.1	29.00	0.00	30.00	117.6	2465	1464	8fc4a3f0b667a9f1
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	against	-1	0	3	1	Obstacle	Fence	turn	16.5	25.0	156.0	45.1	29.00	0.00	30.00	108.6	3109	2108	bab9579a0d292b37
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	against	3	1	1	0	Obstacle	Obstacle	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	against	4	0	2	1	Obstacle	Fence	turn	12.0	25.0	117.7	33.1	29.00	0.00	19.45	55.6	3005	2004	b5703edd48ce8634
+I11 endbay|AB 18 deg|12m-r8|soft	2	1	against	5	0	3	1	Obstacle	Fence	turn	12.0	25.0	98.3	45.1	29.00	0.00	18.93	44.1	2045	1044	6a7b9f197feea51e
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	with	1	2	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	85517446cf37c0f6
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	with	0	0	2	1	Fence	Fence	turn	23.0	3.5	38.2	33.1	0.01	0.00	5.19	0.0	0	0	0c515b67b40a8a50
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	with	-1	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.00	0.01	5.19	0.0	0	0	7b636e5bed6f7562
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	with	3	2	1	0	Fence	Fence	turn	18.0	25.0	38.9	41.3					1225	224	631e3fb936aa36c2
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	with	4	0	2	1	Fence	Fence	turn	3.5	23.0	38.1	33.1	0.00	0.01	5.33	0.0	0	0	e49b676727c788c1
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	with	5	0	3	1	Fence	Fence	turn	3.5	23.0	57.2	45.1	0.01	0.00	5.26	0.1	0	0	6c249134fc322d48
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	against	1	2	1	0	Obstacle	Obstacle	turn	27.0	20.0	37.5	41.3					1020	19	0d96ed98f3b2c5b3
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	against	0	0	2	1	Obstacle	Fence	turn	15.0	25.0	233.0	33.1	29.00	0.00	30.00	180.4	3921	2920	ba0c6a8252461a7c
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	against	-1	0	3	1	Obstacle	Fence	turn	15.0	25.0	210.7	45.1	29.00	0.00	30.00	167.0	1581	580	d137aed1e0fede8a
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	against	3	2	1	0	Obstacle	Obstacle	turn	25.5	20.0	37.2	41.3					1019	18	abd6363853db01f6
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	against	4	0	2	1	Obstacle	Fence	turn	13.5	25.0	180.7	33.1	29.00	0.00	30.00	121.6	2129	1128	9054adce077b64b3
+I11 endbay|AB 18 deg|12m-r8|soft	2	2	against	5	0	3	1	Obstacle	Fence	turn	13.5	25.0	160.6	45.1	29.00	0.00	30.00	106.4	1533	532	299656d00aab1239
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	with	2	0	1	0	Obstacle	Obstacle	turn	28.5	16.0	37.0	41.3					1021	20	bfc4418d61b3ca91
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	with	1	0	2	1	Obstacle	Obstacle	turn	16.5	20.0	33.1	33.1	29.00	0.00	11.79	7.0	1014	13	59d5e5e090796064
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	with	0	0	3	1	Obstacle	Fence	turn	28.5	30.0	277.1	45.1	29.00	0.00	30.00	234.1	2629	1628	87f2e4c4c15faac5
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	with	4	0	1	0	Obstacle	Fence	turn	39.0	25.0	333.6	41.3					1417	416	ec092c475c80829b
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	with	5	0	2	1	Obstacle	Fence	turn	39.0	30.0	392.2	33.1	29.00	0.00	30.00	347.1	1517	516	68f8fc2181f329d9
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	with	6	0	3	1	Obstacle	Fence	turn	10.5	25.0	334.2	45.1	29.00	0.00	30.00	296.1	4785	3784	6db1d4a5363aa8a5
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	against	2	0	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1049	48	d3d81c09cf4d53ec
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	against	1	0	2	1	Fence	Fence	turn	3.5	23.0	38.3	33.1	0.01	0.00	5.30	0.0	0	0	bcf5a7a1f7bf217b
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	against	0	0	3	1	Fence	Fence	turn	3.5	7.5	57.3	45.1	7.81	0.00	2.71	0.0	0	0	9e20e328a8c928e3
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	against	4	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	6bce68ed6399c6e5
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	against	5	0	2	1	Fence	Fence	turn	24.5	3.5	40.1	33.1	0.01	0.00	5.29	0.0	0	0	bda81a7b9418c29d
+I11 endbay|AB 18 deg|12m-r8|soft	3	0	against	6	0	3	1	Fence	Fence	turn	24.5	4.5	60.2	45.1	0.01	0.01	5.29	0.0	0	0	8d433b1697c0f9e2
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	with	2	1	1	0	Obstacle	Obstacle	NoTurnFits									300		
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	with	1	1	2	1	Obstacle	Obstacle	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	with	0	0	3	1	Obstacle	Fence	turn	12.0	25.0	204.2	45.1	29.00	0.00	30.00	150.4	1825	824	975b64ff25266393
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	with	4	0	1	0	Obstacle	Fence	turn	15.0	25.0	303.5	41.3					1809	808	081ea784d7d1c331
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	with	5	0	2	1	Obstacle	Fence	turn	15.0	25.0	291.6	33.1	29.00	0.00	30.00	229.7	1425	424	c40dc632cbf5130d
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	with	6	0	3	1	Obstacle	Fence	turn	15.0	25.0	310.7	45.1	29.00	0.00	30.00	246.8	1453	452	2ccefdbd92c19530
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	against	2	1	1	0	Obstacle	Obstacle	NoTurnFits									300		
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	against	1	1	2	1	Obstacle	Obstacle	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	against	0	0	3	1	Obstacle	Fence	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	against	4	0	1	0	Obstacle	Fence	turn	9.0	25.0	99.0	41.3					3429	2428	d2302ccae126f132
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	against	5	0	2	1	Obstacle	Fence	turn	9.0	25.0	82.4	33.1	29.00	0.00	16.00	37.1	1137	136	2bf752ce6ac8f1a7
+I11 endbay|AB 18 deg|12m-r8|soft	3	1	against	6	0	3	1	Obstacle	Fence	turn	9.0	60.0	45.4	45.1	29.00	0.00	17.93	19.3	1241	240	bbf7697fc8bd30a3
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	with	2	2	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	cfeab81369e459ee
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	with	1	2	2	1	Fence	Fence	turn	23.0	4.0	38.7	33.1	0.01	0.01	5.37	0.0	0	0	b73cb08287c4d5b0
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	with	0	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.01	0.00	5.37	0.0	0	0	7a5298720b5ec2bc
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	with	4	0	1	0	Fence	Fence	turn	10.5	30.0	41.1	41.3					1125	124	999af7e9c6a8600b
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	with	5	0	2	1	Fence	Fence	turn	3.5	23.0	38.1	33.1	0.01	0.00	5.26	0.0	0	0	3165cd3867e806a6
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	with	6	0	3	1	Fence	Fence	turn	3.5	23.5	58.0	45.1	0.01	0.01	5.24	0.0	0	0	1849eb44b203edcc
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	against	2	2	1	0	Obstacle	Obstacle	turn	31.5	16.0	37.0	41.3					1023	22	5931b374aa8edfe0
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	against	1	2	2	1	Obstacle	Obstacle	turn	19.5	20.0	33.4	33.1	29.00	0.00	11.95	7.3	1019	18	a9fbf5b46724a579
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	against	0	0	3	1	Obstacle	Fence	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	against	4	0	1	0	Obstacle	Fence	turn	9.0	25.0	161.0	41.3					1221	220	248e32beb794db96
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	against	5	0	2	1	Obstacle	Fence	turn	9.0	25.0	144.9	33.1	29.00	0.00	30.00	105.0	1221	220	a5e6648f0b60db54
+I11 endbay|AB 18 deg|12m-r8|soft	3	2	against	6	0	3	1	Obstacle	Fence	turn	9.0	60.0	96.2	45.1	29.00	0.00	30.00	59.3	1149	148	f63e51e9b6029aa3
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	with	3	2	1	0	Fence	Fence	turn	28.5	4.0	37.6	41.3					1021	20	cc0e22e0d1cb2552
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	with	2	2	2	1	Fence	Fence	turn	23.0	3.5	38.1	33.1	0.00	0.01	5.33	0.0	0	0	553a06030606de49
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	with	1	2	3	1	Fence	Fence	turn	23.0	4.0	57.8	45.1	0.00	0.01	5.33	0.0	0	0	f0def65b68bdacd3
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	with	5	0	1	0	Fence	Fence	turn	7.5	30.0	39.0	41.3					1073	72	2355301d7d40b02e
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	with	6	0	2	1	Fence	Fence	turn	3.5	23.5	38.9	33.1	0.00	0.01	5.24	0.0	0	0	2633d7f1e44a1670
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	with	7	0	3	1	Fence	Fence	turn	3.5	10.0	57.3	45.1	6.85	0.00	4.30	0.0	0	0	da24ddef3e2fe0f8
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	against	3	0	1	0	Fence	Fence	turn	18.0	25.0	38.9	41.3					1221	220	1c91dd6694ed4314
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	against	2	0	2	1	Fence	Fence	turn	3.5	24.0	39.4	33.1	0.00	0.01	5.23	0.0	0	0	07d61dfe63921f2a
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	against	1	0	3	1	Fence	Fence	turn	3.5	23.0	57.4	45.1	0.00	0.01	5.30	0.0	0	0	e4ddb3316d0bd8eb
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	against	5	0	1	0	Fence	Fence	turn	28.5	4.0	37.6	41.3					1021	20	d512d47195d6056c
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	against	6	0	2	1	Fence	Fence	turn	23.0	4.5	39.2	33.1	0.00	0.01	5.32	0.0	0	0	144e6fcf899739ea
+I11 endbay|AB 18 deg|12m-r8|soft	4	0	against	7	0	3	1	Fence	Fence	turn	23.0	4.0	57.8	45.1	0.00	0.01	5.32	0.0	0	0	d3753eda1655ea80
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	with	4	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	4660ca7a32483224
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	with	3	2	2	1	Fence	Fence	turn	23.0	3.5	38.1	33.1	0.01	0.00	5.26	0.0	0	0	41f083b6908f31e6
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	with	2	2	3	1	Fence	Fence	turn	23.0	3.5	57.2	45.1	0.01	0.00	5.26	0.0	0	0	6554775424fcba44
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	with	6	0	1	0	Fence	Fence	turn	18.0	25.0	38.9	41.3					1217	216	473a13b56f2adda6
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	with	7	0	2	1	Fence	Fence	turn	3.5	10.0	38.3	33.1	6.24	0.00	4.30	0.0	0	0	a6e5178c04a4a69a
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	with	8	0	3	1	Fence	Fence	turn	3.5	4.5	54.8	45.1	12.66	0.00	0.88	0.0	0	0	5cf2bdaa72f2437e
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	against	4	0	1	0	Fence	Fence	turn	7.5	30.0	39.6	41.3					1041	40	ebef57a677adc7bb
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	against	3	0	2	1	Fence	Fence	turn	3.5	24.5	40.1	33.1	0.01	0.00	5.29	0.0	0	0	325b175e41e46f6d
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	against	2	0	3	1	Fence	Fence	turn	3.5	24.0	58.5	45.1	0.01	0.00	5.23	0.0	0	0	60d0d32c9c087006
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	against	6	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	a83ce5e556337626
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	against	7	0	2	1	Fence	Fence	turn	23.0	4.0	38.7	33.1	0.01	0.00	5.35	0.0	0	0	6e3497ee0deff83d
+I11 endbay|AB 18 deg|12m-r8|soft	5	0	against	8	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.01	0.00	5.35	0.0	0	0	73db6810c4067f02
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	with	5	0	1	0	Fence	Fence	turn	28.5	4.0	37.6	41.3					1021	20	e80acef7600a1b50
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	with	4	0	2	1	Fence	Fence	turn	23.0	3.5	38.4	33.1	0.00	0.01	5.24	0.0	0	0	8d984e8ca092f6e5
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	with	3	2	3	1	Fence	Fence	turn	23.0	3.5	57.5	45.1	0.01	0.01	5.24	0.0	0	0	2c5da436467a64d9
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	with	7	0	1	0	Fence	Fence	turn	19.5	10.0	37.4	41.3					650	14	9c6f570f28182330
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	with	8	0	2	1	Fence	Fence	turn	5.5	4.5	35.9	33.1	6.35	0.00	1.47	0.0	0	0	e9a3113ef3535973
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	with	9	0	3	1	Fence	Fence	turn	5.5	4.5	51.4	45.1	7.25	0.00	1.47	0.0	0	0	75afba8e66702663
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	against	5	0	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1049	48	08be4ce304cfb045
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	against	4	0	2	1	Fence	Fence	turn	4.5	23.0	39.2	33.1	0.00	0.01	5.32	0.0	0	0	e96abcd0cca39bde
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	against	3	0	3	1	Fence	Fence	turn	4.5	24.5	60.2	45.1	0.01	0.01	5.29	0.0	0	0	33c6f0656c4e4f0a
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	against	7	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	11bdeba537c20f5b
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	against	8	0	2	1	Fence	Fence	turn	23.0	3.5	38.2	33.1	0.00	0.01	5.26	0.0	0	0	a1cc1c1c35a5171c
+I11 endbay|AB 18 deg|12m-r8|soft	6	0	against	9	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.00	0.01	5.26	0.0	0	0	28b238703c8c580c
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	with	6	0	1	0	Fence	Fence	turn	18.0	6.0	37.1	41.3					329	13	a42e3fc5f9ce0b32
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	with	5	0	2	1	Fence	Fence	turn	10.0	3.5	38.3	33.1	6.24	0.00	4.30	0.0	0	0	7037731e028d975a
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	with	4	0	3	1	Fence	Fence	turn	10.0	3.5	57.3	45.1	6.85	0.00	4.30	0.0	0	0	6f5fc87fada1dec8
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	with	8	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					796	17	5995976058b5136a
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	with	9	0	2	1	Fence	Fence	turn	17.0	4.5	35.8	33.1	0.01	0.00	4.45	0.0	0	0	4d9bc9b2426459ee
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	with	10	0	3	1	Fence	Fence	turn	17.0	4.5	51.3	45.1	0.01	0.01	4.45	0.0	0	0	08cce7a6cfb6aab3
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	against	6	0	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1049	48	e9d15de9309af969
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	against	5	0	2	1	Fence	Fence	turn	3.1	23.0	37.8	33.1	0.01	0.00	5.35	0.0	0	0	0f1cd34016887ea2
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	against	4	0	3	1	Fence	Fence	turn	3.1	23.0	56.9	45.1	0.00	0.01	5.32	0.0	0	0	c28143e363e9eecf
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	against	8	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	3b05b5b6067da822
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	against	9	0	2	1	Fence	Fence	turn	23.0	3.5	38.3	33.1	0.00	0.01	5.31	0.0	0	0	dbdb2963ab1cba18
+I11 endbay|AB 18 deg|12m-r8|soft	7	0	against	10	0	3	1	Fence	Fence	turn	23.0	3.5	57.4	45.1	0.01	0.00	5.31	0.0	0	0	80a997ff9e64d5f9
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	with	7	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1053	52	265e78e44dfcbd34
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	with	6	0	2	1	Fence	Fence	turn	4.5	5.5	35.9	33.1	6.35	0.00	1.47	0.0	0	0	86e3206a6d9fb1fb
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	with	5	0	3	1	Fence	Fence	turn	4.5	3.5	54.8	45.1	12.66	0.00	0.88	0.0	0	0	ecebd776247361d2
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	with	9	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					761	17	cce10820306ec0fe
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	with	10	0	2	1	Fence	Fence	turn	17.0	4.5	35.8	33.1	0.01	0.01	4.36	0.0	0	0	0fba40e445b8512b
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	with	11	0	3	1	Fence	Fence	turn	17.0	4.5	51.3	45.1	0.01	0.01	4.36	0.0	0	0	856bc2d63fcd13b9
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	against	7	0	1	0	Fence	Fence	turn	7.5	30.0	39.0	41.3					1077	76	9fd6905959953dc3
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	against	6	0	2	1	Fence	Fence	turn	3.5	23.0	38.2	33.1	0.00	0.01	5.26	0.0	0	0	621cb7d35d8b7068
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	against	5	0	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.01	0.00	5.35	0.0	0	0	f0f45f15c9b40782
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	against	9	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	a92fc5b24421a503
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	against	10	0	2	1	Fence	Fence	turn	22.9	3.5	38.3	33.1	0.01	0.00	5.29	0.0	0	0	9ac174d071d2d49f
+I11 endbay|AB 18 deg|12m-r8|soft	8	0	against	11	0	3	1	Fence	Fence	turn	22.9	3.5	57.4	45.1	0.00	0.01	5.29	0.0	0	0	3631950e770b3674
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	with	8	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1109	108	8c90d03eab8c32b3
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	with	7	0	2	1	Fence	Fence	turn	4.5	17.0	35.8	33.1	0.01	0.00	4.45	0.0	0	0	a023f6e753754d5a
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	with	6	0	3	1	Fence	Fence	turn	4.5	5.5	51.4	45.1	7.25	0.00	1.47	0.0	0	0	024afe6d0ceb187b
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	with	10	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					784	17	148f4b90afa96640
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	with	11	0	2	1	Fence	Fence	turn	17.0	4.5	35.9	33.1	0.01	0.01	4.54	0.0	0	0	327d6851a16b9ca0
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	with	12	0	3	1	Fence	Fence	turn	17.0	4.5	51.3	45.1	0.01	0.01	4.54	0.0	0	0	d9c5019356e21fb1
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	against	8	0	1	0	Fence	Fence	turn	10.5	30.0	40.5	41.3					1065	64	60ff6c7c52993d8e
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	against	7	0	2	1	Fence	Fence	turn	3.5	23.0	38.3	33.1	0.00	0.01	5.31	0.0	0	0	0a754a49a1d17c48
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	against	6	0	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.00	0.01	5.26	0.0	0	0	da083b6c4bfa1604
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	against	10	0	1	0	Fence	Fence	turn	28.5	4.0	37.6	41.3					1021	20	0e402a2b29b0ddb6
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	against	11	0	2	1	Fence	Fence	turn	23.0	3.5	38.1	33.1	0.00	0.01	5.36	0.0	0	0	1a2f89351421cac4
+I11 endbay|AB 18 deg|12m-r8|soft	9	0	against	12	0	3	1	Fence	Fence	turn	23.0	3.5	57.2	45.1	0.01	0.01	5.36	0.0	0	0	6be177afe8c1770d
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	with	9	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1053	52	8583db25b2757ead
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	with	8	0	2	1	Fence	Fence	turn	4.5	17.0	35.8	33.1	0.01	0.01	4.36	0.0	0	0	e6c9fff47a90f707
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	with	7	0	3	1	Fence	Fence	turn	4.5	17.0	51.3	45.1	0.01	0.01	4.45	0.0	0	0	96cc4bf7c1a9c88f
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	with	11	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					785	17	e6a7afb78c9d176e
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	with	12	0	2	1	Fence	Fence	turn	17.0	4.5	35.9	33.1	0.00	0.01	4.36	0.0	0	0	3f9c64dc649b5bf3
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	with	13	0	3	1	Fence	Fence	turn	17.0	5.5	52.3	45.1	0.00	0.01	4.36	0.0	0	0	0b64e443031a840b
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	against	9	0	1	0	Fence	Fence	turn	7.5	30.0	39.0	41.3					1073	72	3fd8d265050d24bf
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	against	8	0	2	1	Fence	Fence	turn	3.5	23.5	38.9	33.1	0.01	0.00	5.29	0.0	0	0	a589010b971d55da
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	against	7	0	3	1	Fence	Fence	turn	3.5	23.0	57.4	45.1	0.01	0.00	5.31	0.0	0	0	f349ec8d7324ecc5
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	against	11	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	c37b052beaf3f912
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	against	12	0	2	1	Fence	Fence	turn	23.0	3.5	38.1	33.1	0.01	0.00	5.36	0.0	0	0	32a5bfbaf8b5f497
+I11 endbay|AB 18 deg|12m-r8|soft	10	0	against	13	0	3	1	Fence	Fence	turn	23.0	4.0	57.8	45.1	0.01	0.00	5.36	0.0	0	0	2a989608aeaac9c3
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	with	10	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1105	104	3f0be81b8ee7b1e0
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	with	9	0	2	1	Fence	Fence	turn	4.5	17.0	35.9	33.1	0.01	0.01	4.54	0.0	0	0	efab5a913e734cec
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	with	8	0	3	1	Fence	Fence	turn	4.5	17.0	51.3	45.1	0.01	0.01	4.36	0.0	0	0	9c803b9da5bc7c25
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	with	12	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					756	17	0874e57e5188ae66
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	with	13	0	2	1	Fence	Fence	turn	17.0	5.5	36.9	33.1	0.00	0.01	4.43	0.0	0	0	ddeb697ed9ebe8db
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	with	14	0	3	1	Fence	Fence	turn	17.0	4.5	51.2	45.1	0.00	0.01	4.43	0.0	0	0	da4cf52b353a6ebf
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	against	10	0	1	0	Fence	Fence	turn	7.5	30.0	39.0	41.3					1077	76	7de1dc3c159ce122
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	against	9	0	2	1	Fence	Fence	turn	3.5	23.0	38.1	33.1	0.00	0.01	5.36	0.0	0	0	24dcfcc34483f230
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	against	8	0	3	1	Fence	Fence	turn	3.5	23.5	58.0	45.1	0.00	0.01	5.29	0.0	0	0	4bbaf95d0c3c74e5
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	against	12	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	6e9b64919cde37cf
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	against	13	0	2	1	Fence	Fence	turn	23.0	4.0	38.7	33.1	0.00	0.01	5.29	0.0	0	0	10e4a8e597721390
+I11 endbay|AB 18 deg|12m-r8|soft	11	0	against	14	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.00	0.01	5.29	0.0	0	0	d3dcc646010fcdfd
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	with	11	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1053	52	04269c05617d2d71
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	with	10	0	2	1	Fence	Fence	turn	4.2	17.0	35.6	33.1	0.00	0.01	4.36	0.0	0	0	3485bb2aacdb0b1c
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	with	9	0	3	1	Fence	Fence	turn	4.2	17.0	51.0	45.1	0.01	0.01	4.54	0.0	0	0	cc82248d3903c202
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	with	13	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					754	17	60440473930842b5
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	with	14	0	2	1	Fence	Fence	turn	17.3	4.5	36.2	33.1	0.00	0.01	4.49	0.0	0	0	db13950ab3ee36c1
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	with	15	0	3	1	Fence	Fence	turn	17.3	4.5	51.7	45.1	0.00	0.01	4.49	0.0	0	0	565399b78d69e89e
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	against	11	0	1	0	Fence	Fence	turn	7.5	30.0	39.6	41.3					1041	40	1947f89d09046124
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	against	10	0	2	1	Fence	Fence	turn	3.5	23.0	38.1	33.1	0.01	0.00	5.36	0.0	0	0	9cb5bb182229fdf7
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	against	9	0	3	1	Fence	Fence	turn	3.5	23.0	57.2	45.1	0.01	0.01	5.36	0.0	0	0	97ed416905bca391
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	against	13	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	f1f1da5baf0d86c7
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	against	14	0	2	1	Fence	Fence	turn	23.0	3.5	38.2	33.1	0.00	0.01	5.37	0.0	0	0	fc0b556cd3be1d11
+I11 endbay|AB 18 deg|12m-r8|soft	12	0	against	15	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.01	0.00	5.37	0.0	0	0	64db248390f14558
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	with	12	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1053	52	332a757fe34c883e
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	with	11	0	2	1	Fence	Fence	turn	5.5	17.0	36.9	33.1	0.00	0.01	4.43	0.0	0	0	03a19117edd7f4af
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	with	10	0	3	1	Fence	Fence	turn	5.5	17.0	52.3	45.1	0.00	0.01	4.36	0.0	0	0	d53ecbb1574609ff
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	with	14	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					774	17	f3fd88b18ba2842e
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	with	15	0	2	1	Fence	Fence	turn	17.0	4.5	35.8	33.1	0.00	0.01	4.34	0.0	0	0	351be9cc4559380d
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	with	16	0	3	1	Fence	Fence	turn	17.0	4.5	51.3	45.1	0.01	0.01	4.34	0.0	0	0	da7bb74a5a22c7b1
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	against	12	0	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1121	120	f611a9d5602d0986
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	against	11	0	2	1	Fence	Fence	turn	3.4	23.0	38.1	33.1	0.00	0.01	5.29	0.0	0	0	4cc8056c767e9ed2
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	against	10	0	3	1	Fence	Fence	turn	3.4	23.0	57.1	45.1	0.01	0.00	5.36	0.0	0	0	ddda5f8b24586f09
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	against	14	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	75857cf459dac816
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	against	15	0	2	1	Fence	Fence	turn	23.0	3.5	38.3	33.1	0.01	0.00	5.30	0.0	0	0	a1ce288fb2c4c490
+I11 endbay|AB 18 deg|12m-r8|soft	13	0	against	16	0	3	1	Fence	Fence	turn	23.0	3.5	57.3	45.1	0.00	0.01	5.30	0.0	0	0	08e1abc6bafbc262
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	with	13	0	1	0	Fence	Fence	turn	18.0	20.0	39.0	41.3					1257	256	a3967aa4b805c31c
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	with	12	0	2	1	Fence	Fence	turn	4.5	18.5	37.5	33.1	0.00	0.01	4.49	0.0	0	0	54e266c3a347ca74
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	with	11	0	3	1	Fence	Fence	turn	4.5	17.0	51.2	45.1	0.00	0.01	4.43	0.0	0	0	834ad18d352004cb
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	with	15	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					776	17	8b804ea1cc7ee83e
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	with	16	0	2	1	Fence	Fence	turn	17.0	4.5	35.8	33.1	0.00	0.00	4.35	0.0	0	0	23391a6792371898
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	with	17	0	3	1	Fence	Fence	turn	17.0	4.5	51.3	45.1	0.01	0.00	4.35	0.0	0	0	22466c06026bcd2a
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	against	13	0	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1049	48	551723d998f62c98
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	against	12	0	2	1	Fence	Fence	turn	3.5	23.0	38.2	33.1	0.00	0.01	5.37	0.0	0	0	4f77ee60876daf19
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	against	11	0	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.00	0.01	5.29	0.0	0	0	9ebe1e933489ec39
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	against	15	0	1	0	Fence	Fence	turn	28.5	4.0	37.6	41.3					1021	20	6e76f8df72a85d03
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	against	16	0	2	1	Fence	Fence	turn	23.0	3.5	38.4	33.1	0.00	0.01	5.29	0.0	0	0	dcefc309f326b02f
+I11 endbay|AB 18 deg|12m-r8|soft	14	0	against	17	0	3	1	Fence	Fence	turn	23.0	3.5	57.4	45.1	0.00	0.01	5.29	0.0	0	0	af59e8c72d1ad141
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	with	14	0	1	0	Fence	Fence	turn	10.5	25.0	40.4	41.3					1073	72	1ead1f6c5e9e1b82
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	with	13	0	2	1	Fence	Fence	turn	4.5	17.5	36.4	33.1	0.00	0.01	4.34	0.0	0	0	72e70bfdb2d1d4ee
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	with	12	0	3	1	Fence	Fence	turn	4.5	18.5	52.9	45.1	0.00	0.01	4.49	0.0	0	0	a28915ccc5de100b
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	with	16	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					750	17	ab5bd2c1ae2c652e
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	with	17	0	2	1	Fence	Fence	turn	17.0	4.5	35.8	33.1	0.01	0.00	4.50	0.0	0	0	229ff4d6b54e64ae
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	with	18	0	3	1	Fence	Fence	turn	17.0	4.5	51.3	45.1	0.01	0.00	4.50	0.0	0	0	dab5b6e58f15a0d8
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	against	14	0	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1053	52	96f0ed08c6269d04
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	against	13	0	2	1	Fence	Fence	turn	3.5	23.0	38.3	33.1	0.01	0.00	5.30	0.0	0	0	39016f18b11f5d4c
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	against	12	0	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.01	0.00	5.37	0.0	0	0	504c8737fb8ae7e4
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	against	16	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	4ff90754f04d0624
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	against	17	0	2	1	Fence	Fence	turn	23.2	3.5	38.7	33.1	0.01	0.00	5.29	0.0	0	0	37929bdc46447d8e
+I11 endbay|AB 18 deg|12m-r8|soft	15	0	against	18	0	3	1	Fence	Fence	turn	23.2	5.0	59.4	45.1	0.01	0.00	5.29	0.0	0	0	1ddd07110eb6c620
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	with	15	0	1	0	Fence	Fence	turn	18.0	20.0	39.0	41.3					1249	248	3cc6a93b717381f3
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	with	14	0	2	1	Fence	Fence	turn	4.5	17.0	35.8	33.1	0.00	0.00	4.35	0.0	0	0	ff486198d0377fd0
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	with	13	0	3	1	Fence	Fence	turn	4.5	17.5	51.8	45.1	0.01	0.01	4.34	0.0	0	0	6485b189640d071a
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	with	17	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					794	17	5b78baa23cfa7a0d
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	with	18	0	2	1	Fence	Fence	turn	17.0	4.5	35.9	33.1	0.01	0.00	4.47	0.0	0	0	6f7cb3049989b74f
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	with	19	0	3	1	Fence	Fence	turn	17.0	4.5	51.3	45.1	0.01	0.00	4.47	0.0	0	0	071aa192214980fb
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	against	15	0	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1049	48	0017573483555e0e
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	against	14	0	2	1	Fence	Fence	turn	3.5	23.0	38.4	33.1	0.00	0.01	5.29	0.0	0	0	badea5fa56eccd83
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	against	13	0	3	1	Fence	Fence	turn	3.5	23.0	57.3	45.1	0.00	0.01	5.30	0.0	0	0	5426feb302b46d7a
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	against	17	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	50119f9c2aed420f
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	against	18	0	2	1	Fence	Fence	turn	23.0	5.0	39.7	33.1	0.00	0.01	5.36	0.0	0	0	662b7d3f4b3e979b
+I11 endbay|AB 18 deg|12m-r8|soft	16	0	against	19	0	3	1	Fence	Fence	turn	23.0	4.5	58.3	45.1	0.00	0.01	5.36	0.0	0	0	cd0060b44180530d
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	with	16	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1105	104	89ec9e2c1dcee4af
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	with	15	0	2	1	Fence	Fence	turn	4.5	17.0	35.8	33.1	0.01	0.00	4.50	0.0	0	0	fe72bfc01d9b8366
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	with	14	0	3	1	Fence	Fence	turn	4.5	17.0	51.3	45.1	0.01	0.00	4.35	0.0	0	0	d4f01c5c93ec9b36
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	with	18	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					763	17	c5f5e894a6bb0638
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	with	19	0	2	1	Fence	Fence	turn	17.0	4.5	35.9	33.1	0.01	0.00	4.44	0.0	0	0	5e327627df726bbd
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	with	20	0	3	1	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	against	16	0	1	0	Fence	Fence	turn	7.5	30.0	39.0	41.3					1073	72	f5015a9abd81e841
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	against	15	0	2	1	Fence	Fence	turn	3.5	24.0	39.5	33.1	0.01	0.00	5.29	0.0	0	0	427384f685e5956b
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	against	14	0	3	1	Fence	Fence	turn	3.5	23.0	57.4	45.1	0.00	0.01	5.29	0.0	0	0	04348f2d17838921
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	against	18	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	d302f10b52e17719
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	against	19	0	2	1	Fence	Fence	turn	23.0	4.5	39.2	33.1	0.01	0.01	5.38	0.0	0	0	f66e6932418e9b1a
+I11 endbay|AB 18 deg|12m-r8|soft	17	0	against	20	0	3	1	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	with	17	0	1	0	Fence	Fence	turn	18.0	20.0	39.0	41.3					1237	236	1c2ec101444b2057
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	with	16	0	2	1	Fence	Fence	turn	4.5	17.0	35.9	33.1	0.01	0.00	4.47	0.0	0	0	def363d6f7cc1bcf
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	with	15	0	3	1	Fence	Fence	turn	4.5	17.0	51.3	45.1	0.01	0.00	4.50	0.0	0	0	8f63b4c60020ba54
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	with	19	0	1	0	Fence	Fence	turn	24.0	4.0	37.0	41.3					742	17	cc72b2dfa8c0bee0
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	with	20	0	2	1	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	against	17	0	1	0	Fence	Fence	turn	9.0	30.0	39.9	41.3					1045	44	d9e9b65cff82445a
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	against	16	0	2	1	Fence	Fence	turn	5.0	23.0	39.7	33.1	0.00	0.01	5.36	0.0	0	0	fbbeb8acbf4a7053
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	against	15	0	3	1	Fence	Fence	turn	5.0	24.0	60.2	45.1	0.01	0.00	5.29	0.0	0	0	eba14a0c8bd54c89
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	against	19	0	1	0	Fence	Fence	turn	28.5	4.0	37.5	41.3					1021	20	0d9566638d19214e
+I11 endbay|AB 18 deg|12m-r8|soft	18	0	against	20	0	2	1	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	19	0	with	18	0	1	0	Fence	Fence	turn	9.0	25.0	39.8	41.3					1097	96	9e58d4e2628bdfc7
+I11 endbay|AB 18 deg|12m-r8|soft	19	0	with	17	0	2	1	Fence	Fence	turn	3.8	17.0	35.2	33.1	0.01	0.00	4.44	0.0	0	0	56392c49491b62b3
+I11 endbay|AB 18 deg|12m-r8|soft	19	0	with	16	0	3	1	Fence	Fence	turn	3.8	17.0	50.6	45.1	0.01	0.00	4.47	0.0	0	0	dae11c6271aaa94d
+I11 endbay|AB 18 deg|12m-r8|soft	19	0	with	20	0	1	0	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	19	0	against	18	0	1	0	Fence	Fence	turn	7.5	30.0	39.6	41.3					1033	32	ebb4c6ac3bec8c74
+I11 endbay|AB 18 deg|12m-r8|soft	19	0	against	17	0	2	1	Fence	Fence	turn	3.4	23.0	38.1	33.1	0.01	0.01	5.38	0.0	0	0	a287dac2cfe28faf
+I11 endbay|AB 18 deg|12m-r8|soft	19	0	against	16	0	3	1	Fence	Fence	turn	3.4	23.0	57.2	45.1	0.00	0.01	5.36	0.0	0	0	14e28a70bdb432a8
+I11 endbay|AB 18 deg|12m-r8|soft	19	0	against	20	0	1	0	Fence	Fence	NoRoomToLand									0		
+I11 endbay|AB 18 deg|12m-r8|soft	20	0	with	19	0	1	0	Fence	Fence	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	20	0	with	18	0	2	1	Fence	Fence	turn	4.3	17.0	35.7	33.1	0.01	0.00	4.39	0.0	0	0	1c09faa717837e7c
+I11 endbay|AB 18 deg|12m-r8|soft	20	0	with	17	0	3	1	Fence	Fence	turn	4.3	17.0	51.1	45.1	0.01	0.01	4.44	0.0	0	0	861ee53e28eb198d
+I11 endbay|AB 18 deg|12m-r8|soft	20	0	against	19	0	1	0	Fence	Fence	BudgetSpent									5000		
+I11 endbay|AB 18 deg|12m-r8|soft	20	0	against	18	0	2	1	Fence	Fence	turn	2.8	23.0	37.5	33.1	0.01	0.00	5.35	0.0	0	0	cbfec13892619e91
+I11 endbay|AB 18 deg|12m-r8|soft	20	0	against	17	0	3	1	Fence	Fence	turn	2.8	23.0	56.6	45.1	0.01	0.00	5.38	0.0	0	0	b755b32bdaa66ff3

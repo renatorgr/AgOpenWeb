@@ -1,0 +1,277 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G32 endbay|Curve bow|12m-r8|hard	-14	0	with	-13	0	1	0	Fence	Fence	turn	16.5	25.0	39.6	41.3					1189	188	cefa738d34d5a9be
+G32 endbay|Curve bow|12m-r8|hard	-14	0	with	-12	0	2	1	Fence	Fence	turn	13.5	15.5	33.6	33.1	0.01	0.00	2.73	0.0	0	0	59a92cc69584e04e
+G32 endbay|Curve bow|12m-r8|hard	-14	0	with	-11	0	3	1	Fence	Fence	turn	13.5	15.5	45.7	45.1	0.00	0.01	2.67	0.0	0	0	44625caa003eadaf
+G32 endbay|Curve bow|12m-r8|hard	-14	0	against	-13	0	1	0	Fence	Fence	turn	18.0	16.0	94.3	41.3					1014	13	bf68605614bb3284
+G32 endbay|Curve bow|12m-r8|hard	-14	0	against	-12	0	2	1	Fence	Fence	turn	18.0	25.0	137.1	33.1	3.19	0.00	16.00	97.0	1041	40	a49998c6eecd1650
+G32 endbay|Curve bow|12m-r8|hard	-14	0	against	-11	0	3	1	Fence	Fence	turn	18.0	25.0	182.1	45.1	3.21	0.00	16.00	138.7	1089	88	377f70f974e13d9c
+G32 endbay|Curve bow|12m-r8|hard	-13	0	with	-14	0	1	0	Fence	Fence	turn	25.5	16.0	39.0	41.3					1019	18	2dab9737952ed625
+G32 endbay|Curve bow|12m-r8|hard	-13	0	with	-12	0	1	0	Fence	Fence	turn	25.5	16.0	37.3	41.3					1019	18	867603ba7f063b4c
+G32 endbay|Curve bow|12m-r8|hard	-13	0	with	-11	0	2	1	Fence	Fence	turn	13.5	15.5	33.4	33.1	0.00	0.01	2.67	0.0	0	0	c523c39af34d0c81
+G32 endbay|Curve bow|12m-r8|hard	-13	0	with	-10	0	3	1	Fence	Fence	turn	13.5	15.5	45.6	45.1	0.00	0.00	2.70	0.0	0	0	ab8d5cd8e2c588ba
+G32 endbay|Curve bow|12m-r8|hard	-13	0	against	-14	0	1	0	Fence	Fence	turn	15.0	20.0	97.0	41.3					1973	972	fa7953c9c139d118
+G32 endbay|Curve bow|12m-r8|hard	-13	0	against	-12	0	1	0	Fence	Fence	turn	15.0	25.0	75.0	41.3					1841	840	1b9acc96be932573
+G32 endbay|Curve bow|12m-r8|hard	-13	0	against	-11	0	2	1	Fence	Fence	turn	15.0	25.0	118.3	33.1	3.21	0.00	15.76	76.7	1065	64	d36c419e631ba656
+G32 endbay|Curve bow|12m-r8|hard	-13	0	against	-10	0	3	1	Fence	Fence	turn	15.0	25.0	159.1	45.1	3.21	0.00	16.00	117.3	1077	76	311b8c3ffbe2cfdb
+G32 endbay|Curve bow|12m-r8|hard	-12	0	with	-13	0	1	0	Fence	Fence	turn	25.5	16.0	39.0	41.3					1019	18	c462042682d67a50
+G32 endbay|Curve bow|12m-r8|hard	-12	0	with	-14	0	2	1	Fence	Fence	turn	15.5	14.5	34.6	33.1	0.01	0.00	2.73	0.0	0	0	09ea944a3dce52a6
+G32 endbay|Curve bow|12m-r8|hard	-12	0	with	-11	0	1	0	Fence	Fence	turn	25.5	16.0	37.3	41.3					1945	944	afafcc033accb1d1
+G32 endbay|Curve bow|12m-r8|hard	-12	0	with	-10	0	2	1	Fence	Fence	turn	13.5	15.5	33.5	33.1	0.00	0.00	2.70	0.0	0	0	fda43ca1bf21f29c
+G32 endbay|Curve bow|12m-r8|hard	-12	0	with	-9	0	3	1	Fence	Fence	turn	13.5	15.5	45.6	45.1	0.00	0.00	2.71	0.0	0	0	25d77c2c1e772336
+G32 endbay|Curve bow|12m-r8|hard	-12	0	against	-13	0	1	0	Fence	Fence	turn	16.5	16.0	88.1	41.3					1837	836	dd1996ba8d287a84
+G32 endbay|Curve bow|12m-r8|hard	-12	0	against	-14	0	2	1	Fence	Fence	turn	13.5	20.0	149.8	33.1	3.19	0.00	12.26	106.8	1011	10	30effea3f3343bec
+G32 endbay|Curve bow|12m-r8|hard	-12	0	against	-11	0	1	0	Fence	Fence	turn	13.5	60.0	50.6	41.3					1313	312	16d2156f1c7c918b
+G32 endbay|Curve bow|12m-r8|hard	-12	0	against	-10	0	2	1	Fence	Fence	turn	13.5	25.0	107.3	33.1	3.16	0.00	16.00	67.0	1049	48	9d9f352611fb2408
+G32 endbay|Curve bow|12m-r8|hard	-12	0	against	-9	0	3	1	Fence	Fence	turn	13.0	59.5	99.1	45.1	3.17	0.00	6.70	0.0	1069	0	097cc1ea57bcafba
+G32 endbay|Curve bow|12m-r8|hard	-11	0	with	-12	0	1	0	Fence	Fence	turn	25.5	16.0	39.0	41.3					1019	18	4edc634bd1d8d464
+G32 endbay|Curve bow|12m-r8|hard	-11	0	with	-13	0	2	1	Fence	Fence	turn	15.5	13.5	33.4	33.1	0.00	0.01	2.67	0.0	0	0	bff8992fa0d266c5
+G32 endbay|Curve bow|12m-r8|hard	-11	0	with	-14	0	3	1	Fence	Fence	turn	15.5	14.5	46.8	45.1	0.00	0.01	2.67	0.0	0	0	a5c74e5173152eef
+G32 endbay|Curve bow|12m-r8|hard	-11	0	with	-10	0	1	0	Fence	Fence	turn	25.5	16.0	37.2	41.3					1019	18	c21e788668c74e39
+G32 endbay|Curve bow|12m-r8|hard	-11	0	with	-9	0	2	1	Fence	Fence	turn	13.5	15.5	33.6	33.1	0.00	0.00	2.71	0.0	0	0	88f4cdedb3a49ad8
+G32 endbay|Curve bow|12m-r8|hard	-11	0	with	-8	0	3	1	Fence	Fence	turn	13.5	15.5	45.7	45.1	0.00	0.00	2.76	0.0	0	0	530fe8850d9fc132
+G32 endbay|Curve bow|12m-r8|hard	-11	0	against	-12	0	1	0	Fence	Fence	turn	15.0	16.0	83.5	41.3					1069	68	56e2c94299bb90c1
+G32 endbay|Curve bow|12m-r8|hard	-11	0	against	-13	0	2	1	Fence	Fence	turn	76.6	18.5	61.7	33.1	3.21	0.00	6.87	0.0	1050	0	618d18bbb4bac0d9
+G32 endbay|Curve bow|12m-r8|hard	-11	0	against	-14	0	3	1	Fence	Fence	turn	72.0	20.0	129.3	45.1	3.21	0.00	6.82	0.0	1050	49	e8ce4a920dc9f859
+G32 endbay|Curve bow|12m-r8|hard	-11	0	against	-10	0	1	0	Fence	Fence	turn	12.0	60.0	40.5	41.3					1105	104	b2b1f08740341bd5
+G32 endbay|Curve bow|12m-r8|hard	-11	0	against	-9	0	2	1	Fence	Fence	turn	11.5	59.5	52.9	33.1	3.20	0.00	6.70	0.0	1897	0	a20d0f5900159432
+G32 endbay|Curve bow|12m-r8|hard	-11	0	against	-8	0	3	1	Fence	Fence	turn	11.5	57.0	92.0	45.1	3.20	0.00	6.55	0.0	1061	0	514cb54a902ba48a
+G32 endbay|Curve bow|12m-r8|hard	-10	0	with	-11	0	1	0	Fence	Fence	turn	25.5	16.0	39.0	41.3					1019	18	2667011d99ac5213
+G32 endbay|Curve bow|12m-r8|hard	-10	0	with	-12	0	2	1	Fence	Fence	turn	15.5	13.5	33.5	33.1	0.00	0.00	2.70	0.0	0	0	3ab7e6e09d9d10a8
+G32 endbay|Curve bow|12m-r8|hard	-10	0	with	-13	0	3	1	Fence	Fence	turn	15.5	13.5	45.6	45.1	0.00	0.00	2.70	0.0	0	0	4b691c1897d191ba
+G32 endbay|Curve bow|12m-r8|hard	-10	0	with	-9	0	1	0	Fence	Fence	turn	25.5	16.0	37.2	41.3					1019	18	1d98ebfd45d1b607
+G32 endbay|Curve bow|12m-r8|hard	-10	0	with	-8	0	2	1	Fence	Fence	turn	13.5	15.5	33.7	33.1	0.01	0.00	2.76	0.0	0	0	a425e76be9bd1c10
+G32 endbay|Curve bow|12m-r8|hard	-10	0	with	-7	0	3	1	Fence	Fence	turn	13.5	15.5	45.8	45.1	0.01	0.00	2.75	0.0	0	0	4c3685aa3458ef61
+G32 endbay|Curve bow|12m-r8|hard	-10	0	against	-11	0	1	0	Fence	Fence	turn	10.5	12.0	75.3	41.3					1009	8	5c36bafdee02e844
+G32 endbay|Curve bow|12m-r8|hard	-10	0	against	-12	0	2	1	Fence	Fence	turn	65.4	13.0	56.6	33.1	3.16	0.00	6.76	0.0	1045	0	24cdc9414f51e771
+G32 endbay|Curve bow|12m-r8|hard	-10	0	against	-13	0	3	1	Fence	Fence	turn	69.0	18.5	110.1	45.1	3.21	0.00	6.89	0.0	1045	0	b736288921e659ff
+G32 endbay|Curve bow|12m-r8|hard	-10	0	against	-9	0	1	0	Fence	Fence	turn	10.5	10.0	71.6	41.3					1009	8	40c7815ac9d86bb2
+G32 endbay|Curve bow|12m-r8|hard	-10	0	against	-8	0	2	1	Fence	Fence	turn	11.5	57.0	51.2	33.1	3.12	0.00	6.55	0.0	1029	0	515a9c8f37a5802f
+G32 endbay|Curve bow|12m-r8|hard	-10	0	against	-7	0	3	1	Fence	Fence	turn	11.5	27.0	89.8	45.1	11.77	0.00	6.41	0.0	1009	0	2dbc6863fa68cf56
+G32 endbay|Curve bow|12m-r8|hard	-9	0	with	-10	0	1	0	Fence	Fence	turn	25.5	16.0	39.0	41.3					1019	18	0d847f914c4d9a15
+G32 endbay|Curve bow|12m-r8|hard	-9	0	with	-11	0	2	1	Fence	Fence	turn	15.5	13.5	33.6	33.1	0.00	0.00	2.71	0.0	0	0	41002939883ffb48
+G32 endbay|Curve bow|12m-r8|hard	-9	0	with	-12	0	3	1	Fence	Fence	turn	15.5	13.5	45.6	45.1	0.00	0.00	2.71	0.0	0	0	a07c12b942d16ae2
+G32 endbay|Curve bow|12m-r8|hard	-9	0	with	-8	0	1	0	Fence	Fence	turn	25.5	16.0	37.2	41.3					1019	18	23800e58c4713d91
+G32 endbay|Curve bow|12m-r8|hard	-9	0	with	-7	0	2	1	Fence	Fence	turn	13.5	15.5	33.4	33.1	0.00	0.00	2.75	0.0	0	0	f289e6db8550a5bb
+G32 endbay|Curve bow|12m-r8|hard	-9	0	with	-6	0	3	1	Fence	Fence	turn	13.5	15.5	45.5	45.1	0.00	0.00	2.76	0.0	0	0	6eb14def8c75247b
+G32 endbay|Curve bow|12m-r8|hard	-9	0	against	-10	0	1	0	Fence	Fence	turn	10.5	12.0	75.1	41.3					2161	1160	00b2b0bd14c96020
+G32 endbay|Curve bow|12m-r8|hard	-9	0	against	-11	0	2	1	Fence	Fence	turn	59.5	11.5	53.1	33.1	3.20	0.00	6.71	0.0	1042	0	ad1fa24ea5c84eaf
+G32 endbay|Curve bow|12m-r8|hard	-9	0	against	-12	0	3	1	Fence	Fence	turn	59.5	13.0	99.4	45.1	3.17	0.00	6.71	0.0	1042	0	984e685984e1c65b
+G32 endbay|Curve bow|12m-r8|hard	-9	0	against	-8	0	1	0	Fence	Fence	turn	10.5	10.0	70.9	41.3					1009	8	ad0921d17a5c7299
+G32 endbay|Curve bow|12m-r8|hard	-9	0	against	-7	0	2	1	Fence	Fence	turn	10.3	27.0	51.5	33.1	10.71	0.00	6.41	0.0	1009	0	d2395c8f54ec2f23
+G32 endbay|Curve bow|12m-r8|hard	-9	0	against	-6	0	3	1	Fence	Fence	turn	10.3	12.0	70.1	45.1	16.91	0.00	1.39	0.0	1009	0	b1921f9cacd7ba6e
+G32 endbay|Curve bow|12m-r8|hard	-8	0	with	-9	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	ec06eb44544f44d8
+G32 endbay|Curve bow|12m-r8|hard	-8	0	with	-10	0	2	1	Fence	Fence	turn	15.5	14.5	34.6	33.1	0.01	0.00	2.76	0.0	0	0	8ea2fb7f6e0d18c8
+G32 endbay|Curve bow|12m-r8|hard	-8	0	with	-11	0	3	1	Fence	Fence	turn	15.5	13.5	45.7	45.1	0.00	0.00	2.76	0.0	0	0	a68a7c7f5126cece
+G32 endbay|Curve bow|12m-r8|hard	-8	0	with	-7	0	1	0	Fence	Fence	turn	25.5	16.0	37.2	41.3					1019	18	f9dd647861430a69
+G32 endbay|Curve bow|12m-r8|hard	-8	0	with	-6	0	2	1	Fence	Fence	turn	13.5	15.5	33.4	33.1	0.00	0.00	2.76	0.0	0	0	dd167b3195204066
+G32 endbay|Curve bow|12m-r8|hard	-8	0	with	-5	0	3	1	Fence	Fence	turn	13.5	16.5	46.7	45.1	0.01	0.00	2.65	0.0	0	0	8258baa573684847
+G32 endbay|Curve bow|12m-r8|hard	-8	0	against	-9	0	1	0	Fence	Fence	turn	10.5	10.0	70.2	41.3					1009	8	f0306b0f903d02c3
+G32 endbay|Curve bow|12m-r8|hard	-8	0	against	-10	0	2	1	Fence	Fence	turn	57.0	11.5	51.2	33.1	3.12	0.00	6.55	0.0	1040	0	9f109e3d8b3c12fb
+G32 endbay|Curve bow|12m-r8|hard	-8	0	against	-11	0	3	1	Fence	Fence	turn	57.0	11.5	92.0	45.1	3.20	0.00	6.55	0.0	1040	0	359d6f6f97274d06
+G32 endbay|Curve bow|12m-r8|hard	-8	0	against	-7	0	1	0	Fence	Fence	turn	10.5	25.0	37.2	41.3					674	8	b96792624ccc7f66
+G32 endbay|Curve bow|12m-r8|hard	-8	0	against	-6	0	2	1	Fence	Fence	turn	10.6	12.0	33.8	33.1	6.16	0.00	1.39	0.0	0	0	1713549a56b45ae3
+G32 endbay|Curve bow|12m-r8|hard	-8	0	against	-5	0	3	1	Fence	Fence	turn	10.6	12.5	46.7	45.1	6.50	0.00	1.51	0.0	0	0	0f1e22fde2fd509f
+G32 endbay|Curve bow|12m-r8|hard	-7	0	with	-8	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	c7f33d4de2ef746d
+G32 endbay|Curve bow|12m-r8|hard	-7	0	with	-9	0	2	1	Fence	Fence	turn	15.5	13.5	33.4	33.1	0.00	0.00	2.75	0.0	0	0	242e6ac8ef40019b
+G32 endbay|Curve bow|12m-r8|hard	-7	0	with	-10	0	3	1	Fence	Fence	turn	15.5	14.5	46.7	45.1	0.01	0.00	2.75	0.0	0	0	126104154f4ca35d
+G32 endbay|Curve bow|12m-r8|hard	-7	0	with	-6	0	1	0	Fence	Fence	turn	25.5	16.0	37.2	41.3					1019	18	9b69241b6fc4b1d7
+G32 endbay|Curve bow|12m-r8|hard	-7	0	with	-5	0	2	1	Fence	Fence	turn	13.5	16.5	34.6	33.1	0.01	0.00	2.65	0.0	0	0	da35d5730aa42821
+G32 endbay|Curve bow|12m-r8|hard	-7	0	with	-4	1	3	1	Fence	Fence	turn	13.5	15.5	45.6	45.1	0.01	0.00	2.66	0.0	0	0	f68b73cfb017dfcc
+G32 endbay|Curve bow|12m-r8|hard	-7	0	against	-8	0	1	0	Fence	Fence	turn	24.0	10.0	36.8	41.3					961	17	9658ab49951df086
+G32 endbay|Curve bow|12m-r8|hard	-7	0	against	-9	0	2	1	Fence	Fence	turn	27.0	10.5	51.7	33.1	10.71	0.00	6.41	0.0	1019	0	580958c55665a4e4
+G32 endbay|Curve bow|12m-r8|hard	-7	0	against	-10	0	3	1	Fence	Fence	turn	27.0	11.5	89.8	45.1	11.77	0.00	6.41	0.0	1019	0	7f5c654858ca647e
+G32 endbay|Curve bow|12m-r8|hard	-7	0	against	-6	0	1	0	Fence	Fence	turn	27.0	12.0	36.9	41.3					1020	19	1f64a2efec39a96e
+G32 endbay|Curve bow|12m-r8|hard	-7	0	against	-5	0	2	1	Fence	Fence	turn	18.0	12.5	34.1	33.1	0.23	0.00	3.45	0.0	0	0	9b4726b33914a44a
+G32 endbay|Curve bow|12m-r8|hard	-7	0	against	-4	0	3	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve bow|12m-r8|hard	-6	0	with	-7	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	d5867729e66ae5e4
+G32 endbay|Curve bow|12m-r8|hard	-6	0	with	-8	0	2	1	Fence	Fence	turn	15.5	13.5	33.4	33.1	0.00	0.00	2.76	0.0	0	0	ee47c2cc8e30aab2
+G32 endbay|Curve bow|12m-r8|hard	-6	0	with	-9	0	3	1	Fence	Fence	turn	15.5	13.5	45.5	45.1	0.00	0.00	2.76	0.0	0	0	d7efa17e89aa32a3
+G32 endbay|Curve bow|12m-r8|hard	-6	0	with	-5	0	1	0	Fence	Fence	turn	25.5	16.0	37.2	41.3					1019	18	fc2038bf5e0090d1
+G32 endbay|Curve bow|12m-r8|hard	-6	0	with	-4	1	2	1	Fence	Fence	turn	13.4	15.5	33.4	33.1	0.00	0.01	2.66	0.0	0	0	44819fd274aa97e6
+G32 endbay|Curve bow|12m-r8|hard	-6	0	with	-3	0	3	1	Fence	Fence	turn	13.4	15.5	45.5	45.1	0.01	0.00	2.64	0.0	0	0	5006646da9e455f5
+G32 endbay|Curve bow|12m-r8|hard	-6	0	against	-7	0	1	0	Fence	Fence	turn	24.0	20.0	38.7	41.3					1617	616	f71314ba5929c68a
+G32 endbay|Curve bow|12m-r8|hard	-6	0	against	-8	0	2	1	Fence	Fence	turn	12.0	11.0	34.2	33.1	6.16	0.00	1.39	0.0	0	0	b33492a811e08499
+G32 endbay|Curve bow|12m-r8|hard	-6	0	against	-9	0	3	1	Fence	Fence	turn	12.0	10.5	70.3	45.1	16.91	0.00	1.39	0.0	1010	0	5809cbae1a8447a9
+G32 endbay|Curve bow|12m-r8|hard	-6	0	against	-5	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	d3af391a166abd77
+G32 endbay|Curve bow|12m-r8|hard	-6	0	against	-4	0	2	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve bow|12m-r8|hard	-6	0	against	-3	0	3	1	Fence	Fence	turn	67.5	20.0	56.0	45.1	17.62	5.42	10.07	23.8	1571	570	5f004e382206bb28
+G32 endbay|Curve bow|12m-r8|hard	-5	0	with	-6	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	5e3919bfa6c88c4d
+G32 endbay|Curve bow|12m-r8|hard	-5	0	with	-7	0	2	1	Fence	Fence	turn	15.6	13.5	33.7	33.1	0.01	0.00	2.65	0.0	0	0	e965688b7a49c41d
+G32 endbay|Curve bow|12m-r8|hard	-5	0	with	-8	0	3	1	Fence	Fence	turn	15.6	13.5	45.8	45.1	0.01	0.00	2.65	0.0	0	0	713fae3acc46bf03
+G32 endbay|Curve bow|12m-r8|hard	-5	0	with	-4	1	1	0	Fence	Fence	turn	25.5	16.0	37.2	41.3					1019	18	bcc00c899a233ad4
+G32 endbay|Curve bow|12m-r8|hard	-5	0	with	-3	0	2	1	Fence	Fence	turn	13.5	15.5	33.4	33.1	0.01	0.00	2.64	0.0	0	0	43be01282d5e59c3
+G32 endbay|Curve bow|12m-r8|hard	-5	0	with	-2	0	3	1	Fence	Fence	turn	13.5	15.5	45.5	45.1	0.01	0.00	2.69	0.0	0	0	8d55266f462dcf24
+G32 endbay|Curve bow|12m-r8|hard	-5	0	against	-6	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	32c794d25b5cf298
+G32 endbay|Curve bow|12m-r8|hard	-5	0	against	-7	0	2	1	Fence	Fence	turn	12.5	18.0	34.1	33.1	0.23	0.00	3.45	0.0	0	0	fbd670204454722a
+G32 endbay|Curve bow|12m-r8|hard	-5	0	against	-8	0	3	1	Fence	Fence	turn	12.5	11.0	47.1	45.1	6.50	0.00	1.51	0.0	0	0	ebf06d8644505a7d
+G32 endbay|Curve bow|12m-r8|hard	-5	0	against	-4	0	1	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve bow|12m-r8|hard	-5	0	against	-3	0	2	1	Fence	Fence	turn	77.0	13.0	34.1	33.1	12.03	6.13	5.13	0.0	0	0	eb9e13197fa2ab4c
+G32 endbay|Curve bow|12m-r8|hard	-5	0	against	-2	0	3	1	Fence	Fence	turn	77.0	25.0	46.5	45.1	9.29	11.60	5.13	0.0	0	0	c7e21c87d44ea193
+G32 endbay|Curve bow|12m-r8|hard	-4	0	with	-5	0	1	0	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	with	-6	0	2	1	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	with	-7	0	3	1	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	with	-3	0	1	0	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	with	-2	0	2	1	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	with	-1	0	3	1	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	against	-5	0	1	0	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	against	-6	0	2	1	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	against	-7	0	3	1	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	against	-3	0	1	0	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	against	-2	0	2	1	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	0	against	-1	0	3	1	Fence	Fence	NoTurnFits									37		
+G32 endbay|Curve bow|12m-r8|hard	-4	1	with	-5	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	c5b40b9f0c792164
+G32 endbay|Curve bow|12m-r8|hard	-4	1	with	-6	0	2	1	Fence	Fence	turn	15.5	14.0	34.1	33.1	0.00	0.01	2.66	0.0	0	0	413f96effa3a2484
+G32 endbay|Curve bow|12m-r8|hard	-4	1	with	-7	0	3	1	Fence	Fence	turn	15.5	13.5	45.6	45.1	0.01	0.00	2.66	0.0	0	0	b7101453d2c87e0c
+G32 endbay|Curve bow|12m-r8|hard	-4	1	with	-3	0	1	0	Fence	Fence	turn	25.5	16.0	37.2	41.3					1019	18	8e584284aca3b86b
+G32 endbay|Curve bow|12m-r8|hard	-4	1	with	-2	0	2	1	Fence	Fence	turn	13.5	15.5	33.4	33.1	0.00	0.01	2.69	0.0	0	0	55a3cf1be9699ff4
+G32 endbay|Curve bow|12m-r8|hard	-4	1	with	-1	0	3	1	Fence	Fence	turn	13.5	15.5	45.5	45.1	0.00	0.00	2.67	0.0	0	0	e49f9c81659f4120
+G32 endbay|Curve bow|12m-r8|hard	-4	1	against	-5	0	1	0	Fence	Fence	turn	9.0	25.0	81.1	41.3					2413	1412	16fc532c83d16558
+G32 endbay|Curve bow|12m-r8|hard	-4	1	against	-6	0	2	1	Fence	Fence	turn	9.0	60.0	43.7	33.1	20.37	0.00	10.63	11.2	1061	60	191a7fab4b6e89fd
+G32 endbay|Curve bow|12m-r8|hard	-4	1	against	-7	0	3	1	Fence	Fence	turn	9.2	18.0	103.5	45.1	24.91	0.00	3.45	0.0	1009	0	a8729af7a609121b
+G32 endbay|Curve bow|12m-r8|hard	-4	1	against	-3	0	1	0	Fence	Fence	turn	27.0	16.0	39.0	41.3					1020	19	71d3a7ac68bbdf1b
+G32 endbay|Curve bow|12m-r8|hard	-4	1	against	-2	0	2	1	Fence	Fence	turn	17.5	25.0	33.4	33.1	3.08	5.90	3.95	0.0	0	0	d0010e2198f96201
+G32 endbay|Curve bow|12m-r8|hard	-4	1	against	-1	0	3	1	Fence	Fence	turn	17.5	30.5	49.5	45.1	3.08	7.53	5.41	0.0	0	0	e6939dc62f33fe99
+G32 endbay|Curve bow|12m-r8|hard	-3	0	with	-4	1	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	33e254b2aa4c874d
+G32 endbay|Curve bow|12m-r8|hard	-3	0	with	-5	0	2	1	Fence	Fence	turn	15.5	13.5	33.4	33.1	0.01	0.00	2.64	0.0	0	0	ad55abfda18dc0e3
+G32 endbay|Curve bow|12m-r8|hard	-3	0	with	-6	0	3	1	Fence	Fence	turn	15.5	14.0	46.2	45.1	0.01	0.00	2.64	0.0	0	0	92c9f0bd599ea8b7
+G32 endbay|Curve bow|12m-r8|hard	-3	0	with	-2	0	1	0	Fence	Fence	turn	25.5	16.0	37.2	41.3					1019	18	08791a1bff72c846
+G32 endbay|Curve bow|12m-r8|hard	-3	0	with	-1	0	2	1	Fence	Fence	turn	13.5	15.5	33.4	33.1	0.01	0.00	2.67	0.0	0	0	60f86ed950576c52
+G32 endbay|Curve bow|12m-r8|hard	-3	0	with	0	0	3	1	Fence	Fence	turn	13.5	15.5	45.6	45.1	0.01	0.01	2.67	0.0	0	0	267488a8f1830c51
+G32 endbay|Curve bow|12m-r8|hard	-3	0	against	-4	1	1	0	Fence	Fence	turn	25.5	20.0	38.3	41.3					1019	18	c8a35d69decd0ab9
+G32 endbay|Curve bow|12m-r8|hard	-3	0	against	-5	0	2	1	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve bow|12m-r8|hard	-3	0	against	-6	0	3	1	Fence	Fence	turn	15.0	60.0	59.0	45.1	17.62	5.42	10.14	17.5	1865	864	3d396d7044e69700
+G32 endbay|Curve bow|12m-r8|hard	-3	0	against	-2	0	1	0	Fence	Fence	turn	24.0	25.0	37.2	41.3					1018	17	075435894fd0ceb8
+G32 endbay|Curve bow|12m-r8|hard	-3	0	against	-1	0	2	1	Fence	Fence	turn	11.5	30.5	36.7	33.1	2.53	0.37	5.41	0.0	0	0	c8bf46c788d6db84
+G32 endbay|Curve bow|12m-r8|hard	-3	0	against	0	0	3	1	Fence	Fence	turn	11.5	30.0	57.1	45.1	2.60	0.42	5.36	0.0	0	0	3c766e3e6a1c6e5f
+G32 endbay|Curve bow|12m-r8|hard	-2	0	with	-3	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	f2ff4262abcb4e4b
+G32 endbay|Curve bow|12m-r8|hard	-2	0	with	-4	1	2	1	Fence	Fence	turn	15.5	13.5	33.4	33.1	0.00	0.01	2.69	0.0	0	0	f2a10c1d190b86c4
+G32 endbay|Curve bow|12m-r8|hard	-2	0	with	-5	0	3	1	Fence	Fence	turn	15.5	13.5	45.5	45.1	0.01	0.00	2.69	0.0	0	0	832bb4539465bb90
+G32 endbay|Curve bow|12m-r8|hard	-2	0	with	-1	0	1	0	Fence	Fence	turn	25.5	16.0	37.1	41.3					1019	18	86359f0782fb24c4
+G32 endbay|Curve bow|12m-r8|hard	-2	0	with	0	0	2	1	Fence	Fence	turn	13.5	15.5	33.6	33.1	0.00	0.01	2.67	0.0	0	0	f2fc3f71c847deff
+G32 endbay|Curve bow|12m-r8|hard	-2	0	with	1	0	3	1	Fence	Fence	turn	13.5	15.5	45.6	45.1	0.00	0.01	2.72	0.0	0	0	c3ded160ba6b2126
+G32 endbay|Curve bow|12m-r8|hard	-2	0	against	-3	0	1	0	Fence	Fence	turn	34.5	12.0	37.4	41.3					1032	31	36c706c90f425d1f
+G32 endbay|Curve bow|12m-r8|hard	-2	0	against	-4	1	2	1	Fence	Fence	turn	25.0	17.5	33.4	33.1	3.08	5.90	3.95	0.0	0	0	f22d0019864aa839
+G32 endbay|Curve bow|12m-r8|hard	-2	0	against	-5	0	3	1	Fence	Fence	BudgetSpent									5000		
+G32 endbay|Curve bow|12m-r8|hard	-2	0	against	-1	0	1	0	Fence	Fence	turn	25.5	30.0	37.7	41.3					1019	18	ad2a897317fe323d
+G32 endbay|Curve bow|12m-r8|hard	-2	0	against	0	0	2	1	Fence	Fence	turn	10.5	30.0	40.7	33.1	2.65	0.00	5.36	0.0	0	0	f7d2619dde017586
+G32 endbay|Curve bow|12m-r8|hard	-2	0	against	1	0	3	1	Fence	Fence	turn	10.5	14.5	60.8	45.1	9.67	0.00	2.52	0.0	0	0	0b478739c949d8b5
+G32 endbay|Curve bow|12m-r8|hard	-1	0	with	-2	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	a156f6e676ee2513
+G32 endbay|Curve bow|12m-r8|hard	-1	0	with	-3	0	2	1	Fence	Fence	turn	15.5	13.5	33.4	33.1	0.01	0.00	2.67	0.0	0	0	a7fb9dbe8cb17f32
+G32 endbay|Curve bow|12m-r8|hard	-1	0	with	-4	1	3	1	Fence	Fence	turn	15.5	13.5	45.5	45.1	0.00	0.00	2.67	0.0	0	0	3d3e6e5dcd35ea9c
+G32 endbay|Curve bow|12m-r8|hard	-1	0	with	0	0	1	0	Fence	Fence	turn	25.5	16.0	37.1	41.3					1019	18	9b0a0106110a656e
+G32 endbay|Curve bow|12m-r8|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	13.5	15.5	33.4	33.1	0.00	0.00	2.72	0.0	0	0	a4266dacdf2d5cde
+G32 endbay|Curve bow|12m-r8|hard	-1	0	with	2	0	3	1	Fence	Fence	turn	13.5	15.5	45.5	45.1	0.00	0.01	2.74	0.0	0	0	0c27b93ea2d7f7bb
+G32 endbay|Curve bow|12m-r8|hard	-1	0	against	-2	0	1	0	Fence	Fence	turn	30.0	25.0	37.3	41.3					1022	21	8c676b2cbd2eca23
+G32 endbay|Curve bow|12m-r8|hard	-1	0	against	-3	0	2	1	Fence	Fence	turn	30.5	12.0	37.2	33.1	2.53	0.37	5.41	0.0	0	0	c36ba0a4a76068b4
+G32 endbay|Curve bow|12m-r8|hard	-1	0	against	-4	1	3	1	Fence	Fence	turn	30.5	17.5	49.5	45.1	3.08	7.53	5.41	0.0	0	0	fad03f268caf81f5
+G32 endbay|Curve bow|12m-r8|hard	-1	0	against	0	0	1	0	Fence	Fence	turn	25.5	30.0	37.2	41.3					1019	18	e6c406c2b6486742
+G32 endbay|Curve bow|12m-r8|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	9.0	14.5	39.1	33.1	8.38	0.00	2.52	0.0	0	0	f2f89d1d15d146d1
+G32 endbay|Curve bow|12m-r8|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	9.0	12.5	52.3	45.1	12.21	0.00	1.64	0.0	0	0	8c7b4e90f6ae6fd6
+G32 endbay|Curve bow|12m-r8|hard	0	0	with	-1	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	9d70577c2decdaa4
+G32 endbay|Curve bow|12m-r8|hard	0	0	with	-2	0	2	1	Fence	Fence	turn	15.5	13.5	33.6	33.1	0.00	0.01	2.67	0.0	0	0	713cd6bfc772275b
+G32 endbay|Curve bow|12m-r8|hard	0	0	with	-3	0	3	1	Fence	Fence	turn	15.5	13.5	45.6	45.1	0.01	0.01	2.67	0.0	0	0	0610aff41a57492d
+G32 endbay|Curve bow|12m-r8|hard	0	0	with	1	0	1	0	Fence	Fence	turn	25.5	16.0	37.1	41.3					1019	18	4703567a992cde82
+G32 endbay|Curve bow|12m-r8|hard	0	0	with	2	0	2	1	Fence	Fence	turn	13.5	15.5	33.4	33.1	0.00	0.01	2.74	0.0	0	0	ca7b7c948dab7038
+G32 endbay|Curve bow|12m-r8|hard	0	0	with	3	0	3	1	Fence	Fence	turn	13.5	17.5	47.5	45.1	0.00	0.01	1.99	0.0	0	0	c4fafa9e4e63e6a4
+G32 endbay|Curve bow|12m-r8|hard	0	0	against	-1	0	1	0	Fence	Fence	turn	30.0	25.0	36.8	41.3					1022	21	01aa73bcef9acca3
+G32 endbay|Curve bow|12m-r8|hard	0	0	against	-2	0	2	1	Fence	Fence	turn	30.0	10.5	40.7	33.1	2.65	0.00	5.36	0.0	0	0	a3ed0e33d992e82e
+G32 endbay|Curve bow|12m-r8|hard	0	0	against	-3	0	3	1	Fence	Fence	turn	30.0	12.0	57.6	45.1	2.60	0.42	5.36	0.0	0	0	5f1d1efff61e910b
+G32 endbay|Curve bow|12m-r8|hard	0	0	against	1	0	1	0	Fence	Fence	turn	24.0	16.0	38.6	41.3					1018	17	8aed4fbf1c01b5cc
+G32 endbay|Curve bow|12m-r8|hard	0	0	against	2	0	2	1	Fence	Fence	turn	13.5	12.5	34.2	33.1	4.07	0.00	2.47	0.0	0	0	09fc43733fcd4bdd
+G32 endbay|Curve bow|12m-r8|hard	0	0	against	3	0	3	1	Fence	Fence	turn	13.5	12.5	47.1	45.1	4.18	0.00	2.47	0.0	0	0	9b3c422e3a97b8b9
+G32 endbay|Curve bow|12m-r8|hard	1	0	with	0	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	49865aefb941d287
+G32 endbay|Curve bow|12m-r8|hard	1	0	with	-1	0	2	1	Fence	Fence	turn	15.5	13.5	33.4	33.1	0.00	0.00	2.72	0.0	0	0	915538c8779de01e
+G32 endbay|Curve bow|12m-r8|hard	1	0	with	-2	0	3	1	Fence	Fence	turn	15.5	13.5	45.6	45.1	0.00	0.01	2.72	0.0	0	0	886d597f9bb11f32
+G32 endbay|Curve bow|12m-r8|hard	1	0	with	2	0	1	0	Fence	Fence	turn	25.5	16.0	37.1	41.3					1019	18	e0137e07717485c6
+G32 endbay|Curve bow|12m-r8|hard	1	0	with	3	0	2	1	Fence	Fence	turn	13.5	17.5	35.5	33.1	0.00	0.01	2.10	0.0	0	0	d82fce68c1434d22
+G32 endbay|Curve bow|12m-r8|hard	1	0	with	4	0	3	1	Fence	Fence	turn	22.5	20.0	95.8	45.1	21.19	0.00	9.74	61.3	1017	16	9339a13ee396149a
+G32 endbay|Curve bow|12m-r8|hard	1	0	against	0	0	1	0	Fence	Fence	turn	15.0	25.0	37.0	41.3					1012	11	a462716218dc7133
+G32 endbay|Curve bow|12m-r8|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	14.0	9.0	38.5	33.1	8.38	0.00	2.52	0.0	0	0	6bfa6dea7a731e55
+G32 endbay|Curve bow|12m-r8|hard	1	0	against	-2	0	3	1	Fence	Fence	turn	14.0	10.5	60.3	45.1	9.67	0.00	2.52	0.0	0	0	540c9097cc8863a1
+G32 endbay|Curve bow|12m-r8|hard	1	0	against	2	0	1	0	Fence	Fence	turn	27.0	12.0	36.9	41.3					1020	19	3d68ffd707fa9a74
+G32 endbay|Curve bow|12m-r8|hard	1	0	against	3	0	2	1	Fence	Fence	turn	19.5	12.5	36.1	33.1	0.22	0.00	3.16	0.0	0	0	646962bf078d1c50
+G32 endbay|Curve bow|12m-r8|hard	1	0	against	4	0	3	1	Fence	Fence	turn	19.5	12.0	48.4	45.1	0.24	0.00	3.16	0.0	0	0	089c6b91060ec198
+G32 endbay|Curve bow|12m-r8|hard	2	0	with	1	0	1	0	Fence	Fence	turn	25.5	16.0	38.9	41.3					1019	18	316e046b06a81c8d
+G32 endbay|Curve bow|12m-r8|hard	2	0	with	0	0	2	1	Fence	Fence	turn	15.5	13.5	33.4	33.1	0.00	0.01	2.74	0.0	0	0	e830e66c8a6e98a8
+G32 endbay|Curve bow|12m-r8|hard	2	0	with	-1	0	3	1	Fence	Fence	turn	15.5	13.5	45.5	45.1	0.00	0.01	2.74	0.0	0	0	691ab68c4cad2c8b
+G32 endbay|Curve bow|12m-r8|hard	2	0	with	3	0	1	0	Fence	Fence	turn	25.5	16.0	37.1	41.3					1019	18	3d62c1ad1529daa6
+G32 endbay|Curve bow|12m-r8|hard	2	0	with	4	0	2	1	Fence	Fence	turn	40.5	20.0	77.2	33.1	13.84	0.00	7.22	0.0	1029	28	7c784992b9b9bece
+G32 endbay|Curve bow|12m-r8|hard	2	0	with	5	0	3	1	Fence	Fence	turn	41.3	14.5	135.6	45.1	14.92	0.00	7.29	0.0	1029	0	b077f43c2ba4cf68
+G32 endbay|Curve bow|12m-r8|hard	2	0	against	1	0	1	0	Fence	Fence	turn	24.0	20.0	38.7	41.3					1018	17	3b201c74b5f7dff9
+G32 endbay|Curve bow|12m-r8|hard	2	0	against	0	0	2	1	Fence	Fence	turn	12.5	13.5	34.2	33.1	4.07	0.00	2.47	0.0	0	0	2768d16140360f65
+G32 endbay|Curve bow|12m-r8|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	12.5	9.0	52.3	45.1	12.21	0.00	1.64	0.0	0	0	4cc845d35657d03a
+G32 endbay|Curve bow|12m-r8|hard	2	0	against	3	0	1	0	Fence	Fence	turn	27.0	12.0	36.9	41.3					1020	19	36c45b47557f7f9d
+G32 endbay|Curve bow|12m-r8|hard	2	0	against	4	0	2	1	Fence	Fence	turn	17.5	12.0	33.6	33.1	0.24	0.00	3.21	0.0	0	0	906167a856f3cdbf
+G32 endbay|Curve bow|12m-r8|hard	2	0	against	5	0	3	1	Fence	Fence	turn	17.5	12.5	46.4	45.1	0.20	0.00	3.21	0.0	0	0	42afb925ad496c9e
+G32 endbay|Curve bow|12m-r8|hard	3	0	with	2	0	1	0	Fence	Fence	turn	24.0	30.0	39.0	41.3					1229	228	95c6297823ead119
+G32 endbay|Curve bow|12m-r8|hard	3	0	with	1	0	2	1	Fence	Fence	turn	17.5	13.5	35.5	33.1	0.00	0.01	2.10	0.0	0	0	2fb516068cfd39c2
+G32 endbay|Curve bow|12m-r8|hard	3	0	with	0	0	3	1	Fence	Fence	turn	17.5	13.5	47.5	45.1	0.00	0.01	1.99	0.0	0	0	00232a03e02eeed8
+G32 endbay|Curve bow|12m-r8|hard	3	0	with	4	0	1	0	Fence	Fence	turn	16.5	20.0	107.1	41.3					1013	12	82efbb7d4f30ecad
+G32 endbay|Curve bow|12m-r8|hard	3	0	with	5	0	2	1	Fence	Fence	turn	16.5	16.0	166.5	33.1	4.28	0.00	11.69	123.2	1013	12	6a4572ea7c4cdbda
+G32 endbay|Curve bow|12m-r8|hard	3	0	with	6	0	3	1	Fence	Fence	turn	16.5	16.0	219.8	45.1	4.29	0.00	11.88	173.8	1013	12	d7e43f9dc712ce46
+G32 endbay|Curve bow|12m-r8|hard	3	0	against	2	0	1	0	Fence	Fence	turn	24.0	20.0	38.7	41.3					1018	17	85ec129ac53a9c8d
+G32 endbay|Curve bow|12m-r8|hard	3	0	against	1	0	2	1	Fence	Fence	turn	12.5	19.5	36.1	33.1	0.22	0.00	3.16	0.0	0	0	c589ff029f390b24
+G32 endbay|Curve bow|12m-r8|hard	3	0	against	0	0	3	1	Fence	Fence	turn	12.5	13.5	47.1	45.1	4.18	0.00	2.47	0.0	0	0	1d83d4687eefd61d
+G32 endbay|Curve bow|12m-r8|hard	3	0	against	4	0	1	0	Fence	Fence	turn	18.0	25.0	37.1	41.3					1014	13	97d233b9835fd5a4
+G32 endbay|Curve bow|12m-r8|hard	3	0	against	5	0	2	1	Fence	Fence	turn	17.5	12.5	33.8	33.1	0.22	0.00	3.36	0.0	0	0	edd08860447f6aba
+G32 endbay|Curve bow|12m-r8|hard	3	0	against	6	0	3	1	Fence	Fence	turn	17.5	12.5	46.6	45.1	0.22	0.00	3.36	0.0	0	0	665d55cc517976aa
+G32 endbay|Curve bow|12m-r8|hard	4	0	with	3	0	1	0	Fence	Fence	turn	18.0	16.0	105.7	41.3					1014	13	4115c52350572160
+G32 endbay|Curve bow|12m-r8|hard	4	0	with	2	0	2	1	Fence	Fence	turn	16.5	40.0	74.3	33.1	13.84	0.00	7.22	0.0	1013	12	08dfb6fa7e800e9b
+G32 endbay|Curve bow|12m-r8|hard	4	0	with	1	0	3	1	Fence	Fence	turn	18.0	25.0	91.4	45.1	21.19	0.00	11.30	58.0	1014	13	b7835143218b6c20
+G32 endbay|Curve bow|12m-r8|hard	4	0	with	5	0	1	0	Fence	Fence	turn	18.0	16.0	92.1	41.3					1997	996	c2b12005eab02c62
+G32 endbay|Curve bow|12m-r8|hard	4	0	with	6	0	2	1	Fence	Fence	turn	18.0	16.0	144.7	33.1	3.21	0.00	14.18	102.6	1014	13	347fd2bdff517ca3
+G32 endbay|Curve bow|12m-r8|hard	4	0	with	7	0	3	1	Fence	Fence	turn	18.0	12.0	187.8	45.1	3.20	0.00	12.18	143.9	1014	13	f6878e8ae4d402bf
+G32 endbay|Curve bow|12m-r8|hard	4	0	against	3	0	1	0	Fence	Fence	turn	24.0	20.0	38.7	41.3					1018	17	783b2e989a4a0f45
+G32 endbay|Curve bow|12m-r8|hard	4	0	against	2	0	2	1	Fence	Fence	turn	12.0	17.5	33.6	33.1	0.24	0.00	3.21	0.0	0	0	88a092c9a0357883
+G32 endbay|Curve bow|12m-r8|hard	4	0	against	1	0	3	1	Fence	Fence	turn	12.0	19.5	48.4	45.1	0.24	0.00	3.16	0.0	0	0	6912b1000b618164
+G32 endbay|Curve bow|12m-r8|hard	4	0	against	5	0	1	0	Fence	Fence	turn	18.0	25.0	36.9	41.3					1014	13	de02e6141e4fac98
+G32 endbay|Curve bow|12m-r8|hard	4	0	against	6	0	2	1	Fence	Fence	turn	17.5	12.5	33.8	33.1	0.24	0.00	3.30	0.0	0	0	ea99ce2ab1a16dca
+G32 endbay|Curve bow|12m-r8|hard	4	0	against	7	0	3	1	Fence	Fence	turn	17.5	12.5	46.5	45.1	0.24	0.00	3.30	0.0	0	0	d185f4b5371d2594
+G32 endbay|Curve bow|12m-r8|hard	5	0	with	4	0	1	0	Fence	Fence	turn	15.0	20.0	89.5	41.3					1012	11	08f4e3e2af0ddc18
+G32 endbay|Curve bow|12m-r8|hard	5	0	with	3	0	2	1	Fence	Fence	turn	15.0	16.0	166.0	33.1	4.28	0.00	13.57	126.7	1012	11	f4cab7de4cb1820a
+G32 endbay|Curve bow|12m-r8|hard	5	0	with	2	0	3	1	Fence	Fence	turn	14.5	42.5	136.8	45.1	14.92	0.00	7.29	0.0	1012	0	59a669471ee8dc9f
+G32 endbay|Curve bow|12m-r8|hard	5	0	with	6	0	1	0	Fence	Fence	turn	15.0	16.0	85.4	41.3					1949	948	cfe5aca1c504a882
+G32 endbay|Curve bow|12m-r8|hard	5	0	with	7	0	2	1	Fence	Fence	turn	79.5	12.0	56.3	33.1	3.22	0.00	6.77	0.0	1055	54	dcfadff53df0e7c2
+G32 endbay|Curve bow|12m-r8|hard	5	0	with	8	0	3	1	Fence	Fence	turn	79.5	12.0	98.8	45.1	3.22	0.00	6.77	0.0	1055	54	0d923516ed7a894f
+G32 endbay|Curve bow|12m-r8|hard	5	0	against	4	0	1	0	Fence	Fence	turn	24.0	20.0	38.9	41.3					1018	17	47c5378baefbcf05
+G32 endbay|Curve bow|12m-r8|hard	5	0	against	3	0	2	1	Fence	Fence	turn	12.5	17.5	33.8	33.1	0.22	0.00	3.36	0.0	0	0	36a0fcc3cef3a64a
+G32 endbay|Curve bow|12m-r8|hard	5	0	against	2	0	3	1	Fence	Fence	turn	12.5	17.5	46.4	45.1	0.20	0.00	3.21	0.0	0	0	c20e6f4c48126432
+G32 endbay|Curve bow|12m-r8|hard	5	0	against	6	0	1	0	Fence	Fence	turn	18.0	25.0	37.1	41.3					1014	13	27dbaad4fc186430
+G32 endbay|Curve bow|12m-r8|hard	5	0	against	7	0	2	1	Fence	Fence	turn	18.0	12.5	34.0	33.1	0.10	0.00	3.29	0.0	0	0	7124c2a2b0474983
+G32 endbay|Curve bow|12m-r8|hard	5	0	against	8	0	3	1	Fence	Fence	turn	18.0	12.5	46.6	45.1	0.14	0.00	3.29	0.0	0	0	ce32137cbf2c8651
+G32 endbay|Curve bow|12m-r8|hard	6	0	with	5	0	1	0	Fence	Fence	turn	13.5	16.0	82.4	41.3					1011	10	01a866f0d174227d
+G32 endbay|Curve bow|12m-r8|hard	6	0	with	4	0	2	1	Fence	Fence	turn	13.5	20.0	140.5	33.1	3.21	0.00	14.53	101.1	1011	10	0de6cdb6b13577de
+G32 endbay|Curve bow|12m-r8|hard	6	0	with	3	0	3	1	Fence	Fence	turn	13.5	16.0	217.9	45.1	4.29	0.00	13.75	175.4	1011	10	f83b429d0bf4420c
+G32 endbay|Curve bow|12m-r8|hard	6	0	with	7	0	1	0	Fence	Fence	turn	16.5	12.0	80.6	41.3					1117	116	174ae620b532045c
+G32 endbay|Curve bow|12m-r8|hard	6	0	with	8	0	2	1	Fence	Fence	turn	71.5	11.5	52.7	33.1	3.21	0.00	6.86	0.0	1049	0	259514329ea86a85
+G32 endbay|Curve bow|12m-r8|hard	6	0	with	9	0	3	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve bow|12m-r8|hard	6	0	against	5	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	c96b0e723878f033
+G32 endbay|Curve bow|12m-r8|hard	6	0	against	4	0	2	1	Fence	Fence	turn	12.5	17.5	33.8	33.1	0.24	0.00	3.30	0.0	0	0	f922da50c9acfe8e
+G32 endbay|Curve bow|12m-r8|hard	6	0	against	3	0	3	1	Fence	Fence	turn	12.5	17.5	46.6	45.1	0.22	0.00	3.36	0.0	0	0	3287e63d6f3e1f9a
+G32 endbay|Curve bow|12m-r8|hard	6	0	against	7	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	07533d68b0517c47
+G32 endbay|Curve bow|12m-r8|hard	6	0	against	8	0	2	1	Fence	Fence	turn	18.0	12.5	34.2	33.1	0.14	0.00	3.22	0.0	0	0	c91fac07910e7fbd
+G32 endbay|Curve bow|12m-r8|hard	6	0	against	9	0	3	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve bow|12m-r8|hard	7	0	with	6	0	1	0	Fence	Fence	turn	12.0	25.0	69.2	41.3					1833	832	5133074f67b073a0
+G32 endbay|Curve bow|12m-r8|hard	7	0	with	5	0	2	1	Fence	Fence	turn	12.0	16.0	126.9	33.1	3.22	0.00	14.41	85.6	1010	9	5760047a77263ad3
+G32 endbay|Curve bow|12m-r8|hard	7	0	with	4	0	3	1	Fence	Fence	turn	12.0	20.0	185.9	45.1	3.20	0.00	12.54	145.0	1010	9	cda42de654e76065
+G32 endbay|Curve bow|12m-r8|hard	7	0	with	8	0	1	0	Fence	Fence	turn	12.0	12.0	78.0	41.3					2301	1300	ee7ee15a3f84c433
+G32 endbay|Curve bow|12m-r8|hard	7	0	with	9	0	2	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve bow|12m-r8|hard	7	0	against	6	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	047c5f7f6ed58e27
+G32 endbay|Curve bow|12m-r8|hard	7	0	against	5	0	2	1	Fence	Fence	turn	12.5	18.0	34.0	33.1	0.10	0.00	3.29	0.0	0	0	2e046eebca4bd017
+G32 endbay|Curve bow|12m-r8|hard	7	0	against	4	0	3	1	Fence	Fence	turn	12.5	17.5	46.5	45.1	0.24	0.00	3.30	0.0	0	0	7aabb43ad3780a90
+G32 endbay|Curve bow|12m-r8|hard	7	0	against	8	0	1	0	Fence	Fence	turn	27.0	12.0	37.0	41.3					1020	19	22ab08172849be1d
+G32 endbay|Curve bow|12m-r8|hard	7	0	against	9	0	2	1	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve bow|12m-r8|hard	8	0	with	7	0	1	0	Fence	Fence	turn	12.0	12.0	75.1	41.3					1010	9	7bec1d7edd4b8262
+G32 endbay|Curve bow|12m-r8|hard	8	0	with	6	0	2	1	Fence	Fence	turn	16.5	25.0	112.6	33.1	3.21	0.00	15.12	72.0	3497	2496	6faef01b41ab21f9
+G32 endbay|Curve bow|12m-r8|hard	8	0	with	5	0	3	1	Fence	Fence	turn	12.0	16.0	169.0	45.1	3.22	0.00	12.42	125.4	1010	9	32b8d88e10f93178
+G32 endbay|Curve bow|12m-r8|hard	8	0	with	9	0	1	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve bow|12m-r8|hard	8	0	against	7	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	1e54005089bb9b5f
+G32 endbay|Curve bow|12m-r8|hard	8	0	against	6	0	2	1	Fence	Fence	turn	12.5	18.0	34.2	33.1	0.14	0.00	3.22	0.0	0	0	b4f3ea28ee062879
+G32 endbay|Curve bow|12m-r8|hard	8	0	against	5	0	3	1	Fence	Fence	turn	12.5	18.0	46.6	45.1	0.14	0.00	3.29	0.0	0	0	5cd5d80fa49895e9
+G32 endbay|Curve bow|12m-r8|hard	8	0	against	9	0	1	0	Fence	Fence	NoRoomToLand									0		
+G32 endbay|Curve bow|12m-r8|hard	9	0	with	8	0	1	0	Fence	Fence	NoTurnFits									2		
+G32 endbay|Curve bow|12m-r8|hard	9	0	with	7	0	2	1	Fence	Fence	NoTurnFits									2		
+G32 endbay|Curve bow|12m-r8|hard	9	0	with	6	0	3	1	Fence	Fence	NoTurnFits									2		
+G32 endbay|Curve bow|12m-r8|hard	9	0	against	8	0	1	0	Fence	Fence	NoTurnFits									2		
+G32 endbay|Curve bow|12m-r8|hard	9	0	against	7	0	2	1	Fence	Fence	NoTurnFits									2		
+G32 endbay|Curve bow|12m-r8|hard	9	0	against	6	0	3	1	Fence	Fence	NoTurnFits									2		

@@ -1,0 +1,457 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+G24 slant|AB 36 deg|12m-r8|hard	-19	0	with	-18	0	1	0	Fence	Fence	turn	16.5	30.0	40.3	41.3					1257	256	219b5e45daf72c4a
+G24 slant|AB 36 deg|12m-r8|hard	-19	0	with	-17	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.48	0.00	3.52	0.0	0	0	d7dd0b8854943330
+G24 slant|AB 36 deg|12m-r8|hard	-19	0	with	-16	0	3	1	Fence	Fence	turn	11.5	18.5	46.9	45.1	0.44	0.00	3.43	0.0	0	0	2d39d76d3f6e3413
+G24 slant|AB 36 deg|12m-r8|hard	-19	0	against	-18	0	1	0	Fence	Fence	turn	18.0	16.0	68.2	41.3					1393	392	d0b1f6be2a09f3f5
+G24 slant|AB 36 deg|12m-r8|hard	-19	0	against	-17	0	2	1	Fence	Fence	turn	9.8	48.5	46.1	33.1	3.12	0.00	6.26	0.0	0	0	dfeec1fd6c2bf6e7
+G24 slant|AB 36 deg|12m-r8|hard	-19	0	against	-16	0	3	1	Fence	Fence	turn	9.8	50.0	79.8	45.1	3.12	0.00	6.35	0.0	1025	0	1f4054b9f47d4533
+G24 slant|AB 36 deg|12m-r8|hard	-18	0	with	-19	0	1	0	Fence	Fence	NoTurnFits									300		
+G24 slant|AB 36 deg|12m-r8|hard	-18	0	with	-17	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	a242635551c69716
+G24 slant|AB 36 deg|12m-r8|hard	-18	0	with	-16	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.58	0.00	3.43	0.0	0	0	c5e415735f0c5784
+G24 slant|AB 36 deg|12m-r8|hard	-18	0	with	-15	0	3	1	Fence	Fence	turn	11.5	18.5	47.1	45.1	0.58	0.00	3.50	0.0	0	0	12c539434765e468
+G24 slant|AB 36 deg|12m-r8|hard	-18	0	against	-19	0	1	0	Fence	Fence	NoTurnFits									300		
+G24 slant|AB 36 deg|12m-r8|hard	-18	0	against	-17	0	1	0	Fence	Fence	turn	10.5	50.0	36.8	41.3					1073	72	a95a86148b930cf1
+G24 slant|AB 36 deg|12m-r8|hard	-18	0	against	-16	0	2	1	Fence	Fence	turn	10.0	50.0	48.7	33.1	3.10	0.00	6.35	0.0	0	0	049d9b6ffd2f974d
+G24 slant|AB 36 deg|12m-r8|hard	-18	0	against	-15	0	3	1	Fence	Fence	turn	10.0	48.5	77.8	45.1	3.10	0.00	6.41	0.0	1037	0	f17404177ca64fd7
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	with	-18	0	1	0	Fence	Fence	turn	19.5	25.0	36.8	41.3					1015	14	020bd67b6d30dddd
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	with	-19	0	2	1	Fence	Fence	NoTurnFits									300		
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	with	-16	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	98e7d7bd1a0f058f
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	with	-15	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.54	0.00	3.50	0.0	0	0	9930a38f6bd2ca06
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	with	-14	0	3	1	Fence	Fence	turn	11.5	18.5	46.9	45.1	0.49	0.00	3.60	0.0	0	0	20539350f6c1a50d
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	against	-18	0	1	0	Fence	Fence	turn	10.5	12.0	67.9	41.3					1725	724	55886c728b7beebb
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	against	-19	0	2	1	Fence	Fence	turn	48.5	9.5	45.8	33.1	3.12	0.00	6.26	0.0	0	0	42274af61e2f492e
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	against	-16	0	1	0	Fence	Fence	turn	10.5	50.0	36.8	41.3					1233	232	31c4b13f8e5d4fdd
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	against	-15	0	2	1	Fence	Fence	turn	11.5	48.5	47.9	33.1	3.08	0.00	6.41	0.0	0	0	235c9517af97a9b1
+G24 slant|AB 36 deg|12m-r8|hard	-17	0	against	-14	0	3	1	Fence	Fence	turn	11.5	48.5	79.0	45.1	3.11	0.00	6.45	0.0	1077	0	f8d8d29a3d2ae95b
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	with	-17	0	1	0	Fence	Fence	turn	19.5	25.0	36.8	41.3					1015	14	e0718d845232fa7e
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	with	-18	0	2	1	Fence	Fence	turn	18.5	11.5	34.0	33.1	0.58	0.00	3.43	0.0	0	0	0b4d204640cae0e8
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	with	-19	0	3	1	Fence	Fence	NoTurnFits									300		
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	with	-15	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1565	564	c3de6cf107239e49
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	with	-14	0	2	1	Fence	Fence	turn	11.2	18.5	33.5	33.1	0.45	0.00	3.60	0.0	0	0	7f8f9d33a1a0d137
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	with	-13	0	3	1	Fence	Fence	turn	11.2	18.5	46.6	45.1	0.59	0.00	3.58	0.0	0	0	790854beaa0c02e7
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	against	-17	0	1	0	Fence	Fence	turn	10.5	12.0	70.6	41.3					1833	832	a24f0cddbf60eb52
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	against	-18	0	2	1	Fence	Fence	turn	50.0	10.0	48.7	33.1	3.10	0.00	6.35	0.0	0	0	ca40eae9cd12b475
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	against	-19	0	3	1	Fence	Fence	turn	50.0	9.5	79.5	45.1	3.12	0.00	6.35	0.0	300	0	9ab6054932076b46
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	against	-15	0	1	0	Fence	Fence	turn	10.5	50.0	39.5	41.3					1093	92	acd15b1fab07d2bf
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	against	-14	0	2	1	Fence	Fence	turn	9.8	48.5	45.9	33.1	3.11	0.00	6.45	0.0	0	0	14412f322fa551a9
+G24 slant|AB 36 deg|12m-r8|hard	-16	0	against	-13	0	3	1	Fence	Fence	turn	9.8	48.5	77.4	45.1	3.09	0.00	6.30	0.0	1065	0	ec7467e49e0daca1
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	with	-16	0	1	0	Fence	Fence	turn	19.5	25.0	36.8	41.3					1015	14	3117725508298b32
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	with	-17	0	2	1	Fence	Fence	turn	18.5	11.5	34.0	33.1	0.54	0.00	3.50	0.0	0	0	fc79e64e0abd404e
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	with	-18	0	3	1	Fence	Fence	turn	18.5	11.5	47.1	45.1	0.58	0.00	3.50	0.0	0	0	7eebb5e0b489d418
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	with	-14	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	4e81cf09e9ff6434
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	with	-13	0	2	1	Fence	Fence	turn	11.7	18.5	34.3	33.1	0.59	0.00	3.58	0.0	0	0	9007a97cba17d416
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	with	-12	0	3	1	Fence	Fence	turn	11.7	18.5	47.3	45.1	0.54	0.00	3.65	0.0	0	0	53957826def4cd65
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	against	-16	0	1	0	Fence	Fence	turn	10.5	12.0	67.9	41.3					2025	1024	16efc7538bc19e62
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	against	-17	0	2	1	Fence	Fence	turn	48.5	11.5	47.9	33.1	3.08	0.00	6.41	0.0	0	0	196f4c10ae900c2d
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	against	-18	0	3	1	Fence	Fence	turn	48.5	10.0	77.8	45.1	3.10	0.00	6.41	0.0	1034	0	aa6b314417a9067b
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	against	-14	0	1	0	Fence	Fence	turn	10.5	50.0	36.8	41.3					1149	148	f057ac320c07d49f
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	against	-13	0	2	1	Fence	Fence	turn	10.0	48.5	46.2	33.1	3.09	0.00	6.30	0.0	0	0	7e9be05acb228d06
+G24 slant|AB 36 deg|12m-r8|hard	-15	0	against	-12	0	3	1	Fence	Fence	turn	10.0	48.5	77.8	45.1	3.07	0.00	6.21	0.0	1061	0	712c1cd1e873ae84
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	with	-15	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	0a592c7c7e11f53f
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	with	-16	0	2	1	Fence	Fence	turn	18.5	12.0	34.3	33.1	0.45	0.00	3.60	0.0	0	0	26251e653179d027
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	with	-17	0	3	1	Fence	Fence	turn	18.5	11.5	46.9	45.1	0.49	0.00	3.60	0.0	0	0	1adf94ac9524fc09
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	with	-13	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1018	17	d3fb8a738a7cd312
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	with	-12	0	2	1	Fence	Fence	turn	11.5	18.5	33.8	33.1	0.50	0.00	3.65	0.0	0	0	4f1e4b8d5f9b96cb
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	with	-11	0	3	1	Fence	Fence	turn	11.5	18.5	46.9	45.1	0.45	0.00	3.55	0.0	0	0	836e774b96c76567
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	against	-15	0	1	0	Fence	Fence	turn	9.0	10.0	67.4	41.3					1008	7	1c8890ad20f8ed6e
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	against	-16	0	2	1	Fence	Fence	turn	48.5	10.5	46.6	33.1	3.11	0.00	6.45	0.0	0	0	1eb4062904bb5fb3
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	against	-17	0	3	1	Fence	Fence	turn	48.5	11.5	79.0	45.1	3.11	0.00	6.45	0.0	1034	0	ba4eb3d761a323c7
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	against	-13	0	1	0	Fence	Fence	turn	9.0	50.0	37.9	41.3					1053	52	1be4a9412c7152a3
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	against	-12	0	2	1	Fence	Fence	turn	10.0	48.5	46.6	33.1	3.11	0.00	6.21	0.0	0	0	b610feb959d9d9fd
+G24 slant|AB 36 deg|12m-r8|hard	-14	0	against	-11	0	3	1	Fence	Fence	turn	10.0	49.5	79.2	45.1	3.11	0.00	6.36	0.0	1053	0	81e75d5e13a59d07
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	with	-14	0	1	0	Fence	Fence	turn	18.0	25.0	37.9	41.3					1014	13	1c253b15d4b2a160
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	with	-15	0	2	1	Fence	Fence	turn	18.5	12.5	35.0	33.1	0.59	0.00	3.58	0.0	0	0	d15e7a70a42907dd
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	with	-16	0	3	1	Fence	Fence	turn	18.5	12.0	47.4	45.1	0.59	0.00	3.58	0.0	0	0	8b5fa8a349a327a3
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	with	-12	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	6e4ff34ff5003524
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	with	-11	0	2	1	Fence	Fence	turn	11.5	18.5	33.9	33.1	0.59	0.00	3.55	0.0	0	0	7fbbc8d09c98029a
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	with	-10	0	3	1	Fence	Fence	turn	11.5	20.0	48.9	45.1	0.59	0.00	3.49	0.0	0	0	d84409458a89781f
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	against	-14	0	1	0	Fence	Fence	turn	10.5	12.0	70.6	41.3					2029	1028	62d94f910a1cf2d3
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	against	-15	0	2	1	Fence	Fence	turn	48.5	10.0	46.2	33.1	3.09	0.00	6.30	0.0	0	0	c04425fc88de753a
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	against	-16	0	3	1	Fence	Fence	turn	48.5	10.5	78.1	45.1	3.09	0.00	6.30	0.0	1034	0	02cd47c9210793bf
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	against	-12	0	1	0	Fence	Fence	turn	10.5	50.0	39.5	41.3					1417	416	9973d7d4cf576ed1
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	against	-11	0	2	1	Fence	Fence	turn	9.7	49.5	47.5	33.1	3.09	0.00	6.36	0.0	0	0	b8ca8a4c074bb951
+G24 slant|AB 36 deg|12m-r8|hard	-13	0	against	-10	0	3	1	Fence	Fence	turn	9.7	34.0	77.5	45.1	8.06	0.00	6.29	0.0	1329	0	675c9578c0883d1b
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	with	-13	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	dcbf1ca819ebe241
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	with	-14	0	2	1	Fence	Fence	turn	18.5	11.5	33.8	33.1	0.50	0.00	3.65	0.0	0	0	c209f46b35b7c723
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	with	-15	0	3	1	Fence	Fence	turn	18.5	12.5	48.0	45.1	0.54	0.00	3.65	0.0	0	0	bc5f99db710a262e
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	with	-11	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	033f179f890aa0aa
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	with	-10	0	2	1	Fence	Fence	turn	11.5	20.0	35.8	33.1	0.55	0.00	3.49	0.0	0	0	07b24c41ff2e5d24
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	with	-9	0	3	1	Fence	Fence	turn	11.5	19.5	48.2	45.1	0.50	0.00	3.53	0.0	0	0	a4346e750f0e9b8d
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	against	-13	0	1	0	Fence	Fence	turn	10.5	12.0	67.9	41.3					1741	740	665c6613b5414d68
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	against	-14	0	2	1	Fence	Fence	turn	48.5	10.0	46.6	33.1	3.11	0.00	6.21	0.0	0	0	0811b9c082c6fa45
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	against	-15	0	3	1	Fence	Fence	turn	48.5	10.0	77.8	45.1	3.07	0.00	6.21	0.0	1034	0	76306591b119903c
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	against	-11	0	1	0	Fence	Fence	turn	10.5	50.0	36.8	41.3					1077	76	f142355d138c6ea5
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	against	-10	0	2	1	Fence	Fence	turn	10.0	34.0	46.4	33.1	7.77	0.00	6.29	0.0	0	0	cfbf7792759e5621
+G24 slant|AB 36 deg|12m-r8|hard	-12	0	against	-9	0	3	1	Fence	Fence	turn	10.0	13.0	72.1	45.1	15.43	0.00	1.42	0.0	1009	0	cefcb4ec1224e29b
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	with	-12	0	1	0	Fence	Fence	turn	19.5	25.0	36.8	41.3					1015	14	4c8c4ccb986c094f
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	with	-13	0	2	1	Fence	Fence	turn	18.5	11.5	33.9	33.1	0.59	0.00	3.55	0.0	0	0	e000435f611f50f6
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	with	-14	0	3	1	Fence	Fence	turn	18.5	11.5	46.9	45.1	0.45	0.00	3.55	0.0	0	0	5bf8f576980ff53b
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	with	-10	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1569	568	6eb3e20c47bd70a4
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	with	-9	0	2	1	Fence	Fence	turn	12.0	19.5	35.4	33.1	0.46	0.00	3.53	0.0	0	0	e92e9ca70c487558
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	with	-8	0	3	1	Fence	Fence	turn	12.0	18.5	47.6	45.1	0.60	0.00	3.58	0.0	0	0	dfecf1df04e11114
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	against	-12	0	1	0	Fence	Fence	turn	10.5	12.0	67.9	41.3					1765	764	e7a4d12e186f0bc1
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	against	-13	0	2	1	Fence	Fence	turn	48.5	10.0	46.9	33.1	3.09	0.00	6.36	0.0	0	0	3c5c8286991ea816
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	against	-14	0	3	1	Fence	Fence	turn	48.5	10.0	78.3	45.1	3.11	0.00	6.36	0.0	1034	0	b466c8632301d535
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	against	-10	0	1	0	Fence	Fence	turn	36.0	40.0	37.0	41.3					2425	1424	740ec15d62d50f28
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	against	-9	0	2	1	Fence	Fence	turn	10.2	13.0	40.9	33.1	10.35	0.00	1.42	0.0	0	0	bee22ccd796a958d
+G24 slant|AB 36 deg|12m-r8|hard	-11	0	against	-8	0	3	1	Fence	Fence	turn	10.2	12.0	52.6	45.1	12.23	0.00	1.46	0.0	0	0	0501bbc814f38536
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	with	-11	0	1	0	Fence	Fence	turn	27.0	12.0	37.2	41.3					1020	19	cdf0c12a2e521cc5
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	with	-12	0	2	1	Fence	Fence	turn	20.0	11.5	35.8	33.1	0.55	0.00	3.49	0.0	0	0	ff6fd2738d8e7470
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	with	-13	0	3	1	Fence	Fence	turn	20.0	11.5	48.9	45.1	0.59	0.00	3.49	0.0	0	0	fa2ad5c9c1447aab
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	with	-9	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	76e337bc5e49f5a8
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	with	-8	0	2	1	Fence	Fence	turn	11.5	18.5	34.2	33.1	0.60	0.00	3.58	0.0	0	0	c851a0a9c331cec8
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	with	-7	0	3	1	Fence	Fence	turn	11.5	18.5	47.1	45.1	0.55	0.00	3.49	0.0	0	0	25e298c48686ca3e
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	against	-11	0	1	0	Fence	Fence	turn	34.5	10.0	37.0	41.3					1025	24	6b222499652fe2f4
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	against	-12	0	2	1	Fence	Fence	turn	34.0	10.0	46.4	33.1	7.77	0.00	6.29	0.0	0	0	adb419e93ddce265
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	against	-13	0	3	1	Fence	Fence	turn	34.0	10.0	77.8	45.1	8.06	0.00	6.29	0.0	1024	0	30c8d9cb5fdbab06
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	against	-9	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	903bae3fe5e6049d
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	against	-8	0	2	1	Fence	Fence	turn	18.0	12.0	33.7	33.1	0.25	0.00	3.47	0.0	0	0	5b0bd8ae0a75d9f6
+G24 slant|AB 36 deg|12m-r8|hard	-10	0	against	-7	0	3	1	Fence	Fence	turn	18.0	12.5	46.6	45.1	0.13	0.00	3.47	0.0	0	0	e5ed013b46e0b166
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	with	-10	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	0bf890be95d40899
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	with	-11	0	2	1	Fence	Fence	turn	18.6	12.0	34.6	33.1	0.46	0.00	3.53	0.0	0	0	eb70d83a19b231dc
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	with	-12	0	3	1	Fence	Fence	turn	18.6	11.5	47.3	45.1	0.50	0.00	3.53	0.0	0	0	58efa109b4f274b5
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	with	-8	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1018	17	95587dff61fca2a2
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	with	-7	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.51	0.00	3.49	0.0	0	0	ef24a489ea1feb43
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	with	-6	0	3	1	Fence	Fence	turn	11.5	18.5	46.9	45.1	0.46	0.00	3.53	0.0	0	0	a6a884667a85b47c
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	against	-10	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	cee369dca32a4181
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	against	-11	0	2	1	Fence	Fence	turn	12.3	11.5	41.5	33.1	10.35	0.00	1.42	0.0	0	0	f9032cc0ea52e705
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	against	-12	0	3	1	Fence	Fence	turn	12.3	10.0	71.3	45.1	15.43	0.00	1.42	0.0	1010	0	3baafa0dae49d1ea
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	against	-8	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	7737a5c2501dd01a
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	against	-7	0	2	1	Fence	Fence	turn	18.0	12.5	34.2	33.1	0.19	0.00	3.31	0.0	0	0	973068a70d6d5628
+G24 slant|AB 36 deg|12m-r8|hard	-9	0	against	-6	0	3	1	Fence	Fence	turn	18.0	12.5	47.0	45.1	0.19	0.00	3.31	0.0	0	0	ee113d4f03aef862
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	with	-9	0	1	0	Fence	Fence	turn	18.0	25.0	37.9	41.3					1014	13	c7b1caab0f26ad21
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	with	-10	0	2	1	Fence	Fence	turn	18.5	11.5	34.2	33.1	0.60	0.00	3.58	0.0	0	0	d1dc1207ad3d96d0
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	with	-11	0	3	1	Fence	Fence	turn	18.5	12.0	47.6	45.1	0.60	0.00	3.58	0.0	0	0	38ed96a8c1134ab4
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	with	-7	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	4ddc1d27c29153f6
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	with	-6	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.60	0.00	3.53	0.0	0	0	2ff873ae422f3288
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	with	-5	0	3	1	Fence	Fence	turn	11.5	18.5	47.1	45.1	0.60	0.00	3.53	0.0	0	0	7b1e0b425caabeea
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	against	-9	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1625	624	b6d196aedc2f54b0
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	against	-10	0	2	1	Fence	Fence	turn	12.0	18.0	33.7	33.1	0.25	0.00	3.47	0.0	0	0	fb56223a15ac7796
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	against	-11	0	3	1	Fence	Fence	turn	12.0	11.5	53.9	45.1	12.23	0.00	1.46	0.0	0	0	2aec2986fb5e9807
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	against	-7	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	583374a37397b10a
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	against	-6	0	2	1	Fence	Fence	turn	18.0	12.5	34.1	33.1	0.25	0.00	3.37	0.0	0	0	0f009e2c2f6f380e
+G24 slant|AB 36 deg|12m-r8|hard	-8	0	against	-5	0	3	1	Fence	Fence	turn	18.0	12.0	46.4	45.1	0.25	0.00	3.37	0.0	0	0	7eb20ebb576ba6ee
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	with	-8	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	d71b369a7fcbc2b1
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	with	-9	0	2	1	Fence	Fence	turn	18.5	11.5	34.0	33.1	0.51	0.00	3.49	0.0	0	0	f29c875da1de2c6b
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	with	-10	0	3	1	Fence	Fence	turn	18.5	11.5	47.1	45.1	0.55	0.00	3.49	0.0	0	0	829736518ce9ea72
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	with	-6	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	f24625e12d949b91
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	with	-5	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.56	0.00	3.53	0.0	0	0	96beab434dff6035
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	with	-4	0	3	1	Fence	Fence	turn	11.5	18.5	47.0	45.1	0.51	0.00	3.54	0.0	0	0	d8a459668fd33f2d
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	against	-8	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	8693f32b2701bec5
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	against	-9	0	2	1	Fence	Fence	turn	12.5	18.0	34.2	33.1	0.19	0.00	3.31	0.0	0	0	1e0f4f2610ad6e3c
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	against	-10	0	3	1	Fence	Fence	turn	12.5	18.0	46.6	45.1	0.13	0.00	3.47	0.0	0	0	a29195dd003c090e
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	against	-6	0	1	0	Fence	Fence	turn	18.0	25.0	37.2	41.3					1014	13	37d23ad53767d8cd
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	against	-5	0	2	1	Fence	Fence	turn	18.0	12.0	33.7	33.1	0.19	0.00	3.38	0.0	0	0	743906983815086e
+G24 slant|AB 36 deg|12m-r8|hard	-7	0	against	-4	0	3	1	Fence	Fence	turn	18.0	12.5	46.8	45.1	0.08	0.00	3.38	0.0	0	0	7a51083ab904c44a
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	with	-7	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	d94164ba08fde55d
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	with	-8	0	2	1	Fence	Fence	turn	18.5	11.5	34.0	33.1	0.60	0.00	3.53	0.0	0	0	f3f98fd78af0a1f8
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	with	-9	0	3	1	Fence	Fence	turn	18.5	11.5	46.9	45.1	0.46	0.00	3.53	0.0	0	0	53de54246ad2f9dc
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	with	-5	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1018	17	684bf9fadc0c86f3
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	with	-4	0	2	1	Fence	Fence	turn	11.5	18.5	33.8	33.1	0.47	0.00	3.54	0.0	0	0	fd84da1ac732437c
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	with	-3	0	3	1	Fence	Fence	turn	11.5	18.5	46.9	45.1	0.61	0.00	3.68	0.0	0	0	6e336d9273940113
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	against	-7	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	4666ff4cdde73612
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	against	-8	0	2	1	Fence	Fence	turn	12.5	18.0	34.1	33.1	0.25	0.00	3.37	0.0	0	0	c5ce28c83d4e142a
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	against	-9	0	3	1	Fence	Fence	turn	12.5	18.0	47.0	45.1	0.19	0.00	3.31	0.0	0	0	4c2783ffdccdecc6
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	against	-5	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	0bb37c435114b0cb
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	against	-4	0	2	1	Fence	Fence	turn	17.8	12.5	34.2	33.1	0.14	0.00	3.25	0.0	0	0	5096423a7b4a9344
+G24 slant|AB 36 deg|12m-r8|hard	-6	0	against	-3	0	3	1	Fence	Fence	turn	17.8	12.5	46.8	45.1	0.14	0.00	3.25	0.0	0	0	41ae6d1aedb69475
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	with	-6	0	1	0	Fence	Fence	turn	18.0	25.0	37.9	41.3					1014	13	b2017535ae2027df
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	with	-7	0	2	1	Fence	Fence	turn	18.5	11.5	34.0	33.1	0.56	0.00	3.53	0.0	0	0	680a53f803f4f239
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	with	-8	0	3	1	Fence	Fence	turn	18.5	11.5	47.1	45.1	0.60	0.00	3.53	0.0	0	0	172fd7614ee65ffe
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	with	-4	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	e6411ca5714a64e0
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	with	-3	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.61	0.00	3.68	0.0	0	0	2c111d28c9c77c15
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	with	-2	0	3	1	Fence	Fence	turn	11.5	18.5	47.0	45.1	0.56	0.00	3.51	0.0	0	0	cef85acbe8c298a8
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	against	-6	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	89dea5194e5f0e71
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	against	-7	0	2	1	Fence	Fence	turn	12.0	18.0	33.7	33.1	0.19	0.00	3.38	0.0	0	0	6b7de1c2a3aa1806
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	against	-8	0	3	1	Fence	Fence	turn	12.0	18.0	46.4	45.1	0.25	0.00	3.37	0.0	0	0	8f6830c01673e8ae
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	against	-4	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	b4f897ff37b76890
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	against	-3	0	2	1	Fence	Fence	turn	18.0	12.5	34.1	33.1	0.19	0.00	3.48	0.0	0	0	311ded1538afb07b
+G24 slant|AB 36 deg|12m-r8|hard	-5	0	against	-2	0	3	1	Fence	Fence	turn	18.0	12.5	46.8	45.1	0.20	0.00	3.48	0.1	0	0	0d298e8040eac418
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	with	-5	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	406aa5430a0fb56d
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	with	-6	0	2	1	Fence	Fence	turn	18.5	11.5	33.8	33.1	0.47	0.00	3.54	0.0	0	0	7b74f42f2365c640
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	with	-7	0	3	1	Fence	Fence	turn	18.5	11.5	47.0	45.1	0.51	0.00	3.54	0.0	0	0	b48309170c2a6f2d
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	with	-3	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1018	17	ab2cba741621214b
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	with	-2	0	2	1	Fence	Fence	turn	11.5	18.5	33.8	33.1	0.52	0.00	3.51	0.0	0	0	024384611c23902e
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	with	-1	0	3	1	Fence	Fence	turn	11.5	18.5	46.9	45.1	0.47	0.00	3.47	0.0	0	0	7d1cc616872abd53
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	against	-5	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	871e3557231b52e6
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	against	-6	0	2	1	Fence	Fence	turn	12.1	19.0	35.0	33.1	0.14	0.00	3.25	0.0	0	0	4ae96203d50c5472
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	against	-7	0	3	1	Fence	Fence	turn	12.1	18.0	46.4	45.1	0.08	0.00	3.38	0.0	0	0	c305b7a53a504fbc
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	against	-3	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	79490b5cbafaa292
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	against	-2	0	2	1	Fence	Fence	turn	18.0	12.5	34.1	33.1	0.14	0.00	3.20	0.0	0	0	3f3cfef5396aa23f
+G24 slant|AB 36 deg|12m-r8|hard	-4	0	against	-1	0	3	1	Fence	Fence	turn	18.0	12.0	46.5	45.1	0.20	0.00	3.20	0.0	0	0	375ba59f260eee32
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	with	-4	0	1	0	Fence	Fence	turn	18.0	25.0	37.9	41.3					1014	13	bfbeebe6f7d41e89
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	with	-5	0	2	1	Fence	Fence	turn	18.5	11.5	34.0	33.1	0.61	0.00	3.68	0.0	0	0	ac8257df4481a745
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	with	-6	0	3	1	Fence	Fence	turn	18.5	11.5	46.9	45.1	0.61	0.00	3.68	0.0	0	0	58f71c51b883f97b
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	with	-2	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	16ea943ccdd2c830
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	with	-1	0	2	1	Fence	Fence	turn	11.5	18.5	33.9	33.1	0.61	0.00	3.47	0.0	0	0	3077785375748bee
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	with	0	0	3	1	Fence	Fence	turn	11.5	19.5	48.4	45.1	0.61	0.00	3.51	0.0	0	0	29f026ca8a3c94e8
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	against	-4	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	aec1656d05b7d0c1
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	against	-5	0	2	1	Fence	Fence	turn	12.5	18.0	34.1	33.1	0.19	0.00	3.48	0.0	0	0	039e90110e94937b
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	against	-6	0	3	1	Fence	Fence	turn	12.5	19.0	48.0	45.1	0.14	0.00	3.25	0.0	0	0	97b449dbdab9d909
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	against	-2	0	1	0	Fence	Fence	turn	18.0	25.0	37.2	41.3					1014	13	21161fde6a6d7a0f
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	against	-1	0	2	1	Fence	Fence	turn	18.0	12.0	33.6	33.1	0.20	0.00	3.44	0.0	0	0	881518335edcd945
+G24 slant|AB 36 deg|12m-r8|hard	-3	0	against	0	0	3	1	Fence	Fence	turn	18.0	12.5	46.6	45.1	0.08	0.00	3.44	0.0	0	0	f5874dedc367d59b
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	with	-3	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	eae39816d6c207f4
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	with	-4	0	2	1	Fence	Fence	turn	18.5	11.5	33.8	33.1	0.52	0.00	3.51	0.0	0	0	dc9c20e4f7f46446
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	with	-5	0	3	1	Fence	Fence	turn	18.5	11.5	47.0	45.1	0.56	0.00	3.51	0.0	0	0	18ce46fdc5c4e6cc
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	with	-1	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	1ce47e2c6d3bb115
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	with	0	0	2	1	Fence	Fence	turn	11.5	19.5	35.2	33.1	0.57	0.00	3.51	0.0	0	0	a7dd4311f9f43e2f
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	with	1	0	3	1	Fence	Fence	turn	11.5	18.5	47.1	45.1	0.52	0.00	3.50	0.0	0	0	9e86a9d0931ca027
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	against	-3	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	4f8c5c0f70cb27ea
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	against	-4	0	2	1	Fence	Fence	turn	12.5	18.0	34.1	33.1	0.14	0.00	3.20	0.0	0	0	0ffe82295d1c2e17
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	against	-5	0	3	1	Fence	Fence	turn	12.5	18.0	46.8	45.1	0.20	0.00	3.48	0.1	0	0	e2d17ebf10da7e90
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	against	-1	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	7edd2e1f67e9251f
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	against	0	0	2	1	Fence	Fence	turn	18.0	12.5	34.0	33.1	0.14	0.00	3.27	0.0	0	0	5b8b99973c49702b
+G24 slant|AB 36 deg|12m-r8|hard	-2	0	against	1	0	3	1	Fence	Fence	turn	18.0	12.5	46.9	45.1	0.14	0.00	3.27	0.0	0	0	2d74290359be62c4
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	with	-2	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	db48cbfe43f3c64b
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	with	-3	0	2	1	Fence	Fence	turn	18.5	11.5	33.9	33.1	0.61	0.00	3.47	0.0	0	0	90ec4a0dc84e1d2e
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	with	-4	0	3	1	Fence	Fence	turn	18.5	11.5	46.9	45.1	0.47	0.00	3.47	0.0	0	0	fb58149e770330bb
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	with	0	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1018	17	330a75f5ce8f39a0
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	with	1	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.48	0.00	3.50	0.0	0	0	b747c18099ab7b71
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	with	2	0	3	1	Fence	Fence	turn	11.5	18.5	46.9	45.1	0.44	0.00	3.61	0.0	0	0	fc60a1504cd0c831
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	against	-2	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	32f522f9cea298d5
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	against	-3	0	2	1	Fence	Fence	turn	12.0	18.0	33.6	33.1	0.20	0.00	3.44	0.0	0	0	c11111f85a9f5cb9
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	against	-4	0	3	1	Fence	Fence	turn	12.0	18.0	46.5	45.1	0.20	0.00	3.20	0.0	0	0	3f53b7b8d72f1d3e
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	against	0	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	948d324ad1cb5fa6
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	against	1	0	2	1	Fence	Fence	turn	19.0	12.5	35.5	33.1	0.20	0.00	3.15	0.0	0	0	df275af79a4e4a68
+G24 slant|AB 36 deg|12m-r8|hard	-1	0	against	2	0	3	1	Fence	Fence	turn	19.0	12.5	48.2	45.1	0.20	0.00	3.15	0.0	0	0	8869cfc18a545648
+G24 slant|AB 36 deg|12m-r8|hard	0	0	with	-1	0	1	0	Fence	Fence	turn	18.0	25.0	37.9	41.3					1014	13	50c25a0d7b7a7fbd
+G24 slant|AB 36 deg|12m-r8|hard	0	0	with	-2	0	2	1	Fence	Fence	turn	18.5	11.5	34.2	33.1	0.57	0.00	3.51	0.0	0	0	13baa8a02b7d0ac3
+G24 slant|AB 36 deg|12m-r8|hard	0	0	with	-3	0	3	1	Fence	Fence	turn	18.5	11.5	47.3	45.1	0.61	0.00	3.51	0.0	0	0	52cb11edcadfe0bc
+G24 slant|AB 36 deg|12m-r8|hard	0	0	with	1	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	5234398dee911138
+G24 slant|AB 36 deg|12m-r8|hard	0	0	with	2	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.57	0.00	3.61	0.0	0	0	721c5fa2cc88685c
+G24 slant|AB 36 deg|12m-r8|hard	0	0	with	3	0	3	1	Fence	Fence	turn	11.5	18.5	47.1	45.1	0.57	0.00	3.66	0.0	0	0	af60c22573090a95
+G24 slant|AB 36 deg|12m-r8|hard	0	0	against	-1	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	25bd7a489b922ff9
+G24 slant|AB 36 deg|12m-r8|hard	0	0	against	-2	0	2	1	Fence	Fence	turn	12.5	18.0	34.0	33.1	0.14	0.00	3.27	0.0	0	0	e27781a8968efe07
+G24 slant|AB 36 deg|12m-r8|hard	0	0	against	-3	0	3	1	Fence	Fence	turn	12.5	18.0	46.6	45.1	0.08	0.00	3.44	0.0	0	0	bd510e1c72416c8b
+G24 slant|AB 36 deg|12m-r8|hard	0	0	against	1	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	6deb8edaec7b4cf1
+G24 slant|AB 36 deg|12m-r8|hard	0	0	against	2	0	2	1	Fence	Fence	turn	18.0	12.5	34.0	33.1	0.15	0.00	3.35	0.0	0	0	2ec22d60e145dc2d
+G24 slant|AB 36 deg|12m-r8|hard	0	0	against	3	0	3	1	Fence	Fence	turn	18.0	13.5	47.9	45.1	0.20	0.00	3.35	0.0	0	0	77ef792f5a552290
+G24 slant|AB 36 deg|12m-r8|hard	1	0	with	0	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	78b074d43e47aea9
+G24 slant|AB 36 deg|12m-r8|hard	1	0	with	-1	0	2	1	Fence	Fence	turn	18.5	11.5	34.0	33.1	0.48	0.00	3.50	0.0	0	0	fc26d641c6073465
+G24 slant|AB 36 deg|12m-r8|hard	1	0	with	-2	0	3	1	Fence	Fence	turn	18.5	11.5	47.1	45.1	0.52	0.00	3.50	0.0	0	0	a9a83a521a57700f
+G24 slant|AB 36 deg|12m-r8|hard	1	0	with	2	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	2f4b1433d8afb8c7
+G24 slant|AB 36 deg|12m-r8|hard	1	0	with	3	0	2	1	Fence	Fence	turn	11.5	18.5	34.0	33.1	0.53	0.00	3.66	0.0	0	0	3e34c1718c68b5c8
+G24 slant|AB 36 deg|12m-r8|hard	1	0	with	4	0	3	1	Fence	Fence	turn	11.5	18.5	46.9	45.1	0.49	0.00	3.54	0.0	0	0	ff8e414f862a971e
+G24 slant|AB 36 deg|12m-r8|hard	1	0	against	0	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	59b1df7d3d489a19
+G24 slant|AB 36 deg|12m-r8|hard	1	0	against	-1	0	2	1	Fence	Fence	turn	12.5	19.0	35.5	33.1	0.20	0.00	3.15	0.0	0	0	6f61b77d5a708e24
+G24 slant|AB 36 deg|12m-r8|hard	1	0	against	-2	0	3	1	Fence	Fence	turn	12.5	18.0	46.9	45.1	0.14	0.00	3.27	0.0	0	0	af8c69c69b32a7c8
+G24 slant|AB 36 deg|12m-r8|hard	1	0	against	2	0	1	0	Fence	Fence	turn	18.0	25.0	37.2	41.3					1014	13	c836faa50ab0e839
+G24 slant|AB 36 deg|12m-r8|hard	1	0	against	3	0	2	1	Fence	Fence	turn	18.0	13.5	35.4	33.1	0.20	0.00	3.26	0.0	0	0	65a9246e38e81219
+G24 slant|AB 36 deg|12m-r8|hard	1	0	against	4	0	3	1	Fence	Fence	turn	18.0	12.5	46.8	45.1	0.09	0.00	3.26	0.0	0	0	65dfdc22f798351c
+G24 slant|AB 36 deg|12m-r8|hard	2	0	with	1	0	1	0	Fence	Fence	turn	19.5	25.0	36.8	41.3					1015	14	e61cc846efacb2b7
+G24 slant|AB 36 deg|12m-r8|hard	2	0	with	0	0	2	1	Fence	Fence	turn	18.5	11.5	34.0	33.1	0.57	0.00	3.61	0.0	0	0	6b24d97f9d3c25a0
+G24 slant|AB 36 deg|12m-r8|hard	2	0	with	-1	0	3	1	Fence	Fence	turn	18.5	11.5	46.9	45.1	0.44	0.00	3.61	0.0	0	0	40bd24d1ac5d1b91
+G24 slant|AB 36 deg|12m-r8|hard	2	0	with	3	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1593	592	7b841c7d690ab325
+G24 slant|AB 36 deg|12m-r8|hard	2	0	with	4	0	2	1	Fence	Fence	turn	11.2	18.5	33.5	33.1	0.45	0.00	3.54	0.0	0	0	b7f405feb72d6862
+G24 slant|AB 36 deg|12m-r8|hard	2	0	with	5	0	3	1	Fence	Fence	turn	11.2	18.5	46.7	45.1	0.59	0.00	3.54	0.0	0	0	4100db59351e272d
+G24 slant|AB 36 deg|12m-r8|hard	2	0	against	1	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	18d5d2e5b733ae8e
+G24 slant|AB 36 deg|12m-r8|hard	2	0	against	0	0	2	1	Fence	Fence	turn	12.5	18.0	34.0	33.1	0.15	0.00	3.35	0.0	0	0	2020bfbecf5c7729
+G24 slant|AB 36 deg|12m-r8|hard	2	0	against	-1	0	3	1	Fence	Fence	turn	12.5	19.0	48.2	45.1	0.20	0.00	3.15	0.0	0	0	e54c717b055b5a78
+G24 slant|AB 36 deg|12m-r8|hard	2	0	against	3	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	ee9f489c2d8f01e6
+G24 slant|AB 36 deg|12m-r8|hard	2	0	against	4	0	2	1	Fence	Fence	turn	18.0	12.5	33.9	33.1	0.15	0.00	3.41	0.0	0	0	298644b478db46d5
+G24 slant|AB 36 deg|12m-r8|hard	2	0	against	5	0	3	1	Fence	Fence	turn	18.0	12.5	46.7	45.1	0.15	0.00	3.41	0.0	0	0	52938060616302b9
+G24 slant|AB 36 deg|12m-r8|hard	3	0	with	2	0	1	0	Fence	Fence	turn	19.5	25.0	36.8	41.3					1015	14	a9a030fbcd63112c
+G24 slant|AB 36 deg|12m-r8|hard	3	0	with	1	0	2	1	Fence	Fence	turn	18.5	11.5	34.0	33.1	0.53	0.00	3.66	0.0	0	0	4721bc293f132ab8
+G24 slant|AB 36 deg|12m-r8|hard	3	0	with	0	0	3	1	Fence	Fence	turn	18.5	11.5	47.1	45.1	0.57	0.00	3.66	0.0	0	0	4027e2e684d03c01
+G24 slant|AB 36 deg|12m-r8|hard	3	0	with	4	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	fc33bb2aaf93bc6f
+G24 slant|AB 36 deg|12m-r8|hard	3	0	with	5	0	2	1	Fence	Fence	turn	11.8	18.5	34.3	33.1	0.59	0.00	3.54	0.0	0	0	f45e7526db9b490c
+G24 slant|AB 36 deg|12m-r8|hard	3	0	with	6	0	3	1	Fence	Fence	turn	11.8	18.5	47.3	45.1	0.54	0.00	3.63	0.0	0	0	d9db28ec1cabfc9e
+G24 slant|AB 36 deg|12m-r8|hard	3	0	against	2	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	48e92926cb635894
+G24 slant|AB 36 deg|12m-r8|hard	3	0	against	1	0	2	1	Fence	Fence	turn	13.5	18.0	35.4	33.1	0.20	0.00	3.26	0.0	0	0	6f569348a30aa46d
+G24 slant|AB 36 deg|12m-r8|hard	3	0	against	0	0	3	1	Fence	Fence	turn	13.5	18.0	47.9	45.1	0.20	0.00	3.35	0.0	0	0	7c21bfff3eb67e4c
+G24 slant|AB 36 deg|12m-r8|hard	3	0	against	4	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	3fab8cb05d47f4ca
+G24 slant|AB 36 deg|12m-r8|hard	3	0	against	5	0	2	1	Fence	Fence	turn	18.0	12.5	34.2	33.1	0.20	0.00	3.40	0.0	0	0	919730df37253b52
+G24 slant|AB 36 deg|12m-r8|hard	3	0	against	6	0	3	1	Fence	Fence	turn	18.0	12.5	47.0	45.1	0.21	0.00	3.40	0.0	0	0	09c8536cb5b7a101
+G24 slant|AB 36 deg|12m-r8|hard	4	0	with	3	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	8715cce79a2fa00c
+G24 slant|AB 36 deg|12m-r8|hard	4	0	with	2	0	2	1	Fence	Fence	turn	18.5	12.0	34.3	33.1	0.45	0.00	3.54	0.0	0	0	5cacc4fdfb84bb88
+G24 slant|AB 36 deg|12m-r8|hard	4	0	with	1	0	3	1	Fence	Fence	turn	18.5	11.5	46.9	45.1	0.49	0.00	3.54	0.0	0	0	06a8f782bf821be2
+G24 slant|AB 36 deg|12m-r8|hard	4	0	with	5	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1018	17	04b86995ec863184
+G24 slant|AB 36 deg|12m-r8|hard	4	0	with	6	0	2	1	Fence	Fence	turn	11.5	18.5	33.8	33.1	0.50	0.00	3.63	0.0	0	0	76db9bfd48039ab8
+G24 slant|AB 36 deg|12m-r8|hard	4	0	with	7	0	3	1	Fence	Fence	turn	11.5	18.5	46.9	45.1	0.45	0.00	3.57	0.0	0	0	cde706af4170df68
+G24 slant|AB 36 deg|12m-r8|hard	4	0	against	3	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	26030c1ce28d7418
+G24 slant|AB 36 deg|12m-r8|hard	4	0	against	2	0	2	1	Fence	Fence	turn	12.5	18.0	33.9	33.1	0.15	0.00	3.41	0.0	0	0	03f72f904ab99865
+G24 slant|AB 36 deg|12m-r8|hard	4	0	against	1	0	3	1	Fence	Fence	turn	12.5	18.0	46.8	45.1	0.09	0.00	3.26	0.0	0	0	7e69fc4c32a9006c
+G24 slant|AB 36 deg|12m-r8|hard	4	0	against	5	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	cfca3c9df3709eee
+G24 slant|AB 36 deg|12m-r8|hard	4	0	against	6	0	2	1	Fence	Fence	turn	19.5	12.5	35.9	33.1	0.15	0.00	3.18	0.0	0	0	87d096cf5ec76b73
+G24 slant|AB 36 deg|12m-r8|hard	4	0	against	7	0	3	1	Fence	Fence	turn	19.5	12.0	48.2	45.1	0.21	0.00	3.18	0.0	0	0	4253a59d155f65c1
+G24 slant|AB 36 deg|12m-r8|hard	5	0	with	4	0	1	0	Fence	Fence	turn	18.0	25.0	37.9	41.3					1014	13	c11f52985fe22e17
+G24 slant|AB 36 deg|12m-r8|hard	5	0	with	3	0	2	1	Fence	Fence	turn	18.5	12.5	35.0	33.1	0.59	0.00	3.54	0.0	0	0	55bc9656e8978183
+G24 slant|AB 36 deg|12m-r8|hard	5	0	with	2	0	3	1	Fence	Fence	turn	18.5	12.0	47.4	45.1	0.59	0.00	3.54	0.0	0	0	cea41594e35a3fab
+G24 slant|AB 36 deg|12m-r8|hard	5	0	with	6	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	abcba486db2509fb
+G24 slant|AB 36 deg|12m-r8|hard	5	0	with	7	0	2	1	Fence	Fence	turn	11.5	18.5	33.9	33.1	0.59	0.00	3.57	0.0	0	0	eb355944394657ab
+G24 slant|AB 36 deg|12m-r8|hard	5	0	with	8	0	3	1	Fence	Fence	turn	11.5	20.0	48.9	45.1	0.59	0.00	3.50	0.0	0	0	9005af42a07f754f
+G24 slant|AB 36 deg|12m-r8|hard	5	0	against	4	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	c31216d548248874
+G24 slant|AB 36 deg|12m-r8|hard	5	0	against	3	0	2	1	Fence	Fence	turn	12.5	18.0	34.2	33.1	0.20	0.00	3.40	0.0	0	0	f1effce776458306
+G24 slant|AB 36 deg|12m-r8|hard	5	0	against	2	0	3	1	Fence	Fence	turn	12.5	18.0	46.7	45.1	0.15	0.00	3.41	0.0	0	0	24654a606c81f241
+G24 slant|AB 36 deg|12m-r8|hard	5	0	against	6	0	1	0	Fence	Fence	turn	18.0	25.0	37.2	41.3					1014	13	1cca1c947d56e0eb
+G24 slant|AB 36 deg|12m-r8|hard	5	0	against	7	0	2	1	Fence	Fence	turn	18.0	12.0	33.7	33.1	0.21	0.00	3.33	0.0	0	0	2319bacfcc9021a2
+G24 slant|AB 36 deg|12m-r8|hard	5	0	against	8	0	3	1	Fence	Fence	turn	18.0	13.5	47.8	45.1	0.09	0.00	3.33	0.0	0	0	84e9b09747ecd985
+G24 slant|AB 36 deg|12m-r8|hard	6	0	with	5	0	1	0	Fence	Fence	turn	27.0	12.0	37.5	41.3					1020	19	f2ca015fd03bccaf
+G24 slant|AB 36 deg|12m-r8|hard	6	0	with	4	0	2	1	Fence	Fence	turn	18.5	11.5	33.8	33.1	0.50	0.00	3.63	0.0	0	0	d3b84889800f38c8
+G24 slant|AB 36 deg|12m-r8|hard	6	0	with	3	0	3	1	Fence	Fence	turn	18.5	12.5	48.0	45.1	0.54	0.00	3.63	0.0	0	0	8554f75dbaf212d9
+G24 slant|AB 36 deg|12m-r8|hard	6	0	with	7	0	1	0	Fence	Fence	turn	24.0	20.0	37.9	41.3					1018	17	a51c10157e46f8a7
+G24 slant|AB 36 deg|12m-r8|hard	6	0	with	8	0	2	1	Fence	Fence	turn	11.5	20.0	35.8	33.1	0.55	0.00	3.50	0.0	0	0	8daa4f97c94bcdaa
+G24 slant|AB 36 deg|12m-r8|hard	6	0	with	9	0	3	1	Fence	Fence	turn	11.5	9.5	53.5	45.1	13.33	0.00	1.35	0.0	0	0	caec863e1b8240c9
+G24 slant|AB 36 deg|12m-r8|hard	6	0	against	5	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	3fa827b68f2062c7
+G24 slant|AB 36 deg|12m-r8|hard	6	0	against	4	0	2	1	Fence	Fence	turn	12.5	19.5	35.9	33.1	0.15	0.00	3.18	0.0	0	0	d6c6475ac66ca53f
+G24 slant|AB 36 deg|12m-r8|hard	6	0	against	3	0	3	1	Fence	Fence	turn	12.5	18.0	47.0	45.1	0.21	0.00	3.40	0.0	0	0	bb7cc1c9c9f06ff5
+G24 slant|AB 36 deg|12m-r8|hard	6	0	against	7	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	27902bd9c198a261
+G24 slant|AB 36 deg|12m-r8|hard	6	0	against	8	0	2	1	Fence	Fence	turn	17.5	13.5	34.9	33.1	0.15	0.00	3.21	0.0	0	0	092c259f23500750
+G24 slant|AB 36 deg|12m-r8|hard	6	0	against	9	0	3	1	Fence	Fence	turn	17.5	12.5	46.5	45.1	0.15	0.00	3.21	0.0	0	0	59df4480430b9f56
+G24 slant|AB 36 deg|12m-r8|hard	7	0	with	6	0	1	0	Fence	Fence	turn	19.5	25.0	36.8	41.3					1015	14	d6aa7c555245bcbe
+G24 slant|AB 36 deg|12m-r8|hard	7	0	with	5	0	2	1	Fence	Fence	turn	18.5	11.5	33.9	33.1	0.59	0.00	3.57	0.0	0	0	702247615c476e97
+G24 slant|AB 36 deg|12m-r8|hard	7	0	with	4	0	3	1	Fence	Fence	turn	18.5	11.5	46.9	45.1	0.45	0.00	3.57	0.0	0	0	b1ce49a8a7176a38
+G24 slant|AB 36 deg|12m-r8|hard	7	0	with	8	0	1	0	Fence	Fence	turn	24.0	20.0	38.1	41.3					1561	560	96f77bdd3a952fb9
+G24 slant|AB 36 deg|12m-r8|hard	7	0	with	9	0	2	1	Fence	Fence	turn	12.0	9.5	40.8	33.1	10.72	0.00	1.40	0.0	0	0	b933d8fa370a4761
+G24 slant|AB 36 deg|12m-r8|hard	7	0	with	10	0	3	1	Fence	Fence	turn	12.0	9.0	67.6	45.1	14.23	0.00	1.40	0.0	0	0	f7e7c69e24c324ec
+G24 slant|AB 36 deg|12m-r8|hard	7	0	against	6	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	0bb79f2c07282bb5
+G24 slant|AB 36 deg|12m-r8|hard	7	0	against	5	0	2	1	Fence	Fence	turn	12.0	18.0	33.7	33.1	0.21	0.00	3.33	0.0	0	0	6f01e417d4eac3ca
+G24 slant|AB 36 deg|12m-r8|hard	7	0	against	4	0	3	1	Fence	Fence	turn	12.0	19.5	48.2	45.1	0.21	0.00	3.18	0.0	0	0	55265dbdebb360d5
+G24 slant|AB 36 deg|12m-r8|hard	7	0	against	8	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	83b8baaf2af3f203
+G24 slant|AB 36 deg|12m-r8|hard	7	0	against	9	0	2	1	Fence	Fence	turn	18.0	12.5	34.1	33.1	0.21	0.00	3.47	0.0	0	0	b9ba5379329e1c59
+G24 slant|AB 36 deg|12m-r8|hard	7	0	against	10	0	3	1	Fence	Fence	turn	18.0	12.5	46.8	45.1	0.21	0.00	3.47	0.1	0	0	0b5400451ea95c49
+G24 slant|AB 36 deg|12m-r8|hard	8	0	with	7	0	1	0	Fence	Fence	turn	27.0	12.0	37.2	41.3					1020	19	06ab0af4f84e73bf
+G24 slant|AB 36 deg|12m-r8|hard	8	0	with	6	0	2	1	Fence	Fence	turn	20.0	11.5	35.8	33.1	0.55	0.00	3.50	0.0	0	0	34c479d78b912fea
+G24 slant|AB 36 deg|12m-r8|hard	8	0	with	5	0	3	1	Fence	Fence	turn	20.0	11.5	48.9	45.1	0.59	0.00	3.50	0.0	0	0	5904f4dab636c247
+G24 slant|AB 36 deg|12m-r8|hard	8	0	with	9	0	1	0	Fence	Fence	turn	37.5	10.0	37.0	41.3					1027	26	20d66d1f7b39bc1b
+G24 slant|AB 36 deg|12m-r8|hard	8	0	with	10	0	2	1	Fence	Fence	turn	34.5	9.0	43.2	33.1	5.75	0.00	6.02	0.0	0	0	dc7e1ade50184838
+G24 slant|AB 36 deg|12m-r8|hard	8	0	with	11	0	3	1	Fence	Fence	turn	34.5	9.0	70.5	45.1	5.88	0.00	6.02	0.0	1025	0	a734714387a88a94
+G24 slant|AB 36 deg|12m-r8|hard	8	0	against	7	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	a34e4d9d396f7116
+G24 slant|AB 36 deg|12m-r8|hard	8	0	against	6	0	2	1	Fence	Fence	turn	12.4	18.0	34.2	33.1	0.15	0.00	3.21	0.0	0	0	991cf3d4ab633e1e
+G24 slant|AB 36 deg|12m-r8|hard	8	0	against	5	0	3	1	Fence	Fence	turn	12.4	18.0	46.7	45.1	0.09	0.00	3.33	0.0	0	0	18e736643ed7062d
+G24 slant|AB 36 deg|12m-r8|hard	8	0	against	9	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	7770b1d9e5334c28
+G24 slant|AB 36 deg|12m-r8|hard	8	0	against	10	0	2	1	Fence	Fence	turn	18.0	12.5	34.1	33.1	0.16	0.00	3.24	0.0	0	0	8c5fb27d59bb4f42
+G24 slant|AB 36 deg|12m-r8|hard	8	0	against	11	0	3	1	Fence	Fence	turn	18.0	12.0	46.5	45.1	0.22	0.00	3.24	0.0	0	0	0793c0983cb0924c
+G24 slant|AB 36 deg|12m-r8|hard	9	0	with	8	0	1	0	Fence	Fence	turn	31.5	40.0	38.3	41.3					1917	916	3247c8c3ccc29af2
+G24 slant|AB 36 deg|12m-r8|hard	9	0	with	7	0	2	1	Fence	Fence	turn	9.5	12.0	40.8	33.1	10.72	0.00	1.40	0.0	0	0	16ac6f41749ba1b1
+G24 slant|AB 36 deg|12m-r8|hard	9	0	with	6	0	3	1	Fence	Fence	turn	9.5	11.5	53.5	45.1	13.33	0.00	1.35	0.0	0	0	78480e8476cffa71
+G24 slant|AB 36 deg|12m-r8|hard	9	0	with	10	0	1	0	Fence	Fence	turn	9.0	16.0	71.4	41.3					2049	1048	316806a1f6abb843
+G24 slant|AB 36 deg|12m-r8|hard	9	0	with	11	0	2	1	Fence	Fence	turn	42.0	9.0	43.1	33.1	3.04	0.00	6.16	0.0	0	0	3e17bbf6389c01a2
+G24 slant|AB 36 deg|12m-r8|hard	9	0	with	12	0	3	1	Fence	Fence	turn	42.0	10.5	71.7	45.1	2.97	0.00	6.16	0.0	1030	0	98b93f0842ece540
+G24 slant|AB 36 deg|12m-r8|hard	9	0	against	8	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	a1cd1fc3cf611b33
+G24 slant|AB 36 deg|12m-r8|hard	9	0	against	7	0	2	1	Fence	Fence	turn	12.5	18.0	34.1	33.1	0.21	0.00	3.47	0.0	0	0	53df0245c8c91e45
+G24 slant|AB 36 deg|12m-r8|hard	9	0	against	6	0	3	1	Fence	Fence	turn	12.5	18.0	47.0	45.1	0.15	0.00	3.21	0.0	0	0	98c5507e53bc1a20
+G24 slant|AB 36 deg|12m-r8|hard	9	0	against	10	0	1	0	Fence	Fence	turn	18.0	25.0	37.2	41.3					1014	13	e9711896e148d6f4
+G24 slant|AB 36 deg|12m-r8|hard	9	0	against	11	0	2	1	Fence	Fence	turn	18.0	12.0	33.6	33.1	0.22	0.00	3.40	0.0	0	0	37c2087d8a93fb4f
+G24 slant|AB 36 deg|12m-r8|hard	9	0	against	12	0	3	1	Fence	Fence	turn	18.0	12.5	46.6	45.1	0.10	0.00	3.40	0.0	0	0	5b74d4266d22decc
+G24 slant|AB 36 deg|12m-r8|hard	10	0	with	9	0	1	0	Fence	Fence	turn	10.5	50.0	40.7	41.3					1089	88	af75b13af5b8f75b
+G24 slant|AB 36 deg|12m-r8|hard	10	0	with	8	0	2	1	Fence	Fence	turn	9.0	34.5	43.2	33.1	5.75	0.00	6.02	0.0	0	0	6fc623b63656f25c
+G24 slant|AB 36 deg|12m-r8|hard	10	0	with	7	0	3	1	Fence	Fence	turn	9.0	12.0	67.6	45.1	14.23	0.00	1.40	0.0	0	0	1d977572f30b7be0
+G24 slant|AB 36 deg|12m-r8|hard	10	0	with	11	0	1	0	Fence	Fence	turn	9.0	16.0	71.4	41.3					2253	1252	dc7c38c56551746d
+G24 slant|AB 36 deg|12m-r8|hard	10	0	with	12	0	2	1	Fence	Fence	turn	42.0	10.5	44.7	33.1	3.00	0.00	6.18	0.0	0	0	82c2dac071d63299
+G24 slant|AB 36 deg|12m-r8|hard	10	0	with	13	0	3	1	Fence	Fence	turn	42.0	9.5	71.0	45.1	3.00	0.00	6.18	0.0	1030	0	e423505e497361be
+G24 slant|AB 36 deg|12m-r8|hard	10	0	against	9	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	c74ace126edf58a6
+G24 slant|AB 36 deg|12m-r8|hard	10	0	against	8	0	2	1	Fence	Fence	turn	12.5	18.0	34.1	33.1	0.16	0.00	3.24	0.0	0	0	e852245efdd2ad8a
+G24 slant|AB 36 deg|12m-r8|hard	10	0	against	7	0	3	1	Fence	Fence	turn	12.5	18.0	46.8	45.1	0.21	0.00	3.47	0.1	0	0	0c6c61b3b6a3efc9
+G24 slant|AB 36 deg|12m-r8|hard	10	0	against	11	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	a6bb69ba5e531ba0
+G24 slant|AB 36 deg|12m-r8|hard	10	0	against	12	0	2	1	Fence	Fence	turn	18.0	12.5	34.0	33.1	0.16	0.00	3.30	0.0	0	0	78ac83c88a204970
+G24 slant|AB 36 deg|12m-r8|hard	10	0	against	13	0	3	1	Fence	Fence	turn	18.0	13.0	47.4	45.1	0.16	0.00	3.30	0.0	0	0	190063cc35e8b1fa
+G24 slant|AB 36 deg|12m-r8|hard	11	0	with	10	0	1	0	Fence	Fence	turn	10.5	50.0	40.7	41.3					1089	88	3b8e9055716eb5f6
+G24 slant|AB 36 deg|12m-r8|hard	11	0	with	9	0	2	1	Fence	Fence	turn	9.0	42.0	43.1	33.1	3.04	0.00	6.16	0.0	0	0	396e5441e5e94dbe
+G24 slant|AB 36 deg|12m-r8|hard	11	0	with	8	0	3	1	Fence	Fence	turn	9.0	34.5	70.5	45.1	5.88	0.00	6.02	0.0	1025	0	13b9cb3bf13616f4
+G24 slant|AB 36 deg|12m-r8|hard	11	0	with	12	0	1	0	Fence	Fence	turn	43.5	10.0	37.9	41.3					1031	30	a02bafab0a3fdff1
+G24 slant|AB 36 deg|12m-r8|hard	11	0	with	13	0	2	1	Fence	Fence	turn	41.5	9.5	43.7	33.1	3.04	0.00	6.13	0.0	0	0	cf6c86332f2ca424
+G24 slant|AB 36 deg|12m-r8|hard	11	0	with	14	0	3	1	Fence	Fence	turn	41.5	9.0	70.5	45.1	3.04	0.00	6.13	0.0	1030	0	0ee607e5901f1961
+G24 slant|AB 36 deg|12m-r8|hard	11	0	against	10	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	c49e75ba396a64f4
+G24 slant|AB 36 deg|12m-r8|hard	11	0	against	9	0	2	1	Fence	Fence	turn	12.0	18.0	33.6	33.1	0.22	0.00	3.40	0.0	0	0	dee0b04f37db934f
+G24 slant|AB 36 deg|12m-r8|hard	11	0	against	8	0	3	1	Fence	Fence	turn	12.0	18.0	46.5	45.1	0.22	0.00	3.24	0.0	0	0	97dac53c78895c70
+G24 slant|AB 36 deg|12m-r8|hard	11	0	against	12	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	efa5d9de70b39121
+G24 slant|AB 36 deg|12m-r8|hard	11	0	against	13	0	2	1	Fence	Fence	turn	17.8	13.0	34.8	33.1	0.22	0.00	3.26	0.0	0	0	c4ce7e0e78b88e92
+G24 slant|AB 36 deg|12m-r8|hard	11	0	against	14	0	3	1	Fence	Fence	turn	17.8	12.5	47.0	45.1	0.22	0.00	3.26	0.0	0	0	24a5eab1a89a7252
+G24 slant|AB 36 deg|12m-r8|hard	12	0	with	11	0	1	0	Fence	Fence	turn	10.5	40.0	49.8	41.3					1669	668	0b90fc9b6ccc733d
+G24 slant|AB 36 deg|12m-r8|hard	12	0	with	10	0	2	1	Fence	Fence	turn	9.5	42.0	43.7	33.1	3.00	0.00	6.18	0.0	0	0	5fe0c55180d8027b
+G24 slant|AB 36 deg|12m-r8|hard	12	0	with	9	0	3	1	Fence	Fence	turn	9.5	42.0	70.7	45.1	2.97	0.00	6.16	0.0	1153	0	254104df1911cc86
+G24 slant|AB 36 deg|12m-r8|hard	12	0	with	13	0	1	0	Fence	Fence	turn	9.0	16.0	71.4	41.3					1597	596	086e1a8b0d3837ec
+G24 slant|AB 36 deg|12m-r8|hard	12	0	with	14	0	2	1	Fence	Fence	turn	42.0	9.0	43.2	33.1	3.03	0.00	6.15	0.0	0	0	5abedba605a54a26
+G24 slant|AB 36 deg|12m-r8|hard	12	0	with	15	0	3	1	Fence	Fence	turn	42.0	9.5	70.7	45.1	2.96	0.00	6.15	0.0	1030	0	ea76cb67de3e092c
+G24 slant|AB 36 deg|12m-r8|hard	12	0	against	11	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	f15b0a7cf2e18dec
+G24 slant|AB 36 deg|12m-r8|hard	12	0	against	10	0	2	1	Fence	Fence	turn	12.5	18.0	34.0	33.1	0.16	0.00	3.30	0.0	0	0	a17c3d100f0cc2f8
+G24 slant|AB 36 deg|12m-r8|hard	12	0	against	9	0	3	1	Fence	Fence	turn	12.5	18.0	46.6	45.1	0.10	0.00	3.40	0.0	0	0	a771b3fea9005f14
+G24 slant|AB 36 deg|12m-r8|hard	12	0	against	13	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	33947e008c4414ba
+G24 slant|AB 36 deg|12m-r8|hard	12	0	against	14	0	2	1	Fence	Fence	turn	18.0	12.5	34.0	33.1	0.16	0.00	3.46	0.0	0	0	d62891005a23cca3
+G24 slant|AB 36 deg|12m-r8|hard	12	0	against	15	0	3	1	Fence	Fence	turn	18.0	12.0	46.4	45.1	0.22	0.00	3.46	0.0	0	0	313f39eaefbacd29
+G24 slant|AB 36 deg|12m-r8|hard	13	0	with	12	0	1	0	Fence	Fence	turn	12.0	50.0	39.3	41.3					1101	100	1e7736cbf8f00122
+G24 slant|AB 36 deg|12m-r8|hard	13	0	with	11	0	2	1	Fence	Fence	turn	9.5	41.5	43.7	33.1	3.04	0.00	6.13	0.0	0	0	d9b4dcfdc7291c84
+G24 slant|AB 36 deg|12m-r8|hard	13	0	with	10	0	3	1	Fence	Fence	turn	9.5	42.0	71.0	45.1	3.00	0.00	6.18	0.0	1145	0	47b29e3f7185bbbe
+G24 slant|AB 36 deg|12m-r8|hard	13	0	with	14	0	1	0	Fence	Fence	turn	9.0	16.0	71.4	41.3					2061	1060	a9511f1b3952ccb0
+G24 slant|AB 36 deg|12m-r8|hard	13	0	with	15	0	2	1	Fence	Fence	turn	42.0	9.5	43.9	33.1	3.00	0.00	6.15	0.0	0	0	cf877eb47a3e10e2
+G24 slant|AB 36 deg|12m-r8|hard	13	0	with	16	0	3	1	Fence	Fence	turn	42.0	9.5	71.1	45.1	3.00	0.00	6.15	0.0	1030	0	8d280401e72306a2
+G24 slant|AB 36 deg|12m-r8|hard	13	0	against	12	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	37d0fc3e648ede60
+G24 slant|AB 36 deg|12m-r8|hard	13	0	against	11	0	2	1	Fence	Fence	turn	12.1	18.5	34.6	33.1	0.22	0.00	3.26	0.0	0	0	90cdb0dc7e7164dd
+G24 slant|AB 36 deg|12m-r8|hard	13	0	against	10	0	3	1	Fence	Fence	turn	12.1	18.0	46.6	45.1	0.16	0.00	3.30	0.0	0	0	40ae80b2e7bf8087
+G24 slant|AB 36 deg|12m-r8|hard	13	0	against	14	0	1	0	Fence	Fence	turn	18.0	25.0	37.2	41.3					1014	13	4c76333a8809110f
+G24 slant|AB 36 deg|12m-r8|hard	13	0	against	15	0	2	1	Fence	Fence	turn	18.0	12.0	33.9	33.1	0.22	0.00	3.29	0.0	0	0	6be522a9f81a6531
+G24 slant|AB 36 deg|12m-r8|hard	13	0	against	16	0	3	1	Fence	Fence	turn	18.0	12.5	46.9	45.1	0.10	0.00	3.29	0.0	0	0	ddf0cca2b3ba47f7
+G24 slant|AB 36 deg|12m-r8|hard	14	0	with	13	0	1	0	Fence	Fence	turn	9.0	40.0	49.3	41.3					1629	628	f1220fefb73f92ac
+G24 slant|AB 36 deg|12m-r8|hard	14	0	with	12	0	2	1	Fence	Fence	turn	9.0	42.0	43.2	33.1	3.03	0.00	6.15	0.0	0	0	95b4f6e696b54e6e
+G24 slant|AB 36 deg|12m-r8|hard	14	0	with	11	0	3	1	Fence	Fence	turn	9.0	41.5	70.5	45.1	3.04	0.00	6.13	0.0	1029	0	63528b0e7bb814ed
+G24 slant|AB 36 deg|12m-r8|hard	14	0	with	15	0	1	0	Fence	Fence	turn	43.5	10.0	37.9	41.3					1031	30	a9eb20f7ea74c61d
+G24 slant|AB 36 deg|12m-r8|hard	14	0	with	16	0	2	1	Fence	Fence	turn	42.0	9.5	43.5	33.1	3.03	0.00	6.27	0.0	0	0	836ed731cd038f46
+G24 slant|AB 36 deg|12m-r8|hard	14	0	with	17	0	3	1	Fence	Fence	turn	42.0	9.0	70.3	45.1	3.03	0.00	6.27	0.0	1030	0	bbe63bbb2684bfce
+G24 slant|AB 36 deg|12m-r8|hard	14	0	against	13	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	0b51e50a82c2942a
+G24 slant|AB 36 deg|12m-r8|hard	14	0	against	12	0	2	1	Fence	Fence	turn	12.5	18.0	34.0	33.1	0.16	0.00	3.46	0.0	0	0	662e3ddcd04a9a43
+G24 slant|AB 36 deg|12m-r8|hard	14	0	against	11	0	3	1	Fence	Fence	turn	12.5	18.5	47.7	45.1	0.22	0.00	3.26	0.0	0	0	3440cff49d38ce94
+G24 slant|AB 36 deg|12m-r8|hard	14	0	against	15	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	73c71bf1bd8ee10c
+G24 slant|AB 36 deg|12m-r8|hard	14	0	against	16	0	2	1	Fence	Fence	turn	18.0	12.5	34.0	33.1	0.16	0.00	3.38	0.0	0	0	cd390475661bb906
+G24 slant|AB 36 deg|12m-r8|hard	14	0	against	17	0	3	1	Fence	Fence	turn	18.0	12.5	46.7	45.1	0.16	0.00	3.38	0.0	0	0	2845c0a6a9a3ba8b
+G24 slant|AB 36 deg|12m-r8|hard	15	0	with	14	0	1	0	Fence	Fence	turn	15.0	50.0	36.8	41.3					2257	1256	6d543041ce3f1768
+G24 slant|AB 36 deg|12m-r8|hard	15	0	with	13	0	2	1	Fence	Fence	turn	8.9	42.0	43.3	33.1	3.00	0.00	6.15	0.0	0	0	ed5e0369faf08ae9
+G24 slant|AB 36 deg|12m-r8|hard	15	0	with	12	0	3	1	Fence	Fence	turn	8.9	42.0	70.1	45.1	2.96	0.00	6.15	0.0	1157	0	cc77033a5de225c3
+G24 slant|AB 36 deg|12m-r8|hard	15	0	with	16	0	1	0	Fence	Fence	turn	9.0	16.0	71.4	41.3					2073	1072	acbadf0b584800bb
+G24 slant|AB 36 deg|12m-r8|hard	15	0	with	17	0	2	1	Fence	Fence	turn	42.0	9.0	43.3	33.1	3.02	0.00	6.20	0.0	0	0	ac10294c26dc2f5b
+G24 slant|AB 36 deg|12m-r8|hard	15	0	with	18	0	3	1	Fence	Fence	turn	42.0	9.5	70.8	45.1	2.95	0.00	6.20	0.0	1030	0	44e3e0635447175e
+G24 slant|AB 36 deg|12m-r8|hard	15	0	against	14	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	3848e8589c5f8db7
+G24 slant|AB 36 deg|12m-r8|hard	15	0	against	13	0	2	1	Fence	Fence	turn	12.0	18.0	33.9	33.1	0.22	0.00	3.29	0.0	0	0	050777382b09eb4d
+G24 slant|AB 36 deg|12m-r8|hard	15	0	against	12	0	3	1	Fence	Fence	turn	12.0	18.0	46.4	45.1	0.22	0.00	3.46	0.0	0	0	9a842617bb6a4af1
+G24 slant|AB 36 deg|12m-r8|hard	15	0	against	16	0	1	0	Fence	Fence	turn	18.0	25.0	37.0	41.3					1014	13	af8e8771e8c434d7
+G24 slant|AB 36 deg|12m-r8|hard	15	0	against	17	0	2	1	Fence	Fence	turn	18.0	12.5	34.2	33.1	0.22	0.00	3.26	0.0	0	0	c57096ae4546849d
+G24 slant|AB 36 deg|12m-r8|hard	15	0	against	18	0	3	1	Fence	Fence	turn	18.0	12.5	47.1	45.1	0.22	0.00	3.26	0.0	0	0	fd4fcccccf38018a
+G24 slant|AB 36 deg|12m-r8|hard	16	0	with	15	0	1	0	Fence	Fence	turn	36.0	50.0	36.8	41.3					2617	1616	dc5fed950cdbf70f
+G24 slant|AB 36 deg|12m-r8|hard	16	0	with	14	0	2	1	Fence	Fence	turn	9.5	42.0	43.5	33.1	3.03	0.00	6.27	0.0	0	0	d8910e2d2614674a
+G24 slant|AB 36 deg|12m-r8|hard	16	0	with	13	0	3	1	Fence	Fence	turn	9.5	42.0	71.1	45.1	3.00	0.00	6.15	0.0	1029	0	baca9c9b81421a82
+G24 slant|AB 36 deg|12m-r8|hard	16	0	with	17	0	1	0	Fence	Fence	turn	9.0	16.0	71.4	41.3					2025	1024	aaca32e3b952a400
+G24 slant|AB 36 deg|12m-r8|hard	16	0	with	18	0	2	1	Fence	Fence	turn	41.5	9.5	43.6	33.1	2.99	0.00	5.98	0.0	0	0	0c61daf56523a374
+G24 slant|AB 36 deg|12m-r8|hard	16	0	with	19	0	3	1	Fence	Fence	turn	41.5	11.0	72.4	45.1	2.99	0.00	5.98	0.0	1030	0	3da00deae647ee19
+G24 slant|AB 36 deg|12m-r8|hard	16	0	against	15	0	1	0	Fence	Fence	turn	24.0	20.0	38.8	41.3					1018	17	a4bece5f36623e1c
+G24 slant|AB 36 deg|12m-r8|hard	16	0	against	14	0	2	1	Fence	Fence	turn	12.5	18.0	34.0	33.1	0.16	0.00	3.38	0.0	0	0	10008f3ee42664d6
+G24 slant|AB 36 deg|12m-r8|hard	16	0	against	13	0	3	1	Fence	Fence	turn	12.5	18.0	46.9	45.1	0.10	0.00	3.29	0.0	0	0	c509db51d0896dbf
+G24 slant|AB 36 deg|12m-r8|hard	16	0	against	17	0	1	0	Fence	Fence	turn	27.0	12.0	36.8	41.3					1020	19	c97335e989270505
+G24 slant|AB 36 deg|12m-r8|hard	16	0	against	18	0	2	1	Fence	Fence	turn	19.0	12.5	35.4	33.1	0.17	0.00	3.16	0.0	0	0	f81ffcd555677817
+G24 slant|AB 36 deg|12m-r8|hard	16	0	against	19	0	3	1	Fence	Fence	NoTurnFits									300		
+G24 slant|AB 36 deg|12m-r8|hard	17	0	with	16	0	1	0	Fence	Fence	turn	9.0	40.0	48.6	41.3					1597	596	54610ae445e939b5
+G24 slant|AB 36 deg|12m-r8|hard	17	0	with	15	0	2	1	Fence	Fence	turn	9.0	42.0	43.3	33.1	3.02	0.00	6.20	0.0	0	0	e5068ffa85d903af
+G24 slant|AB 36 deg|12m-r8|hard	17	0	with	14	0	3	1	Fence	Fence	turn	9.0	42.0	70.3	45.1	3.03	0.00	6.27	0.0	1033	0	3517f2ee9b16c0ae
+G24 slant|AB 36 deg|12m-r8|hard	17	0	with	18	0	1	0	Fence	Fence	turn	9.0	16.0	71.2	41.3					2025	1024	104c000b58a4d107
+G24 slant|AB 36 deg|12m-r8|hard	17	0	with	19	0	2	1	Fence	Fence	turn	42.0	11.0	45.2	33.1	3.02	0.00	6.13	0.0	0	0	bf74e8bea570ceb2
+G24 slant|AB 36 deg|12m-r8|hard	17	0	with	20	0	3	1	Fence	Fence	NoRoomToLand									0		
+G24 slant|AB 36 deg|12m-r8|hard	17	0	against	16	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	ba76c1a7a5ec17b5
+G24 slant|AB 36 deg|12m-r8|hard	17	0	against	15	0	2	1	Fence	Fence	turn	12.5	18.0	34.2	33.1	0.22	0.00	3.26	0.0	0	0	bbe23c31785bcee1
+G24 slant|AB 36 deg|12m-r8|hard	17	0	against	14	0	3	1	Fence	Fence	turn	12.5	18.0	46.7	45.1	0.16	0.00	3.38	0.0	0	0	f597aa4a20177223
+G24 slant|AB 36 deg|12m-r8|hard	17	0	against	18	0	1	0	Fence	Fence	turn	18.0	25.0	37.2	41.3					1014	13	d3363791d4d49f50
+G24 slant|AB 36 deg|12m-r8|hard	17	0	against	19	0	2	1	Fence	Fence	NoTurnFits									300		
+G24 slant|AB 36 deg|12m-r8|hard	17	0	against	20	0	3	1	Fence	Fence	NoRoomToLand									0		
+G24 slant|AB 36 deg|12m-r8|hard	18	0	with	17	0	1	0	Fence	Fence	turn	13.5	40.0	52.7	41.3					1833	832	6fb7c00e17975c99
+G24 slant|AB 36 deg|12m-r8|hard	18	0	with	16	0	2	1	Fence	Fence	turn	9.5	42.0	44.0	33.1	2.99	0.00	5.98	0.0	0	0	66ccd9269eb35c94
+G24 slant|AB 36 deg|12m-r8|hard	18	0	with	15	0	3	1	Fence	Fence	turn	9.5	42.0	70.8	45.1	2.95	0.00	6.20	0.0	1157	0	d03ad1e20d57bdc6
+G24 slant|AB 36 deg|12m-r8|hard	18	0	with	19	0	1	0	Fence	Fence	turn	45.0	10.0	36.8	41.3					5000	4026	198353053878c864
+G24 slant|AB 36 deg|12m-r8|hard	18	0	with	20	0	2	1	Fence	Fence	NoRoomToLand									0		
+G24 slant|AB 36 deg|12m-r8|hard	18	0	against	17	0	1	0	Fence	Fence	turn	24.0	20.0	38.6	41.3					1018	17	40ceaf38bbe37d85
+G24 slant|AB 36 deg|12m-r8|hard	18	0	against	16	0	2	1	Fence	Fence	turn	11.7	19.0	34.6	33.1	0.17	0.00	3.16	0.0	0	0	2752fb624e43e7b5
+G24 slant|AB 36 deg|12m-r8|hard	18	0	against	15	0	3	1	Fence	Fence	turn	11.7	18.0	46.2	45.1	0.22	0.00	3.26	0.0	0	0	617a553559d93198
+G24 slant|AB 36 deg|12m-r8|hard	18	0	against	19	0	1	0	Fence	Fence	NoTurnFits									300		
+G24 slant|AB 36 deg|12m-r8|hard	18	0	against	20	0	2	1	Fence	Fence	NoRoomToLand									0		
+G24 slant|AB 36 deg|12m-r8|hard	19	0	with	18	0	1	0	Fence	Fence	turn	21.0	16.0	67.3	41.3					1725	724	1890c80c6fbcf464
+G24 slant|AB 36 deg|12m-r8|hard	19	0	with	17	0	2	1	Fence	Fence	turn	11.0	42.0	45.2	33.1	3.02	0.00	6.13	0.0	0	0	f14580c16a2f5dae
+G24 slant|AB 36 deg|12m-r8|hard	19	0	with	16	0	3	1	Fence	Fence	turn	11.0	42.0	72.8	45.1	2.99	0.00	5.98	0.0	1025	0	dd33161ff0a8e4e5
+G24 slant|AB 36 deg|12m-r8|hard	19	0	with	20	0	1	0	Fence	Fence	NoRoomToLand									0		
+G24 slant|AB 36 deg|12m-r8|hard	19	0	against	18	0	1	0	Fence	Fence	turn	19.5	25.0	41.2	41.3					1015	14	8f2df3acc9ba38c4
+G24 slant|AB 36 deg|12m-r8|hard	19	0	against	17	0	2	1	Fence	Fence	turn	12.0	18.0	33.7	33.1	0.23	0.00	3.38	0.0	0	0	b7d044c110a31e30
+G24 slant|AB 36 deg|12m-r8|hard	19	0	against	16	0	3	1	Fence	Fence	turn	12.0	19.0	47.7	45.1	0.23	0.00	3.16	0.0	0	0	7b7cc57e522a03c9
+G24 slant|AB 36 deg|12m-r8|hard	19	0	against	20	0	1	0	Fence	Fence	NoRoomToLand									0		
+G24 slant|AB 36 deg|12m-r8|hard	20	0	with	19	0	1	0	Fence	Fence	NoTurnFits									3		
+G24 slant|AB 36 deg|12m-r8|hard	20	0	with	18	0	2	1	Fence	Fence	NoTurnFits									3		
+G24 slant|AB 36 deg|12m-r8|hard	20	0	with	17	0	3	1	Fence	Fence	NoTurnFits									3		
+G24 slant|AB 36 deg|12m-r8|hard	20	0	against	19	0	1	0	Fence	Fence	NoTurnFits									3		
+G24 slant|AB 36 deg|12m-r8|hard	20	0	against	18	0	2	1	Fence	Fence	NoTurnFits									3		
+G24 slant|AB 36 deg|12m-r8|hard	20	0	against	17	0	3	1	Fence	Fence	NoTurnFits									3		

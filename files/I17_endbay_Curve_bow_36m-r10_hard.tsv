@@ -1,0 +1,115 @@
+setup	pass	stretch	way	to	toStretch	over	wide	cause	landCause	result	unworked	landBack	length	plain	lineOut	lineIn	farthest	off	poses	found	print
+I17 endbay|Curve bow|36m-r10|hard	-2	0	with	-1	0	1	1	Fence	Fence	NoTurnFits									4595		
+I17 endbay|Curve bow|36m-r10|hard	-2	0	with	0	0	2	1	Fence	Obstacle	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	-2	0	with	1	1	3	1	Fence	Obstacle	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	-2	0	against	-1	0	1	1	Fence	Fence	BudgetSpent									5000		
+I17 endbay|Curve bow|36m-r10|hard	-2	0	against	0	1	2	1	Fence	Obstacle	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	-2	0	against	1	1	3	1	Fence	Obstacle	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	-1	0	with	-2	0	1	1	Fence	Fence	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	-1	0	with	0	0	1	1	Fence	Obstacle	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	-1	0	with	1	1	2	1	Fence	Obstacle	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	-1	0	with	2	0	3	1	Fence	Fence	BudgetSpent									5000		
+I17 endbay|Curve bow|36m-r10|hard	-1	0	against	-2	0	1	1	Fence	Fence	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	-1	0	against	0	1	1	1	Fence	Obstacle	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	-1	0	against	1	1	2	1	Fence	Obstacle	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	-1	0	against	2	0	3	1	Fence	Fence	BudgetSpent									5000		
+I17 endbay|Curve bow|36m-r10|hard	-1	1	with	-2	0	1	1	Fence	Fence	NoTurnFits									8		
+I17 endbay|Curve bow|36m-r10|hard	-1	1	with	0	1	1	1	Fence	Fence	NoTurnFits									8		
+I17 endbay|Curve bow|36m-r10|hard	-1	1	with	1	2	2	1	Fence	Fence	NoTurnFits									8		
+I17 endbay|Curve bow|36m-r10|hard	-1	1	with	2	0	3	1	Fence	Fence	NoTurnFits									8		
+I17 endbay|Curve bow|36m-r10|hard	-1	1	against	-2	0	1	1	Fence	Fence	NoTurnFits									8		
+I17 endbay|Curve bow|36m-r10|hard	-1	1	against	0	1	1	1	Fence	Obstacle	NoTurnFits									8		
+I17 endbay|Curve bow|36m-r10|hard	-1	1	against	1	2	2	1	Fence	Obstacle	NoTurnFits									8		
+I17 endbay|Curve bow|36m-r10|hard	-1	1	against	2	0	3	1	Fence	Fence	NoTurnFits									8		
+I17 endbay|Curve bow|36m-r10|hard	0	0	with	-1	0	1	1	Obstacle	Fence	NoTurnFits									17		
+I17 endbay|Curve bow|36m-r10|hard	0	0	with	-2	0	2	1	Obstacle	Fence	NoTurnFits									17		
+I17 endbay|Curve bow|36m-r10|hard	0	0	with	1	0	1	1	Obstacle	Obstacle	NoTurnFits									17		
+I17 endbay|Curve bow|36m-r10|hard	0	0	with	2	0	2	1	Obstacle	Fence	NoTurnFits									17		
+I17 endbay|Curve bow|36m-r10|hard	0	0	with	3	0	3	1	Obstacle	Fence	NoTurnFits									17		
+I17 endbay|Curve bow|36m-r10|hard	0	0	against	-1	0	1	1	Fence	Fence	NoTurnFits									17		
+I17 endbay|Curve bow|36m-r10|hard	0	0	against	-2	0	2	1	Fence	Fence	NoTurnFits									17		
+I17 endbay|Curve bow|36m-r10|hard	0	0	against	1	0	1	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	0	0	against	2	0	2	1	Fence	Fence	NoTurnFits									17		
+I17 endbay|Curve bow|36m-r10|hard	0	0	against	3	0	3	1	Fence	Fence	NoTurnFits									17		
+I17 endbay|Curve bow|36m-r10|hard	0	1	with	-1	1	1	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	0	1	with	-2	0	2	1	Fence	Fence	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	0	1	with	1	2	1	1	Fence	Fence	NoTurnFits									1714		
+I17 endbay|Curve bow|36m-r10|hard	0	1	with	2	0	2	1	Fence	Fence	NoTurnFits									1714		
+I17 endbay|Curve bow|36m-r10|hard	0	1	with	3	0	3	1	Fence	Fence	NoTurnFits									1703		
+I17 endbay|Curve bow|36m-r10|hard	0	1	against	-1	0	1	1	Obstacle	Fence	NoTurnFits									548		
+I17 endbay|Curve bow|36m-r10|hard	0	1	against	-2	0	2	1	Obstacle	Fence	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	0	1	against	1	1	1	1	Obstacle	Obstacle	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	0	1	against	2	0	2	1	Obstacle	Fence	NoTurnFits									481		
+I17 endbay|Curve bow|36m-r10|hard	0	1	against	3	0	3	1	Obstacle	Fence	NoTurnFits									502		
+I17 endbay|Curve bow|36m-r10|hard	1	0	with	0	0	1	1	Obstacle	Obstacle	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	1	0	with	-1	0	2	1	Obstacle	Fence	NoTurnFits									283		
+I17 endbay|Curve bow|36m-r10|hard	1	0	with	-2	0	3	1	Obstacle	Fence	NoTurnFits									283		
+I17 endbay|Curve bow|36m-r10|hard	1	0	with	2	0	1	1	Obstacle	Fence	NoTurnFits									282		
+I17 endbay|Curve bow|36m-r10|hard	1	0	with	3	0	2	1	Obstacle	Fence	NoTurnFits									321		
+I17 endbay|Curve bow|36m-r10|hard	1	0	with	4	0	3	1	Obstacle	Fence	NoTurnFits									321		
+I17 endbay|Curve bow|36m-r10|hard	1	0	against	0	0	1	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	1	0	against	-1	0	2	1	Fence	Fence	NoTurnFits									535		
+I17 endbay|Curve bow|36m-r10|hard	1	0	against	-2	0	3	1	Fence	Fence	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	1	0	against	2	0	1	1	Fence	Fence	NoTurnFits									572		
+I17 endbay|Curve bow|36m-r10|hard	1	0	against	3	0	2	1	Fence	Fence	NoTurnFits									572		
+I17 endbay|Curve bow|36m-r10|hard	1	0	against	4	0	3	1	Fence	Fence	NoTurnFits									572		
+I17 endbay|Curve bow|36m-r10|hard	1	1	with	0	0	1	1	Obstacle	Obstacle	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	1	1	with	-1	0	2	1	Obstacle	Fence	NoTurnFits									33		
+I17 endbay|Curve bow|36m-r10|hard	1	1	with	-2	0	3	1	Obstacle	Fence	NoTurnFits									33		
+I17 endbay|Curve bow|36m-r10|hard	1	1	with	2	0	1	1	Obstacle	Fence	NoTurnFits									32		
+I17 endbay|Curve bow|36m-r10|hard	1	1	with	3	0	2	1	Obstacle	Fence	NoTurnFits									32		
+I17 endbay|Curve bow|36m-r10|hard	1	1	with	4	0	3	1	Obstacle	Fence	NoTurnFits									32		
+I17 endbay|Curve bow|36m-r10|hard	1	1	against	0	1	1	1	Obstacle	Obstacle	NoTurnFits									34		
+I17 endbay|Curve bow|36m-r10|hard	1	1	against	-1	0	2	1	Obstacle	Fence	NoTurnFits									34		
+I17 endbay|Curve bow|36m-r10|hard	1	1	against	-2	0	3	1	Obstacle	Fence	NoTurnFits									34		
+I17 endbay|Curve bow|36m-r10|hard	1	1	against	2	0	1	1	Obstacle	Fence	NoTurnFits									35		
+I17 endbay|Curve bow|36m-r10|hard	1	1	against	3	0	2	1	Obstacle	Fence	NoTurnFits									35		
+I17 endbay|Curve bow|36m-r10|hard	1	1	against	4	0	3	1	Obstacle	Fence	NoTurnFits									35		
+I17 endbay|Curve bow|36m-r10|hard	1	2	with	0	1	1	1	Fence	Fence	BudgetSpent									5000		
+I17 endbay|Curve bow|36m-r10|hard	1	2	with	-1	1	2	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	1	2	with	-2	0	3	1	Fence	Fence	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	1	2	with	2	0	1	1	Fence	Fence	turn	35.9	26.5	49.5	47.4	0.00	0.00	4.54	0.0	0	0	76cf7b46e40d46c5
+I17 endbay|Curve bow|36m-r10|hard	1	2	with	3	0	2	1	Fence	Fence	turn	35.9	26.5	89.2	83.4	0.00	0.00	4.54	0.0	0	0	f797c574f0f3408f
+I17 endbay|Curve bow|36m-r10|hard	1	2	with	4	0	3	1	Fence	Fence	turn	35.9	26.5	129.1	119.4	0.00	0.00	4.54	0.0	0	0	e0ff96511a6e5c7d
+I17 endbay|Curve bow|36m-r10|hard	1	2	against	0	1	1	1	Obstacle	Obstacle	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	1	2	against	-1	1	2	1	Obstacle	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	1	2	against	-2	0	3	1	Obstacle	Fence	NoTurnFits									300		
+I17 endbay|Curve bow|36m-r10|hard	1	2	against	2	0	1	1	Obstacle	Fence	BudgetSpent									5000		
+I17 endbay|Curve bow|36m-r10|hard	1	2	against	3	0	2	1	Obstacle	Fence	turn	27.0	60.0	182.5	83.4	14.00	0.00	30.00	133.5	5000	4184	f2b5810e1871ada5
+I17 endbay|Curve bow|36m-r10|hard	1	2	against	4	0	3	1	Obstacle	Fence	turn	45.0	60.0	202.0	119.4	14.00	0.00	30.00	167.1	1081	80	8f68852c9c3ed35a
+I17 endbay|Curve bow|36m-r10|hard	2	0	with	1	2	1	1	Fence	Fence	turn	26.5	37.0	50.6	47.4	0.00	0.00	4.54	0.0	0	0	eaebf621ad68a736
+I17 endbay|Curve bow|36m-r10|hard	2	0	with	0	1	2	1	Fence	Fence	BudgetSpent									5000		
+I17 endbay|Curve bow|36m-r10|hard	2	0	with	-1	1	3	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	2	0	with	3	0	1	1	Fence	Fence	turn	36.0	26.5	49.2	47.4	0.00	0.00	4.54	0.0	0	0	73c2628597f34f0c
+I17 endbay|Curve bow|36m-r10|hard	2	0	with	4	0	2	1	Fence	Fence	turn	36.0	26.5	89.1	83.4	0.01	0.00	4.54	0.0	0	0	a0781f408805e8c2
+I17 endbay|Curve bow|36m-r10|hard	2	0	with	5	0	3	1	Fence	Fence	turn	36.0	26.5	129.1	119.4	0.00	0.00	4.54	0.0	0	0	31434c89baf4c80f
+I17 endbay|Curve bow|36m-r10|hard	2	0	against	1	0	1	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	2	0	against	0	0	2	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	2	0	against	-1	0	3	1	Fence	Fence	BudgetSpent									5000		
+I17 endbay|Curve bow|36m-r10|hard	2	0	against	3	0	1	1	Fence	Fence	turn	27.0	37.5	50.0	47.4	0.00	0.00	4.79	0.0	0	0	531decb64723dae0
+I17 endbay|Curve bow|36m-r10|hard	2	0	against	4	0	2	1	Fence	Fence	turn	27.0	41.5	103.0	83.4	14.00	0.00	1.62	0.0	0	0	c2a634477120acfe
+I17 endbay|Curve bow|36m-r10|hard	2	0	against	5	0	3	1	Fence	Fence	turn	27.0	43.5	182.0	119.4	14.00	0.00	1.62	0.0	1020	0	1f50899c855ccba3
+I17 endbay|Curve bow|36m-r10|hard	3	0	with	2	0	1	1	Fence	Fence	turn	26.5	36.0	49.2	47.4	0.00	0.00	4.54	0.0	0	0	2ff5bcf74185cbd4
+I17 endbay|Curve bow|36m-r10|hard	3	0	with	1	2	2	1	Fence	Fence	turn	26.5	37.0	90.3	83.4	0.00	0.00	4.54	0.0	0	0	0fe665aab8223e70
+I17 endbay|Curve bow|36m-r10|hard	3	0	with	0	1	3	1	Fence	Fence	BudgetSpent									5000		
+I17 endbay|Curve bow|36m-r10|hard	3	0	with	4	0	1	1	Fence	Fence	turn	36.0	26.5	49.2	47.4	0.01	0.00	4.60	0.0	0	0	3fbc0dae4b013d54
+I17 endbay|Curve bow|36m-r10|hard	3	0	with	5	0	2	1	Fence	Fence	turn	36.0	26.5	89.2	83.4	0.01	0.00	4.60	0.0	0	0	4cbfd7d9e2cc9981
+I17 endbay|Curve bow|36m-r10|hard	3	0	against	2	0	1	1	Fence	Fence	turn	37.5	27.0	50.0	47.4	0.00	0.00	4.79	0.0	0	0	d3449afc32498de0
+I17 endbay|Curve bow|36m-r10|hard	3	0	against	1	0	2	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	3	0	against	0	0	3	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	3	0	against	4	0	1	1	Fence	Fence	turn	27.0	41.5	62.3	47.4	12.40	0.00	1.48	0.0	0	0	f9a2abbec5a74c5a
+I17 endbay|Curve bow|36m-r10|hard	3	0	against	5	0	2	1	Fence	Fence	turn	27.0	43.5	141.3	83.4	14.00	0.00	1.48	0.0	1020	0	f5288cd84fdd013f
+I17 endbay|Curve bow|36m-r10|hard	4	0	with	3	0	1	1	Fence	Fence	turn	26.5	36.0	49.2	47.4	0.01	0.00	4.60	0.0	0	0	d455699fe32e559c
+I17 endbay|Curve bow|36m-r10|hard	4	0	with	2	0	2	1	Fence	Fence	turn	26.5	36.0	89.1	83.4	0.01	0.00	4.54	0.0	0	0	98e9f906310d53aa
+I17 endbay|Curve bow|36m-r10|hard	4	0	with	1	2	3	1	Fence	Fence	turn	26.5	37.0	130.2	119.4	0.00	0.00	4.54	0.0	0	0	1800c14ed12a537a
+I17 endbay|Curve bow|36m-r10|hard	4	0	with	5	0	1	1	Fence	Fence	turn	36.5	26.5	49.3	47.4	0.00	0.00	4.75	0.0	0	0	ccf711a2aea72701
+I17 endbay|Curve bow|36m-r10|hard	4	0	against	3	0	1	1	Fence	Fence	turn	41.5	27.0	62.3	47.4	12.40	0.00	1.48	0.0	0	0	a27c772c1acf732e
+I17 endbay|Curve bow|36m-r10|hard	4	0	against	2	0	2	1	Fence	Fence	turn	41.5	27.0	103.0	83.4	14.00	0.00	1.62	0.0	0	0	63d7374656d6437e
+I17 endbay|Curve bow|36m-r10|hard	4	0	against	1	0	3	1	Fence	Fence	NoRoomToLand									0		
+I17 endbay|Curve bow|36m-r10|hard	4	0	against	5	0	1	1	Fence	Fence	turn	79.5	43.5	67.7	47.4	0.00	0.00	7.57	0.0	0	0	a6934e7ed976f8b8
+I17 endbay|Curve bow|36m-r10|hard	5	0	with	4	0	1	1	Fence	Fence	turn	26.5	36.5	49.3	47.4	0.00	0.00	4.75	0.0	0	0	74c3c7af476980fd
+I17 endbay|Curve bow|36m-r10|hard	5	0	with	3	0	2	1	Fence	Fence	turn	26.5	36.0	89.2	83.4	0.01	0.00	4.60	0.0	0	0	d7da9410b393efc5
+I17 endbay|Curve bow|36m-r10|hard	5	0	with	2	0	3	1	Fence	Fence	turn	26.5	36.0	129.1	119.4	0.00	0.00	4.54	0.0	0	0	08ff1af9d65335e3
+I17 endbay|Curve bow|36m-r10|hard	5	0	against	4	0	1	1	Fence	Fence	BudgetSpent									5000		
+I17 endbay|Curve bow|36m-r10|hard	5	0	against	3	0	2	1	Fence	Fence	turn	42.5	27.0	140.4	83.4	14.00	0.00	1.48	0.0	1030	0	1adc11c86375fd25
+I17 endbay|Curve bow|36m-r10|hard	5	0	against	2	0	3	1	Fence	Fence	turn	42.5	27.0	181.1	119.4	14.00	0.00	1.62	0.0	1030	0	8a7cb06661d443b1
