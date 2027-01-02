@@ -440,6 +440,7 @@ public class BoundaryPolygon
         // bounding box moved in 50 m was used here, and a section in a notch of the fence (deep
         // inside the box, outside the field) was answered "inside": the sections stayed on there.
         var index = Current();
+        bool Inside(double easting, double northing) => index.Slabs?.Contains(easting, northing) ?? false; // one outline for all of it
         if (index.Clear != null && index.Clear.IsClearInside(sectionCenter.Easting, sectionCenter.Northing, halfWidth))
         {
             return BoundaryResult.FullyInside;
@@ -503,7 +504,7 @@ public class BoundaryPolygon
         if (crossings.Count == 0)
         {
             // Check center point to determine
-            bool centerInside = IsPointInside(sectionCenter.Easting, sectionCenter.Northing);
+            bool centerInside = Inside(sectionCenter.Easting, sectionCenter.Northing);
             if (centerInside)
                 return BoundaryResult.FullyInside;
             else
@@ -521,7 +522,7 @@ public class BoundaryPolygon
         {
             double x = k < crossings.Count ? crossings[k] : halfWidth;
             double mid = (lastX + x) / 2;
-            if (x > lastX && IsPointInside(sectionCenter.Easting + cos * mid, sectionCenter.Northing - sin * mid))
+            if (x > lastX && Inside(sectionCenter.Easting + cos * mid, sectionCenter.Northing - sin * mid))
                 insideLength += x - lastX;
             lastX = x;
         }

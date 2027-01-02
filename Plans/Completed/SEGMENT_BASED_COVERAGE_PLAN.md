@@ -173,8 +173,8 @@ public static Vec2 ToLocalCoords(
     Vec2 sectionCenter,
     double sectionHeading)
 {
-    double cos = Math.Cos(-sectionHeading);
-    double sin = Math.Sin(-sectionHeading);
+    double cos = Math.Cos(sectionHeading);
+    double sin = Math.Sin(sectionHeading);
 
     double dx = worldPoint.Easting - sectionCenter.Easting;
     double dy = worldPoint.Northing - sectionCenter.Northing;
@@ -282,8 +282,8 @@ public interface ICoverageMapService
 public CoverageResult GetSegmentCoverage(Vec2 sectionCenter, double heading, double halfWidth)
 {
     // Precompute transform
-    double cos = Math.Cos(-heading);
-    double sin = Math.Sin(-heading);
+    double cos = Math.Cos(heading);
+    double sin = Math.Sin(heading);
 
     // Collect coverage intervals along X-axis
     var intervals = new List<(double xStart, double xEnd)>();
