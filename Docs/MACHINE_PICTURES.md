@@ -82,13 +82,13 @@ One `.zip` with two files at its top, nothing else, no folder:
 ### The fields
 
 Points are `[x, y]` in the picture's pixels from its **top left corner**, x to the right, y down. Numbers may have
-decimals. Every field below is needed, and no other field is taken (a field the app does not know refuses the pack,
-so a typing mistake is never left out without a word).
+decimals. Every field below is needed but the last three, and no other field is taken (a field the app does not know
+refuses the pack, so a typing mistake is never left out without a word).
 
 | Field | What it is |
 |-------|------------|
 | `format` | Always `"agopenweb-machine-picture"`. |
-| `version` | Always `1`. A pack made for a newer version is refused by an older app, with a message. |
+| `version` | `1`, or `2` for a pack with one of the last three fields. A pack made for a newer version is refused by an older app, with a message. |
 | `name` | The name shown in the list, up to 60 characters. |
 | `author` | Who drew it, up to 60 characters: a GitHub login is good. |
 | `licence` | What others may do with it, up to 40 characters. `CC BY 4.0` is suggested: anyone may use and change it, naming the author. |
@@ -98,6 +98,9 @@ so a typing mistake is never left out without a word).
 | `hitch` | Implements: where it hangs on the tractor. A front or rear implement: the middle of its 3-point hitch pins. A trailed one: its drawbar pin (the eye's centre). |
 | `workLine` | Implements: the y (pixels from the top) of the line where it works: the coulters, the discs, the boom's nozzles. Below the hitch, or above it for a front implement. |
 | `workWidth` | Implements: its working width in metres, 0.1 to 60. |
+| `lowerLinks` | Rear and trailed implements, version 2, may be left out: the two points the tractor's lower links hold (the balls), `[[x, y], [x, y]]`, 0.3 to 1.6 m apart and at most 2 m ahead of or behind the hitch. The map draws the tractor's lower links to them. A trailed implement needs the next two with it. |
+| `headstock` | A trailed implement held by the lower links: the box `[left, top, right, bottom]` of the part they hold (the cross shaft), drawn apart in an empty place of the same picture, front up. |
+| `headstockPin` | The point of that part the implement turns about, in the box: it is put on the implement's `hitch`. |
 
 Texts are plain text: no line breaks or other control characters. The app shows them as text, never as part of the
 page.
@@ -108,6 +111,16 @@ page.
   **articulated** tractor by the middle between its two axles, as the app's own pictures are.
 - A **front** or **rear** implement is placed with its `hitch` on the vehicle's front or rear 3-point hitch
   (Vehicle › Hitch), a **trailed** one with its `hitch` on the drawbar pin, turning with the implement.
+- What holds a rear or trailed implement on a tractor is drawn to it, in place of the short links in the app's own
+  tractor picture, which end about 1 m behind the rear axle whatever the implement: with `lowerLinks`, the two lower
+  links to those points; without them, a rear implement's 3-point links to its hitch, a trailed one's
+  drawbar to its pin. **Vehicle › Hitch › Drawbar pin must be this implement's**: the distance from the rear axle to
+  the point it turns about. For an implement that turns right behind the lower links' balls that is the links' length
+  (1.20 m on one 135 hp tractor); set for another implement whose pin is further back, the picture hangs too far
+  behind, and the Tool page says so when the lower links would be more than 1.5 m long.
+- In a bend the lower links keep their length and the **headstock** stays square to the tractor, drawn over the
+  implement, which turns behind it about the pin. So draw the headstock apart, and the implement's tongue on up to its
+  `hitch`, with a round end there: that end is under the headstock while the implement is straight behind.
 - The GPS antennas are drawn over a vehicle picture as over the app's own, and the sections' thin strip over an
   implement picture.
 - Phase 1 draws the whole picture still: no front wheels turning, no tyres rolling, no lights, no plough changing

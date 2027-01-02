@@ -1781,6 +1781,7 @@ function implementPictureSk(canvas) {
   catch (e) { if (!implPicFailed) { implPicFailed = true; console.warn('imported implement picture:', e); } }
   finally { canvas.restoreToCount(saves0); }
   if (imported) { implementStrip = imported; implementPictureOn = true; return true; }
+  implOwnLinks = false; // one that failed part way may have drawn its links
   const pic = IMPLEMENT_PICTURES.find(q => q.id === (tl.picture | 0));
   if (!pic || pic.type !== (tl.type | 0) || !pic.vehicles.includes(veh.type | 0)) return false;
   // A picture drawn from shapes has its rows, discs, guards and snouts made from the tool's width on every frame,
@@ -2143,6 +2144,14 @@ function iDisc(c, x, y, r, deg, fill = ip(IC.disc), line = ip(0x3C4146, 1, 0.015
 function iLowerLinks(c, L, pin = 0.43, topEnd = L - 0.05) {
   for (const s of [-1, 1]) iBar(c, s * 0.25, 0.2, s * pin, L, IC.dark, 0.08);
   iBar(c, 0, 0.2, 0, topEnd, 0x55595E, 0.07);
+  implOwnLinks = true;
+}
+// The same two lower links to the two balls of an imported picture (js/machine-pictures.js), m from the rear axle,
+// [+ right, + back]. A rear one has the top link too, to topEnd.
+function iLowerLinksTo(c, left, right, topEnd = null) {
+  iBar(c, -0.25, 0.2, left[0], left[1], IC.dark, 0.08);
+  iBar(c, 0.25, 0.2, right[0], right[1], IC.dark, 0.08);
+  if (topEnd !== null) iBar(c, 0, 0.2, 0, topEnd, 0x55595E, 0.07);
   implOwnLinks = true;
 }
 // A 3-point headstock (an A-frame) from the lower-link pins at y = L back to the frame at L + depth.

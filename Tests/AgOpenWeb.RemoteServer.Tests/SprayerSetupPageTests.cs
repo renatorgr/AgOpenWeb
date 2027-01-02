@@ -17,9 +17,10 @@ namespace AgOpenWeb.RemoteServer.Tests;
 [TestFixture]
 public class SprayerSetupPageTests
 {
-    /// <summary>A sprayer's own bytes, the last of the Config frame's tail: the tank's colour, then the wheels it steers
-    /// with. A setting added later goes after them, and its test makes room for it here.</summary>
-    public const int ConfigTail = 4 + 1;
+    /// <summary>A sprayer's own bytes near the end of the Config frame's tail, the tank's colour, then the wheels it steers
+    /// with, and what follows them (MachinePictureFrameTests.LinksTail).</summary>
+    public const int ConfigTail = 4 + 1 + After;
+    private const int After = MachinePictureFrameTests.LinksTail;
 
     [Test]
     public void A_sprayers_tank_colour_and_steering_end_the_config_frame()
@@ -36,7 +37,7 @@ public class SprayerSetupPageTests
             Assert.That(BitConverter.ToUInt32(white.AsSpan()[^ConfigTail..]), Is.EqualTo(VehicleConfig.DefaultTankColor));
             Assert.That(BitConverter.ToUInt32(green.AsSpan()[^ConfigTail..]), Is.EqualTo(0x12AB34u));
             Assert.That(green[..^ConfigTail], Is.EqualTo(white[..^ConfigTail]), "every byte before it as before");
-            Assert.That(white[^1], Is.Zero, "the front wheels, by definition");
+            Assert.That(white[^(1 + After)], Is.Zero, "the front wheels, by definition");
         });
 
         before = p.ConfigFingerprint();
@@ -45,8 +46,8 @@ public class SprayerSetupPageTests
         Assert.Multiple(() =>
         {
             Assert.That(p.ConfigFingerprint(), Is.Not.EqualTo(before), "the change sends the frame again");
-            Assert.That(four[^1], Is.EqualTo(1));
-            Assert.That(four[..^1], Is.EqualTo(green[..^1]), "every byte before it as before");
+            Assert.That(four[^(1 + After)], Is.EqualTo(1));
+            Assert.That(four[..^(1 + After)], Is.EqualTo(green[..^(1 + After)]), "every byte before it as before");
             Assert.That(Read("transport.js"), Does.Match(
                 @"directionMarkersVisible = u8\(\) !== 0;\s*(?://[^\n]*\n\s*)*if \(o \+ 4 <= dv\.byteLength\) vehicle\.tankColor = i32\(\) & 0xFFFFFF;\s*(?://[^\n]*\n\s*)*if \(o \+ 1 <= dv\.byteLength\) vehicle\.allWheelSteering = u8\(\) !== 0;"),
                 "read where WireCodec.EncodeConfig writes them, only when the frame has them");

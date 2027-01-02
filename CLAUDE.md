@@ -446,7 +446,7 @@ way to the base (f32, u8 virtual, u8 by radio: *RTCM forwarding*, below), then t
 taken back (u8, f32: *The painted area fixed by hand*, below), then the simulator steered by the real wheels (u8, below), then the battery of the device AgOpenWeb runs on (u8, u8:
 *The battery on the status bar*, below), then the steer module's firmware (u8, its name: *The (i) beside a setting of the
 fork's own firmware*, below). **The Config frame has a tail too**
-(5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32, then the screen's brightness, u8 each, the buttons locked while moving, u8, the direction markers shown, u8 (official's #1304, which official writes beside the imagery switch), and the self-propelled sprayer's tank colour, i32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
+(5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32, then the screen's brightness, u8 each, the buttons locked while moving, u8, the direction markers shown, u8 (official's #1304, which official writes beside the imagery switch), the self-propelled sprayer's tank colour, i32, and its steering wheels, u8, and where the lower links hold the imported implement pictures, i32 count and each's place and ten f32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
 
@@ -5300,7 +5300,17 @@ fingerprint holds the service's `Version`). The page: `js/machine-pictures.js` (
 notes; a pack's words always as text; an import chosen only for the profile it was started on; Delete's second press
 counts only for the same pack within 4 s), drawn from `vehicleSk` and `implementPictureSk` in `js/map-draw.js` before the
 app's own pictures: a tractor by its rear axle on the pivot, a combine by its front axle, an articulated tractor by the
-middle; a front or rear implement by its hitch on the 3-point hitch, a trailed one on the drawbar pin. A pack missing,
+middle; a front or rear implement by its hitch on the 3-point hitch, a trailed one on the drawbar pin. **What holds it is
+drawn to it** (2 Jan 2027; a seed drill drawn by a user stood apart from the tractor's arms, whose picture ends
+about 1 m behind the axle whatever the drawbar pin): `drawLinks` in `js/machine-pictures.js`, before the picture, so it
+comes out from under the tractor; the tractor's two lower links to the balls the pack gives (`lowerLinks`, two points,
+optional, format version 2; `MachinePictureInfo.LowerLinks`, a pack without them still written as version 1 so its id
+stays), and the tractor drawn without its own (`implOwnLinks`). In a bend the links keep their length: the part of a
+trailed implement they hold (`headstock`, a box of the same picture where it is drawn apart, and `headstockPin`, both
+needed with `lowerLinks` there) stays square to the tractor, drawn over the implement, which turns behind it
+(`drawHeadstock`). Without them a rear one's 3-point links go to its hitch, a trailed one's drawbar to its pin. They end
+the Config frame's tail (i32 count, then each pack's place in the list and ten f32), and the Tool page says when Vehicle › Drawbar pin is
+another implement's (links over 1.5 m). A pack missing,
 of another kind, or still loading leaves the app's own picture (with a note on the profile screen). Phase 1 is the whole
 picture still (no wheels turning, no lights); the pack maker in the app, moving parts and a shared folder on GitHub are
 later phases. A bug report's `system_info.txt` lists the packs (name, author, kind, size, id), never their pictures.

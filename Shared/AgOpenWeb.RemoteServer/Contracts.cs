@@ -685,10 +685,13 @@ public record ConfigDto(VehicleConfigDto Vehicle, GpsConfigDto Gps, RollConfigDt
 /// the Vehicle and Tool panels and drawn by the map from <c>/machine-pictures/&lt;Id&gt;.png</c>. Kind as
 /// <see cref="AgOpenWeb.Models.MachinePictures.MachinePictureKind"/>. A vehicle's A and B are its rear and front axles;
 /// an implement's A is its hitch, B its work line (Bx NaN, By the line); WorkWidth NaN for a vehicle. Pixels from the
-/// picture's top left corner.
+/// picture's top left corner. <see cref="Links"/>: where the tractor's lower links hold a rear or trailed implement, and
+/// <see cref="Headstock"/> the part of a trailed one they hold, null when its pack does not say.
 /// </summary>
 public record MachinePictureDto(string Id, string Name, string Author, string Licence, int Kind, double PixelsPerMetre,
-    double Ax, double Ay, double Bx, double By, double WorkWidth, int Width, int Height);
+    double Ax, double Ay, double Bx, double By, double WorkWidth, int Width, int Height,
+    AgOpenWeb.Models.MachinePictures.PictureLinks? Links = null,
+    AgOpenWeb.Models.MachinePictures.PictureHeadstock? Headstock = null);
 
 /// <summary>AutoSteer config panel (ConfigStore.AutoSteer) — the full native 9-tab
 /// surface. Grouped by tab: Pure-Pursuit/Stanley, Steering-Sensor, Deadzone/Timing,

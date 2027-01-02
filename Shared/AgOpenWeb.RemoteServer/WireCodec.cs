@@ -695,6 +695,21 @@ public static class WireCodec
         w.Write(c.Vehicle.TankColor);
         // A self-propelled sprayer steers with all four wheels (fork only): u8, 1 all four, 0 the front ones.
         w.Write((byte)(c.Vehicle.AllWheelSteering ? 1 : 0));
+        // Where the tractor's lower links hold the imported implement pictures (fork only), for the packs above that say
+        // it: i32 count, then for each the pack's place in that list (i32), the left and right ball's x and y, and a
+        // trailed one's headstock (its box, left, top, right, bottom, then its pin's x and y; NaN with none), in the
+        // picture's pixels (f32 each; MachinePictureDto.Links, Headstock).
+        w.Write(pictures.Count(p => p.Links is not null));
+        for (int k = 0; k < pictures.Count; k++)
+        {
+            if (pictures[k].Links is not { } links) continue;
+            w.Write(k);
+            w.Write((float)links.Left.X); w.Write((float)links.Left.Y);
+            w.Write((float)links.Right.X); w.Write((float)links.Right.Y);
+            var h = pictures[k].Headstock;
+            foreach (double? at in new[] { h?.Left, h?.Top, h?.Right, h?.Bottom, h?.Pin.X, h?.Pin.Y })
+                w.Write((float)(at ?? double.NaN));
+        }
         return ms.ToArray();
     }
 

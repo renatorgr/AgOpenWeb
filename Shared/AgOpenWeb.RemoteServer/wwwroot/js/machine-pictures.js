@@ -67,6 +67,20 @@ const MachinePictures = (() => {
       : Number(tl.workingPointFromHitch) || 0);
   }
 
+  // Where the implement hangs (m behind the rear axle), and how far back the tractor's lower links go to hold it: to its
+  // two balls where the pack says them, else to its hitch.
+  function hitchBehindAxle(pack, veh) {
+    return Math.abs(Number(pack.kind === KIND.trailed ? veh.hitchLength : veh.threePointHitchLength) || 0);
+  }
+  function linksReach(pack, veh) {
+    const l = pack.links;
+    return hitchBehindAxle(pack, veh) + (l ? ((l[1] + l[3]) / 2 - linksFrom(pack)[1]) / pack.ppm : 0);
+  }
+  // The point of the picture the balls are measured from: a headstock's own pin, else the hitch.
+  function linksFrom(pack) { return pack.headstock ? pack.headstock.slice(4) : [pack.ax, pack.ay]; }
+  const SHORTEST_LINKS = 0.35; // m: nearer the axle than this there is no room for links, and the tractor keeps its own
+  const LONGEST_LINKS = 1.5;   // m: further than this the drawbar pin was set for another implement
+
   // What the hint under the list says about the pack chosen: who made it, then what keeps it off the map or where it
   // differs from the profile. Text only, never markup: a pack's name and author are anybody's words.
   function vehicleNotes(veh) {
@@ -94,6 +108,13 @@ const MachinePictures = (() => {
     if (differs(pack.workWidth, width))
       out.push(tr('Its working width is {drawn}, the profile\'s {profile}: it is drawn at its own scale.',
         { drawn: fmtUnit(pack.workWidth, 'm', 2), profile: fmtUnit(width, 'm', 2) }));
+    const veh = config.vehicle;
+    if (pack.kind === KIND.trailed && pack.links && veh && (veh.type | 0) === 0) {
+      const links = linksReach(pack, veh);
+      if (links > LONGEST_LINKS)
+        out.push(tr('The tractor\'s lower links would be {links} long from the rear axle to reach it: check Vehicle › Hitch › Drawbar pin, the distance from the rear axle to this implement\'s hitch.',
+          { links: fmtUnit(links, 'm', 2) }));
+    }
     const along = drawnWorkFromHitch(pack), set = profileWorkFromHitch(pack, tl);
     if (differs(along, set))
       out.push(tr('Its working line is {drawn} from the hitch, the profile\'s {profile}: the map paints where the profile says.',
@@ -222,6 +243,38 @@ const MachinePictures = (() => {
   // ---- The map ----
   function image(pack) { return implSprite(url(pack, '.png')); }
   // The picture with its point (ax, ay) at the frame's origin, y backwards (the frame flipped), at its own scale.
+  // What holds a rear or trailed implement on a tractor, drawn first: it comes out from under the tractor and goes under
+  // the implement's picture. The tractor's picture has short links of its own that end where that picture does, so an
+  // imported implement stood apart from them. Its lower links to the two balls the pack gives, or a rear one's to its
+  // hitch; a trailed one that gives none hangs on the drawbar.
+  function drawLinks(canvas, veh, pack) {
+    const type = veh.type | 0;
+    if (type !== 0 || (pack.kind === KIND.trailed && !pack.links)) {
+      if (pack.kind === KIND.trailed && (type === 0 || type === 2)) iTractorDrawbar(canvas, veh);
+      return;
+    }
+    const p = renderPose();
+    if (!p || !(linksReach(pack, veh) > SHORTEST_LINKS)) return;
+    const hitch = hitchBehindAxle(pack, veh), l = pack.links, [hx, hy] = linksFrom(pack);
+    const ball = (x, y) => [(x - hx) / pack.ppm, hitch + (y - hy) / pack.ppm];
+    implTractorFrame(canvas, p);
+    if (l) iLowerLinksTo(canvas, ball(l[0], l[1]), ball(l[2], l[3]), pack.kind === KIND.trailed ? null : hitch - 0.05);
+    else iLowerLinks(canvas, hitch);
+    canvas.restore();
+  }
+  // A trailed implement's headstock (the cross shaft its lower links hold), drawn over it: it stays square to the
+  // tractor while the implement turns about the pin, so the links keep their length in a bend. It is a part of the
+  // picture of its own (pack.headstock: its box, then where the pin is in it).
+  function drawHeadstock(canvas, veh, pack, sk) {
+    const p = renderPose();
+    if (!p) return;
+    const [l, t, r, b, hx, hy] = pack.headstock, k = sk.width() / pack.width, s = 1 / pack.ppm;
+    implTractorFrame(canvas, p);
+    canvas.translate(0, hitchBehindAxle(pack, veh));
+    canvas.drawImageRectOptions(sk, CK.LTRBRect(l * k, t * k, r * k, b * k),
+      CK.LTRBRect((l - hx) * s, (t - hy) * s, (r - hx) * s, (b - hy) * s), CK.FilterMode.Linear, CK.MipmapMode.Linear, null);
+    canvas.restore();
+  }
   function drawAt(canvas, sk, pack, ax, ay) {
     const s = 1 / pack.ppm;
     canvas.drawImageRectOptions(sk, CK.LTRBRect(0, 0, sk.width(), sk.height()),
@@ -262,6 +315,8 @@ const MachinePictures = (() => {
     if (!pack || !veh) return null;
     const sk = image(pack);
     if (!sk) return null;
+    if (pack.kind === KIND.trailed && !implToolPose()) return null;
+    if (pack.kind !== KIND.front) drawLinks(canvas, veh, pack);
     if (pack.kind === KIND.trailed) {
       if (!implTrailFrame(canvas, tl)) return null; // origin at the pin, y backwards
     } else {
@@ -271,7 +326,12 @@ const MachinePictures = (() => {
       canvas.translate(0, pack.kind === KIND.front ? -Math.abs(Number(veh.frontHitchLength) || 0)
         : Math.abs(Number(veh.threePointHitchLength) || 0));
     }
+    if (pack.headstock) {
+      const [l, t, r, b] = pack.headstock, s = 1 / pack.ppm;
+      canvas.clipRect(CK.LTRBRect((l - pack.ax) * s, (t - pack.ay) * s, (r - pack.ax) * s, (b - pack.ay) * s), CK.ClipOp.Difference, false);
+    }
     drawAt(canvas, sk, pack, pack.ax, pack.ay);
+    if (pack.headstock) { canvas.restore(); drawHeadstock(canvas, veh, pack, sk); }
     return { half: 0.05, ahead: 0 };
   }
 
