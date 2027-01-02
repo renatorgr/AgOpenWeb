@@ -62,6 +62,30 @@ public class LineTuneRunTests
     }
 
     [Test]
+    public void A_and_B_swapped_in_the_middle_of_a_value_leave_the_line_on_the_operators_nudge()
+    {
+        // The line goes back to the pipeline the other way round with the operator's own nudge, without the run's 30 cm:
+        // the run moved it back all the same, 30 cm off.
+        const double home = 0.12;
+        var sim = new LineTuneSim { NudgeOffset = home };
+        Settle(sim, 10);
+        var run = NewRun(sim);
+        run.Start();
+        for (int i = 0; i < 2000 && Math.Abs(sim.NudgeOffset - home - LineTuneRun.StepM) > 0.001; i++) run.OnSample(sim.Cycle());
+        Assume.That(sim.NudgeOffset, Is.EqualTo(home + LineTuneRun.StepM).Within(0.001));
+        int asked = sim.NudgeCalls;
+
+        run.MoveTakenOff();
+        sim.NudgeOffset = -home;
+        for (int i = 0; i < 50; i++) run.OnSample(sim.Cycle());
+
+        Assert.That(sim.NudgeOffset, Is.EqualTo(-home).Within(1e-9));
+        Assert.That(sim.NudgeCalls, Is.EqualTo(asked), "nothing moved back");
+        Assert.That(run.Stage, Is.EqualTo(LineTuneStage.Stopped));
+        Assert.That(sim.Override, Is.Null, "the operator's own values steer");
+    }
+
+    [Test]
     public void The_runs_move_is_still_told_as_its_own_until_the_operators_reset_is_taken()
     {
         // The reset counts as it is pressed, the line is moved back by the next cycle: another line chosen between the two

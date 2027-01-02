@@ -220,6 +220,30 @@ public class TrackPassWidthTests
         Assert.That(nudge, Is.EqualTo(-0.4).Within(1e-9));
     }
 
+    /// <summary>The cycle's copy (<c>State.Guidance</c>) is the line's of before until a cycle has taken the swap: with no
+    /// GPS, a save put pass 10 on the line driven the other way, and a second swap gave the pipeline -11 again (found by
+    /// CodeRabbit). The nudge made since the last save goes along.</summary>
+    [Test]
+    public void Swap_AB_with_no_cycle_after_it_is_saved_and_swapped_back_as_it_is()
+    {
+        var builder = new MainViewModelBuilder();
+        var (vm, curve, _) = DrivingTheCurve(builder);
+        CycleRanOn(vm, curve, 10, 0.2);   // nudged since the line was saved 0.6 m left
+
+        vm.SwapTrackABAt(0);
+
+        Assert.That(LastPush(builder), Is.EqualTo(((object?)curve, -11, -0.2)));
+        Assert.That(curve.NudgeDistance, Is.EqualTo(-11 * 3 - 0.2).Within(1e-9));
+        vm.SaveTracksToFile();
+        Assert.That(curve.NudgeDistance, Is.EqualTo(-11 * 3 - 0.2).Within(1e-9), "a save with no cycle since");
+
+        vm.SwapTrackABAt(0);
+
+        var (_, pass, nudge) = LastPush(builder);
+        Assert.That(pass, Is.EqualTo(10));
+        Assert.That(nudge, Is.EqualTo(0.2).Within(1e-9));
+    }
+
     [Test]
     public async Task A_line_saved_before_the_width_was_kept_opens_with_the_drill_without_the_sprayers_nudge()
     {

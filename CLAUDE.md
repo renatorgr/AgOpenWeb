@@ -1542,7 +1542,10 @@ with an 8 m boom (-128 m) opened with a 3 m drill as pass -43 and a nudge of +1 
 Until a cycle has taken a track chosen anew, `State.Guidance` (the cycle's mirror) still holds the last track's pass and
 nudge, so a push before then (`SyncGuidanceStateToPipeline`, with `State.Guidance.ActiveTrack` not the track) reads the
 track's own pair again, not the mirror's, and Swap A/B mirrors that pair: the line cycle button pushed twice and gave the
-next line the last one's pass and nudge (a tester's line opened 66 cm off, Couto da Ribeira, 5 Dec 2026). Tests: `TrackPassPositionTests`
+next line the last one's pass and nudge (a tester's line opened 66 cm off, Couto da Ribeira, 5 Dec 2026). Swapped while it is
+driven, the line first keeps the pass and nudge it is driven on, without Tune on Line's own move (`MoveTakenOff`), and the
+mirror is no line's until the next cycle: with no GPS, a save put the pass of before on the line driven the other way
+(CodeRabbit, 2 Jan 2027). Tests: `TrackPassPositionTests`
 (Models), `TrackPassWidthTests`, `ToolProfilePassWidthsTests`, `GeoJsonFieldServiceTests` (`..._TheWidthATracksPassWasCountedIn_...`).
 After Sourcery's review of fork #478 (6 Dec 2026): the nudge is kept beside the number too (`Track.Nudge`, `nudge` in
 `field.geojson`, written with `passWidth`; `TrackPassPosition.Keep`, `Reset`, `Mirror`): one number cannot tell a nudge of
@@ -4432,7 +4435,11 @@ and with AutoSteer on, such a stretch within 10 m plus 2 s of travel ahead on th
 (`CurveProcessing.UnfitAhead`, from `CalculateTrackGuidance`) takes AutoSteer off with the alarm
 (`GpsPipelineService.PassDoesNotFitReason`). An implement shifted to one side runs on the pass's centre, the
 tool offset beside the line steered: its own line is looked at too, since across a neck the tractor's line can
-fit where the implement's does not. Tests: `ClosedPassFitTests` (Models), `ClosedPassNeckTests`. Fork only.
+fit where the implement's does not. A point of the pass on the other side of the reference than the pass does not fit
+either, however far from it (2 Jan 2027, found by CodeRabbit): a lap joined straight across a slot of the fence, which on
+the first lap, half a pass from the fence, no distance told, so AutoSteer drove across it (the real fence of Couto da
+Ribeira has one 3.5 m wide); the ring's `PolygonSlabIndex`, 1 to 2 ms once a pass. Tests: `ClosedPassFitTests`,
+`ClosedPassSeamTests` (`A_lap_straight_across_a_slot_...`) (Models), `ClosedPassNeckTests`. Fork only.
 
 **The seam.** A closed track's last point repeats its first, so `CreateOffsetCurveWithInfo` offset the seam's
 point twice (along the last stretch's normal and the first's); on the inside of the bend there the second copy
@@ -4623,6 +4630,20 @@ inside), an open curve's with its 200 m run-on past each end. Worked out once pe
 the fence, the width or the nudge change. On a tester's field the simulator drove on out of the field after
 AutoSteer went off, and the lap outside the fence of the boundary curve was shown. A soft boundary changes
 nothing. Tests: `HardFencePassesTests`.
+
+## A curve's pass inside a wide bend
+`OffsetPoints` moved each point of a curve square to the stretch after it, so inside a bend it leaned back towards the
+point before. From half the bend's radius in, every point came nearer that one than the offset and was left out, and the
+pass cut the bend: up to 13.5 m beside where it lies on a 100 m bend, 8 m on 60 m, 4 m on 30 m, and a round fence of
+30 m with close points had no lap past 15 m (found by CodeRabbit, 2 Jan 2027; official develop the same). AgOpenGPS moves
+it square to the heading through the point (`CABCurve.CalculateHeadings`). A point inside a bend now goes along the
+bisector, the offset over the cosine of half the turn; outside it is as before, with its arc. Within 6 cm of the arc now.
+With it: a point that comes twice in a file takes the heading of its neighbours (`CalculateHeadings`; it was 0, north); a
+curve with points far apart, another program's, is offset with one every 1 to 5 m (`WithPointsOnLongStretches`), as the
+offset asks each point's distance to the curve's points; and the run-ons of a curve (below) are used too where the
+pass's own ends would run on at another angle (`RunsOnAnotherWay`). Tests: `CurvePassPastBendTests`
+(`Inside_a_wide_bend_...`, `A_point_that_comes_twice_...`, `A_curve_with_points_at_its_corners_only_...`, and every pass
+against AgOpenGPS's own way), `ClosedPassSeamTests` (`A_round_fence_...`), `CurveOffsetCornerTests`. Fork first.
 
 ## A curve's pass past a bend near its end
 A curve's pass on the inside of a bend near A or B goes on past the bend, as AgOpenGPS's (fork #845, 30 Dec 2026; official since #1322).

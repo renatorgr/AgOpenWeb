@@ -306,6 +306,9 @@ public sealed class LineTuneRun : ILineTuneSession
         if (Math.Abs(nudge - _expectNudge) <= 0.005) return _outstanding;
         return onItsWay && Math.Abs(nudge - NudgeBeforeLastMove) <= 0.005 ? _outstanding - _pendingShift : 0;
     }
+    /// <summary>The line no longer has the run's move on it (A and B swapped: it goes back to the pipeline with the operator's
+    /// own nudge, the other way round): as after a nudge reset, the run ends and moves nothing back.</summary>
+    public void MoveTakenOff() => _resets = _act.NudgeResets - 1;
     /// <summary>The speed the run measures at (km/h; 0 until it starts measuring).</summary>
     public double RunSpeedKmh { get; private set; }
     /// <summary>What the run does, one line each (a value started, how a move went, why it waits

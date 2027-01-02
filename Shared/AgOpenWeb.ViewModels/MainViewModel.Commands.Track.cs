@@ -1399,22 +1399,22 @@ public partial class MainViewModel
         // nudge to keep the guidance line where it physically is (an engaged tractor on
         // pass 3 right must not jump to pass 3 left). Pass n is (n + ½) widths out
         // (PassGeometry), so its mirror is pass -n - 1; on a boundary-follow track, -n.
-        // The pair goes to the pipeline with the re-pushed track (SetActiveTrack); the cycle's next snapshot
-        // mirrors it. Seeded from State.Guidance only when it is this track's: else the sync reads the swapped NudgeDistance.
-        int mirror = track.NoPassOffset ? 0 : -1;
-        double width = TrackPassPosition.IsKeptWidth(track.PassWidth) ? track.PassWidth : ConfigStore.ActualToolWidth - ConfigStore.Tool.Overlap;
+        // It is first kept as it is driven (the cycle's pass and nudge, a nudge since the last save too), and the pair
+        // mirrored goes to the pipeline with the re-pushed track. Until the cycle has taken that the mirror, State.Guidance,
+        // is the line's of before: none of it is this one's, whatever asks (a second swap, a save with no GPS).
         bool isActive = track == SelectedTrack;
         if (isActive && ReferenceEquals(State.Guidance.ActiveTrack, track))
         {
-            _pendingInitialPathsAway = -State.Guidance.HowManyPathsAway + mirror;
-            _pendingInitialNudgeOffset = -State.Guidance.NudgeOffset;
+            KeepWhereDriven(track);
+            LineTuneViewModel?.MoveTakenOff(); // Tune on Line's own move is not in what it keeps
+            State.Guidance.ActiveTrack = null;
         }
+        int mirror = track.NoPassOffset ? 0 : -1;
+        double width = TrackPassPosition.IsKeptWidth(track.PassWidth) ? track.PassWidth : ConfigStore.ActualToolWidth - ConfigStore.Tool.Overlap;
         // the pair as stored (pass, nudge) in its width, the nudge kept beside the number too (TrackPassPosition.Mirror)
         (track.NudgeDistance, track.PassWidth, track.Nudge) = TrackPassPosition.Mirror(track, mirror, width);
         track.Zone = track.Zone?.Mirrored(); // its zone's left and right change places with A and B (fork only)
 
-        // The mirror still holds the pre-swap pair until that snapshot lands, so the save
-        // keeps the NudgeDistance just set rather than recomputing it from the mirror.
         if (isActive) OnSelectedTrackGeometryChanged(refreshNudgeFromGuidance: false);
         else SaveTracksToFile(); // not guiding on it → nothing live to keep in place
         StatusMessage = $"Swapped A/B points for {track.Name}";
