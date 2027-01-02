@@ -330,8 +330,8 @@ public class IsoXmlImportTests
         if (((IAsyncRelayCommand)vm.ConfirmIsoXmlImportDialogCommand!).ExecutionTask is { } running) await running;
         Assert.That(b.FieldService.FlushWrites(TimeSpan.FromSeconds(10)), Is.True);
 
-        Assume.That(vm.State.UI.ActiveDialog, Is.EqualTo(Models.State.DialogType.UnsavedCoverage), "the question");
-        Assume.That(vm.ActiveField?.Name, Is.EqualTo("Old"));
+        Assert.That(vm.State.UI.ActiveDialog, Is.EqualTo(Models.State.DialogType.UnsavedCoverage), "the question");
+        Assert.That(vm.ActiveField?.Name, Is.EqualTo("Old"));
         Assert.That(GeoJsonFieldService.LoadHeadlandLine(old).Tracks, Is.Empty, "the open field's own");
         Assert.That(GeoJsonFieldService.LoadHeadlandLine(Path.Combine(FieldsDir, "North")).Tracks, Has.Count.EqualTo(1));
     }

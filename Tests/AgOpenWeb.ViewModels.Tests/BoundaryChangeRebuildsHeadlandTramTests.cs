@@ -179,4 +179,17 @@ public class BoundaryChangeRebuildsHeadlandTramTests
         Assert.That(_vm.StatusMessage, Does.Contain("headland removed"));
         Assert.That(notices, Has.Some.Contains("(20 m) leaves nothing of the new field"));
     }
+    /// <summary>Of a three-cornered field the headland has three points: taken for nothing left, it was removed, and none could
+    /// be made (CodeRabbit on fork #934).</summary>
+    [Test]
+    public void A_three_cornered_boundary_keeps_its_headland_and_takes_a_new_one()
+    {
+        _vm.RemoteCreateBoundaryFromMapPoints(new[] { (0.0, 0.0), (200.0, 0.0), (100.0, 200.0) });
+        Assert.That(_vm.HeadlandSegments, Has.Count.EqualTo(1));
+        double area = Area(_vm.State.Field.HeadlandLine!);
+        Assert.That(area, Is.InRange(1000, 15000), "inside the field's 2 ha");
+
+        _vm.RemoteCreateHeadlandWholeBoundary(10);
+        Assert.That(Area(_vm.State.Field.HeadlandLine!), Is.GreaterThan(area));
+    }
 }

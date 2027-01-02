@@ -232,7 +232,7 @@ public class HeadlandAlongPassesVmTests
         _vm.RemoteCreateHeadlandAlongPasses(24, 8);
         string along = Shown();
         _vm.RemoteSetHeadlandSidesAt(0, 12);
-        Assume.That(new[] { whole, along, Shown() }, Is.Unique);
+        Assert.That(new[] { whole, along, Shown() }, Is.Unique);
 
         _vm.RemoteUndoHeadland();
         Assert.That(Shown(), Is.EqualTo(along));
@@ -246,6 +246,7 @@ public class HeadlandAlongPassesVmTests
     {
         ChooseNorthLine();
         _vm.RemoteCreateHeadlandAlongPasses(24, 8);
+        Assert.That(_vm.HeadlandSegments.Select(s => s.Type), Is.EqualTo(new[] { HeadlandSegmentType.AlongPasses }));
         _vm.RemoteCreateHeadlandFromMapPoints(false, 30, 0, 0, 100, 0);
 
         _vm.RemoteCreateHeadlandWholeBoundary(20);

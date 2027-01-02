@@ -2886,6 +2886,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
             Heading = pos.Heading,
             Speed = pos.Speed,
             RollDegrees = _poseStep.Roll,
+            RollRead = data.RollRead || data.SentenceType == GpsSentenceType.Simulator,
             SatelliteCount = data.SatellitesInUse,
             Hdop = data.Hdop,
             DifferentialAge = data.DifferentialAge,

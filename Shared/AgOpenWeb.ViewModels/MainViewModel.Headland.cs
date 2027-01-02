@@ -189,7 +189,7 @@ public partial class MainViewModel
                         seg.BoundaryStartIndex = 0;
                         seg.BoundaryEndIndex = outer.Points.Count - 1;
                         ComputeSegmentOffset(seg);
-                        if (seg.OffsetPoints.Count >= 4) continue;
+                        if (seg.OffsetPoints.Count >= 3) continue;
                         // Too wide for the new field (as WholeBoundaryOffsetFits): kept, the fence itself became the headland.
                         tooWide.Add(FormattableString.Invariant($"{seg.Name} ({seg.Offset:0.#} m)"));
                         if (ReferenceEquals(SelectedHeadlandSegment, seg)) SelectedHeadlandSegment = null;

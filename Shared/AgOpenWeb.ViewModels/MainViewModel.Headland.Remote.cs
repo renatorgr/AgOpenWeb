@@ -235,7 +235,7 @@ public partial class MainViewModel
     /// <summary>False, and the operator told, when the headland along the passes leaves nothing of the field.</summary>
     private bool AlongPassesFits(HeadlandSegment segment)
     {
-        if (segment.OffsetPoints.Count >= 4) return true;
+        if (segment.OffsetPoints.Count >= 3) return true; // of a three-cornered field, three (the ring is not closed)
         ReportFailure($"A headland of {segment.Offset:0.#} m at the ends and {segment.SideOffset:0.#} m at the sides leaves nothing of this field");
         return false;
     }
@@ -309,7 +309,7 @@ public partial class MainViewModel
     /// </summary>
     private bool WholeBoundaryOffsetFits(HeadlandSegment segment)
     {
-        if (segment.OffsetPoints.Count >= 4) return true;
+        if (segment.OffsetPoints.Count >= 3) return true;
         double most = LargestWholeBoundaryOffset(segment.BoundaryPoints);
         ReportFailure(most >= 1
             ? $"A {segment.Offset:0.#} m headland leaves nothing of this field; the most it takes is about {Math.Floor(most):0} m"
