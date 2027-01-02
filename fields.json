@@ -1,0 +1,32 @@
+[
+ {
+  "title": "Max Steering Angle test takes a silent module for the lock",
+  "sec": {
+   "What happened": "In the steer wizard, *Maximum Steering Angle* pushes the wheels right, then left, and takes five equal readings in a row (half a second) as the lock. When the steer module stops answering for that long on the way, the app reads its last answer again and again, and takes that angle for the lock.\n\nRepeated in the running app with a made-up steer module whose wheels stop at 36° each way. Its answers stopped for 0.9 s in the push to the right, with the wheels at 21°:\n\n| | The wheels | What the test says |\n|---|---|---|\n| Right | 36° | 20.9° |\n| Left | 36° | 36.0° |\n| Max Steer Angle | 32° (90 %) | **18°**, \"captured\", saved on Finish |\n\nWith 18° the tractor can't steer a tight U-turn any more, and nothing says why.\n\nIt takes a loose network plug, or a module that restarts as the motor starts.",
+   "Steps to reproduce": "1. Steer wizard, *Maximum Steering Angle*, *Start Max Angle Test*.\n2. Unplug the module's network cable for about a second while the wheels turn right.\n3. Plug it in again and let the test end.",
+   "What you expected to happen": "The test stops and says that the steer module went silent, and the angle is not changed.",
+   "Platform": "Linux, headless. The code is shared by every platform.",
+   "Beta build": "27.1.1, develop 5576ecd79",
+   "Screenshots or anything else": "`CurrentWasAngle` is the last PGN 253 whatever its age (`DriveToPlateauAsync`). *Auto Motor Calibration* reads the module the same way, so its gain goes on up while nothing answers.\n\nThe dump is from a clean data folder.\n\nI can send a fix with its tests if you want it."
+  },
+  "img": "max-angle.png",
+  "zip": "max-angle-dump.zip",
+  "imgSha": "53a4e7450f79c390222f3b8932e72834dd72f01af52b7c8a4ab070a5654ab6c3",
+  "zipSha": "9e3df1bcea07d30688a3f4d6cb90091cc4ef36f70a4c95389c040b0078a82b6a"
+ },
+ {
+  "title": "Recorded path: sections come back on with no screen open",
+  "sec": {
+   "What happened": "While a recorded path is played, the section master follows what was recorded at each point of the path. It goes on doing so after control has ended: the app turns AutoSteer and the sections off 10 s after the last screen is gone, and the next GPS fix turns the sections on again. The tractor goes on applying with no screen and no Stop button.\n\nRepeated in the running app, on the simulator at 10 km/h, with the only screen closed while the path was played with the sections in Auto:\n\n| | Tractor | Applied area | AutoSteer | Sections |\n|---|---|---|---|---|\n| The screen is closed | 30 m | 26 m² | on | on |\n| 10 s later, the log | about 58 m | | off | \"AutoSteer and the sections off\" |\n| 18.9 s later, a screen opened again | 82 m | **79 m²** | off | **on** |\n\nControl released on purpose goes through the same code (read, not run).",
+   "Steps to reproduce": "1. Open a field and a job, put the sections in Auto and record a path of 150 m or so.\n2. Delete the applied area, go back to the start, play the path and turn AutoSteer on.\n3. On the path, close the browser tab. Leave it closed for 20 s and open it again.",
+   "What you expected to happen": "The sections stay off once control has ended, as they do without a recorded path.",
+   "Platform": "Linux, headless. The code is shared by every platform.",
+   "Beta build": "27.1.1, develop 8ba3b94e7",
+   "Screenshots or anything else": "`OnBrowserControlEnded` turns the sections off and leaves the path playing; `UpdateRecPathFollowing` then sets the master as recorded. Closing the field had the same problem, and stops the playback first (`EndRecordedPathWithField`).\n\nThe dump is from a clean data folder.\n\nI can send a fix with its test if you want it."
+  },
+  "img": "recorded-path-after.png",
+  "zip": "recorded-path-dump.zip",
+  "imgSha": "20fa3b3a9b7ee4940cc57127108ba4c36e75e51e769366819526ff279b79f787",
+  "zipSha": "f02e8c6e08dd5b4f50c0fd89e9879e4f45ef5617488e02824ef54c98abae445d"
+ }
+]
