@@ -91,6 +91,7 @@ public sealed class GpsSentenceMonitor
     private double _meanInterval; // seconds, of sentences that came on time
     private int _slowInARow;      // consecutive gaps judged "missed" that all look alike
     private double _slowInterval; // the first of those gaps
+    private long _slowMissed;     // and what they added to _missed
     private long _missed;
 
     /// <summary>The positions a second a receiver sends when nothing says otherwise.</summary>
@@ -155,22 +156,26 @@ public sealed class GpsSentenceMonitor
                 }
                 else if (_meanInterval > 0 && dt > 1.5 * _meanInterval)
                 {
-                    _missed += (long)Math.Round(dt / _meanInterval) - 1;
+                    long missed = (long)Math.Round(dt / _meanInterval) - 1;
+                    _missed += missed;
 
                     // A run of equal "long" gaps is a new rate, not missed sentences: the
                     // mean was learned from a burst (a module flushing a buffer) or the
                     // receiver's rate was lowered. Real losses come in uneven gaps.
                     if (_slowInARow > 0 && Math.Abs(dt - _slowInterval) <= 0.2 * _slowInterval)
                     {
+                        _slowMissed += missed;
                         if (++_slowInARow >= RateRelearnRun)
                         {
                             _meanInterval = dt;
                             _slowInARow = 0;
+                            _missed -= _slowMissed; // none was: the receiver sends at this rate
                         }
                     }
                     else
                     {
                         _slowInARow = 1;
+                        _slowMissed = missed;
                         _slowInterval = dt;
                     }
                 }

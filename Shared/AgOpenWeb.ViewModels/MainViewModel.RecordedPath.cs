@@ -169,6 +169,11 @@ public partial class MainViewModel
                 StopDrivingRecordedPath();
                 return;
             }
+            if (IsRecordingPath)
+            {
+                ReportFailure("Stop the recording first"); // its end puts another path in the place of the one playing
+                return;
+            }
 
             if (!StartDrivingRecordedPath())
             {
@@ -420,25 +425,16 @@ public partial class MainViewModel
         if (dubinsPath.Count < 2) { StopDrivingRecordedPath(); return; }
 
         // Find closest point on Dubins path (search forward from last known position)
-        int searchStart = Math.Max(0, _dubinsClosestIdx - 3);
-        double closestDist = double.MaxValue;
-        for (int i = searchStart; i < dubinsPath.Count; i++)
-        {
-            double dx = dubinsPath[i].Easting - vehicleE;
-            double dy = dubinsPath[i].Northing - vehicleN;
-            double d = dx * dx + dy * dy;
-            if (d < closestDist) { closestDist = d; _dubinsClosestIdx = i; }
-        }
+        _dubinsClosestIdx = RecordedPathFollower.NearestAhead(dubinsPath, static p => p.Easting, static p => p.Northing, _dubinsClosestIdx, 3, vehicleE, vehicleN);
 
         int remaining = dubinsPath.Count - _dubinsClosestIdx;
 
         // Transition when Dubins path is completed
         if (remaining < 3)
         {
-            int nearestRecIdx = FindClosestPoint(recState.RecordedPoints, vehicleE, vehicleN);
             recState.IsFollowingDubinsToPath = false;
             recState.IsFollowingRecPath = true;
-            recState.CurrentPositionIndex = nearestRecIdx;
+            recState.CurrentPositionIndex = recState.StartPathIndex; // as the pipeline: a lap's nearest point can be its end
             recState.DubinsApproachPath.Clear();
             _dubinsClosestIdx = 0;
             _mapService.SetYouTurnPath(null);
@@ -455,19 +451,8 @@ public partial class MainViewModel
         var points = recState.RecordedPoints;
         if (points.Count < 2) { StopDrivingRecordedPath(); return; }
 
-        // Find closest point - search entire path from current position onward
-        // Wide search prevents losing track on tight curves
-        int searchStart = Math.Max(0, recState.CurrentPositionIndex - 5);
-        int closestIdx = searchStart;
-        double closestDist = double.MaxValue;
-
-        for (int i = searchStart; i < points.Count; i++)
-        {
-            double dx = points[i].Easting - vehicleE;
-            double dy = points[i].Northing - vehicleN;
-            double d = dx * dx + dy * dy;
-            if (d < closestDist) { closestDist = d; closestIdx = i; }
-        }
+        // The nearest point ahead, as the pipeline that steers along it finds it
+        int closestIdx = RecordedPathFollower.NearestAhead(points, static p => p.Easting, static p => p.Northing, recState.CurrentPositionIndex, 5, vehicleE, vehicleN);
 
         recState.CurrentPositionIndex = closestIdx;
 
@@ -586,6 +571,17 @@ public partial class MainViewModel
             default: // Start
                 return 0;
         }
+    }
+
+    // The path in use deleted from the track list (any of them: null): playback has none, and the map shows none.
+    private void ForgetRecordedPath(Track? deleted)
+    {
+        var rec = State.RecordedPath;
+        bool Is(IEnumerable<RecPathPoint> path) => Services.Track.TrackFile.SamePoints(deleted, path.ToList());
+        if (rec.IsDrivingRecordedPath || deleted != null && !Is(rec.RecordedPoints) && !Is(Enumerable.Reverse(rec.RecordedPoints))) return; // Reverse is in memory only
+        (rec.RecordedPoints, rec.CurrentPositionIndex) = (new(), 0);
+        RecordedPathInfo = "No path loaded";
+        _mapService.SetYouTurnPath(null);
     }
 
     private void UpdateRecordedPathDisplayOnMap()

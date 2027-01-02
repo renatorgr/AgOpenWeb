@@ -87,4 +87,9 @@ public static class TrackFile
     public static bool SamePoints(Models.Track.Track a, Models.Track.Track b) =>
         a.Points.Count == b.Points.Count
         && a.Points.Zip(b.Points).All(p => Math.Abs(p.First.Easting - p.Second.Easting) < 0.01 && Math.Abs(p.First.Northing - p.Second.Northing) < 0.01);
+
+    /// <summary>The same for a recorded path as playback has it.</summary>
+    public static bool SamePoints(Models.Track.Track a, IReadOnlyList<Models.Track.RecPathPoint> b) =>
+        a.Points.Count == b.Count
+        && a.Points.Zip(b).All(p => Math.Abs(p.First.Easting - p.Second.Easting) < 0.01 && Math.Abs(p.First.Northing - p.Second.Northing) < 0.01);
 }

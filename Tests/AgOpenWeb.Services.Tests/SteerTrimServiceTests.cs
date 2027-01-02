@@ -238,6 +238,20 @@ public class SteerTrimServiceTests
         Assert.That(Sent(0.3), Is.EqualTo(0.3).Within(0.011));
     }
 
+    /// <summary>The module's last PGN 253, kept from before the stop, was heard "now" as the service started again, and for
+    /// 2 s a silent module's switch counted (CodeRabbit on fork #912).</summary>
+    [Test]
+    public void Started_again_a_message_from_before_the_stop_is_not_one_heard_now()
+    {
+        Seconds(10, inWork: true);
+        _service.Stop();
+        _service.Start();
+        Seconds(1, inWork: true, heard: false);
+        Assert.That(_service.AppliedDeg, Is.EqualTo(0), "the steer module is silent");
+        Seconds(4, inWork: true);
+        Assert.That(_service.AppliedDeg, Is.EqualTo(1.4).Within(1e-6), "heard again");
+    }
+
     [Test]
     public void A_step_off_the_host_loop_is_refused_in_a_test_build()
     {

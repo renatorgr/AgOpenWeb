@@ -88,17 +88,11 @@ public static class TrackPassPosition
         IsOf(mirror, track) ? Keep(mirror.HowManyPathsAway, mirror.NudgeOffset - borrowed, widthMinusOverlap) : null;
 
     /// <summary>Whether the cycle's pass and nudge (<paramref name="mirror"/>) are <paramref name="track"/>'s: the same track,
-    /// and A and B not swapped since the cycle began (the same object, its points the other way round: its pass was counted
-    /// from the other side).</summary>
-    public static bool IsOf(State.GuidanceState mirror, Track? track)
-    {
-        if (track == null || !ReferenceEquals(mirror.ActiveTrack, track)) return false;
-        List<Base.Vec3>? before = mirror.TrackPoints, now = track.Points;
-        if (before == null || ReferenceEquals(before, now) || before.Count != now.Count || now.Count < 2) return true;
-        return !(SamePlace(now[0], before[^1]) && SamePlace(now[1], before[^2]));
-
-        static bool SamePlace(Base.Vec3 a, Base.Vec3 b) => a.Easting == b.Easting && a.Northing == b.Northing;
-    }
+    /// and A and B not swapped since the pair was given to the cycle (<see cref="Track.SwapsSoFar"/>: its pass was counted from
+    /// the other side). Told by the points' order, it was taken again once an end was moved after the swap, or after a second
+    /// swap, with no cycle between.</summary>
+    public static bool IsOf(State.GuidanceState mirror, Track? track) =>
+        track != null && ReferenceEquals(mirror.ActiveTrack, track) && mirror.TrackSwaps == track.SwapsSoFar();
 
     /// <summary>The nudge reset: pass 0 and no nudge, the width the track was counted in kept.</summary>
     public static Kept Reset(Track track)

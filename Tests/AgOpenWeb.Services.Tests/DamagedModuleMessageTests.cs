@@ -185,6 +185,45 @@ public class DamagedModuleMessageTests
         });
     }
 
+    private sealed class Given(string name, IDataSensor? by = null) : IDataSensor
+    {
+        public bool Faulty;
+        public string Name => name;
+        public string Advice => "";
+        public string Recovered => "";
+        public IDataSensor? ExplainedBy => by;
+        public DataReading Read(long now) => new(name, Faulty ? DataFinding.Gaps : DataFinding.Even, Faulty, 0, 0, 0);
+        public string Describe() => "";
+        public string Figures() => "";
+        public int Faults => 0;
+        public void Reset() { }
+    }
+
+    /// <summary>The operator read two faults and one "good again": the first one's was not told once the second had come and
+    /// explained it (CodeRabbit, 2 Jan 2027).</summary>
+    [Test]
+    public void A_fault_told_before_the_one_that_explains_it_is_told_as_over_too()
+    {
+        var why = new Given("Module messages");
+        var stream = new Given("GPS positions", why);
+        var monitor = new DataQualityMonitor();
+        monitor.Add(stream);
+        monitor.Add(why);
+        var told = new List<(string, DataChange)>();
+        monitor.Changed += (sensor, _, change) => told.Add((sensor.Name, change));
+
+        stream.Faulty = true; monitor.Judge(1);
+        why.Faulty = true; monitor.Judge(2);
+        stream.Faulty = false; monitor.Judge(3);
+        why.Faulty = false; monitor.Judge(4);
+
+        Assert.That(told, Is.EqualTo(new[]
+        {
+            ("GPS positions", DataChange.FaultBegan), ("Module messages", DataChange.FaultBegan),
+            ("GPS positions", DataChange.FaultEnded), ("Module messages", DataChange.FaultEnded),
+        }));
+    }
+
     [Test]
     public void The_fault_ends_after_a_minute_without_any()
     {

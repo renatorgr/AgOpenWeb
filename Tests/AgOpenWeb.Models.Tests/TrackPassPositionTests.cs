@@ -231,4 +231,23 @@ public class TrackPassPositionTests
         Assert.That(read.Pass, Is.EqualTo(pass));
         Assert.That(read.Nudge, Is.EqualTo(nudge).Within(1e-9));
     }
+
+    /// <summary>The cycle's pair is not the line's once A and B were swapped, whatever is done to the line then: told by the
+    /// order of its points, it was taken again once an end was moved, or after a second swap (found by CodeRabbit).</summary>
+    [Test]
+    public void The_cycles_pair_is_the_lines_only_with_A_and_B_as_it_was_given()
+    {
+        var track = new AgOpenWeb.Models.Track.Track { Points = [new Vec3(0, 0, 0), new Vec3(0, 100, 0)] };
+        var mirror = new AgOpenWeb.Models.State.GuidanceState { ActiveTrack = track, TrackSwaps = track.SwapsSoFar(), HowManyPathsAway = 3 };
+        Assert.That(TrackPassPosition.IsOf(mirror, track), Is.True);
+
+        track.Points = [new Vec3(0, 105, Math.PI), new Vec3(0, 0, Math.PI)]; // swapped, and its new A moved 5 m out
+        track.CountSwap();
+        Assert.That(TrackPassPosition.IsOf(mirror, track), Is.False);
+        track.CountSwap();
+        Assert.That(TrackPassPosition.IsOf(mirror, track), Is.False, "swapped back");
+
+        mirror.TrackSwaps = track.SwapsSoFar(); // a cycle has taken its pair since
+        Assert.That(TrackPassPosition.IsOf(mirror, track), Is.True);
+    }
 }

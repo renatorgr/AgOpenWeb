@@ -290,6 +290,8 @@ public sealed class LineTuneRun : ILineTuneSession
     /// <summary>The line's nudge as the run left it (the cycle's frame; NaN before its first sample) and the time by
     /// which its last move back shows on the line: a run that follows on the same line waits for it.</summary>
     public double ExpectedNudge => _expectNudge;
+    /// <summary>The line the run measured on (null before its first sample).</summary>
+    public object? Track => _track;
     public double MoveBackDueS => _movingBackUntil;
     /// <summary>Where the line still is while the run's last move has not shown on it yet (the cycle's frame):
     /// until <see cref="MoveBackDueS"/> a line there is the move back on its way, not the operator's hand.</summary>
@@ -667,7 +669,14 @@ public sealed class LineTuneRun : ILineTuneSession
         bool stillCarried = Math.Abs(_outstanding) > 1e-9 && sameTrack && Math.Abs(s.NudgeOffset) > 0.005
             && (s.Pass != _pass || Math.Abs(s.NudgeOffset - _expectNudge) > 0.005);
         if (stillCarried)
+        {
+            // What the line shows now, the operator's nudge in it: counted from where the run expected it, a save in the
+            // moment before the move back shows took the run's move for the operator's (MoveOnLine). Not while the run's
+            // move out is on its way: which of the two the line shows is not known then.
+            if (!(Stage == LineTuneStage.Measuring && _phase == Phase.AwaitNudge))
+                _expectNudge = s.NudgeOffset;
             MoveBack(s.HeadingSameWay, s.TimeS);
+        }
         _outstanding = 0;
         Stage = LineTuneStage.Stopped;
         Description = "";
@@ -1000,8 +1009,12 @@ public sealed class LineTuneRun : ILineTuneSession
         _swings = 0;
         _lastSide = 1;
         _lastOut = _t0;
+        double before = double.NaN;
         foreach (var (time, e) in _move)
         {
+            if (time - before > MaxReadingGapS)
+                _lastOut = time;           // not seen in the gap, as TrackMove
+            before = time;
             double dev = e - line, r = dev / d;
             if (!_risen && r <= 0.1)
             {

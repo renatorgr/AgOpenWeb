@@ -266,6 +266,26 @@ public class LineTuneBothModesTests
         Assert.That(sim.NudgeOffset, Is.EqualTo(0.10).Within(1e-9), "his nudge stays; the run's own move went back");
     }
 
+    /// <summary>Another line with the nudge the first run left on its own (0 on both) was taken for the first run's, and the
+    /// two ways were compared on different lines (CodeRabbit on fork #912).</summary>
+    [Test]
+    public void Another_line_chosen_between_the_two_ways_ends_the_comparison_with_the_first_ways_value()
+    {
+        var sim = new LineTuneSim();
+        Settle(sim, 10);
+        var both = NewBoth(sim);
+        both.Start();
+        bool reached = DriveToTheWaitBetween(sim, both, () => sim.Track = new object());
+        Report(both);
+
+        Assert.That(reached, Is.True, "the wait between the two ways was reached");
+        Assert.That(both.Second, Is.Null, "the other way is not measured on another line");
+        Assert.That(both.Found, Is.EqualTo(both.First.Found));
+        Assert.That(both.ResultText, Does.StartWith(
+            "Another line was chosen. Stanley was not measured to the end, so this is Pure Pursuit's value only"));
+        Assert.That(sim.Override, Is.Null);
+    }
+
     [Test]
     public void What_no_longer_fits_the_tractor_while_the_other_way_is_measured_offers_nothing()
     {

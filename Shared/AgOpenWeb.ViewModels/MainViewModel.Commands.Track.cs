@@ -234,12 +234,6 @@ public partial class MainViewModel
                 return;
             }
 
-            // Deactivate all existing tracks before adding the new one
-            foreach (var existingTrack in SavedTracks)
-            {
-                existingTrack.IsActive = false;
-            }
-
             // As AgOpenGPS finishes a driven curve: gaps over 1.6 m filled (a GPS dropout), then a
             // moving average over a few points takes the steering wobble out (SmoothAB(4); centred
             // here, where AgOpenGPS's window sits a point behind and shifts the curve back).
@@ -1264,7 +1258,7 @@ public partial class MainViewModel
         var fit = Models.Guidance.CurveProcessing.FitCircle(_recordedCurvePoints);
         if (fit is not { } c || c.Radius < 5 || c.Radius > 2000)
         {
-            ReportFailure("Drive further round the pivot: the points don't make a circle yet");
+            ReportFailure("The points don't make a circle: start the pivot again and drive further round it");
             return false;
         }
         if (c.Rms > Math.Max(1.0, 0.02 * c.Radius))
@@ -1399,7 +1393,7 @@ public partial class MainViewModel
             var p = track.Points[i];
             reversed.Add(new Vec3(p.Easting, p.Northing, (p.Heading + Math.PI) % (2 * Math.PI)));
         }
-        (track.Points, track.Placed) = (reversed, track.Placed?.Swapped());
+        (track.Points, track.Placed) = (reversed, track.Placed?.Swapped()); track.CountSwap();
 
         // "Right of the line" flips with the direction, so mirror the pass number and
         // nudge to keep the guidance line where it physically is (an engaged tractor on

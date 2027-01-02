@@ -21,6 +21,7 @@ public class BoundaryBuilderService : IBoundaryBuilderService
     private const double IntersectionSearchRadius = 5.0;
     private const double TrimSegmentLength = 0.5;
     private const int MinPolygonPoints = 3;
+    private const double MinArea = 1.0; // m²
 
     public BoundaryPolygon? BuildBoundaryFromTracks(List<Models.Track.Track> tracks, double extendMeters = 20.0)
     {
@@ -60,6 +61,10 @@ public class BoundaryBuilderService : IBoundaryBuilderService
         var polygon = ConvertSegmentsToPolygon(trimmedSegments);
 
         if (polygon.Count < MinPolygonPoints)
+            return null;
+        // Only tracks that go round: a walk that ends somewhere else (a track crossed by fewer than two others, all of them
+        // across one) was given as the boundary, closed straight across or a line with nothing inside it.
+        if (GeometryMath.Distance(polygon[0], polygon[^1]) > TrimSegmentLength || GeometryMath.PolygonArea(polygon) < MinArea)
             return null;
 
         // Convert to BoundaryPolygon, then normalize resolution once at the source so
@@ -232,10 +237,9 @@ public class BoundaryBuilderService : IBoundaryBuilderService
             var trackSegments = allSegments.Where(s => s.TrackId == trackId).ToList();
             if (trackSegments.Count == 0) continue;
 
-            var intersections = trackSegments
-                .SelectMany(s => s.Intersections)
-                .Distinct(new Vec2ApproxComparer())
-                .ToList();
+            var intersections = new List<Vec2>();
+            foreach (var p in trackSegments.SelectMany(s => s.Intersections))
+                if (!intersections.Exists(q => (q - p).GetLengthSquared() < IntersectionToleranceSq)) intersections.Add(p);
 
             if (intersections.Count < 2) continue;
 
@@ -258,17 +262,16 @@ public class BoundaryBuilderService : IBoundaryBuilderService
         var intersectionDistances = new List<double>();
         foreach (var pt in intersections)
         {
+            // On the piece it is on: the first one within the search radius lies up to 5 m before it, and round a bend the
+            // way to the crossing was then counted across the corner, short of it, so the next track was not met.
+            int on = -1;
+            double nearest = IntersectionSearchRadius;
             for (int i = 0; i < points.Count - 1; i++)
             {
-                var projected = Vec2.ProjectOnSegment(pt, points[i], points[i + 1]);
-                double distToSeg = GeometryMath.Distance(pt, projected);
-
-                if (distToSeg < IntersectionSearchRadius)
-                {
-                    intersectionDistances.Add(distances[i] + GeometryMath.Distance(points[i], pt));
-                    break;
-                }
+                double d = GeometryMath.Distance(pt, Vec2.ProjectOnSegment(pt, points[i], points[i + 1]));
+                if (d < nearest) { nearest = d; on = i; }
             }
+            if (on >= 0) intersectionDistances.Add(distances[on] + GeometryMath.Distance(points[on], pt));
         }
 
         if (intersectionDistances.Count < 2) return (0, 0);
@@ -405,16 +408,5 @@ public class BoundaryBuilderService : IBoundaryBuilderService
             if (!Intersections.Any(p => (p - point).GetLengthSquared() < IntersectionToleranceSq))
                 Intersections.Add(point);
         }
-    }
-
-    private class Vec2ApproxComparer : IEqualityComparer<Vec2>
-    {
-        public bool Equals(Vec2 a, Vec2 b) =>
-            (a - b).GetLengthSquared() < IntersectionToleranceSq;
-
-        public int GetHashCode(Vec2 p) =>
-            HashCode.Combine(
-                Math.Round(p.Easting / IntersectionTolerance),
-                Math.Round(p.Northing / IntersectionTolerance));
     }
 }

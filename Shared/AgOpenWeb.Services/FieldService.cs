@@ -37,7 +37,11 @@ public class FieldService : IFieldService
     /// </summary>
     public void WriteInBackground(string? key, Action write) => _writer.Write(key, write);
 
-    public bool FlushWrites(TimeSpan timeout) => _writer.Flush(timeout) && (!WriteRefusedAgain(null) || _writer.Flush(timeout));
+    public bool FlushWrites(TimeSpan timeout)
+    {
+        var waited = System.Diagnostics.Stopwatch.StartNew(); // one time for both waits
+        return _writer.Flush(timeout) && (!WriteRefusedAgain(null) || _writer.Flush(timeout - waited.Elapsed));
+    }
 
     public void WriteInBackground(GeoJsonFieldService.FieldWrite write, Action<Exception> failed) =>
         _writer.Write(write.Key, () => WriteNow(write, failed));

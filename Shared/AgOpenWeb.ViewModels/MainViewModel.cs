@@ -2281,6 +2281,7 @@ public partial class MainViewModel : ObservableObject
         RebuildRecordedPathsAndContours(); // clear rec-path/contour display
         SaveTracksToFile();
         // Also remove the recorded path in use, else it reloads on next open.
+        ForgetRecordedPath(null);
         if (_fieldService.ActiveField is { } f)
             _fieldService.WriteInBackground(Services.GeoJson.GeoJsonFieldService.PrepareSaveCurrentRecordedPath(f.DirectoryPath, null), ex => _logger.LogDebug($"[RecPath] Delete failed: {ex.Message}"));
         var dropped = DropTramSystemsFollowing(names);

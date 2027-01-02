@@ -112,6 +112,32 @@ public class LineTuneRunTests
         Assert.That(run.MoveOnLine(sim.Track, s.NudgeOffset, sim.Time + 2), Is.Zero, "and a nudge to the same place later is the operator's");
     }
 
+    [Test]
+    public void The_runs_move_is_still_told_as_its_own_after_a_nudge_by_hand_until_it_is_moved_back()
+    {
+        // Nudged 10 cm by hand with the run's 30 cm on the line: the run ends and moves its own back a cycle later. A save in
+        // between kept the 30 cm as the operator's (CodeRabbit on fork #912).
+        const double home = 0.12;
+        var sim = new LineTuneSim { NudgeOffset = home };
+        Settle(sim, 10);
+        var run = NewRun(sim);
+        run.Start();
+        for (int i = 0; i < 2000 && Math.Abs(sim.NudgeOffset - home - LineTuneRun.StepM) > 0.001; i++) run.OnSample(sim.Cycle());
+        for (int i = 0; i < 20; i++) run.OnSample(sim.Cycle());
+        Assume.That(sim.NudgeOffset, Is.EqualTo(home + LineTuneRun.StepM).Within(0.001));
+
+        sim.HandNudge(0.10);
+        var s = sim.Cycle();
+        Assume.That(s.NudgeOffset, Is.EqualTo(home + LineTuneRun.StepM + 0.10).Within(0.001));
+        run.OnSample(s);
+        Assert.That(run.Active, Is.False);
+        Assert.That(s.NudgeOffset - run.MoveOnLine(sim.Track, s.NudgeOffset, sim.Time), Is.EqualTo(home + 0.10).Within(0.001), "before the move back shows");
+
+        var after = sim.Cycle();
+        Assert.That(after.NudgeOffset, Is.EqualTo(home + 0.10).Within(0.001));
+        Assert.That(run.MoveOnLine(sim.Track, after.NudgeOffset, sim.Time), Is.Zero, "moved back, nothing of the run is on it");
+    }
+
     private static void Settle(LineTuneSim sim, double seconds)
     {
         for (double t = 0; t < seconds; t += LineTuneSim.CycleS) sim.Cycle();
@@ -954,6 +980,19 @@ public class LineTuneRunTests
         Assert.That(asked.Nudges, Is.EqualTo(2), "it settled: the line is moved back");
         Assert.That(settledAt, Is.GreaterThanOrEqualTo(6.0 + LineTuneRun.HoldS - 0.15), "the hold seen after the gap");
         Assert.That(log.Any(l => l.Contains("line out") && l.Contains("settled in 6.")), Is.True, string.Join("\n", log));
+    }
+
+    /// <summary>At rest 7 cm beside where it was from 5 s on, not seen from 8 to 11 s: how long it took was counted from
+    /// before the gap, as if it had been seen still there (CodeRabbit on fork #912).</summary>
+    [Test]
+    public void A_gap_in_the_readings_counts_too_in_a_move_measured_against_where_it_rests()
+    {
+        var (asked, log, _, _) = MoveByHand(dt =>
+            dt < 4 ? 0.30 - 0.26 * dt / 4
+            : dt < 5 ? 0.04
+            : dt is > 8 and < 11 ? null
+            : 0.07);
+        Assert.That(log.Any(l => l.Contains("line out") && l.Contains("settled in 11.") && l.Contains("where it rests")), Is.True, string.Join("\n", log));
     }
 
     [Test]

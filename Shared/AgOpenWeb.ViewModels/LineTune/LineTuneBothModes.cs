@@ -219,6 +219,14 @@ public sealed class LineTuneBothModes : ILineTuneSession
             // found. The wait only looked at the time, so a line moved by hand in it was the second run's line once
             // the time was up (Sourcery on fork #541).
             double expect = First.ExpectedNudge;
+            // Another line with the same nudge (0 on both) was taken for the first run's, and the two ways compared on
+            // different lines.
+            if (!ReferenceEquals(s.Track, First.Track))
+            {
+                _between = false;
+                Finish(stoppedWhy: "Another line was chosen.");
+                return;
+            }
             if (!double.IsNaN(expect) && Math.Abs(s.NudgeOffset - expect) > 0.005)
             {
                 bool onItsWay = s.TimeS < First.MoveBackDueS && Math.Abs(s.NudgeOffset - First.NudgeBeforeLastMove) <= 0.005;

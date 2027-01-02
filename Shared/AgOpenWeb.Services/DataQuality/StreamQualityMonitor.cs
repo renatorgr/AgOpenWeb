@@ -258,7 +258,10 @@ public sealed class StreamQualityMonitor : IDataSensor
             // A stream that has only just started is judged when it has run most of a window.
             bool whole = arrivals == _count ? arrivals == Capacity || span >= 0.8 * WindowSeconds : true;
             if (arrivals < MinArrivals || span <= 0 || !whole)
+            {
+                _badSince = _goodSince = null; // a stretch that can't be judged is no part of a hold
                 return new StreamQuality(Name, StreamVerdict.NoData, _faulty, span > 0 ? n / span : 0, 0, 0, longest * 1000, _worst * 100, _faults);
+            }
 
             Array.Sort(_gaps, 0, n);
             double usual = _gaps[n / 2];
@@ -270,7 +273,10 @@ public sealed class StreamQualityMonitor : IDataSensor
                 // Answers with nothing asked are another sender's (another app on the network): not judged.
                 int asks = AsksAnswerable(oldest, usual);
                 if (asks == 0)
+                {
+                    _badSince = _goodSince = null;
                     return new StreamQuality(Name, StreamVerdict.NoData, _faulty, n / span, 0, 0, longest * 1000, _worst * 100, _faults);
+                }
                 missed = Math.Clamp(1 - arrivals / (double)asks, 0, 1);
                 nominalHz = asks / (span + usual);
             }

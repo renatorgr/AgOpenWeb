@@ -1361,7 +1361,11 @@ which is `NullMapService` on every head, so AutoSteer followed lines the map did
 route the pipeline was given at Play, so it is not replaced until playback stops: picking another path and starting a
 recording are refused ("Stop the recorded path first", `RefusedWhilePlaying`), and opening the panel no longer reloads
 it from the file (which lost a Reverse), as AgOpenGPS disables Pick and Record while it drives a path
-(`btnPathGoStop_Click`). `SceneProjector`; tests: `RecordedPathOnMapTests` (RemoteServer), `RecordedPathMapStateTests`.
+(`btnPathGoStop_Click`). After CodeRabbit's reading of 2 Jan 2027 (fork only): the
+nearest point is looked for within 20 m on along the path, and on all that is left of it only with the tractor over 3 m off
+it (`RecordedPathFollower.NearestAhead`, the pipeline's and the view model's: a lap recorded back to its start was at its end
+as it began, and AutoSteer went off); Play is refused while a path is recorded; and a recorded path deleted from the track
+list takes the one in use away only when it is that one. `SceneProjector`; tests: `RecordedPathOnMapTests` (RemoteServer), `RecordedPathMapStateTests`.
 Fork first, proposed to the official repo (25 Nov 2026).
 
 ### Tram passes highlighted
@@ -1544,8 +1548,8 @@ nudge, so a push before then (`SyncGuidanceStateToPipeline`, with `State.Guidanc
 track's own pair again, not the mirror's, and Swap A/B mirrors that pair: the line cycle button pushed twice and gave the
 next line the last one's pass and nudge (a tester's line opened 66 cm off, Couto da Ribeira, 5 Dec 2026). Swapped while it is
 driven, the line first keeps the pass and nudge it is driven on, without Tune on Line's own move (`MoveTakenOff`), and the
-mirror is not its own until a cycle has taken it the other way round (`TrackPassPosition.IsOf`: the same track object, the
-points the cycle began with reversed since, `GuidanceSnapshot.TrackPoints`): with no GPS, or by the result of a cycle
+mirror is not its own until a cycle has taken it the other way round (`TrackPassPosition.IsOf`: the same track object, and
+no swap since the pair was given to the cycle, `Track.SwapsSoFar`, `GuidanceSnapshot.TrackSwaps`): with no GPS, or by the result of a cycle
 under way, a save put the pass of before on the line driven the other way (CodeRabbit, Fable, 2 Jan 2027). Tests: `TrackPassPositionTests`
 (Models), `TrackPassWidthTests`, `ToolProfilePassWidthsTests`, `GeoJsonFieldServiceTests` (`..._TheWidthATracksPassWasCountedIn_...`).
 After Sourcery's review of fork #478 (6 Dec 2026): the nudge is kept beside the number too (`Track.Nudge`, `nudge` in
@@ -1773,7 +1777,8 @@ same segments, points, headings and distance (`Same`: another distance read as t
 open (`OnExtrasChanged`): off, the files' are kept as their holder's and the file names no holder, so what is edited
 while it is off is the field's, not the last implement's; on, what the field holds is the implement's in use. An
 implement's own line renamed or deleted since is not put in (`LineInField`): the line in use is kept, the toast says so
-and the name is forgotten (the operator was told the drill's line was put in, and the view model kept the one in use). A
+and the name is forgotten (the operator was told the drill's line was put in, and the view model kept the one in use). A field with no headland keeps each implement's line and skip too
+(CodeRabbit, 2 Jan 2027: nothing was kept as it closed). A
 field copied with its headland and its lines takes the line chosen (`ActiveTrack.txt`) with `PerImplement.json`, which
 names the implement whose line the field's file holds. A field copied (`FieldCopyService`) takes the headland line only with
 Headland ticked, a copy that fails leaves no folder, a file held or replaced by the job's autosave is tried again
@@ -2293,7 +2298,10 @@ The default is one profile (the default profile) with an optional fallback servi
 changes nothing. With the setting on, a loaded field switches the profile and the fallback is not used. The client
 (`NtripClientService`, rules in `NtripFailover`) switches to the fallback by itself only with the profile's Auto-switch on:
 after `SwitchAfterFailures` failed attempts, or at once for a wrong login or mount point. The operator switches in both
-directions at any time (`ntrip.switch|main|fallback`, `INtripClientService.SwitchToAsync`). It **never goes back by itself**:
+directions at any time (`ntrip.switch|main|fallback`, `INtripClientService.SwitchToAsync`). The fallback tried before the switch, and the main
+service watched for coming back, count once they send corrections, by the rule of the service in use (`CorrectionsSeen`, `Ntrip/`:
+a whole RTCM 3 message, or 4 KB of another format; fork only: any byte counted, an empty chunked answer's end mark or a line
+of text after the 200 among them, CodeRabbit, 2 Jan 2027). It **never goes back by itself**:
 while the fallback is in use after a failure, the main service is tried slowly in the background and a `MainBack` notice
 says when it answers; not when both are one login on one caster. Every switch raises `Notice` and says that RTK may be lost.
 In the web client the Network IO card keeps to the first lines and the switch; NTRIP Settings (`renderNtripSettings` in
@@ -4698,7 +4706,8 @@ same). A curve driven with a receiver's noise keeps some points and is out by le
 points between its corners stay); a curve driven in the simulator, or smoothed with Smooth Curve, is out by all of it. AgOpenGPS moves a point square to the heading through it (`CABCurve.CalculateHeadings`). A point inside a
 bend now goes along the bisector, the offset over the cosine of half the turn, **while that is no more than 10 cm further
 than the pass** (`BendPointFurther`): at a corner of a fence with others near it, where the two stretches' offsets meet lay
-up to 7.8 m further in than the pass (Tapada da Casa, lap 8), so a corner's point is moved as before. Any change here is
+up to 7.8 m further in than the pass (Tapada da Casa, lap 8), so a corner's point is moved as before. Moved so too are
+points 3 m or more apart that turn up to 10° each (`BendPointTurn`): a round fence of 60 m with a point every 8 m had no lap past 45 m. Any change here is
 compared on real fences first (the fields of the job harness, `fields.json`): laps, open pieces and bends, with and without noise.
 With it: a point that comes twice in a file takes the heading of its neighbours (`CalculateHeadings`; it was 0, north); a
 curve with points far apart, another program's, is offset with one every 1 to 5 m (`WithPointsOnLongStretches`), as the

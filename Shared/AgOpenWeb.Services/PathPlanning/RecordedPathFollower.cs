@@ -39,6 +39,38 @@ public sealed class RecordedPathFollower
     /// <summary>Steer angle (degrees, + right), cross-track error (m, + right of the path), the goal point.</summary>
     public readonly record struct Steer(double SteerAngleDegrees, double CrossTrackError, double GoalE, double GoalN);
 
+    /// <summary>How far on along the path the next nearest point is looked for while the tractor is on it (m).</summary>
+    public const double AheadM = 20;
+
+    /// <summary>Further than this (m) from every point that far on, the tractor is off the path, and all of what is left
+    /// of it is looked at.</summary>
+    public const double OffPathM = 3;
+
+    /// <summary>
+    /// The path's nearest point to (e, n) from <paramref name="back"/> points before <paramref name="last"/>, the last one
+    /// found, on: within <see cref="AheadM"/> of it along the path, or, with none of those within <see cref="OffPathM"/>,
+    /// anywhere on what is left. Looked for on all of it always, a lap recorded back to its start was at its end as it
+    /// began: its last point can lie nearer the tractor than its first, and playback and AutoSteer stopped there.
+    /// </summary>
+    public static int NearestAhead<T>(IReadOnlyList<T> path, Func<T, double> east, Func<T, double> north, int last, int back, double e, double n)
+    {
+        int nearest = Math.Max(0, last - back);
+        double best = double.MaxValue, along = 0;
+        for (int i = nearest; i < path.Count; i++)
+        {
+            double pe = east(path[i]), pn = north(path[i]);
+            if (i > last && along <= AheadM)
+            {
+                double se = pe - east(path[i - 1]), sn = pn - north(path[i - 1]);
+                along += Math.Sqrt(se * se + sn * sn);
+                if (along > AheadM && best <= OffPathM * OffPathM) break; // on it there: no further
+            }
+            double d = (pe - e) * (pe - e) + (pn - n) * (pn - n);
+            if (d < best) { best = d; nearest = i; }
+        }
+        return nearest;
+    }
+
     /// <summary>The steer for the pivot at (e, n) heading <paramref name="headingRad"/>; null at the
     /// end of the path, where there is nothing left ahead to steer to.</summary>
     public Steer? Follow(double e, double n, double headingRad, double wheelbase, double maxSteerDegrees)
@@ -47,14 +79,7 @@ public sealed class RecordedPathFollower
         if (count < 2) return null;
 
         // The nearest point, searched forward from the last one (a little back, for tight curves).
-        int from = Math.Max(0, _closest - (_approach ? 3 : 5));
-        double best = double.MaxValue;
-        for (int i = from; i < count; i++)
-        {
-            double dx = _path[i].Easting - e, dy = _path[i].Northing - n;
-            double d = dx * dx + dy * dy;
-            if (d < best) { best = d; _closest = i; }
-        }
+        _closest = NearestAhead(_path, static p => p.Easting, static p => p.Northing, _closest, _approach ? 3 : 5, e, n);
         if (_closest >= count - 2) return null;
 
         int ahead = _approach

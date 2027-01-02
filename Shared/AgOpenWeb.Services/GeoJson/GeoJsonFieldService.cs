@@ -235,6 +235,18 @@ public partial class GeoJsonFieldService
             : () => SaveCurrentRecordedPath(fieldDirectory, copy));
     }
 
+    /// <summary>Remove the recorded path in use when it is <paramref name="deleted"/>, as the file has it when the write's turn
+    /// comes; another one in use stays.</summary>
+    public static FieldWrite PrepareDeleteCurrentRecordedPath(string fieldDirectory, Models.Track.Track deleted)
+    {
+        var copy = new Models.Track.Track { Points = deleted.Points.ToList() };
+        return new(Path.Combine(fieldDirectory, RecordedPathsFileName) + "#deleted " + deleted.Name, () =>
+        {
+            if (LoadCurrentRecordedPath(fieldDirectory) is { } now && Track.TrackFile.SamePoints(copy, now))
+                DeleteCurrentRecordedPath(fieldDirectory);
+        });
+    }
+
     /// <summary>Delete the contours, after the strips appended before it.</summary>
     public static FieldWrite PrepareDeleteContours(string fieldDirectory) => new(null, () => DeleteContours(fieldDirectory));
 

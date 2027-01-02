@@ -65,7 +65,7 @@ public class NtripClientService : INtripClientService, IDisposable
     // something else (RTCM 2, CMR, a raw receiver format). Forward it byte for byte, as
     // before, rather than nothing.
     private bool _unframed;
-    private const int UnframedAfterBytes = 4096;
+    private const int UnframedAfterBytes = CorrectionsSeen.UnframedAfterBytes;
     private long _healthLineSuperseded;
     private ulong _healthLineBytes;   // TotalBytesReceived at the last health tick
     private Dictionary<int, long> _healthLineCounts = new(); // per-type counts at the last health line
@@ -194,8 +194,10 @@ public class NtripClientService : INtripClientService, IDisposable
     {
         while (!ct.IsCancellationRequested)
         {
-            NtripSession probe = new(main, _ => { }, () => true, () => NextGgaSentence(main))
+            var corrections = new CorrectionsSeen();
+            NtripSession probe = new(main, corrections.Feed, () => corrections.Seen, () => NextGgaSentence(main))
             {
+                StreamStarted = corrections.Started,
                 Backoff = ProbeBackoff,
                 NetworkChanged = () => Volatile.Read(ref _networkChanged).Task,
                 VersionMemory = _versions,
@@ -236,8 +238,10 @@ public class NtripClientService : INtripClientService, IDisposable
         var cts = new CancellationTokenSource();
         _candidateCts = cts;
         NtripConfiguration config = NtripFailover.ForFallback(main, fallback);
-        NtripSession candidate = new(config, _ => { }, () => true, () => NextGgaSentence(config))
+        var corrections = new CorrectionsSeen();
+        NtripSession candidate = new(config, corrections.Feed, () => corrections.Seen, () => NextGgaSentence(config))
         {
+            StreamStarted = corrections.Started,
             NetworkChanged = () => Volatile.Read(ref _networkChanged).Task,
             VersionMemory = _versions,
         };
@@ -317,13 +321,22 @@ public class NtripClientService : INtripClientService, IDisposable
             _cancellationTokenSource = new CancellationTokenSource();
             CancellationToken token = _cancellationTokenSource.Token;
 
-            // A session that was stopped can still deliver once more; only the current one is heard.
+            // A session that was stopped can still deliver once more; only the current one is heard: looked at and taken
+            // under the lock the next one starts under, or the old one's bytes went on in the new one's stream.
             NtripSession? session = null;
             session = new NtripSession(config,
-                data => { if (ReferenceEquals(session, _session)) ForwardRtcmData(data); },
+                data =>
+                {
+                    lock (_sessionLock)
+                    {
+                        if (!ReferenceEquals(session, _session) || data.Length == 0) return;
+                        ForwardRtcmData(data);
+                    }
+                    RtcmDataReceived?.Invoke(this, new RtcmDataReceivedEventArgs { BytesReceived = data.Length });
+                },
                 () => _rtcmStats.Messages > 0 || _unframed, () => NextGgaSentence(config))
             {
-                StreamStarted = chunked => { if (ReferenceEquals(session, _session)) OnStreamStarted(chunked); },
+                StreamStarted = chunked => { lock (_sessionLock) if (ReferenceEquals(session, _session)) OnStreamStarted(chunked); },
                 NetworkChanged = () => Volatile.Read(ref _networkChanged).Task,
                 VersionMemory = _versions,
             };
@@ -535,9 +548,6 @@ public class NtripClientService : INtripClientService, IDisposable
 
     private void ForwardRtcmData(ReadOnlySpan<byte> rtcmData)
     {
-        if (rtcmData.Length == 0)
-            return;
-
         long now = Clock.Current.GetTimestamp();
         double secondsSincePrevious =
             Clock.Current.ElapsedMs(Volatile.Read(ref _lastRtcmReceivedTimestamp), now) / 1000.0;
@@ -561,7 +571,6 @@ public class NtripClientService : INtripClientService, IDisposable
 
         TotalBytesReceived += (ulong)rtcmData.Length;
         Volatile.Write(ref _lastRtcmReceivedTimestamp, now);
-        RtcmDataReceived?.Invoke(this, new RtcmDataReceivedEventArgs { BytesReceived = rtcmData.Length });
     }
 
     /// <summary>Stream bytes (chunking removed) → whole RTCM messages → the send queue.</summary>

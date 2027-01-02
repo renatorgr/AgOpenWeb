@@ -350,8 +350,8 @@ internal sealed class GuidanceStep
     /// <summary>AutoSteer switched off on the host loop, taken at the cycle's start: the next engage searches the line afresh.</summary>
     public void ForgetSteering() => _trackGuidanceState = null;
 
-    /// <summary>The track this cycle's pass and nudge belong to (#107), its points as the cycle began, and this cycle's contour and reversing.</summary>
-    public void Stamp(Models.Track.Track? track, List<Vec3>? points) => (_guidanceWorking.ActiveTrack, _guidanceWorking.TrackPoints) = (track, points);
+    /// <summary>The track this cycle's pass and nudge belong to (#107), its SwapsSoFar as they were given, and this cycle's contour and reversing.</summary>
+    public void Stamp(Models.Track.Track? track, int swaps) => (_guidanceWorking.ActiveTrack, _guidanceWorking.TrackSwaps) = (track, swaps);
     public void SetContourMode(bool contourOn) => _guidanceWorking.IsContourMode = contourOn;
     public void SetReverse(bool isReverse) => _guidanceWorking.IsReverse = isReverse;
 
@@ -925,7 +925,7 @@ internal sealed class GuidanceStep
         // GuidanceState-mirrored fields (all populated from the cycle's
         // working state — Phase D D2 writes them there at end-of-branch).
         ActiveTrack = src.ActiveTrack,
-        TrackPoints = src.TrackPoints,
+        TrackSwaps = src.TrackSwaps,
         IsGuidanceActive = src.IsGuidanceActive,
         CrossTrackError = src.CrossTrackError,
         HeadingError = src.HeadingError,

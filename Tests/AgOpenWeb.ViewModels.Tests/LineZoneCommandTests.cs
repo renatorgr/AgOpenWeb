@@ -97,6 +97,23 @@ public class LineZoneCommandTests
         });
     }
 
+    [Test]
+    public void A_line_all_in_one_place_is_told_so_and_a_zone_its_file_gave_it_can_be_taken_away()
+    {
+        var spot = Line("Spot", 40);
+        for (int i = 0; i < spot.Points.Count; i++) spot.Points[i] = new Vec3(40, 0, 0);
+        spot.Zone = new TrackZone(1, 1, 20, 3);
+        _vm.SavedTracks.Add(spot);
+        Zone("2,3,3,20");
+        Assert.Multiple(() =>
+        {
+            Assert.That(spot.Zone, Is.EqualTo(new TrackZone(1, 1, 20, 3)));
+            Assert.That(_told, Is.EqualTo(new[] { "'Spot' can't have a zone: its points are all in one place" }));
+        });
+        Zone("2,off");
+        Assert.That(spot.Zone, Is.Null);
+    }
+
     [TestCase(true, "A", TestName = "Auto track then takes the line whose zone holds the tractor")]
     [TestCase(false, "B", TestName = "With the extra off Auto track takes the line whose pass is driven, as official")]
     public void Auto_track_goes_by_the_zones(bool extraOn, string taken)

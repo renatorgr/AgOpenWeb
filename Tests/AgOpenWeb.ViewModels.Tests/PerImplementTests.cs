@@ -289,6 +289,31 @@ public class PerImplementTests
         Assert.That((Skip(), Line()), Is.EqualTo(((1, 2), "A+ 15:45")), "the sprayer's, after a new start");
     }
 
+    /// <summary>In a field with no headland nothing was kept as it closed: each implement found the line the other had chosen
+    /// (CodeRabbit, 2 Jan 2027).</summary>
+    [Test]
+    public async Task Each_implement_keeps_its_own_line_in_a_field_with_no_headland_too()
+    {
+        Sprayer();
+        await OpenAsync();
+        _vm.SelectTrackAt(0);
+        await _vm.CloseFieldAsync();
+
+        NewApp();
+        Drill();
+        await OpenAsync();
+        Assert.That(Line(), Is.EqualTo("A+ 15:45"), "none of its own yet");
+        _vm.SelectTrackAt(1);
+        await _vm.CloseFieldAsync();
+
+        NewApp();
+        Sprayer();
+        await OpenAsync();
+        Assert.That(Line(), Is.EqualTo("A+ 15:45"));
+        Assert.That(_vm.HasHeadland, Is.False);
+        Assert.That(_asked, Is.Empty, "no headland to offer");
+    }
+
     /// <summary>The skip's file held by another program as the field opened is not written over; let go of since, a switch
     /// reads it, keeps what it held as the last implement's and puts the other's in. Refused and gone on with, the last
     /// implement's skip was kept as the other's.</summary>

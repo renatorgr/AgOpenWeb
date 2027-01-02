@@ -26,14 +26,16 @@ public static partial class RemoteServerWiring
             || index < 0 || index >= vm.SavedTracks.Count)
             return;
         var track = vm.SavedTracks[index];
-        if (!TrackZone.CanHave(track))
-        {
-            vm.ReportFailure($"'{track.Name}' can't have a zone: only an open line or curve can");
-            return;
-        }
         double width = store.ActualToolWidth - store.Tool.Overlap;
         if (!double.IsFinite(width) || width < 0.1) width = 1.0;
-        if (!TrackZone.TryParse(arg[(comma + 1)..], width, out var zone))
+        bool reads = TrackZone.TryParse(arg[(comma + 1)..], width, out var zone);
+        if (!TrackZone.CanHave(track) && !(reads && zone == null)) // one a file gave it can be taken away all the same
+        {
+            vm.ReportFailure($"'{track.Name}' can't have a zone: " + (TrackZone.IsOpenLine(track)
+                ? "its points are all in one place" : "only an open line or curve can"));
+            return;
+        }
+        if (!reads)
         {
             vm.ReportFailure("That zone can't be used: 0 to 200 passes each side, at least one in all, 0 to 1000 m past the ends");
             return;

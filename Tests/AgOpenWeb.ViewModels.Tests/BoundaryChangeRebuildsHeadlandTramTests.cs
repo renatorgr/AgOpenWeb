@@ -100,6 +100,10 @@ public class BoundaryChangeRebuildsHeadlandTramTests
 
             Assert.That(_vm.StatusMessage, Does.Contain("KML boundary imported").And.Contain("headland rebuilt on the new boundary").And.Contain("tram lines rebuilt"));
             Assert.That(Area(_vm.CurrentHeadlandLine!), Is.InRange(3_500, 3_700), "20 m inside the new square");
+            Assert.That(_tram.OuterBoundaryTrack, Is.Not.Empty);
+            foreach (var p in _tram.OuterBoundaryTrack)
+                Assert.That(Math.Min(Math.Min(p.Easting - 50, 150 - p.Easting), Math.Min(p.Northing - 50, 150 - p.Northing)),
+                    Is.GreaterThan(-0.1), $"tram point ({p.Easting:F1}, {p.Northing:F1}) inside the new square");
         }
         finally { Environment.SetEnvironmentVariable(AppDataRoot.EnvVar, old); }
     }
