@@ -741,4 +741,38 @@ public class ObstacleDetourTests
     {
         for (int i = 0; i < loop.Count; i++) yield return Dist(loop[i], loop[(i + 1) % loop.Count]);
     }
+
+    [Test]
+    public void A_line_edited_while_its_bend_was_made_gets_a_bend_of_its_own()
+    {
+        // The pass is made from the track's points, and the points are replaced (an interior one moved in the map editor)
+        // before its bend is kept: kept as the new points', it stayed the bend of the line before.
+        static List<Vec3> Pass(double middle) => new() { new(0, 0, 0), new(0, 20, 0), new(middle, 100, 0), new(0, 180, 0), new(0, 200, 0) };
+        var field = Field(-60, 60, Tree(2, 100, 4));
+        var detour = new ObstacleDetour(new PolygonOffsetService());
+        var track = Models.Track.Track.FromCurve("edited", Pass(30));
+
+        var before = detour.For(track, 0, Pass(0), field, KeepOut, Radius, 1.0);
+        var after = detour.For(track, 0, Pass(30), field, KeepOut, Radius, 1.0);
+
+        Assert.That(before!.GoneRound, Is.EqualTo(new[] { 0 }));
+        Assert.That(after, Is.Null, "the line moved 30 m away runs clear of the tree");
+    }
+
+    /// <summary>The tractor is beside the second tree, on its right (pinned): the way round the first one to the left runs
+    /// into it, and both were gone round on the left, the line steered 14 m across the tree beside the tractor.</summary>
+    [Test]
+    public void A_bend_that_runs_into_a_pinned_obstacle_leaves_it_on_its_side()
+    {
+        var field = Field(-60, 60, Tree(1, 100, 2), Tree(-8, 100, 4));
+        var free = Detour.Compute(North, field, KeepOut, Radius)!;
+        Assume.That(free.Points.Min(p => p.Easting), Is.LessThan(-13), "with nothing pinned, round both on the left");
+
+        var pinned = Detour.Compute(North, field, KeepOut, Radius, 1.0, new Dictionary<int, int> { [1] = -1 })!;
+        Assert.That(pinned.GoneRound, Is.EqualTo(new[] { 0 }));
+        Assert.That(pinned.Points.Min(p => p.Easting), Is.GreaterThan(-2.01), "never across the tree beside the tractor");
+
+        var other = Detour.Compute(North, field, KeepOut, Radius, 1.0, new Dictionary<int, int> { [1] = 1 })!;
+        Assert.That(other.GoneRound, Is.EquivalentTo(new[] { 0, 1 }), "pinned on the left, both on the left");
+    }
 }

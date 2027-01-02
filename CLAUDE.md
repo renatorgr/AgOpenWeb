@@ -3834,26 +3834,30 @@ Key parameters:
 ## A front implement round a bend
 AutoSteer steers the pivot on the line; an implement fixed `h` ahead of it (`ToolMount.FrontFixed`,
 `RigGeometry.AttachX`: the vehicle's front hitch plus the tool's working point from it) runs outside a bend of radius R by √(R² + h²) − R. `FrontToolLine.Steered` moves each point of
-the line steered (after the Go around bend; a closed pass's points one for one, so `PassUnfit` still lines up; an
-open pass first gets a point every metre near both ends of each straight stretch, all along a short one, `WithPointsNearStretchEnds`:
+the line steered (after the Go around bend; the pass first gets a point every metre near both ends of each straight stretch, all along a short one, `WithPointsNearStretchEnds`:
 a pass bent round Go around trees is straight between its bends, and moved one for one the stretch after a bend ran
 slanted, the tractor and the boom 0.40 m beside the pass for 100 m on a tester's field) towards the
-bend's centre by R − √(R² − h²), the pivot's bend never tighter than `Vehicle.MinTurningRadius`; R is measured over
-`max(h, 3 m)` either side of the point half way to the implement, headings over 2 m chords (a loop's ends overlap a
-little where it starts). That is a closed pass's line. An open pass's line is the one the implement's pull draws
-(`FrontToolLine.TowedShifts`): the implement walked along the pass in the way it is driven, the pivot following it
-as a trailer follows its hitch, `h` behind; on a steady bend that is the same √(R² − h²), and it also holds through a
-short S, which the window above averaged out: round a Go around tree (out of the pass at 45° and back, 6 m bends) the
+bend's centre by R − √(R² − h²), the pivot's bend never tighter than `Vehicle.MinTurningRadius`: the line the implement's
+pull draws (`FrontToolLine.TowedShifts`), the implement walked along the pass in the way it is driven, and on straight past its
+end until the pivot has come to it, the pivot following it
+as a trailer follows its hitch, `h` behind; on a steady bend that is √(R² − h²), and it also holds through a
+short S, which the bend measured over a few metres (`max(h, 3 m)` either side of the point half way to the implement,
+headings over 2 m chords: the first way, one shift a point) averaged out: round a Go around tree (out of the pass at 45° and back, 6 m bends) the
 Maxxum's boom 4.8 m ahead cut the first bend by 1.5 m and sprayed 3 m² inside the tree (the farm job harness on a
 tester's field). Back on a straight stretch the pivot comes onto the pass as e^(−s/h). The pivot's own turn in the pull
 is held to `Vehicle.MinTurningRadius`: on a bend tighter than √(r² + h²) (a recorded curve's S; Go around bends for a
 front implement are never that tight) the pull alone had the pivot turn on the spot, down to a 1.5 m bend on a 6 m S;
 held, the implement leaves the pass as little as the tractor allows. A pass that doubles back tighter than that (a
 hairpin at the turning radius) still loops, and an open line bending under 0.9 of the turning radius anywhere
-(`FrontToolLine.TightestBend`, over 2 m chords) is not used: the pass is steered as it is. Cached per pass and per way it is driven in
+(`FrontToolLine.TightestBend`, over 2 m chords) is not used: the pass is steered as it is. **A closed pass is moved the same
+way, as a loop** (`TowedLoop`, 2 Jan 2027, CodeRabbit on fork #919): until then a lap with no Go around bend on it was moved by
+the first way, and round a field corner of 6 m that line bent at 3.1 m, tighter than the tractor turns, and took a boom 1.5 m off
+the lap (4.6 m and 0.1 m now). The first way is kept (`ByTheBend`) for a lap with a corner too sharp for the pull's line,
+where it bends no tighter than the lap itself does. The line has points of its own, so the neck check (`PassUnfit`, one for each
+point of the lap) looks at the lap's point nearest the tractor. Cached per pass and per way it is driven in
 `GpsPipelineService.FrontToolSteered`; a line with no bend (an AB line no tree bends) is steered as it is. The pass shown, the
 implement's band and U-turn, line-entry and S paths are not moved. Rear and trailed implements are not changed.
-Tests: `FrontToolLineTests` (`Round_a_go_around_tree_the_implement_stays_on_the_bend`, `An_open_pass_is_never_steered_tighter_than_the_tractor_turns`), `FrontToolCurveTests`. Fork only.
+Tests: `FrontToolLineTests` (`Round_a_go_around_tree_the_implement_stays_on_the_bend`, `An_open_pass_is_never_steered_tighter_than_the_tractor_turns`, a lap's corner, a pass that ends on a bend), `FrontToolCurveTests`. Fork only.
 
 **The U-turn and the way onto a pass, drawn for the implement** (fork only). Those paths (the Scene's `UTurnPath`
 and `EntryPath`: a U-turn, the way to the start of a pass driven or offered, the S onto a line beside a fence) are
@@ -4080,9 +4084,18 @@ toast (`GpsCycleResult.ObstacleNotice`). A bend also keeps the implement out of 
 it passes (never nearer than half the implement, unless the pass itself already runs nearer), and an
 obstacle whose outline could not be grown and lies across the pass is told as one with no room. The bend
 is built once per pass and cached (the key holds every corner of every obstacle and of the field's edge,
-`BoundaryPolygon.OutlineStamp`); it is the line
+`BoundaryPolygon.OutlineStamp`, and every point of the pass, `ObstacleDetour.PassStamp`: told by the track's points, a line
+edited while its bend was being made kept the bend of the line before); it is the line
 steered (`CalculateTrackGuidance`), the line shown and the light bar's line, AutoSteer on or off.
 U-turn planning and pass numbering keep the straight pass.
+
+**What the bend keeps from a tree with a narrow front implement** (2 Jan 2027, CodeRabbit on fork #919): the pivot runs inside
+the bend, on the tree's side, so half a narrow implement does not hold the wheels off it (3 m wide, 4.5 m ahead: a tyre
+0.2 m in the tree). The keep-out is at least half the track, 0.3 m, a fifth of how far ahead the implement is
+(`GoAroundPasses.KeepOutWith`, `PivotInsideShare`) and the margin; an implement wider than that
+(4.3 m on that tractor) is as before. **An obstacle the tractor is beside keeps its side** also when another's bend takes it in (`pinned` in
+`ObstacleDetour.Compute`): taken round on the other one's side, the line steered moved across it under the tractor. Tests:
+`GoAroundWheelsTests`, `ObstacleDetourTests`.
 
 **One answer for a pass, whoever asks** (fork only). The pipeline asks for an AB pass's bend with its two points,
 the U-turn planner with a point every 2 m across the field, and each gets a bend of its own. The stations along the
