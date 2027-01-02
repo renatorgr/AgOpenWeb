@@ -43,6 +43,27 @@ public class ElevationLogServiceTests
         Assert.That(lines, Has.Length.EqualTo(3));
     }
 
+    /// <summary>Rows taken to be written in the background and refused by the disk go with the next ones; those of a field
+    /// closed meanwhile never to the next field's file.</summary>
+    [Test]
+    public void RowsTheDiskRefused_AreKept_ButNeverForAnotherField()
+    {
+        var svc = new ElevationLogService { IsEnabled = true };
+        string nowhere = Path.Combine(_dir, "gone");
+        svc.LogPoint(32.5, -87.1, 100, 3, 4, 0, 0, 0, 0);
+        var refused = svc.TakeToWrite(nowhere)!;
+        svc.LogPoint(32.6, -87.2, 101, 3, 4, 10, 10, 0, 0);
+        Assert.That(() => refused(), Throws.InstanceOf<IOException>());
+        svc.Flush(_dir);
+        Assert.That(File.ReadAllLines(Csv).Skip(1).Select(l => l[..4]), Is.EqualTo(new[] { "32.5", "32.6" }), "both, in order");
+
+        svc.LogPoint(32.7, -87.3, 101, 3, 4, 20, 20, 0, 0);
+        refused = svc.TakeToWrite(nowhere)!;
+        svc.Clear();    // the field closed
+        Assert.That(() => refused(), Throws.InstanceOf<IOException>());
+        Assert.That(svc.TakeToWrite(_dir), Is.Null);
+    }
+
     [Test]
     public void LaterFlushes_AppendWithoutAnotherHeader()
     {

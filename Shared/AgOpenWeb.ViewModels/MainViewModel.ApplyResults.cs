@@ -358,7 +358,8 @@ public partial class MainViewModel
             // path is being worked. Was previously inside the legacy
             // UpdateCoveragePainting on the UI-thread tool-position path
             // (Phase B completion).
-            if (SelectedTrack != null && result.SectionStates.Any(s => s))
+            if (SelectedTrack != null && ReferenceEquals(State.Guidance.ActiveTrack, SelectedTrack) // not the last track's pass on the one just chosen
+                && result.SectionStates.Any(s => s))
             {
                 SelectedTrack.MarkPathWorked(State.Guidance.HowManyPathsAway);
             }

@@ -23,7 +23,7 @@ public class ManualTurnSpeedTests
         var a = ConfigurationStore.Instance.AutoSteer;
         a.ManualTurnsEnabled = enabled;
         a.ManualTurnsSpeed = 10;
-        vm.Speed = kmh / 3.6;
+        vm.State.Vehicle.Speed = kmh / 3.6; // as of the last fix (vm.Speed is the screen's, up to 0.2 s old)
         string? msg = null; vm.FailureReported += m => msg = m;
 
         Assert.That(vm.ManualTurnTooFast(), Is.EqualTo(refused));

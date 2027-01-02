@@ -37,10 +37,43 @@ public class FieldService : IFieldService
     /// </summary>
     public void WriteInBackground(string? key, Action write) => _writer.Write(key, write);
 
-    public bool FlushWrites(TimeSpan timeout) => _writer.Flush(timeout);
+    public bool FlushWrites(TimeSpan timeout) => _writer.Flush(timeout) && (!WriteRefusedAgain(null) || _writer.Flush(timeout));
 
     public void WriteInBackground(GeoJsonFieldService.FieldWrite write, Action<Exception> failed) =>
-        _writer.Write(write.Key, () => { try { write.Write(); } catch (Exception ex) { failed(ex); TellNotSaved(ex); } });
+        _writer.Write(write.Key, () =>
+        {
+            try { write.Write(); Written(write.Key); }
+            catch (Exception ex) { Refused(write, failed, ex); failed(ex); TellNotSaved(ex); }
+        });
+
+    // The flags, the headland line or the tracks the disk refused, the newest of each (its key), until one of them is
+    // written: put in the queue again by a flush (a close, the app stopping) and by the field's whole save, which says so
+    // when one is still refused. They were dropped, and the change was gone when the field was opened again.
+    // Gate: the dictionary.
+    private readonly Dictionary<string, (GeoJsonFieldService.FieldWrite Write, Action<Exception> Failed, Exception Why)> _refused = new();
+
+    private void Written(string? key) { if (key != null) lock (_refused) _refused.Remove(key); }
+
+    private void Refused(GeoJsonFieldService.FieldWrite write, Action<Exception> failed, Exception why)
+    {
+        if (write.Key == null || why is InvalidDataException) return; // given back by its owner; not for the file as it is now
+        lock (_refused) _refused[write.Key] = (write, failed, why);
+    }
+
+    /// <summary>Queue the refused saves again (one folder's, null for all); false when there is none.</summary>
+    private bool WriteRefusedAgain(string? fieldDirectory)
+    {
+        var again = RefusedOf(fieldDirectory);
+        foreach (var r in again) WriteInBackground(r.Write, r.Failed);
+        return again.Count > 0;
+    }
+
+    private List<(GeoJsonFieldService.FieldWrite Write, Action<Exception> Failed, Exception Why)> RefusedOf(string? fieldDirectory)
+    {
+        lock (_refused)
+            return _refused.Where(r => fieldDirectory == null || r.Key.StartsWith(Path.Combine(fieldDirectory, "field.geojson"), StringComparison.Ordinal))
+                .Select(r => r.Value).ToList();
+    }
 
     public event Action<string>? NotSaved;
 
@@ -360,6 +393,8 @@ public class FieldService : IFieldService
         // Only field.geojson. The background image's files (BackPic.png / BackPic.txt) are
         // written by whoever sets the image, not on every save of the field.
         GeoJsonFieldService.Save(field, tracks: null);
+        if (WriteRefusedAgain(field.DirectoryPath) && _writer.Flush(SettleWait) && RefusedOf(field.DirectoryPath) is { Count: > 0 } still)
+            throw new IOException(still[0].Why.Message, still[0].Why);
     }
 
     /// <summary>
@@ -396,6 +431,7 @@ public class FieldService : IFieldService
     public void DeleteField(string fieldDirectory)
     {
         Settle();
+        foreach (var r in RefusedOf(fieldDirectory)) Written(r.Write.Key);
         if (Directory.Exists(fieldDirectory))
         {
             Directory.Delete(fieldDirectory, true);

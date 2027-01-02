@@ -274,6 +274,26 @@ public class YouTurnTests
         });
     }
 
+    /// <summary>A cycle still on the last track: its pass is not marked worked on the track just chosen (CodeRabbit on fork #920).</summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void A_pass_is_marked_worked_on_the_track_it_was_driven_on(bool sameTrack)
+    {
+        var vm = new MainViewModelBuilder().Build();
+        Track Line(string name) => new() { Name = name, Points = new List<Vec3> { new(0, 0, 0), new(0, 100, 0) } };
+        var chosen = Line("B");
+        vm.SavedTracks.Add(chosen);
+        vm.SelectedTrack = chosen;
+
+        vm.ApplyGpsCycleResult(new GpsCycleResult
+        {
+            SectionStates = new[] { true },
+            Guidance = new GuidanceSnapshot { ActiveTrack = sameTrack ? chosen : Line("A"), HowManyPathsAway = 7 },
+        });
+
+        Assert.That(chosen.WorkedPaths, sameTrack ? Is.EqualTo(new[] { 7 }) : Is.Empty);
+    }
+
     // ---- #421: no U-turns on a closed (polygon) track ----
 
     private static Track ClosedCurve() => new()
