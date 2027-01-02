@@ -351,8 +351,7 @@ internal sealed class GuidanceStep
     public void ForgetSteering() => _trackGuidanceState = null;
 
     /// <summary>The track this cycle's pass and nudge belong to (#107), its points as the cycle began, and this cycle's contour and reversing.</summary>
-    public void Stamp(Models.Track.Track? track, List<Vec3>? points) => (_guidanceWorking.ActiveTrack, _stampedPoints) = (track, points);
-    private List<Vec3>? _stampedPoints;
+    public void Stamp(Models.Track.Track? track, List<Vec3>? points) => (_guidanceWorking.ActiveTrack, _guidanceWorking.TrackPoints) = (track, points);
     public void SetContourMode(bool contourOn) => _guidanceWorking.IsContourMode = contourOn;
     public void SetReverse(bool isReverse) => _guidanceWorking.IsReverse = isReverse;
 
@@ -890,7 +889,7 @@ internal sealed class GuidanceStep
         BuildGuidanceSnapshot(
             WithLineLabel(_guidanceWorking, shownLandingPass), displayTrack, baseTrack, hasGuidance,
             diagPathAnchorA, diagPathAnchorB, diagTurnPathCount, diagAntiTangentGuardFired)
-            with { GuideLines = guideLines, ToolPass = toolPass, XteToPass = _xteToPass, TramPasses = _tramPasses, TrackPoints = _stampedPoints };
+            with { GuideLines = guideLines, ToolPass = toolPass, XteToPass = _xteToPass, TramPasses = _tramPasses };
 
     // This cycle's cross-track error is to the pass (GuidanceSnapshot.XteToPass); set by Run, read by Snapshot.
     private bool _xteToPass;
@@ -923,6 +922,7 @@ internal sealed class GuidanceStep
         // GuidanceState-mirrored fields (all populated from the cycle's
         // working state — Phase D D2 writes them there at end-of-branch).
         ActiveTrack = src.ActiveTrack,
+        TrackPoints = src.TrackPoints,
         IsGuidanceActive = src.IsGuidanceActive,
         CrossTrackError = src.CrossTrackError,
         HeadingError = src.HeadingError,

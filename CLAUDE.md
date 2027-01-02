@@ -1544,9 +1544,9 @@ nudge, so a push before then (`SyncGuidanceStateToPipeline`, with `State.Guidanc
 track's own pair again, not the mirror's, and Swap A/B mirrors that pair: the line cycle button pushed twice and gave the
 next line the last one's pass and nudge (a tester's line opened 66 cm off, Couto da Ribeira, 5 Dec 2026). Swapped while it is
 driven, the line first keeps the pass and nudge it is driven on, without Tune on Line's own move (`MoveTakenOff`), and the
-mirror is no line's until the next cycle: with no GPS, a save put the pass of before on the line driven the other way
-(CodeRabbit, 2 Jan 2027), nor is the result of a cycle that began before the swap the line's (`GuidanceSnapshot.TrackAsItIs`:
-the same track object, its points replaced since). Tests: `TrackPassPositionTests`
+mirror is not its own until a cycle has taken it the other way round (`TrackPassPosition.IsOf`: the same track object, the
+points the cycle began with reversed since, `GuidanceSnapshot.TrackPoints`): with no GPS, or by the result of a cycle
+under way, a save put the pass of before on the line driven the other way (CodeRabbit, Fable, 2 Jan 2027). Tests: `TrackPassPositionTests`
 (Models), `TrackPassWidthTests`, `ToolProfilePassWidthsTests`, `GeoJsonFieldServiceTests` (`..._TheWidthATracksPassWasCountedIn_...`).
 After Sourcery's review of fork #478 (6 Dec 2026): the nudge is kept beside the number too (`Track.Nudge`, `nudge` in
 `field.geojson`, written with `passWidth`; `TrackPassPosition.Keep`, `Reset`, `Mirror`): one number cannot tell a nudge of

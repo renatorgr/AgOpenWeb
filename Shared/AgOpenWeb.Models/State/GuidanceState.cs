@@ -22,6 +22,9 @@ public class GuidanceState : ObservableObject
         set => SetProperty(ref _activeTrack, value);
     }
 
+    /// <summary>The active track's points as the cycle that gave this pass and nudge began (TrackPassPosition.IsOf). Fork only.</summary>
+    public System.Collections.Generic.List<Vec3>? TrackPoints { get; set; }
+
     // The offset line the tractor is actually steering to (the cycle's
     // DisplayTrack, parallel to ActiveTrack and shifted by the current pass).
     // Mirrored from the cycle in ApplyGpsCycleResult alongside the map-service
@@ -221,6 +224,7 @@ public class GuidanceState : ObservableObject
     public void Reset()
     {
         ActiveTrack = null;
+        TrackPoints = null;
         DisplayLine = null;
         ContourAhead = 0;
         ContourAheadM = 0;

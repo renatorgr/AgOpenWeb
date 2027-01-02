@@ -1382,6 +1382,12 @@ public partial class MainViewModel
     private void SwapTrackAB(Track track)
     {
         if (track.Points.Count < 2 || HasUnsavedChange(track)) return;
+        bool isActive = track == SelectedTrack;
+        if (isActive)
+        {
+            KeepWhereDriven(track); // a nudge since the last save goes along, without Tune on Line's own move
+            LineTuneViewModel?.MoveTakenOff();
+        }
 
         // Reverse the direction: points in reverse order AND each heading turned 180°.
         // Guidance reads the travel direction from ptA.Heading but the cross-track sign
@@ -1399,16 +1405,8 @@ public partial class MainViewModel
         // nudge to keep the guidance line where it physically is (an engaged tractor on
         // pass 3 right must not jump to pass 3 left). Pass n is (n + ½) widths out
         // (PassGeometry), so its mirror is pass -n - 1; on a boundary-follow track, -n.
-        // It is first kept as it is driven (the cycle's pass and nudge, a nudge since the last save too), and the pair
-        // mirrored goes to the pipeline with the re-pushed track. Until the cycle has taken that the mirror, State.Guidance,
-        // is the line's of before: none of it is this one's, whatever asks (a second swap, a save with no GPS).
-        bool isActive = track == SelectedTrack;
-        if (isActive && ReferenceEquals(State.Guidance.ActiveTrack, track))
-        {
-            KeepWhereDriven(track);
-            LineTuneViewModel?.MoveTakenOff(); // Tune on Line's own move is not in what it keeps
-            State.Guidance.ActiveTrack = null;
-        }
+        // The pair mirrored goes to the pipeline with the re-pushed track. Until the cycle has taken that the mirror,
+        // State.Guidance, is the line's of before (TrackPassPosition.IsOf), whatever asks: a second swap, a save with no GPS.
         int mirror = track.NoPassOffset ? 0 : -1;
         double width = TrackPassPosition.IsKeptWidth(track.PassWidth) ? track.PassWidth : ConfigStore.ActualToolWidth - ConfigStore.Tool.Overlap;
         // the pair as stored (pass, nudge) in its width, the nudge kept beside the number too (TrackPassPosition.Mirror)

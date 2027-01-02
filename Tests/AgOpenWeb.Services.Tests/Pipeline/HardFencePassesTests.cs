@@ -324,15 +324,16 @@ public class HardFencePassesTests
     [Test]
     public void A_lateral_move_out_across_a_hard_fence_is_refused()
     {
-        // On the first lap, heading north at the west point (the field on the right): a move to the
+        // On the first lap, heading north from the west point (the field on the right), driven along it: a move to the
         // left is out across the fence.
+        GpsCycleResult On(double s) => Cycle(-26 * Math.Cos(s / 26), 26 * Math.Sin(s / 26), s / 26);
         Open(hard: true, pass: 0);
         _pipeline.SetAutoSteerEngaged(true);
-        Cycle(-26, 0, 0);
+        On(0);
         _intents.RequestGuidanceSnap(left: true);
-        var refused = Cycle(-26, 0.2, 0);
+        var refused = On(0.2);
         _intents.RequestGuidanceSnap(left: false);
-        var moved = Cycle(-26, 0.4, 0);
+        var moved = On(0.4);
         Assert.Multiple(() =>
         {
             Assert.That(refused.Guidance!.HowManyPathsAway, Is.EqualTo(0));
