@@ -1,0 +1,715 @@
+// AgOpenWeb
+// Copyright (C) 2024-2026 AgOpenWeb Contributors
+// SPDX-License-Identifier: Apache-2.0
+//
+// Steer wizard, vehicle and tool picker.
+
+// ---- Steer Wizard — full-screen, host-driven. The host runs the real
+// SteerWizardViewModel; we rebuild #wz-content per step from the Wizard frame, edit via
+// the existing config.set bridge, and forward nav (wizard.*) + gated calibration
+// (wizard.action). Editable values display from the Config frame. ----
+const wzOverlay = document.getElementById('wizard-overlay');
+const wzContent = document.getElementById('wz-content');
+// stepKind|index of the currently-built content (rebuild on change — and on a unit
+// flip, which onUnitsChanged forces by clearing this).
+let _wzKey = '';
+let _wzStage = '', _wzStageAt = 0;   // the stage of a step with stages, and when it changed
+// The wizard takes AutoSteer off when it opens: never without asking while it steers (#1246).
+function openSteerWizard() {
+  if (typeof installerLockRefuses === 'function' && installerLockRefuses('steerwizard')) return; // locked by the installer (fork only)
+  if (lastTick && lastTick.op && lastTick.op.autoSteer) {
+    showConfirm(tr('Steer Wizard'), tr('The steer wizard takes AutoSteer off. Open it?'), openSteerWizardNow);
+    return;
+  }
+  openSteerWizardNow();
+}
+function openSteerWizardNow(confirmed) {
+  // A steering already set up is told what the wizard may change, and that a restore point is kept (fork only,
+  // js/restore-points.js; the host keeps it as the wizard opens).
+  if (!confirmed && typeof restoreSteerSetUp === 'function' && restoreSteerSetUp()) {
+    showConfirm(tr('Steer Wizard'),
+      tr('The steering is already set up. The wizard measures it again and can change its settings. They are kept as a restore point as it opens: File › Restore Settings puts them back. Open the Steer Wizard?'),
+      () => openSteerWizardNow(true));
+    return;
+  }
+  _wzKey = ''; wizard = null; wzGoneReset(); transport.send('wizard.open'); wzOverlay.classList.add('open'); }
+// Close on the closed message tells the host too (it stops saying so), from the screen in control.
+function wzClose(send) { if (send && (!_wzGone || iHoldControl)) transport.send('wizard.cancel'); wzOverlay.classList.remove('open'); wizard = null; _wzKey = ''; wzGoneReset(); }
+// The host closes the wizard when the screen in control goes away (its link quiet for 1.5 s, its
+// socket dropped), as it takes AutoSteer off (MainViewModel.OnBrowserControlEnded). This page can
+// come back from that with the wizard still on it (the window covered by another, a tablet that
+// slept), and then every button did nothing: the host had no wizard left to take them (a tester's
+// tractor, 18 Nov 2026). The host says it closed it (the Wizard frame's `closed`, once, and in the
+// seed of a screen that connects again): the page says so and leaves Close as the only button.
+let _wzGone = false;
+function wzHostClosed() {                                    // a closed Wizard frame (js/core.js)
+  if (!_wzGone && wzOverlay.classList.contains('open')) wzShowGone();
+}
+function wzGoneReset() {
+  if (!_wzGone) return;
+  _wzGone = false;
+  wzOverlay.classList.remove('gone');
+  asSetText('wz-cancel', tr('Cancel'));
+  wzContent.replaceChildren(); // not the old message on a wizard opened again: empty until its first frame
+}
+function wzShowGone() {
+  const w = wizard; // the last live frame: what is on the screen
+  _wzGone = true; _wzKey = '';
+  wzOverlay.classList.add('gone');
+  asSetText('wz-cancel', tr('Close'));
+  asSetText('wz-validation', '');
+  const el = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
+  wzContent.replaceChildren(el('wz-h1', tr('The steer wizard was closed')),
+    el('wz-desc', tr('The program closed the steer wizard: the screen in control stopped answering it for a moment (another window in front of it, the tablet asleep, the link lost).') +
+      (w && w.testActive ? ' ' + tr('The test that was running was stopped.') : '')));
+  // A tuning run's values, found and not taken: the lines before "Not in use yet".
+  const res = w && w.stepKind === 'tune' && (w.testStage | 0) === 3 ? (w.testResult || '') : '';
+  const cut = res.indexOf('\nNot in use yet');
+  if (cut > 0)
+    wzContent.append(el('wz-desc wz-gonefound', tr('Found by the last test, and not in use:') + '\n' + res.slice(0, cut) + '\n' +
+      tr('Type them on the AutoSteer page (Gain / PWM), or run the step again.')));
+  wzContent.append(el('wz-desc', tr('What the finished steps set is saved. Close this and open the wizard again to go on.')));
+}
+document.getElementById('wz-cancel').addEventListener('pointerdown', e => { e.stopPropagation(); wzClose(true); });
+document.getElementById('wz-skip').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('wizard.skip'); });
+document.getElementById('wz-back').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('wizard.back'); });
+document.getElementById('wz-next').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (wizard && wizard.isLast) { transport.send('wizard.finish'); wzClose(false); }
+  else transport.send('wizard.next');
+});
+// The zeros are asked first, on a click, as on their own cards: a finger that scrolls the step never takes one.
+const WZ_ASKED = { ZeroRoll: (e, send) => askRollZero(e, send), ZeroWas: (e, send) => askZeroWas(e, send) };
+wzContent.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'), ask = el && WZ_ASKED[el.dataset.act]; if (!ask || !iHoldControl) return;
+  const cmd = 'wizard.action|' + el.dataset.act;
+  ask(e, () => rnSend(cmd));
+});
+// Delegated content events: data-cfg="key:val" (config.set), data-hw="n" (hardware
+// level), data-act="Cmd" (gated wizard.action), data-wzset="Property:val" (gated
+// wizard.set on the step), data-tgl="key" (toggle), data-cfgnum (number input) on change.
+wzContent.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-cfg],[data-hw],[data-act],[data-wzset],[data-tgl]'); if (!el) return;
+  e.stopPropagation();
+  if (el.dataset.cfg) { const i = el.dataset.cfg.indexOf(':'); cfgSend(el.dataset.cfg.slice(0, i), el.dataset.cfg.slice(i + 1)); }
+  else if (el.dataset.hw != null) transport.send('wizard.hw|' + el.dataset.hw);
+  else if (el.dataset.act) {
+    if (WZ_ASKED[el.dataset.act]) return;   // on its click, below
+    // A button that appeared a moment ago where another was (Stop, then Continue or Use these
+    // values) gets the tap meant for the old one: not taken. Stop is always taken.
+    if (el.dataset.stage && el.dataset.act !== 'StopTest' && performance.now() - _wzStageAt < 700) return;
+    rnSend('wizard.action|' + el.dataset.act);
+  }
+  else if (el.dataset.wzset) rnSend('wizard.set|' + el.dataset.wzset);
+  else if (el.dataset.tgl) cfgSend(el.dataset.tgl, cfgGet(el.dataset.tgl) ? '0' : '1');
+});
+wzContent.addEventListener('change', e => {
+  const inp = e.target.closest('[data-cfgnum]'); if (!inp) return;
+  const v = readUnitInput(inp); if (Number.isFinite(v)) cfgSend(inp.dataset.cfgnum, v);
+});
+// Per-step content. Editable values read from the Config frame; live values get ids
+// (data-live) refreshed each frame. esc() guards interpolated strings.
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function wzVal(key, dflt) { const v = cfgGet(key); return typeof v === 'number' ? v : (dflt || 0); }
+// `unit` is the STORED unit key ('m', 'kmh', …) or a plain suffix ('deg', '') that
+// carries no conversion. Unit-keyed fields render the display value and tag the input
+// so the change handler converts back; applyUnits() re-steps them on a unit flip.
+// ownFw: its key in OWN_FIRMWARE (js/own-firmware.js), for the (i) and the lock with another firmware.
+function wzNum(label, sub, key, step, unit, ownFw) {
+  const known = UNIT_DEFS[unit];
+  const val = known ? roundDisplay(toDisplayUnit(wzVal(key), unit), unit) : wzVal(key);
+  const istep = known && !isMetric() ? known.impStep : (step || '0.01');
+  return '<div class="wz-fld"><label' + (ownFw ? ' class="needfw"' : '') + '>' + esc(label) + (ownFw ? ownFwButton(ownFw) : '') + '</label><div class="sub">' + esc(sub || '') + '</div>' +
+    '<input class="wz-num' + (ownFw ? ' needfw-ctl"' + (ownFwLocked() ? ' inert' : '') : '"') + ' data-cfgnum="' + key + '"' + (known ? ' data-unit="' + unit + '" data-mstep="' + (step || '0.01') + '"' : '') +
+    ' type="number" step="' + istep + '" value="' + val + '"><span class="wz-unit">' + esc(known ? unitLabel(unit) : (unit || '')) + '</span></div>';
+}
+function wzSeg(label, sub, key, opts) { // opts: [[text,val],...]
+  return '<div class="wz-row"><div class="lbl">' + esc(label) + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div><div class="wz-seg">' +
+    opts.map(o => '<button data-cfg="' + key + ':' + o[1] + '" data-activekey="' + key + '" data-activeval="' + o[1] + '">' + esc(o[0]) + '</button>').join('') + '</div></div>';
+}
+function wzTgl(label, sub, key) {
+  return '<div class="wz-row"><div class="lbl">' + esc(label) + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div><button class="wz-tgl" data-tgl="' + key + '" data-tglkey="' + key + '">Off</button></div>';
+}
+// CPD / Ackermann circle test (#154): Record plus the feedback a wizard owes the operator —
+// why Record can't start (or a low-fix warning), live progress, and the outcome.
+function wzCircleTest() {
+  return '<div class="wz-center wz-circle"><div class="wz-btnrow"><button class="wz-testbtn" data-act="StartRecording" id="wz-recbtn">Record</button></div>' +
+    '<div class="wz-hint" data-live="hint"></div><div class="wz-desc wz-phase" data-live="phase"></div><div class="wz-result" data-live="result"></div></div>';
+}
+// The Roll step's zero by turning round (fork only; the host's TractorRollTurnZeroService, the frame's rollTurn): one
+// button for both ways and Cancel, then the checks, the turn and the spot as the implement's card draws them
+// (drawRollTurnBox in js/network.js). Shown only when the frame carries it.
+function wzRollTurn() {
+  return '<div class="wz-rt" id="wz-rt" hidden><div class="wz-row"><div class="lbl">' + esc(tr('No level ground')) + '</div>' +
+    '<div class="wz-rt-btns"><button class="wz-testbtn" id="wz-rt-go" data-act="TurnRoundStart">' + esc(tr('Zero by turning round')) + '</button>' +
+    '<button class="wz-testbtn" id="wz-rt-cancel" data-act="TurnRoundCancel" hidden>' + esc(tr('Cancel')) + '</button></div></div>' +
+    '<div class="rt-step" id="wz-rt-step"></div>' +
+    '<div class="rt-checks" id="wz-rt-checks"><div class="rt-check" id="wz-rt-c1"></div><div class="rt-check" id="wz-rt-c2"></div>' +
+    '<div class="rt-check" id="wz-rt-c3"></div></div>' +
+    '<div class="rt-turnbox" id="wz-rt-turnbox" hidden><div class="rt-turned" id="wz-rt-turned"></div>' +
+    '<div class="rt-bar"><div class="rt-zone"></div><div class="rt-mid"></div><div class="rt-pin" id="wz-rt-pin"></div></div>' +
+    '<div class="rt-scale"><span>' + esc(tr('20° left')) + '</span><span>180°</span><span>' + esc(tr('20° right')) + '</span></div>' +
+    '<div class="sa-hint" id="wz-rt-side"></div><div class="rt-check" id="wz-rt-spot"></div>' +
+    '<div class="rt-view" id="wz-rt-view" hidden><div class="rt-vveh" id="wz-rt-vveh"><div class="rt-vbody" id="wz-rt-vbody"></div><div class="rt-vwheel" id="wz-rt-vw1"></div><div class="rt-vwheel" id="wz-rt-vw2"></div><div class="rt-vwheel" id="wz-rt-vf1"></div><div class="rt-vwheel" id="wz-rt-vf2"></div></div>' +
+    '<div class="rt-vzone" id="wz-rt-vzone"><div class="rt-vmark" id="wz-rt-vm1"></div><div class="rt-vmark" id="wz-rt-vm2"></div><div class="rt-vx"></div></div><div class="rt-vdot" id="wz-rt-vdot"></div><div class="rt-vscale" id="wz-rt-vscale"></div></div><div class="rt-dir" id="wz-rt-dir"></div></div>' +
+    '<div class="wz-hint" id="wz-rt-hint"></div></div>';
+}
+// Draws it from the frame's rollTurn (null: not shown). The button names the way to measure; it takes no tap while a way
+// is measured (no data-act then), as the host would refuse it.
+function wzRenderRollTurn(t) {
+  const box = document.getElementById('wz-rt');
+  box.hidden = !t;
+  if (!t) return;
+  const step = t.step || 0, texts = tractorTurnTexts(t);
+  document.getElementById('wz-rt-step').textContent = texts.step;
+  const go = document.getElementById('wz-rt-go');
+  go.textContent = texts.button;
+  go.dataset.act = step === 2 ? 'TurnRoundSecond' : step === 0 ? 'TurnRoundStart' : '';
+  go.classList.toggle('disabled', !iHoldControl || step === 1 || step === 3);
+  document.getElementById('wz-rt-cancel').hidden = !step;
+  drawRollTurnBox('wz-rt-', tractorTurnBox(t));
+  document.getElementById('wz-rt-hint').textContent = texts.hint;
+}
+// The words of the tractor's roll zero by turning round for its step (t.step, t.left, t.first), shared by the steer
+// wizard's Roll step and the Tractor Roll Zero card (renderTractorTurn in js/hud-tools.js): the step's line, the button
+// for both ways and the hint under it. With one antenna (t.checks' RT_BYDRIVE, js/network.js) the hints say to drive the
+// last 3 m straight onto the marks: that drive gives each way's heading.
+function tractorTurnTexts(t) {
+  const step = t.step || 0, num = (v, d) => Number.isFinite(v) ? v.toFixed(d) : '—', left = Math.ceil(t.left || 0);
+  const one = ((t.checks || 0) & RT_BYDRIVE) !== 0;
+  return {
+    step: [tr('Not started'), tr('Measuring the first way'), tr('First way measured: turn round'), tr('Measuring the second way')][step] || '',
+    button: step === 1 ? tr('Measuring the first way… {s} s', { s: left })
+      : step === 2 ? tr('Turned round: measure the second way')
+      : step === 3 ? tr('Measuring the second way… {s} s', { s: left })
+      : tr('Zero by turning round'),
+    hint: step === 2
+      ? (one
+        ? tr('First way: roll {r}° as sent. Turn round and drive the last 3 m straight forwards onto the marks, the rear wheels swapped (each wheel on the other\'s mark), until the turn and the spot are green, stand still and press.', { r: num(t.first, 2) })
+        : tr('First way: roll {r}° as sent. Turn round and put the rear wheels on the marks, swapped (each wheel on the other\'s mark), until the turn and the spot are green, stand still and press.', { r: num(t.first, 2) }))
+      : step === 1 || step === 3 ? tr('Keep still. The tractor\'s GPS must stay RTK fixed.')
+      : tr('Ground that looks level may not be. Stand still with the checks above green, mark where the rear wheels stand and press. Turn round, put the rear wheels on the marks swapped, stand still and press again. The roll is averaged 10 s each way and the zero is the mean of the two ways, so the ground\'s own roll cancels.')
+        + (one ? ' ' + tr('With one antenna, drive the last 3 m straight forwards onto the marks each way: that drive gives the heading, and the IMU shows the tractor did not turn.') : ''),
+  };
+}
+// What drawRollTurnBox draws of the tractor's (the rear axle's spot, 25 cm along at most), from the wizard's frame or the
+// Status frame's tail.
+// The top view draws its rear wheels and their marks at the vehicle's track, wheelbase and rear tyre (Vehicle ›
+// Wheels; 0.5 by 1.6 m with none set), from the Config frame.
+function tractorTurnBox(t) {
+  const veh = (typeof config !== 'undefined' && config && config.vehicle) || {};
+  const tyre = typeof tyreMetres === 'function' ? tyreMetres(veh.rearTyre) : null;
+  const ftyre = typeof tyreMetres === 'function' ? tyreMetres(veh.frontTyre) : null;
+  const wheelbase = veh.wheelbase > 0.5 ? veh.wheelbase : 2.7;
+  // the nose: the front 3-point hitch when it is further on (held to 2.5 m past the front axle), else 0.9 m past the
+  // front axle, as the map draws a tractor's front (js/map-draw.js)
+  const hitch = Math.abs(veh.frontHitchLength || 0);
+  return {
+    checks: t.checks, off: t.off, across: t.across, along: t.along,
+    notHeard: tr('The tractor\'s GPS is not heard'),
+    spot: (a, l) => tr('Rear axle from the first spot: {a} cm across (15 at most), {l} cm along (25 at most)', { a: rtCm(a), l: rtCm(l) }),
+    maxAlong: 0.25,   // RollTurnZero.TractorMaxApartAlongM
+    wheels: {
+      track: veh.trackWidth > 0.5 ? veh.trackWidth : 1.8, wheelbase,
+      nose: Math.max(wheelbase + 0.9, Math.min(hitch, wheelbase + 2.5)),
+      w: tyre ? tyre.w : 0.5, d: tyre ? tyre.d : 1.6,
+      fw: ftyre ? ftyre.w : 0.4, fd: ftyre ? ftyre.d : 1.15,
+    },
+    toSpot: (along, across) => tr('The marks: {along}, {across}', { along, across }),
+  };
+}
+function wzLive(lbl, key) { return '<div class="wz-live"><div class="big" data-live="' + key + '">—</div><div class="lbl">' + esc(lbl) + '</div></div>'; }
+function buildWizardContent(w) {
+  const cfg = config || {}, veh = cfg.vehicle || {}, ast = cfg.autosteer || {}, roll = cfg.roll || {};
+  const ty = Math.max(0, Math.min(3, (veh.type | 0)));
+  const head = '<div class="wz-h1">' + esc(w.title) + '</div><div class="wz-desc">' + esc(w.description) + '</div>';
+  switch (w.stepKind) {
+    case 'welcome': return head + '<div class="wz-center"><div class="wz-okcard"><div class="t">AutoSteer</div><div class="s">Configuration Wizard</div></div></div>';
+    case 'vehicleType': {
+      const c = (i, ic, t) => '<div class="wz-card" data-cfg="vehicle.type:' + i + '" data-activekey="vehicle.type" data-activeval="' + i + '"><img src="/icons/' + ic + '.png"><div class="t">' + esc(t) + '</div></div>';
+      return head + '<div class="wz-cards four">' + c(0, 'WheelbaseTractor', tr('Tractor')) + c(1, 'WheelbaseHarvester', tr('Harvester')) + c(2, 'WheelbaseArticulated', tr('4WD / Articulated')) + c(3, 'WheelbaseSprayer', tr('Self-propelled sprayer')) + '</div>';
+    }
+    case 'hardware': {
+      const c = (i, ic, t, s) => '<div class="wz-card" data-hw="' + i + '" data-activehw="' + i + '"><img src="/icons/' + ic + '.png"><div class="t">' + esc(t) + '</div><div class="s">' + esc(s) + '</div></div>';
+      return head + '<div class="wz-cards">' + c(0, 'NavigationSettings', tr('GPS Only'), tr('Light bar guidance only')) + c(1, 'AutoSteerConf', tr('AutoSteer'), tr('Motor/valve, WAS, IMU')) + c(2, 'Settings48', tr('Full Setup'), tr('Steering + section control')) + '</div>';
+    }
+    case 'dimensions':
+      return head + '<div class="wz-panels"><div class="wz-panel"><img class="dia" src="/icons/' + ['WheelbaseTractor', 'WheelbaseHarvester', 'WheelbaseArticulated', 'WheelbaseSprayer'][ty] + '.png">' + wzNum(tr('Wheelbase'), tr('Front to rear axle distance'), 'vehicle.wheelbase', '0.01', 'm') + '</div>' +
+        '<div class="wz-panel"><img class="dia" src="/icons/' + ['TrackWidthTractor', 'TrackWidthHarvester', 'TrackWidthArticulated', 'TrackWidthSprayer'][ty] + '.png">' + wzNum(tr('Track width'), tr('Left to right wheel center'), 'vehicle.trackWidth', '0.01', 'm') + '</div></div>';
+    case 'antenna':
+      return head + '<div class="wz-panels"><div class="wz-panel"><img class="dia" src="/icons/' + ['AntennaTractorTop', 'AntennaHarvesterTop', 'AntennaArticulatedTop', 'AntennaSprayerTop'][ty] + '.png">' +
+        wzNum(tr('Pivot distance'), tr('Antenna to rear axle (+ = ahead)'), 'vehicle.antennaPivot', '0.01', 'm') + wzNum(tr('Antenna height'), tr('Above ground level'), 'vehicle.antennaHeight', '0.01', 'm') + '</div>' +
+        '<div class="wz-panel"><img class="dia" src="/icons/' + ['AntennaTractorOffset', 'AntennaHarvesterOffset', 'AntennaArticulatedOffset', 'AntennaSprayerOffset'][ty] + '.png"><div class="wz-fld"><label>Lateral Offset</label><div class="sub">From centerline (+ = right)</div><div class="wz-seg">' +
+        ['left', 'center', 'right'].map(v => '<button data-cfg="vehicle.antennaSide:' + v + '" data-activekey="vehicle.antennaSide" data-activeval="' + v + '">' + v[0].toUpperCase() + v.slice(1) + '</button>').join('') + '</div></div>' +
+        // How far from the centre line: Left and Right alone set 0.5 m on a centred antenna, and the step had no box to type it.
+        wzNum(tr('Distance from centerline'), tr('+ = right, - = left'), 'vehicle.antennaOffset', '0.01', 'm') + '</div></div>';
+    case 'hwconfig':
+      return head + '<div class="wz-rows">' +
+        wzSeg(tr('Steer enable method'), null, 'autosteer.externalEnable', [[tr('None'), 0], [tr('Switch'), 1], [tr('Button'), 2]]) +
+        wzSeg(tr('Motor driver'), null, 'autosteer.motorDriver', [['IBT2', 0], ['Cytron', 1]]) +
+        wzSeg(tr('A/D converter'), null, 'autosteer.adConverter', [[tr('Differential'), 0], [tr('Single'), 1]]) +
+        wzTgl(tr('Invert steer enable relay'), tr('Inverts the relay that enables the motor'), 'autosteer.invertRelays') +
+        wzTgl(tr('Danfoss valve'), tr('Enable for Danfoss hydraulic steering'), 'autosteer.danfossEnabled') + '</div>';
+    case 'roll':
+      // Reuse the map's roll gauge: a green bar that rotates around (100,40) by the
+      // live roll, with pink scale marks and the degree readout.
+      return head + '<div class="wz-center"><svg width="260" height="104" viewBox="0 0 200 80">' +
+        '<path fill="none" stroke="#E91E90" stroke-width="2.5" stroke-linecap="round" d="M 70,12 A 22,28 0 0 0 70,68 M 59,20 L 51,20 M 52,30 L 44,30 M 48,40 L 40,40 M 52,50 L 44,50 M 59,60 L 51,60"/>' +
+        '<path fill="none" stroke="#E91E90" stroke-width="2.5" stroke-linecap="round" d="M 130,12 A 22,28 0 0 1 130,68 M 141,20 L 149,20 M 148,30 L 156,30 M 152,40 L 160,40 M 148,50 L 156,50 M 141,60 L 149,60"/>' +
+        '<rect id="wz-roll-bar" x="50" y="38" width="100" height="4" rx="2" fill="#2ECC71"/>' +
+        '<circle cx="100" cy="40" r="3" fill="#fff"/>' +
+        '<text id="wz-roll-deg" x="100" y="32" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold" font-family="system-ui,sans-serif">0.0</text>' +
+        '</svg></div>' +
+        '<div class="wz-rows">' + wzTgl(tr('Invert roll'), null, 'roll.isRollInvert') +
+        '<div class="wz-row"><div class="lbl">Zero Roll</div><button class="wz-testbtn" data-act="ZeroRoll">Zero Roll</button></div>' +
+        '<div class="wz-row"><div class="lbl">Roll Zero Offset</div><div class="lbl"><span data-live="rollzero">—</span></div></div></div>' +
+        wzRollTurn() + '<div class="wz-desc" data-live="result"></div>';
+    case 'was':
+      return head + wzLive(tr('Live Steer Angle'), 'angle') +
+        '<div class="wz-rows"><div class="wz-row"><div class="lbl">Zero WAS</div><button class="wz-testbtn" data-act="ZeroWas">Zero WAS</button></div>' +
+        wzTgl(tr('Invert WAS'), tr('Enable if steering reads backwards'), 'autosteer.invertWas') +
+        '<div class="wz-row"><div class="lbl">WAS Offset</div><div class="lbl"><span data-live="wasoffset">—</span> counts</div></div></div>' +
+        '<div class="wz-desc" data-live="result"></div>';
+    case 'motor':
+      return head + wzLive(tr('Live Steer Angle'), 'angle') + '<div class="wz-center wz-testcol"><button class="wz-testbtn" data-act="StartTest">Start Motor Test</button>' +
+        '<div class="wz-hint" data-live="hint"></div><div class="wz-desc" data-live="phase"></div><div class="wz-desc" data-live="result"></div></div>';
+    case 'maxangle':
+      // Wheels that stop short of a lock: the result ends with what to check, folded away.
+      return head + wzLive(tr('Live Steer Angle'), 'angle') + '<div class="wz-center wz-testcol"><button class="wz-testbtn" data-act="StartTest">Start Max Angle Test</button>' +
+        '<div class="wz-hint" data-live="hint"></div><div class="wz-desc" data-live="phase"></div><div class="wz-desc" data-live="result"></div>' +
+        '<details class="wz-tunemore" data-fold="howto"><summary>' + esc(tr('What to check')) + '</summary><div class="wz-desc wz-howto" data-live="howto"></div></details></div>';
+    case 'cpd':
+      return head + '<div class="wz-testtop"><div class="wz-prereq"><div class="ttl">Prerequisites</div><div class="it">GPS: <b data-live="fix">—</b> (RTK Fixed recommended)</div><div class="it">Speed: <b data-live="speed">—</b> ' + esc(tr('(aim for ~{speed})', { speed: fmtUnit(5, 'kmh', 0) })) + '</div></div>' +
+        wzLive(tr('Live Steer Angle'), 'angle') + '</div>' + wzCircleTest() +
+        '<div class="wz-rows">' + wzNum(tr('Counts Per Degree'), null, 'autosteer.countsPerDegree', '1', '') + '</div>';
+    case 'ackermann':
+      return head + '<div class="wz-testtop"><div class="wz-prereq"><div class="ttl">Prerequisites</div><div class="it">GPS: <b data-live="fix">—</b> (RTK Fixed recommended)</div><div class="it">Speed: <b data-live="speed">—</b> ' + esc(tr('(aim for ~{speed})', { speed: fmtUnit(5, 'kmh', 0) })) + '</div></div>' +
+        wzLive(tr('Live Steer Angle'), 'angle') + '</div>' + wzCircleTest() +
+        '<div class="wz-rows">' + wzNum(tr('Ackermann'), tr('100 = neutral'), 'autosteer.ackermann', '1', '') + '</div>';
+    case 'tune': {
+      // The host's step says where it is (testStage: 0 idle, 1 running, 2 stop check passed,
+      // 3 values found, 4 values in use); each button names the stages it shows in.
+      const sp = (v, t) => '<button data-wzset="TargetWheelSpeed:' + v + '" data-choice="' + v + '">' + esc(t) + '</button>';
+      // (The speed choice and the live angle make room for the values found: a 5" screen shows them without scrolling.)
+      return head + '<div class="wz-testtop" data-stage="0 1 2 4"><div class="wz-prereq"><div class="ttl">Wheel speed wanted</div>' +
+        '<div class="it">' + esc(tr('How fast the wheels turn at the Max Limit: 15, 25 or 35°/s')) + '</div>' +
+        '<div class="wz-seg wz-tunespeed">' + sp(15, tr('Gentle')) + sp(25, tr('Normal')) + sp(35, tr('Fast')) + '</div></div>' +
+        wzLive(tr('Live Steer Angle'), 'angle') + '</div>' +
+        '<div class="wz-center wz-circle"><div class="wz-btnrow">' +
+        '<button class="wz-testbtn" data-act="StartTest" data-stage="0">Start</button>' +
+        '<button class="wz-testbtn" data-act="StartTest" data-stage="4">Run again</button>' +
+        '<button class="wz-testbtn" data-act="Continue" data-stage="2">Continue</button>' +
+        '<button class="wz-testbtn" data-act="Accept" data-stage="3">Use these values</button>' +
+        '<button class="wz-testbtn alt" data-act="Discard" data-stage="3">Keep the old values</button>' +
+        '<button class="wz-testbtn stop" data-act="StopTest" data-stage="1 2">Stop</button>' +
+        '</div><div class="wz-hint" data-live="hint"></div><div class="wz-desc wz-phase" data-live="phase"></div><div class="wz-desc wz-tuneresult" data-live="result"></div>' +
+        '<details class="wz-tunemore" data-fold="measured"><summary>Measurements</summary><div class="wz-desc" data-live="measured"></div></details></div>' +
+        '<div class="wz-rows" data-stage="0 2 3 4">' +
+        // fork: each side's Minimum To Move and the balance the step finds (PGN 252, PGN 251 bytes 10, 11); locked with
+        // another firmware connected, which reads the one value above them
+        wzNum(tr('Minimum To Move'), null, 'autosteer.minPwm', '1', '').replace('wz-fld', 'wz-fld fw-one') +
+        wzNum(tr('Minimum To Move Right'), null, 'autosteer.minPwmRight', '1', '', 'minToMove') +
+        wzNum(tr('Minimum To Move Left'), null, 'autosteer.minPwmLeft', '1', '', 'minToMove') +
+        wzNum(tr('Max Limit'), null, 'autosteer.maxPwm', '1', '') +
+        wzNum(tr('Proportional Gain'), null, 'autosteer.proportionalGain', '1', '') +
+        wzNum(tr('Slow the Faster Side (%)'), tr('+ the right side, - the left'), 'autosteer.sideBalance', '1', '', 'sideBalance') +
+        // fork: the wheel speed at Max Limit, for the warning to slow down before a U-turn
+        wzNum(tr('Wheel speed (°/s)'), tr('For the U-turn speed warning; 0 = not measured'), 'autosteer.wheelSpeed', '1', '') + '</div>';
+    }
+    case 'gains':
+      return head + '<div class="wz-rows">' + wzTgl(tr('Guidance algorithm (Stanley)'), tr('Pure Pursuit default; Stanley more responsive at low speed'), 'autosteer.isStanleyMode') +
+        wzNum(tr('Proportional gain (Kp)'), tr('Start at 10, increase for faster correction'), 'autosteer.proportionalGain', '1', '') +
+        wzNum(tr('Integral gain (Ki)'), tr('Start at 0, only increase for drift'), 'autosteer.integralGain', '0.01', '') +
+        wzNum(tr('Steer response hold'), tr('Look-ahead (higher = smoother)'), 'autosteer.steerResponseHold', '0.1', '') +
+        wzNum(tr('Side hill compensation'), tr('Degrees per degree of roll (0-1.0)'), 'autosteer.sideHillCompensation', '0.01', '') + '</div>';
+    case 'speed':
+      return head + '<div class="wz-rows">' +
+        wzNum(tr('Min steer speed'), tr('Engage above this speed'), 'autosteer.minSteerSpeed', '0.1', 'kmh') +
+        wzNum(tr('Max steer speed'), tr('Safety cutoff speed'), 'autosteer.maxSteerSpeed', '0.1', 'kmh') +
+        wzTgl(tr('Turn Sensor'), tr('Steering wheel encoder'), 'autosteer.turnSensorEnabled') +
+        wzTgl(tr('Pressure sensor'), tr('Hydraulic stall detection'), 'autosteer.pressureSensorEnabled') +
+        wzTgl(tr('Current sensor'), tr('Motor current obstruction detection'), 'autosteer.currentSensorEnabled') +
+        wzTgl(tr('Steer in reverse'), tr('Allow steering while reversing'), 'autosteer.steerInReverse') +
+        wzNum(tr('Deadzone heading'), tr('Heading error tolerance'), 'autosteer.deadzoneHeading', '0.01', 'deg') + '</div>';
+    case 'finish':
+      // The result line names the tests not run (empty when all were).
+      return head + '<div class="wz-desc" data-live="result"></div><div class="wz-center"><div class="wz-okcard"><div class="ok">OK</div><div class="t">Ready to finish</div><div class="s">Click Finish to save the settings and close the wizard</div></div></div>';
+    default: return head;
+  }
+}
+// A test's result. A line that starts with "⚠ " is a warning (the test did not give what it
+// should): it gets a box of its own, as plain text it was read past.
+function wzResult(text) {
+  for (const el of wzContent.querySelectorAll('[data-live="result"]')) {
+    if (el._wzText === text) continue;
+    el._wzText = text;
+    el.replaceChildren();
+    let plain = [];
+    const flush = () => { if (plain.length) el.append(plain.join('\n')); plain = []; };
+    for (const line of text.split('\n')) {
+      if (!line.startsWith('\u26a0 ')) { plain.push(line); continue; }
+      flush();
+      const box = document.createElement('div');
+      box.className = 'wz-warn';
+      box.textContent = line.slice(2);
+      el.append(box);
+    }
+    flush();
+  }
+}
+// "What to check", one point a line, set out as a list: "• " a case, "– " a kind of steering
+// (a valve block, a motor on the steering wheel), "1. " a step, "· " a point. As running text
+// the tester could not find his own steering's part.
+function wzHowTo(text) {
+  for (const el of wzContent.querySelectorAll('[data-live="howto"]')) {
+    if (el._wzText === text) continue;
+    el._wzText = text;
+    el.replaceChildren();
+    for (const line of text.split('\n')) {
+      if (!line) continue;
+      const lvl = line.startsWith('\u2022 ') ? 1 : line.startsWith('\u2013 ') ? 2 : /^(\d+\.|\u00b7) /.test(line) ? 3 : 0;
+      const d = document.createElement('div');
+      d.className = 'wz-hl' + lvl;
+      d.textContent = line;
+      el.append(d);
+    }
+  }
+}
+function renderWizard() {
+  const w = wizard;
+  if (!w || _wzGone) return;
+  // Chrome (every frame).
+  asSetText('wz-step', tr('Step {n} of {total}', { n: w.stepIndex + 1, total: w.totalSteps }));
+  document.getElementById('wz-progressbar').style.width = (w.totalSteps ? (w.stepIndex + 1) / w.totalSteps * 100 : 0) + '%';
+  asSetText('wz-was', (w.statusWas || 0).toFixed(1) + '°'); asSetText('wz-roll', (w.statusRoll || 0).toFixed(1) + '°');
+  asSetText('wz-gps', w.statusGps || '—'); asSetText('wz-speed', fmtUnit(w.statusSpeed || 0, 'kmh', 1)); asSetText('wz-pwm', w.statusPwm | 0);
+  const next = document.getElementById('wz-next');
+  next.textContent = w.isLast ? tr('Finish') : tr('Next');
+  next.classList.toggle('disabled', !(w.isLast || w.canNext));
+  document.getElementById('wz-back').classList.toggle('disabled', !w.canBack);
+  document.getElementById('wz-skip').style.display = w.canSkip ? '' : 'none';
+  // Why Next / Finish did nothing (the host's check of the step), until it passes.
+  asSetText('wz-validation', w.validation || '');
+  // Rebuild content only on step change. The step's markup is fixed; every text in it (the host's
+  // title and description, the labels) goes through esc() in buildWizardContent and its helpers.
+  const key = w.stepKind + '|' + w.stepIndex;
+  if (key !== _wzKey) { _wzKey = key; wzContent.innerHTML = buildWizardContent(w); }
+  // Active states (selection cards / segments / toggles) + live values, every frame.
+  for (const el of wzContent.querySelectorAll('[data-activekey]'))
+    el.classList.toggle('active', String(cfgGet(el.dataset.activekey)) === el.dataset.activeval);
+  for (const el of wzContent.querySelectorAll('[data-activehw]'))
+    el.classList.toggle('active', w.hardwareLevel === +el.dataset.activehw);
+  for (const el of wzContent.querySelectorAll('[data-tglkey]')) {
+    const on = !!cfgGet(el.dataset.tglkey); el.classList.toggle('on', on); el.textContent = on ? tr('On') : tr('Off');
+  }
+  for (const el of wzContent.querySelectorAll('[data-act],[data-wzset]')) {
+    el.classList.toggle('disabled', !iHoldControl);
+    if (el.dataset.act === 'ZeroRoll') rollZeroButton(el, tr('Zero Roll'));   // off while the tractor moves (js/left-nav.js)
+  }
+  // A step with stages (the wheel tuning): its buttons and fields show in the stages they name.
+  const stage = String(w.testStage | 0);
+  if (stage !== _wzStage) { _wzStage = stage; _wzStageAt = performance.now(); }
+  for (const el of wzContent.querySelectorAll('[data-stage]'))
+    el.style.display = el.dataset.stage.split(' ').includes(stage) ? '' : 'none';
+  for (const el of wzContent.querySelectorAll('[data-choice]'))
+    el.classList.toggle('active', Math.round(w.testChoice || 0) === +el.dataset.choice);
+  const live = (k, v) => { for (const el of wzContent.querySelectorAll('[data-live="' + k + '"]')) el.textContent = v; };
+  live('angle', (w.liveAngle || 0).toFixed(1) + '°'); live('roll', (w.liveRoll || 0).toFixed(2) + '°');
+  live('error', (w.liveError || 0).toFixed(1)); live('phase', w.testPhase || '');
+  // A result may end with its measurements, or with what to check, after a line of their own (in
+  // that order when both): the page folds them away.
+  let res = w.testResult || '';
+  for (const [mark, key] of [['\nWhat to check:\n', 'howto'], ['\nMeasurements:\n', 'measured']]) {
+    const cut = res.indexOf(mark);
+    (key === 'howto' ? wzHowTo : t => live(key, t))(cut < 0 ? '' : res.slice(cut + mark.length));
+    for (const el of wzContent.querySelectorAll('[data-fold="' + key + '"]')) el.style.display = cut < 0 ? 'none' : '';
+    if (cut >= 0) res = res.slice(0, cut);
+  }
+  wzResult(res);
+  live('fix', w.fixLabel || (w.statusGps || '—')); live('speed', fmtUnit(w.statusSpeed || 0, 'kmh', 1));
+  live('rollzero', wzVal('roll.rollZero').toFixed(2)); live('wasoffset', wzVal('autosteer.wasOffset') | 0);
+  // Roll gauge (roll-calibration step): rotate the bar by the live roll, like the map.
+  const rb = document.getElementById('wz-roll-bar');
+  if (rb) { const rv = w.liveRoll || w.statusRoll || 0; rb.setAttribute('transform', 'rotate(' + rv.toFixed(2) + ' 100 40)'); const rd = document.getElementById('wz-roll-deg'); if (rd) rd.textContent = rv.toFixed(1); }
+  live('hint', w.recordHint || '');
+  if (document.getElementById('wz-rt')) wzRenderRollTurn(w.rollTurn);
+  const rec = document.getElementById('wz-recbtn');
+  if (rec) {
+    rec.textContent = w.testActive ? tr('Stop') : tr('Record'); rec.dataset.act = w.testActive ? 'StopRecording' : 'StartRecording';
+    // CPD / Ackermann report whether Record can start; the hint says why not.
+    if (w.stepKind === 'cpd' || w.stepKind === 'ackermann')
+      rec.classList.toggle('disabled', !iHoldControl || (!w.testActive && !w.canRecord));
+  }
+  // Keep number fields in step with the store (a test result or another client can change
+  // it) — except the one being typed in.
+  for (const el of wzContent.querySelectorAll('input[data-cfgnum]')) {
+    if (el === document.activeElement) continue;
+    const u = el.dataset.unit, known = u && UNIT_DEFS[u];
+    const v = String(known ? roundDisplay(toDisplayUnit(wzVal(el.dataset.cfgnum), u), u) : wzVal(el.dataset.cfgnum));
+    if (el.value !== v) el.value = v;
+  }
+}
+
+function renderSettings() {
+  // Re-read the open config panel(s) when a fresh config frame arrives.
+  if (configDirty) {
+    configDirty = false;
+    if (vcPanel.classList.contains('open')) populateVehicleCfg(false);
+    if (tcPanel.classList.contains('open')) populateToolCfg(false);
+    if (saPanel.classList.contains('open')) populateScreenAlerts();
+    if (asPanel.classList.contains('open')) populateAutoSteer(false);
+    if (document.getElementById('viewsettings').classList.contains('open')) renderViewSettings();
+    if (document.getElementById('vehtoolhub').classList.contains('open')) fillHubImplements(false);
+  }
+  // AutoSteer live telemetry rides every status frame (not just config changes).
+  if (asPanel.classList.contains('open')) renderAutoSteerLive();
+  // Smart-WAS stats refresh while its modal is open.
+  if (swPanel.classList.contains('open')) populateSmartWas();
+  if (ltPanel.classList.contains('open')) populateLineTune();
+  // Steer Wizard: re-render while open (host-driven; live every frame).
+  wizardDirty = false;
+  if (wzOverlay.classList.contains('open')) renderWizard();
+  // Re-read the hub when a fresh profiles frame arrives.
+  if (profilesDirty) { profilesDirty = false; if (document.getElementById('vehtoolhub').classList.contains('open')) refreshHub(true); }
+  // Network IO panel: module/NTRIP readouts ride the Status frame → refresh each frame.
+  if (nioPanel.classList.contains('open')) renderNetworkIo();
+  if (ntsPanel.classList.contains('open')) renderNtripSettings();
+  if (rtPanel.classList.contains('open')) renderRollTurn(statusBar);
+  if (sdPanel.classList.contains('open')) renderSystemData();
+  // The profile list marks the one in use: redrawn only when that changes, not on every frame.
+  const useKey = ntripProfiles ? ntripProfiles.profiles.map(ntripProfileInUse).join() : '';
+  if (useKey !== _ntripUseKey) { _ntripUseKey = useKey; if (document.getElementById('ntripprofiles').classList.contains('open')) renderNtripList(); }
+  // NTRIP test result rides the Status frame while a test is in flight.
+  if (_nteTestActive && document.getElementById('ntripeditor').classList.contains('open') && statusBar)
+    document.getElementById(_nteTestWhich === 'fb' ? 'nte-fb-teststatus' : 'nte-teststatus').textContent = statusBar.ntripTestStatus || '';
+  // Re-read the NTRIP list/editor fields when a fresh profiles frame arrives.
+  if (ntripDirty) {
+    ntripDirty = false;
+    if (document.getElementById('ntripprofiles').classList.contains('open')) renderNtripList();
+    if (document.getElementById('ntripeditor').classList.contains('open')) renderNteFields();
+  }
+  // Field Operations: status pill rides scene/status; Fields-and-Jobs lists re-read on a
+  // fresh FieldOps frame.
+  if (document.getElementById('fieldops').classList.contains('open')) renderFieldOps();
+  if (document.getElementById('newfield').classList.contains('open')) renderNewField();
+  if (fieldOpsDirty) {
+    fieldOpsDirty = false;
+    if (document.getElementById('fieldsandjobs').classList.contains('open')) renderFieldsAndJobs();
+    if (document.getElementById('resumejob').classList.contains('open')) renderResumeJob();
+    // The Import folder's files: one copied in while a picker is open shows up in it.
+    if (fieldOps) {
+      if (document.getElementById('kmlimport').classList.contains('open')) fillSelect(document.getElementById('kml-file'), fieldOps.kmlFiles);
+      if (document.getElementById('isoimport').classList.contains('open')) fillSelect(document.getElementById('iso-file'), fieldOps.isoFiles);
+      if (document.getElementById('kmlboundary').classList.contains('open')) renderKmlBoundary();
+    }
+  }
+  if (agShareDirty) {
+    agShareDirty = false;
+    if (document.getElementById('agsettings').classList.contains('open')) renderAgSettings();
+    if (document.getElementById('agupload').classList.contains('open')) renderAgUpload();
+    if (document.getElementById('agdownload').classList.contains('open')) renderAgDownload();
+  }
+  // App Settings units/toggles ride config+status (every frame while open).
+  if (document.getElementById('appsettings').classList.contains('open')) renderAppSettings();
+  if (appInfoDirty) {
+    appInfoDirty = false;
+    if (document.getElementById('language').classList.contains('open')) renderLanguage();
+    if (document.getElementById('logviewer').classList.contains('open')) renderLogViewer();
+    if (document.getElementById('hotkeys').classList.contains('open')) renderHotkeys();
+    if (document.getElementById('about').classList.contains('open')) renderAbout();
+    if (document.getElementById('bugreport').classList.contains('open')) renderBugReport();
+  }
+}
+
+// ---- Vehicle & Tool picker hub ----
+const HUB = {
+  summary: document.getElementById('vth-summary'),
+  curVeh: document.getElementById('vth-curveh'), curTool: document.getElementById('vth-curtool'),
+  vehList: document.getElementById('vth-vehlist'), toolList: document.getElementById('vth-toollist'),
+  vehPrev: document.getElementById('vth-vehprev'), toolPrev: document.getElementById('vth-toolprev'),
+  vehName: document.getElementById('vth-vehname'), toolName: document.getElementById('vth-toolname'),
+  status: document.getElementById('vth-status'), load: document.getElementById('vth-load'),
+  implement: document.getElementById('vth-implement'), toolConfig: document.getElementById('vth-toolconfig'),
+};
+function hubSend(cmd, arg) { transport.send(arg == null ? cmd : cmd + '|' + arg); }
+// keepPick: the name picked stays picked (a profiles frame while the hub is open); otherwise the list
+// shows the profile in use.
+function fillHubList(sel, entries, activeName, keepPick) {
+  const prev = sel.value;
+  sel.innerHTML = '';
+  for (const e of entries) {
+    const o = document.createElement('option');
+    o.value = e.name; o.textContent = e.name + (e.name === activeName ? '  ●' : '');
+    sel.appendChild(o);
+  }
+  sel.value = keepPick && entries.some(e => e.name === prev) ? prev : activeName;
+}
+function hubPreview(entries, name) { const e = entries.find(x => x.name === name); return e ? e.preview : ''; }
+function hubUpdatePreviews() {
+  if (!profiles) return;
+  HUB.vehPrev.textContent = hubPreview(profiles.vehicles, HUB.vehList.value);
+  HUB.toolPrev.textContent = hubPreview(profiles.tools, HUB.toolList.value);
+  HUB.summary.textContent = tr('Selected: {name}', { name: (HUB.vehList.value || profiles.activeVehicle) +
+    ' / ' + (HUB.toolList.value || profiles.activeTool) });
+  HUB.load.disabled = (HUB.vehList.value === profiles.activeVehicle && HUB.toolList.value === profiles.activeTool);
+}
+// The lists show the profiles in use each time the hub opens (refreshHub(), lnOpen's call), and go to
+// the one in use again when it changes while the hub is open (refreshHub(true) on a profiles frame:
+// another screen, a hand test's setup, New, a rename). A name picked on an earlier visit and not
+// loaded stayed picked, and Configure Tool… loads the name picked: a hand test set up with the
+// sprayer's boom was driven with the seed drill the app had started with (6 Dec 2026). Fork only.
+let hubShownVeh = null, hubShownTool = null;   // the profiles in use when the lists were last filled
+function refreshHub(keepPick) {
+  if (!profiles) return;
+  const keepVeh = keepPick === true && profiles.activeVehicle === hubShownVeh;
+  const keepTool = keepPick === true && profiles.activeTool === hubShownTool;
+  hubShownVeh = profiles.activeVehicle; hubShownTool = profiles.activeTool;
+  HUB.curVeh.textContent = 'Current: ' + profiles.activeVehicle;
+  HUB.curTool.textContent = 'Current: ' + profiles.activeTool;
+  fillHubList(HUB.vehList, profiles.vehicles, profiles.activeVehicle, keepVeh);
+  fillHubList(HUB.toolList, profiles.tools, profiles.activeTool, keepTool);
+  hubNameFollows(HUB.vehName, HUB.vehList.value);
+  hubNameFollows(HUB.toolName, HUB.toolList.value);
+  hubUpdatePreviews();
+  fillHubImplements(!keepTool);
+  if (keepPick !== true) hubConfigureNew = '';   // the picker opened again: nothing waits from before
+  else if (hubConfigureNew && profiles.activeTool === hubConfigureNew) { hubConfigureNew = ''; hubOpenToolCfg(); }
+}
+// A name box filled by a pick follows the list when the list moves, as New and Rename read it; once
+// the operator types in it, what is there is theirs and is left as it is, even the same name.
+const hubNameFromList = new Set();
+function hubNameFollows(box, now) { if (hubNameFromList.has(box)) box.value = now; }
+function hubNameFromPick(box, list) { box.value = list.value; hubNameFromList.add(box); hubUpdatePreviews(); }
+HUB.vehList.addEventListener('change', () => hubNameFromPick(HUB.vehName, HUB.vehList));
+HUB.toolList.addEventListener('change', () => { HUB.implement.value = ''; hubImplementName = ''; hubToolButton(); hubNameFromPick(HUB.toolName, HUB.toolList); });
+for (const box of [HUB.vehName, HUB.toolName]) box.addEventListener('input', () => hubNameFromList.delete(box));
+// A new tool by its implement (fork only; an installer's idea, 24 Dec 2026): the list above the tool's name box holds
+// the implements the map has a picture of for the vehicle in use, under the tool type each is made for. The one chosen
+// puts its name in the box, for the operator to change or not, and New then makes the tool with that picture and that
+// type (profile.new's last two fields) and the app's own first values: nothing of the tool in use. With no implement
+// chosen New copies the tool in use, and the status says so, as its offset and overlap come with it (an installer's
+// rake had his side mower's 2.8 m offset, 26 Dec 2026). A name the operator typed is left as it is. The list goes back
+// to its first row when the hub opens, when a profile is picked and when another tool is in use (the one just made).
+const HUB_TOOL_TYPES = [['front', () => tr('Front Fixed')], ['rear', () => tr('Rear Fixed')],
+  ['tbt', () => tr('TBT')], ['trailing', () => tr('Trailing')]];   // by the type of a row of IMPLEMENT_PICTURES
+let hubImplementsFor = null;   // the vehicle type the list was filled for
+let hubImplementName = '';     // the name put in the box for the implement chosen
+function fillHubImplements(startAgain) {
+  const vehicle = cfgGet('vehicle.type') | 0;
+  if (!startAgain && vehicle === hubImplementsFor) return;
+  hubImplementsFor = vehicle;
+  const chosen = startAgain ? '' : HUB.implement.value;
+  const option = (value, text) => {
+    const o = document.createElement('option'); o.value = value; o.textContent = text; return o;
+  };
+  HUB.implement.replaceChildren(option('', tr('New tool: choose the implement…')));
+  HUB_TOOL_TYPES.forEach(([, label], type) => {
+    const rows = IMPLEMENT_PICTURES.filter(q => q.type === type && q.vehicles.includes(vehicle));
+    if (!rows.length) return;
+    const group = document.createElement('optgroup'); group.label = label();
+    group.append(...rows.map(q => option(String(q.id), q.name())));
+    HUB.implement.append(group);
+  });
+  HUB.implement.value = chosen;
+  if (HUB.implement.value !== chosen) HUB.implement.value = '';   // not made for this vehicle
+  // The implement let go, the name it put in the box goes with it: the box follows the tool list again. Left there, it
+  // named the tool in use's copy (New) and stood beside Configure Tool…, which opens the tool in use: Renato read
+  // "Seed drill" there, chose the seed drill's picture on that page and saved it on his manure spreader (26 Dec 2026).
+  // A name typed over it is the operator's and is kept.
+  if (!HUB.implement.value && hubImplementName) {
+    if (HUB.toolName.value.trim() === hubImplementName) { HUB.toolName.value = HUB.toolList.value; hubNameFromList.add(HUB.toolName); }
+    hubImplementName = '';
+  }
+  hubToolButton();
+}
+function hubImplement() {
+  return extraOn(FX.MAP_DRAWINGS) ? IMPLEMENT_PICTURES.find(q => String(q.id) === HUB.implement.value) : undefined;
+}
+// The implement's name without what follows it (its size, its mounting), as a profile can be called (ProfileNames on
+// the host), with a number when a tool has that name already.
+function implementProfileName(q, taken) {
+  const name = q.name().split(/[,(，（、]/)[0].replace(/[\/\\:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const isTaken = n => taken.some(t => t.toLowerCase() === n.toLowerCase());
+  let free = name;
+  for (let k = 2; isTaken(free); k++) free = name + ' ' + k;
+  return free;
+}
+HUB.implement.addEventListener('change', () => {
+  HUB.implement.blur();
+  const q = hubImplement(), box = HUB.toolName, now = box.value.trim();
+  const tools = profiles ? profiles.tools.map(t => t.name) : [];
+  // A name typed for the next tool is kept; one a tool has already (the one just made) is not for the next.
+  const ours = !now || now === hubImplementName || hubNameFromList.has(box) || tools.includes(now);
+  hubImplementName = q && ours ? implementProfileName(q, tools) : '';
+  if (ours) { box.value = hubImplementName; hubNameFromList.delete(box); }
+  hubToolButton();
+  HUB.status.textContent = q ? tr('Change the name if you like, then New, or Create and Configure') : '';
+});
+// With an implement chosen, Configure Tool… is Create and Configure…: it makes the tool as New does and opens its
+// page once it is the tool in use (a refusal leaves the picker as it is, the host saying why). It opened the page of the
+// tool in the list above, with that one's picture: an installer chose the implement, pressed it, and had to choose the
+// implement again there, which changed the other tool (26 Dec 2026). Fork only.
+let hubConfigureNew = '';                  // the tool being made whose page is to open, '' none
+let hubNewSent = { name: '', at: 0 };      // the last tool asked for with New, so a second press does not ask again
+function hubToolButton() {
+  HUB.toolConfig.textContent = hubImplement() ? tr('Create and Configure…') : tr('Configure Tool…');
+}
+function hubOpenToolCfg() { lnOpen('toolcfg', 'ln-vehicle', () => populateToolCfg(true)); }
+// New: the name asked for, or '' with none typed (nothing is sent).
+function hubNew(kind) {
+  const nm = ((kind === 'vehicle' ? HUB.vehName : HUB.toolName).value || '').trim();
+  if (!nm) { HUB.status.textContent = tr('Type a name, then New'); return ''; }
+  const q = kind === 'tool' ? hubImplement() : undefined;
+  if (kind === 'tool') { hubConfigureNew = ''; hubNewSent = { name: nm, at: performance.now() }; }
+  hubSend('profile.new', kind + '\t' + nm + (q ? '\t' + q.id + '\t' + HUB_TOOL_TYPES[q.type][0] : ''));
+  HUB.status.textContent = q ? tr('Creating {name}… Set its width, sections and hitch in Configure Tool', { name: nm })
+    : kind === 'tool' && profiles ? tr('Creating {name}, a copy of {tool}: check its width, offset and overlap',
+      { name: nm, tool: profiles.activeTool })
+    : tr('Creating {name}…', { name: nm });
+  return nm;
+}
+function hubNewAndConfigure() {
+  const nm = HUB.toolName.value.trim();
+  // Asked for a moment ago (New, then this; or a double tap): one tool is made, and its page opens when it comes.
+  if (nm && nm === hubNewSent.name && performance.now() - hubNewSent.at < 2000) { hubConfigureNew = nm; return; }
+  // A name a tool has already is refused by the host: that tool's page is not to open for it.
+  const taken = !!profiles && profiles.tools.some(t => t.name.toLowerCase() === nm.toLowerCase());
+  hubConfigureNew = hubNew('tool') && !taken ? nm : '';
+}
+for (const b of document.querySelectorAll('#vehtoolhub .hub-cbtn'))
+  b.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    const kind = b.dataset.kind, act = b.dataset.act;
+    const list = kind === 'vehicle' ? HUB.vehList : HUB.toolList;
+    const nameInput = kind === 'vehicle' ? HUB.vehName : HUB.toolName;
+    if (act === 'new') {
+      hubNew(kind);
+    } else if (act === 'delete') {
+      const nm = list.value;
+      if (nm) showConfirm(tr('Delete Profile'), tr("Delete {kind} profile '{name}'?", { kind, name: nm }),
+        () => hubSend('profile.delete', kind + '\t' + nm));
+    } else if (act === 'rename') {
+      const old = list.value, nw = (nameInput.value || '').trim();
+      if (!old || !nw) { HUB.status.textContent = tr('Select a profile, type a new name, then Rename'); return; }
+      hubSend('profile.rename', kind + '\t' + old + '\t' + nw);
+    } else if (act === 'reset') {
+      showConfirm(tr('Reset Profile'), tr('Reset Default {kind} profile?', { kind }), () => hubSend('profile.reset', kind));
+    }
+  });
+HUB.load.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (HUB.load.disabled || !profiles) return;
+  hubSend('profile.load', (HUB.vehList.value || profiles.activeVehicle) + '\t' + (HUB.toolList.value || profiles.activeTool));
+  lnCloseAll(); // loading closes the picker
+});
+document.getElementById('vth-vehconfig').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (HUB.vehList.value) hubSend('profile.configureVehicle', HUB.vehList.value);
+  lnOpen('vehiclecfg', 'ln-vehicle', () => populateVehicleCfg(true));
+});
+HUB.toolConfig.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (hubImplement()) { hubNewAndConfigure(); return; }
+  if (HUB.toolList.value) hubSend('profile.configureTool', HUB.toolList.value);
+  hubOpenToolCfg();
+});
