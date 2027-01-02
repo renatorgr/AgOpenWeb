@@ -732,7 +732,7 @@ public sealed class ImplementGpsService : IDisposable
         ForgetSlipByRollOfOtherMeasures();
         var c = _configStore.Connections;
         bool enabled = c.ImplementGpsEnabled && c.ImplementGpsSteer;
-        _lineShift.Step(step, pass, slip, result.RollDegrees, HitchDegOf(result), enabled);
+        _lineShift.Step(step, pass, slip, result.RollRead ? result.RollDegrees : double.NaN, HitchDegOf(result), enabled);
         PushLineShift();
     }
 

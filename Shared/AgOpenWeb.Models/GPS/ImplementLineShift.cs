@@ -169,7 +169,6 @@ public sealed class ImplementLineShift
         _lastPass = null;
         _onPass = false;
         ForgetMeasures();
-        _rollDeg = double.NaN;
         ByRoll.Forget();
         WouldM = 0;
         ShiftM = 0;
@@ -296,6 +295,7 @@ public sealed class ImplementLineShift
         ForgetWindow();
         _sinceTurnM = 0;
         SinceMeasureM = double.PositiveInfinity;
+        _rollDeg = double.NaN;   // the last pass's, or the turn's: with no roll heard on the new one there is none
     }
 
     private void ForgetWindow()

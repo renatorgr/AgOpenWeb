@@ -244,8 +244,8 @@ in a `.zip`, not two. Nothing you have in AgOpenWeb is written over: a name it a
 side the antenna is on above all, before you steer. It is not read while AutoSteer is on.
 
 The first time AgOpenWeb is opened, with no field and no vehicle or tool of yours in it yet, and `Documents/AgOpenGPS` on
-that computer, this list opens by itself, once. Nothing comes in until you press Import; closed, it stays in the File /
-Application Menu.
+that computer, this list opens by itself, once, as soon as no other panel is open, the tractor stands still and AutoSteer
+is off. Nothing comes in until you press Import; closed, it stays in the File / Application Menu.
 
 Either way, the units (metric or imperial), the language, the screen's look, hotkeys and tram lines drawn do not come
 over: set the units in App Settings. Run only one of the two programs at a time, as both talk to the modules on the same

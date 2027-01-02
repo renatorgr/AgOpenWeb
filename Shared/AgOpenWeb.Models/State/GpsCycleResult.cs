@@ -23,6 +23,8 @@ public record GpsCycleResult
     public double Heading { get; init; }
     public double Speed { get; init; }
     public double RollDegrees { get; init; }
+    /// <summary>The fix came with a roll (fork only): with none, <see cref="RollDegrees"/> is the level it is taken for.</summary>
+    public bool RollRead { get; init; } = true;
     public int SatelliteCount { get; init; }
     public double Hdop { get; init; }
     public double DifferentialAge { get; init; }

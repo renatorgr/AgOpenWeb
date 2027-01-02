@@ -309,4 +309,30 @@ public class IsoXmlImportTests
         Assert.That(vm.IsFieldOpen, Is.False);
         Assert.That(Directory.Exists(Path.Combine(FieldsDir, "Road")), Is.False, "no field is made");
     }
+
+    /// <summary>With ground worked and no job, the field open is asked about before another is opened: the headland of the
+    /// import went over that field's own, and the new field got none (CodeRabbit).</summary>
+    [Test]
+    public async Task TheHeadland_IsTheNewFields_WhenTheOpeningWaitsForAnAnswer()
+    {
+        Dataset("farm", Farm());
+        var old = Path.Combine(FieldsDir, "Old");
+        Directory.CreateDirectory(old);
+        GeoJsonFieldService.Save(new Field { Name = "Old", DirectoryPath = old, Origin = new Position { Latitude = Lat0, Longitude = Lon0 } }, tracks: null);
+        var b = new MainViewModelBuilder { FieldService = new FieldService() };
+        b.SettingsService.Settings.Returns(new AppSettings { FieldsDirectory = FieldsDir });
+        b.JobService.ActiveJob.Returns((AgOpenWeb.Models.Job.Job?)null);
+        var vm = b.Build();
+        await vm.OpenFieldAsync(old, "Old");
+        b.CoverageMapService.PatchCount.Returns(12);
+
+        vm.RemoteCreateFromIsoXml(IsoXmlImportCatalog.Scan(_importDir)[0].Name, "North");
+        if (((IAsyncRelayCommand)vm.ConfirmIsoXmlImportDialogCommand!).ExecutionTask is { } running) await running;
+        Assert.That(b.FieldService.FlushWrites(TimeSpan.FromSeconds(10)), Is.True);
+
+        Assert.That(vm.State.UI.ActiveDialog, Is.EqualTo(Models.State.DialogType.UnsavedCoverage), "the question");
+        Assert.That(vm.ActiveField?.Name, Is.EqualTo("Old"));
+        Assert.That(GeoJsonFieldService.LoadHeadlandLine(old).Tracks, Is.Empty, "the open field's own");
+        Assert.That(GeoJsonFieldService.LoadHeadlandLine(Path.Combine(FieldsDir, "North")).Tracks, Has.Count.EqualTo(1));
+    }
 }

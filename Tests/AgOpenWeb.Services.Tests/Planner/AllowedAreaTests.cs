@@ -160,4 +160,18 @@ public class AllowedAreaTests
         TestContext.Out.WriteLine($"Tapada da Casa: {field.Fence.Count} fence points {plainMs:F0} ms; {dense.Count} fence points {fineMs:F0} ms; an obstacle taken out {obstaclesMs:F0} ms");
         Assert.That(fine.ToFence(0, 0), Is.EqualTo(plain.ToFence(0, 0)).Within(0.02));
     }
+
+    /// <summary>The ground in two obstacles at once, and an obstacle drawn twice, read as free: a pass had a stretch to work
+    /// inside them (CodeRabbit).</summary>
+    [Test]
+    public void Where_obstacles_overlap_the_ground_is_an_obstacle()
+    {
+        var overlap = AllowedArea.Build(Rectangle(Square(40, 90, 20), Square(50, 90, 20)));
+        Assert.That(overlap.ToObstacle(55, 100), Is.EqualTo(-5).Within(0.01), "in both: to the nearest side of either");
+        Assert.That(overlap.ToObstacle(45, 100), Is.EqualTo(-5).Within(0.01));
+        Assert.That(overlap.ToObstacle(75, 100), Is.EqualTo(5).Within(0.01));
+
+        var twice = AllowedArea.Build(Rectangle(Square(40, 90, 20), Square(40, 90, 20)));
+        Assert.That(twice.ToObstacle(50, 100), Is.EqualTo(-10).Within(0.01));
+    }
 }

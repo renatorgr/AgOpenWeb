@@ -25,13 +25,32 @@ public partial class GeoJsonFieldService
     public const string ContoursFileName = "contours.geojson";
     public const string RecordedPathsFileName = "recorded-paths.geojson";
 
+    // The file, or the copy of the save before with the new file still beside it: Windows replaces a file in two steps, and
+    // cut off between them (the power) those two are all there is. Read as none, the next path or strip saved was the only
+    // one left. The copy by itself is of paths or strips deleted on a build before 2027, which left it: none.
+    private static bool IsThere(string path) => File.Exists(path)
+        || (File.Exists(path + AtomicJsonFile.BackupSuffix) && File.Exists(path + AtomicJsonFile.TempSuffix));
+
+    // What the file has, or its copy where that is all there is; nothing when that copy does not read. One another program
+    // holds is refused, as a held file is (an IOException): taken for nothing, the next save went over what it has.
+    private static GeoJsonFeatureCollection ReadSidecar(string path, bool restore = true)
+    {
+        if (File.Exists(path)) return ReadCollection(path, restore);
+        lock (FileLock)
+        {
+            try { Parse(path, AtomicJsonFile.ReadAllText(path + AtomicJsonFile.BackupSuffix)); }
+            catch (Exception ex) when (IsDamage(ex)) { return new(); }
+            return ReadCollection(path, restore);
+        }
+    }
+
     // ---------- contours ----------
 
     /// <summary>The field's contour strips (empty when it has none).</summary>
     public static List<List<Vec3>> LoadContours(string fieldDirectory)
     {
         var path = Path.Combine(fieldDirectory, ContoursFileName);
-        if (!File.Exists(path))
+        if (!IsThere(path))
             return new();
         var geo = ProjectionOfField(fieldDirectory);
         GeoJsonFeatureCollection contours;
@@ -97,7 +116,11 @@ public partial class GeoJsonFieldService
             }
         }
         var fc = new GeoJsonFeatureCollection();
-        if (File.Exists(path))
+        if (!File.Exists(path))
+        {
+            if (IsThere(path)) fc = ReadContours(path);
+        }
+        else
         {
             // Damaged at its end (a power cut as strips were added): kept beside, and the new ones go on from what reads.
             try { fc = Parse(path, AtomicJsonFile.ReadAllText(path)); }
@@ -143,6 +166,7 @@ public partial class GeoJsonFieldService
     // its copy only when not one is whole: the copy is from before the first strips were added.
     private static GeoJsonFeatureCollection ReadContours(string path)
     {
+        if (!File.Exists(path)) return ReadSidecar(path, restore: false);
         var text = AtomicJsonFile.ReadAllText(path);
         try { return Parse(path, text); }
         catch (Exception ex) when (IsDamage(ex))
@@ -210,7 +234,7 @@ public partial class GeoJsonFieldService
     public static List<string> ListRecordedPaths(string fieldDirectory)
     {
         var path = Path.Combine(fieldDirectory, RecordedPathsFileName);
-        if (!File.Exists(path))
+        if (!IsThere(path))
             return new();
         // The web projector asks every broadcast tick: re-read only when the file changes.
         var stamp = File.GetLastWriteTimeUtc(path);
@@ -219,12 +243,24 @@ public partial class GeoJsonFieldService
             if (RecordedPathNamesCache.TryGetValue(path, out var cached) && cached.Stamp == stamp)
                 return cached.Names.ToList();
         }
-        var names = ReadCollection(path).Features
-            .Where(f => GetStringProp(f, FieldPropertyKeys.Role) == FeatureRoles.RecordedPath && !GetBoolProp(f, FieldPropertyKeys.Current))
-            .Select(f => GetStringProp(f, FieldPropertyKeys.Name) ?? "")
-            .Where(n => n.Length > 0)
-            .OrderBy(n => n, StringComparer.Ordinal)
-            .ToList();
+        // Never thrown to who asks: the broadcast that did was dropped whole at every tick, the tractor's place, the dialogs
+        // and the sections with it, for as long as the field was open.
+        List<string> names = new();
+        try
+        {
+            names = ReadSidecar(path).Features
+                .Where(f => GetStringProp(f, FieldPropertyKeys.Role) == FeatureRoles.RecordedPath && !GetBoolProp(f, FieldPropertyKeys.Current))
+                .Select(f => GetStringProp(f, FieldPropertyKeys.Name) ?? "")
+                .Where(n => n.Length > 0)
+                .OrderBy(n => n, StringComparer.Ordinal)
+                .ToList();
+        }
+        catch (Exception ex) when (IsDamage(ex)) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) // held: the ones told before, asked again
+        {
+            lock (RecordedPathNamesCache)
+                return RecordedPathNamesCache.TryGetValue(path, out var before) ? before.Names.ToList() : names;
+        }
         lock (RecordedPathNamesCache)
             RecordedPathNamesCache[path] = (stamp, names);
         return names.ToList();
@@ -252,9 +288,9 @@ public partial class GeoJsonFieldService
     private static List<RecPathPoint>? ReadRecordedPath(string fieldDirectory, Func<GeoJsonFeature, bool> match)
     {
         var path = Path.Combine(fieldDirectory, RecordedPathsFileName);
-        if (!File.Exists(path))
+        if (!IsThere(path))
             return null;
-        var feature = ReadCollection(path).Features
+        var feature = ReadSidecar(path).Features
             .FirstOrDefault(f => GetStringProp(f, FieldPropertyKeys.Role) == FeatureRoles.RecordedPath && match(f));
         var coords = feature == null ? null : ReadLineStringCoords(feature.Geometry);
         if (feature == null || coords == null)
@@ -280,7 +316,12 @@ public partial class GeoJsonFieldService
         var geo = points == null ? null : ProjectionOfField(fieldDirectory);
         lock (FileLock)
         {
-            var fc = File.Exists(path) ? ReadCollection(path) : new GeoJsonFeatureCollection();
+            var fc = new GeoJsonFeatureCollection();
+            try { if (IsThere(path)) fc = ReadSidecar(path); }
+            catch (Exception ex) when (points != null && IsDamage(ex)) // kept beside: the path just recorded was not saved
+            {
+                File.Copy(path, AtomicJsonFile.DamagedName(path), overwrite: true);
+            }
             fc.Features.RemoveAll(f => GetStringProp(f, FieldPropertyKeys.Role) == FeatureRoles.RecordedPath && match(f));
             if (points != null && geo != null)
             {

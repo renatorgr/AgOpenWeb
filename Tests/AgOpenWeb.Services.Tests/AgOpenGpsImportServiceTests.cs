@@ -570,11 +570,12 @@ public class AgOpenGpsImportServiceTests
             Assert.That(Offered(next), Is.False);
             Assert.That(state.GetProperty("stage").GetString(), Is.EqualTo("listed"));
             Assert.That(state.GetProperty("byItself").GetBoolean(), Is.True);
-            Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.True);
+            Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.False, "the screen that asked may have lost control by now");
         });
         next.Open(); // as the panel does as it opens
         Assert.Multiple(() =>
         {
+            Assert.That(_settings.Settings.AgOpenGpsImportOffered, Is.True);
             Assert.That(State(next).GetProperty("list").GetInt64(), Is.EqualTo(state.GetProperty("list").GetInt64()), "the same list, not read again");
             Assert.That(State(next).GetProperty("byItself").GetBoolean(), Is.True);
             Assert.That(TreeOf(_data), Is.EqualTo(before), "nothing came in");
@@ -646,6 +647,20 @@ public class AgOpenGpsImportServiceTests
         Assert.That(Stage(s), Is.EqualTo("listed"));
     }
 
+    // CodeRabbit on fork #907: a state with the offer gone and nothing read yet was told first, and the screen that asked did not open.
+    [Test]
+    public void The_offer_taken_is_told_with_the_folder_being_read_never_as_withdrawn()
+    {
+        var s = Service();
+        s.Start();
+        Assume.That(Offered(s), Is.True);
+        long before = s.Snapshot.Version;
+        _later = new(); // the folder is not read yet
+        s.TakeOffer();
+        Assert.That((s.Snapshot.Version - before, Stage(s), Offered(s), State(s).GetProperty("byItself").GetBoolean()),
+            Is.EqualTo((1L, "reading", false, true)));
+    }
+
     [TestCase(true)]
     [TestCase(false)]
     public void Opened_by_the_operator_before_the_offer_is_taken_it_is_not_offered_over_it(bool lookedFor)
@@ -673,6 +688,7 @@ public class AgOpenGpsImportServiceTests
         s.Start();
         _host.RunAll();
         s.TakeOffer();
+        s.Open();
         Assert.That(_log.Lines.Count(l => l.Contains("could not be saved: it is offered again")), Is.EqualTo(lines));
     }
 

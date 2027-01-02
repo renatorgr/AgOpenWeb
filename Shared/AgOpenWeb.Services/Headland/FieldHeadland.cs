@@ -89,6 +89,8 @@ public sealed class FieldHeadland
         BoundaryPoints = new List<Vec3>(s.BoundaryPoints),
         OffsetPoints = new List<Vec3>(s.OffsetPoints),
         Offset = s.Offset,
+        SideOffset = s.SideOffset,
+        PassHeading = s.PassHeading,
         BoundaryStartIndex = s.BoundaryStartIndex,
         BoundaryEndIndex = s.BoundaryEndIndex,
         BoundaryIndex = s.BoundaryIndex,

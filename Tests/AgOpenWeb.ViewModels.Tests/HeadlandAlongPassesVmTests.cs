@@ -217,4 +217,40 @@ public class HeadlandAlongPassesVmTests
             Assert.That(json.Split("SideOffset").Length - 1, Is.EqualTo(1), "only the segment along the passes carries a side distance");
         });
     }
+
+    /// <summary>Neither edit was kept for Undo, which then took back the edit before it, and a copy lost the sides' distance
+    /// and the passes' way (CodeRabbit).</summary>
+    [Test]
+    public void Undo_takes_back_the_sides_and_the_headland_along_the_passes()
+    {
+        string Shown() => string.Join(" / ", _vm.HeadlandSegments.Select(s => $"{s.Name} {s.Type} {s.Offset} {s.SideOffset} {s.PassHeading:F6}")) + $" = {Area(_vm.CurrentHeadlandLine!):F0}";
+        var line = new Track { Name = "Slanted", Type = TrackType.ABLine, IsVisible = true, Points = new() { new Vec3(50, 0, 0), new Vec3(60, 100, 0) } };
+        _vm.SavedTracks.Add(line);
+        _vm.SelectedTrack = line;
+        _vm.RemoteCreateHeadlandWholeBoundary(20);
+        string whole = Shown();
+        _vm.RemoteCreateHeadlandAlongPasses(24, 8);
+        string along = Shown();
+        _vm.RemoteSetHeadlandSidesAt(0, 12);
+        Assert.That(new[] { whole, along, Shown() }, Is.Unique);
+
+        _vm.RemoteUndoHeadland();
+        Assert.That(Shown(), Is.EqualTo(along));
+        _vm.RemoteUndoHeadland();
+        Assert.That(Shown(), Is.EqualTo(whole));
+    }
+
+    /// <summary>The one under it stayed in the list, and was the headland again once the new one was deleted (CodeRabbit).</summary>
+    [Test]
+    public void A_whole_boundary_headland_takes_the_place_of_one_along_the_passes_too()
+    {
+        ChooseNorthLine();
+        _vm.RemoteCreateHeadlandAlongPasses(24, 8);
+        Assert.That(_vm.HeadlandSegments.Select(s => s.Type), Is.EqualTo(new[] { HeadlandSegmentType.AlongPasses }));
+        _vm.RemoteCreateHeadlandFromMapPoints(false, 30, 0, 0, 100, 0);
+
+        _vm.RemoteCreateHeadlandWholeBoundary(20);
+
+        Assert.That(_vm.HeadlandSegments.Select(s => s.Type), Is.EqualTo(new[] { HeadlandSegmentType.Line, HeadlandSegmentType.Boundary }));
+    }
 }

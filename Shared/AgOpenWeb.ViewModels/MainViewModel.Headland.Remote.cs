@@ -136,7 +136,16 @@ public partial class MainViewModel
 
         ComputeSegmentOffset(segment);
         if (!WholeBoundaryOffsetFits(segment)) return;
+        ReplaceWholeHeadland(segment);
+    }
+
+    /// <summary>A whole-boundary or along-the-passes headland takes the place of the one there: two closed rings can't both
+    /// be the headland, and the one left under it came back once the new one was deleted. Undo gives it back.</summary>
+    private void ReplaceWholeHeadland(HeadlandSegment segment)
+    {
         _sessionData.Headland.Remember();
+        for (int i = HeadlandSegments.Count - 1; i >= 0; i--)
+            if (HeadlandSegments[i].Type is HeadlandSegmentType.Boundary or HeadlandSegmentType.AlongPasses) _sessionData.Headland.RemoveAt(i);
         _sessionData.Headland.Add(segment);
         SelectedHeadlandSegment = segment;
         BuildHeadlandFromSegments();
@@ -198,15 +207,7 @@ public partial class MainViewModel
         ComputeSegmentOffset(segment);
         if (!AlongPassesFits(segment)) return;
 
-        for (int i = HeadlandSegments.Count - 1; i >= 0; i--)
-        {
-            if (HeadlandSegments[i].Type is not (HeadlandSegmentType.Boundary or HeadlandSegmentType.AlongPasses)) continue;
-            if (ReferenceEquals(SelectedHeadlandSegment, HeadlandSegments[i])) SelectedHeadlandSegment = null;
-            HeadlandSegments.RemoveAt(i);
-        }
-        HeadlandSegments.Add(segment);
-        SelectedHeadlandSegment = segment;
-        BuildHeadlandFromSegments();
+        ReplaceWholeHeadland(segment);
         _logger.LogInformation(FormattableString.Invariant(
             $"[Headland] Along the passes of '{track.Name}' ({heading * 180 / Math.PI:0.0} deg): {ends:0.##} m at the ends, {sides:0.##} m at the sides, {segment.OffsetPoints.Count} points"));
     }
@@ -234,7 +235,7 @@ public partial class MainViewModel
     /// <summary>False, and the operator told, when the headland along the passes leaves nothing of the field.</summary>
     private bool AlongPassesFits(HeadlandSegment segment)
     {
-        if (segment.OffsetPoints.Count >= 4) return true;
+        if (segment.OffsetPoints.Count >= 3) return true; // of a three-cornered field, three (the ring is not closed)
         ReportFailure($"A headland of {segment.Offset:0.#} m at the ends and {segment.SideOffset:0.#} m at the sides leaves nothing of this field");
         return false;
     }
@@ -251,6 +252,7 @@ public partial class MainViewModel
             ReportFailure("Headland distance must be more than 0 m");
             return;
         }
+        var before = _sessionData.Headland.Copy();
         double previous = seg.SideOffset;
         var previousPoints = seg.OffsetPoints;
         seg.SideOffset = sides;
@@ -261,6 +263,7 @@ public partial class MainViewModel
             seg.OffsetPoints = previousPoints;
             return;
         }
+        _sessionData.Headland.Remember(before);
         BuildHeadlandFromSegments();
     }
 
@@ -306,7 +309,7 @@ public partial class MainViewModel
     /// </summary>
     private bool WholeBoundaryOffsetFits(HeadlandSegment segment)
     {
-        if (segment.OffsetPoints.Count >= 4) return true;
+        if (segment.OffsetPoints.Count >= 3) return true;
         double most = LargestWholeBoundaryOffset(segment.BoundaryPoints);
         ReportFailure(most >= 1
             ? $"A {segment.Offset:0.#} m headland leaves nothing of this field; the most it takes is about {Math.Floor(most):0} m"

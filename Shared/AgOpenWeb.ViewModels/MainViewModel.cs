@@ -4152,21 +4152,7 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
-            var headlandLine = new Models.Guidance.HeadlandLine();
-
-            if (headlandPoints != null && headlandPoints.Count > 0)
-            {
-                var headlandPath = new Models.Guidance.HeadlandPath
-                {
-                    Name = "Headland",
-                    TrackPoints = headlandPoints,
-                    MoveDistance = HeadlandDistance,
-                    Mode = 0,
-                    APointIndex = 0
-                };
-                headlandLine.Tracks.Add(headlandPath);
-            }
-
+            var headlandLine = HeadlandOf(headlandPoints, HeadlandDistance);
             _fieldService.WriteInBackground(Services.GeoJson.GeoJsonFieldService.PrepareSaveHeadlandLine(activeField.DirectoryPath, headlandLine), ex => _logger.LogDebug($"[Headland] Failed to save headland: {ex.Message}"));
             _logger.LogDebug($"[Headland] Saved headland to {activeField.DirectoryPath} ({headlandPoints?.Count ?? 0} points)");
         }
@@ -4175,6 +4161,10 @@ public partial class MainViewModel : ObservableObject
             _logger.LogDebug($"[Headland] Failed to save headland: {ex.Message}");
         }
     }
+
+    /// <summary>The headland as the field's file holds it; none with no points.</summary>
+    private static Models.Guidance.HeadlandLine HeadlandOf(List<Models.Base.Vec3>? points, double distance) => points is not { Count: > 0 } ? new()
+        : new() { Tracks = { new() { Name = "Headland", TrackPoints = points, MoveDistance = distance, Mode = 0, APointIndex = 0 } } };
 
     /// <summary>
     /// Save tracks to TrackLines.txt in the active field directory.

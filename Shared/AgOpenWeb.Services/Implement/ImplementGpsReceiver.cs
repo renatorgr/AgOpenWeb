@@ -68,18 +68,20 @@ public sealed class ImplementGpsReceiver : IDisposable
     /// <summary>Opens the port and starts listening. False (and <see cref="Error"/>) when it can't be opened.</summary>
     public bool Start()
     {
+        Socket? s = null;
         try
         {
-            var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+            var open = s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
             // no ReuseAddress: another program on the port is said ("could not be opened"), not shared
-            s.Bind(new IPEndPoint(IPAddress.Any, Port));
-            _socket = s;
-            _ = Task.Run(() => ReceiveLoopAsync(s, _stop.Token));
+            open.Bind(new IPEndPoint(IPAddress.Any, Port));
+            _socket = open;
+            _ = Task.Run(() => ReceiveLoopAsync(open, _stop.Token));
             _error = null;
             return true;
         }
         catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
         {
+            s?.Dispose();   // tried again every 5 s while another program has the port
             _error = $"UDP {Port} could not be opened: {ex.Message}";
             return false;
         }

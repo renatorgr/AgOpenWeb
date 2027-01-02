@@ -77,6 +77,7 @@ public sealed class AgOpenGpsImportService
     private bool _opened;                              // the panel was opened since the start, by itself or by the operator
     private bool _byItself;                            // the list is the one the panel opened by itself on
     private bool _offer;                               // found at a first start: the page opens the panel by itself, once
+    private bool _taken;                               // a screen asked for it, its panel not open yet: if never, offered at the next start
     private static readonly ConcurrentDictionary<string, bool> Writing = new(); // the fields being copied, by any backend of this process
     private static readonly object StagingGate = new(); // an empty staging folder is not taken away as another is made in it
     private int _busy;                                 // 1 while a folder is read, a .zip unpacked or fields copied
@@ -185,8 +186,8 @@ public sealed class AgOpenGpsImportService
             return;
         }
         if (!TakeTurn()) return; // asked again a second later
-        Offered();
-        Forget();
+        Forget(); // the offer too, told with the reading below: told before it, the screen that asked took it as withdrawn
+        _taken = true;
         _byItself = true;
         Read(() => Places().FirstOrDefault(), "AgOpenGPS", null, given: false);
     }
@@ -196,8 +197,9 @@ public sealed class AgOpenGpsImportService
     {
         OwnerThread.Assert(_host, "AgOpenGPS import");
         _opened = true;
-        if (!_offer) return;
-        _offer = false;
+        if (!_offer && !_taken) return;
+        bool told = _offer;
+        _offer = _taken = false;
         _settings.Settings.AgOpenGpsImportOffered = true;
         bool queued = _settings.Save();
         _worker(() =>
@@ -205,7 +207,7 @@ public sealed class AgOpenGpsImportService
             if (!queued || !_settings.FlushWrites(TimeSpan.FromSeconds(5)))
                 _log?.LogWarning("[AgOpenGPS import] That the import was offered could not be saved: it is offered again at the next start");
         });
-        Publish();
+        if (told) Publish();
     }
 
     /// <summary>No more fields copied after the one under way.</summary>

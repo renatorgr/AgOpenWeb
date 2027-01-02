@@ -918,6 +918,22 @@ public class ImplementGpsServiceTests
         Assert.That(lines[1].Split(',')[col], Is.Empty, "too little learned at the start");
     }
 
+    /// <summary>A fix with no roll carries 0: read as level, a pass driven with none heard was told the slip of the flat, and
+    /// what was measured on it was learned as the flat's (CodeRabbit on fork #934).</summary>
+    [Test]
+    public void A_pass_driven_with_no_roll_heard_is_told_no_slip_by_it()
+    {
+        ADrillOnAPass(steer: true);
+        var plane = PlaneAtTheAntenna();
+        SetPlane(plane);
+        for (int t = 0; t < 350; t++) Drive(plane, t, slipM: -0.07, cycle: Leaning(-4));
+
+        for (int t = 350; t < 400; t++) Drive(plane, t, slipM: 0.15, cycle: f => Leaning(0, pass: 1)(f) with { RollRead = false });
+        var lines = _service.RecentCsv()!.TrimEnd('\n').Split('\n');
+        int col = Array.IndexOf(lines[0].Split(','), "slip_by_roll_cm");
+        Assert.That(lines[^1].Split(',')[col], Is.Empty);
+    }
+
     [Test]
     public void What_the_slip_is_measured_with_changed_forgets_what_was_learned_of_it()
     {
