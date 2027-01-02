@@ -534,9 +534,10 @@ public class MachinePictureFrameTests
 
     /// <summary>The tool drawn by the page with the map's own link and frame functions over a canvas that writes down what
     /// it is asked: each bar in the tractor's frame (m from the rear axle, + right, + back), what of the picture is left out,
-    /// and each part of it drawn: the degrees it is turned, its pixels and where they go, m from the pin. The tractor at 100, 200 heading <paramref name="tractorDeg"/>, the drill heading <paramref name="toolDeg"/>.</summary>
+    /// and each part of it drawn: the degrees it is turned, where its pin is on the map, its pixels and where they go, m from
+    /// that pin. The canvas keeps the transforms it is given, as the real one does. The tractor at 100, 200 heading <paramref name="tractorDeg"/>, the drill heading <paramref name="toolDeg"/>.</summary>
     private static string DrawTool(string pack, string vehicle, string tool, double tractorDeg = 0, double toolDeg = 0) =>
-        RunPage($"[{pack}]", vehicle, tool, string.Concat(new[] { "vehSteersAll", "vehPivotAhead", "implToolPose", "implTractorFrame",
+        RunPage($"[{pack}]", vehicle, tool, string.Concat(new[] { "vehSteersAll", "vehPivotAhead", "beginVehicleFrame", "implToolPose", "implTractorFrame",
                 "implTrailFrame", "iLowerLinks", "iLowerLinksTo", "iTractorDrawbar" }.Select(MapFunction))
             + $$"""
             globalThis.CK = { LTRBRect: (...a) => a, FilterMode: {}, MipmapMode: {}, ClipOp: { Difference: 'without' } };
@@ -547,17 +548,25 @@ public class MachinePictureFrameTests
             const th = {{toolDeg.ToString(System.Globalization.CultureInfo.InvariantCulture)}} * rad, H = config.vehicle.hitchLength || 0;
             // The pin the drawbar's length behind the axle, the tool's working line behind it along its own heading.
             const back = (config.tool.trailingHitchLength || 0) + (config.tool.trailingToolToPivotLength || 0);
-            const pe = 100 - Math.sin(tr0.heading) * H, pn = 200 - Math.cos(tr0.heading) * H;
+            // A TBT tool's pin is its tank's, a tank's length further back.
+            const H1 = H + (config.tool.type === 2 ? config.tool.tankTrailingHitchLength : 0);
+            const pe = 100 - Math.sin(tr0.heading) * H1, pn = 200 - Math.cos(tr0.heading) * H1;
             globalThis.renderPose = () => tr0;
             globalThis.renderTool = () => ({ e: pe - Math.sin(th) * back, n: pn - Math.cos(th) * back, heading: th });
             const m = v => (Math.round(v * 100) / 100 + 0).toFixed(2), did = [];
             globalThis.iBar = (c, x1, y1, x2, y2) => did.push('bar ' + [x1, y1, x2, y2].map(m).join(','));
             globalThis.iRRect = globalThis.iCircle = () => {}; globalThis.ip = () => null;
-            let turned = 0;
-            globalThis.beginVehicleFrame = c => { c.save(); turned = tr0.heading / rad; };
-            const canvas = { getSaveCount: () => 1, save() {}, restore() { turned = 0; }, scale() {}, concat() {}, rotate(d) { turned = -d; }, translate() {},
-              restoreToCount() {}, clipRect: (r, how) => did.push(how + ' ' + r.map(m).join(',')),
-              drawImageRectOptions: (sk, from, to) => did.push('picture ' + Math.round(turned) + (from[2] - from[0] < 200 ? ' ' + from.join(',') + ' at ' + to.map(m).join(',') : '')) };
+            let M = [1, 0, 0, 1, 0, 0]; const saved = []; // x' = M0 x + M2 y + M4, y' = M1 x + M3 y + M5
+            const times = (a, b, c, d, e, f) => { const [A, B, C, D, E, F] = M;
+              M = [A * a + C * b, B * a + D * b, A * c + C * d, B * c + D * d, A * e + C * f + E, B * e + D * f + F]; };
+            const canvas = { getSaveCount: () => saved.length + 1, save() { saved.push(M); }, restore() { M = saved.pop(); },
+              restoreToCount(n) { while (saved.length >= n) M = saved.pop(); }, concat() {},
+              translate: (x, y) => times(1, 0, 0, 1, x, y), scale: (x, y) => times(x, 0, 0, y, 0, 0),
+              rotate(d) { const c = Math.cos(d * rad), s = Math.sin(d * rad); times(c, s, -s, c, 0, 0); },
+              clipRect: (r, how) => did.push(how + ' ' + r.map(m).join(',')),
+              // The picture's front is up (-y): its heading, and the map's place of the point it is placed by.
+              drawImageRectOptions: (sk, from, to) => did.push('picture ' + (Math.round(Math.atan2(-M[2], -M[3]) / rad) + 0) + ' at ' + m(M[4]) + ',' + m(M[5])
+                + (from[2] - from[0] < 200 ? ' ' + from.join(',') + ' to ' + to.map(m).join(',') : '')) };
             const strip = MachinePictures.drawTool(canvas, config.tool, config.vehicle);
             out(did.join(' | ') + ' | ' + !!strip + ' ' + implOwnLinks);
             """);
@@ -571,11 +580,11 @@ public class MachinePictureFrameTests
     public void The_lower_links_hold_a_trailed_implements_headstock_and_neither_turns_in_a_bend()
     {
         const string maxxum = "{ type: 0, hitchLength: 1.2, threePointHitchLength: 1.8 }";
-        string Drawn(int tractor, int drill) => "bar -0.25,0.20,-0.40,1.20 | bar 0.25,0.20,0.40,1.20 | without -1.90,0.20,-0.90,0.60 | "
-            + $"picture {drill} | picture {tractor} 5,20,55,40 at -0.50,-0.20,0.50,0.20 | true true";
-        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3), Is.EqualTo(Drawn(0, 0)),
-            "the links first, the drill without its headstock, then the headstock with its pin on the drill's");
-        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3, 20, 50), Is.EqualTo(Drawn(20, 50)),
+        string Drawn(int tractor, int drill, string pin) => "bar -0.25,0.20,-0.40,1.20 | bar 0.25,0.20,0.40,1.20 | without -1.90,0.20,-0.90,0.60 | "
+            + $"picture {drill} at {pin} | picture {tractor} at {pin} 5,20,55,40 to -0.50,-0.20,0.50,0.20 | true true";
+        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3), Is.EqualTo(Drawn(0, 0, "100.00,198.80")),
+            "the links first, the drill without its headstock, then the headstock with its pin on the drill's, 1.2 m behind the axle");
+        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3, 20, 50), Is.EqualTo(Drawn(20, 50, "99.59,198.87")),
             "in a bend only the drill turns: the links keep their length and the headstock stays square to the tractor");
         Assert.That(DrawTool(LinkedDrill.Replace("links: [10, 30, 50, 30]", "links: [10, 25, 50, 25]"), maxxum, Drill3),
             Does.StartWith("bar -0.25,0.20,-0.40,1.10 | bar 0.25,0.20,0.40,1.10 |"), "balls ahead of the pin");
@@ -584,20 +593,32 @@ public class MachinePictureFrameTests
     }
 
     [Test]
+    public void Behind_a_tank_the_headstock_stays_with_the_implement_and_no_link_holds_it()
+    {
+        // A TBT tool: the implement's pin is 4 m behind the tractor's, on its tank.
+        string tbt = Drill3.Replace("type: 3", "type: 2, tankTrailingHitchLength: 4");
+        Assert.That(DrawTool(LinkedDrill, "{ type: 0, hitchLength: 1.2 }", tbt, 0, 30), Is.EqualTo(
+            "bar 0.00,0.10,0.00,1.20 | without -1.90,0.20,-0.90,0.60 | picture 30 at 100.00,194.80 | "
+            + "picture 30 at 100.00,194.80 5,20,55,40 to -0.50,-0.20,0.50,0.20 | true false"));
+        Assert.That(RunPage($"[{LinkedDrill}]", "{ type: 0, hitchLength: 1.7 }", tbt, "out(MachinePictures.toolNotes(config.tool).length);"),
+            Is.EqualTo("1"), "no word about the lower links' length");
+    }
+
+    [Test]
     public void An_implement_whose_pack_gives_no_balls_hangs_on_the_drawbar_or_the_3_point_hitch()
     {
-        Assert.That(DrawTool(PlainDrill, "{ type: 0, hitchLength: 1.2 }", Drill3), Is.EqualTo("bar 0.00,0.10,0.00,1.20 | picture 0 | true false"));
+        Assert.That(DrawTool(PlainDrill, "{ type: 0, hitchLength: 1.2 }", Drill3), Is.EqualTo("bar 0.00,0.10,0.00,1.20 | picture 0 at 100.00,198.80 | true false"));
         Assert.That(DrawTool(PlainDrill, "{ type: 2, hitchLength: 2.6, wheelbase: 3.6 }", Drill3),
-            Is.EqualTo("bar 0.00,1.90,0.00,2.60 | picture 0 | true false"), "an articulated tractor's drawbar");
-        Assert.That(DrawTool(PlainDrill, "{ type: 1, hitchLength: 2.6 }", Drill3), Is.EqualTo("picture 0 | true false"), "nothing on a combine");
+            Is.EqualTo("bar 0.00,1.90,0.00,2.60 | picture 0 at 100.00,197.40 | true false"), "an articulated tractor's drawbar");
+        Assert.That(DrawTool(PlainDrill, "{ type: 1, hitchLength: 2.6 }", Drill3), Is.EqualTo("picture 0 at 100.00,197.40 | true false"), "nothing on a combine");
 
         string rear = PlainDrill.Replace("kind: 5", "kind: 4"), rearTool = "{ type: 1, totalWidth: 3, importedPicture: '00000000000000cc' }";
         Assert.That(DrawTool(rear, "{ type: 0, threePointHitchLength: 1.1 }", rearTool),
-            Is.EqualTo("bar -0.25,0.20,-0.43,1.10 | bar 0.25,0.20,0.43,1.10 | bar 0.00,0.20,0.00,1.05 | picture 0 | true true"));
+            Is.EqualTo("bar -0.25,0.20,-0.43,1.10 | bar 0.25,0.20,0.43,1.10 | bar 0.00,0.20,0.00,1.05 | picture 0 at 100.00,198.90 | true true"));
         Assert.That(DrawTool(rear.Replace("links: null", "links: [80, 10, 120, 10]"), "{ type: 0, threePointHitchLength: 1.1 }", rearTool),
-            Is.EqualTo("bar -0.25,0.20,-0.40,1.10 | bar 0.25,0.20,0.40,1.10 | bar 0.00,0.20,0.00,1.05 | picture 0 | true true"));
+            Is.EqualTo("bar -0.25,0.20,-0.40,1.10 | bar 0.25,0.20,0.40,1.10 | bar 0.00,0.20,0.00,1.05 | picture 0 at 100.00,198.90 | true true"));
         string front = PlainDrill.Replace("kind: 5", "kind: 3"), frontTool = rearTool.Replace("type: 1", "type: 0");
-        Assert.That(DrawTool(front, "{ type: 0, frontHitchLength: 3.7 }", frontTool), Is.EqualTo("picture 0 | true false"), "a front one as it was");
+        Assert.That(DrawTool(front, "{ type: 0, frontHitchLength: 3.7 }", frontTool), Is.EqualTo("picture 0 at 100.00,203.70 | true false"), "a front one as it was");
     }
 
     [Test]
