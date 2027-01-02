@@ -48,6 +48,9 @@ public static class VehicleToolLimits
             return side >= lo && side <= hi ? null
                 : $"Minimum To Move {(right ? "Right" : "Left")} must be {lo} to {hi} (not {side.ToString(CultureInfo.InvariantCulture)})";
         }
+        // Overlap, Gap or none: held to the rule of the number it makes.
+        if (key == "tool.overlapSide")
+            return Check("tool.overlap", OverlapOf(value, store.Tool.Overlap).ToString("R", CultureInfo.InvariantCulture), store);
         if (SettingRules.ByKey(key) is not { } r) return null;
 
         string number = value;
@@ -93,6 +96,10 @@ public static class VehicleToolLimits
             return $"Max steer speed must be above the min steer speed ({Show(store.AutoSteer.MinSteerSpeed, SettingUnit.KmH, metric)} {Symbol(SettingUnit.KmH, metric)})";
         return null;
     }
+
+    /// <summary>The overlap the page's Overlap / Gap / Zero buttons make of the one in use (m; a gap is negative).</summary>
+    public static double OverlapOf(string side, double now) =>
+        side == "zero" ? 0 : (side == "gap" ? -1 : 1) * Math.Abs(now == 0 ? 0.1 : now);
 
     // The implement width (m) the change would leave: a section count or a default width sets
     // every section to the default width (#676); a width counts only for a section in use.

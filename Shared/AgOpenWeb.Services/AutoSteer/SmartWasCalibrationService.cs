@@ -223,6 +223,21 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
         // The store and its AutoSteer settings live as long as this service (one of each per backend).
         _configStore.PropertyChanged += OnStoreChanged;
         _configStore.AutoSteer.PropertyChanged += OnAutoSteerChanged;
+        // How the readings are told apart by the work switch is part of the set-up too (fork only).
+        _configStore.Tool.PropertyChanged += OnWorkSwitchChanged;
+        _configStore.ForkExtras.PropertyChanged += OnWorkSwitchChanged;
+        _configStore.Connections.PropertyChanged += OnWorkSwitchChanged;
+    }
+
+    private void OnWorkSwitchChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.PropertyName)
+            || e.PropertyName == nameof(ToolConfig.IsWorkSwitchEnabled)
+            || e.PropertyName == nameof(ToolConfig.IsWorkSwitchActiveLow)
+            || e.PropertyName == nameof(ForkExtrasConfig.Off)
+            || e.PropertyName == nameof(ConnectionConfig.ImplementGpsEnabled)
+            || e.PropertyName == nameof(ConnectionConfig.ImplementGpsWorkSwitch))
+            SetupChanged(counted: false);   // only what it makes of the set-up: not told apart, the switch is no part of it
     }
 
     private void OnStoreChanged(object? sender, PropertyChangedEventArgs e)
@@ -250,9 +265,9 @@ public sealed class SmartWasCalibrationService : ISmartWasCalibrationService
     /// for them while no fix the cycle measures by or no reading that passes its gates comes (the receiver silent, the
     /// tractor standing). The look at each reading, fix and Apply stays: it sees a change made between this look and the
     /// count.</summary>
-    private void SetupChanged()
+    private void SetupChanged(bool counted = true)
     {
-        Interlocked.Increment(ref _setupChanges);
+        if (counted) Interlocked.Increment(ref _setupChanges);
         SmartWasSnapshot snap;
         lock (_dataLock)
         {

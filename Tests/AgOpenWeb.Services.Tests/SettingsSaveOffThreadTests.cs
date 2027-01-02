@@ -139,4 +139,64 @@ public class SettingsSaveOffThreadTests
         Directory.Delete(scratch);
         Assert.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.True, "and again once it can");
     }
+
+    [Test]
+    public void A_save_the_disk_refuses_is_told_once_until_one_is_taken_again()
+    {
+        // Every setting of this computer looked saved with the disk full: only save_error.txt had it (CodeRabbit on fork #913).
+        var settings = new SettingsService(_dir);
+        var told = new List<string>();
+        settings.NotSaved += text => { lock (told) told.Add(text); };
+        void Save() { settings.Save(); settings.FlushWrites(TimeSpan.FromSeconds(5)); }
+
+        string scratch = Path.Combine(_dir, "appsettings.json.tmp");
+        Directory.CreateDirectory(scratch); // the file written aside can't be
+        Save();
+        Save();
+        Assert.That(told, Has.Count.EqualTo(1));
+        Assert.That(told[0], Does.Contain("could not be saved").And.Not.Contain(_dir), "the folder is not named on a screen");
+
+        Directory.Delete(scratch);
+        Save();
+        Directory.CreateDirectory(scratch);
+        Save();
+        Assert.That(told, Has.Count.EqualTo(2), "refused again after one that was taken");
+    }
+
+    [Test]
+    public void A_save_refused_before_anyone_listens_is_told_to_the_first_who_does()
+    {
+        // The profiles load, and save, before the screen's messages are joined: refused then, nothing was told all day.
+        var settings = new SettingsService(_dir);
+        string scratch = Path.Combine(_dir, "appsettings.json.tmp");
+        Directory.CreateDirectory(scratch); // the file written aside can't be
+        Assume.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.False);
+        var told = new List<string>();
+
+        settings.NotSaved += told.Add;
+        settings.SaveNow(TimeSpan.FromSeconds(5));
+        Assert.That(told, Has.Count.EqualTo(1), "told once");
+
+        Directory.Delete(scratch);
+        Assume.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.True);
+        Directory.CreateDirectory(scratch);
+        settings.SaveNow(TimeSpan.FromSeconds(5));
+        Assert.That(told, Has.Count.EqualTo(2), "and again after one was taken");
+    }
+
+    [Test]
+    public void A_save_refused_and_then_taken_before_anyone_listens_is_not_told()
+    {
+        var settings = new SettingsService(_dir);
+        string scratch = Path.Combine(_dir, "appsettings.json.tmp");
+        Directory.CreateDirectory(scratch);
+        Assume.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.False);
+        Directory.Delete(scratch);
+        Assume.That(settings.SaveNow(TimeSpan.FromSeconds(5)), Is.True);
+        var told = new List<string>();
+
+        settings.NotSaved += told.Add;
+
+        Assert.That(told, Is.Empty);
+    }
 }

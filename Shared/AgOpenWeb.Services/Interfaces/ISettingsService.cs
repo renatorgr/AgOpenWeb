@@ -44,6 +44,12 @@ namespace AgOpenWeb.Services.Interfaces
         event EventHandler<AppSettings>? SettingsSaved;
 
         /// <summary>
+        /// The disk refused a save (written off the caller's thread, so <see cref="Save"/> could not say it): words for the
+        /// operator, once until a save is taken again. Raised on the writer's thread.
+        /// </summary>
+        event Action<string>? NotSaved { add { } remove { } }
+
+        /// <summary>
         /// Load settings from disk
         /// </summary>
         /// <returns>True if settings were loaded successfully</returns>

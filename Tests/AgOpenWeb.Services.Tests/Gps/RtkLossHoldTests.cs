@@ -348,4 +348,86 @@ public class RtkLossHoldTests
 
         Assert.That(step.StepM, Is.EqualTo(0.9).Within(1e-6));
     }
+
+    // ── The quality changing at every fix (CodeRabbit on fork #914) ──────────────────────────────
+
+    [Test]
+    public void The_quality_changing_at_every_fix_of_a_tractor_that_stops_does_not_move_it_on()
+    {
+        // The travel measured before the changes was taken out again at every one: 0.25 m a fix, 10 m in 4 s.
+        Drive(30, 4);
+        var (e, n) = Truth(_epoch);
+        for (int i = 0; i < 41; i++)
+        {
+            bool isFloat = i % 2 == 0;
+            _t += Rate;
+            _hold.Update(isFloat ? 5 : 4, e + (isFloat ? 0.3 : 0), n, _t, enabled: true);
+        }
+
+        Assert.That(_hold.OffsetN, Is.EqualTo(0).Within(0.26), "one fix's travel at most, for the one it stopped at");
+        Assert.That(_hold.OffsetE, Is.EqualTo(-0.3).Within(0.02), "the float's own step is still taken out");
+    }
+
+    [Test]
+    public void The_quality_changing_at_every_fix_while_driving_keeps_the_place()
+    {
+        Drive(30, 4);
+        for (int i = 0; i < 41; i++) Fix(i % 2 == 0 ? 5 : 4, error: i % 2 == 0 ? 0.3 : 0);
+
+        Assert.That(_hold.OffsetN, Is.EqualTo(0).Within(0.02), "the tractor's own travel is not taken for a step");
+        Assert.That(ShownEast(0.3), Is.EqualTo(0).Within(0.02));
+    }
+
+    [Test]
+    public void One_fix_of_another_quality_comes_back_to_the_place()
+    {
+        Drive(30, 4);
+        Fix(5, error: 0.6);
+        Fix(4);
+
+        Assert.That(_hold.OffsetM, Is.EqualTo(0).Within(0.01), "0.6 m out and 0.6 m back");
+    }
+
+    [Test]
+    public void Three_qualities_in_turn_use_the_old_travel_for_a_second_only()
+    {
+        Drive(30, 4);
+        var (e, n) = Truth(_epoch);
+        int[] inTurn = { 5, 1, 4 };
+        for (int i = 0; i < 60; i++)
+        {
+            _t += Rate;
+            _hold.Update(inTurn[i % 3], e, n, _t, enabled: true);
+        }
+
+        Assert.That(_hold.OffsetN, Is.LessThan(2.6), "a second of the old travel at most, not six");
+    }
+
+    [Test]
+    public void The_travel_measured_again_after_it_was_let_go_holds_the_place()
+    {
+        // Let go as too old, it was measured again at every change and never used: each float fix jumped (CodeRabbit on
+        // fork #918).
+        Drive(30, 4);
+        var (e, n) = Truth(_epoch);
+        double Shown(int quality, double error)
+        {
+            _t += Rate;
+            _hold.Update(quality, e + error, n, _t, enabled: true);
+            return ShownEast(error);
+        }
+        for (int i = 0; i < 10; i++) Shown(4, 0);
+        int[] inTurn = { 5, 1, 4 };
+        for (int i = 0; i < 30; i++) Shown(inTurn[i % 3], 0);
+
+        double before = double.NaN, furthest = 0;
+        for (int i = 0; i < 20; i++)
+        {
+            double shown = Shown(i % 2 == 0 ? 5 : 4, i % 2 == 0 ? 0.3 : 0);
+            if (i > 2) furthest = Math.Max(furthest, Math.Abs(shown - before));
+            before = shown;
+        }
+
+        Assert.That(furthest, Is.LessThan(0.05), "the place shown goes from one fix to the next with no jump");
+    }
 }

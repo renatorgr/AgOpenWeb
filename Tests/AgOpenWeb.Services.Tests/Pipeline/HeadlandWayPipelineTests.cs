@@ -195,7 +195,7 @@ public class HeadlandWayPipelineTests
     /// the way is answered with <paramref name="answer"/> when it shows; <paramref name="each"/> is
     /// called after each cycle.</summary>
     private List<(Vec3 Pose, GpsCycleResult Result)> Drive(bool? answer = null, Action<GpsCycleResult>? each = null,
-        Func<Vec3, GpsCycleResult, bool>? done = null)
+        Func<Vec3, GpsCycleResult, bool>? done = null, Func<GpsCycleResult, double, double>? wheels = null)
     {
         done ??= OnPassWestInCrop;
         double e = TrackE + 1.5, n = 115, h = 0, step = SpeedKmh / 3.6 * 0.1;
@@ -213,7 +213,7 @@ public class HeadlandWayPipelineTests
                 answered = true;
                 _intents.RequestLineEntryAnswer(take);
             }
-            double steer = g.SteerAngle * Math.PI / 180.0;
+            double steer = (wheels?.Invoke(r, g.SteerAngle) ?? g.SteerAngle) * Math.PI / 180.0;
             h += step / Wheelbase * Math.Tan(steer);
             e += Math.Sin(h) * step;
             n += Math.Cos(h) * step;
@@ -395,7 +395,24 @@ public class HeadlandWayPipelineTests
         _audio.Received().Play(SoundEffect.UTurnTooClose);
     }
 
+    [Test]
+    public void A_way_the_tractor_runs_wide_of_takes_AutoSteer_off()
+    {
+        // More than 4 m off the way it was taken as driven to its end, and the next pass's line steered the tractor to
+        // it from there, over ground the way was kept off (CodeRabbit on fork #914). As a U-turn lost.
+        OpenField(DeadEndWayMode.Drive);
+        // Off the tractor's pass the wheels turn a third of what is asked.
+        var run = Drive(wheels: (r, asked) => r.Guidance?.HowManyPathsAway == -1 ? asked / 3 : asked);
+
+        var last = run[^1];
+        Assert.That(last.Result.IsAutoSteerEngaged, Is.False);
+        Assert.That(last.Result.DisengageReason, Is.EqualTo(GpsPipelineService.WayLostReason));
+        _audio.Received().Play(SoundEffect.UTurnTooClose);
+    }
+
     [TestCase("headland")]
+    [TestCase("no headland")]
+    [TestCase("no boundary")]
     [TestCase("radius")]
     public void The_headland_or_a_setting_changed_under_the_way_takes_AutoSteer_off(string what)
     {
@@ -412,6 +429,8 @@ public class HeadlandWayPipelineTests
                 {
                     new(10, 30, 0), new(70, 30, 0), new(70, CropEnd, 0), new(10, CropEnd, 0),
                 });
+            else if (what == "no headland") _pipeline.SetHeadlandLine(null);
+            else if (what == "no boundary") _pipeline.SetBoundary(new Boundary());
             else
                 _config.Guidance.UTurnRadius += 1;
         });

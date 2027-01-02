@@ -88,4 +88,54 @@ public sealed class PolygonSlabIndex
                 inside = !inside;
         return inside;
     }
+
+    /// <summary>
+    /// Does an edge of the polygon run through the band from <paramref name="left"/> to <paramref name="right"/> and
+    /// <paramref name="ahead"/> m along <paramref name="heading"/> (square to the two)? One that only touches it, within a
+    /// millimetre, does not. Only the edges in the strips the band lies over are looked at.
+    /// </summary>
+    public bool CrossesBand(Vec2 left, Vec2 right, double heading, double ahead)
+    {
+        const double inside = 0.001;
+        double se = Math.Sin(heading), ce = Math.Cos(heading);
+        double lowE = Math.Min(left.Easting, right.Easting) + Math.Min(0, se * ahead);
+        double highE = Math.Max(left.Easting, right.Easting) + Math.Max(0, se * ahead);
+        double lowN = Math.Min(left.Northing, right.Northing) + Math.Min(0, ce * ahead);
+        double highN = Math.Max(left.Northing, right.Northing) + Math.Max(0, ce * ahead);
+        if (!(highE >= _minE && lowE <= _maxE && highN >= _minN && lowN <= _maxN)) return false;
+
+        // The band in its own measure: x across from the left corner (to the heading's right), y along the heading.
+        double width = (right.Easting - left.Easting) * ce - (right.Northing - left.Northing) * se;
+        double x1 = Math.Max(inside, width - inside), y1 = Math.Max(0, ahead - inside);
+        int last = Slab(highE, _minE, _slabs.Length);
+        for (int s = Slab(lowE, _minE, _slabs.Length); s <= last; s++)
+        {
+            var edges = _slabs[s];
+            WorkCounters.PolygonEdges += edges.Length;
+            foreach (int k in edges)
+            {
+                if (Math.Max(_n1[k], _n2[k]) < lowN || Math.Min(_n1[k], _n2[k]) > highN) continue;
+                double pe = _e1[k] - left.Easting, pn = _n1[k] - left.Northing, qe = _e2[k] - left.Easting, qn = _n2[k] - left.Northing;
+                if (EntersBand(pe * ce - pn * se, pe * se + pn * ce, qe * ce - qn * se, qe * se + qn * ce, inside, x1, y1)) return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Has the stretch from p to q a point with x in x0..x1 and y in 0..y1? (Liang-Barsky.)</summary>
+    private static bool EntersBand(double px, double py, double qx, double qy, double x0, double x1, double y1)
+    {
+        double t0 = 0, t1 = 1, dx = qx - px, dy = qy - py;
+        return Clip(-dx, px - x0, ref t0, ref t1) && Clip(dx, x1 - px, ref t0, ref t1)
+            && Clip(-dy, py, ref t0, ref t1) && Clip(dy, y1 - py, ref t0, ref t1);
+
+        static bool Clip(double p, double q, ref double t0, ref double t1)
+        {
+            if (p == 0) return q >= 0;
+            double t = q / p;
+            if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+            else { if (t < t0) return false; if (t < t1) t1 = t; }
+            return true;
+        }
+    }
 }

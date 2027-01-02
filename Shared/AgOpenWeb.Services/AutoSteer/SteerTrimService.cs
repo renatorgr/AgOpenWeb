@@ -58,6 +58,8 @@ public sealed class SteerTrimService : ISteerTrimState
     private bool _pgn253Seen;
     private int _work;           // SteerWork, published
     private double _appliedDeg;  // published
+    private readonly object _gate = new();   // one step, or the stop
+    private bool _stopped;
 
     public SteerTrimService(ConfigurationStore store, IModuleCommunicationService modules, IAutoSteerService autoSteer,
         IUiDispatcher host, IUiTimerFactory timers, IClock? clock = null, ImplementGpsService? implementGps = null)
@@ -82,20 +84,29 @@ public sealed class SteerTrimService : ISteerTrimState
     public double AppliedDeg => Volatile.Read(ref _appliedDeg);
 
     /// <summary>Start the 10 Hz step. Called once, on the host loop, by the backend.</summary>
-    public void Start() => _timer.Start();
+    public void Start()
+    {
+        lock (_gate) _stopped = false;
+        _timer.Start();
+    }
 
     /// <summary>Stop the step when the backend stops: nothing is added any more, and a start again begins from nothing
     /// (Sourcery on fork #662: the rule kept its angle and state).</summary>
     public void Stop()
     {
         _timer.Stop();
-        _rule.Reset();
-        _stepped = false;
-        _pgn253Seen = false;
-        _pgn253Ticks = long.MinValue;
-        _autoSteer.SetSteerTrim(0);
-        Volatile.Write(ref _appliedDeg, 0);
-        Volatile.Write(ref _work, (int)SteerWork.NotSplit);
+        // From the stopping thread: a step at work on the host loop ends first, and none after it adds its angle again.
+        lock (_gate)
+        {
+            _stopped = true;
+            _rule.Reset();
+            _stepped = false;
+            _pgn253Seen = false;
+            _pgn253Ticks = long.MinValue;
+            _autoSteer.SetSteerTrim(0);
+            Volatile.Write(ref _appliedDeg, 0);
+            Volatile.Write(ref _work, (int)SteerWork.NotSplit);
+        }
     }
 
     /// <summary>One step of the rule, on the host loop: what the work switch says now, the tool's angle, the time since
@@ -103,6 +114,14 @@ public sealed class SteerTrimService : ISteerTrimState
     public void Tick()
     {
         OwnerThread.Assert(_host, "The steer angle in work");
+        lock (_gate)
+        {
+            if (!_stopped) Step();
+        }
+    }
+
+    private void Step()
+    {
         long now = Time.GetTimestamp();
         double dt = _stepped ? Time.ElapsedSeconds(_lastStep, now) : 0;
         _lastStep = now;

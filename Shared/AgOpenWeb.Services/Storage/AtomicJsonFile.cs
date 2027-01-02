@@ -274,6 +274,21 @@ public static class AtomicJsonFile
         return true;
     });
 
+    /// <summary>A file there, opened to be written in; one another program holds for a moment is tried again for half a
+    /// second, as <see cref="ReadAllText"/> does.</summary>
+    public static FileStream OpenToWrite(string path)
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            try { return new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.Read, bufferSize: 1); } // (none: a write refused is refused then)
+            catch (Exception ex) when (attempt < HeldFileWaitsMs.Length && (ex is UnauthorizedAccessException
+                                       or (IOException and not FileNotFoundException and not DirectoryNotFoundException)))
+            {
+                Thread.Sleep(HeldFileWaitsMs[attempt]);
+            }
+        }
+    }
+
     private static T ReadHeld<T>(string path, Func<FileStream, T> read)
     {
         for (int attempt = 0; ; attempt++)

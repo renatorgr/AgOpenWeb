@@ -740,7 +740,9 @@ public static class PgnBuilder
     public static bool AsksChecksum(byte pgn) => pgn
         is PgnNumbers.AUTOSTEER_DATA or PgnNumbers.SENSOR_DATA or PgnNumbers.IMU_DATA or PgnNumbers.IMU_DISCONNECT
         or PgnNumbers.SWITCH_CONTROL or PgnNumbers.FROM_MACHINE or PgnNumbers.ISOBUS_HEARTBEAT or PgnNumbers.HARDWARE_MESSAGE
-        or PgnNumbers.STEER_CONFIG or PgnNumbers.STEER_SETTINGS or PgnNumbers.AUTOSTEER_DATA2;
+        or PgnNumbers.STEER_CONFIG or PgnNumbers.STEER_SETTINGS or PgnNumbers.AUTOSTEER_DATA2
+        or 160 or 161;  // the sprayer module's own (renatorgr/Boards, which writes it right; fork only): rubbish with its number
+                        // told the map that the module was there, which then painted with the valves closed
 
     /// <summary>Whether a message arrived whole: the bytes its length says, then their checksum.
     /// What follows it is not looked at, as AgOpenGPS.</summary>

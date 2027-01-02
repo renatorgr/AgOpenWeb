@@ -252,4 +252,49 @@ public class FieldFilesKeptWholeTests
         Assert.That(Directory.GetFiles(_dir, "*.bak").Select(Path.GetFileName).Where(f => f != "field.geojson.bak"), Is.Empty,
             "read in the place of the next file of that name when it is damaged, it brought the deleted ones back");
     }
+
+    [Test]
+    public void Contour_strips_wait_for_a_file_another_program_holds_for_a_moment()
+    {
+        // Refused at once, the strips added as the field closes were gone: nobody tried again (Fable on fork #918).
+        GeoJsonFieldService.AppendContours(_dir, new[] { Strip(10) });
+        string file = Path.Combine(_dir, GeoJsonFieldService.ContoursFileName);
+        var held = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var letGo = Task.Run(async () => { await Task.Delay(120); held.Dispose(); });
+
+        GeoJsonFieldService.AppendContours(_dir, new[] { Strip(20) });
+        letGo.Wait();
+
+        Assert.That(StripsRead(), Is.EqualTo(new[] { 10.0, 20.0 }));
+    }
+
+    // A disk that fills up as strips are added: some of them are on it when the write is refused.
+    private sealed class DiskThatFills(byte[] file, int room) : MemoryStream
+    {
+        private bool _filled;
+        public DiskThatFills Loaded() { base.Write(file, 0, file.Length); return this; }
+        public override void Write(ReadOnlySpan<byte> bytes) => Write(bytes.ToArray(), 0, bytes.Length);
+        public override void Write(byte[] bytes, int offset, int count)
+        {
+            if (_filled || count <= room) { base.Write(bytes, offset, count); return; }
+            base.Write(bytes, offset, room);
+            _filled = true;
+            throw new IOException("No space left on device");
+        }
+    }
+
+    [Test]
+    public void Strips_the_disk_took_only_in_part_leave_the_file_as_it_was()
+    {
+        for (int k = 1; k <= 2; k++) GeoJsonFieldService.AppendContours(_dir, new[] { Strip(k) });
+        var path = In(GeoJsonFieldService.ContoursFileName);
+        var before = File.ReadAllBytes(path);
+        long close = System.Text.Encoding.UTF8.GetString(before).LastIndexOf("\n]", StringComparison.Ordinal);
+        var added = new byte[before.Length];
+        using var disk = new DiskThatFills(before, added.Length / 2).Loaded();
+
+        Assert.Throws<IOException>(() => GeoJsonFieldService.AddAt(disk, close, added));
+
+        Assert.That(disk.ToArray(), Is.EqualTo(before), "the whole batch is added by the next save, and no strip twice");
+    }
 }

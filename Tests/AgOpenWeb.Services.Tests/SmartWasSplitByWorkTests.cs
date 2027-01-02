@@ -100,6 +100,35 @@ public class SmartWasSplitByWorkTests
     }
 
     [Test]
+    public void The_work_switch_read_another_way_lets_the_calibration_go_at_once_when_it_tells_the_readings_apart()
+    {
+        Feed(400, 0.15, SteerWork.Lifted);
+        _service.Stop();
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True, "the scenario");
+        SmartWasSnapshot? told = null;
+        _service.SnapshotChanged += (_, s) => told = s;
+
+        var store = ConfigurationStore.Instance;
+        store.Tool.IsWorkSwitchActiveLow = !store.Tool.IsWorkSwitchActiveLow;
+        Assert.That(told, Is.Not.Null, "the screens are told");
+        Assert.That(told!.Value.HasValidCalibration, Is.False, "Apply was offered, and did nothing when pressed");
+    }
+
+    [Test]
+    public void A_work_switch_that_tells_nothing_apart_leaves_the_calibration_alone()
+    {
+        var store = ConfigurationStore.Instance;
+        store.Tool.IsWorkSwitchEnabled = false;
+        Drive(StraightHalf + 1);
+        Feed(400, 0.15, SteerWork.NotSplit);
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True, "the scenario");
+
+        store.Tool.IsWorkSwitchActiveLow = !store.Tool.IsWorkSwitchActiveLow;
+        store.Connections.ImplementGpsEnabled = !store.Connections.ImplementGpsEnabled;
+        Assert.That(_service.GetSnapshot().HasValidCalibration, Is.True);
+    }
+
+    [Test]
     public void The_angle_in_work_is_valid_only_with_the_zero_from_the_lifted_ones()
     {
         Feed(50, 0.15, SteerWork.Lifted);

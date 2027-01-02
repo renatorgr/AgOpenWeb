@@ -206,7 +206,7 @@ public sealed class SprayerService : ISprayerService
     }
 
     /// <summary>
-    /// PGN 160 as the module sends it. The CRC is not checked (as for the other module PGNs).
+    /// PGN 160 as the module sends it. Its checksum was asked as it came (PgnBuilder.AsksChecksum).
     /// </summary>
     public static bool TryParse(byte[] data, out double pressureBar, out double flowLpm,
         out double totalLitres, out bool masterOn, out int sections)

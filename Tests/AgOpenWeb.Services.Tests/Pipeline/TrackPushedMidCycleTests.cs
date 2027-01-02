@@ -53,6 +53,8 @@ public class TrackPushedMidCycleTests
         public void RequestGuidanceSnap(bool left) => _inner.RequestGuidanceSnap(left);
         public void RequestGuidanceNudge(double deltaMeters) => _inner.RequestGuidanceNudge(deltaMeters);
         public void RequestGuidanceResetNudge() => _inner.RequestGuidanceResetNudge();
+        public int NudgeResets => _inner.NudgeResets;
+        public void DropLineMoves() => _inner.DropLineMoves();
         public void RequestLineEntryAnswer(bool take) => _inner.RequestLineEntryAnswer(take);
         public PipelineIntentBatch Drain()
         {

@@ -203,6 +203,16 @@ internal sealed class HeadlandWayStep
         // ── The way being driven ──
         if (_driven is { } driven)
         {
+            // The fence or the headland gone (deleted, switched off): the cycle lets every way go then, and the pass's
+            // line, another pass's by now, took the tractor back across the headland with nothing said.
+            if (v.Boundary?.OuterBoundary is not { IsValid: true } || v.HeadlandLine is not { Count: >= 3 })
+            {
+                _logger.LogInformation("[HeadlandWay] The boundary or the headland was taken away under the way to pass {Pass}: AutoSteer off",
+                    GuidanceStep.PassName(driven.Pass));
+                _driven = null;
+                Reset();
+                return new Outcome(Action.Stop, Reason: FieldChangedReason);
+            }
             if (!ReferenceEquals(v.WayDriven, driven.Path))
             {
                 _logger.LogInformation("[HeadlandWay] The way to pass {Pass} {How}", GuidanceStep.PassName(driven.Pass),
@@ -269,7 +279,7 @@ internal sealed class HeadlandWayStep
                 _logger.LogInformation("[HeadlandWay] The job's worked area changed under the way to pass {Pass}: checked again, it still fits",
                     GuidanceStep.PassName(driven.Pass));
             }
-            if (!_switched && Along(v.Pivot, driven.Path[driven.PrefixCount]) >= 0)
+            if (!_switched && ToStart(v.Pivot, driven) >= 0)
             {
                 _switched = true;
                 _progress = driven.PrefixCount;
@@ -392,7 +402,7 @@ internal sealed class HeadlandWayStep
                     $"[HeadlandWay] Way through the headland{(way.WorkedLength > 0 ? " and over passes already worked" : "")} from pass {GuidanceStep.PassName(v.Pass)} to pass {GuidanceStep.PassName(way.Pass)}{(way.Then is { } then ? $", already worked, back along it to turn onto pass {GuidanceStep.PassName(then)} at its far end" : "")}: {way.Length:F0} m, {way.Milliseconds} ms, {why}; {(v.Mode == DeadEndWayMode.Ask ? "offered" : "driven from near the end of the pass")}"));
                 if (v.Mode == DeadEndWayMode.Ask)
                 {
-                    if (Along(v.Pivot, way.Path[way.PrefixCount]) > OfferEndsAlong(way)) { _phase = Phase.Done; return Outcome.Nothing; }
+                    if (ToStart(v.Pivot, way) > OfferEndsAlong(way)) { _phase = Phase.Done; return Outcome.Nothing; }
                     _offerShown = way;
                     return new Outcome(Action.Offered, way);
                 }
@@ -401,7 +411,7 @@ internal sealed class HeadlandWayStep
             case Phase.Found:
             {
                 var way = _found!;
-                double along = Along(v.Pivot, way.Path[way.PrefixCount]);
+                double along = ToStart(v.Pivot, way);
                 if (v.Mode == DeadEndWayMode.Ask)
                 {
                     if (answer is { } take && ReferenceEquals(offerSeen, way))
@@ -536,9 +546,9 @@ internal sealed class HeadlandWayStep
     /// <summary>The way from where the crop ends on the tractor's pass (<see cref="HeadlandWayFound.ExitToStart"/> before its start).</summary>
     private static List<Vec3> FromCropEnd(HeadlandWayFound way)
     {
-        var start = way.Path[way.PrefixCount];
         int from = way.PrefixCount;
-        while (from > 0 && Along(way.Path[from - 1], start) >= -way.ExitToStart - 0.05) from--;
+        double back = 0;
+        while (from > 0 && (back += GeometryMath.Distance(way.Path[from - 1], way.Path[from])) <= way.ExitToStart + 0.05) from--;
         return way.Path.GetRange(from, way.Path.Count - from);
     }
 
@@ -569,6 +579,21 @@ internal sealed class HeadlandWayStep
     /// <summary>How far the pivot is past <paramref name="start"/> along its heading (m; negative before it).</summary>
     internal static double Along(Vec3 pivot, Vec3 start) =>
         (pivot.Easting - start.Easting) * Math.Sin(start.Heading) + (pivot.Northing - start.Northing) * Math.Cos(start.Heading);
+
+    /// <summary>How far the pivot is past the way's start, along the pass that leads to it (m; negative before it). Along
+    /// the start's own heading alone, a pass that bends back before its end had the tractor past the start tens of metres
+    /// before it: the offer ended at once, and a way being driven changed to the next pass too early.</summary>
+    internal static double ToStart(Vec3 pivot, HeadlandWayFound way)
+    {
+        var path = way.Path;
+        int near = way.PrefixCount;
+        double best = GeometryMath.DistanceSquared(pivot, path[near]);
+        for (int i = near - 1; i >= 0; i--)
+            if (GeometryMath.DistanceSquared(pivot, path[i]) is var d && d < best) { best = d; near = i; }
+        double along = Along(pivot, path[near]);
+        for (int i = near; i < way.PrefixCount; i++) along -= GeometryMath.Distance(path[i], path[i + 1]);
+        return along;
+    }
 
     /// <summary>The field as the way sees it: the fence, the obstacles and the headland line, every point of the
     /// line in its order to the millimetre. A sum of the points weighted by their place gave two lines the same

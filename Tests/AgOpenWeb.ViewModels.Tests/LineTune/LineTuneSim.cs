@@ -50,6 +50,7 @@ internal sealed class LineTuneSim : ILineTuneActions
     // The cycle's state
     public double NudgeOffset;
     private double _pendingNudge;
+    private bool _resetNudge;
     public GuidanceGainsOverride? Override;
     public double Time;
     public double E, N, Heading, Wheel;
@@ -75,6 +76,15 @@ internal sealed class LineTuneSim : ILineTuneActions
 
     public void SetGains(GuidanceGainsOverride? gains) { Override = gains; GainsLog.Add((Time, gains)); }
 
+    public int NudgeResets { get; private set; }
+
+    /// <summary>The operator's own nudge reset: it wins over the moves asked for in the same cycle.</summary>
+    public void HandReset()
+    {
+        NudgeResets++;
+        _resetNudge = true;
+    }
+
     /// <summary>The operator's own nudge button.</summary>
     public void HandNudge(double meters) => _pendingNudge += meters;
 
@@ -87,6 +97,12 @@ internal sealed class LineTuneSim : ILineTuneActions
         {
             NudgeOffset += HeadingSameWay ? _pendingNudge : -_pendingNudge;
             _pendingNudge = 0;
+            _state = null;
+        }
+        if (_resetNudge)
+        {
+            NudgeOffset = 0;
+            _resetNudge = false;
             _state = null;
         }
         double hold = Override?.LookAheadHold ?? Hold;

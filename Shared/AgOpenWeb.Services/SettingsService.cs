@@ -42,6 +42,31 @@ namespace AgOpenWeb.Services
         private volatile bool _lastWriteFailed;
 
         /// <inheritdoc/>
+        public event Action<string>? NotSaved
+        {
+            add
+            {
+                string? waiting;
+                lock (_tellLock) { _notSaved += value; waiting = _lastWriteFailed ? _notTold : null; _notTold = null; }
+                if (waiting != null) value?.Invoke(waiting);
+            }
+            remove { lock (_tellLock) _notSaved -= value; }
+        }
+
+        // The first save comes as the profiles load, before anyone listens: refused then, it was never told, nor any after it
+        // (told once until a save is taken). Kept for the first to listen.
+        private readonly object _tellLock = new();
+        private Action<string>? _notSaved;
+        private string? _notTold;
+
+        private void TellNotSaved(string text)
+        {
+            Action<string>? told;
+            lock (_tellLock) { told = _notSaved; if (told == null) _notTold = text; }
+            told?.Invoke(text);
+        }
+
+        /// <inheritdoc/>
         public bool SaveNow(TimeSpan timeout) => Save() && _writer.Flush(timeout) && !_lastWriteFailed;
 
         /// <summary>How long a load waits for the file when another program holds it.</summary>
@@ -187,7 +212,13 @@ namespace AgOpenWeb.Services
                 _writer.Write(path, () =>
                 {
                     try { AtomicJsonFile.WriteAtomic(path, json); _lastWriteFailed = false; }
-                    catch (Exception ex) { _lastWriteFailed = true; WriteSaveError(ex); }
+                    catch (Exception ex)
+                    {
+                        bool told = _lastWriteFailed;
+                        _lastWriteFailed = true;
+                        WriteSaveError(ex);
+                        if (!told) TellNotSaved("The settings could not be saved: the disk refused it. They are tried again with the next change");
+                    }
                 });
 
                 SettingsSaved?.Invoke(this, Settings);

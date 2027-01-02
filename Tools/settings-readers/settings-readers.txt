@@ -1654,7 +1654,7 @@ tool.isWorkSwitchActiveLow
   app      JobReportService.Tick
   app      ModuleCommunicationService.IsWorkSwitchActiveLow
   app      SmartWasCalibrationService.SetupNow
-  app      SteerTrimService.Tick
+  app      SteerTrimService.Step
   page     SceneProjector.BuildConfig -> IsWorkSwitchActiveLow
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -1673,7 +1673,7 @@ tool.isWorkSwitchEnabled
   app      MainViewModel.UpdateModuleSwitches
   app      ModuleCommunicationService.IsWorkSwitchEnabled
   app      SmartWasCalibrationService.SplitsNow
-  app      SteerTrimService.Tick
+  app      SteerTrimService.Step
   page     SceneProjector.BuildConfig -> IsWorkSwitchEnabled
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -2364,7 +2364,7 @@ tool.steerTrimInWork
   app      SmartWasViewModel.Apply
   app      SteerTrim (initializer)
   app      SteerTrimService (initializer)
-  app      SteerTrimService.Tick
+  app      SteerTrimService.Step
   page     SceneProjector.BuildConfig -> SteerTrimInWork
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot

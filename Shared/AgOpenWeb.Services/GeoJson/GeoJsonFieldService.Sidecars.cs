@@ -81,7 +81,7 @@ public partial class GeoJsonFieldService
     {
         if (File.Exists(path))
         {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.ReadWrite);
+            using var fs = AtomicJsonFile.OpenToWrite(path);
             if (FindFeaturesEnd(fs) is var (close, empty))
             {
                 var sb = new System.Text.StringBuilder();
@@ -92,9 +92,7 @@ public partial class GeoJsonFieldService
                 }
                 sb.Append("\n]\n}");
                 var bytes = System.Text.Encoding.UTF8.GetBytes(sb.ToString());
-                fs.Position = close;
-                fs.Write(bytes);
-                fs.SetLength(close + bytes.Length);
+                AddAt(fs, close, bytes);
                 return;
             }
         }
@@ -112,6 +110,32 @@ public partial class GeoJsonFieldService
         }
         fc.Features.AddRange(features);
         Write(path, fc);
+    }
+
+    // Written over the file's closing "]}", whole or not at all: a disk that fills up part way left the first of the new
+    // strips in the file, and the next save, which has them all again, added them a second time.
+    internal static void AddAt(Stream file, long close, byte[] bytes)
+    {
+        var end = new byte[file.Length - close];
+        file.Position = close;
+        file.ReadExactly(end);
+        try
+        {
+            file.Position = close;
+            file.Write(bytes);
+            file.SetLength(close + bytes.Length);
+        }
+        catch
+        {
+            try
+            {
+                file.SetLength(close + end.Length);
+                file.Position = close;
+                file.Write(end);
+            }
+            catch (Exception again) when (again is IOException or UnauthorizedAccessException) { } // (read up to its last whole strip)
+            throw;
+        }
     }
 
     // The strips of a file cut short as some were added (the power off at a headland): all up to the last whole one. They

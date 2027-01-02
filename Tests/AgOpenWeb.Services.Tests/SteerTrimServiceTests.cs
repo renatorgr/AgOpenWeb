@@ -211,6 +211,20 @@ public class SteerTrimServiceTests
     }
 
     [Test]
+    public void A_step_still_queued_as_the_backend_stops_adds_nothing()
+    {
+        Seconds(10, inWork: true);
+        _service.Stop();
+        for (int i = 0; i < 20; i++)
+        {
+            _clock.AdvanceSeconds(0.1);
+            _service.Tick();
+        }
+        Assert.That(_service.AppliedDeg, Is.EqualTo(0));
+        Assert.That(Sent(0.3), Is.EqualTo(0.3).Within(0.011));
+    }
+
+    [Test]
     public void Started_again_it_begins_from_nothing()
     {
         Seconds(10, inWork: true);

@@ -398,7 +398,7 @@ public static partial class RemoteServerWiring
                 tool.Offset = val == "zero" ? 0 : val == "left" ? -System.Math.Abs(tool.Offset == 0 ? 0.5 : tool.Offset) : System.Math.Abs(tool.Offset == 0 ? 0.5 : tool.Offset);
                 return;
             case "tool.overlapSide": // overlap(+)/gap(-)/zero
-                tool.Overlap = val == "zero" ? 0 : val == "gap" ? -System.Math.Abs(tool.Overlap == 0 ? 0.1 : tool.Overlap) : System.Math.Abs(tool.Overlap == 0 ? 0.1 : tool.Overlap);
+                tool.Overlap = AgOpenWeb.Models.Configuration.VehicleToolLimits.OverlapOf(val, tool.Overlap);
                 return;
             case "tool.pivotSide": // behind(+)/ahead(-)/zero
                 tool.TrailingToolToPivotLength = val == "zero" ? 0 : val == "ahead" ? -System.Math.Abs(tool.TrailingToolToPivotLength == 0 ? 0.5 : tool.TrailingToolToPivotLength) : System.Math.Abs(tool.TrailingToolToPivotLength == 0 ? 0.5 : tool.TrailingToolToPivotLength);
@@ -681,11 +681,28 @@ public static partial class RemoteServerWiring
         try { command(); }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
-            tell("Not saved: " + (ex is AgOpenWeb.Services.Profile.ProfileNotReadException ? ex.Message
-                : ex is UnauthorizedAccessException ? "no permission to write to the data folder" : "the disk refused it"));
+            tell(WhyNotSaved(ex));
             throw;
         }
     };
+
+    private static string WhyNotSaved(Exception ex) => "Not saved: " + (ex is AgOpenWeb.Services.Profile.ProfileNotReadException ? ex.Message
+        : ex is UnauthorizedAccessException ? "no permission to write to the data folder" : "the disk refused it");
+
+    /// <summary>The same for a save that goes on after its command (an NTRIP profile's): its failure stayed in a task
+    /// nobody waits for, and neither the operator nor the log had it (CodeRabbit on fork #913). <paramref name="then"/>
+    /// runs on the host loop, once it is saved.</summary>
+    private static async Task ToldWhenNotSavedAsync(IUiDispatcher dispatcher, Action<string>? tell, Func<Task> save, Action? then = null)
+    {
+        try { await save(); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine($"[NTRIP] Profile not saved: {ex}");
+            if (tell != null) dispatcher.Post(() => tell(WhyNotSaved(ex)));
+            return;
+        }
+        if (then != null) dispatcher.Post(then);
+    }
 
     // Vehicle & Tool picker hub (Phase 9). Mirrors LoadVehicleToolDialogViewModel's
     // orchestration against IConfigurationService (the VM is dialog-scoped + Avalonia-
@@ -696,19 +713,20 @@ public static partial class RemoteServerWiring
     // commands also drive Avalonia chain-dialog state we don't want here). The browser
     // holds the editing buffer; save sends every field at once. Runs on the UI thread;
     // the async service calls are fire-and-forget (the read-frame re-sends on change).
-    private static void ApplyNtripCommand(
+    internal static void ApplyNtripCommand(
         AgOpenWeb.Services.Interfaces.INtripProfileService svc,
         AgOpenWeb.Models.State.ApplicationState state, IUiDispatcher dispatcher,
         string cmd, string arg, AgOpenWeb.ViewModels.MainViewModel? vm = null, IGpsService? gps = null)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
+        Action<string>? tell = vm == null ? null : vm.ReportFailure;
         switch (cmd)
         {
             case "ntrip.delete": // arg = id
-                _ = svc.DeleteProfileAsync(arg);
+                _ = ToldWhenNotSavedAsync(dispatcher, tell, () => svc.DeleteProfileAsync(arg));
                 return;
             case "ntrip.setDefault": // arg = id
-                _ = svc.SetDefaultProfileAsync(arg);
+                _ = ToldWhenNotSavedAsync(dispatcher, tell, () => svc.SetDefaultProfileAsync(arg));
                 return;
             case "ntrip.use": // arg = id: connect with that profile now
                 if (vm != null) _ = vm.UseNtripProfileAsync(arg);
@@ -785,17 +803,10 @@ public static partial class RemoteServerWiring
                 };
                 // The first profile is the default one, so it has something to connect with.
                 if (existing == null && !svc.Profiles.Any(p => p.IsDefault)) profile.IsDefault = true;
-                _ = SaveNewProfileAsync();
-                async Task SaveNewProfileAsync()
-                {
-                    await svc.SaveProfileAsync(profile);
-                    // back on the host loop: the connect sets VM and State properties
-                    if (existing == null && vm != null) dispatcher.Post(() => _ = vm.ConnectNewNtripProfileAsync(profile));
-                }
-                // Editing the profile we're connected with: reconnect with the new settings
-                // now, not at the next field load / restart (#111).
-                if (before != null && vm != null)
-                    _ = vm.ReconnectNtripIfConnectedAsync(before, profile);
+                // Saved, a new one is connected with, and one we're connected with reconnects with its new settings,
+                // not at the next field load / restart (#111). Not saved, the connection stays on the ones in the file.
+                _ = ToldWhenNotSavedAsync(dispatcher, tell, () => svc.SaveProfileAsync(profile), vm == null ? null
+                    : () => _ = before == null ? vm.ConnectNewNtripProfileAsync(profile) : vm.ReconnectNtripIfConnectedAsync(before, profile));
                 return;
             }
         }
@@ -829,14 +840,16 @@ public static partial class RemoteServerWiring
     // Field Operations write-side. New Field uses the VM's create command directly
     // (name + current GPS); everything else drives the host-side Fields-and-Jobs VM
     // (EnsureRemoteStartWorkSession) which reuses MainViewModel's field/job orchestration.
-    private static void ApplyFieldCommand(AgOpenWeb.ViewModels.MainViewModel vm, string cmd, string arg)
+    internal static void ApplyFieldCommand(AgOpenWeb.ViewModels.MainViewModel vm, string cmd, string arg)
     {
         var a = arg.Split('\t');
         if (cmd == "field.new") // arg = field name
         {
             if (string.IsNullOrWhiteSpace(arg)) return;
-            vm.NewFieldLatitude = vm.Latitude != 0 ? vm.Latitude : 40.7128;
-            vm.NewFieldLongitude = vm.Longitude != 0 ? vm.Longitude : -74.0060;
+            // No position at all: a place of its own. One of the two at exactly 0 (the equator, Greenwich) is a position.
+            bool none = vm.Latitude == 0 && vm.Longitude == 0;
+            vm.NewFieldLatitude = none ? 40.7128 : vm.Latitude;
+            vm.NewFieldLongitude = none ? -74.0060 : vm.Longitude;
             vm.NewFieldName = arg;
             ExecCmd(vm.ConfirmNewFieldDialogCommand);
             return;

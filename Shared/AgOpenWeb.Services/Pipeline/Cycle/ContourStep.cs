@@ -49,6 +49,9 @@ internal sealed class ContourStep
     // toggles/locks/loads/resets).
     private readonly ContourGuidance _contour = new();
     private readonly object _contourLock = new();
+    // Strips the disk refused, for the next save (GiveBackContours); not pending, or every cycle would try again.
+    private readonly List<List<Vec3>> _contoursNotSaved = new();
+    private double? _paintingEndedAt; // since when nothing is painted with a strip still recorded, s
     private bool _contourOn;
     private Vec2? _lastContourPos; // AgOpenGPS prevContourPos
     private int _contourLineVersion = -1;           // display track cache
@@ -73,22 +76,33 @@ internal sealed class ContourStep
 
     public void LoadContours(IEnumerable<List<Vec3>> strips)
     {
-        lock (_contourLock) { _contour.Load(strips); _lastContourPos = null; }
+        lock (_contourLock) { _contour.Load(strips); _contoursNotSaved.Clear(); _lastContourPos = null; }
     }
 
     public void ResetContours()
     {
-        lock (_contourLock) { _contour.Reset(); _lastContourPos = null; }
+        lock (_contourLock) { _contour.Reset(); _contoursNotSaved.Clear(); _lastContourPos = null; }
     }
 
-    public List<List<Vec3>> TakeContoursToSave()
+    public List<List<Vec3>> TakeContoursToSave(bool closing = false)
     {
         lock (_contourLock)
         {
-            var list = new List<List<Vec3>>(_contour.PendingSave);
+            // The field closes: the strip still recorded ends here. Left open it was forgotten with the rest.
+            if (closing && _contour.IsRecording) _contour.StopContourLine();
+            var list = new List<List<Vec3>>(_contoursNotSaved);
+            list.AddRange(_contour.PendingSave);
+            _contoursNotSaved.Clear();
             _contour.PendingSave.Clear();
             return list;
         }
+    }
+
+    public void GiveBackContours(IReadOnlyList<List<Vec3>> strips)
+    {
+        lock (_contourLock)
+            foreach (var strip in strips) // only this field's: closed or reset since, they are not among its strips
+                if (_contour.Strips.Exists(s => ReferenceEquals(s, strip))) _contoursNotSaved.Add(strip);
     }
 
     /// <summary>The contour button, as the cycle reads it at its start.</summary>
@@ -125,11 +139,21 @@ internal sealed class ContourStep
                 double moved = _lastContourPos is { } lp
                     ? Math.Sqrt((pivotE - lp.Easting) * (pivotE - lp.Easting) + (pivotN - lp.Northing) * (pivotN - lp.Northing))
                     : double.MaxValue;
+                bool painting = false;
+                var states = _sectionControlService.SectionStates;
+                for (int i = 0; i < states.Count && !painting; i++) painting = states[i].IsMappingOn;
+                // The strip ends at the next move with nothing painted (below), and a second after the painting when the
+                // tractor stands: one painted up to a stop waited for it to drive on, and a power cut lost it. Not at
+                // once: a work switch that drops for a tenth of a second would cut the strip in pieces.
+                if (painting || !_contour.IsRecording) _paintingEndedAt = null;
+                else
+                {
+                    double now = Clock.Current.GetTimestamp() / (double)Clock.Current.Frequency;
+                    _paintingEndedAt ??= now;
+                    if (now - _paintingEndedAt >= 1) _contour.StopContourLine();
+                }
                 if (moved > Math.Min(contourWidth, 1.0))
                 {
-                    bool painting = false;
-                    var states = _sectionControlService.SectionStates;
-                    for (int i = 0; i < states.Count && !painting; i++) painting = states[i].IsMappingOn;
                     _contour.Record(painting, pivot, config.Tool.Offset);
 
                     var p = ContourParamsFor(speedKmh);

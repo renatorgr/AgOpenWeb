@@ -12,7 +12,7 @@ namespace AgOpenWeb.Services.Pipeline;
 /// guidance and the contour each keep their own last cross-track error and ask here. A function
 /// of the configuration, no state.
 /// </summary>
-internal static class GoalLookAheadDistance
+public static class GoalLookAheadDistance
 {
     /// <param name="holdOverride">A line tuning run's look-ahead hold in place of the operator's (fork only).</param>
     public static double For(ConfigurationStore configStore, double speedKmh, double lastXte, double? holdOverride = null)

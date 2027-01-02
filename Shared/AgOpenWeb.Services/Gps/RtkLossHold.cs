@@ -31,6 +31,9 @@ public sealed class RtkLossHold
     /// <summary>Fixes further apart than this can't tell a step from travel, s.</summary>
     public const double MaxGapS = 1.0;
 
+    /// <summary>A travel measured longer ago than this says nothing of how the tractor goes now, s.</summary>
+    public const double TravelKeptS = 1.0;
+
     /// <summary>How fast a held offset goes back to 0, m/s: 1 m in 20 s, a gentle bend at work speed.</summary>
     public const double EaseOutMPerS = 0.05;
 
@@ -77,7 +80,12 @@ public sealed class RtkLossHold
     // epoch, not per second of arrival: two fixes handled in one burst are still 0.1 s of travel
     // apart, and a fix the receiver skipped is two epochs of travel.
     private bool _hasStep;
-    private double _stepE, _stepN;
+    private double _stepE, _stepN, _stepAt;
+    // The fix before the last one, and whether the two were consecutive and how many epochs apart: with the quality
+    // changing at every fix, two fixes of one quality are still two fixes apart, and give the travel.
+    private bool _hasBefore;
+    private double _beforeE, _beforeN;
+    private int _beforeQuality, _beforeEpochs;
     // The usual time between fixes, s (0 until known): between their arrivals, and by the receiver's own time. A gap is
     // counted in epochs of its own clock: a fix with no time after timed ones had its arrival gap divided by the receiver's
     // interval, and fixes that come in pairs were two epochs then.
@@ -89,7 +97,7 @@ public sealed class RtkLossHold
     /// <summary>Forget everything: a new plane (field opened or closed), the simulator switched.</summary>
     public void Reset()
     {
-        _hasPrev = _hasStep = false;
+        _hasPrev = _hasStep = _hasBefore = false;
         _interval = _timedInterval = 0;
         _prevFixCs = -1;
         _timedInARow = 0;
@@ -119,10 +127,23 @@ public sealed class RtkLossHold
         if (consecutive) epochs = apart > 0 ? Epochs(apart, _timedInterval > 0 ? _timedInterval : _interval) : Epochs(dt, _interval);
         var what = Change.None;
         double taken = 0;
-        if (!consecutive) _hasStep = false; // after a gap the old travel says nothing
+        if (!consecutive) _hasStep = _hasBefore = false; // after a gap the old travel says nothing
 
         if (_hasPrev && quality != _prevQuality)
         {
+            // The quality changing at every fix never gives two fixes running of one quality: the travel measured
+            // before it was taken out again at each change, and a tractor that stopped meanwhile was moved on by it,
+            // 0.2 m a fix (CodeRabbit on fork #914). The fix before the last one has this quality: the travel is
+            // measured over the two. A travel too old (three qualities in turn) is not used.
+            if (_hasBefore && quality == _beforeQuality)
+            {
+                _stepE = (easting - _beforeE) / (epochs + _beforeEpochs);
+                _stepN = (northing - _beforeN) / (epochs + _beforeEpochs);
+                _stepAt = timeS;
+                _hasStep = true; // measured anew, also after one too old was let go
+            }
+            else if (timeS - _stepAt > TravelKeptS) _hasStep = false;
+
             bool leaving = _prevQuality == RtkFixed;
             bool returning = quality == RtkFixed;
             // Only with the travel known (two fixes at one quality before this one): on the second
@@ -158,6 +179,7 @@ public sealed class RtkLossHold
             // Travel at the same quality: the step for the next prediction, per epoch.
             _stepE = (easting - _prevE) / epochs;
             _stepN = (northing - _prevN) / epochs;
+            _stepAt = timeS;
             _hasStep = true;
         }
         if (consecutive && dt > 0.02) // a burst says nothing about the receiver's rate
@@ -179,6 +201,11 @@ public sealed class RtkLossHold
             else { OffsetE *= left / m; OffsetN *= left / m; }
         }
 
+        _hasBefore = _hasPrev && consecutive;
+        _beforeE = _prevE;
+        _beforeN = _prevN;
+        _beforeQuality = _prevQuality;
+        _beforeEpochs = epochs;
         _hasPrev = true;
         _prevE = easting;
         _prevN = northing;

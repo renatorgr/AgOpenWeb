@@ -115,6 +115,8 @@ public partial class MainViewModel
             ToggleAutoSteerCommand.Execute(offReason);
             off.Add("AutoSteer");
         }
+        // A recorded path played puts the section master as it was recorded at every fix: back on, just after the end below.
+        if (work && State.RecordedPath.IsDrivingRecordedPath) { StopDrivingRecordedPath(); off.Add("the recorded path"); }
         bool sections = work && (IsManualSectionMode || IsSectionMasterOn);
         if (work && IsManualSectionMode && ToggleManualModeCommand?.CanExecute(null) == true)
             ToggleManualModeCommand.Execute(null);

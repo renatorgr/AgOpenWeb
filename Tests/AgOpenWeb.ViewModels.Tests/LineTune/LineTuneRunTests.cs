@@ -61,6 +61,31 @@ public class LineTuneRunTests
         Assert.That(run.MoveOnLine(sim.Track, home + 0.0025, sim.Time), Is.Zero);
     }
 
+    [Test]
+    public void The_runs_move_is_still_told_as_its_own_until_the_operators_reset_is_taken()
+    {
+        // The reset counts as it is pressed, the line is moved back by the next cycle: another line chosen between the two
+        // drops the reset, and the one left kept the run's 30 cm (CodeRabbit on fork #918).
+        const double home = 0.12;
+        var sim = new LineTuneSim { NudgeOffset = home };
+        Settle(sim, 10);
+        var run = NewRun(sim);
+        run.Start();
+        LineTuneSample s = default;
+        for (int i = 0; i < 2000 && Math.Abs(sim.NudgeOffset - home - LineTuneRun.StepM) > 0.001; i++) run.OnSample(s = sim.Cycle());
+        Assume.That(s.NudgeOffset, Is.EqualTo(home + LineTuneRun.StepM).Within(0.001));
+
+        sim.HandReset();
+        run.OnSample(s);
+        Assert.That(run.Active, Is.False);
+        Assert.That(s.NudgeOffset - run.MoveOnLine(sim.Track, s.NudgeOffset, sim.Time), Is.EqualTo(home).Within(0.001), "the line left here keeps the operator's");
+
+        var after = sim.Cycle();
+        Assert.That(after.NudgeOffset, Is.Zero);
+        Assert.That(run.MoveOnLine(sim.Track, after.NudgeOffset, sim.Time), Is.Zero, "once taken, nothing of the run is on it");
+        Assert.That(run.MoveOnLine(sim.Track, s.NudgeOffset, sim.Time + 2), Is.Zero, "and a nudge to the same place later is the operator's");
+    }
+
     private static void Settle(LineTuneSim sim, double seconds)
     {
         for (double t = 0; t < seconds; t += LineTuneSim.CycleS) sim.Cycle();
@@ -515,6 +540,41 @@ public class LineTuneRunTests
     }
 
     [Test]
+    public void Values_that_steer_another_way_off_the_line_are_tried_though_the_minimum_makes_them_the_same_on_it()
+    {
+        // The same with an acquire factor of 2: 30 cm off the line 3.0 looks 6.4 m ahead and 2.5 looks 5.3 m.
+        var sim = new LineTuneSim { SpeedKmh = 4, MinLookAhead = 4.0, Hold = 3.0, Acquire = 2.0 };
+        Settle(sim, 30);
+        var run = NewRun(sim);
+        run.Start();
+        Drive(sim, run, 900);
+        Report(run, "min look-ahead, acquire 2");
+        Assert.That(run.Levels[0].Good(LineTuneRun.StepM), Is.True, "the scenario: the value it starts with is a good one");
+        Assert.That(run.Levels.Select(l => l.Gains.LookAheadHold), Has.Some.LessThan(3.0));
+    }
+
+    // The reset in the cycle that took the run's move never shows the move on the line. Turned off in that moment too, the
+    // run moved the line "back", 30 cm off the other way, and left it there.
+    [Test]
+    public void A_nudge_reset_in_the_cycle_of_the_runs_move_leaves_the_line_where_the_operator_put_it()
+    {
+        var sim = new LineTuneSim();
+        Settle(sim, 20);
+        var run = NewRun(sim);
+        run.Start();
+        for (int i = 0; i < 3000 && sim.NudgeCalls == 0; i++) run.OnSample(sim.Cycle());
+        Assert.That(sim.NudgeCalls, Is.EqualTo(1), "the scenario: the run has asked for its move");
+
+        sim.HandReset();
+        sim.Engaged = false;
+        for (int i = 0; i < 50; i++) run.OnSample(sim.Cycle());
+
+        Assert.That(sim.NudgeOffset, Is.EqualTo(0).Within(1e-9));
+        Assert.That(sim.Override, Is.Null, "the operator's own values steer");
+        Assert.That(run.Stage, Is.EqualTo(LineTuneStage.Stopped));
+    }
+
+    [Test]
     public void A_noisy_position_still_settles()
     {
         var sim = new LineTuneSim { NoiseM = 0.015 };
@@ -583,6 +643,7 @@ public class LineTuneRunTests
         public GuidanceGainsOverride? Gains;
         public int GainsCalls, Nudges;
         public double Moved;
+        public int NudgeResets => 0;
         public void Nudge(double meters) { Nudges++; Moved += meters; }
         public void SetGains(GuidanceGainsOverride? gains) { Gains = gains; if (gains != null) GainsCalls++; }
     }

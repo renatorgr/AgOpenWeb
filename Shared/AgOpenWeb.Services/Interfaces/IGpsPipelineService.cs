@@ -93,8 +93,12 @@ public interface IGpsPipelineService
     /// <summary>Delete contour paths: forget every strip, like AgOpenGPS.</summary>
     void ResetContours();
 
-    /// <summary>Finished strips to save with the field; each is returned once.</summary>
-    List<List<Vec3>> TakeContoursToSave();
+    /// <summary>Finished strips to save with the field; each is returned once. <paramref name="closing"/>: the
+    /// strip still recorded is ended and given too.</summary>
+    List<List<Vec3>> TakeContoursToSave(bool closing = false);
+
+    /// <summary>Strips the disk refused: given again with the next save, while the same field is open. Any thread.</summary>
+    void GiveBackContours(IReadOnlyList<List<Vec3>> strips);
 
     /// <summary>
     /// Push YouTurn configuration (skip-rows, skip-worked mode, headland

@@ -35,6 +35,7 @@ public sealed class PipelineIntents : IPipelineIntents
     // 0 = no request, 1 = reset pending. Reset always wins over accumulated
     // nudge in the same tick (see Drain).
     private int _resetNudge;
+    private int _resets;    // asked for since the start
 
     // Sentinel-encoded last-wins slot: 0 = no answer, 1 = take the way to the pass start, 2 = keep the nearest point.
     private int _lineEntryAnswer;
@@ -69,7 +70,17 @@ public sealed class PipelineIntents : IPipelineIntents
 
     public void RequestGuidanceResetNudge()
     {
+        Interlocked.Increment(ref _resets);
         Interlocked.Exchange(ref _resetNudge, 1);
+    }
+
+    public int NudgeResets => Volatile.Read(ref _resets);
+
+    public void DropLineMoves()
+    {
+        Interlocked.Exchange(ref _snap, 0);
+        Interlocked.Exchange(ref _nudgeAccumulatorBits, 0);
+        Interlocked.Exchange(ref _resetNudge, 0);
     }
 
     public void RequestLineEntryAnswer(bool take)
