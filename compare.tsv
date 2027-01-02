@@ -1,0 +1,41 @@
+case	plain steps	pipeline steps	same steps	plain	pipeline	explained
+#1307 rounded|Curve rounded corners|3m-r6|soft|alt1	41	41	41			the same
+#1307 rounded|Curve rounded corners|3m-r6|soft|normal	41	41	41			the same
+#1307 rounded|Curve rounded corners|3m-r6|soft|skip1	41	41	41			the same
+#1307 rounded|Curve rounded corners|3m-r6|soft|snake	41	41	40	turn pass -36 WithTrack -> pass 5 AgainstTrack	by hand pass -36 WithTrack -> pass 5 WithTrack: AutoSteer went off: AutoSteer disengaged - past end of curve	OPEN
+#1307 rounded|Curve rounded corners|3m-r6|hard|normal	41	41	41			the same
+#1307 rounded|Curve rounded corners|3m-r6|hard|skip1	41	41	41			the same
+#1307 rounded|Curve rounded corners|3m-r6|hard|alt1	41	41	41			the same
+#1307 rounded|Curve rounded corners|3m-r6|hard|snake	41	41	41			the same
+#1307 rounded|Curve rounded corners|6m-r6|soft|normal	21	21	21			the same
+#1307 rounded|Curve rounded corners|6m-r6|soft|alt1	21	21	20	turn pass 0 WithTrack -> pass 2 AgainstTrack	by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached	OPEN
+#1307 rounded|Curve rounded corners|6m-r6|soft|skip1	21	21	20	turn pass 0 WithTrack -> pass 2 AgainstTrack	by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached	OPEN
+#1307 rounded|Curve rounded corners|6m-r6|soft|snake	21	21	20	turn pass 0 WithTrack -> pass 2 AgainstTrack	by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached	OPEN
+#1307 rounded|Curve rounded corners|6m-r6|hard|normal	20	20	18	turn pass 0 WithTrack -> pass 1 AgainstTrack	by hand pass 0 WithTrack -> pass 1 AgainstTrack: told: End of field reached	OPEN
+#1307 rounded|Curve rounded corners|6m-r6|hard|skip1	20	20	20			the same
+#1307 rounded|Curve rounded corners|6m-r6|hard|alt1	20	20	18	turn pass 0 AgainstTrack -> pass 1 WithTrack	by hand pass 0 AgainstTrack -> pass 1 WithTrack: told: End of field reached	OPEN
+#1307 rounded|Curve rounded corners|12m-r8|soft|normal	9	9	9			the same
+#1307 rounded|Curve rounded corners|6m-r6|hard|snake	20	20	20			the same
+#1307 rounded|Curve rounded corners|12m-r8|soft|skip1	9	9	9			the same
+#1307 rounded|Curve rounded corners|12m-r8|soft|alt1	9	9	9			the same
+#1307 rounded|Curve rounded corners|12m-r8|hard|skip1	9	9	9			the same
+#1307 rounded|Curve rounded corners|12m-r8|hard|normal	9	9	9			the same
+#1307 rounded|Curve rounded corners|12m-r8|soft|snake	9	9	9			the same
+#1307 rounded|Curve rounded corners|12m-r8|hard|alt1	9	9	9			the same
+#1307 rounded|Curve rounded corners|21m-r8|soft|normal	4	4	4			the same
+#1307 rounded|Curve rounded corners|12m-r8|hard|snake	9	9	9			the same
+#1307 rounded|Curve rounded corners|21m-r8|soft|skip1	4	4	4			the same
+#1307 rounded|Curve rounded corners|21m-r8|soft|alt1	4	4	4			the same
+#1307 rounded|Curve rounded corners|21m-r8|hard|normal	5	5	5			the same
+#1307 rounded|Curve rounded corners|21m-r8|hard|alt1	5	5	5			the same
+#1307 rounded|Curve rounded corners|21m-r8|hard|skip1	5	5	5			the same
+#1307 rounded|Curve rounded corners|21m-r8|soft|snake	4	4	4			the same
+#1307 rounded|Curve rounded corners|21m-r8|hard|snake	5	5	5			the same
+#1307 rounded|Curve rounded corners|36m-r10|soft|normal	2	2	2			the same
+#1307 rounded|Curve rounded corners|36m-r10|soft|skip1	2	2	2			the same
+#1307 rounded|Curve rounded corners|36m-r10|soft|alt1	2	2	2			the same
+#1307 rounded|Curve rounded corners|36m-r10|hard|normal	3	3	3			the same
+#1307 rounded|Curve rounded corners|36m-r10|soft|snake	2	2	2			the same
+#1307 rounded|Curve rounded corners|36m-r10|hard|skip1	3	3	3			the same
+#1307 rounded|Curve rounded corners|36m-r10|hard|alt1	3	3	3			the same
+#1307 rounded|Curve rounded corners|36m-r10|hard|snake	3	3	3			the same

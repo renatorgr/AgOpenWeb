@@ -1,0 +1,57 @@
+VSTest version 18.7.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+/home/runner/work/AgOpenWeb/AgOpenWeb/Tests/AgOpenWeb.Services.Tests/bin/Release/net10.0/AgOpenWeb.Services.Tests.dll
+NUnit Adapter 4.6.0.0: Test execution started
+Running selected tests in /home/runner/work/AgOpenWeb/AgOpenWeb/Tests/AgOpenWeb.Services.Tests/bin/Release/net10.0/AgOpenWeb.Services.Tests.dll
+   NUnit3TestExecutor discovered 1 of 1 NUnit test cases using Current Discovery mode, Explicit run
+Against the plain walk: 40 fields, 34 the same steps, 0 explained, 6 open (6 walked again alone and the same, 0 not)
+  plain walk: 571 turns, 49 moves by hand
+  OPEN #1307 rounded|Curve rounded corners|3m-r6|soft|snake: same for the first 40 steps; plain: turn pass -36 WithTrack -> pass 5 AgainstTrack; pipeline: by hand pass -36 WithTrack -> pass 5 WithTrack: AutoSteer went off: AutoSteer disengaged - past end of curve [OPEN]
+  OPEN #1307 rounded|Curve rounded corners|6m-r6|hard|alt1: same for the first 18 steps; plain: turn pass 0 AgainstTrack -> pass 1 WithTrack; pipeline: by hand pass 0 AgainstTrack -> pass 1 WithTrack: told: End of field reached [OPEN]
+  OPEN #1307 rounded|Curve rounded corners|6m-r6|hard|normal: same for the first 18 steps; plain: turn pass 0 WithTrack -> pass 1 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 1 AgainstTrack: told: End of field reached [OPEN]
+  OPEN #1307 rounded|Curve rounded corners|6m-r6|soft|alt1: same for the first 20 steps; plain: turn pass 0 WithTrack -> pass 2 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached [OPEN]
+  OPEN #1307 rounded|Curve rounded corners|6m-r6|soft|skip1: same for the first 20 steps; plain: turn pass 0 WithTrack -> pass 2 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached [OPEN]
+  OPEN #1307 rounded|Curve rounded corners|6m-r6|soft|snake: same for the first 20 steps; plain: turn pass 0 WithTrack -> pass 2 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached [OPEN]
+40 fields walked by the planner through the pipeline: 565 turns, 55 moves by hand (0 with nothing said; 11 fields with none)
+  pass driven: 88.5 % of what the tables hold; before the first move by hand 76.5 %; stretches never driven 1; driven again over worked ground 0 km
+  turns that break a rule: 0; onto worked ground 0; abandoned 0
+  by hand     35: told: End of field reached
+  by hand     14: told: No U-turn: The next pass has only # m in the field at this end; # m is needed to turn onto it. Take over manually at the end of this pass.
+  by hand      3: told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+  by hand      2: AutoSteer went off: AutoSteer disengaged - past end of curve
+  by hand      1: told: The U-turn left pass #L early: # m at its end is not worked.
+  turns: half under 32 m, 99 % under 109 m, the longest 118 m
+  GPS cycle: mean 0.08 ms, most 520.4 ms; cycles over 10 ms 510, over 50 ms 180 of 588295
+  ended   40: the field is done
+
+NUnit Adapter 4.6.0.0: Test execution complete
+  Passed The_planner_through_the_pipeline_on_the_whole_corpus [1 m 1 s]
+  Standard Output Messages:
+ Against the plain walk: 40 fields, 34 the same steps, 0 explained, 6 open (6 walked again alone and the same, 0 not)
+   plain walk: 571 turns, 49 moves by hand
+   OPEN #1307 rounded|Curve rounded corners|3m-r6|soft|snake: same for the first 40 steps; plain: turn pass -36 WithTrack -> pass 5 AgainstTrack; pipeline: by hand pass -36 WithTrack -> pass 5 WithTrack: AutoSteer went off: AutoSteer disengaged - past end of curve [OPEN]
+   OPEN #1307 rounded|Curve rounded corners|6m-r6|hard|alt1: same for the first 18 steps; plain: turn pass 0 AgainstTrack -> pass 1 WithTrack; pipeline: by hand pass 0 AgainstTrack -> pass 1 WithTrack: told: End of field reached [OPEN]
+   OPEN #1307 rounded|Curve rounded corners|6m-r6|hard|normal: same for the first 18 steps; plain: turn pass 0 WithTrack -> pass 1 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 1 AgainstTrack: told: End of field reached [OPEN]
+   OPEN #1307 rounded|Curve rounded corners|6m-r6|soft|alt1: same for the first 20 steps; plain: turn pass 0 WithTrack -> pass 2 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached [OPEN]
+   OPEN #1307 rounded|Curve rounded corners|6m-r6|soft|skip1: same for the first 20 steps; plain: turn pass 0 WithTrack -> pass 2 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached [OPEN]
+   OPEN #1307 rounded|Curve rounded corners|6m-r6|soft|snake: same for the first 20 steps; plain: turn pass 0 WithTrack -> pass 2 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached [OPEN]
+ 40 fields walked by the planner through the pipeline: 565 turns, 55 moves by hand (0 with nothing said; 11 fields with none)
+   pass driven: 88.5 % of what the tables hold; before the first move by hand 76.5 %; stretches never driven 1; driven again over worked ground 0 km
+   turns that break a rule: 0; onto worked ground 0; abandoned 0
+   by hand     35: told: End of field reached
+   by hand     14: told: No U-turn: The next pass has only # m in the field at this end; # m is needed to turn onto it. Take over manually at the end of this pass.
+   by hand      3: told: No U-turn: No turn fits between here and the next pass. Take over manually at the end of this pass.
+   by hand      2: AutoSteer went off: AutoSteer disengaged - past end of curve
+   by hand      1: told: The U-turn left pass #L early: # m at its end is not worked.
+   turns: half under 32 m, 99 % under 109 m, the longest 118 m
+   GPS cycle: mean 0.08 ms, most 520.4 ms; cycles over 10 ms 510, over 50 ms 180 of 588295
+   ended   40: the field is done
+
+
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 1.0363 Minutes

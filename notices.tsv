@@ -1,0 +1,102 @@
+case	times	notice
+#1307 rounded|Curve rounded corners|3m-r6|soft|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|3m-r6|soft|alt1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|alt1	2	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|alt1	1	End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|soft|normal	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|3m-r6|soft|normal	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|normal	2	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|normal	1	End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|soft|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|3m-r6|soft|skip1	3	End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|soft|skip1	2	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|skip1	2	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|3m-r6|soft|snake	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|snake	2	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|soft|snake	1	End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|hard|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|3m-r6|hard|normal	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|normal	2	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|normal	1	End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|hard|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|3m-r6|hard|skip1	3	End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|hard|skip1	2	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|skip1	2	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|alt1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|3m-r6|hard|alt1	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|alt1	2	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|alt1	1	End of field reached
+#1307 rounded|Curve rounded corners|3m-r6|hard|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|3m-r6|hard|snake	1	No U-turn at the end of the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|snake	2	No U-turn:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|3m-r6|hard|snake	1	End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|soft|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|6m-r6|soft|normal	2	End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|soft|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|6m-r6|soft|alt1	2	End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|soft|skip1	4	End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|soft|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|6m-r6|soft|snake	2	End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|6m-r6|hard|normal	4	End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|skip1	4	End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|6m-r6|hard|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|6m-r6|hard|alt1	4	End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|soft|normal	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|12m-r8|soft|normal	2	End of field reached
+#1307 rounded|Curve rounded corners|6m-r6|hard|snake	2	No U-turn onto the next pass:The next pass has only {have} in the field at this end; {needed} is needed to turn onto it.have:m=#needed:m=#With no Settling distance a turn would fit here.With a Soft boundary a turn would fit here.The turn goes to a pass further on.
+#1307 rounded|Curve rounded corners|6m-r6|hard|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|6m-r6|hard|snake	2	End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|soft|skip1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|12m-r8|soft|skip1	2	End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|soft|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|12m-r8|soft|alt1	2	End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|hard|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|12m-r8|hard|skip1	2	End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|hard|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|12m-r8|hard|normal	1	End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|soft|snake	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|12m-r8|soft|snake	1	End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|hard|alt1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|12m-r8|hard|alt1	1	End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|soft|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|21m-r8|soft|normal	1	End of field reached
+#1307 rounded|Curve rounded corners|12m-r8|hard|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|12m-r8|hard|snake	1	End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|soft|skip1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|21m-r8|soft|skip1	2	End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|soft|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|21m-r8|soft|alt1	1	End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|hard|normal	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|21m-r8|hard|normal	3	End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|hard|alt1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|21m-r8|hard|alt1	3	End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|hard|skip1	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|21m-r8|hard|skip1	4	End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|soft|snake	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|21m-r8|soft|snake	1	End of field reached
+#1307 rounded|Curve rounded corners|21m-r8|hard|snake	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|21m-r8|hard|snake	2	End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|soft|normal	1	Headland too narrow for the U-turns: this one leaves the pass {length} before the headland line, still working. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|36m-r10|soft|normal	1	End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|soft|skip1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|36m-r10|soft|skip1	2	End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|soft|skip1	1	The U-turn left pass {pass} early: {length} at its end is not worked.pass=#Llength:m=#
+#1307 rounded|Curve rounded corners|36m-r10|soft|alt1	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|36m-r10|soft|alt1	1	The U-turn left pass {pass} early: {length} at its end is not worked.pass=#Llength:m=#
+#1307 rounded|Curve rounded corners|36m-r10|soft|alt1	1	End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|hard|normal	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|36m-r10|hard|normal	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|36m-r10|hard|normal	3	End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|soft|snake	1	Headland too narrow for the U-turns: this one comes onto the next pass {length} after the headland line, where the work has begun. Widen the headland or reduce the U-turn radius.length:m=#
+#1307 rounded|Curve rounded corners|36m-r10|soft|snake	1	The U-turn left pass {pass} early: {length} at its end is not worked.pass=#Llength:m=#
+#1307 rounded|Curve rounded corners|36m-r10|soft|snake	1	End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|hard|skip1	5	End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|hard|alt1	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|36m-r10|hard|alt1	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|36m-r10|hard|alt1	3	End of field reached
+#1307 rounded|Curve rounded corners|36m-r10|hard|snake	1	No U-turn at the end of the next pass:No turn fits between here and the next pass.Take over manually at the end of the next pass.
+#1307 rounded|Curve rounded corners|36m-r10|hard|snake	1	No U-turn:No turn fits between here and the next pass.Take over manually at the end of this pass.
+#1307 rounded|Curve rounded corners|36m-r10|hard|snake	3	End of field reached
