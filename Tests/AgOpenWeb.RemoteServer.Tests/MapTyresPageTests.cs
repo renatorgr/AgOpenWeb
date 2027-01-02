@@ -13,7 +13,8 @@ namespace AgOpenWeb.RemoteServer.Tests;
 /// The vehicle's tyres on the map (fork only; Sourcery on fork #606): the same tyres whether Moving Parts is on or off
 /// (it only says whether they turn), still with it off and no jump when it goes on again, a seed drill's wheel not
 /// rolled by the way driven while it was off, and Vehicle › Wheels › Tyres drawn on each vehicle type's own axles (a
-/// tractor's front and rear, a combine's drive and steering wheels, an articulated tractor's halves). The page's own
+/// tractor's front and rear, a combine's drive and steering wheels, an articulated tractor's halves, a self-propelled
+/// sprayer's four). The page's own
 /// drawing code (<c>js/map-draw.js</c>: <c>vehicleSk</c> and what it calls) is run in node with a canvas that draws
 /// nothing and a <c>rollingTyreSk</c> that writes down each tyre, as the CI runner checks the client scripts with it.
 /// </summary>
@@ -21,14 +22,14 @@ namespace AgOpenWeb.RemoteServer.Tests;
 public class MapTyresPageTests
 {
     // Each vehicle type with each of its dual wheel choices: 0 tractor (single, rear, front and rear), 1 combine, 2
-    // articulated. With the tyre sizes set and without, the wheels steered 10°. Each tyre by its size and where its middle
+    // articulated, 3 self-propelled sprayer. With the tyre sizes set and without, the wheels steered 10°. Each tyre by its size and where its middle
     // is in the vehicle's frame, through every move and turn the canvas was given before it.
     [Test]
     public void Rolling_Wheels_on_or_off_draws_the_same_tyres()
     {
         var r = Run("""
             const seen = [], differ = [];
-            for (const [type, duals] of [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0], [2, 1]])
+            for (const [type, duals] of [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0]])
               for (const sized of [false, true]) {
                 const name = `${type}/${duals}/${sized ? 'sized' : '-'}`;
                 const on = boxes(frame({ type, duals, sized, rolling: true, steer: 10 }, P(0)));
@@ -40,7 +41,8 @@ public class MapTyresPageTests
             """);
         Assert.That(r, Is.EqualTo(
             "0/0/-:4 0/0/sized:4 0/1/-:6 0/1/sized:6 0/2/-:8 0/2/sized:8 1/0/-:2 1/0/sized:2 1/1/-:4 1/1/sized:4 " +
-            "2/0/-:4 2/0/sized:4 2/1/-:8 2/1/sized:8"));
+            "2/0/-:4 2/0/sized:4 2/1/-:8 2/1/sized:8 " +
+            "3/0/-:4 3/0/sized:4"));
     }
 
     // Driven 1 m a frame: two frames rolling, two with Moving Parts off, then on again 7 m further on. How far each
@@ -50,7 +52,7 @@ public class MapTyresPageTests
     {
         var r = Run("""
             const lines = [];
-            for (const type of [0, 1, 2]) {
+            for (const type of [0, 1, 2, 3]) {
               rollLast = null; rollMove = ROLL_STILL;
               const steps = [[0, true], [1, true], [2, false], [3, false], [10, true], [11, true]];
               const drawn = steps.map(([n, rolling]) => frame({ type, duals: 0, sized: false, rolling }, P(n)).map(t => t.dist));
@@ -64,7 +66,23 @@ public class MapTyresPageTests
         Assert.That(r, Is.EqualTo(
             "0: 1.00 0.00 0.00 0.00 1.00\n" +
             "1: 1.00 0.00 0.00 0.00 1.00\n" +
-            "2: 1.00 0.00 0.00 0.00 1.00"));
+            "2: 1.00 0.00 0.00 0.00 1.00\n" +
+            "3: 1.00 0.00 0.00 0.00 1.00"));
+    }
+
+    // A self-propelled sprayer (fork only), 1.8 m track, 2.7 m wheelbase, steered 10° to the right: its two rear tyres on the
+    // pivot, the front ones a wheelbase ahead, each half the track out, its own tall narrow tyre where no size is set. The
+    // front ones steer, the rear ones never: how far each points to the right of straight ahead.
+    [Test]
+    public void A_self_propelled_sprayer_steers_its_front_wheels_and_has_its_rear_ones_on_the_pivot()
+    {
+        var r = Run("""
+            const tall = frame({ type: 3, duals: 0, sized: false, rolling: true, steer: 10 }, P(0));
+            out(boxes(tall).join(' ') + '\n' + tall.map(t => t.turned.toFixed(1)).join(' '));
+            """);
+        Assert.That(r, Is.EqualTo(
+            "l[0.420,1.580,-0.900,0.000] l[0.420,1.580,-0.900,2.700] r[0.420,1.580,0.900,0.000] r[0.420,1.580,0.900,2.700]\n" +
+            "0.0 10.0 0.0 10.0"));
     }
 
     // The seed drill's wheels as the page draws them (seedDrillPictureSk), driven 1 m a frame: two frames with Rolling
@@ -130,6 +148,9 @@ public class MapTyresPageTests
         const skSprite = () => pic, vehicleTinted = () => pic, cabRoof = () => null, brakeLightsLit = () => false;
         function tailLightsSk() {} function gpsAntennasSk() {} function dualSpacerSk() {} function drawVehSpriteCols() {}
         function beginVehicleFrame() {}
+        // What a self-propelled sprayer's body is drawn with.
+        const ip = () => null, hdrShade = c => c;
+        function hdrStroke() {} function iRect() {} function iRRect() {} function iCircle() {}
         // A canvas that draws nothing but keeps its matrix (x' = a x + c y + e, y' = b x + d y + f), as Skia's.
         let M = [1, 0, 0, 1, 0, 0];
         const stack = [];
@@ -148,7 +169,8 @@ public class MapTyresPageTests
         const place = (x, y) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]];
         let tyres = [], sprites = [];
         function rollingTyreSk(c, x0, x1, yBack, yFront, dist, tread) {
-          tyres.push({ x0, x1, yBack, yFront, dist, tread: tread.n, at: place((x0 + x1) / 2, (yBack + yFront) / 2) });
+          tyres.push({ x0, x1, yBack, yFront, dist, tread: tread.n, at: place((x0 + x1) / 2, (yBack + yFront) / 2),
+            turned: Math.atan2(M[2], M[3]) * 180 / Math.PI });
         }
         function drawVehSprite(c, sk, cx, cy, hx, hy) { sprites.push({ cx, cy, hx, hy }); }
         // The page's clock, a tenth of a second a frame: the drill's wheel is not rolled after a second's gap.
@@ -191,6 +213,7 @@ public class MapTyresPageTests
         "rollMotion", "rollDist", "rollAt", "bodyTyresSk", "VEH_DUAL", "DUAL_GAP", "vehDualWheels", "bodyDualsSk",
         "tyreSizes", "tyreMetres", "NO_TYRE_SIZES", "vehTyreSizes", "sizedAxleTyresSk", "artHalfSk", "vehicleBodySk",
         "vehicleSk", "implWheelAt", "implWheelRoll", "DRILL_BALLS_TO_PIN", "DRILL_WHEEL", "implSectionOn", "seedDrillPictureSk",
+        "SPRAYER_TYRE", "SPRAYER_GREY", "SPRAYER_TANK", "sprayerColour", "sprayerTankColour", "sprayerWheelsSk", "sprayerBodySk",
     ];
 
     private static string Run(string body)

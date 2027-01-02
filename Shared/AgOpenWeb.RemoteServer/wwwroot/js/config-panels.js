@@ -26,7 +26,8 @@ document.getElementById('tc-picsel').addEventListener('blur', e => {
 function tcPicListKey(t) { return (t.type | 0) + ':' + (cfgGet('vehicle.type') | 0) + ':' + (t.picture | 0); }
 // The implement's colour on the map (tool.pictureColor, 0xRRGGBB hex; red by default; fork only): a few plain colours by
 // name (no maker's name), or any colour from the picker beside the list. A combine's header left red is drawn in the
-// combine's colour (headerColour in map-draw.js), so for a header on a combine with a brand the red is named so.
+// combine's colour (headerColour in map-draw.js), so for a header on a combine with a brand the red is named so; a
+// self-propelled sprayer's own boom left red is always drawn in the sprayer's (sprayerBoomColour).
 const IMPLEMENT_COLOURS = [
   ['c8322b', () => tr('Red')], ['9b1b1e', () => tr('Dark red')], ['e0661b', () => tr('Orange')], ['e3b505', () => tr('Yellow')],
   ['7ab800', () => tr('Light green')], ['3b8a3a', () => tr('Green')], ['1f5a2a', () => tr('Dark green')],
@@ -34,9 +35,9 @@ const IMPLEMENT_COLOURS = [
   ['2a2c2f', () => tr('Black')], ['f4f6f7', () => tr('White')],
 ];
 const tcPicCol = document.getElementById('tc-piccol'), tcPicColSel = document.getElementById('tc-piccolsel');
-function tcPicColOptions(combineColour) {
+function tcPicColOptions(machineColour) {
   const add = (v, label) => { const o = document.createElement('option'); o.value = v; o.textContent = label; return o; };
-  tcPicColSel.replaceChildren(...IMPLEMENT_COLOURS.map(([v, n], i) => add(v, combineColour && !i ? tr('The combine\'s colour') : n())),
+  tcPicColSel.replaceChildren(...IMPLEMENT_COLOURS.map(([v, n], i) => add(v, machineColour && !i ? machineColour : n())),
     add('', tr('Another colour: pick it')));
 }
 tcPicColSel.addEventListener('change', () => {
@@ -126,7 +127,9 @@ function populateToolCfg(force) {
   const hi = document.getElementById('tc-img-hitch');
   // A fixed tool is measured from the tractor's lower-link pins (the vehicle has the pins' distance
   // from the rear axle, #547); a trailed one from the drawbar pin to its wheels.
-  const hp = '/icons/' + (['ToolHitch3ptFront', 'ToolHitch3ptRear', 'ToolHitchPageTBT', 'ToolHitchPageTrailing'][t.type] || 'ToolHitch3ptRear') + '.png';
+  // A self-propelled sprayer's rear tool is its boom: one measure, the vehicle page's, and no coupling to choose (fork only).
+  const ownBoom = t.type === 1 && cfgGet('vehicle.type') === 3;
+  const hp = '/icons/' + (ownBoom ? 'BoomSprayer' : ['ToolHitch3ptFront', 'ToolHitch3ptRear', 'ToolHitchPageTBT', 'ToolHitchPageTrailing'][t.type] || 'ToolHitch3ptRear') + '.png';
   if (!hi.src.endsWith(hp)) hi.src = hp;
   // The pivot picture shows the choice, as AgOpenGPS's buttons do: the tool ahead of its wheels,
   // or behind them (also for Zero).
@@ -135,6 +138,7 @@ function populateToolCfg(force) {
   if (!pi.src.endsWith(pp)) pi.src = pp;
   // Conditional visibility by tool type (0 front, 1 rear, 2 TBT, 3 trailing).
   const trailing = t.type === 3, tbt = t.type === 2, trailtbt = trailing || tbt;
+  tcShow('coupling', !ownBoom); tcShow('ownboom', ownBoom); tcShow('onhitch', !trailtbt && !ownBoom);
   tcShow('rigid', !trailtbt); tcShow('trailtbt', trailtbt); tcShow('tbt', tbt); tcShow('notrailtbt', !trailtbt);
   // U-turns planned for the front implement's centre (fork only): a front tool's choice.
   tcShow('fronttool', t.type === 0);
@@ -174,7 +178,7 @@ function populateToolCfg(force) {
   const pcol = typeof t.pictureColor === 'number' && t.pictureColor >= 0 ? t.pictureColor & 0xFFFFFF : 0xC8322B;
   if (document.activeElement !== tcPicColSel) {
     const vc = config.vehicle && typeof config.vehicle.color === 'number' ? config.vehicle.color & 0xFFFFFF : 0xFFFFFF;
-    tcPicColOptions(!!(picRow && picRow.header) && vc !== 0xFFFFFF);
+    tcPicColOptions(!picRow ? '' : picRow.boom ? tr('The sprayer\'s colour') : picRow.header && vc !== 0xFFFFFF ? tr('The combine\'s colour') : '');
     tcPicColSel.value = IMPLEMENT_COLOURS.some(([v]) => parseInt(v, 16) === pcol) ? hex6(pcol).slice(1) : '';
   }
   if (document.activeElement !== tcPicCol) tcPicCol.value = hex6(pcol);

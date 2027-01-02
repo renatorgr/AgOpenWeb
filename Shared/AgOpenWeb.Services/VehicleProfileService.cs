@@ -213,6 +213,7 @@ public class VehicleProfileService : IVehicleProfileService
         store.Vehicle.Name = profileName;
         store.Vehicle.Type = VehicleType.Tractor;
         store.Vehicle.Color = Models.Configuration.VehicleConfig.DefaultColor;
+        store.Vehicle.TankColor = Models.Configuration.VehicleConfig.DefaultTankColor;
         store.Vehicle.DualWheels = 0;
         store.Vehicle.FrontTyre = "";
         store.Vehicle.RearTyre = "";

@@ -251,7 +251,7 @@ All inherit from `ReactiveObject` for automatic UI binding:
 public class VehicleConfig : ReactiveObject
 {
     public string Name { get; set; }
-    public VehicleType Type { get; set; }        // Tractor, Harvester, FourWD
+    public VehicleType Type { get; set; }        // Tractor, Harvester, FourWD, Sprayer
     public double Wheelbase { get; set; }        // meters
     public double TrackWidth { get; set; }       // meters
     public double AntennaHeight { get; set; }    // meters

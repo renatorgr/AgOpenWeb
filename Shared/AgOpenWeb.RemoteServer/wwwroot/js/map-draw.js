@@ -1397,13 +1397,106 @@ function antennaDotSk(canvas, p) {
   canvas.drawCircle(xy[0], xy[1], 8, SKP.antennaUnder);
   canvas.drawCircle(xy[0], xy[1], 5, SKP.antenna);
 }
+// A self-propelled sprayer seen from above (fork only; asked by an installer who uses the beta, 2 Jan 2027: with the
+// tractor's picture the cab is in the wrong place and the antenna, on the roof of a cab ahead of the front axle, was drawn
+// ahead of the bonnet). Drawn from shapes, not from a picture, so it fits the measures set: the pivot is the rear axle and
+// the front wheels steer, as a tractor's (steering both axles is not modelled); the cab ahead of the front axle, the
+// engine behind it, the tank over the rear axle and the boom's mast behind it, as on the sprayers that installer fits;
+// four equal wheels, tall and narrow. Its boom is a picture of its own
+// (sprayerBoomPictureSk). In the machine's colour (Vehicle › Machine brand), grey with no brand or with Map drawings off;
+// its tank in a colour of its own (Vehicle › Tank colour), white by definition and with Map drawings off.
+// Metres: y forward from the rear axle for the wheels, then turned over, y backwards, as the implements drawn from shapes.
+const SPRAYER_TYRE = Object.freeze({ w: 0.42, d: 1.58 }); // 420/85R34, usual on a self-propelled sprayer
+const SPRAYER_GREY = 0xA9AEB4;
+const SPRAYER_TANK = 0xF4F6F7; // VehicleConfig.DefaultTankColor
+function sprayerColour(veh) {
+  const c = veh && typeof veh.color === 'number' ? veh.color & 0xFFFFFF : 0xFFFFFF;
+  return c === 0xFFFFFF || !extraOn(FX.MAP_DRAWINGS) ? SPRAYER_GREY : c;
+}
+function sprayerTankColour(veh) {
+  return veh && typeof veh.tankColor === 'number' && extraOn(FX.MAP_DRAWINGS) ? veh.tankColor & 0xFFFFFF : SPRAYER_TANK;
+}
+function sprayerWheelsSk(canvas, tw, wb, sizes) {
+  const rolled = vehTyresDrawn(), steer = tick ? tick.vehicleSteerAngle : 0; // degrees, +right
+  for (const s of [-1, 1]) for (const front of [false, true]) {
+    const t = (front ? sizes.front : sizes.rear) || SPRAYER_TYRE, side = s < 0 ? 'l' : 'r', at = { cx: s * tw / 2, cy: front ? wb : 0, dir: front ? steer : 0 };
+    canvas.save();
+    canvas.translate(at.cx, at.cy);
+    canvas.rotate(-at.dir, 0, 0);
+    // With Map drawings off, or the tread's picture still loading, a tyre that stands still.
+    if (rolled) rollingTyreSk(canvas, -t.w / 2, t.w / 2, -t.d / 2, t.d / 2, rollAt((front ? 'sf' : 'sr') + side, 0, 0, at), TREADS[side]);
+    else iTyre(canvas, 0, 0, t.w, t.d);
+    canvas.restore();
+  }
+}
+function sprayerBodySk(canvas, p, veh) {
+  const tw = veh.trackWidth, wb = veh.wheelbase, sizes = vehTyreSizes(veh), main = sprayerColour(veh), dark = hdrShade(main, 0.55), light = hdrShade(main, 1.18);
+  const tyreF = sizes.front || SPRAYER_TYRE, tyreR = sizes.rear || SPRAYER_TYRE, c = canvas;
+  beginVehicleFrame(c, p);
+  // The axles under the machine, then the wheels.
+  const axle = Math.max(0.1, tw / 2 - 0.2);
+  for (const y of [0, wb]) { hdrStroke(c, [[-axle, y, axle, y]], ip(0x1D1D1D, 1, 0.2)); hdrStroke(c, [[-axle, y, axle, y]], ip(0x4A4D52, 1, 0.15)); }
+  sprayerWheelsSk(c, tw, wb, sizes);
+  c.scale(1, -1);
+  const F = -wb, inner = Math.max(0.3, tw / 2 - Math.max(tyreF.w, tyreR.w) / 2 - 0.07); // the front axle; half the room between the tyres
+  const hb = Math.min(0.72, inner), side = Math.max(hb + 0.1, Math.min(tw / 2 + 0.12, 1.15));
+  const g0 = F + tyreF.d / 2 + 0.12, g1 = -tyreR.d / 2 - 0.1;                          // the room between the front and the rear tyres
+  iRect(c, -Math.min(0.5, hb), F - 0.5, Math.min(0.5, hb), 1.1, ip(0x33363A));       // the chassis
+  if (g1 - g0 > 0.4 && side - hb > 0.2) {
+    // Between the wheels: the lockers and the fuel tank on the right, the walkway with its rail on the left.
+    const gm = (g0 + g1) / 2;
+    iRRect(c, hb - 0.1, g0, side, g1, 0.1, ip(0x3A3D42));
+    iRRect(c, hb + 0.06, g0 + 0.12, side - 0.1, gm - 0.05, 0.06, ip(IC.steelD), null);
+    iRRect(c, hb + 0.06, gm + 0.05, side - 0.1, g1 - 0.12, 0.06, ip(IC.steelD), null);
+    iRect(c, -side, g0, -hb + 0.1, g1, ip(0x6B7076));
+    const treads = [], n = Math.min(40, Math.floor((g1 - g0 - 0.13) / 0.11));
+    for (let k = 0; k <= n; k++) { const y = g0 + 0.1 + k * 0.11; treads.push([-side + 0.06, y, -hb + 0.02, y]); }
+    hdrStroke(c, treads, ip(0x8D939A, 1, 0.02));
+    hdrStroke(c, [[-side + 0.02, g0 + 0.02, -side + 0.02, g1 - 0.02]], ip(IC.yellow, 1, 0.04));
+  }
+  // The tank over the rear axle, its lid on top.
+  const e0 = F + 0.2, e1 = F + 1.2, t0 = e1 + 0.06, t1 = Math.max(t0 + 0.6, 0.72), ribs = [];
+  const tank = sprayerTankColour(veh);
+  iRRect(c, -hb, t0, hb, t1, 0.24, ip(hdrShade(tank, 0.95)), ip(hdrShade(tank, 0.52), 1, 0.03));
+  iRRect(c, -hb + 0.13, t0 + 0.12, hb - 0.13, t1 - 0.12, 0.16, ip(hdrShade(tank, 1.02)), null);
+  for (let k = 1; k < 6; k++) { const y = t0 + k * (t1 - t0) / 6; ribs.push([-hb + 0.1, y, hb - 0.1, y]); }
+  const darkTank = ((tank >> 16) & 255) + ((tank >> 8) & 255) + (tank & 255) < 240; // ribs lighter than a dark tank, so they show on it
+  hdrStroke(c, ribs, ip(hdrShade(tank, darkTank ? 1.6 : 0.86), 1, 0.035));
+  iCircle(c, 0, (t0 + t1) / 2, 0.24, ip(0x2F3236), ip(0x17181A, 1, 0.02)); iCircle(c, 0, (t0 + t1) / 2, 0.16, ip(IC.grey), null);
+  // The mast the boom goes up and down on, behind the tank.
+  iRect(c, -hb, t1 + 0.1, hb, t1 + 0.24, ip(IC.grey), ip(0x26282B, 1, 0.025));
+  // The engine between the cab and the tank: its bonnet, the grille and the exhaust by the cab.
+  const hw = Math.min(0.66, inner), grille = [];
+  iRRect(c, -hw, e0, hw, e1, 0.1, ip(main), ip(dark, 1, 0.03));
+  iRRect(c, -hw + 0.12, e0 + 0.1, hw - 0.12, e1 - 0.44, 0.06, ip(light), null);
+  iRRect(c, -hw + 0.1, e1 - 0.38, hw - 0.1, e1 - 0.08, 0.04, ip(0x26282B), null);
+  for (let x = -hw + 0.17; x < hw - 0.12; x += 0.09) grille.push([x, e1 - 0.34, x, e1 - 0.12]);
+  hdrStroke(c, grille, ip(0x565B61, 1, 0.022));
+  iCircle(c, hw - 0.15, e0 + 0.2, 0.075, ip(0x8D939A), ip(0x26282B, 1, 0.03)); iCircle(c, hw - 0.15, e0 + 0.2, 0.035, ip(0x111214), null);
+  // The cab ahead of the front axle: the mirrors, the glass round it, the windscreen, then the roof with its lamps and beacon.
+  const c1 = F + 0.14, c0 = F - 1.62, cw = Math.max(0.5, Math.min(0.88, tw / 2 - 0.02));
+  for (const s of [-1, 1]) {
+    hdrStroke(c, [[s * (cw - 0.1), c0 + 0.34, s * (cw + 0.28), c0 + 0.2]], ip(0x1D1D1D, 1, 0.04));
+    iRRect(c, s * (cw + 0.28) - 0.1, c0 + 0.13, s * (cw + 0.28) + 0.1, c0 + 0.24, 0.03, ip(0x26282B));
+  }
+  iRRect(c, -cw, c0, cw, c1, 0.3, ip(0x1F2A33), ip(0x0F1418, 1, 0.03));
+  iRRect(c, -cw + 0.07, c0 + 0.06, cw - 0.07, c0 + 0.5, 0.24, ip(0x6FA3BF), null);
+  iRRect(c, -cw + 0.09, c0 + 0.4, cw - 0.09, c1 - 0.05, 0.2, ip(main), ip(dark, 1, 0.03));
+  iRRect(c, -cw + 0.28, c0 + 0.66, cw - 0.28, c1 - 0.3, 0.12, ip(light), null);
+  for (const s of [-1, 1]) for (const k of [0.3, 0.55]) if (k + 0.1 < cw) iRRect(c, s * k - 0.08, c0 + 0.43, s * k + 0.08, c0 + 0.5, 0.02, ip(0xFFF3C4), null);
+  iCircle(c, -cw + 0.24, c1 - 0.2, 0.065, ip(0xF08A1D), ip(0x7A4209, 1, 0.02));
+  c.scale(1, -1);
+  gpsAntennasSk(c, veh);
+  c.restore();
+}
 function vehicleSk(canvas, p) {
   const veh = config && config.vehicle;
-  const type = veh ? Math.max(0, Math.min(2, veh.type | 0)) : 0; // 0 Tractor / 1 Harvester / 2 Articulated
+  const type = veh ? Math.max(0, Math.min(3, veh.type | 0)) : 0; // 0 Tractor / 1 Harvester / 2 Articulated / 3 Self-propelled sprayer
   if (vehRolling()) rollMotion(p); else { rollLast = null; rollMove = ROLL_STILL; } // once a frame, before any wheel is drawn
   // A drawing the user imported for this vehicle type, in place of the app's own (fork only, js/machine-pictures.js;
   // the page's own tests run this file without it).
   if (typeof MachinePictures !== 'undefined' && MachinePictures.drawVehicle(canvas, p)) return;
+  if (type === 3 && veh.trackWidth > 0.01 && veh.wheelbase > 0.01) { sprayerBodySk(canvas, p, veh); return; }
   if (type !== 0 && veh.trackWidth > 0.01 && veh.wheelbase > 0.01 && vehicleBodySk(canvas, p, veh, type)) return;
   if (type === 0 && tractorReady && veh && veh.trackWidth > 0.01 && veh.wheelbase > 0.01) {
     if (!skTractor) skTractor = CK.MakeImageFromCanvasImageSource(tractorImg);
@@ -3247,11 +3340,49 @@ function subsoilerPictureSk(canvas, tl, veh) {
   return { half: 0.05, ahead: 0 };
 }
 
+// A self-propelled sprayer's own boom (fork only, 2 Jan 2027): behind the machine on its lift arms, with no tank on a
+// hitch. The nozzles on the working line (Vehicle rear 3-point hitch plus Tool hitch to working point), as wide as the
+// tool and where its sections are. Left in the implement's red it takes the sprayer's colour, as a combine's header does.
+function sprayerBoomColour(tl, veh) {
+  const c = implColour(tl);
+  return c === IMPL_DEFAULT_COLOUR ? sprayerColour(veh) : c;
+}
+function sprayerBoomPictureSk(canvas, tl, veh) {
+  const p = renderPose();
+  if (!p) return null;
+  const main = sprayerBoomColour(tl, veh);
+  implRecolour = { main, dark: hdrShade(main, 0.55) };
+  const wc = Math.abs(veh.threePointHitchLength || 0) + (tl.workingPointFromHitch || 0), cx = implSectionsMiddle(tl);
+  const half = Math.max(1, tl.totalWidth || 0) / 2, hw = Math.min(1.25, half), back = wc - 0.06, lift = Math.min(0.9, wc - 0.6);
+  implTractorFrame(canvas, p);
+  for (const s of [-1, 1]) iBar(canvas, s * 0.42, lift, s * 0.55 + cx, wc - 0.34, IC.grey, 0.12);     // the lift arms
+  iBar(canvas, 0, lift + 0.1, cx, wc - 0.3, 0x8D939A, 0.07);                                          // and their ram
+  iRect(canvas, cx - hw, wc - 0.42, cx + hw, back, ip(IC.red), ip(IC.redD, 1, 0.03));               // the centre frame
+  iRect(canvas, cx - hw + 0.1, wc - 0.33, cx + hw - 0.1, wc - 0.15, ip(0x2B2D30), null);
+  for (const s of [-1, 1]) {
+    if (half - hw < 0.3) break;
+    // One arm: its top tube coming down towards the end, the lattice under it, a hinge at each fold and a yellow end.
+    const x0 = cx + s * hw, x1 = cx + s * half, y = x => wc - 0.34 + 0.26 * (x - x0) / (x1 - x0), top = [[x0, y(x0), x1, y(x1)]], lattice = [];
+    hdrStroke(canvas, top, ip(0x1D1D1D, 1, 0.1)); hdrStroke(canvas, top, ip(IC.red, 1, 0.065));
+    const m = Math.max(1, Math.round((half - hw) / 0.7)), d = s * (half - hw) / m;
+    for (let k = 0; k < m; k++) { const a = x0 + k * d; lattice.push([a, y(a), a + d / 2, wc], [a + d / 2, wc, a + d, y(a + d)]); }
+    hdrStroke(canvas, lattice, ip(IC.redD, 1, 0.028));
+    for (const f of [0.36, 0.7]) { const h = x0 + (x1 - x0) * f; iRect(canvas, h - 0.08, y(h) - 0.05, h + 0.08, wc + 0.05, ip(IC.grey)); }
+    iRect(canvas, Math.min(x1, x1 - s * 0.5), wc - 0.11, Math.max(x1, x1 - s * 0.5), wc + 0.04, ip(0xD9AE31), null);
+  }
+  iBar(canvas, cx - half, wc, cx + half, wc, IC.steel, 0.035, false);                                 // the spray line
+  const nozzles = [];
+  for (let x = cx - half + 0.25; x < cx + half; x += 0.5) nozzles.push([x, wc, x, wc + 0.06]);
+  hdrStroke(canvas, nozzles, ip(0x2B6FB5, 1, 0.05));
+  canvas.restore();
+  return { half: 0.05, ahead: 0 };
+}
+
 // The implement pictures, one row each (ToolPicture in ToolConfig.cs): the tool type it is made for (0 front,
-// 1 rear, 2 TBT, 3 trailing), the vehicle types it goes on (0 tractor, 1 harvester, 2 articulated), how it is
-// drawn, and its name and note in Tool > Type > Picture on the map, whose list shows the pictures of the tool
+// 1 rear, 2 TBT, 3 trailing), the vehicle types it goes on (0 tractor, 1 harvester, 2 articulated, 3 self-propelled
+// sprayer), how it is drawn, and its name and note in Tool > Type > Picture on the map, whose list shows the pictures of the tool
 // and vehicle type chosen (photo: drawn from photos, it keeps its colours; header: a combine's header, in the combine's
-// colour while its own is left red, headerColour; work: the texture of the painted area,
+// colour while its own is left red, headerColour; boom: a self-propelled sprayer's own, in its colour the same way; work: the texture of the painted area,
 // WORK_TEXTURES in js/work-textures.js, null for none yet). A combine carries only its header; an articulated tractor pulls big implements, the
 // trailed disc harrow, the ploughs, the four-rotor rake, the air seeders and the trailed planter only so far (a tester, 24 and 25 Nov 2026). A new picture: a ToolPicture value, its icons or draw
 // function (returning the section strip) and a row here. swathSide: a rake that lays its swath to one side of it (its
@@ -3352,4 +3483,6 @@ const IMPLEMENT_PICTURES = [
   { id: 31, type: 1, vehicles: [0], work: 'subsoiled', draw: subsoilerPictureSk,
     name: () => tr('Subsoiler with packer roller'),
     hint: () => tr('On the rear 3-point hitch: a leg every 60 cm or so of the tool width, the points on the working line, the roller behind.') },
+  { id: 32, type: 1, vehicles: [3], work: 'sprayed', draw: sprayerBoomPictureSk, boom: true, name: () => tr('Sprayer boom'),
+    hint: () => tr('Behind a self-propelled sprayer: the nozzles where Boom behind the rear axle puts them, as wide as the tool.') },
 ];

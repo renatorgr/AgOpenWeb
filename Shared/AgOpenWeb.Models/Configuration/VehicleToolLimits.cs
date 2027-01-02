@@ -21,6 +21,11 @@ public static class VehicleToolLimits
 
     private static readonly string[] WholeOnly = { "tool.numSections", "tool.zones", "tram.passes", "autosteer.proportionalGain" };
 
+    // The rear 3-point hitch's range, which is where the distance is kept, by the name the sprayer's page gives it.
+    private static readonly SettingRule BoomBehindAxleRule = SettingRules.ByKey("vehicle.threePointHitchLength") is { } hitch
+        ? new SettingRule(hitch.Owner, hitch.Property, null, "Boom behind the rear axle", hitch.Min, hitch.Max, hitch.Unit, hitch.Whole, null, null)
+        : throw new InvalidOperationException("The rear 3-point hitch has no rule");
+
     /// <summary>
     /// Null when <paramref name="value"/> (as <c>config.set</c> sends it: metric, invariant
     /// culture; <c>i,cm</c> for a section width) is a value <paramref name="key"/> can take
@@ -48,6 +53,11 @@ public static class VehicleToolLimits
             return side >= lo && side <= hi ? null
                 : $"Minimum To Move {(right ? "Right" : "Left")} must be {lo} to {hi} (not {side.ToString(CultureInfo.InvariantCulture)})";
         }
+        // A self-propelled sprayer's boom behind its rear axle (fork only): held to the rule of the number it sets, by its own name.
+        if (key == OwnImplement.BoomBehindAxleKey)
+            return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double back)
+                ? SettingRules.Why(BoomBehindAxleRule, back, store.IsMetric, SettingRules.RoundingSlack(SettingUnit.Metre, store.IsMetric))
+                : null;
         // Overlap, Gap or none: held to the rule of the number it makes.
         if (key == "tool.overlapSide")
             return Check("tool.overlap", OverlapOf(value, store.Tool.Overlap).ToString("R", CultureInfo.InvariantCulture), store);

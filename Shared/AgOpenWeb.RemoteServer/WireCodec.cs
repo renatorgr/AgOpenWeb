@@ -691,6 +691,8 @@ public static class WireCodec
         w.Write((byte)(d.LockWhileMoving ? 1 : 0));
         // The worked area's direction markers shown (#1304): official's setting, last here as every one added since.
         w.Write((byte)(d.DirectionMarkersVisible ? 1 : 0));
+        // A self-propelled sprayer's tank colour (fork only): i32, 0xRRGGBB.
+        w.Write(c.Vehicle.TankColor);
         return ms.ToArray();
     }
 

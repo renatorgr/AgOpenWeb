@@ -111,7 +111,7 @@ public static class ProfilePicker
             // to that, so a load does too.
             if (store.Vehicle.Type == VehicleType.Harvester && !store.Tool.IsToolFrontFixed)
             {
-                store.Tool.SetToolType("front");
+                OwnImplement.ChooseVehicle(store, VehicleType.Harvester);
                 Tell("Implement set to front: a combine takes only a front implement");
             }
             return note;

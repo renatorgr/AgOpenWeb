@@ -452,6 +452,7 @@ public class ProfilePickerTests
 
         Assert.That(Send("profile.load", "Combine\tMower"), Is.EqualTo("Implement set to front: a combine takes only a front implement"));
         Assert.That(_store.Tool.IsToolFrontFixed, Is.True);
+        Assert.That(_store.Tool.Picture, Is.EqualTo(ToolPicture.GrainHeader), "drawn as its header");
     }
 
     [Test]

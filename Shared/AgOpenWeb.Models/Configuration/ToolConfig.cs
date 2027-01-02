@@ -751,4 +751,7 @@ public enum ToolPicture
     /// <summary>A subsoiler on the rear 3-point hitch: a leg every 60 cm or so, the points on the working line, a
     /// packer roller behind.</summary>
     Subsoiler = 31,
+    /// <summary>The boom of a self-propelled sprayer (rear fixed), on the working line behind it, as wide as the tool:
+    /// its tank is in the machine's own picture.</summary>
+    SprayerBoom = 32,
 }

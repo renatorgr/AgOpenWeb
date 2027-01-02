@@ -61,6 +61,7 @@ public static class AgOpenGpsSettings
         // AgOpenGPS has no dual wheels, tyre sizes or cab roof, and its body colour is not read (fork only): the
         // picture as drawn, single wheels and the picture's tyres and roof, not the ones of the vehicle open before.
         store.Vehicle.Color = VehicleConfig.DefaultColor;
+        store.Vehicle.TankColor = VehicleConfig.DefaultTankColor;
         store.Vehicle.DualWheels = 0;
         store.Vehicle.FrontTyre = "";
         store.Vehicle.RearTyre = "";

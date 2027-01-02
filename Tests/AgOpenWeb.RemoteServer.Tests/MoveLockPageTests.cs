@@ -28,7 +28,7 @@ public class MoveLockPageTests
     public const int ConfigTail = 1;
 
     /// <summary>From the setting to the end of the Config frame: after it, the direction markers' switch.</summary>
-    public const int ToEnd = ConfigTail + DirectionMarksPageTests.ConfigTail;
+    public const int ToEnd = ConfigTail + DirectionMarksPageTests.ToEnd;
 
     /// <summary>The page without the lock's marks, for a test that looks for an element as it is written.</summary>
     public static string WithoutMarks(string html) => Regex.Replace(html, " data-mv(-onlyon)?(=\"[a-z]*\")?(?=[ >])", "");
@@ -47,8 +47,8 @@ public class MoveLockPageTests
         Assert.Multiple(() =>
         {
             Assert.That(p.ConfigFingerprint(), Is.Not.EqualTo(before), "the change sends the frame again");
-            Assert.That(byDefinition[^ToEnd..^DirectionMarksPageTests.ConfigTail], Is.EqualTo(new byte[] { 1 }), "on, by definition");
-            Assert.That(off[^ToEnd..^DirectionMarksPageTests.ConfigTail], Is.EqualTo(new byte[] { 0 }));
+            Assert.That(byDefinition[^ToEnd..^DirectionMarksPageTests.ToEnd], Is.EqualTo(new byte[] { 1 }), "on, by definition");
+            Assert.That(off[^ToEnd..^DirectionMarksPageTests.ToEnd], Is.EqualTo(new byte[] { 0 }));
             Assert.That(off[..^ToEnd], Is.EqualTo(byDefinition[..^ToEnd]), "every byte before it as before");
             Assert.That(ReadLock(byDefinition), Is.EqualTo("true"));
             Assert.That(ReadLock(off), Is.EqualTo("false"));

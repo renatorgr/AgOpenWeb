@@ -440,7 +440,7 @@ way to the base (f32, u8 virtual, u8 by radio: *RTCM forwarding*, below), then t
 taken back (u8, f32: *The painted area fixed by hand*, below), then the simulator steered by the real wheels (u8, below), then the battery of the device AgOpenWeb runs on (u8, u8:
 *The battery on the status bar*, below), then the steer module's firmware (u8, its name: *The (i) beside a setting of the
 fork's own firmware*, below). **The Config frame has a tail too**
-(5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32, then the screen's brightness, u8 each, the buttons locked while moving, u8, and the direction markers shown, u8 (official's #1304, which official writes beside the imagery switch)): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
+(5 Dec 2026, after the buttons hidden; so far the field card's background, i32, then the tool's steer angle in work, f64, then the machine pictures: the vehicle's and the tool's chosen pack, two strings, and the packs, i32 count and one entry each, then the XTE display filter's minimum deviation and deviation duration, f64 each, then Tool › Tram's tram passes highlighted and the first of them, u8 and i32, then the quick buttons on the bottom bar, u32, then the screen's brightness, u8 each, the buttons locked while moving, u8, the direction markers shown, u8 (official's #1304, which official writes beside the imagery switch), and the self-propelled sprayer's tank colour, i32): a setting added from then on goes there, last, whatever part of the frame it belongs to. Fork #568
 first wrote those inside the field data block and the Display part, and a page from before it (a tab left open over an
 update of the host) read every field after them from the wrong place (Sourcery on fork #568; `FieldCardFrameTests`).
 
@@ -1839,6 +1839,35 @@ drill, both trailed (Renato, 21 Dec 2026). Its other measures are still copied a
 the list copies nothing.
 Tests: `ToolPictureProfileTests`, `ImplementPictureListTests` (one row per `ToolPicture` value, RemoteServer),
 `ProfilePickerTests` (`New_tool_starts_with_sections_only_...`).
+
+**A self-propelled sprayer** (Vehicle › Type › *Self-propelled sprayer*, `VehicleType.Sprayer` = 3, the fourth card of the
+Vehicle page and of the steer wizard's step; fork only; an installer, 2 Jan 2027: set up as a tractor, its GPS antenna was
+drawn ahead of the bonnet, as the cab of such a machine is at the front): a drawing and its own setup pictures
+(`icons/*Sprayer*.png`), **nothing in the steering**: two-wheel steering as a tractor's, the pivot on the rear axle, the
+front wheels steering (four-wheel steering is in neither program). It is drawn from shapes in Vehicle › *Machine brand*'s
+colour, sized by its wheelbase and track (`sprayerBodySk`, `sprayerWheelsSk` in `js/map-draw.js`): the cab ahead of the front
+axle, the engine right behind it, the tank over the rear axle, four tall narrow wheels (`SPRAYER_TYRE`, or Vehicle › *Tyres*)
+that roll as the others do. With Fork Extras › *Map drawings* off it is the same shape in grey, its wheels still: there is no
+official picture of one. Its implement is a rear tool, *Sprayer boom* (`ToolPicture.SprayerBoom` 32, `sprayerBoomPictureSk`,
+offered on no other vehicle): as wide as the tool, on the line the map paints, without the tank a tractor's sprayer
+carries on its links; in the sprayer's colour until the implement is given one of its own. A build from before it, or the
+official app, refuses the type and keeps the one it had (`SettingRules`). An imported drawing for a tractor fits it too.
+**What it is asked for** (2 Jan 2027): its tank has a colour of its own (Vehicle › *Tank colour*, `VehicleConfig.TankColor`
+0xRRGGBB, `vehicle.tankColor` as hex, saved with the vehicle profile, white by definition; `sprayerTankColour`, white too with
+Map drawings off). Its boom is part of it, so with a rear tool Vehicle and Tool › Hitch ask for **one measure**, *Boom behind
+the rear axle* (`vehicle.boomBehindAxle`, 0 to 10 m), in place of the coupling type, the 3-point hitch, the drawbar pin and the
+hitch to working point: `OwnImplement.BoomBehindAxle` reads the 3-point hitch and the working point added up, as
+`RigGeometry.AttachX` does, and `SetBoomBehindAxle` puts it all in the vehicle's and 0 in the tool's, so nothing that reads
+the two changes. The coupling (only the ISOXML job file has it) is 9, chassis mounted, set as the sprayer is chosen and put
+back to 0 with another machine. With a front tool it is asked for the front 3-point hitch, with a trailed one the drawbar
+pin and the coupling (`vcShown` in `js/settings-panels.js`); dual wheels are not offered. Tests: `SprayerSetupPageTests`
+(RemoteServer), `SprayerSetupConfigSetTests` (ViewModels), `OwnImplementTests`, `VehicleColorProfileTests`.
+**The implement a machine carries by definition** (`OwnImplement.ChooseVehicle`, Models/Configuration; the one door of the
+Vehicle page, the steer wizard's step and `ProfilePicker`): another type chosen gives a combine the grain header (front-fixed,
+as AgOpenGPS; a maize header is kept) and a sprayer with a rear tool, or a combine's header still on, its boom behind, where the map showed the section bars until a
+picture was picked. The same type chosen again keeps what the operator picked since, *Sections only* too, and a profile
+loaded keeps its own. Tests: `OwnImplementTests` (Models), `VehicleTypeChosenTests` (ViewModels), `ProfilePickerTests`,
+`VehicleTypeCardsPageTests` and `MapTyresPageTests` (RemoteServer: a card and its pictures for every type, the wheels).
 
 **Implements drawn from shapes** (fork only, 25 Nov 2026): a manure spreader, a centre-pivot mower conditioner, a quick
 disc harrow, a semi-mounted roller, a reversible plough, a trailed and a 3-point disc harrow, a rear side disc mower, a

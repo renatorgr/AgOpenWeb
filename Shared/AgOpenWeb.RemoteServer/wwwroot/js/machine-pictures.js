@@ -29,7 +29,8 @@ const MachinePictures = (() => {
   const status = { vehicle: '', tool: '' };
 
   function find(id) { return id ? packs.find(p => p.id === id) || null : null; }
-  function vehicleKind(type) { return Math.max(0, Math.min(2, type | 0)); }
+  // A self-propelled sprayer (3) is drawn as a tractor's pack is: by its rear axle on the pivot, the front wheels steering.
+  function vehicleKind(type) { return (type | 0) === 3 ? 0 : Math.max(0, Math.min(2, type | 0)); }
   // Tool type 0 front fixed, 1 rear fixed, 2 TBT, 3 trailing: a TBT tool's own part trails as a trailing one does (its
   // tank is not drawn).
   function toolKind(type) { return (type | 0) === 0 ? KIND.front : (type | 0) === 1 ? KIND.rear : KIND.trailed; }
