@@ -48,19 +48,20 @@ public static class LinePasses
         if (line.Points.Count < 2 || !(passWidth > 0.05)) return new Result(pieces, 1, true);
 
         var ring = fence is { Count: >= 3 } ? new Path64(fence.Count) : null;
-        double reach = 0; // an AB line's pass goes right across the field
+        // An AB line's pass goes right across the field, wherever A and B were put: how far before A and past B, m.
+        double before = 0, after = 0;
         // The last pass looked at is the first past this: EachSideWithNoFence of them each side with no boundary.
         double furthestRight = (EachSideWithNoFence - 1) * passWidth, furthestLeft = furthestRight;
         if (ring != null)
         {
-            var (minE, minN, maxE, maxN) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
+            var (a, b) = (line.Points[0], line.Points[^1]);
+            double heading = Math.Atan2(b.Easting - a.Easting, b.Northing - a.Northing), sin = Math.Sin(heading), cos = Math.Cos(heading);
             foreach (var p in fence!)
             {
                 ring.Add(P(p.Easting, p.Northing));
-                (minE, minN) = (Math.Min(minE, p.Easting), Math.Min(minN, p.Northing));
-                (maxE, maxN) = (Math.Max(maxE, p.Easting), Math.Max(maxN, p.Northing));
+                before = Math.Max(before, (a.Easting - p.Easting) * sin + (a.Northing - p.Northing) * cos);
+                after = Math.Max(after, (p.Easting - b.Easting) * sin + (p.Northing - b.Northing) * cos);
             }
-            reach = Math.Sqrt((maxE - minE) * (maxE - minE) + (maxN - minN) * (maxN - minN));
             (furthestLeft, furthestRight) = FurthestCorners(line.Points, fence!);
         }
         int every = Math.Max(1, (int)Math.Ceiling((furthestLeft + furthestRight) / passWidth / Most));
@@ -84,7 +85,7 @@ public static class LinePasses
         bool Add(int pass, double furthest)
         {
             double at = PassGeometry.Offset(line, pass, passWidth);
-            var points = At(line, at, reach);
+            var points = At(line, at, before, after);
             bool found = false;
             if (points.Count >= 2)
             {
@@ -115,7 +116,7 @@ public static class LinePasses
     }
 
     /// <summary>The pass <paramref name="dist"/> metres to the right of the line, as the map draws one.</summary>
-    private static List<Vec3> At(Models.Track.Track line, double dist, double reach)
+    private static List<Vec3> At(Models.Track.Track line, double dist, double before, double after)
     {
         if (line.Points.Count != 2)
             return CurveProcessing.ExtendPass(CurveProcessing.CurvePass(line.Points, dist));
@@ -125,8 +126,8 @@ public static class LinePasses
         double de = cos * dist, dn = -sin * dist;
         return new List<Vec3>
         {
-            new(a.Easting + de - sin * reach, a.Northing + dn - cos * reach, heading),
-            new(b.Easting + de + sin * reach, b.Northing + dn + cos * reach, heading),
+            new(a.Easting + de - sin * before, a.Northing + dn - cos * before, heading),
+            new(b.Easting + de + sin * after, b.Northing + dn + cos * after, heading),
         };
     }
 

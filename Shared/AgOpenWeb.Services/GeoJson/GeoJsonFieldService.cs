@@ -242,7 +242,7 @@ public partial class GeoJsonFieldService
     // file still has that origin before it puts them in.
     private static FieldWrite PrepareRole(string fieldDirectory, string role, Func<Projection, IEnumerable<GeoJsonFeature>> build)
     {
-        var geo = CachedProjectionOfField(fieldDirectory);
+        var geo = CachedProjectionOfField(fieldDirectory, orLast: true); // the origin is looked at again as it is written
         var features = build(geo).ToList();
         return new(Path.Combine(fieldDirectory, FileName) + "#" + role, () => ReplaceRole(fieldDirectory, role, now =>
             now.SameOrigin(geo) ? features : throw new InvalidDataException("the field's origin changed after the save was made")));

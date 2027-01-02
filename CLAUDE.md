@@ -1542,7 +1542,11 @@ with an 8 m boom (-128 m) opened with a 3 m drill as pass -43 and a nudge of +1 
 Until a cycle has taken a track chosen anew, `State.Guidance` (the cycle's mirror) still holds the last track's pass and
 nudge, so a push before then (`SyncGuidanceStateToPipeline`, with `State.Guidance.ActiveTrack` not the track) reads the
 track's own pair again, not the mirror's, and Swap A/B mirrors that pair: the line cycle button pushed twice and gave the
-next line the last one's pass and nudge (a tester's line opened 66 cm off, Couto da Ribeira, 5 Dec 2026). Tests: `TrackPassPositionTests`
+next line the last one's pass and nudge (a tester's line opened 66 cm off, Couto da Ribeira, 5 Dec 2026). Swapped while it is
+driven, the line first keeps the pass and nudge it is driven on, without Tune on Line's own move (`MoveTakenOff`), and the
+mirror is not its own until a cycle has taken it the other way round (`TrackPassPosition.IsOf`: the same track object, the
+points the cycle began with reversed since, `GuidanceSnapshot.TrackPoints`): with no GPS, or by the result of a cycle
+under way, a save put the pass of before on the line driven the other way (CodeRabbit, Fable, 2 Jan 2027). Tests: `TrackPassPositionTests`
 (Models), `TrackPassWidthTests`, `ToolProfilePassWidthsTests`, `GeoJsonFieldServiceTests` (`..._TheWidthATracksPassWasCountedIn_...`).
 After Sourcery's review of fork #478 (6 Dec 2026): the nudge is kept beside the number too (`Track.Nudge`, `nudge` in
 `field.geojson`, written with `passWidth`; `TrackPassPosition.Keep`, `Reset`, `Mirror`): one number cannot tell a nudge of
@@ -1693,7 +1697,7 @@ AgOpenWeb may use different/improved formats from AgOpenGPS when it benefits cod
 - **Read while it is written** (30 Dec 2026): a field's saves go to disk on a thread of their own (official #1245), and on Windows a read is refused in the moment the file is replaced. A field with a headland saves it as it opens, and the read of its lines right after was refused: the field opened with no lines, and the close saved none over them (4 of the night's field jobs, 29 Dec 2026). `field.geojson` and its sidecars are read with `AtomicJsonFile.ReadAllText` (tried again for half a second); lines or flags still not read are never saved over (`FieldSessionData.TracksNotRead`, `FlagsNotRead`) and the operator is told to close the field and open it again. A `field.geojson` that can't be opened as the field opens is not renamed `.corrupt.` as a damaged one either (`FieldService.ReadGeoJsonField`): renamed, the field opened empty. Official since #1301, and a field whose file is held is not opened since #1317. Tests: `HeldFileReadTests`, `FieldLinesNotReadTests`.
 - **Contour strips** (2 Jan 2027): a strip ends at the next move with nothing painted, or a second after the painting when the tractor stands; closing the field ends the one still painted, and strips the disk refused go with the next save while that field is open (`ContourStep`, `IGpsPipelineService.GiveBackContours`). Before, a strip painted up to a stop was lost when the field was closed standing. Tests: `ContourStepTests`.
 - **The AutoSteer settings survive a power cut** (31 Dec 2026): `<vehicle>.AutoSteer.json` (gains, PWM limits, the WAS zero and counts) was written over in place, the one profile file that was, and a file that did not read was read as none with nothing said: cut short by a power cut, the next start steered with the defaults, and a vehicle loaded meanwhile kept the last vehicle's settings. It is written as the others (`AtomicJsonFile.WriteJson`: aside, moved into place, the one before kept as `.bak`), read from its last good copy when it is damaged, and told with the profiles (`ConfigurationService.ProbeAutoSteer`: the start-up prompt, the picker's message); with no good copy the defaults, never another vehicle's. A rename takes the copy along (the file first), a delete takes both away (the copy first); so do the vehicle, tool and NTRIP profiles (`AtomicJsonFile.RenameWithCopy`, `DeleteWithCopy`: left behind, a copy was read as the measures of the next profile made under that name and damaged), and an NTRIP profile saved for the first time takes a file no other profile has (a renamed one keeps its file). A tool that did not load is never written from the one in use, and an AgOpenGPS tractor whose AutoSteer settings the disk refused is imported again the next time. *New From Defaults* in the start-up prompt resets only what was damaged (`ResetDamagedToDefaults`: with the AutoSteer file alone it wiped the vehicle and the tool). A save the disk refuses is thrown, as the other profiles', and a screen's command that ends in one tells the operator (`RemoteServerWiring.ToldWhenNotSaved`; only the log had it). **A profile file another program holds is whole** (vehicle, tool or AutoSteer; tried for half a second): the picker loads nothing and says so; the first load of a start tries for 5 s (`HeldAtStartWait`), then uses the older copy or the defaults and says to load it again (`ProfileLoadProbe.HeldText`). Such a file is never set aside nor written over (`_notRead`, by each load's own answer, `LastLoad`, which also says whether it came from the copy: what the look before it found may have changed): a save leaves it as it is, and with anything changed in what is in use instead it says so (`ProfileNotReadException`). Official since #1320 for the AutoSteer file; the other profiles' copies at a rename or a delete, the picker's refusal and the start's wait for a file held are fork only. Tests: `AutoSteerFileDamagedTests`, `ProfilePickerTests` (`A_vehicles_damaged_AutoSteer_settings_...`, `A_pair_...`), `ProfileCommandLogTests`.
-- **A power cut while a field or a job is saved** (31 Dec 2026): `job.json` was written over in place every 30 s while working, and cut short it took the job and its painted area out of the list; `field.geojson` was put in place with its bytes maybe not yet on the disk, and a damaged one opened as an empty field where the last field was, which its close then saved. Both are now written with `AtomicJsonFile.WriteAtomic` (on the disk before it takes its place, the save before kept as `.bak`). A damaged one is read from that copy: the field says so as it opens (`GeoJsonFieldService.TakeRestored`), the damaged file kept as `.corrupt.<time>`; with no copy the field is not opened (its file set aside, told; only by the open, never by a look such as the field list's), and a job with a painted area is made again from its folder. The copy alone, with no file, is read too: Windows replaces a file in two steps. A file only held by another program is never read from its older copy. The field's small files (`TramConfig.json`, `TramSystems.json`, `UTurnSkip.json`, `HeadlandSegments.json`) go through `SmallFieldFile`: one that could not be read as the field opened is left as it was by every save until the field is opened again, and is never taken for "none" by each implement's own copy or the field's move (a switch of implement that has read it since writes over it, what it held kept as the last implement's); the operator is told which as the field opens (`NotReadIn`). A field's move cut short is undone, or finished, as the field opens (`GeoJsonFieldService.FinishMove`). A save the disk refuses is told: a queued one by `IFieldService.NotSaved` (once a minute at most), the close's own, each file of it saved whatever the others did, and the job let go with its field. A bug report and the day's work leave the `.bak` files out (`job.json`'s holds the treatment record too). Official since #1320 for `job.json` only. Tests: `FieldFilesPowerCutTests`, `DamagedFieldTests`.
+- **A power cut while a field or a job is saved** (31 Dec 2026): `job.json` was written over in place every 30 s while working, and cut short it took the job and its painted area out of the list; `field.geojson` was put in place with its bytes maybe not yet on the disk, and a damaged one opened as an empty field where the last field was, which its close then saved. Both are now written with `AtomicJsonFile.WriteAtomic` (on the disk before it takes its place, the save before kept as `.bak`). A damaged one is read from that copy: the field says so as it opens (`GeoJsonFieldService.TakeRestored`), the damaged file kept as `.corrupt.<time>`; with no copy the field is not opened (its file set aside, told; only by the open, never by a look such as the field list's), and a job with a painted area is made again from its folder. The copy alone, with no file, is read too: Windows replaces a file in two steps. A file only held by another program is never read from its older copy. The field's small files (`TramConfig.json`, `TramSystems.json`, `UTurnSkip.json`, `HeadlandSegments.json`) go through `SmallFieldFile`: one that could not be read as the field opened is left as it was by every save until the field is opened again, and is never taken for "none" by each implement's own copy or the field's move (a switch of implement that has read it since writes over it, what it held kept as the last implement's); the operator is told which as the field opens (`NotReadIn`). A field's move cut short is undone, or finished, as the field opens (`GeoJsonFieldService.FinishMove`). A save the disk refuses is told: a queued one by `IFieldService.NotSaved` (once a minute at most), the close's own, each file of it saved whatever the others did, and the job let go with its field. **What was refused is not lost** (2 Jan 2027, CodeRabbit on fork #920): the flags, the headland line or the tracks a queued save could not write are kept (`FieldService._refused`, the newest of each) and written at the next flush or with the field's whole save, which says so (forgotten once another field, or none, is open: written later, they went over what the field had been given since) when one still can't be; a save made while the file is held is queued all the same (the origin last read, looked at again as it is written); at exit too the rest is saved with the coverage refused, and `jobs/_unsaved` goes only once the coverage is in a job; the elevation rows go to the disk with the coverage's autosave (a power cut lost the day's), a refused one back in the buffer, never into the next field's file; a field closed before its tram settings were read keeps its own (`FieldSessionData.TramRead`); and the job's total is of the coverage saved with it. A bug report and the day's work leave the `.bak` files out (`job.json`'s holds the treatment record too). Official since #1320 for `job.json` only. Tests: `FieldFilesPowerCutTests`, `DamagedFieldTests`, `FieldKeptWhenTheDiskRefusesTests`.
 - **Migration**: AgOpenGPS files found in a field folder are imported once (on open) and **deleted**; AgOpenWeb never writes AgOpenGPS formats. AgOpenGPS 6.8.2+ profiles copied into the data folder (`VehicleProfiles/`, `ToolProfiles/`, `Environment/environment.xml` or, on a fresh 6.8.2+ install, `DefaultEnvironment.xml`, as AgOpenGPS reads them) and AgIO's NTRIP caster (`AgIO/*.xml`; not the one AgIO ships with, and the default only if NTRIP was on there) are converted at start the same way (`AgOpenGpsProfileImport`, one mapping in `AgOpenGpsSettings`, which turns AgOpenGPS's signs and units into AgOpenWeb's; `NtripProfileService.ImportAgIoCastersAsync`), a profile of the same name left alone. An AB line under 10 m (AgOpenGPS's A+ line puts B 1 m from A) is read with B 100 m out along its heading (`Track.LengthenShortABLine`, from `field.geojson`, `TrackLines.txt` and `ABLines.txt`): an offset pass leaves out every point within 1 m of the one before, so it had no pass but the line itself. No compatibility code for files from older AgOpenWeb builds (no installed base yet). See `Plans/Completed/FILE_FORMAT_MODERNIZATION_PLAN.md`.
 
 ### Moving a field's drawing
@@ -1792,7 +1796,9 @@ boundary and any later one an inner (`FormBoundaryPlayer.cs:140`, `FormMap.cs:19
 before a drive around or a drawing, and keeping the obstacles, are ours. Every new outer boundary is in the log
 with what the field had (`MainViewModel.SetOuterBoundary`: `[Boundary] Outer boundary replaced by a drive-around
 recording: was 213 points, 11.60 ha; now 39 points, 0.05 ha`), so a bug report says it. The host does not refuse the
-command: the scenario harnesses redraw boundaries with it. Tests: `OuterBoundaryReplacedLogTests`. Official since #903.
+command: the scenario harnesses redraw boundaries with it. An outer boundary from a KML file rebuilds the headland and the tram
+lines on it too, as the other ways do (`OuterBoundaryChanged`, 2 Jan 2027; fork only). Tests: `OuterBoundaryReplacedLogTests`,
+`BoundaryChangeRebuildsHeadlandTramTests`. Official since #903.
 The menu's buttons and the recorder's have their words under the icon (*Drive round field*, *Drive round obstacle*,
 ...): they were icons whose words were a title, which a tablet never shows. The recorder's title is *Record Field
 Boundary* or *Record Obstacle*, from the host once its recording has started (`MainViewModel.IsRecordingObstacle`,
@@ -3856,26 +3862,30 @@ Key parameters:
 ## A front implement round a bend
 AutoSteer steers the pivot on the line; an implement fixed `h` ahead of it (`ToolMount.FrontFixed`,
 `RigGeometry.AttachX`: the vehicle's front hitch plus the tool's working point from it) runs outside a bend of radius R by √(R² + h²) − R. `FrontToolLine.Steered` moves each point of
-the line steered (after the Go around bend; a closed pass's points one for one, so `PassUnfit` still lines up; an
-open pass first gets a point every metre near both ends of each straight stretch, all along a short one, `WithPointsNearStretchEnds`:
+the line steered (after the Go around bend; the pass first gets a point every metre near both ends of each straight stretch, all along a short one, `WithPointsNearStretchEnds`:
 a pass bent round Go around trees is straight between its bends, and moved one for one the stretch after a bend ran
 slanted, the tractor and the boom 0.40 m beside the pass for 100 m on a tester's field) towards the
-bend's centre by R − √(R² − h²), the pivot's bend never tighter than `Vehicle.MinTurningRadius`; R is measured over
-`max(h, 3 m)` either side of the point half way to the implement, headings over 2 m chords (a loop's ends overlap a
-little where it starts). That is a closed pass's line. An open pass's line is the one the implement's pull draws
-(`FrontToolLine.TowedShifts`): the implement walked along the pass in the way it is driven, the pivot following it
-as a trailer follows its hitch, `h` behind; on a steady bend that is the same √(R² − h²), and it also holds through a
-short S, which the window above averaged out: round a Go around tree (out of the pass at 45° and back, 6 m bends) the
+bend's centre by R − √(R² − h²), the pivot's bend never tighter than `Vehicle.MinTurningRadius`: the line the implement's
+pull draws (`FrontToolLine.TowedShifts`), the implement walked along the pass in the way it is driven, and on straight past its
+end until the pivot has come to it, the pivot following it
+as a trailer follows its hitch, `h` behind; on a steady bend that is √(R² − h²), and it also holds through a
+short S, which the bend measured over a few metres (`max(h, 3 m)` either side of the point half way to the implement,
+headings over 2 m chords: the first way, one shift a point) averaged out: round a Go around tree (out of the pass at 45° and back, 6 m bends) the
 Maxxum's boom 4.8 m ahead cut the first bend by 1.5 m and sprayed 3 m² inside the tree (the farm job harness on a
 tester's field). Back on a straight stretch the pivot comes onto the pass as e^(−s/h). The pivot's own turn in the pull
 is held to `Vehicle.MinTurningRadius`: on a bend tighter than √(r² + h²) (a recorded curve's S; Go around bends for a
 front implement are never that tight) the pull alone had the pivot turn on the spot, down to a 1.5 m bend on a 6 m S;
 held, the implement leaves the pass as little as the tractor allows. A pass that doubles back tighter than that (a
 hairpin at the turning radius) still loops, and an open line bending under 0.9 of the turning radius anywhere
-(`FrontToolLine.TightestBend`, over 2 m chords) is not used: the pass is steered as it is. Cached per pass and per way it is driven in
+(`FrontToolLine.TightestBend`, over 2 m chords) is not used: the pass is steered as it is. **A closed pass is moved the same
+way, as a loop** (`TowedLoop`, 2 Jan 2027, CodeRabbit on fork #919): until then a lap with no Go around bend on it was moved by
+the first way, and round a field corner of 6 m that line bent at 3.1 m, tighter than the tractor turns, and took a boom 1.5 m off
+the lap (4.6 m and 0.1 m now). The first way is kept (`ByTheBend`) for a lap with a corner too sharp for the pull's line,
+where it bends no tighter than the lap itself does. The line has points of its own, so the neck check (`PassUnfit`, one for each
+point of the lap) looks at the lap's point nearest the tractor. Cached per pass and per way it is driven in
 `GpsPipelineService.FrontToolSteered`; a line with no bend (an AB line no tree bends) is steered as it is. The pass shown, the
 implement's band and U-turn, line-entry and S paths are not moved. Rear and trailed implements are not changed.
-Tests: `FrontToolLineTests` (`Round_a_go_around_tree_the_implement_stays_on_the_bend`, `An_open_pass_is_never_steered_tighter_than_the_tractor_turns`), `FrontToolCurveTests`. Fork only.
+Tests: `FrontToolLineTests` (`Round_a_go_around_tree_the_implement_stays_on_the_bend`, `An_open_pass_is_never_steered_tighter_than_the_tractor_turns`, a lap's corner, a pass that ends on a bend), `FrontToolCurveTests`. Fork only.
 
 **The U-turn and the way onto a pass, drawn for the implement** (fork only). Those paths (the Scene's `UTurnPath`
 and `EntryPath`: a U-turn, the way to the start of a pass driven or offered, the S onto a line beside a fence) are
@@ -4102,9 +4112,18 @@ toast (`GpsCycleResult.ObstacleNotice`). A bend also keeps the implement out of 
 it passes (never nearer than half the implement, unless the pass itself already runs nearer), and an
 obstacle whose outline could not be grown and lies across the pass is told as one with no room. The bend
 is built once per pass and cached (the key holds every corner of every obstacle and of the field's edge,
-`BoundaryPolygon.OutlineStamp`); it is the line
+`BoundaryPolygon.OutlineStamp`, and every point of the pass, `ObstacleDetour.PassStamp`: told by the track's points, a line
+edited while its bend was being made kept the bend of the line before); it is the line
 steered (`CalculateTrackGuidance`), the line shown and the light bar's line, AutoSteer on or off.
 U-turn planning and pass numbering keep the straight pass.
+
+**What the bend keeps from a tree with a narrow front implement** (2 Jan 2027, CodeRabbit on fork #919): the pivot runs inside
+the bend, on the tree's side, so half a narrow implement does not hold the wheels off it (3 m wide, 4.5 m ahead: a tyre
+0.2 m in the tree). The keep-out is at least half the track, 0.3 m, a fifth of how far ahead the implement is
+(`GoAroundPasses.KeepOutWith`, `PivotInsideShare`) and the margin; an implement wider than that
+(4.3 m on that tractor) is as before. **An obstacle the tractor is beside keeps its side** also when another's bend takes it in (`pinned` in
+`ObstacleDetour.Compute`): taken round on the other one's side, the line steered moved across it under the tractor. Tests:
+`GoAroundWheelsTests`, `ObstacleDetourTests`.
 
 **One answer for a pass, whoever asks** (fork only). The pipeline asks for an AB pass's bend with its two points,
 the U-turn planner with a point every 2 m across the field, and each gets a bend of its own. The stations along the
@@ -4230,8 +4249,8 @@ hard Go around obstacles. A lap steered is bent as a loop (`ObstacleDetour.Compu
 (`FromSeam`), so no bend is cut at the lap's seam, and a bend that would reach round the whole lap is not made
 (the obstacle is blocked). The piece of a lap shown beside a neck (`FitPieceShown`) is bent as an open line
 (`Lap.Piece`); the U-turn planner asks with `Lap.None` and gets no bend, as before (laps have no U-turns). A front
-implement's line on a bent lap is the implement's pull round the loop (`FrontToolLine.TowedLoop`: the lap three
-times, the middle one kept), not steered when it bends tighter than the tractor turns anywhere round the lap, its seam
+implement's line on a bent lap is the implement's pull round the loop (`FrontToolLine.TowedLoop`: once round, with ten reaches more of the lap
+before and after it; each way driven made once), not steered when it bends tighter than the tractor turns anywhere round the lap, its seam
 too (`FrontToolLine.TightestBendRound`: closed at its first point, the 2 m either side of it were not measured;
 Sourcery on fork #318). The neck check (`PassUnfit`) is made on the unbent lap. An obstacle with no room
 either side on a lap is a blocked obstacle: AutoSteer goes off 10 m plus 2 s before it, with the toast "No room
@@ -4417,7 +4436,11 @@ and with AutoSteer on, such a stretch within 10 m plus 2 s of travel ahead on th
 (`CurveProcessing.UnfitAhead`, from `CalculateTrackGuidance`) takes AutoSteer off with the alarm
 (`GpsPipelineService.PassDoesNotFitReason`). An implement shifted to one side runs on the pass's centre, the
 tool offset beside the line steered: its own line is looked at too, since across a neck the tractor's line can
-fit where the implement's does not. Tests: `ClosedPassFitTests` (Models), `ClosedPassNeckTests`. Fork only.
+fit where the implement's does not. A point of the pass on the other side of the reference than the pass does not fit
+either, however far from it (2 Jan 2027, found by CodeRabbit): a lap joined straight across a slot of the fence, which on
+the first lap, half a pass from the fence, no distance told, so AutoSteer drove across it (the real fence of Couto da
+Ribeira has one 3.5 m wide); the ring's `PolygonSlabIndex`, 1 to 2 ms once a pass. Tests: `ClosedPassFitTests`,
+`ClosedPassSeamTests` (`A_lap_straight_across_a_slot_...`) (Models), `ClosedPassNeckTests`. Fork only.
 
 **The seam.** A closed track's last point repeats its first, so `CreateOffsetCurveWithInfo` offset the seam's
 point twice (along the last stretch's normal and the first's); on the inside of the bend there the second copy
@@ -4608,6 +4631,25 @@ inside), an open curve's with its 200 m run-on past each end. Worked out once pe
 the fence, the width or the nudge change. On a tester's field the simulator drove on out of the field after
 AutoSteer went off, and the lap outside the fence of the boundary curve was shown. A soft boundary changes
 nothing. Tests: `HardFencePassesTests`.
+
+## A curve's pass inside a wide bend
+`OffsetPoints` moved each point of a curve square to the stretch after it, so inside a bend it leaned back towards the
+point before. From half the bend's radius in, every point of a smooth bend came nearer that one than the offset and was left
+out, and the pass cut the bend: 14 m beside where it lies just past half the radius of a 100 m bend, 9 m on 60 m, 4 m on
+30 m, and a round fence of 30 m with close points had no lap past 15 m (found by CodeRabbit, 2 Jan 2027; official develop the
+same). A curve driven with a receiver's noise keeps some points and is out by less (the app smooths it as it is finished: with
+0.5 to 1.5 cm of noise, 0.5 to 3 m on a 30 m bend, 0.1 to 2 m on 60 m, 0.2 m or less on 100 m), a boundary curve hardly (the
+points between its corners stay); a curve driven in the simulator, or smoothed with Smooth Curve, is out by all of it. AgOpenGPS moves a point square to the heading through it (`CABCurve.CalculateHeadings`). A point inside a
+bend now goes along the bisector, the offset over the cosine of half the turn, **while that is no more than 10 cm further
+than the pass** (`BendPointFurther`): at a corner of a fence with others near it, where the two stretches' offsets meet lay
+up to 7.8 m further in than the pass (Tapada da Casa, lap 8), so a corner's point is moved as before. Any change here is
+compared on real fences first (the fields of the job harness, `fields.json`): laps, open pieces and bends, with and without noise.
+With it: a point that comes twice in a file takes the heading of its neighbours (`CalculateHeadings`; it was 0, north); a
+curve with points far apart, another program's, is offset with one every 1 to 5 m (`WithPointsOnLongStretches`), as the
+offset asks each point's distance to the curve's points; and the run-ons of a curve (below) are used too where the
+pass's own ends would run on at another angle (`RunsOnAnotherWay`). Tests: `CurvePassPastBendTests`
+(`Inside_a_wide_bend_...`, `A_point_that_comes_twice_...`, `A_curve_with_points_at_its_corners_only_...`, and every pass
+against AgOpenGPS's own way), `ClosedPassSeamTests` (`A_round_fence_...`, `A_lap_inside_several_corners_...`), `CurveOffsetCornerTests`. Fork first.
 
 ## A curve's pass past a bend near its end
 A curve's pass on the inside of a bend near A or B goes on past the bend, as AgOpenGPS's (fork #845, 30 Dec 2026; official since #1322).

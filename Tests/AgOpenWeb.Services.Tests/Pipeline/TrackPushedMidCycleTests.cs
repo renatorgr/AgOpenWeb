@@ -165,4 +165,33 @@ public class TrackPushedMidCycleTests
             Assert.That(next.NudgeOffset, Is.EqualTo(-0.4).Within(1e-9));
         });
     }
+
+    /// <summary>The same track object before and after, so the cycle under way named it with the pass and nudge of before
+    /// the swap, and the view model took them for the swapped line's (found in a review, 2 Jan 2027).</summary>
+    [Test]
+    public void A_line_swapped_while_a_cycle_runs_is_told_with_the_points_its_pass_was_counted_from()
+    {
+        var a = North("A", 0);
+        var before = a.Points;
+        _pipeline.SetActiveTrack(a, passNumber: 3, nudgeOffset: 0.2);
+        Assert.That(Cycle(24.2, 40).TrackPoints, Is.SameAs(before));
+
+        _intents.OnDrain = () =>
+        {
+            a.Points = new List<Vec3> { new(0, 100, Math.PI), new(0, 0, Math.PI) };
+            _pipeline.SetActiveTrack(a, passNumber: -4, nudgeOffset: -0.2);
+        };
+        var during = Cycle(24.2, 41);
+        var next = Cycle(24.2, 42);
+
+        bool IsOf(GuidanceSnapshot g) => AgOpenWeb.Models.Track.TrackPassPosition.IsOf(
+            new AgOpenWeb.Models.State.GuidanceState { ActiveTrack = g.ActiveTrack, TrackPoints = g.TrackPoints }, a);
+        Assert.Multiple(() =>
+        {
+            Assert.That(during.NudgeOffset, Is.EqualTo(0.2).Within(1e-9), "the cycle under way carries the pair of before");
+            Assert.That(IsOf(during), Is.False, "and it is not the line's as it is now");
+            Assert.That(IsOf(next), Is.True);
+            Assert.That(next.NudgeOffset, Is.EqualTo(-0.2).Within(1e-9));
+        });
+    }
 }

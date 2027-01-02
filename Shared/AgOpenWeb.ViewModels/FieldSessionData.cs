@@ -47,6 +47,9 @@ internal sealed class FieldSessionData(IUiDispatcher host)
     /// <summary>The same for the field's flags.</summary>
     public bool FlagsNotRead { get; set; }
 
+    /// <summary>The field's tram settings are read: until then the ones in use are the last field's, and are not saved over it.</summary>
+    public bool TramRead { get; set; }
+
     /// <summary>The field is being closed: its saves run with the field still the active one. Work begun for the
     /// session that waited meanwhile (a copy of the field) is not gone on with.</summary>
     public bool IsClosing { get; set; }

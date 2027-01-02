@@ -57,14 +57,17 @@ public class CurveOffsetCornerTests
         });
     }
 
+    // The four corners only, as a file of another program may have them: a corner's offset, a side away from any other
+    // point, lay on the next side itself and the pass skewed (CodeRabbit on fork #921).
     [Test]
-    public void Inward_pass_of_the_bare_fence_skews_its_corners()
+    public void Inward_pass_of_the_bare_fence_is_right_too([Values(3.0, 9.0, 21.0, 39.0)] double d)
     {
-        // What the Field Builder curve was: the four corners only. Kept to show the failure the
-        // densified loop avoids.
         var bare = CurveProcessing.CalculateHeadings(new List<Vec3>(Square) { Square[0] });
-        var pass = CurveProcessing.CreateOffsetCurve(bare, 9.0);
-        Assert.That(pass.Min(ToSides), Is.LessThan(1.0));
+        var pass = CurveProcessing.CreateOffsetCurveWithInfo(bare, d, closed: true).Points;
+        Assert.That(pass.Min(ToSides), Is.GreaterThan(d - 0.6));
+        foreach (int e in new[] { -1, 1 })
+            foreach (int n in new[] { -1, 1 })
+                Assert.That(pass.Min(p => Math.Sqrt(Math.Pow(p.Easting - e * (50 - d), 2) + Math.Pow(p.Northing - n * (50 - d), 2))), Is.LessThan(5), "to each of its corners, a point's spacing at most");
     }
 
     // The largest change of heading from one segment of a line to the next (degrees).

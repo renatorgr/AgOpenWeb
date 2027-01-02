@@ -53,6 +53,7 @@ public class MainViewModelBuilder
         return fields;
     }
     public IJobService JobService { get; set; } = Substitute.For<IJobService>();
+    public IElevationLogService ElevationLogService { get; } = Substitute.For<IElevationLogService>();
     public ILogger<MainViewModel> Logger { get; set; } = NullLogger<MainViewModel>.Instance;
     public AgOpenWeb.Services.Interfaces.ITramLineService TramLineService { get; set; } = Substitute.For<AgOpenWeb.Services.Interfaces.ITramLineService>();
     public AgOpenWeb.Services.Pipeline.PipelineIntents Intents { get; } = new();
@@ -133,7 +134,7 @@ public class MainViewModelBuilder
             sectionControlService: SectionControlService,
             ntripProfileService: NtripProfileService,
             audioService: AudioService,
-            elevationLogService: Substitute.For<IElevationLogService>(),
+            elevationLogService: ElevationLogService,
             jobService: JobService,
             tramLineService: TramLineService,
             gpsPipelineService: GpsPipelineService,

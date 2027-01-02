@@ -1446,9 +1446,9 @@ public partial class MainViewModel : ObservableObject
     private void SaveFieldFiles(Field field, Exception? refused = null, Action? job = null)
     {
         void Save(Action file) { try { file(); } catch (Services.Storage.FileNotReadException) { /* told as the field opened */ } catch (Exception ex) { refused ??= ex; } }
-        if (ConfigStore.Tram.Systems.Count > 0)
+        if (_sessionData.TramRead && ConfigStore.Tram.Systems.Count > 0)
             Save(() => Services.Tram.TramSystemFileService.Save(field.DirectoryPath, ConfigStore.Tram.Systems));
-        Save(() => Services.Tram.TramConfigFileService.Save(field.DirectoryPath, ConfigStore.Tram));
+        if (_sessionData.TramRead) Save(() => Services.Tram.TramConfigFileService.Save(field.DirectoryPath, ConfigStore.Tram));
         Save(() => SaveUTurnSkipToField(field)); // written at each change too; again here in case that failed
         Save(() => _elevationLogService.Flush(field.DirectoryPath));
         Save(SaveTracksToFile);
@@ -1484,17 +1484,18 @@ public partial class MainViewModel : ObservableObject
     {
         bool profiles = SaveActiveProfilesForExit();
         if (ActiveField is not { DirectoryPath.Length: > 0 } field) return profiles;
-        if (_jobService.ActiveJob == null && _coverageMapService.PatchCount > 0)
+        Exception? refused = null; // as at a close: each part is saved whatever became of the others
+        try
         {
-            var job = _jobService.CreateJob(field.Name, workType: string.Empty, notes: string.Empty);
-            _logger.LogInformation("[Field] Exit: saved coverage worked with no job to a new job '{TaskName}'", job.TaskName);
+            if (_jobService.ActiveJob == null && _coverageMapService.PatchCount > 0)
+                _logger.LogInformation("[Field] Exit: saved coverage worked with no job to a new job '{TaskName}'", _jobService.CreateJob(field.Name, workType: string.Empty, notes: string.Empty).TaskName);
+            if (_jobService.ActiveJob is { } active)
+                _coverageMapService.SaveToFile(field.DirectoryPath, active.TaskName);
+            _jobService.DiscardUnsavedCoverage(field.Name); // the session's coverage is in a job now (#1244)
         }
-        if (_jobService.ActiveJob is { } active)
-            _coverageMapService.SaveToFile(field.DirectoryPath, active.TaskName);
-        _jobService.DiscardUnsavedCoverage(field.Name); // the session's coverage is in a job now (#1244)
-        _jobService.SaveActiveJob(_coverageMapService.TotalWorkedArea); // the job's totals (#1195)
+        catch (Exception ex) { refused = ex; }
         _fieldService.FlushWrites(TimeSpan.FromSeconds(5)); // the queued writes first (#1245)
-        SaveFieldFiles(field);
+        SaveFieldFiles(field, refused, () => _jobService.SaveActiveJob(refused == null ? _coverageMapService.TotalWorkedArea : null)); // the job's totals (#1195), its area as last saved with its coverage
         _logger.LogDebug("[Field] Saved '{FieldName}' at exit", field.Name);
         return profiles;
     }
@@ -1551,20 +1552,20 @@ public partial class MainViewModel : ObservableObject
             var activeJob = _jobService.ActiveJob;
             var taskName = CoverageTask;
             Exception? refused = null; // told once the rest is saved, and the job let go with its field
+            double worked = _coverageMapService.TotalWorkedArea; // the job's total is of what is saved: the sections may paint on meanwhile
             if (taskName != null)
             {
                 try { await Task.Run(() => _coverageMapService.SaveToFile(savePath, taskName)); }
                 catch (Exception ex) { refused = ex; }
                 _logger.LogDebug($"[Coverage] Saved coverage to {savePath} job={taskName}");
             }
-            if (activeJob != null || taskName == null)
+            if (refused == null && (activeJob != null || taskName == null))
                 _jobService.DiscardUnsavedCoverage(ActiveField.Name);
 
             await Task.Run(() => _fieldService.FlushWrites(TimeSpan.FromSeconds(10))); // the queued ones first (#1245)
             // Suspend rather than close: no operator action closes a job, so the field's next open
             // resumes it. Its totals are written, the area the coverage's just saved under it (#1195).
-            SaveFieldFiles(ActiveField, refused, () => _jobService.SuspendCurrentJob(_coverageMapService.TotalWorkedArea));
-            _elevationLogService.Clear();
+            SaveFieldFiles(ActiveField, refused, () => _jobService.SuspendCurrentJob(refused == null ? worked : null));
         }
         catch (Exception ex)
         {
@@ -1573,6 +1574,7 @@ public partial class MainViewModel : ObservableObject
         }
         finally
         {
+            _elevationLogService.Clear(); // rows the disk refused are this field's, never the next one's
             State.UI.IsBusy = false;
             _logger.LogDebug("[Busy] CloseFieldAsync: Complete");
         }
@@ -4037,21 +4039,14 @@ public partial class MainViewModel : ObservableObject
             SetCurrentBoundary(boundary);
             CenterMapOnBoundary(boundary);
             RefreshBoundaryList();
-
-            // Update boundary area stats
-            if (boundary.OuterBoundary != null)
-            {
-                var boundaryAreas = new List<double> { boundary.AreaHectares * 10000 };
-                _fieldStatistics.UpdateBoundaryAreas(boundaryAreas);
-                OnPropertyChanged(nameof(BoundaryAreaDisplay));
-            }
+            string done = PendingBoundaryType == BoundaryType.Outer ? OuterBoundaryChanged() : ""; // the headland and tram lines were the old one's
 
             State.UI.CloseDialog();
             PendingBoundaryType = BoundaryType.Outer;
 
             var innerCount = _kmlParsedPolygons.Count > 1 ? _kmlParsedPolygons.Count - 1 : 0;
             var innerMsg = innerCount > 0 ? $" + {innerCount} inner" : "";
-            StatusMessage = $"KML boundary imported{innerMsg}";
+            StatusMessage = $"KML boundary imported{innerMsg}{(done.Length > 0 ? $"; {done}" : "")}";
         }
         catch (Exception ex)
         {

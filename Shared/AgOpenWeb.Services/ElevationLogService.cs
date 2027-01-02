@@ -24,7 +24,9 @@ public class ElevationLogService : IElevationLogService
     private const double MinDistanceMeters = 2.9;
     private const double MinDistanceSq = MinDistanceMeters * MinDistanceMeters;
 
+    // The host loop's, but for rows the disk refused, given back on the writer's thread: the gate is the buffer itself.
     private readonly StringBuilder _buffer = new();
+    private int _cleared;   // counts Clear(): rows taken before it are another field's
     private double _lastEasting = double.NaN;
     private double _lastNorthing = double.NaN;
 
@@ -50,22 +52,44 @@ public class ElevationLogService : IElevationLogService
 
         double elevation = altitude - antennaHeight;
 
-        _buffer.AppendLine(string.Format(CultureInfo.InvariantCulture,
+        string row = string.Format(CultureInfo.InvariantCulture,
             "{0:F7},{1:F7},{2:F3},{3},{4:F3},{5:F3},{6:F3},{7:F3}",
             latitude, longitude, elevation, fixQuality,
-            easting, northing, heading, roll));
+            easting, northing, heading, roll);
+        lock (_buffer) _buffer.AppendLine(row);
     }
 
-    public void Flush(string fieldDirectory)
+    public void Flush(string fieldDirectory) => TakeToWrite(fieldDirectory)?.Invoke();
+
+    public Action? TakeToWrite(string fieldDirectory)
     {
-        if (_buffer.Length == 0) return;
-        AppendRows(fieldDirectory, _buffer.ToString());
-        _buffer.Clear();
+        string rows;
+        int cleared;
+        lock (_buffer)
+        {
+            if (_buffer.Length == 0) return null;
+            (rows, cleared) = (_buffer.ToString(), _cleared);
+            _buffer.Clear();
+        }
+        return () =>
+        {
+            try { AppendRows(fieldDirectory, rows); }
+            catch
+            {
+                lock (_buffer)
+                    if (cleared == _cleared) _buffer.Insert(0, rows);
+                throw;
+            }
+        };
     }
 
     public void Clear()
     {
-        _buffer.Clear();
+        lock (_buffer)
+        {
+            _buffer.Clear();
+            _cleared++;
+        }
         _lastEasting = double.NaN;
         _lastNorthing = double.NaN;
     }

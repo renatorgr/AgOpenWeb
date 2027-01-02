@@ -17,6 +17,9 @@ public record GuidanceSnapshot
 {
     // Active track
     public Track.Track? ActiveTrack { get; init; }
+    /// <summary>The track's points as the cycle began: with A and B swapped since, the pass and nudge are not the line's
+    /// (<see cref="Track.TrackPassPosition.IsOf"/>). Fork only.</summary>
+    public System.Collections.Generic.List<Base.Vec3>? TrackPoints { get; init; }
     public bool IsGuidanceActive { get; init; }
 
     // Errors

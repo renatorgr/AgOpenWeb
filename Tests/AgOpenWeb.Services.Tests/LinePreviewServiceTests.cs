@@ -258,6 +258,19 @@ public class LinePreviewServiceTests
         Assert.That(found.Whole, Is.False);
     }
 
+    /// <summary>A and B tapped past the field: the passes ran the field's own diagonal from there, and came short of it.</summary>
+    [TestCase(300, 310)]
+    [TestCase(310, 300)]
+    [TestCase(-900, -910)]
+    public void A_line_of_two_points_past_the_field_still_has_its_passes(double a, double b)
+    {
+        var square = new List<Vec2> { new(0, 0), new(100, 0), new(100, 100), new(0, 100) };
+        var line = TrackModel.FromABLine("", new Vec3(120, a, 0), new Vec3(120, b, 0));
+        var found = LinePasses.Of(line, 10, square, CancellationToken.None);
+        Assert.That(found.Pieces, Has.Count.EqualTo(10));
+        Assert.That(found.Pieces.All(p => Math.Abs(p.Points[0].Northing - p.Points[^1].Northing) > 99.9), "right across");
+    }
+
     [Test]
     public void Out_of_time_the_passes_nearest_the_line_are_kept()
     {

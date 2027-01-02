@@ -68,11 +68,13 @@ public partial class MainViewModel
         _logger.LogDebug("[Coverage] Autosave timer stopped");
     }
 
-    private void OnCoverageAutosaveTick(object? sender, EventArgs e)
+    internal void OnCoverageAutosaveTick(object? sender, EventArgs e)
     {
         // Fire-and-forget on the background thread. The timer callback
         // itself returns immediately so the dispatcher isn't blocked.
         _ = TryAutosaveCoverageAsync();
+        if (ActiveField is { DirectoryPath.Length: > 0 } field && _elevationLogService.TakeToWrite(field.DirectoryPath) is { } rows) // a power cut lost the day's
+            _fieldService.WriteInBackground(new(null, rows), ex => _logger.LogWarning(ex, "[Elevation] Not saved, tried again with the next ones"));
     }
 
     /// <summary>The job the coverage is saved under; with none (field-only open) jobs/_unsaved, so a power cut loses none (#1244).</summary>

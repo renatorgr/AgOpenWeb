@@ -459,6 +459,7 @@ public partial class MainViewModel
 
         // Load field-scoped tram scalar settings (resets to defaults if absent).
         Services.Tram.TramConfigFileService.Load(fieldPath, ConfigStore.Tram);
+        _sessionData.TramRead = true;
 
         // Load tram systems
         try
