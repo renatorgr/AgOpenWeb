@@ -464,6 +464,15 @@ public class ImplementLineShiftTests
     }
 
     [Test]
+    public void The_roll_of_the_last_pass_says_nothing_of_one_driven_with_no_roll()
+    {
+        var s = ASlopeLearned(enabled: true);
+        Drive(s, 20, "C", -0.07, enabled: true, rollDeg: -4);
+        Drive(s, 10, "D", -0.07, enabled: true, rollDeg: double.NaN);
+        Assert.That(s.ByRollM, Is.NaN);
+    }
+
+    [Test]
     public void It_is_learned_with_the_option_off_too()
     {
         var s = ASlopeLearned(enabled: false);
