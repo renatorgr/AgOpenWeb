@@ -167,12 +167,16 @@ public class MachinePictureInfoTests
         Assert.That(Refusal(Tractor.Replace("\"version\": 1,", "\"version\": 1, \"deep\": [[[[1]]]],")), Does.StartWith("machine.json is not JSON the app reads"));
     }
 
-    /// <summary>The drill, format version 2, with its lower links' balls (100 px a metre).</summary>
-    private static string Linked(string links, string version = "2", string drill = Drill) =>
-        drill.Replace("\"version\": 1,", $"\"version\": {version}, \"lowerLinks\": {links},");
+    /// <summary>A rear drill, format version 2, with its lower links' balls (100 px a metre).</summary>
+    private static string Linked(string links, string version = "2") => Drill.Replace("trailed", "rear")
+        .Replace("\"version\": 1,", $"\"version\": {version}, \"lowerLinks\": {links},");
+
+    /// <summary>The trailed drill, format version 2, its headstock a part of its own in the picture's corner.</summary>
+    private static string Headed(string box = "[10, 10, 110, 50]", string pin = "[60, 40]", string links = "[[20, 30], [100, 30]]") =>
+        Drill.Replace("\"version\": 1,", $"\"version\": 2, \"headstock\": {box}, \"headstockPin\": {pin}, \"lowerLinks\": {links},");
 
     [Test]
-    public void An_implement_may_say_where_the_tractors_lower_links_hold_it()
+    public void A_rear_implement_may_say_where_the_tractors_lower_links_hold_it()
     {
         var info = Parse(Linked("[[160, 20], [240, 22]]"), out var refusal);
         Assert.That(refusal, Is.Null);
@@ -180,12 +184,32 @@ public class MachinePictureInfoTests
         Assert.That(Parse(Linked("[[240, 22], [160, 20]]"), out _)!.LowerLinks, Is.EqualTo(info.LowerLinks), "the left one first");
         Assert.That(MachinePictureInfo.Parse(info.ToJson(), W, H, out _), Is.EqualTo(info), "kept with the pack");
         Assert.That(Encoding.UTF8.GetString(info.ToJson()), Does.Contain("\"version\": 2"));
-        Assert.That(Parse(Linked("[[160, 20], [240, 20]]", drill: Drill.Replace("trailed", "rear")), out _)!.LowerLinks, Is.Not.Null);
 
         var without = Parse(Drill.Replace("\"version\": 1", "\"version\": 2"), out _)!;
-        Assert.That(without.LowerLinks, Is.Null, "version 2 may leave them out");
+        Assert.That((without.LowerLinks, without.Headstock), Is.EqualTo(((PictureLinks?)null, (PictureHeadstock?)null)), "version 2 may leave them out");
         Assert.That(without.ToJson(), Is.EqualTo(Parse(Drill, out _)!.ToJson()), "and is then the pack it was in version 1");
         Assert.That(Encoding.UTF8.GetString(without.ToJson()), Does.Contain("\"version\": 1"), "which an older app reads");
+    }
+
+    [Test]
+    public void A_trailed_implement_gives_the_part_the_lower_links_hold_apart()
+    {
+        var info = Parse(Headed(), out var refusal);
+        Assert.That(refusal, Is.Null);
+        Assert.That(info!.Headstock, Is.EqualTo(new PictureHeadstock(10, 10, 110, 50, new PicturePoint(60, 40))));
+        Assert.That(info.LowerLinks, Is.EqualTo(new PictureLinks(new PicturePoint(20, 30), new PicturePoint(100, 30))));
+        Assert.That(MachinePictureInfo.Parse(info.ToJson(), W, H, out _), Is.EqualTo(info), "kept with the pack");
+
+        Assert.That(Refusal(Drill.Replace("\"version\": 1,", "\"version\": 2, \"lowerLinks\": [[160, 20], [240, 20]],")),
+            Is.EqualTo("machine.json has no \"headstock\"."), "on the part that turns, the links would change their length");
+        Assert.That(Refusal(Headed().Replace("\"headstockPin\": [60, 40], ", "")), Is.EqualTo("machine.json has no \"headstockPin\"."));
+        Assert.That(Refusal(Headed().Replace("\"version\": 2", "\"version\": 1")), Does.EndWith("needs \"version\": 2."));
+        Assert.That(Refusal(Headed(pin: "[200, 40]")), Is.EqualTo("machine.json's \"headstockPin\" must be in the \"headstock\" box."));
+        Assert.That(Refusal(Headed(links: "[[20, 30], [120, 30]]")), Is.EqualTo("machine.json's \"lowerLinks\" must be in the \"headstock\" box."));
+        foreach (string bad in new[] { "5", "[10, 10, 110]", "[10, 10, 110, null]", "[110, 10, 10, 50]", "[10, 50, 110, 50]" })
+            Assert.That(Refusal(Headed(box: bad)), Does.StartWith("machine.json's \"headstock\" must be"), bad);
+        Assert.That(Refusal(Headed(box: "[10, 10, 9000, 50]")), Does.StartWith("machine.json's \"headstock\" is outside the picture"));
+        Assert.That(Refusal(Headed().Replace("trailed", "rear")), Is.EqualTo("machine.json has \"headstock\", which a rear picture does not have."));
     }
 
     [Test]
@@ -200,10 +224,10 @@ public class MachinePictureInfoTests
         Assert.That(Refusal(Linked("[[160, 20], [240, 320]]")), Does.StartWith("machine.json's \"lowerLinks\" are 3.1 m apart"));
         Assert.That(Refusal(Linked("[[160, 300], [240, 300]]")),
             Is.EqualTo("machine.json's \"lowerLinks\" are more than 2 m ahead of or behind the hitch."));
-        Assert.That(Refusal(Linked("[[160, 20], [240, 20]]",
-                drill: Drill.Replace("trailed", "front").Replace("\"hitch\": [200, 20]", "\"hitch\": [200, 560]"))),
+        const string links = "\"version\": 2, \"lowerLinks\": [[160, 20], [240, 20]],";
+        Assert.That(Refusal(Drill.Replace("trailed", "front").Replace("\"hitch\": [200, 20]", "\"hitch\": [200, 560]").Replace("\"version\": 1,", links)),
             Is.EqualTo("machine.json has \"lowerLinks\", which a front picture does not have."));
-        Assert.That(Refusal(Linked("[[160, 20], [240, 20]]", drill: Tractor)),
+        Assert.That(Refusal(Tractor.Replace("\"version\": 1,", links)),
             Is.EqualTo("machine.json has \"lowerLinks\", which a tractor picture does not have."));
     }
 

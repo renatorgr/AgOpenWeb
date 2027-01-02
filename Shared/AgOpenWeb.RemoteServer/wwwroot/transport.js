@@ -841,7 +841,7 @@ window.RemoteTransport = {
               const id = str(), name = str(), author = str(), licence = str(), kind = u8();
               const ppm = f32(), ax = f32(), ay = f32(), bx = f32(), by = f32(), workWidth = f32();
               const width = i32(), height = i32();
-              machinePictures[k] = { id, name, author, licence, kind, ppm, ax, ay, bx, by, workWidth, width, height, links: null };
+              machinePictures[k] = { id, name, author, licence, kind, ppm, ax, ay, bx, by, workWidth, width, height, links: null, headstock: null };
             }
           }
           // The XTE display filter (fork only; the light bar's number only): minimum deviation, cm, and deviation
@@ -865,12 +865,16 @@ window.RemoteTransport = {
           if (o + 4 <= dv.byteLength) vehicle.tankColor = i32() & 0xFFFFFF;
           // A self-propelled sprayer steering with all four wheels: the front ones from a host from before it.
           if (o + 1 <= dv.byteLength) vehicle.allWheelSteering = u8() !== 0;
-          // Where the tractor's lower links hold an imported implement picture (left x, y, right x, y, its pixels): null
-          // where its pack does not say, and from a host from before them.
+          // Where the tractor's lower links hold an imported implement picture (left x, y, right x, y, its pixels), and a
+          // trailed one's headstock (its box, left, top, right, bottom, then its pin's x, y): null where its pack does not
+          // say, and from a host from before them.
           if (o + 4 <= dv.byteLength) {
             for (let left = i32(); left > 0; left--) {
               const k = i32(), links = [f32(), f32(), f32(), f32()];
-              if (machinePictures[k]) machinePictures[k].links = links;
+              const headstock = [f32(), f32(), f32(), f32(), f32(), f32()];
+              if (!machinePictures[k]) continue;
+              machinePictures[k].links = links;
+              if (!isNaN(headstock[0])) machinePictures[k].headstock = headstock;
             }
           }
           handlers.onConfig && handlers.onConfig({ vehicle, gps, roll, tool, uturn, tram, machine, display, autosteer, forkExtrasOff, barButtonsHidden, machinePictures, quickButtons });

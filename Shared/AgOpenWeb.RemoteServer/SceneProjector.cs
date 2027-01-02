@@ -1107,7 +1107,7 @@ public sealed partial class SceneProjector : System.IDisposable
             list.Add(new MachinePictureDto(p.Id, i.Name, i.Author, i.Licence, (int)i.Kind, i.PixelsPerMetre,
                 vehicle ? i.RearAxle.X : i.Hitch.X, vehicle ? i.RearAxle.Y : i.Hitch.Y,
                 vehicle ? i.FrontAxle.X : double.NaN, vehicle ? i.FrontAxle.Y : i.WorkLine,
-                vehicle ? double.NaN : i.WorkWidth, p.Width, p.Height, i.LowerLinks));
+                vehicle ? double.NaN : i.WorkWidth, p.Width, p.Height, i.LowerLinks, i.Headstock));
         }
         return list;
     }

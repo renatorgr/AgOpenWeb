@@ -30,6 +30,10 @@ public readonly record struct PicturePoint(double X, double Y);
 /// <summary>Where the tractor's two lower links hold an implement in its picture: the left and the right ball.</summary>
 public readonly record struct PictureLinks(PicturePoint Left, PicturePoint Right);
 
+/// <summary>A trailed implement's headstock, the part the lower links hold, which does not turn with the implement: a box of
+/// the picture of its own, and the pin the implement turns about in it.</summary>
+public readonly record struct PictureHeadstock(double Left, double Top, double Right, double Bottom, PicturePoint Pin);
+
 /// <summary>
 /// What a machine picture pack's <c>machine.json</c> says, every field checked (fork only, Docs/MACHINE_PICTURES.md).
 /// A pack is a top view of one machine drawn by a user, front up, at its own scale: <see cref="PixelsPerMetre"/>. A
@@ -41,7 +45,8 @@ public sealed record MachinePictureInfo
     /// <summary>The <c>format</c> a pack's <c>machine.json</c> must name.</summary>
     public const string Format = "agopenweb-machine-picture";
 
-    /// <summary>The newest format version this build reads: 2 is version 1 and <see cref="LowerLinks"/>.</summary>
+    /// <summary>The newest format version this build reads: 2 is version 1 with <see cref="LowerLinks"/> and
+    /// <see cref="Headstock"/>.</summary>
     public const int Version = 2;
 
     /// <summary>The longest name and author, and the longest licence, in characters.</summary>
@@ -89,6 +94,9 @@ public sealed record MachinePictureInfo
     /// them; null when the pack does not say.</summary>
     public PictureLinks? LowerLinks { get; init; }
 
+    /// <summary>A trailed implement's headstock, with its lower links on it; null when the pack has none.</summary>
+    public PictureHeadstock? Headstock { get; init; }
+
     public bool IsVehicle => IsVehicleKind(Kind);
 
     /// <summary>A vehicle's wheelbase as drawn, metres (NaN for an implement).</summary>
@@ -121,6 +129,8 @@ public sealed record MachinePictureInfo
     private static readonly string[] VehicleKeys = { "rearAxle", "frontAxle" };
     private static readonly string[] ImplementKeys = { "hitch", "workLine", "workWidth" };
     private const string LowerLinksKey = "lowerLinks";
+    private const string HeadstockKey = "headstock";
+    private const string HeadstockPinKey = "headstockPin";
 
     /// <summary>
     /// Read and check a pack's <c>machine.json</c> for a picture <paramref name="width"/> by <paramref name="height"/>
@@ -191,9 +201,10 @@ public sealed record MachinePictureInfo
         allowed.UnionWith(vehicle ? VehicleKeys : ImplementKeys);
         if (kind is MachinePictureKind.Rear or MachinePictureKind.Trailed)
         {
-            allowed.Add(LowerLinksKey);
-            if (version < 2 && fields.ContainsKey(LowerLinksKey))
-                throw new PackRefused($"machine.json's \"{LowerLinksKey}\" needs \"version\": 2.");
+            string[] second = kind == MachinePictureKind.Trailed ? new[] { LowerLinksKey, HeadstockKey, HeadstockPinKey } : new[] { LowerLinksKey };
+            allowed.UnionWith(second);
+            if (version < 2 && Array.Find(second, fields.ContainsKey) is { } early)
+                throw new PackRefused($"machine.json's \"{early}\" needs \"version\": 2.");
         }
         foreach (var name in fields.Keys)
         {
@@ -233,19 +244,46 @@ public sealed record MachinePictureInfo
             throw new PackRefused("A front implement works ahead of its hitch: workLine must be above the hitch (smaller y).");
         if (kind != MachinePictureKind.Front && workLine < hitch.Y)
             throw new PackRefused($"A {kindWord} implement works behind its hitch: workLine must be below the hitch (larger y).");
-        return info with
+        info = info with { Hitch = hitch, WorkLine = workLine, WorkWidth = workWidth };
+        if (!fields.ContainsKey(LowerLinksKey) && !fields.ContainsKey(HeadstockKey) && !fields.ContainsKey(HeadstockPinKey)) return info;
+        // A rear implement's balls are on the implement. A trailed one turns behind the part they hold, so it must give that
+        // part apart (the headstock): with the balls on the part that turns, the links would change their length in a bend.
+        if (kind == MachinePictureKind.Rear) return info with { LowerLinks = ReadLinks(fields, hitch, ppm, width, height) };
+        var head = ReadHeadstock(fields, ppm, width, height);
+        var links = ReadLinks(fields, head.Pin, ppm, width, height);
+        if (!Inside(head, links.Left) || !Inside(head, links.Right))
+            throw new PackRefused($"machine.json's \"{LowerLinksKey}\" must be in the \"{HeadstockKey}\" box.");
+        return info with { LowerLinks = links, Headstock = head };
+    }
+
+    private static bool Inside(PictureHeadstock h, PicturePoint p) => p.X >= h.Left && p.X <= h.Right && p.Y >= h.Top && p.Y <= h.Bottom;
+
+    /// <summary>A trailed implement's headstock: its box in the picture, and the pin in that box.</summary>
+    private static PictureHeadstock ReadHeadstock(Dictionary<string, JsonElement> fields, double ppm, int width, int height)
+    {
+        var v = Field(fields, HeadstockKey);
+        if (v.ValueKind != JsonValueKind.Array || v.GetArrayLength() != 4)
+            throw new PackRefused($"machine.json's \"{HeadstockKey}\" must be [left, top, right, bottom], in pixels from the picture's top left corner.");
+        var d = new double[4];
+        for (int k = 0; k < 4; k++)
         {
-            Hitch = hitch,
-            WorkLine = workLine,
-            WorkWidth = workWidth,
-            LowerLinks = fields.TryGetValue(LowerLinksKey, out var links) ? Links(links, hitch, ppm, width, height) : null,
-        };
+            if (v[k].ValueKind != JsonValueKind.Number || !v[k].TryGetDouble(out d[k]) || !double.IsFinite(d[k]))
+                throw new PackRefused($"machine.json's \"{HeadstockKey}\" must be four numbers.");
+        }
+        if (d[0] < 0 || d[1] < 0 || d[2] > width || d[3] > height)
+            throw new PackRefused($"machine.json's \"{HeadstockKey}\" is outside the picture ({width} by {height} pixels).");
+        if (d[0] >= d[2] || d[1] >= d[3])
+            throw new PackRefused($"machine.json's \"{HeadstockKey}\" must be [left, top, right, bottom], the left and the top the smaller.");
+        var head = new PictureHeadstock(d[0], d[1], d[2], d[3], Point(fields, HeadstockPinKey, width, height));
+        if (!Inside(head, head.Pin)) throw new PackRefused($"machine.json's \"{HeadstockPinKey}\" must be in the \"{HeadstockKey}\" box.");
+        return head;
     }
 
     /// <summary>The two points the tractor's lower links hold, the left one first however the file has them: as far
     /// apart as lower links are, and by the hitch.</summary>
-    private static PictureLinks Links(JsonElement v, PicturePoint hitch, double ppm, int width, int height)
+    private static PictureLinks ReadLinks(Dictionary<string, JsonElement> fields, PicturePoint hitch, double ppm, int width, int height)
     {
+        var v = Field(fields, LowerLinksKey);
         if (v.ValueKind != JsonValueKind.Array || v.GetArrayLength() != 2)
             throw new PackRefused($"machine.json's \"{LowerLinksKey}\" must be two points, [[x, y], [x, y]].");
         var a = Point(v[0], LowerLinksKey, width, height);
@@ -363,6 +401,13 @@ public sealed record MachinePictureInfo
                     WritePoint(w, null, links.Left);
                     WritePoint(w, null, links.Right);
                     w.WriteEndArray();
+                }
+                if (Headstock is { } head)
+                {
+                    w.WriteStartArray(HeadstockKey);
+                    foreach (double v in new[] { head.Left, head.Top, head.Right, head.Bottom }) w.WriteNumberValue(v);
+                    w.WriteEndArray();
+                    WritePoint(w, HeadstockPinKey, head.Pin);
                 }
             }
             w.WriteEndObject();

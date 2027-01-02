@@ -322,21 +322,22 @@ public class MachinePictureFrameTests
         Assert.That(none[^LinksTail..], Is.EqualTo(new byte[LinksTail]), "no pack says them");
         long before = p.ConfigFingerprint();
         string linked = DrillJson.Replace("\"version\": 1", "\"version\": 2").Replace("Seed drill", "Linked drill")
-            .Replace("\"workWidth\": 3", "\"workWidth\": 3, \"lowerLinks\": [[80, 10], [121, 11.5]]");
+            .Replace("\"workWidth\": 3", "\"workWidth\": 3, \"lowerLinks\": [[11, 20], [52, 21.5]], \"headstock\": [1, 2, 62, 40], \"headstockPin\": [31, 30]");
         var pack = service.Import(Zip(linked, Png(200, 320)));
         Assert.That(pack.Pack, Is.Not.Null, pack.Message);
         Assert.That(p.ConfigFingerprint(), Is.Not.EqualTo(before));
 
         byte[] frame = WireCodec.EncodeConfig(p.BuildConfig());
-        Assert.That(Links(frame), Is.EqualTo("Linked drill 80,10,121,11.5 / Red <b>tractor</b> null / Seed drill null"));
-        Assert.That(Links(frame[..^(LinksTail + 20)]), Is.EqualTo("Linked drill null / Red <b>tractor</b> null / Seed drill null"),
+        Assert.That(Links(frame), Is.EqualTo("Linked drill 11,20,52,21.5 1,2,62,40,31,30 / Red <b>tractor</b> null null / Seed drill null null"));
+        Assert.That(Links(frame[..^(LinksTail + 44)]), Is.EqualTo("Linked drill null null / Red <b>tractor</b> null null / Seed drill null null"),
             "a host from before them");
 
         static string Links(byte[] f)
         {
             using var doc = JsonDocument.Parse(RunTransport(f));
-            return string.Join(" / ", doc.RootElement.GetProperty("packs").EnumerateArray().Select(e => e.GetProperty("name").GetString() + " "
-                + (e.GetProperty("links") is { ValueKind: JsonValueKind.Array } a ? string.Join(",", a.EnumerateArray().Select(v => v.GetRawText())) : "null")));
+            return string.Join(" / ", doc.RootElement.GetProperty("packs").EnumerateArray()
+                .Select(e => e.GetProperty("name").GetString() + " " + Numbers(e.GetProperty("links")) + " " + Numbers(e.GetProperty("headstock"))));
+            static string Numbers(JsonElement a) => a.ValueKind == JsonValueKind.Array ? string.Join(",", a.EnumerateArray().Select(v => v.GetRawText())) : "null";
         }
     }
 
@@ -532,13 +533,13 @@ public class MachinePictureFrameTests
     }
 
     /// <summary>The tool drawn by the page with the map's own link and frame functions over a canvas that writes down what
-    /// it is asked: each bar in the tractor's frame (m from the rear axle, + right, + back), then where the picture goes.
-    /// The tractor at 100, 200 heading <paramref name="tractorDeg"/>, the drill heading <paramref name="toolDeg"/>.</summary>
+    /// it is asked: each bar in the tractor's frame (m from the rear axle, + right, + back), what of the picture is left out,
+    /// and each part of it drawn: the degrees it is turned, its pixels and where they go, m from the pin. The tractor at 100, 200 heading <paramref name="tractorDeg"/>, the drill heading <paramref name="toolDeg"/>.</summary>
     private static string DrawTool(string pack, string vehicle, string tool, double tractorDeg = 0, double toolDeg = 0) =>
         RunPage($"[{pack}]", vehicle, tool, string.Concat(new[] { "vehSteersAll", "vehPivotAhead", "implToolPose", "implTractorFrame",
-                "implTrailFrame", "implTrailPin", "implTrailToTractor", "iLowerLinks", "iLowerLinksTo", "iTractorDrawbar" }.Select(MapFunction))
+                "implTrailFrame", "iLowerLinks", "iLowerLinksTo", "iTractorDrawbar" }.Select(MapFunction))
             + $$"""
-            globalThis.CK = { LTRBRect: (...a) => a, FilterMode: {}, MipmapMode: {} };
+            globalThis.CK = { LTRBRect: (...a) => a, FilterMode: {}, MipmapMode: {}, ClipOp: { Difference: 'without' } };
             globalThis.implSprite = () => ({ width: () => 200, height: () => 320 });
             globalThis.IC = { dark: 1, grey: 2 };
             globalThis.perspM = []; globalThis.camE = 0; globalThis.camN = 0; globalThis.implOwnLinks = false;
@@ -549,54 +550,54 @@ public class MachinePictureFrameTests
             const pe = 100 - Math.sin(tr0.heading) * H, pn = 200 - Math.cos(tr0.heading) * H;
             globalThis.renderPose = () => tr0;
             globalThis.renderTool = () => ({ e: pe - Math.sin(th) * back, n: pn - Math.cos(th) * back, heading: th });
-            globalThis.beginVehicleFrame = c => c.save();
             const m = v => (Math.round(v * 100) / 100 + 0).toFixed(2), did = [];
             globalThis.iBar = (c, x1, y1, x2, y2) => did.push('bar ' + [x1, y1, x2, y2].map(m).join(','));
             globalThis.iRRect = globalThis.iCircle = () => {}; globalThis.ip = () => null;
-            const canvas = { getSaveCount: () => 1, save() {}, restore() {}, scale() {}, concat() {}, rotate() {}, translate() {},
-              restoreToCount() {}, drawImageRectOptions: () => did.push('picture') };
+            let turned = 0;
+            globalThis.beginVehicleFrame = c => { c.save(); turned = tr0.heading / rad; };
+            const canvas = { getSaveCount: () => 1, save() {}, restore() { turned = 0; }, scale() {}, concat() {}, rotate(d) { turned = -d; }, translate() {},
+              restoreToCount() {}, clipRect: (r, how) => did.push(how + ' ' + r.map(m).join(',')),
+              drawImageRectOptions: (sk, from, to) => did.push('picture ' + Math.round(turned) + (from[2] - from[0] < 200 ? ' ' + from.join(',') + ' at ' + to.map(m).join(',') : '')) };
             const strip = MachinePictures.drawTool(canvas, config.tool, config.vehicle);
             out(did.join(' | ') + ' | ' + !!strip + ' ' + implOwnLinks);
             """);
 
+    // 50 px a metre, its hitch at 100, 10; its headstock in the corner, the pin at 30, 30 and the balls 0.4 m either side of it.
     private const string LinkedDrill = "{ id: '00000000000000cc', name: 'Drill', author: 'a', licence: 'l', kind: 5, ppm: 50, "
-        + "ax: 100, ay: 10, bx: NaN, by: 290, workWidth: 3, width: 200, height: 320, links: [80, 10, 120, 10] }";
+        + "ax: 100, ay: 10, bx: NaN, by: 290, workWidth: 3, width: 200, height: 320, links: [10, 30, 50, 30], headstock: [5, 20, 55, 40, 30, 30] }";
+    private static readonly string PlainDrill = LinkedDrill.Replace("links: [10, 30, 50, 30], headstock: [5, 20, 55, 40, 30, 30]", "links: null, headstock: null");
 
     [Test]
-    public void The_tractors_lower_links_reach_a_trailed_implements_balls()
+    public void The_lower_links_hold_a_trailed_implements_headstock_and_neither_turns_in_a_bend()
     {
         const string maxxum = "{ type: 0, hitchLength: 1.2, threePointHitchLength: 1.8 }";
-        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3),
-            Is.EqualTo("bar -0.25,0.20,-0.40,1.20 | bar 0.25,0.20,0.40,1.20 | picture | true true"),
-            "drawn first, to the balls at the pin, and the tractor is drawn without its own");
-        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3, 90, 90),
-            Is.EqualTo("bar -0.25,0.20,-0.40,1.20 | bar 0.25,0.20,0.40,1.20 | picture | true true"), "whatever the heading");
-        // The drill 30 degrees to the right of the tractor's heading about the pin 1.2 m behind the axle: its left ball
-        // (0.4 m out) goes to 0.35 m left and 0.2 m ahead of the pin.
-        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3, 20, 50),
-            Is.EqualTo("bar -0.25,0.20,-0.35,1.00 | bar 0.25,0.20,0.35,1.40 | picture | true true"), "turned with it in a bend");
-        Assert.That(DrawTool(LinkedDrill.Replace("links: [80, 10, 120, 10]", "links: [80, 0, 120, 0]"), maxxum, Drill3),
-            Is.EqualTo("bar -0.25,0.20,-0.40,1.00 | bar 0.25,0.20,0.40,1.00 | picture | true true"), "balls ahead of the pin");
-        Assert.That(DrawTool(LinkedDrill, maxxum.Replace("1.2", "0.3"), Drill3), Is.EqualTo("picture | true false"),
+        string Drawn(int tractor, int drill) => "bar -0.25,0.20,-0.40,1.20 | bar 0.25,0.20,0.40,1.20 | without -1.90,0.20,-0.90,0.60 | "
+            + $"picture {drill} | picture {tractor} 5,20,55,40 at -0.50,-0.20,0.50,0.20 | true true";
+        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3), Is.EqualTo(Drawn(0, 0)),
+            "the links first, the drill without its headstock, then the headstock with its pin on the drill's");
+        Assert.That(DrawTool(LinkedDrill, maxxum, Drill3, 20, 50), Is.EqualTo(Drawn(20, 50)),
+            "in a bend only the drill turns: the links keep their length and the headstock stays square to the tractor");
+        Assert.That(DrawTool(LinkedDrill.Replace("links: [10, 30, 50, 30]", "links: [10, 25, 50, 25]"), maxxum, Drill3),
+            Does.StartWith("bar -0.25,0.20,-0.40,1.10 | bar 0.25,0.20,0.40,1.10 |"), "balls ahead of the pin");
+        Assert.That(DrawTool(LinkedDrill, maxxum.Replace("1.2", "0.3"), Drill3), Does.Not.Contain("bar").And.EndsWith("true false"),
             "no room for links: the tractor keeps its own");
     }
 
     [Test]
     public void An_implement_whose_pack_gives_no_balls_hangs_on_the_drawbar_or_the_3_point_hitch()
     {
-        string plain = LinkedDrill.Replace("links: [80, 10, 120, 10]", "links: null");
-        Assert.That(DrawTool(plain, "{ type: 0, hitchLength: 1.2 }", Drill3), Is.EqualTo("bar 0.00,0.10,0.00,1.20 | picture | true false"));
-        Assert.That(DrawTool(LinkedDrill, "{ type: 2, hitchLength: 2.6, wheelbase: 3.6 }", Drill3),
-            Is.EqualTo("bar 0.00,1.90,0.00,2.60 | picture | true false"), "an articulated tractor's drawbar, balls or not");
-        Assert.That(DrawTool(plain, "{ type: 1, hitchLength: 2.6 }", Drill3), Is.EqualTo("picture | true false"), "nothing on a combine");
+        Assert.That(DrawTool(PlainDrill, "{ type: 0, hitchLength: 1.2 }", Drill3), Is.EqualTo("bar 0.00,0.10,0.00,1.20 | picture 0 | true false"));
+        Assert.That(DrawTool(PlainDrill, "{ type: 2, hitchLength: 2.6, wheelbase: 3.6 }", Drill3),
+            Is.EqualTo("bar 0.00,1.90,0.00,2.60 | picture 0 | true false"), "an articulated tractor's drawbar");
+        Assert.That(DrawTool(PlainDrill, "{ type: 1, hitchLength: 2.6 }", Drill3), Is.EqualTo("picture 0 | true false"), "nothing on a combine");
 
-        string rear = plain.Replace("kind: 5", "kind: 4"), rearTool = "{ type: 1, totalWidth: 3, importedPicture: '00000000000000cc' }";
+        string rear = PlainDrill.Replace("kind: 5", "kind: 4"), rearTool = "{ type: 1, totalWidth: 3, importedPicture: '00000000000000cc' }";
         Assert.That(DrawTool(rear, "{ type: 0, threePointHitchLength: 1.1 }", rearTool),
-            Is.EqualTo("bar -0.25,0.20,-0.43,1.10 | bar 0.25,0.20,0.43,1.10 | bar 0.00,0.20,0.00,1.05 | picture | true true"));
+            Is.EqualTo("bar -0.25,0.20,-0.43,1.10 | bar 0.25,0.20,0.43,1.10 | bar 0.00,0.20,0.00,1.05 | picture 0 | true true"));
         Assert.That(DrawTool(rear.Replace("links: null", "links: [80, 10, 120, 10]"), "{ type: 0, threePointHitchLength: 1.1 }", rearTool),
-            Is.EqualTo("bar -0.25,0.20,-0.40,1.10 | bar 0.25,0.20,0.40,1.10 | bar 0.00,0.20,0.00,1.05 | picture | true true"));
-        string front = plain.Replace("kind: 5", "kind: 3"), frontTool = rearTool.Replace("type: 1", "type: 0");
-        Assert.That(DrawTool(front, "{ type: 0, frontHitchLength: 3.7 }", frontTool), Is.EqualTo("picture | true false"), "a front one as it was");
+            Is.EqualTo("bar -0.25,0.20,-0.40,1.10 | bar 0.25,0.20,0.40,1.10 | bar 0.00,0.20,0.00,1.05 | picture 0 | true true"));
+        string front = PlainDrill.Replace("kind: 5", "kind: 3"), frontTool = rearTool.Replace("type: 1", "type: 0");
+        Assert.That(DrawTool(front, "{ type: 0, frontHitchLength: 3.7 }", frontTool), Is.EqualTo("picture 0 | true false"), "a front one as it was");
     }
 
     [Test]
@@ -606,7 +607,7 @@ public class MachinePictureFrameTests
         Assert.That(Notes("{ type: 0, hitchLength: 1.7 }", LinkedDrill), Is.EqualTo(
             "The tractor's lower links would be 1.70 m long from the rear axle to reach it: check Vehicle › Hitch › Drawbar pin, the distance from the rear axle to this implement's hitch."));
         Assert.That(Notes("{ type: 0, hitchLength: 1.2 }", LinkedDrill), Is.Empty);
-        Assert.That(Notes("{ type: 0, hitchLength: 1.7 }", LinkedDrill.Replace("links: [80, 10, 120, 10]", "links: null")), Is.Empty, "on the drawbar any length may be");
+        Assert.That(Notes("{ type: 0, hitchLength: 1.7 }", PlainDrill), Is.Empty, "on the drawbar any length may be");
     }
 
     [Test]
