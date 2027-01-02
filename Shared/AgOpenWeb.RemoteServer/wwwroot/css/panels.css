@@ -523,10 +523,11 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
 .wz-center.wz-testcol { justify-content: flex-start; }
 /* Selection cards (hardware / vehicle type). */
 .wz-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px auto; max-width: 900px; }
+.wz-cards.four { grid-template-columns: repeat(4, 1fr); }
 .wz-card { border: 2px solid var(--border); border-radius: 12px; background: rgba(var(--ov),0.03); padding: 18px;
   display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
 .wz-card img { width: 96px; height: 96px; object-fit: contain; background: var(--bg-sunken); border-radius: 8px; padding: 6px; }
-.wz-card .t { color: var(--text); font: 700 16px system-ui, sans-serif; }
+.wz-card .t { color: var(--text); text-align: center; font: 700 16px system-ui, sans-serif; }
 .wz-card .s { color: var(--text-dim); font: 400 12px system-ui, sans-serif; }
 .wz-card.active { border-color: #4A90D9; background: var(--sel); }
 /* Diagram + value panels (dimensions / antenna). */
@@ -630,9 +631,7 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
   .wz-footer { padding: 8px 22px; } .wz-btn { padding: 9px 22px; }
 }
 /* Vehicle config diagrams (type cards + per-field measurement diagrams). */
-.vc-typecards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-/* The tool has four types: one row, not three and a straggler. */
-#tcs-type .vc-typecards { grid-template-columns: repeat(4, 1fr); }
+.vc-typecards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; } /* vehicle and tool: four types each, in one row */
 .vc-typecard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px;
   border: 1px solid var(--border); border-radius: 8px; background: rgba(var(--ov),0.04);
   color: var(--text-2); cursor: pointer; font: 600 12px system-ui, sans-serif; }

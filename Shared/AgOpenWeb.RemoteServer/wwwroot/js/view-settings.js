@@ -15,7 +15,7 @@
 // The names are the pages' own, so the translations they have serve here too.
 const VS_GROUPS = [
   ['vehicle', 'Vehicle', [
-    ['name', 'Name'], ['type', 'Vehicle type', { 0: 'Tractor', 1: 'Harvester', 2: 'Articulated' }],
+    ['name', 'Name'], ['type', 'Vehicle type', { 0: 'Tractor', 1: 'Harvester', 2: 'Articulated', 3: 'Self-propelled sprayer' }],
     ['hitchType', 'Coupling type', 'hitch'], ['hitchLength', 'Drawbar pin', 'm'],
     ['threePointHitchLength', 'Rear 3-point hitch', 'm'], ['frontHitchLength', 'Front 3-point hitch', 'm'],
     ['wheelbase', 'Wheelbase', 'm'], ['trackWidth', 'Track width', 'm'], ['antennaPivot', 'Antenna pivot', 'm'],
@@ -146,7 +146,7 @@ function vsNum(n) {
 // The vehicle's wheels in the words of Vehicle › Wheels, which offers what each vehicle type carries.
 function vsWheels(v, type) {
   const n = Number(v) | 0;
-  if (n <= 0) return tr('Single wheels');
+  if (n <= 0 || type === 3) return tr('Single wheels'); // a self-propelled sprayer has no dual wheels
   if (type === 0) return n >= 2 ? tr('Dual front and rear wheels') : tr('Dual rear wheels');
   return type === 1 ? tr('Dual front wheels') : tr('Dual wheels');
 }

@@ -1834,6 +1834,25 @@ the list copies nothing.
 Tests: `ToolPictureProfileTests`, `ImplementPictureListTests` (one row per `ToolPicture` value, RemoteServer),
 `ProfilePickerTests` (`New_tool_starts_with_sections_only_...`).
 
+**A self-propelled sprayer** (Vehicle › Type › *Self-propelled sprayer*, `VehicleType.Sprayer` = 3, the fourth card of the
+Vehicle page and of the steer wizard's step; fork only; an installer, 2 Jan 2027: set up as a tractor, its GPS antenna was
+drawn ahead of the bonnet, as the cab of such a machine is at the front): a drawing and its own setup pictures
+(`icons/*Sprayer*.png`), **nothing in the steering**: two-wheel steering as a tractor's, the pivot on the rear axle, the
+front wheels steering (four-wheel steering is in neither program). It is drawn from shapes in Vehicle › *Machine brand*'s
+colour, sized by its wheelbase and track (`sprayerBodySk`, `sprayerWheelsSk` in `js/map-draw.js`): the cab ahead of the front
+axle, the engine right behind it, the tank over the rear axle, four tall narrow wheels (`SPRAYER_TYRE`, or Vehicle › *Tyres*)
+that roll as the others do. With Fork Extras › *Map drawings* off it is the same shape in grey, its wheels still: there is no
+official picture of one. Its implement is a rear tool, *Sprayer boom* (`ToolPicture.SprayerBoom` 32, `sprayerBoomPictureSk`,
+offered on no other vehicle): as wide as the tool, on the line the map paints, without the tank a tractor's sprayer
+carries on its links; in the sprayer's colour until the implement is given one of its own. A build from before it reads the
+type as an articulated tractor. An imported drawing for a tractor fits it too.
+**The implement a machine carries by definition** (`OwnImplement.ChooseVehicle`, Models/Configuration; the one door of the
+Vehicle page, the steer wizard's step and `ProfilePicker`): another type chosen gives a combine the grain header (front-fixed,
+as AgOpenGPS; a maize header is kept) and a sprayer with a rear tool its boom, where the map showed the section bars until a
+picture was picked. The same type chosen again keeps what the operator picked since, *Sections only* too, and a profile
+loaded keeps its own. Tests: `OwnImplementTests` (Models), `VehicleTypeChosenTests` (ViewModels), `ProfilePickerTests`,
+`VehicleTypeCardsPageTests` and `MapTyresPageTests` (RemoteServer: a card and its pictures for every type, the wheels).
+
 **Implements drawn from shapes** (fork only, 25 Nov 2026): a manure spreader, a centre-pivot mower conditioner, a quick
 disc harrow, a semi-mounted roller, a reversible plough, a trailed and a 3-point disc harrow, a rear side disc mower, a
 twin-disc fertiliser spreader, a semi-mounted reversible plough, a reversible disc plough and five rakes (one, two side by side,

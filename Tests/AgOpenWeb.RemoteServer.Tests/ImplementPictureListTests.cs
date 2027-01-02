@@ -53,12 +53,23 @@ public class ImplementPictureListTests
         });
     }
 
+    /// <summary>A self-propelled sprayer (vehicle type 3, fork only) carries its own boom, a rear tool's picture, and no
+    /// tractor's implement; the boom is offered on no other vehicle.</summary>
+    [Test]
+    public void A_self_propelled_sprayer_has_its_boom_and_nothing_else()
+    {
+        var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "map-draw.js"));
+        var rows = Regex.Matches(js, @"\{ id: (\d+), type: (\d), vehicles: \[([^\]]*)\]").Where(m => m.Groups[3].Value.Contains('3'))
+            .Select(m => m.Value).ToList();
+        Assert.That(rows, Is.EqualTo(new[] { $"{{ id: {(int)ToolPicture.SprayerBoom}, type: 1, vehicles: [3]" }));
+    }
+
     // The rows of IMPLEMENT_PICTURES: id, its work (null for none) and its draw function.
     private static List<(int Id, string? Work, string Draw)> Rows(string js)
     {
         var list = js[js.IndexOf("const IMPLEMENT_PICTURES = [", StringComparison.Ordinal)..];
         list = list[..list.IndexOf("];", StringComparison.Ordinal)];
-        return Regex.Matches(list, @"\{ id: (\d+), type: ([0-3]), vehicles: \[([0-2](?:, [0-2])*)\], work: (?:null|'(\w+)'), draw: (\w+),")
+        return Regex.Matches(list, @"\{ id: (\d+), type: ([0-3]), vehicles: \[([0-3](?:, [0-3])*)\], work: (?:null|'(\w+)'), draw: (\w+),")
             .Select(m => (int.Parse(m.Groups[1].Value), m.Groups[4].Success ? m.Groups[4].Value : null, m.Groups[5].Value)).ToList();
     }
 

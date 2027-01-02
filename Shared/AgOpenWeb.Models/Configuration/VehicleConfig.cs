@@ -263,6 +263,7 @@ public class VehicleConfig : SettingsObject
     {
         VehicleType.Harvester => "Harvester",
         VehicleType.FourWD => "Articulated",
+        VehicleType.Sprayer => "Self-propelled sprayer",
         _ => "Tractor"
     };
 }

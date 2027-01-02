@@ -2201,8 +2201,11 @@ tool.passesOverLow
 tool.picture
   writes   ToolConfig.Picture
   app      ImplementWorkSide.Shift
+  app      ProfilePicker.Apply  (via OwnImplement.ChooseVehicle)
+  app      VehicleTypeStepViewModel.OnLeaving  (via OwnImplement.ChooseVehicle)
   page     SceneProjector.BuildConfig -> Picture
   page     SceneProjector.ConfigFingerprint
+  routing  RemoteServerWiring.ApplyConfigSet  (via OwnImplement.ChooseVehicle)
   js       picture: fps-test.js, map-draw.js, map-layers.js, spray-tank.js; shown in config-panels.js, index.html
   save     ToolProfileJsonService, ToolProfileService
 
@@ -2461,10 +2464,12 @@ tool.type
   app      MainViewModel.SteeringGeometry
   app      ObstacleDetour.TrailedCutIn
   app      ProfilePicker.Apply
+  app      ProfilePicker.Apply  (via OwnImplement.ChooseVehicle)
   app      RemoteServerWiring.ApplyCheckedConfigSet
   app      RigGeometry.Mount
   app      RigGeometry.TrailedToolCentre
   app      UTurnStep.OnTrack  (via ToolConfig.MayPassOverLowObstacles)
+  app      VehicleTypeStepViewModel.OnLeaving  (via OwnImplement.ChooseVehicle)
   app      YouTurnCreationService.ClearsTurnObstacles
   app      YouTurnCreationService.PrepareHeadlandWay  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnCreationService.RoundObstacles  (via ToolConfig.MayPassOverLowObstacles)
@@ -2474,6 +2479,7 @@ tool.type
   app      YouTurnStateMachine.EndKey  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnStateMachine.ObstacleTurnedAt  (via ToolConfig.MayPassOverLowObstacles)
   report   DebugDumpService.BuildConfigSnapshot
+  routing  RemoteServerWiring.ApplyConfigSet  (via OwnImplement.ChooseVehicle)
   save     AgOpenGpsSettings, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.workingPointFromHitch
@@ -3078,7 +3084,7 @@ vehicle.trackWidth
   save     ConfigurationService, ProfileJsonServiceV1, VehicleProfileJsonService
 
 vehicle.type
-  writes   ToolConfig.IsToolFrontFixed, ToolConfig.IsToolRearFixed, ToolConfig.IsToolTBT, ToolConfig.IsToolTrailing, VehicleConfig.Type
+  writes   ToolConfig.IsToolFrontFixed, ToolConfig.IsToolRearFixed, ToolConfig.IsToolTBT, ToolConfig.IsToolTrailing, ToolConfig.Picture, VehicleConfig.Type
   app      BoundaryPolygon (initializer)  (via ToolConfig.MayPassOverLowObstacles)
   app      GoAroundPasses (initializer)  (via ToolConfig.MayPassOverLowObstacles)
   app      GoAroundPasses.LowKeepOutFor  (via ToolConfig.MayPassOverLowObstacles)
@@ -3092,11 +3098,13 @@ vehicle.type
   app      MainViewModel.SteeringGeometry
   app      ObstacleDetour.TrailedCutIn
   app      ProfilePicker.Apply
+  app      ProfilePicker.Apply  (via OwnImplement.ChooseVehicle)
   app      RemoteServerWiring.ApplyCheckedConfigSet
   app      RigGeometry.Mount
   app      RigGeometry.TrailedToolCentre
   app      UTurnStep.OnTrack  (via ToolConfig.MayPassOverLowObstacles)
   app      VehicleTypeStepViewModel.OnEntering
+  app      VehicleTypeStepViewModel.OnLeaving  (via OwnImplement.ChooseVehicle)
   app      YouTurnCreationService.ClearsTurnObstacles
   app      YouTurnCreationService.PrepareHeadlandWay  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnCreationService.RoundObstacles  (via ToolConfig.MayPassOverLowObstacles)
@@ -3105,10 +3113,13 @@ vehicle.type
   app      YouTurnPathingService.TurnObstacleCuts  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnStateMachine.EndKey  (via ToolConfig.MayPassOverLowObstacles)
   app      YouTurnStateMachine.ObstacleTurnedAt  (via ToolConfig.MayPassOverLowObstacles)
+  page     SceneProjector.BuildConfig -> Picture
   page     SceneProjector.BuildConfig -> Type
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
   routing  RemoteServerWiring.ApplyConfigSet
+  routing  RemoteServerWiring.ApplyConfigSet  (via OwnImplement.ChooseVehicle)
+  js       picture: fps-test.js, map-draw.js, map-layers.js, spray-tank.js; shown in config-panels.js, index.html
   js       type: day-replay.js, field-builder.js, fields.js, fps-test.js, frame.js, machine-pictures.js, map-draw.js, map-layers.js, move-lock.js, network.js, osk.js, swap-list.js, tracks.js, treatment.js, view-settings.js, vt.js, wizards.js; shown in cfg-controls.js, config-panels.js, index.html, settings-panels.js
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService, VehicleProfileJsonService
 

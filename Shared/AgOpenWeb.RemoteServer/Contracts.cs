@@ -881,7 +881,7 @@ public record WizardRollTurnDto(byte Step, double FirstDeg, double SecondsLeft, 
 /// <summary>Vehicle tab: type / hitch / dimensions / antenna (ConfigStore.Vehicle).</summary>
 public record VehicleConfigDto(
     string Name,
-    int Type,            // VehicleType: 0 Tractor, 1 Harvester, 2 FourWD
+    int Type,            // VehicleType: 0 Tractor, 1 Harvester, 2 FourWD, 3 Sprayer (fork)
     int HitchType,       // code; index into HitchTypeOptions = HitchType + 1
     double HitchLength,            // drawbar pin behind the rear axle
     double ThreePointHitchLength,  // rear 3-point (lower links) behind the rear axle

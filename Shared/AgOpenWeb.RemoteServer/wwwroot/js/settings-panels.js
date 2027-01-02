@@ -114,13 +114,13 @@ document.getElementById('vc-save').addEventListener('pointerdown', e => { e.stop
 // publishes no code the value is the nearest published one, and says so. A maker that paints one
 // type in another colour has a line for it (New Holland: blue tractors, yellow combines).
 const VEHICLE_COLOURS = [
-  // types: 0 tractor, 1 harvester, 2 articulated
-  { name: 'Case IH', color: 'a6192e', types: [0, 1, 2] },          // PMS 187 C (Case IH logo rules, dealer brand manual)
+  // types: 0 tractor, 1 harvester, 2 articulated, 3 self-propelled sprayer (the makers that build one)
+  { name: 'Case IH', color: 'a6192e', types: [0, 1, 2, 3] },       // PMS 187 C (Case IH logo rules, dealer brand manual)
   { name: 'Claas', color: '57a639', types: [0, 1] },                // its green: RAL 6018 (paint listing)
   { name: 'Deutz-Fahr', color: '76b824', types: [0, 1] },            // its green (brandcolorcode.com)
-  { name: 'Fendt', color: '35682d', types: [0, 1] },                // its green: RAL 6010 (paint listing)
+  { name: 'Fendt', color: '35682d', types: [0, 1, 3] },             // its green: RAL 6010 (paint listing)
   { name: 'JCB', color: 'fcb026', types: [0, 2] },                // its yellow (brandcolorcode.com)
-  { name: 'John Deere', color: '367c2b', types: [0, 1, 2] },       // PMS 364 C, its logo green
+  { name: 'John Deere', color: '367c2b', types: [0, 1, 2, 3] },    // PMS 364 C, its logo green
   { name: 'Kubota', color: 'e35205', types: [0] },                  // nearest published: no official code
   { name: 'Massey Ferguson', color: 'c71121', types: [0, 1] },       // its red (brandcolorcode.com)
   { name: 'New Holland', color: '1b4f9c', types: [0, 2] },           // nearest published: no official code
@@ -153,7 +153,7 @@ function vcWheelOptions(type) {
   add('0', tr('Single wheels'));
   if (type === 0) { add('1', tr('Dual rear wheels')); add('2', tr('Dual front and rear wheels')); }
   else if (type === 1) add('1', tr('Dual front wheels'));
-  else add('1', tr('Dual wheels'));
+  else if (type === 2) add('1', tr('Dual wheels'));
 }
 vcWheelSel.addEventListener('change', () => { cfgSend('vehicle.dualWheels', vcWheelSel.value); vcWheelSel.blur(); });
 // The tyres as written on them (vehicle.frontTyre, vehicle.rearTyre: "540/65R38", empty for the picture's own; fork
@@ -161,11 +161,12 @@ vcWheelSel.addEventListener('change', () => { cfgSend('vehicle.dualWheels', vcWh
 // rear: steering) and an articulated tractor's; each box shows a usual size for the vehicle type as its example
 // (TYRE_EXAMPLES). The host keeps a size only: what is not one is refused with a message and the box shows the size
 // kept again. Drawing only.
-// The examples the boxes show (their placeholder) for each vehicle type, 0 tractor, 1 combine, 2 articulated: usual
-// sizes, not defaults (empty draws the picture's own). The tractor's are the tester's Maxxum; a combine's 800/70R32 drive
-// and 600/65R28 steering tyres and an articulated tractor's 710/70R42 all round are sizes the makers fit as standard.
+// The examples the boxes show (their placeholder) for each vehicle type, 0 tractor, 1 combine, 2 articulated, 3 sprayer:
+// usual sizes, not defaults (empty draws the picture's own). The tractor's are the tester's Maxxum; a combine's 800/70R32
+// drive and 600/65R28 steering tyres, an articulated tractor's 710/70R42 all round and a self-propelled sprayer's tall
+// narrow 420/85R34 all round are sizes the makers fit as standard.
 // They showed the tractor's on every vehicle's page (the tester, 6 Dec 2026).
-const TYRE_EXAMPLES = [['440/65R28', '540/65R38'], ['800/70R32', '600/65R28'], ['710/70R42', '710/70R42']];
+const TYRE_EXAMPLES = [['440/65R28', '540/65R38'], ['800/70R32', '600/65R28'], ['710/70R42', '710/70R42'], ['420/85R34', '420/85R34']];
 const vcTyres = [['vc-fronttyre', 'vehicle.frontTyre', 'frontTyre'], ['vc-reartyre', 'vehicle.rearTyre', 'rearTyre']]
   .map(([id, key, field]) => ({ el: document.getElementById(id), key, field }));
 for (const t of vcTyres) {
@@ -191,8 +192,8 @@ function populateVehicleCfg(force) {
   if (!config || !config.vehicle) return;
   vcName.textContent = config.vehicle.name || '—';
   populateCfgControls(vcPanel, force);
-  // Type-dependent measurement diagrams (index by VehicleType 0 Tractor / 1 Harvester / 2 FourWD; '' = no image).
-  const ty = Math.max(0, Math.min(2, cfgGet('vehicle.type') | 0));
+  // Type-dependent measurement diagrams (index by VehicleType 0 Tractor / 1 Harvester / 2 FourWD / 3 Sprayer; '' = no image).
+  const ty = Math.max(0, Math.min(3, cfgGet('vehicle.type') | 0));
   const setImg = (id, names) => {
     const el = document.getElementById(id), n = names[ty];
     if (!el) return;
@@ -201,13 +202,13 @@ function populateVehicleCfg(force) {
   };
   // The hitch picture shows the field being typed in, else the hitch the tool hangs on (#547).
   const hk = vcHitchKey || ({ 0: 'vehicle.frontHitchLength', 2: 'vehicle.hitchLength', 3: 'vehicle.hitchLength' }[cfgGet('tool.type')] || 'vehicle.threePointHitchLength');
-  setImg('vc-img-hitch', hk === 'vehicle.hitchLength' ? ['Hitch', '', 'HitchArticulated']
-    : hk === 'vehicle.frontHitchLength' ? ['VehicleHitch3ptFront', '', 'VehicleHitch3ptFront']
-    : ['VehicleHitch3ptRear', '', 'VehicleHitch3ptRear']);
-  setImg('vc-img-wheelbase', ['WheelbaseTractor', 'WheelbaseHarvester', 'WheelbaseArticulated']);
-  setImg('vc-img-track', ['TrackWidthTractor', 'TrackWidthHarvester', 'TrackWidthArticulated']);
-  setImg('vc-img-antside', ['AntennaTractorTop', 'AntennaHarvesterTop', 'AntennaArticulatedTop']);
-  setImg('vc-img-antoffset', ['AntennaTractorOffset', 'AntennaHarvesterOffset', 'AntennaArticulatedOffset']);
+  setImg('vc-img-hitch', hk === 'vehicle.hitchLength' ? ['Hitch', '', 'HitchArticulated', '']
+    : hk === 'vehicle.frontHitchLength' ? ['VehicleHitch3ptFront', '', 'VehicleHitch3ptFront', '']
+    : ['VehicleHitch3ptRear', '', 'VehicleHitch3ptRear', '']);
+  setImg('vc-img-wheelbase', ['WheelbaseTractor', 'WheelbaseHarvester', 'WheelbaseArticulated', 'WheelbaseSprayer']);
+  setImg('vc-img-track', ['TrackWidthTractor', 'TrackWidthHarvester', 'TrackWidthArticulated', 'TrackWidthSprayer']);
+  setImg('vc-img-antside', ['AntennaTractorTop', 'AntennaHarvesterTop', 'AntennaArticulatedTop', 'AntennaSprayerTop']);
+  setImg('vc-img-antoffset', ['AntennaTractorOffset', 'AntennaHarvesterOffset', 'AntennaArticulatedOffset', 'AntennaSprayerOffset']);
   vcHitchSel.value = cfgGet('vehicle.hitchType');
   const col = typeof cfgGet('vehicle.color') === 'number' ? cfgGet('vehicle.color') & 0xFFFFFF : 0xFFFFFF;
   vcColorOptions(ty);
@@ -215,7 +216,7 @@ function populateVehicleCfg(force) {
     vcColorSel.value = [...vcColorSel.options].some(o => o.value && parseInt(o.value, 16) === col) ? hex6(col).slice(1) : '';
   if (document.activeElement !== vcColor) vcColor.value = hex6(col);
   vcWheelOptions(ty);
-  const dw = Math.max(0, Math.min(ty === 0 ? 2 : 1, cfgGet('vehicle.dualWheels') | 0));
+  const dw = Math.max(0, Math.min([2, 1, 1, 0][ty], cfgGet('vehicle.dualWheels') | 0));
   if (document.activeElement !== vcWheelSel) vcWheelSel.value = String(dw);
   for (const el of vcPanel.querySelectorAll('[data-vshow="tractor"]')) el.hidden = ty !== 0;
   vcTyres.forEach((t, i) => {

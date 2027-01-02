@@ -5,6 +5,7 @@
 using System.Threading.Tasks;
 
 using AgOpenWeb.Models;
+using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Services.Interfaces;
 
 namespace AgOpenWeb.ViewModels.Wizards.SteerWizard;
@@ -36,6 +37,7 @@ public class VehicleTypeStepViewModel : WizardStepViewModel
             OnPropertyChanged(nameof(IsTractorSelected));
             OnPropertyChanged(nameof(IsHarvesterSelected));
             OnPropertyChanged(nameof(IsFourWDSelected));
+            OnPropertyChanged(nameof(IsSprayerSelected));
         }
     }
 
@@ -54,6 +56,11 @@ public class VehicleTypeStepViewModel : WizardStepViewModel
     /// </summary>
     public bool IsFourWDSelected => VehicleType == VehicleType.FourWD;
 
+    /// <summary>
+    /// True when Self-propelled sprayer is selected (fork only).
+    /// </summary>
+    public bool IsSprayerSelected => VehicleType == VehicleType.Sprayer;
+
     public VehicleTypeStepViewModel(IConfigurationService configService)
     {
         _configService = configService;
@@ -66,12 +73,14 @@ public class VehicleTypeStepViewModel : WizardStepViewModel
 
     protected override void OnLeaving()
     {
-        if (Touched(nameof(VehicleType))) _configService.Store.Vehicle.Type = VehicleType;
+        // With the implement that machine carries, as on the Vehicle page (fork only).
+        if (Touched(nameof(VehicleType))) OwnImplement.ChooseVehicle(_configService.Store, VehicleType);
     }
 
     public void SelectTractor() => VehicleType = VehicleType.Tractor;
     public void SelectHarvester() => VehicleType = VehicleType.Harvester;
     public void SelectFourWD() => VehicleType = VehicleType.FourWD;
+    public void SelectSprayer() => VehicleType = VehicleType.Sprayer;
 
     public override Task<bool> ValidateAsync()
     {

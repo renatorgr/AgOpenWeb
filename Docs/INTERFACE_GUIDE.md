@@ -221,7 +221,7 @@ buttons to pick types and options.
 
 ### Vehicle configuration
 
-- **Vehicle type:** Tractor · Harvester · Articulated.
+- **Vehicle type:** Tractor · Harvester · Articulated · Self-propelled sprayer (this fork only; steered as a tractor).
 - **Antenna position:** Left · Center · Right.
 - Plus numeric fields for wheelbase, antenna height/offset, and so on.
 

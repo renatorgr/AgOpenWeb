@@ -285,13 +285,9 @@ public static partial class RemoteServerWiring
             case "conn.ntripProfilePerField": con.NtripProfilePerField = B(); cfg.SaveAppSettings(); return; // the VM applies the mode
             // --- Vehicle config (Phase 9b). Live effect; persisted by a profile.save. ---
             case "vehicle.type":
-                if (I(out var ty))
-                {
-                    veh.Type = (AgOpenWeb.Models.VehicleType)ty;
-                    // A harvester's header is front-mounted: AgOpenGPS ConfigTool forces
-                    // the tool to Front Fixed and hides the other types (#111).
-                    if (veh.Type == AgOpenWeb.Models.VehicleType.Harvester) tool.SetToolType("front");
-                }
+                // A harvester's header is front-mounted: AgOpenGPS ConfigTool forces the tool to Front Fixed and hides
+                // the other types (#111). Its picture, and a self-propelled sprayer's boom, too (fork only).
+                if (I(out var ty)) AgOpenWeb.Models.Configuration.OwnImplement.ChooseVehicle(store, (AgOpenWeb.Models.VehicleType)ty);
                 return;
             case "vehicle.hitchType": if (I(out var ht)) veh.HitchType = ht; return;
             case "vehicle.color": if (uint.TryParse(val, System.Globalization.NumberStyles.HexNumber, inv, out var vcol)) veh.Color = vcol; return;
