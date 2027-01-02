@@ -1,0 +1,97 @@
+Differences from the plain walk not explained, with the pipeline walk's events up to them
+#1307 rounded|Curve rounded corners|3m-r6|soft|snake: same for the first 40 steps; plain: turn pass -36 WithTrack -> pass 5 AgainstTrack; pipeline: by hand pass -36 WithTrack -> pass 5 WithTrack: AutoSteer went off: AutoSteer disengaged - past end of curve [OPEN]
+    38233 APP at 46.4,-55.9: [YouTurn] Planner: no turn from pass -34 onto pass 5: The next pass has only 19 m in the field at this end; 20 m is needed to turn onto it.
+    38233 APP at 46.4,-55.9: [YouTurn] Planner: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+    38233 TOLD on pass -32 WithTrack at 46.4,-55.9: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+    38233 TURN done onto pass -34 AgainstTrack at 46.4,-55.9
+    38233 TOLD taken for pass -34 AgainstTrack
+    38468 HAND from pass -34 at 47.8,-43.6 to pass -36 WithTrack: told: No U-turn: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it. Take over manually at the end of this pass.
+    38468 TABLE 197 ends, 1 answered from it, searched: 197 not there, 0 quick found none, 1 later; filled False
+    38469 APP at 42.9,-47.5: [YouTurn] Planner: End of field reached
+    38469 APP at 42.9,-47.5: [YouTurn] Planner: End of field reached
+    38469 TOLD on pass -36 WithTrack at 42.9,-47.5: End of field reached
+    38469 TOLD taken for pass -36 WithTrack
+    38498 HAND from pass -36 at 36.9,-43.6 to pass 5 WithTrack: AutoSteer went off: AutoSteer disengaged - past end of curve
+    38498 TABLE 197 ends, 1 answered from it, searched: 197 not there, 0 quick found none, 1 later; filled False
+    38499 APP at 103.5,59.8: [YouTurn] Planner: no turn from pass 5 onto pass -36: The next pass has only 14 m in the field at this end; 20 m is needed to turn onto it.
+
+#1307 rounded|Curve rounded corners|6m-r6|soft|skip1: same for the first 20 steps; plain: turn pass 0 WithTrack -> pass 2 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached [OPEN]
+    19439 APP at 47.9,-58.6: [YouTurn] Planner turn completed, 4.0m of its path left
+    19439 APP at 47.9,-58.6: [YouTurn] Planner: End of field reached
+    19439 TOLD on pass -15 WithTrack at 47.9,-58.6: End of field reached
+    19439 TURN done onto pass -17 AgainstTrack at 47.9,-58.6
+    19439 TOLD taken for pass -17 AgainstTrack
+    19711 HAND from pass -17 at 48.7,-42.4 to pass 0 WithTrack: told: End of field reached
+    19711 TABLE 69 ends, 119 answered from it, searched: 69 not there, 0 quick found none, 0 later; filled False
+    19712 APP at 102.6,44.3: [YouTurn] Planner: End of field reached
+    19712 APP at 102.6,44.3: [YouTurn] Planner: End of field reached
+    19712 TOLD on pass 0 WithTrack at 102.6,44.3: End of field reached
+    19712 TOLD taken for pass 0 WithTrack
+    19930 HAND from pass 0 at 57.0,74.1 to pass 2 AgainstTrack: told: End of field reached
+    19930 TABLE 69 ends, 119 answered from it, searched: 69 not there, 0 quick found none, 0 later; filled False
+    19931 APP at 82.3,71.9: [YouTurn] Planner: End of field reached
+
+#1307 rounded|Curve rounded corners|6m-r6|soft|alt1: same for the first 20 steps; plain: turn pass 0 WithTrack -> pass 2 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached [OPEN]
+    19252 APP at 88.9,60.4: [YouTurn] Planner turn triggered, 1.5m from its start
+    19252 TURN starts pass 1 AgainstTrack at 88.9,60.4
+    19380 APP at 95.4,48.8: [YouTurn] Planner turn completed, 3.8m of its path left
+    19380 APP at 95.4,48.8: [YouTurn] Planner: End of field reached
+    19380 TOLD on pass 1 AgainstTrack at 95.4,48.8: End of field reached
+    19380 TURN done onto pass 0 WithTrack at 95.4,48.8
+    19380 TOLD taken for pass 0 WithTrack
+    19563 HAND from pass 0 at 57.2,74.0 to pass 2 AgainstTrack: told: End of field reached
+    19563 TABLE 86 ends, 1 answered from it, searched: 86 not there, 0 quick found none, 0 later; filled False
+    19564 APP at 82.3,71.9: [YouTurn] Planner: End of field reached
+    19564 APP at 82.3,71.9: [YouTurn] Planner: End of field reached
+    19564 TOLD on pass 2 AgainstTrack at 82.3,71.9: End of field reached
+    19564 TOLD taken for pass 2 AgainstTrack
+    19676 TABLE 86 ends, 1 answered from it, searched: 86 not there, 0 quick found none, 0 later; filled False
+
+#1307 rounded|Curve rounded corners|6m-r6|soft|snake: same for the first 20 steps; plain: turn pass 0 WithTrack -> pass 2 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 2 AgainstTrack: told: End of field reached [OPEN]
+    19214 APP at 40.7,-36.8: [YouTurn] Planner turn triggered, 1.3m from its start
+    19214 TURN starts pass -17 AgainstTrack at 40.7,-36.8
+    19655 APP at 99.3,46.4: [YouTurn] Planner turn completed, 3.9m of its path left
+    19655 APP at 99.3,46.4: [YouTurn] Planner: End of field reached
+    19655 TOLD on pass -17 AgainstTrack at 99.3,46.4: End of field reached
+    19655 TURN done onto pass 0 WithTrack at 99.3,46.4
+    19655 TOLD taken for pass 0 WithTrack
+    19857 HAND from pass 0 at 57.1,74.1 to pass 2 AgainstTrack: told: End of field reached
+    19857 TABLE 91 ends, 1 answered from it, searched: 91 not there, 0 quick found none, 0 later; filled False
+    19858 APP at 82.3,71.9: [YouTurn] Planner: End of field reached
+    19858 APP at 82.3,71.9: [YouTurn] Planner: End of field reached
+    19858 TOLD on pass 2 AgainstTrack at 82.3,71.9: End of field reached
+    19858 TOLD taken for pass 2 AgainstTrack
+    19970 TABLE 91 ends, 1 answered from it, searched: 91 not there, 0 quick found none, 0 later; filled False
+
+#1307 rounded|Curve rounded corners|6m-r6|hard|normal: same for the first 18 steps; plain: turn pass 0 WithTrack -> pass 1 AgainstTrack; pipeline: by hand pass 0 WithTrack -> pass 1 AgainstTrack: told: End of field reached [OPEN]
+    17848 APP at 90.1,45.3: [YouTurn] Planner turn triggered, 1.3m from its start
+    17848 TURN starts pass -1 AgainstTrack at 90.1,45.3
+    17976 APP at 87.5,54.8: [YouTurn] Planner turn completed, 4.0m of its path left
+    17976 APP at 87.5,54.8: [YouTurn] Planner: End of field reached
+    17976 TOLD on pass -1 AgainstTrack at 87.5,54.8: End of field reached
+    17976 TURN done onto pass 0 WithTrack at 87.5,54.8
+    17976 TOLD taken for pass 0 WithTrack
+    18111 HAND from pass 0 at 59.0,72.8 to pass 1 AgainstTrack: told: End of field reached
+    18111 TABLE 73 ends, 2 answered from it, searched: 73 not there, 0 quick found none, 0 later; filled False
+    18112 APP at 71.2,72.0: [YouTurn] Planner: End of field reached
+    18112 APP at 71.2,72.0: [YouTurn] Planner: End of field reached
+    18112 TOLD on pass 1 AgainstTrack at 71.2,72.0: End of field reached
+    18112 TOLD taken for pass 1 AgainstTrack
+    18273 HAND from pass 1 at 104.8,50.0 to pass 2 WithTrack: told: End of field reached
+
+#1307 rounded|Curve rounded corners|6m-r6|hard|alt1: same for the first 18 steps; plain: turn pass 0 AgainstTrack -> pass 1 WithTrack; pipeline: by hand pass 0 AgainstTrack -> pass 1 WithTrack: told: End of field reached [OPEN]
+    15806 APP at 49.1,65.4: [YouTurn] Planner turn completed, 4.0m of its path left
+    15806 APP at 49.1,65.4: [YouTurn] Planner: End of field reached
+    15806 TOLD on pass -1 WithTrack at 49.1,65.4: End of field reached
+    15806 TURN done onto pass -2 WithTrack at 49.1,65.4
+    15806 TOLD taken for pass -2 WithTrack
+    17102 HAND from pass -2 at -72.4,-99.8 to pass 0 AgainstTrack: told: End of field reached
+    17102 TABLE 77 ends, 1 answered from it, searched: 77 not there, 0 quick found none, 0 later; filled False
+    17103 APP at 59.9,72.2: [YouTurn] Planner: End of field reached
+    17103 APP at 59.9,72.2: [YouTurn] Planner: End of field reached
+    17103 TOLD on pass 0 AgainstTrack at 59.9,72.2: End of field reached
+    17103 TOLD taken for pass 0 AgainstTrack
+    17311 HAND from pass 0 at 103.4,43.7 to pass 1 WithTrack: told: End of field reached
+    17311 TABLE 77 ends, 1 answered from it, searched: 77 not there, 0 quick found none, 0 later; filled False
+    17312 APP at 104.0,50.5: [YouTurn] Planner: End of field reached
+
